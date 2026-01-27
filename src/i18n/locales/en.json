@@ -1,0 +1,88 @@
+{
+  "nav": {
+    "home": "Home",
+    "about": "Our Center",
+    "team": "Team",
+    "procedures": "Procedures",
+    "patients": "For Patients",
+    "pricing": "Price List",
+    "gallery": "Gallery",
+    "contact": "Contact"
+  },
+  "buttons": {
+    "bookAppointment": "Book Appointment",
+    "bookConsultation": "Book a Consultation",
+    "discoverClinic": "Explore the Clinic",
+    "readMore": "Read more",
+    "seeMore": "Learn more"
+  },
+  "hero": {
+    "tagline": "Your Health & Beauty",
+    "headline": {
+      "line1Start": "Feel",
+      "highlight": "Exceptional",
+      "line2": "in Our Hands"
+    },
+    "description": "Art Medical Center is where luxury meets science. Discover the highest standard of care and modern plastic surgery treatments.",
+    "primaryCta": "Book a Consultation",
+    "secondaryCta": "Explore the Clinic"
+  },
+  "home": {
+    "specialties": {
+      "aestheticMedicine": "Aesthetic Medicine",
+      "cosmeticSurgery": "Plastic Surgery",
+      "generalSurgery": "General Surgery",
+      "laryngology": "Laryngology",
+      "orthopedics": "Orthopedics"
+    },
+    "about": {
+      "tag": "About the Clinic",
+      "title": "Art Medical Center",
+      "paragraph1": "Welcome to AMC Art Medical Center—a private medical center designed and built around the latest hospital standards and international safety guidelines.",
+      "paragraph2": "The Plastic Surgery Center AMC ART MEDICAL CENTER in Szczecin is led by Dr. Artur Śliwiński, consultant in plastic and reconstructive surgery at the West Pomeranian Oncology Center."
+    },
+    "recommended": {
+      "tag": "Recommended Procedures",
+      "title": {
+        "regular": "Especially",
+        "highlight": "Recommended"
+      },
+      "subtitle": "Discover our most popular procedures trusted by patients and known for spectacular results.",
+      "procedures": {
+        "augmentation": {
+          "title": "Breast Augmentation",
+          "description": "Body contouring with the latest implants for a natural effect."
+        },
+        "rhinoplasty": {
+          "title": "Rhinoplasty",
+          "description": "Precise plastic surgery of the nose for harmonious facial proportions."
+        },
+        "liposuction": {
+          "title": "HD Liposuction",
+          "description": "Advanced body contouring with precise fat removal."
+        },
+        "facelift": {
+          "title": "Facelift",
+          "description": "Comprehensive rejuvenation of the face and neck for a fresh, natural look."
+        }
+      }
+    }
+  },
+  "footer": {
+    "description": "We create beauty based on safety and trust. A modern clinic in the heart of Szczecin offering world-class medical standards.",
+    "navigationTitle": "Navigation",
+    "proceduresTitle": "Popular Procedures",
+    "contactTitle": "Contact",
+    "address": "ul. Piękna 12/4\n70-123 Szczecin, Poland",
+    "phone": "+48 91 123 45 67",
+    "email": "recepcja@artmedicalcenter.pl",
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "copyright": "© {{year}} Art Medical Center. Crafted with Precision."
+  },
+  "language": {
+    "switcherLabel": "Change language to {{language}}",
+    "en": "English",
+    "pl": "Polish"
+  }
+}

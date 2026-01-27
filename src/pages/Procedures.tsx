@@ -1,0 +1,13 @@
+import Services from '../components/Services';
+import Pricing from '../components/Pricing';
+
+const Procedures = () => {
+    return (
+        <div className="pt-32 pb-24 space-y-24 bg-white dark:bg-slate-950">
+            <Services />
+            <Pricing />
+        </div>
+    );
+};
+
+export default Procedures;

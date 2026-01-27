@@ -1,0 +1,15 @@
+import About from '../components/About';
+import Services from '../components/Services';
+import News from '../components/News';
+
+const OurCenter = () => {
+    return (
+        <div className="pt-32 pb-24 space-y-24 bg-slate-50 dark:bg-slate-950">
+            <About />
+            <Services />
+            <News />
+        </div>
+    );
+};
+
+export default OurCenter;

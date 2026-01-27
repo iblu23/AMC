@@ -1,0 +1,88 @@
+{
+  "nav": {
+    "home": "Start",
+    "about": "O Nas",
+    "team": "Zespół",
+    "procedures": "Zabiegi",
+    "patients": "Dla Pacjenta",
+    "pricing": "Cennik",
+    "gallery": "Galeria",
+    "contact": "Kontakt"
+  },
+  "buttons": {
+    "bookAppointment": "Umów Wizytę",
+    "bookConsultation": "Umów Konsultację",
+    "discoverClinic": "Odkryj Klinikę",
+    "readMore": "Czytaj więcej",
+    "seeMore": "Zobacz więcej"
+  },
+  "hero": {
+    "tagline": "Twoje Zdrowie i Piękno",
+    "headline": {
+      "line1Start": "Poczuj się",
+      "highlight": "Wyjątkowo",
+      "line2": "w Naszych Rękach"
+    },
+    "description": "Art Medical Center to miejsce, gdzie luksus spotyka się z nauką. Odkryj najwyższy standard opieki i nowoczesne zabiegi chirurgii plastycznej.",
+    "primaryCta": "Umów Konsultację",
+    "secondaryCta": "Odkryj Klinikę"
+  },
+  "home": {
+    "specialties": {
+      "aestheticMedicine": "Medycyna Estetyczna",
+      "cosmeticSurgery": "Chirurgia Plastyczna",
+      "generalSurgery": "Chirurgia Ogólna",
+      "laryngology": "Laryngologia",
+      "orthopedics": "Ortopedia"
+    },
+    "about": {
+      "tag": "O Klinice",
+      "title": "Art Medical Center",
+      "paragraph1": "Zapraszamy do AMC Art Medical Center – prywatnego centrum medycznego, które w całości zostało zaprojektowane i wykonane zgodnie z najnowszymi standardami szpitalnymi oraz międzynarodowymi standardami bezpieczeństwa.",
+      "paragraph2": "Centrum Chirurgii Plastycznej - AMC ART MEDICAL CENTER w Szczecinie prowadzone przez dr n. med. Artura Śliwińskiego. Konsultant w zakresie chirurgii plastycznej i rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologii w Szczecinie."
+    },
+    "recommended": {
+      "tag": "Polecane Zabiegi",
+      "title": {
+        "regular": "Szczególnie",
+        "highlight": "Polecamy"
+      },
+      "subtitle": "Poznaj nasze najbardziej popularne zabiegi, które cieszą się największym zaufaniem pacjentów i przynoszą spektakularne efekty.",
+      "procedures": {
+        "augmentation": {
+          "title": "Powiększanie Piersi",
+          "description": "Modelowanie sylwetki z wykorzystaniem najnowocześniejszych implantów dla naturalnego efektu."
+        },
+        "rhinoplasty": {
+          "title": "Korekta Nosa",
+          "description": "Precyzyjna chirurgia plastyczna nosa dla harmonijnych proporcji twarzy."
+        },
+        "liposuction": {
+          "title": "Liposukcja HD",
+          "description": "Zaawansowana technika modelowania sylwetki z precyzyjnym usuwaniem tkanki tłuszczowej."
+        },
+        "facelift": {
+          "title": "Lifting Twarzy",
+          "description": "Kompleksowe odmłodzenie twarzy i szyi dla naturalnego, świeżego wyglądu."
+        }
+      }
+    }
+  },
+  "footer": {
+    "description": "Tworzymy piękno w oparciu o bezpieczeństwo i zaufanie. Nowoczesna klinika w sercu Szczecina, oferująca światowe standardy medyczne.",
+    "navigationTitle": "Nawigacja",
+    "proceduresTitle": "Popularne Zabiegi",
+    "contactTitle": "Kontakt",
+    "address": "ul. Piękna 12/4\n70-123 Szczecin, Polska",
+    "phone": "+48 91 123 45 67",
+    "email": "recepcja@artmedicalcenter.pl",
+    "privacyPolicy": "Polityka Prywatności",
+    "terms": "Warunki Korzystania",
+    "copyright": "© {{year}} Art Medical Center. Stworzone z precyzją."
+  },
+  "language": {
+    "switcherLabel": "Zmień język na {{language}}",
+    "en": "Angielski",
+    "pl": "Polski"
+  }
+}
