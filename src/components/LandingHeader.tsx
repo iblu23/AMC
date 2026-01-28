@@ -78,7 +78,7 @@ const LandingHeader = () => {
                                     to={item.href}
                                     className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${location.pathname === item.href
                                         ? 'bg-primary text-white'
-                                        : 'text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        : 'text-slate-600 dark:text-slate-300'
                                         }`}
                                 >
                                     {t(item.labelKey)}
@@ -94,7 +94,7 @@ const LandingHeader = () => {
                                         onClick={() => handleLanguageChange(language.code)}
                                         className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${currentLanguage === language.code
                                             ? 'bg-primary text-white'
-                                            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                                            : 'text-slate-600 dark:text-slate-300'
                                             }`}
                                         aria-label={t('language.switcherLabel', { language: language.label })}
                                     >
@@ -106,12 +106,12 @@ const LandingHeader = () => {
 
                             <button
                                 onClick={() => setIsMenuOpen(!isMenuOpen)}
-                                className="lg:hidden p-2 text-slate-700 dark:text-slate-200 hover:text-primary transition-colors"
+                                className="lg:hidden p-2 text-slate-700 dark:text-slate-200 transition-colors"
                             >
                                 {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
                             </button>
 
-                            <Link to="/kontakt" className="hidden md:flex items-center justify-center whitespace-nowrap px-6 py-2.5 bg-primary text-white rounded-full font-bold text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
+                            <Link to="/kontakt" className="hidden md:flex items-center justify-center whitespace-nowrap px-6 py-2.5 bg-primary text-white rounded-full font-bold text-sm transition-all shadow-lg shadow-primary/20">
                                 {t('buttons.bookAppointment')}
                             </Link>
                         </div>
