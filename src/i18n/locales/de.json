@@ -36,7 +36,8 @@
             "cosmeticSurgery": "Plastische Chirurgie",
             "generalSurgery": "Allgemeinchirurgie",
             "laryngology": "Laryngologie",
-            "orthopedics": "Orthopädie"
+            "orthopedics": "Orthopädie",
+            "aestheticGynecology": "Ästhetische Gynäkologie"
         },
         "about": {
             "tag": "Über die Klinik",
@@ -502,6 +503,20 @@
                     "sportsInjury": {
                         "name": "Sportverletzungsrehabilitation",
                         "desc": "Spezialisierte Versorgung bei Sportverletzungen und Genesung."
+                    }
+                }
+            },
+            "aestheticGynecology": {
+                "title": "Ästhetische Gynäkologie",
+                "description": "Spezialisierte ästhetische Verfahren für die weibliche Intimgesundheit und Verjüngung.",
+                "items": {
+                    "rejuvenation": {
+                        "name": "Laser-Verjüngung",
+                        "desc": "Nicht-invasive Laserbehandlung zur Verjüngung des Intimbereichs."
+                    },
+                    "labiaplasty": {
+                        "name": "Labiaplastik",
+                        "desc": "Chirurgische Korrektur der Form und Größe der Schamlippen für ästhetischen Komfort."
                     }
                 }
             }

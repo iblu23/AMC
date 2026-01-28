@@ -36,7 +36,8 @@
             "cosmeticSurgery": "Plastic Surgery",
             "generalSurgery": "General Surgery",
             "laryngology": "Laryngology",
-            "orthopedics": "Orthopedics"
+            "orthopedics": "Orthopedics",
+            "aestheticGynecology": "Aesthetic Gynecology"
         },
         "about": {
             "tag": "About the Clinic",
@@ -502,6 +503,20 @@
                     "sportsInjury": {
                         "name": "Sports Injury Rehabilitation",
                         "desc": "Specialized care for sports-related injuries and recovery."
+                    }
+                }
+            },
+            "aestheticGynecology": {
+                "title": "Aesthetic Gynecology",
+                "description": "Specialized aesthetic procedures for female intimate health and rejuvenation.",
+                "items": {
+                    "rejuvenation": {
+                        "name": "Laser Rejuvenation",
+                        "desc": "Non-invasive laser treatment for intimate area rejuvenation."
+                    },
+                    "labiaplasty": {
+                        "name": "Labiaplasty",
+                        "desc": "Surgical correction of labial shape and size for aesthetic comfort."
                     }
                 }
             }

@@ -1,6 +1,15 @@
 import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Sparkles, HeartPulse, Ear, Bone, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+    Shield,
+    Sparkles,
+    HeartPulse,
+    Ear,
+    Bone,
+    ChevronLeft,
+    ChevronRight,
+    Users,
+} from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -49,6 +58,11 @@ const Services = memo(() => {
             icon: <Bone className="text-amber-500" size={32} />,
             key: 'orthopedics',
             color: 'amber',
+        },
+        {
+            icon: <Users className="text-pink-500" size={32} />,
+            key: 'aestheticGynecology',
+            color: 'pink',
         },
     ];
 

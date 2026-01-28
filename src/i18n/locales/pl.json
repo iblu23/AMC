@@ -36,7 +36,8 @@
             "cosmeticSurgery": "Chirurgia Plastyczna",
             "generalSurgery": "Chirurgia Ogólna",
             "laryngology": "Laryngologia",
-            "orthopedics": "Ortopedia"
+            "orthopedics": "Ortopedia",
+            "aestheticGynecology": "Ginekologia Estetyczna"
         },
         "about": {
             "tag": "O Klinice",
@@ -502,6 +503,20 @@
                     "sportsInjury": {
                         "name": "Rehabilitacja urazów sportowych",
                         "desc": "Specjalistyczna opieka nad urazami sportowymi i rekonwalescencją."
+                    }
+                }
+            },
+            "aestheticGynecology": {
+                "title": "Ginekologia Estetyczna",
+                "description": "Specjalistyczne zabiegi estetyczne dla zdrowia intymnego kobiet i odmładzania.",
+                "items": {
+                    "rejuvenation": {
+                        "name": "Rewitalizacja laserowa",
+                        "desc": "Nieinwazyjne leczenie laserowe do odmładzania okolic intymnych."
+                    },
+                    "labiaplasty": {
+                        "name": "Labioplastyka",
+                        "desc": "Chirurgiczna korekta kształtu i wielkości warg sromowych dla komfortu estetycznego."
                     }
                 }
             }

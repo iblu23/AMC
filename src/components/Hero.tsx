@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { memo, useState, useEffect } from 'react';
-import { Wand2, HeartPulse, Syringe, Ear, Bone } from 'lucide-react';
+import { Wand2, HeartPulse, Syringe, Ear, Bone, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { MagneticButton } from './MagneticButton';
@@ -21,6 +21,11 @@ const Hero = memo(() => {
         { icon: Syringe, labelKey: 'home.specialties.generalSurgery', color: 'text-blue-500' },
         { icon: Ear, labelKey: 'home.specialties.laryngology', color: 'text-emerald-500' },
         { icon: Bone, labelKey: 'home.specialties.orthopedics', color: 'text-amber-500' },
+        {
+            icon: Sparkles,
+            labelKey: 'home.specialties.aestheticGynecology',
+            color: 'text-pink-500',
+        },
     ];
 
     // Detect mobile and reduced motion preference
