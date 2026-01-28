@@ -60,9 +60,9 @@
     -moz-text-size-adjust: 100%;
     -ms-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* Enable hardware acceleration */
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
+    /* Enable hardware acceleration - RECONSIDERED: Breaks fixed positioning context */
+    /* -webkit-transform: translateZ(0); */
+    /* transform: translateZ(0); */
   }
 
   body {
