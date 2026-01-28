@@ -64,14 +64,14 @@ const Hero = () => {
                         <MagneticButton
                             to="/kontakt"
                             variant="primary"
-                            className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white transition shadow-lg shadow-primary/20"
+                            className="px-10 py-5 bg-primary text-white rounded-full transition-all font-bold text-lg shadow-2xl shadow-primary/30"
                         >
                             {t('hero.primaryCta')}
                         </MagneticButton>
                         <MagneticButton
                             to="/nasze-centrum"
                             variant="secondary"
-                            className="inline-flex items-center justify-center rounded-full bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white transition shadow-lg shadow-primary/20"
+                            className="px-10 py-5 bg-primary text-white rounded-full transition-all font-bold text-lg shadow-2xl shadow-primary/30"
                         >
                             {t('hero.secondaryCta')}
                         </MagneticButton>
