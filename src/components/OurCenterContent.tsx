@@ -121,24 +121,22 @@ const OurCenterContent = () => {
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: 'easeOut' }}
-                        className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
+                        className="text-4xl sm:text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
                     >
                         {introTitleSegments.map((segment, index) => (
                             <span key={segment + index}>
-                                {index === 1 ? (
-                                    <span className="text-gradient inline-block">{segment}</span>
-                                ) : (
-                                    <span className="inline-block">{segment}</span>
-                                )}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent inline-block">
+                                    {segment}
+                                </span>
                                 {index < introTitleSegments.length - 1 && (
-                                    <span
-                                        className={`inline-block ${index === 1 ? 'text-gradient' : ''}`}
-                                    >
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent inline-block">
                                         .
                                     </span>
                                 )}
                                 {index === introTitleSegments.length - 1 && (
-                                    <span className="inline-block">.</span>
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent inline-block">
+                                        .
+                                    </span>
                                 )}
                                 {index === 1 && <br className="block" />}
                             </span>
@@ -173,8 +171,8 @@ const OurCenterContent = () => {
                                         Safety Standards
                                     </h2>
                                     <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
-                                        5 Pillars of AMC Safety. <br />
                                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
+                                            5 Pillars of AMC Safety. <br />
                                             Rigorous procedures that protect your health.
                                         </span>
                                     </h3>
@@ -286,8 +284,10 @@ const OurCenterContent = () => {
                                 <h1 className="text-sm font-normal text-primary uppercase tracking-widest mb-4 group-hover:text-primary-dark transition-colors duration-300">
                                     {t('ourCenter.innovation.tag')}
                                 </h1>
-                                <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight group-hover:text-primary transition-colors duration-300">
-                                    {t('ourCenter.innovation.title').split('\n')[0]}
+                                <h3 className="text-4xl lg:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent mb-6 leading-tight group-hover:text-primary transition-colors duration-300">
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
+                                        {t('ourCenter.innovation.title').split('\n')[0]}
+                                    </span>
                                     <br />
                                     <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
                                         {t('ourCenter.innovation.title').split('\n')[1]}

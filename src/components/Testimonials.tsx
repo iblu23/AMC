@@ -93,7 +93,7 @@ const Testimonials = () => {
                         <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-2 group-hover:text-primary-dark transition-colors duration-300">
                             Testimonials
                         </h2>
-                        <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300 mb-4">
+                        <h3 className="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent leading-tight group-hover:text-primary transition-colors duration-300 mb-4">
                             <span
                                 dangerouslySetInnerHTML={{ __html: t('testimonials.title') }}
                                 className="[&_.text-gradient]:text-transparent [&_.text-gradient]:bg-clip-text [&_.text-gradient]:bg-gradient-to-r [&_.text-gradient]:from-primary [&_.text-gradient]:via-[#9b7fb2] [&_.text-gradient]:to-accent dark:[&_.text-gradient]:from-[#e2d5ec] dark:[&_.text-gradient]:via-[#b395ca] dark:[&_.text-gradient]:to-accent"

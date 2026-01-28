@@ -74,12 +74,13 @@ const Hero = memo(() => {
                         transition={{ duration: 0.8, ease: 'easeOut' }}
                         className="text-5xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] px-2"
                     >
-                        {t('hero.headline.line1Start')}{' '}
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                            {t('hero.headline.highlight')}
+                            {t('hero.headline.line1Start')} {t('hero.headline.highlight')}
                         </span>{' '}
                         <br />
-                        {t('hero.headline.line2')}
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
+                            {t('hero.headline.line2')}
+                        </span>
                     </motion.h1>
 
                     <motion.p

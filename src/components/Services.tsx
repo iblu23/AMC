@@ -386,8 +386,10 @@ const Services = memo(() => {
                         <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-2 group-hover:text-primary-dark transition-colors duration-300">
                             {t('services.section.tag')}
                         </h2>
-                        <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
-                            {t('services.section.title')} <br />
+                        <h3 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent leading-tight group-hover:text-primary transition-colors duration-300">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
+                                {t('services.section.title')}
+                            </span>{' '}
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
                                 {t('services.section.titleHighlight')}
                             </span>

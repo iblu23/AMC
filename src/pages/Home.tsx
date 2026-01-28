@@ -177,7 +177,7 @@ const Home = memo(() => {
                                             <h2 className="text-xs font-normal text-primary uppercase tracking-[0.3em]">
                                                 {t('home.about.tag')}
                                             </h2>
-                                            <h3 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                                            <h3 className="text-3xl md:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
                                                 {t('home.about.title')}
                                             </h3>
                                         </div>
@@ -206,9 +206,9 @@ const Home = memo(() => {
                         <h2 className="text-xs sm:text-sm font-medium text-primary uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
                             {t('home.recommended.tag')}
                         </h2>
-                        <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 sm:mb-6 leading-tight px-2">
+                        <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent mb-4 sm:mb-6 leading-tight px-2">
                             {t('home.recommended.title.regular')}{' '}
-                            <span className="text-gradient">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
                                 {t('home.recommended.title.highlight')}
                             </span>
                         </h3>
