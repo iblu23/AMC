@@ -18,7 +18,10 @@ const DetailedProcedures = () => {
         facelift: '/images/procedures/facelifting.webp'
     };
 
-    const handleProcedureClick = (categoryKey: string, subCategoryKey: string | null, itemKey: string) => {
+    const handleProcedureClick = (e: React.MouseEvent, categoryKey: string, subCategoryKey: string | null, itemKey: string) => {
+        // Scroll the clicked element to center
+        e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' });
+
         const baseKey = subCategoryKey
             ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}`
             : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}`;
@@ -150,7 +153,7 @@ const DetailedProcedures = () => {
                                                         {sub.items.map((item) => (
                                                             <div
                                                                 key={item}
-                                                                onClick={() => handleProcedureClick(category.key, sub.key, item)}
+                                                                onClick={(e) => handleProcedureClick(e, category.key, sub.key, item)}
                                                                 className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
                                                             >
                                                                 <div className="flex justify-between items-start mb-2">
@@ -173,7 +176,7 @@ const DetailedProcedures = () => {
                                             {category.items?.map((item) => (
                                                 <div
                                                     key={item}
-                                                    onClick={() => handleProcedureClick(category.key, null, item)}
+                                                    onClick={(e) => handleProcedureClick(e, category.key, null, item)}
                                                     className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
                                                 >
                                                     <div className="flex justify-between items-start mb-2">
