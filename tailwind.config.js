@@ -37,8 +37,9 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['"Montserrat"', 'Inter', 'sans-serif'],
-                display: ['"Montserrat"', 'Inter', 'sans-serif'],
+                sans: ['"Satoshi"', 'sans-serif'],
+                display: ['"Satoshi"', 'sans-serif'],
+                serif: ['"Lora"', 'serif'],
             },
             animation: {
                 'float': 'float 6s ease-in-out infinite',

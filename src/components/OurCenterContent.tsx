@@ -11,12 +11,16 @@ import {
     BedDouble,
     Stethoscope,
     Droplets,
-    Sparkles,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const OurCenterContent = () => {
     const { t } = useTranslation();
+
+    const introTitleSegments = t('ourCenter.intro.title')
+        .split('.')
+        .map((segment) => segment.trim())
+        .filter(Boolean);
 
     const importedImages = import.meta.glob('../../Gallery/*.jpg', {
         eager: true,
@@ -111,38 +115,41 @@ const OurCenterContent = () => {
     return (
         <div className="space-y-8">
             {/* 1. Intro & Mission */}
-            <section className="relative pb-16">
-                <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8">
-                    {/* Tagline Badge with Glass Effect */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-sm mb-8"
-                    >
-                        <Sparkles size={16} className="text-primary" />
-                        <span className="text-sm font-normal text-slate-700 dark:text-slate-200 uppercase tracking-widest">
-                            {t('ourCenter.intro.welcome')}
-                        </span>
-                    </motion.div>
-
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
+            <section className="relative pb-4">
+                <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                    <motion.h1
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        whileInView={{ opacity: 1, scale: 1 }}
                         viewport={{ once: true }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-8"
+                        transition={{ duration: 0.8 }}
+                        className="text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-2 tracking-normal leading-tight text-center overflow-visible py-2"
                     >
-                        <h3 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
-                            {t('ourCenter.intro.title')}
-                        </h3>
-                    </motion.div>
+                        {introTitleSegments.map((segment, index) => (
+                            <span key={segment + index}>
+                                {index === 1 ? (
+                                    <span className="text-gradient inline-block align-baseline">
+                                        {segment}
+                                    </span>
+                                ) : (
+                                    <span className="inline-block align-baseline">{segment}</span>
+                                )}
+                                {index < introTitleSegments.length - 1 && (
+                                    <span
+                                        className={`inline-block align-baseline ${index === 1 ? 'text-gradient' : ''}`}
+                                    >
+                                        .
+                                    </span>
+                                )}
+                                {index === 1 && <br className="block" />}
+                            </span>
+                        ))}
+                    </motion.h1>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        transition={{ delay: 0.2 }}
-                        className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed"
+                        transition={{ duration: 0.8, delay: 0.2 }}
+                        className="text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center"
                     >
                         {t('ourCenter.intro.mission')}
                     </motion.p>
@@ -150,50 +157,44 @@ const OurCenterContent = () => {
             </section>
 
             {/* 2 & 3. Combined Video & Safety Section */}
-            <section className="bg-slate-50 dark:bg-slate-900/50 py-16 rounded-[3rem] overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+            <section className="bg-slate-50 dark:bg-slate-900/50 pt-6 pb-3 rounded-[3rem] overflow-hidden">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                         {/* Video Side */}
-                        <div className="lg:col-span-7">
-                            {/* Tagline Badge with Glass Effect */}
+                        <div className="lg:col-span-7 flex flex-col">
                             <motion.div
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.6 }}
-                                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-sm mb-6"
-                            >
-                                <Sparkles size={16} className="text-primary" />
-                                <span className="text-sm font-normal text-slate-700 dark:text-slate-200 uppercase tracking-widest">
-                                    Safety Standards
-                                </span>
-                            </motion.div>
-
-                            {/* Section Title Panel */}
-                            <motion.div
-                                initial={{ opacity: 0, x: -20 }}
-                                whileInView={{ opacity: 1, x: 0 }}
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.6, delay: 0.2 }}
-                                className="security-pillar-card px-10 py-6 rounded-3xl mb-4 flex flex-col items-center text-center justify-center"
+                                whileHover={{
+                                    scale: 1.02,
+                                    zIndex: 10,
+                                }}
+                                className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-6 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-1.5"
                             >
-                                <div>
-                                    <h3 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-4 leading-tight">
-                                        {t('ourCenter.safety.title')}
+                                <div className="max-w-2xl">
+                                    <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-4 group-hover:text-primary-dark transition-colors duration-300">
+                                        Safety Standards
+                                    </h2>
+                                    <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
+                                        5 Pillars of AMC Safety. <br />
+                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
+                                            Rigorous procedures that protect your health.
+                                        </span>
                                     </h3>
-                                    <p className="text-lg text-slate-600 dark:text-slate-400 max-w-xl mx-auto">
-                                        {t('ourCenter.safety.subtitle')}
-                                    </p>
                                 </div>
+                                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                             </motion.div>
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.8 }}
-                                className="relative"
+                                className="relative flex-1"
                             >
                                 <div className="absolute -inset-4 bg-primary/20 blur-[80px] rounded-[2.5rem]" />
-                                <div className="relative w-full rounded-[2rem] overflow-hidden border border-primary/10 aspect-video">
+                                <div className="relative w-full h-full rounded-[2rem] overflow-hidden border border-primary/10 aspect-video">
                                     <iframe
                                         className="absolute inset-0 h-full w-full"
                                         src="https://www.youtube.com/embed/XbMxDeFye3Y?rel=0"
@@ -206,7 +207,7 @@ const OurCenterContent = () => {
                         </div>
 
                         {/* Pillars Side */}
-                        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div className="lg:col-span-5 flex flex-col justify-between">
                             {safetyPillars.map((pillar, idx) => (
                                 <motion.div
                                     key={idx}
@@ -265,7 +266,7 @@ const OurCenterContent = () => {
 
             {/* 4. Facility Stats */}
             <section>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                         {facilityStats.map((stat, idx) => (
                             <motion.div
@@ -296,19 +297,32 @@ const OurCenterContent = () => {
 
             {/* 5. Technology Grid */}
             <section className="relative overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div>
-                            <h1 className="text-primary font-normal tracking-widest uppercase mb-4">
-                                {t('ourCenter.innovation.tag')}
-                            </h1>
-                            <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-12 leading-tight">
-                                {t('ourCenter.innovation.title').split('\n')[0]}
-                                <br />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
-                                    {t('ourCenter.innovation.title').split('\n')[1]}
-                                </span>
-                            </h3>
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.6, delay: 0.2 }}
+                                whileHover={{
+                                    scale: 1.05,
+                                    zIndex: 10,
+                                }}
+                                className="group relative p-6 rounded-3xl bg-white dark:bg-[#201526] border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-6"
+                            >
+                                <h1 className="text-primary font-normal tracking-widest uppercase mb-4">
+                                    {t('ourCenter.innovation.tag')}
+                                </h1>
+                                <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight group-hover:text-primary transition-colors duration-300">
+                                    {t('ourCenter.innovation.title').split('\n')[0]}
+                                    <br />
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
+                                        {t('ourCenter.innovation.title').split('\n')[1]}
+                                    </span>
+                                </h3>
+                                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                            </motion.div>
                             <div className="space-y-4">
                                 {techFeatures.map((tech, idx) => (
                                     <motion.div

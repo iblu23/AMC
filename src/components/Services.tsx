@@ -358,37 +358,65 @@ const Services = memo(() => {
     return (
         <section
             id="uslugi"
-            className="py-1 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] overflow-hidden mx-4 sm:mx-6 lg:mx-8 mb-12"
+            className="py-0 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] overflow-hidden mb-6"
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-col md:flex-row md:items-end justify-between mb-1 gap-8">
+            <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                whileHover={{
+                    scale: 1.02,
+                    zIndex: 10,
+                }}
+                className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16 p-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 transition-all duration-300 mb-1.5"
+            >
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-1 gap-4">
                     <div className="max-w-2xl">
-                        <h2 className="text-sm font-medium text-primary uppercase tracking-[0.3em] mb-4">
+                        <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-2 group-hover:text-primary-dark transition-colors duration-300">
                             {t('services.section.tag')}
                         </h2>
-                        <h3 className="text-4xl md:text-5xl font-medium text-foreground dark:text-white leading-tight">
+                        <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
                             {t('services.section.title')} <br />
-                            <span className="text-gradient">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
                                 {t('services.section.titleHighlight')}
                             </span>
                         </h3>
                     </div>
-                    <Link
-                        to="/zabiegi"
-                        className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all"
-                    >
-                        {t('services.section.allButton')}
-                    </Link>
+                    <div className="flex flex-col gap-3">
+                        <Link
+                            to="/price-list"
+                            className="btn-premium inline-flex items-center gap-3 px-8 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-110"
+                        >
+                            {t('services.section.priceListButton')}
+                        </Link>
+                        <Link
+                            to="/gallery"
+                            className="btn-premium inline-flex items-center gap-3 px-8 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-110"
+                        >
+                            {t('services.section.galleryButton')}
+                        </Link>
+                        <Link
+                            to="/zabiegi"
+                            className="btn-premium inline-flex items-center gap-3 px-8 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-110"
+                        >
+                            {t('services.section.allButton')}
+                        </Link>
+                    </div>
                 </div>
-
+                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+            </motion.div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
                 {/* Carousel Container */}
                 <div
                     ref={containerRef}
-                    className="relative h-[650px] overflow-visible px-4 md:px-12 lg:px-16"
+                    className="relative h-[390px] overflow-visible px-4 md:px-12 lg:px-16"
                     role="region"
                     aria-label={t('services.carousel.label')}
                     aria-live="polite"
                     aria-atomic="false"
+                    onMouseDown={handleMouseDown}
+                    onTouchStart={handleTouchStart}
                     style={{
                         perspective: '3000px',
                         cursor: isDragging ? 'grabbing' : 'grab',
@@ -397,8 +425,6 @@ const Services = memo(() => {
                         MozUserSelect: 'none',
                         msUserSelect: 'none',
                     }}
-                    onMouseDown={handleMouseDown}
-                    onTouchStart={handleTouchStart}
                 >
                     {/* Screen reader instructions */}
                     <div className="sr-only" role="status" aria-live="polite">
@@ -427,7 +453,7 @@ const Services = memo(() => {
                     {/* Cards */}
                     <div
                         id="services-carousel"
-                        className="absolute inset-0 flex items-center justify-center"
+                        className="absolute inset-x-0 top-8 bottom-8 flex items-center justify-center"
                     >
                         <AnimatePresence mode="popLayout">
                             {visibleIndices.map((serviceIndex, idx) => {

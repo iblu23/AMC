@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { testimonials } from '../data/testimonialsData';
 import { Star } from 'lucide-react';
@@ -79,29 +80,48 @@ const Testimonials = () => {
     };
 
     return (
-        <section className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50">
+        <section className="py-3 md:py-5 bg-gradient-to-b from-white to-gray-50">
             <div className="container mx-auto px-4 md:px-6">
-                <div className="text-center mb-12">
-                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-normal text-gray-900 mb-4">
-                        {t('testimonials.title')}
-                    </h2>
-                    <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                        {t('testimonials.description')}
-                    </p>
-                    <div className="flex items-center justify-center gap-2 mt-4">
-                        <div className="flex gap-1">
-                            {[...Array(5)].map((_, i) => (
-                                <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                            ))}
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: 0.2 }}
+                    whileHover={{
+                        scale: 1.02,
+                        zIndex: 10,
+                    }}
+                    className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-1.5"
+                >
+                    <div className="max-w-2xl mx-auto text-center">
+                        <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-2 group-hover:text-primary-dark transition-colors duration-300">
+                            Testimonials
+                        </h2>
+                        <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300 mb-4">
+                            {t('testimonials.title')}
+                        </h3>
+                        <p className="text-lg text-slate-700 dark:text-slate-300 max-w-2xl mx-auto mb-4">
+                            {t('testimonials.description')}
+                        </p>
+                        <div className="flex items-center justify-center gap-2">
+                            <div className="flex gap-1">
+                                {[...Array(5)].map((_, i) => (
+                                    <Star
+                                        key={i}
+                                        className="w-5 h-5 fill-yellow-400 text-yellow-400"
+                                    />
+                                ))}
+                            </div>
+                            <span className="text-slate-700 dark:text-slate-300 font-normal group-hover:text-primary transition-colors duration-300">
+                                {t('testimonials.ratingLabel')}
+                            </span>
+                            <span className="text-slate-500 dark:text-slate-400">
+                                • {t('testimonials.reviewCount', { count: 182 })}
+                            </span>
                         </div>
-                        <span className="text-gray-700 font-normal">
-                            {t('testimonials.ratingLabel')}
-                        </span>
-                        <span className="text-gray-500">
-                            • {t('testimonials.reviewCount', { count: 182 })}
-                        </span>
                     </div>
-                </div>
+                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                </motion.div>
 
                 <div
                     ref={carouselRef}
