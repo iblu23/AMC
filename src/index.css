@@ -348,12 +348,17 @@ button:focus-visible,
     0 0 20px rgba(111, 77, 124, 0.4);
 }
 
-/* Secondary button enhancements */
+/* Secondary button enhancements - MATCHING PRIMARY */
 .border-2:hover {
-  transform: translateY(-4px) scale(1.03);
+  transform: translateY(-6px) rotateX(5deg) scale(1.05);
+  background: linear-gradient(45deg, rgba(111, 77, 124, 0.1), rgba(155, 123, 168, 0.1), rgba(111, 77, 124, 0.1), rgba(138, 106, 151, 0.1));
+  background-size: 300% 300%;
+  animation: gradientShift 3s ease infinite, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   box-shadow:
-    0 15px 30px -8px rgba(111, 77, 124, 0.3),
-    0 8px 16px -4px rgba(111, 77, 124, 0.2),
+    0 0 40px rgba(111, 77, 124, 0.4),
+    0 0 80px rgba(111, 77, 124, 0.3),
+    0 20px 40px -10px rgba(111, 77, 124, 0.4),
+    0 10px 20px -5px rgba(111, 77, 124, 0.2),
     inset 0 1px 0 rgba(111, 77, 124, 0.1);
 }
 
