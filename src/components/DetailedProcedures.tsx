@@ -31,7 +31,7 @@ const DetailedProcedures = () => {
         image?: string;
     } | null>(null);
     
-    const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+    const [expandedCategory, setExpandedCategory] = useState<string[]>([]); // Support multiple expanded categories
     const [expandedSubcategory, setExpandedSubcategory] = useState<string[]>([]); // Start with all subcategories collapsed
     const scrollPositionRef = useRef<number>(0);
 
@@ -70,10 +70,11 @@ const DetailedProcedures = () => {
     const handleCategoryToggle = (categoryKey: string) => {
         scrollPositionRef.current = window.scrollY;
         
-        if (expandedCategory === categoryKey) {
-            setExpandedCategory(null);
+        // Toggle the clicked category without affecting others
+        if (expandedCategory.includes(categoryKey)) {
+            setExpandedCategory(expandedCategory.filter(key => key !== categoryKey));
         } else {
-            setExpandedCategory(categoryKey);
+            setExpandedCategory([...expandedCategory, categoryKey]);
         }
         
         requestAnimationFrame(() => {
@@ -192,7 +193,7 @@ const DetailedProcedures = () => {
                             <button
                                 onClick={() => handleCategoryToggle(category.key)}
                                 className="w-full group"
-                                aria-expanded={expandedCategory === category.key}
+                                aria-expanded={expandedCategory.includes(category.key)}
                             >
                                 <div className="flex items-center justify-between p-6 bg-white dark:bg-[#201526] rounded-2xl border border-primary/10 hover:border-primary/30 transition-all duration-300 shadow-sm hover:shadow-md">
                                     <div className="flex items-center gap-4">
@@ -204,7 +205,7 @@ const DetailedProcedures = () => {
                                         </h3>
                                     </div>
                                     <motion.div
-                                        animate={{ rotate: expandedCategory === category.key ? 180 : 0 }}
+                                        animate={{ rotate: expandedCategory.includes(category.key) ? 180 : 0 }}
                                         transition={{ duration: 0.3, ease: "easeInOut" }}
                                     >
                                         <ChevronDown className="w-6 h-6 text-primary" />
@@ -214,7 +215,7 @@ const DetailedProcedures = () => {
 
                             {/* Category Content - Accordion Panel */}
                             <AnimatePresence initial={false}>
-                                {expandedCategory === category.key && (
+                                {expandedCategory.includes(category.key) && (
                                     <motion.div
                                         initial={{ height: 0, opacity: 0 }}
                                         animate={{ height: "auto", opacity: 1 }}
