@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Layout, Building2, Wifi, BedDouble, Stethoscope } from 'lucide-react';
+import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope } from 'lucide-react';
 
 const OurCenterContent = () => {
     // Top 5 Safety Pillars from the website
