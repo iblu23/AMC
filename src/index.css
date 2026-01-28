@@ -135,6 +135,41 @@
     @apply bg-gradient-to-br from-[#efe7f4] via-[#fbf9fd] to-[#e4d8ed] dark:from-[#1c1222] dark:via-[#170f1d] dark:to-[#22142a];
 }
 
+.bg-gradient-glass-purple-teal {
+    background: linear-gradient(
+        135deg,
+        rgba(147, 51, 234, 0.15) 0%,
+        /* Purple */ rgba(79, 209, 197, 0.12) 25%,
+        /* Teal */ rgba(139, 92, 246, 0.1) 50%,
+        /* Purple */ rgba(59, 130, 246, 0.08) 75%,
+        /* Blue */ rgba(168, 85, 247, 0.12) 100% /* Purple */
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow:
+        0 8px 32px 0 rgba(31, 38, 135, 0.15),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
+        0 0 0 1px rgba(147, 51, 234, 0.05);
+}
+
+/* Dark mode variant */
+.dark .bg-gradient-glass-purple-teal {
+    background: linear-gradient(
+        135deg,
+        rgba(147, 51, 234, 0.25) 0%,
+        /* Purple */ rgba(79, 209, 197, 0.2) 25%,
+        /* Teal */ rgba(139, 92, 246, 0.18) 50%,
+        /* Purple */ rgba(59, 130, 246, 0.15) 75%,
+        /* Blue */ rgba(168, 85, 247, 0.22) 100% /* Purple */
+    );
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+        0 8px 32px 0 rgba(0, 0, 0, 0.3),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+        0 0 0 1px rgba(147, 51, 234, 0.1);
+}
+
 .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent;
     -webkit-background-clip: text;
