@@ -7,19 +7,19 @@ const News = () => {
 
     const newsItems = [
         {
-            key: 'tech',
-            date: "15 Sty 2024",
+            key: 'item1',
+            date: "25 Nov 2019",
             image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
         },
         {
-            key: 'office',
-            date: "10 Sty 2024",
-            image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            key: 'item2',
+            date: "13 Nov 2019",
+            image: "https://images.unsplash.com/photo-1551076805-e1869033e561?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
         },
         {
-            key: 'award',
-            date: "5 Sty 2024",
-            image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+            key: 'item3',
+            date: "04 Nov 2018",
+            image: "https://images.unsplash.com/photo-1563884394073-441616c68a41?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
         }
     ];
 

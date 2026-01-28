@@ -44,6 +44,7 @@ const LandingHeader = () => {
         { labelKey: 'nav.procedures', href: '/zabiegi' },
         { labelKey: 'nav.patients', href: '/dla-pacjentow' },
         { labelKey: 'nav.pricing', href: '/cennik' },
+        { labelKey: 'nav.news', href: '/aktualnosci' },
         { labelKey: 'nav.gallery', href: '/galeria' },
         { labelKey: 'nav.contact', href: '/kontakt' },
     ];
@@ -75,8 +76,8 @@ const LandingHeader = () => {
                                     key={item.href}
                                     to={item.href}
                                     className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${location.pathname === item.href
-                                            ? 'bg-primary text-white'
-                                            : 'text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                                        ? 'bg-primary text-white'
+                                        : 'text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                                         }`}
                                 >
                                     {t(item.labelKey)}

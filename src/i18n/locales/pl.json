@@ -7,6 +7,8 @@
     "patients": "Dla Pacjenta",
     "pricing": "Cennik",
     "gallery": "Galeria",
+    "questions": "FAQ",
+    "news": "Aktualności",
     "contact": "Kontakt"
   },
   "buttons": {
@@ -265,18 +267,32 @@
     "title": "Aktualności",
     "seeAll": "Zobacz wszystkie",
     "readMore": "Czytaj więcej",
+    "pageTitle": "Aktualności",
+    "pageSubtitle": "Bądź na bieżąco z wydarzeniami, konferencjami i innowacjami w Art Medical Center.",
     "items": {
-      "tech": {
-        "title": "Nowa technologia w liftingu twarzy",
-        "excerpt": "Wprowadzamy innowacyjną metodę Deep Plane, która zapewnia jeszcze bardziej naturalne rezultaty."
+      "item1": {
+        "title": "Kurs Estetyczny w Akademikliniken Stockholm",
+        "excerpt": "Dr Artur Śliwiński uczestniczył w Kursie Estetycznym w Akademikliniken Stockholm w Szwecji, prowadzonym przez dr Pera Hedena."
       },
-      "office": {
-        "title": "Otwarcie nowego gabinetu",
-        "excerpt": "Z radością informujemy o otwarciu dodatkowego gabinetu konsultacyjnego w naszej klinice."
+      "item2": {
+        "title": "Innowacyjny zabieg w AMC",
+        "excerpt": "AMC było pierwszą placówką w Europie, która przeprowadziła innowacyjną operację ortopedyczną stawu kolanowego. Jesteśmy dumni z tego osiągnięcia."
       },
-      "award": {
-        "title": "Nagroda dla Dr Śliwińskiego",
-        "excerpt": "Nasz główny chirurg otrzymał prestiżową nagrodę za wkład w rozwój chirurgii estetycznej."
+      "item3": {
+        "title": "24. Kongres ISAPS - Miami Beach",
+        "excerpt": "Dr Artur Śliwiński spędził 5 dni na 24. Kongresie ISAPS w Miami na Florydzie, omawiając bezprecedensowy zakres tematów chirurgii estetycznej."
+      },
+      "item4": {
+        "title": "VII Konferencja Szkoleniowa w PUM",
+        "excerpt": "Konferencja pt.: „Nowotwory – naukowo potwierdzona terapia wspierająca profilaktykę i żywienie” odbyła się w Pomorskim Uniwersytecie Medycznym."
+      },
+      "item5": {
+        "title": "7. Międzynarodowe Sympozjum Piersi",
+        "excerpt": "Dzielenie się doświadczeniami i szukanie odpowiedzi na pytanie: jaki rodzaj operacji zadowoli pacjenta? Düsseldorf 2019."
+      },
+      "item6": {
+        "title": "Chirurgia Rekonstrukcyjna i Estetyczna",
+        "excerpt": "Dr Śliwiński stale poszerza swoją wiedzę i doskonali nowe umiejętności w zakresie chirurgii plastycznej, aby oferować najlepszą opiekę."
       }
     }
   },

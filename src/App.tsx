@@ -11,6 +11,8 @@ import PriceList from './pages/PriceList';
 import Gallery from './pages/Gallery';
 import Contact from './pages/Contact';
 
+import NewsPage from './pages/NewsPage';
+
 // Scroll to top on route change
 function ScrollToTop() {
     const { pathname } = useLocation();
@@ -34,6 +36,7 @@ function App() {
                         <Route path="/zabiegi" element={<Procedures />} />
                         <Route path="/dla-pacjentow" element={<ForPatients />} />
                         <Route path="/cennik" element={<PriceList />} />
+                        <Route path="/aktualnosci" element={<NewsPage />} />
                         <Route path="/galeria" element={<Gallery />} />
                         <Route path="/kontakt" element={<Contact />} />
                         <Route path="*" element={<Home />} />

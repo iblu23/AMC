@@ -7,6 +7,8 @@
     "patients": "For Patients",
     "pricing": "Price List",
     "gallery": "Gallery",
+    "questions": "FAQ",
+    "news": "News",
     "contact": "Contact"
   },
   "buttons": {
@@ -262,18 +264,32 @@
     "title": "News",
     "seeAll": "See all",
     "readMore": "Read more",
+    "pageTitle": "Latest News",
+    "pageSubtitle": "Keep up to date with events, conferences, and innovations at Art Medical Center.",
     "items": {
-      "tech": {
-        "title": "New technology in face lifting",
-        "excerpt": "Introducing the innovative Deep Plane method."
+      "item1": {
+        "title": "Aesthetics Course at Akademikliniken Stockholm",
+        "excerpt": "Dr. Artur Śliwiński attended the Aesthetics Course held at Akademikliniken Stockholm in Sweden, hosted by Dr. Per Heden."
       },
-      "office": {
-        "title": "New office opening",
-        "excerpt": "We are happy to announce the opening of an additional office."
+      "item2": {
+        "title": "Innovative Procedure at AMC",
+        "excerpt": "AMC was the first institution in Europe to conduct an innovative orthopaedic knee joint surgery. We are extremely proud of this achievement."
       },
-      "award": {
-        "title": "Award for Dr. Śliwiński",
-        "excerpt": "Our main surgeon received a prestigious award."
+      "item3": {
+        "title": "24th ISAPS Congress - Miami Beach",
+        "excerpt": "Dr. Artur Śliwiński spent 5 days at the 24th ISAPS Congress in Miami, Florida, covering an unprecedented range of aesthetic surgery topics."
+      },
+      "item4": {
+        "title": "VII Learning Conference at PMU",
+        "excerpt": "Conference entitled: 'Tumours – scientifically confirmed therapy supporting prevention and nutrition' held at Pomeranian Medical University."
+      },
+      "item5": {
+        "title": "7th International Breast Symposium",
+        "excerpt": "Sharing experiences and looking for answers to the question: what kind of surgery will satisfy the patient? Düsseldorf 2019."
+      },
+      "item6": {
+        "title": "Reconstructive and Aesthetic Surgery",
+        "excerpt": "Dr. Śliwiński consistently expands his knowledge and masters new skills in the scope of plastic surgery to offer the best care."
       }
     }
   },
