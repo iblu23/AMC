@@ -36,6 +36,7 @@ function App() {
                         <Route path="/cennik" element={<PriceList />} />
                         <Route path="/galeria" element={<Gallery />} />
                         <Route path="/kontakt" element={<Contact />} />
+                        <Route path="*" element={<Home />} />
                     </Routes>
                 </main>
                 <Footer />

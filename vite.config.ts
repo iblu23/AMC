@@ -4,6 +4,7 @@ import react from '@vitejs/plugin-react'
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [react()],
+    base: '/',
     build: {
         target: ['es2015', 'edge88', 'firefox78', 'chrome87', 'safari13'],
         cssTarget: ['chrome87', 'firefox78', 'safari13', 'edge88'],
