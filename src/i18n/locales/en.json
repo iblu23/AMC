@@ -154,11 +154,11 @@
         "transmission": {
           "title": "Image Transmission",
           "desc": "High-resolution cameras enabling real-time consultations and educational purposes without third parties."
+        },
+        "apartment": {
+          "title": "Apartments",
+          "desc": "Private apartment with garage for patients and accompanying persons."
         }
-      },
-      "apartment": {
-        "title": "Apartments",
-        "desc": "Private apartment with garage for patients and accompanying persons."
       }
     }
   },

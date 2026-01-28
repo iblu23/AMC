@@ -157,11 +157,11 @@
         "transmission": {
           "title": "Transmisja Obrazu",
           "desc": "Kamery wysokiej rozdzielczości umożliwiające konsultacje w czasie rzeczywistym i cele edukacyjne bez obecności osób trzecich."
+        },
+        "apartment": {
+          "title": "Apartamenty",
+          "desc": "Prywatny apartament z garażem dla pacjentów i osób towarzyszących."
         }
-      },
-      "apartment": {
-        "title": "Apartamenty",
-        "desc": "Prywatny apartament z garażem dla pacjentów i osób towarzyszących."
       }
     }
   },

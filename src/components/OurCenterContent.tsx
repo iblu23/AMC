@@ -71,6 +71,10 @@ const OurCenterContent = () => {
         {
             key: 'transmission',
             icon: <Wifi className="text-purple-500" size={32} />
+        },
+        {
+            key: 'apartment',
+            icon: <Building2 className="text-amber-500" size={32} />
         }
     ];
 
@@ -268,15 +272,17 @@ const OurCenterContent = () => {
                             </div>
 
                             {/* Decorative elements */}
+                            {/* Decorative elements - Removed as Apartment is now in the main list
                             <div className="absolute -bottom-10 -left-10 bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-xl z-20 max-w-xs hidden md:block border border-slate-100 dark:border-slate-700">
                                 <div className="flex items-center gap-3 mb-2">
                                     <Building2 className="text-primary" />
-                                    <span className="font-bold text-slate-900 dark:text-white">{t('ourCenter.innovation.apartment.title')}</span>
+                                    <span className="font-bold text-slate-900 dark:text-white">{t('ourCenter.innovation.items.apartment.title')}</span>
                                 </div>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    {t('ourCenter.innovation.apartment.desc')}
+                                    {t('ourCenter.innovation.items.apartment.desc')}
                                 </p>
                             </div>
+                            */}
                         </div>
                     </div>
                 </div>
