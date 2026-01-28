@@ -461,3 +461,152 @@ button {
     -webkit-transform: scale(0.98);
   }
 }
+
+/* Security Pillar Card 3D Effects */
+.security-pillar-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  will-change: transform, box-shadow;
+  overflow: hidden;
+}
+
+.dark .security-pillar-card {
+  background: rgba(30, 20, 40, 0.5);
+  border: 1px solid rgba(110, 97, 133, 0.2);
+}
+
+/* Subtle gradient highlight overlay */
+.security-pillar-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 50%,
+    rgba(110, 97, 133, 0.05) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.security-pillar-card:hover::before {
+  opacity: 1;
+}
+
+/* Light reflection effect on hover */
+.security-pillar-card::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.15) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+  transform: translateZ(1px);
+}
+
+.security-pillar-card:hover::after {
+  opacity: 1;
+}
+
+/* Ensure content stays above overlays */
+.security-pillar-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Enhanced hover state with dynamic shadow */
+.security-pillar-card:hover {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-color: rgba(110, 97, 133, 0.3);
+  box-shadow:
+    0 20px 40px -12px rgba(110, 97, 133, 0.35),
+    0 10px 20px -8px rgba(110, 97, 133, 0.25),
+    0 0 60px -15px rgba(110, 97, 133, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.dark .security-pillar-card:hover {
+  background: rgba(40, 30, 50, 0.8);
+  border-color: rgba(110, 97, 133, 0.4);
+  box-shadow:
+    0 20px 40px -12px rgba(110, 97, 133, 0.5),
+    0 10px 20px -8px rgba(110, 97, 133, 0.35),
+    0 0 60px -15px rgba(110, 97, 133, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Mobile optimizations - disable tilt, keep elevation only */
+@media (max-width: 768px) {
+  .security-pillar-card {
+    will-change: transform;
+  }
+  
+  .security-pillar-card:hover {
+    transform: perspective(1000px) translateY(-4px) scale(1.02) !important;
+    -webkit-transform: perspective(1000px) translateY(-4px) scale(1.02) !important;
+    box-shadow:
+      0 12px 24px -8px rgba(110, 97, 133, 0.3),
+      0 6px 12px -4px rgba(110, 97, 133, 0.2);
+  }
+  
+  .dark .security-pillar-card:hover {
+    box-shadow:
+      0 12px 24px -8px rgba(110, 97, 133, 0.4),
+      0 6px 12px -4px rgba(110, 97, 133, 0.3);
+  }
+}
+
+/* Touch device optimizations - simplified effects */
+@media (hover: none) and (pointer: coarse) {
+  .security-pillar-card:hover {
+    transform: perspective(1000px) translateY(0) scale(1) !important;
+    -webkit-transform: perspective(1000px) translateY(0) scale(1) !important;
+  }
+  
+  .security-pillar-card:active {
+    transform: perspective(1000px) translateY(-2px) scale(1.01) !important;
+    -webkit-transform: perspective(1000px) translateY(-2px) scale(1.01) !important;
+    box-shadow:
+      0 8px 16px -6px rgba(110, 97, 133, 0.25),
+      0 4px 8px -3px rgba(110, 97, 133, 0.15);
+  }
+  
+  .security-pillar-card::after {
+    display: none;
+  }
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .security-pillar-card {
+    transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
+  }
+  
+  .security-pillar-card:hover {
+    transform: none !important;
+    -webkit-transform: none !important;
+  }
+}

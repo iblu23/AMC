@@ -16,6 +16,10 @@ const OurCenterContent = () => {
     // State for cycling images
     const [currentSet, setCurrentSet] = useState([0, 1, 2, 3]);
 
+    // State for 3D card tilt effect
+    const [cardTilt, setCardTilt] = useState<{ [key: number]: { rotateX: number; rotateY: number } }>({});
+    const [techCardTilt, setTechCardTilt] = useState<{ [key: number]: { rotateX: number; rotateY: number } }>({});
+
     useEffect(() => {
         if (galleryImages.length <= 4) return;
 
@@ -96,7 +100,7 @@ const OurCenterContent = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ delay: 0.1 }}
-                        className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight mb-8"
+                        className="text-4xl md:text-5xl font-black leading-tight mb-8 text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent"
                     >
                         {t('ourCenter.intro.title')}
                     </motion.h3>
@@ -118,16 +122,20 @@ const OurCenterContent = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                         {/* Video Side */}
                         <div className="lg:col-span-7">
-                            <div className="mb-8">
-                                <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight">
-                                    {t('ourCenter.safety.title').split('\n')[0]}
-                                    <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
-                                        {t('ourCenter.safety.title').split('\n')[1]}
-                                    </span>
+                            {/* Section Title Panel */}
+                            <motion.div
+                                initial={{ opacity: 0, x: -20 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                className="security-pillar-card p-6 rounded-2xl mb-6"
+                            >
+                                <h3 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-3 leading-tight">
+                                    {t('ourCenter.safety.title')}
                                 </h3>
-                                <p className="text-slate-600 dark:text-slate-400 max-w-xl text-lg">{t('ourCenter.safety.subtitle')}</p>
-                            </div>
+                                <p className="text-base text-slate-600 dark:text-slate-400">
+                                    {t('ourCenter.safety.subtitle')}
+                                </p>
+                            </motion.div>
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 whileInView={{ opacity: 1, scale: 1 }}
@@ -157,14 +165,43 @@ const OurCenterContent = () => {
                                     whileInView={{ opacity: 1, x: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ delay: idx * 0.1 }}
-                                    className="group panel-glass-hover p-5 rounded-2xl flex items-center gap-5 cursor-pointer"
+                                    className="group security-pillar-card p-5 rounded-2xl flex items-center gap-5 cursor-pointer"
+                                    style={{
+                                        transform: cardTilt[idx]
+                                            ? `perspective(1000px) translateY(-8px) rotateX(${cardTilt[idx].rotateX}deg) rotateY(${cardTilt[idx].rotateY}deg) scale(1.03)`
+                                            : 'perspective(1000px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1)',
+                                    }}
+                                    onMouseMove={(e) => {
+                                        if (window.innerWidth < 768) return;
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        const x = e.clientX - rect.left;
+                                        const y = e.clientY - rect.top;
+                                        const centerX = rect.width / 2;
+                                        const centerY = rect.height / 2;
+                                        const rotateY = ((x - centerX) / centerX) * 8;
+                                        const rotateX = ((centerY - y) / centerY) * 8;
+                                        setCardTilt(prev => ({ ...prev, [idx]: { rotateX, rotateY } }));
+                                    }}
+                                    onMouseLeave={() => {
+                                        setCardTilt(prev => ({ ...prev, [idx]: { rotateX: 0, rotateY: 0 } }));
+                                    }}
                                 >
-                                    <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
-                                        {pillar.icon}
+                                    <div
+                                        className="relative flex-shrink-0 w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 shadow-lg"
+                                        style={{ transform: 'translateZ(60px)', transformStyle: 'preserve-3d' }}
+                                    >
+                                        <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
+                                        <motion.div
+                                            animate={{ y: [0, -4, 0] }}
+                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                                            className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] group-hover:scale-125 transition-transform duration-500"
+                                        >
+                                            {pillar.icon}
+                                        </motion.div>
                                     </div>
-                                    <div>
-                                        <h4 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight mt-1">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
+                                    <div style={{ transform: 'translateZ(30px)', transformStyle: 'preserve-3d' }}>
+                                        <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
+                                        <p className="text-sm text-slate-500 dark:text-slate-400 leading-tight mt-1">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
                                     </div>
                                 </motion.div>
                             ))}
@@ -210,7 +247,7 @@ const OurCenterContent = () => {
                                     {t('ourCenter.innovation.title').split('\n')[1]}
                                 </span>
                             </h3>
-                            <div className="space-y-8">
+                            <div className="space-y-4">
                                 {techFeatures.map((tech, idx) => (
                                     <motion.div
                                         key={idx}
@@ -218,14 +255,43 @@ const OurCenterContent = () => {
                                         whileInView={{ opacity: 1, x: 0 }}
                                         viewport={{ once: true }}
                                         transition={{ delay: idx * 0.1 }}
-                                        className="flex gap-6"
+                                        className="group security-pillar-card p-5 rounded-2xl flex items-center gap-5 cursor-pointer"
+                                        style={{
+                                            transform: techCardTilt[idx]
+                                                ? `perspective(1000px) translateY(-8px) rotateX(${techCardTilt[idx].rotateX}deg) rotateY(${techCardTilt[idx].rotateY}deg) scale(1.03)`
+                                                : 'perspective(1000px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1)',
+                                        }}
+                                        onMouseMove={(e) => {
+                                            if (window.innerWidth < 768) return;
+                                            const rect = e.currentTarget.getBoundingClientRect();
+                                            const x = e.clientX - rect.left;
+                                            const y = e.clientY - rect.top;
+                                            const centerX = rect.width / 2;
+                                            const centerY = rect.height / 2;
+                                            const rotateY = ((x - centerX) / centerX) * 8;
+                                            const rotateX = ((centerY - y) / centerY) * 8;
+                                            setTechCardTilt(prev => ({ ...prev, [idx]: { rotateX, rotateY } }));
+                                        }}
+                                        onMouseLeave={() => {
+                                            setTechCardTilt(prev => ({ ...prev, [idx]: { rotateX: 0, rotateY: 0 } }));
+                                        }}
                                     >
-                                        <div className="flex-shrink-0 w-16 h-16 bg-white dark:bg-slate-800 rounded-2xl flex items-center justify-center shadow-lg">
-                                            {tech.icon}
+                                        <div
+                                            className="relative flex-shrink-0 w-12 h-12 bg-white/40 dark:bg-white/10 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 backdrop-blur shadow-lg"
+                                            style={{ transform: 'translateZ(60px)', transformStyle: 'preserve-3d' }}
+                                        >
+                                            <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
+                                            <motion.div
+                                                animate={{ y: [0, -4, 0] }}
+                                                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                                                className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] group-hover:scale-125 transition-transform duration-500"
+                                            >
+                                                {tech.icon}
+                                            </motion.div>
                                         </div>
-                                        <div>
-                                            <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t(`ourCenter.innovation.items.${tech.key}.title`)}</h4>
-                                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{t(`ourCenter.innovation.items.${tech.key}.desc`)}</p>
+                                        <div style={{ transform: 'translateZ(30px)', transformStyle: 'preserve-3d' }}>
+                                            <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300">{t(`ourCenter.innovation.items.${tech.key}.title`)}</h4>
+                                            <p className="text-sm text-slate-500 dark:text-slate-400 leading-tight mt-1">{t(`ourCenter.innovation.items.${tech.key}.desc`)}</p>
                                         </div>
                                     </motion.div>
                                 ))}
@@ -294,19 +360,6 @@ const OurCenterContent = () => {
                                     </AnimatePresence>
                                 </div>
                             </div>
-
-                            {/* Decorative elements */}
-                            {/* Decorative elements - Removed as Apartment is now in the main list
-                            <div className="absolute -bottom-10 -left-10 bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-xl z-20 max-w-xs hidden md:block border border-slate-100 dark:border-slate-700">
-                                <div className="flex items-center gap-3 mb-2">
-                                    <Building2 className="text-primary" />
-                                    <span className="font-bold text-slate-900 dark:text-white">{t('ourCenter.innovation.items.apartment.title')}</span>
-                                </div>
-                                <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    {t('ourCenter.innovation.items.apartment.desc')}
-                                </p>
-                            </div>
-                            */}
                         </div>
                     </div>
                 </div>
