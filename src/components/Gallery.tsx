@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { Eye } from 'lucide-react';
+import { GalleryModal } from './GalleryModal';
 
 const Gallery = () => {
     const { t } = useTranslation();
+    const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
     const importedImages = import.meta.glob('../../Gallery/*.jpg', {
         eager: true,
@@ -42,6 +45,7 @@ const Gallery = () => {
                     {images.map((img, index) => (
                         <motion.div
                             key={index}
+                            onClick={() => setSelectedImageIndex(index)}
                             initial={{ opacity: 0, scale: 0.9 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
@@ -67,6 +71,13 @@ const Gallery = () => {
                     ))}
                 </div>
             </div>
+
+            <GalleryModal
+                images={images}
+                initialIndex={selectedImageIndex ?? 0}
+                isOpen={selectedImageIndex !== null}
+                onClose={() => setSelectedImageIndex(null)}
+            />
         </section>
     );
 };
