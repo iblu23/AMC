@@ -60,11 +60,26 @@ const LandingHeader = () => {
                 }`}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className={`rounded-full transition-all duration-300 ${scrolled ? 'glass px-6 py-2' : 'bg-transparent py-2'
-                    }`}>
-                    <div className="flex justify-between items-center">
-                        <div className={`flex-shrink-0 ${scrolled ? 'pr-0.25 mr-0.25 pl-2' : 'pr-0 mr-0 pl-6'}`}>
-                            <Link to="/" className={`flex items-center ${scrolled ? 'gap-0.5' : 'gap-0.125'}`}>
+                <div className="relative px-6 py-3">
+                    {/* Visual border overlay - decorative only, no layout impact */}
+                    <div 
+                        className={`absolute inset-0 rounded-full pointer-events-none transition-all duration-300 ${
+                            scrolled 
+                                ? 'opacity-100 scale-100' 
+                                : 'opacity-0 scale-95'
+                        }`}
+                        style={{
+                            background: 'rgba(255, 255, 255, 0.1)',
+                            backdropFilter: 'blur(12px)',
+                            WebkitBackdropFilter: 'blur(12px)',
+                            border: '1px solid rgba(255, 255, 255, 0.2)',
+                            boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.07)'
+                        }}
+                    />
+                    
+                    <div className="relative flex justify-between items-center">
+                        <div className="flex-shrink-0 -ml-2 -mt-1">
+                            <Link to="/" className="flex items-center">
                                 <img src={logo} alt="Art Medical Center" className="h-10 w-auto" />
                             </Link>
                         </div>
@@ -75,10 +90,11 @@ const LandingHeader = () => {
                                 <Link
                                     key={item.href}
                                     to={item.href}
-                                    className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${location.pathname === item.href
-                                        ? 'bg-primary text-white'
-                                        : 'text-primary/80 hover:text-primary transition-colors'
-                                        }`}
+                                    className={`px-3 py-2 rounded-full text-base font-bold whitespace-nowrap transition-all duration-200 ${
+                                        location.pathname === item.href
+                                            ? 'bg-primary text-white'
+                                            : 'text-primary/80 hover:text-primary transition-colors'
+                                    }`}
                                 >
                                     {t(item.labelKey)}
                                 </Link>
@@ -91,10 +107,11 @@ const LandingHeader = () => {
                                     <button
                                         key={language.code}
                                         onClick={() => handleLanguageChange(language.code)}
-                                        className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${currentLanguage === language.code
-                                            ? 'bg-primary text-white'
-                                            : 'text-primary/70 hover:text-primary'
-                                            }`}
+                                        className={`px-3 py-1 text-sm font-bold rounded-full transition-colors ${
+                                            currentLanguage === language.code
+                                                ? 'bg-primary text-white'
+                                                : 'text-primary/70 hover:text-primary'
+                                        }`}
                                         aria-label={t('language.switcherLabel', { language: language.label })}
                                     >
                                         {language.code.toUpperCase()}
@@ -109,7 +126,10 @@ const LandingHeader = () => {
                                 {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
                             </button>
 
-                            <Link to="/kontakt" className="hidden md:flex items-center justify-center whitespace-nowrap px-6 py-2.5 bg-primary text-white rounded-full font-bold text-sm transition-all shadow-lg shadow-primary/20">
+                            <Link 
+                                to="/kontakt" 
+                                className="hidden md:flex items-center justify-center whitespace-nowrap px-6 py-2.5 bg-primary text-white rounded-full font-bold text-base transition-all shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:scale-105"
+                            >
                                 {t('buttons.bookAppointment')}
                             </Link>
                         </div>
@@ -125,7 +145,7 @@ const LandingHeader = () => {
                             <Link
                                 key={item.href}
                                 to={item.href}
-                                className={`text-lg font-bold py-2 ${location.pathname === item.href ? 'text-primary' : 'text-primary/80'
+                                className={`text-xl font-bold py-2 ${location.pathname === item.href ? 'text-primary' : 'text-primary/80'
                                     }`}
                             >
                                 {t(item.labelKey)}
@@ -136,7 +156,7 @@ const LandingHeader = () => {
                                 <button
                                     key={language.code}
                                     onClick={() => handleLanguageChange(language.code)}
-                                    className={`flex-1 py-3 rounded-xl font-semibold ${currentLanguage === language.code
+                                    className={`flex-1 py-3 rounded-xl font-bold ${currentLanguage === language.code
                                         ? 'bg-primary text-white'
                                         : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                                         }`}

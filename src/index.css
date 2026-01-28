@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -7,17 +7,17 @@
 @layer base {
   :root {
     --background: 290 40% 97%;
-    --foreground: 287 24% 18%;
+    --foreground: 287 24% 15%; /* Darkened for better contrast */
     --primary: 285 24% 36%;
     --primary-foreground: 0 0% 100%;
     --secondary: 285 20% 92%;
-    --secondary-foreground: 285 24% 25%;
+    --secondary-foreground: 285 24% 20%; /* Darkened for better contrast */
     --muted: 285 20% 88%;
-    --muted-foreground: 285 20% 38%;
+    --muted-foreground: 285 20% 30%; /* Darkened for better contrast */
     --accent: 285 30% 68%;
-    --accent-foreground: 285 38% 15%;
+    --accent-foreground: 285 38% 12%; /* Darkened for better contrast */
     --card: 0 0% 100%;
-    --card-foreground: 287 24% 18%;
+    --card-foreground: 287 24% 15%; /* Darkened for better contrast */
     --border: 285 25% 85%;
 
     /* Performance optimization - define reusable color values */
@@ -67,7 +67,8 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Corben', 'Inter', serif;
+    font-weight: 400;
     -webkit-tap-highlight-color: transparent;
     /* Improve font rendering on Windows */
     font-feature-settings: 'kern' 1;
@@ -85,7 +86,7 @@
   h4,
   h5,
   h6 {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Corben', 'Inter', serif;
     /* Prevent text inflation on mobile */
     text-size-adjust: 100%;
     -webkit-text-size-adjust: 100%;
@@ -209,8 +210,8 @@ button {
 
 /* Button Effects with Roboto Font - ENHANCED */
 .btn-premium {
-  font-family: 'Roboto', 'Inter', sans-serif;
-  font-weight: 500;
+  font-family: 'Corben', 'Inter', serif;
+  font-weight: 400;
   letter-spacing: 0.02em;
   position: relative;
   overflow: hidden;

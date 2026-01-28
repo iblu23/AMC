@@ -37,8 +37,8 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['Inter', 'sans-serif'],
-                display: ['Outfit', 'sans-serif'],
+                sans: ['"Corben"', 'Inter', 'serif'],
+                display: ['"Corben"', 'Inter', 'serif'],
             },
             animation: {
                 'float': 'float 6s ease-in-out infinite',
