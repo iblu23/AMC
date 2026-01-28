@@ -37,8 +37,8 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['"Corben"', 'Inter', 'serif'],
-                display: ['"Corben"', 'Inter', 'serif'],
+                sans: ['"Montserrat"', 'Inter', 'sans-serif'],
+                display: ['"Montserrat"', 'Inter', 'sans-serif'],
             },
             animation: {
                 'float': 'float 6s ease-in-out infinite',

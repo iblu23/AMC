@@ -67,7 +67,7 @@
 
     body {
         @apply bg-background text-foreground;
-        font-family: 'Corben', 'Inter', serif;
+        font-family: 'Montserrat', 'Inter', sans-serif;
         font-weight: 400;
         -webkit-tap-highlight-color: transparent;
         /* Improve font rendering on Windows */
@@ -86,7 +86,7 @@
     h4,
     h5,
     h6 {
-        font-family: 'Corben', 'Inter', serif;
+        font-family: 'Montserrat', 'Inter', sans-serif;
         /* Prevent text inflation on mobile */
         text-size-adjust: 100%;
         -webkit-text-size-adjust: 100%;
@@ -212,13 +212,13 @@ button {
     }
 }
 
-/* Button Effects with Corben Font - ENHANCED */
+/* Button Effects with Montserrat Font - ENHANCED */
 .btn-premium {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Corben', 'Inter', serif;
-    font-weight: 400;
+    font-family: 'Montserrat', 'Inter', sans-serif;
+    font-weight: 500;
     letter-spacing: 0.02em;
     position: relative;
     overflow: hidden;
