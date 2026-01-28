@@ -84,5 +84,210 @@
     "switcherLabel": "Zmień język na {{language}}",
     "en": "Angielski",
     "pl": "Polski"
+  },
+  "ourCenter": {
+    "intro": {
+      "welcome": "Witamy w AMC",
+      "title": "Bezpieczeństwo. Technologia. Komfort.",
+      "mission": "Art Medical Center to prywatne centrum medyczne w Szczecinie, zaprojektowane od podstaw zgodnie z najbardziej restrykcyjnymi standardami szpitalnymi. Naszą misją jest łączenie światowej klasy chirurgii plastycznej z absolutnym priorytetem bezpieczeństwa pacjenta."
+    },
+    "video": {
+      "title": "Wideo Art Medical Center"
+    },
+    "safety": {
+      "title": "5 Filarów Bezpieczeństwa AMC",
+      "subtitle": "Rygorystyczne procedury, które chronią Twoje zdrowie.",
+      "pillars": {
+        "sanitary": {
+          "title": "Ścisły Rygor Sanitarny",
+          "desc": "Najwyższe standardy higieny i procedury dezynfekcji."
+        },
+        "verification": {
+          "title": "Weryfikacja Pacjentów",
+          "desc": "Szczegółowa kwalifikacja do zabiegów dla bezpieczeństwa wszystkich."
+        },
+        "isolation": {
+          "title": "Izolacja i Komfort",
+          "desc": "Jednoosobowe sale zapewniające prywatność i bezpieczeństwo."
+        },
+        "staff": {
+          "title": "Dedykowany Personel",
+          "desc": "Nasz zespół pracuje wyłącznie w AMC, minimalizując ryzyko transmisji."
+        },
+        "diagnostics": {
+          "title": "Rozszerzona Diagnostyka",
+          "desc": "Wymóg dodatkowych badań laboratoryjnych dla pełnego obrazu zdrowia."
+        }
+      }
+    },
+    "stats": {
+      "area": {
+        "label": "Powierzchni Medycznej"
+      },
+      "theaters": {
+        "label": "Sale Operacyjne"
+      },
+      "beds": {
+        "label": "Łóżek dla Pacjentów"
+      },
+      "standards": {
+        "label": "Standardy Bezpieczeństwa"
+      }
+    },
+    "innovation": {
+      "tag": "Innowacje",
+      "title": "Inteligentna Klinika\nXXI Wieku",
+      "items": {
+        "integra": {
+          "title": "Inteligentne Sale INTEGRA",
+          "desc": "Cyfrowy system zarządzania salą operacyjną. Sterowanie oświetleniem, obrazem i urządzeniami z jednego panelu, bez odrywania rąk chirurga."
+        },
+        "biocare": {
+          "title": "Powłoki Biocare",
+          "desc": "Ściany i sufity pokryte specjalnymi powłokami z jonami srebra, a uchwyty wykonane z miedzi dla maksymalnej ochrony antybakteryjnej."
+        },
+        "hvac": {
+          "title": "Klimatyzacja i Wentylacja",
+          "desc": "Zaawansowane systemy filtracji powietrza (laminarny przepływ) zapewniające sterylność pola operacyjnego."
+        },
+        "transmission": {
+          "title": "Transmisja Obrazu",
+          "desc": "Kamery wysokiej rozdzielczości umożliwiające konsultacje w czasie rzeczywistym i cele edukacyjne bez obecności osób trzecich."
+        }
+      },
+      "apartment": {
+        "title": "Apartamenty",
+        "desc": "Prywatny apartament z garażem dla pacjentów i osób towarzyszących."
+      }
+    }
+  },
+  "services": {
+    "section": {
+      "tag": "Nasza Oferta",
+      "title": "Kompleksowe podejście do",
+      "titleHighlight": "Twojego Piękna",
+      "allButton": "Wszystkie Zabiegi"
+    },
+    "items": {
+      "plasticSurgery": {
+        "title": "Chirurgia Plastyczna",
+        "desc": "Modelowanie sylwetki, korekta twarzy i zabiegi rekonstrukcyjne na najwyższym poziomie."
+      },
+      "aestheticMedicine": {
+        "title": "Medycyna Estetyczna",
+        "desc": "Rewitalizacja skóry, redukcja zmarszczek i modelowanie ust przy użyciu najlepszych preparatów."
+      },
+      "cosmetology": {
+        "title": "Kosmetologia Hi-Tech",
+        "desc": "Innowacyjne terapie laserowe i zabiegi ujędrniające z wykorzystaniem najnowszych technologii."
+      },
+      "dermatology": {
+        "title": "Dermatologia",
+        "desc": "Kompleksowa diagnostyka skóry i skuteczne leczenie schorzeń dermatologicznych."
+      }
+    },
+    "learnMore": "Dowiedz się więcej"
+  },
+  "pricing": {
+    "title": "Cennik",
+    "titleHighlight": "Zabiegów",
+    "disclaimer": "Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.",
+    "downloadButton": "Pobierz Pełny Cennik PDF",
+    "categories": {
+      "face": "Chirurgia Twarzy",
+      "breast": "Chirurgia Piersi",
+      "body": "Modelowanie Sylwetki"
+    },
+    "items": {
+      "deepPlane": "Deep Plane Face Lift",
+      "eyelids": "Korekcja powiek górnych",
+      "ears": "Korekcja uszu",
+      "implants": "Powiększanie implantami",
+      "lift": "Podniesienie piersi",
+      "reduction": "Redukcja piersi",
+      "tummy": "Plastyka brzucha",
+      "lipo": "Liposukcja (1 okolica)",
+      "arms": "Plastyka ramion"
+    }
+  },
+  "patients": {
+    "title": "Niezbędnik",
+    "titleHighlight": "Pacjenta",
+    "items": {
+      "prep": {
+        "title": "Przygotowanie",
+        "desc": "Dowiedz się jak przygotować się do pierwszej wizyty i planowanego zabiegu."
+      },
+      "recovery": {
+        "title": "Rekonwalescencja",
+        "desc": "Wskazówki dotyczące opieki pooperacyjnej dla szybkiego i bezpiecznego powrotu do formy."
+      },
+      "stay": {
+        "title": "Pobyt w Klinice",
+        "desc": "Zapewniamy najwyższy standard opieki i komfortowy pobyt w naszych apartamentach."
+      },
+      "finance": {
+        "title": "Finansowanie",
+        "desc": "Oferujemy dogodne systemy ratalne dopasowane do Twoich potrzeb."
+      }
+    }
+  },
+  "gallery": {
+    "title": "Nasza",
+    "titleHighlight": "Galeria",
+    "view": "Zobacz"
+  },
+  "contact": {
+    "title": "Bądźmy w",
+    "titleHighlight": "Kontakcie",
+    "info": {
+      "title": "Informacje Kontaktowe",
+      "labels": {
+        "address": "Adres",
+        "phone": "Telefon",
+        "email": "Email",
+        "hours": "Godziny Otwarcia"
+      },
+      "hours": {
+        "weekdays": "Pon - Pt: 09:00 - 20:00",
+        "saturday": "Soboty: 10:00 - 15:00"
+      }
+    },
+    "form": {
+      "name": "Imię i Nazwisko",
+      "email": "Email",
+      "subject": "Temat",
+      "message": "Wiadomość",
+      "submit": "Wyślij Wiadomość"
+    }
+  },
+  "news": {
+    "title": "Aktualności",
+    "seeAll": "Zobacz wszystkie",
+    "readMore": "Czytaj więcej",
+    "items": {
+      "tech": {
+        "title": "Nowa technologia w liftingu twarzy",
+        "excerpt": "Wprowadzamy innowacyjną metodę Deep Plane, która zapewnia jeszcze bardziej naturalne rezultaty."
+      },
+      "office": {
+        "title": "Otwarcie nowego gabinetu",
+        "excerpt": "Z radością informujemy o otwarciu dodatkowego gabinetu konsultacyjnego w naszej klinice."
+      },
+      "award": {
+        "title": "Nagroda dla Dr Śliwińskiego",
+        "excerpt": "Nasz główny chirurg otrzymał prestiżową nagrodę za wkład w rozwój chirurgii estetycznej."
+      }
+    }
+  },
+  "staff": {
+    "title": "Nasz",
+    "titleHighlight": "Zespół",
+    "subtitle": "Poznaj naszych ekspertów, dla których praca jest pasją, a bezpieczeństwo pacjenta najwyższą wartością.",
+    "member": {
+      "name": "Specjalista AMC",
+      "role": "Ekspert AMC",
+      "bio": "Członek zespołu Art Medical Center dbający o najwyższy standard opieki nad pacjentem."
+    }
   }
 }

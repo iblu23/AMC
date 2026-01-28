@@ -1,6 +1,9 @@
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 const Gallery = () => {
+    const { t } = useTranslation();
+
     const importedImages = import.meta.glob('../../Gallery/*.jpg', {
         eager: true,
         import: 'default'
@@ -29,7 +32,7 @@ const Gallery = () => {
                         viewport={{ once: true }}
                         className="text-4xl md:text-5xl font-bold text-primary mb-4"
                     >
-                        Nasza <span className="text-primary">Galeria</span>
+                        {t('gallery.title')} <span className="text-primary">{t('gallery.titleHighlight')}</span>
                     </motion.h2>
                     <div className="h-1 w-20 bg-gradient-to-r from-primary to-[#b99cc9] mx-auto rounded-full mb-6" />
                 </div>
@@ -50,7 +53,7 @@ const Gallery = () => {
                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                             />
                             <div className="absolute inset-0 bg-primary/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                <span className="text-primary-foreground font-bold text-lg tracking-wide">Zobacz</span>
+                                <span className="text-primary-foreground font-bold text-lg tracking-wide">{t('gallery.view')}</span>
                             </div>
                         </motion.div>
                     ))}

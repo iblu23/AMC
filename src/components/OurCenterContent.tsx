@@ -1,44 +1,43 @@
 import { motion } from 'framer-motion';
 import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const OurCenterContent = () => {
+    const { t } = useTranslation();
+
     // Top 5 Safety Pillars from the website
     const safetyPillars = [
-        { icon: <ShieldCheck size={28} />, title: "Ścisły Rygor Sanitarny", desc: "Najwyższe standardy higieny i procedury dezynfekcji." },
-        { icon: <UserCheck size={28} />, title: "Weryfikacja Pacjentów", desc: "Szczegółowa kwalifikacja do zabiegów dla bezpieczeństwa wszystkich." },
-        { icon: <BedDouble size={28} />, title: "Izolacja i Komfort", desc: "Jednoosobowe sale zapewniające prywatność i bezpieczeństwo." },
-        { icon: <Stethoscope size={28} />, title: "Dedykowany Personel", desc: "Nasz zespół pracuje wyłącznie w AMC, minimalizując ryzyko transmisji." },
-        { icon: <Microscope size={28} />, title: "Rozszerzona Diagnostyka", desc: "Wymóg dodatkowych badań laboratoryjnych dla pełnego obrazu zdrowia." },
+        { icon: <ShieldCheck size={28} />, key: 'sanitary' },
+        { icon: <UserCheck size={28} />, key: 'verification' },
+        { icon: <BedDouble size={28} />, key: 'isolation' },
+        { icon: <Stethoscope size={28} />, key: 'staff' },
+        { icon: <Microscope size={28} />, key: 'diagnostics' },
     ];
 
     // Facility Stats
     const facilityStats = [
-        { value: "1400", unit: "m²", label: "Powierzchni Medycznej" },
-        { value: "2", unit: "", label: "Sale Operacyjne" },
-        { value: "16", unit: "", label: "Łóżek dla Pacjentów" },
-        { value: "ISO", unit: "", label: "Standardy Bezpieczeństwa" },
+        { value: "1400", unit: "m²", key: 'area' },
+        { value: "2", unit: "", key: 'theaters' },
+        { value: "16", unit: "", key: 'beds' },
+        { value: "ISO", unit: "", key: 'standards' },
     ];
 
     // Technology Features
     const techFeatures = [
         {
-            title: "Inteligentne Sale INTEGRA",
-            desc: "Cyfrowy system zarządzania salą operacyjną. Sterowanie oświetleniem, obrazem i urządzeniami z jednego panelu, bez odrywania rąk chirurga.",
+            key: 'integra',
             icon: <MonitorPlay className="text-blue-500" size={32} />
         },
         {
-            title: "Powłoki Biocare",
-            desc: "Ściany i sufity pokryte specjalnymi powłokami z jonami srebra, a uchwyty wykonane z miedzi dla maksymalnej ochrony antybakteryjnej.",
+            key: 'biocare',
             icon: <ShieldCheck className="text-emerald-500" size={32} />
         },
         {
-            title: "Klimatyzacja i Wentylacja",
-            desc: "Zaawansowane systemy filtracji powietrza (laminarny przepływ) zapewniające sterylność pola operacyjnego.",
+            key: 'hvac',
             icon: <Thermometer className="text-rose-500" size={32} />
         },
         {
-            title: "Transmisja Obrazu",
-            desc: "Kamery wysokiej rozdzielczości umożliwiające konsultacje w czasie rzeczywistym i cele edukacyjne bez obecności osób trzecich.",
+            key: 'transmission',
             icon: <Wifi className="text-purple-500" size={32} />
         }
     ];
@@ -54,7 +53,7 @@ const OurCenterContent = () => {
                         viewport={{ once: true }}
                         className="text-primary font-bold tracking-[0.2em] uppercase mb-4"
                     >
-                        Witamy w AMC
+                        {t('ourCenter.intro.welcome')}
                     </motion.h2>
                     <motion.h3
                         initial={{ opacity: 0, y: 20 }}
@@ -63,7 +62,7 @@ const OurCenterContent = () => {
                         transition={{ delay: 0.1 }}
                         className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight mb-8"
                     >
-                        Bezpieczeństwo. Technologia. <span className="text-gradient">Komfort.</span>
+                        {t('ourCenter.intro.title')}
                     </motion.h3>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
@@ -72,7 +71,7 @@ const OurCenterContent = () => {
                         transition={{ delay: 0.2 }}
                         className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed"
                     >
-                        Art Medical Center to prywatne centrum medyczne w Szczecinie, zaprojektowane od podstaw zgodnie z najbardziej restrykcyjnymi standardami szpitalnymi. Naszą misją jest łączenie światowej klasy chirurgii plastycznej z absolutnym priorytetem bezpieczeństwa pacjenta.
+                        {t('ourCenter.intro.mission')}
                     </motion.p>
                 </div>
             </section>
@@ -93,7 +92,7 @@ const OurCenterContent = () => {
                                 <iframe
                                     className="absolute inset-0 h-full w-full"
                                     src="https://www.youtube.com/embed/XbMxDeFye3Y?rel=0"
-                                    title="Wideo Art Medical Center"
+                                    title={t('ourCenter.video.title')}
                                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                     allowFullScreen
                                 />
@@ -107,8 +106,8 @@ const OurCenterContent = () => {
             <section className="bg-slate-50 dark:bg-slate-900/50 py-8 rounded-[3rem]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-16">
-                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">5 Filarów Bezpieczeństwa AMC</h3>
-                        <p className="text-slate-500 dark:text-slate-400">Rygorystyczne procedury, które chronią Twoje zdrowie.</p>
+                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">{t('ourCenter.safety.title')}</h3>
+                        <p className="text-slate-500 dark:text-slate-400">{t('ourCenter.safety.subtitle')}</p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
                         {safetyPillars.map((pillar, idx) => (
@@ -123,15 +122,15 @@ const OurCenterContent = () => {
                                 <div className="w-14 h-14 mx-auto bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4">
                                     {pillar.icon}
                                 </div>
-                                <h4 className="font-bold text-slate-900 dark:text-white mb-2">{pillar.title}</h4>
-                                <p className="text-sm text-slate-600 dark:text-slate-400">{pillar.desc}</p>
+                                <h4 className="font-bold text-slate-900 dark:text-white mb-2">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
+                                <p className="text-sm text-slate-600 dark:text-slate-400">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
                             </motion.div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* 3. Facility Stats */}
+            {/* 4. Facility Stats */}
             <section>
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
@@ -147,7 +146,7 @@ const OurCenterContent = () => {
                                     {stat.value}<span className="text-2xl ml-1">{stat.unit}</span>
                                 </div>
                                 <div className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    {stat.label}
+                                    {t(`ourCenter.stats.${stat.key}.label`)}
                                 </div>
                             </motion.div>
                         ))}
@@ -155,14 +154,14 @@ const OurCenterContent = () => {
                 </div>
             </section>
 
-            {/* 4. Technology Grid */}
+            {/* 5. Technology Grid */}
             <section className="relative overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                         <div>
-                            <h2 className="text-primary font-bold tracking-widest uppercase mb-4">Innowacje</h2>
-                            <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-8">
-                                Inteligentna Klinika <br />XXI Wieku
+                            <h2 className="text-primary font-bold tracking-widest uppercase mb-4">{t('ourCenter.innovation.tag')}</h2>
+                            <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-8 whitespace-pre-line">
+                                {t('ourCenter.innovation.title')}
                             </h3>
                             <div className="space-y-8">
                                 {techFeatures.map((tech, idx) => (
@@ -178,8 +177,8 @@ const OurCenterContent = () => {
                                             {tech.icon}
                                         </div>
                                         <div>
-                                            <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{tech.title}</h4>
-                                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{tech.desc}</p>
+                                            <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{t(`ourCenter.innovation.items.${tech.key}.title`)}</h4>
+                                            <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{t(`ourCenter.innovation.items.${tech.key}.desc`)}</p>
                                         </div>
                                     </motion.div>
                                 ))}
@@ -196,10 +195,10 @@ const OurCenterContent = () => {
                             <div className="absolute -bottom-10 -left-10 bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-xl z-20 max-w-xs hidden md:block border border-slate-100 dark:border-slate-700">
                                 <div className="flex items-center gap-3 mb-2">
                                     <Building2 className="text-primary" />
-                                    <span className="font-bold text-slate-900 dark:text-white">Apartamenty</span>
+                                    <span className="font-bold text-slate-900 dark:text-white">{t('ourCenter.innovation.apartment.title')}</span>
                                 </div>
                                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                                    Prywatny apartament z garażem dla pacjentów i osób towarzyszących.
+                                    {t('ourCenter.innovation.apartment.desc')}
                                 </p>
                             </div>
                         </div>

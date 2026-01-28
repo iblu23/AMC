@@ -1,7 +1,10 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 const StaffPage = () => {
+    const { t } = useTranslation();
+
     const teamImages = useMemo(() => {
         const imports = import.meta.glob('../../team/*.jpg', {
             eager: true,
@@ -14,10 +17,10 @@ const StaffPage = () => {
     }, []);
 
     const specialists = teamImages.map((image, index) => ({
-        name: `Specjalista AMC ${index + 1}`,
-        role: 'Ekspert AMC',
+        name: `${t('staff.member.name')} ${index + 1}`,
+        role: t('staff.member.role'),
         image,
-        bio: 'Członek zespołu Art Medical Center dbający o najwyższy standard opieki nad pacjentem.'
+        bio: t('staff.member.bio')
     }));
 
     return (
@@ -25,10 +28,10 @@ const StaffPage = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
                     <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white mb-6">
-                        Nasz <span className="text-gradient">Zespół</span>
+                        {t('staff.title')} <span className="text-gradient">{t('staff.titleHighlight')}</span>
                     </h1>
                     <p className="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
-                        Poznaj naszych ekspertów, dla których praca jest pasją, a bezpieczeństwo pacjenta najwyższą wartością.
+                        {t('staff.subtitle')}
                     </p>
                 </div>
 

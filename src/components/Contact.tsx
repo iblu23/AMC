@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const Contact = () => {
+    const { t } = useTranslation();
+
     return (
         <section id="kontakt" className="py-6 bg-background relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -12,7 +15,7 @@ const Contact = () => {
                         viewport={{ once: true }}
                         className="text-4xl md:text-5xl font-bold text-primary mb-4"
                     >
-                        Bądźmy w <span className="text-primary">Kontakcie</span>
+                        {t('contact.title')} <span className="text-primary">{t('contact.titleHighlight')}</span>
                     </motion.h2>
                     <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
                 </div>
@@ -25,15 +28,15 @@ const Contact = () => {
                         transition={{ duration: 0.8 }}
                         className="bg-card/80 dark:bg-card/60 p-12 rounded-3xl shadow-xl border border-primary/10"
                     >
-                        <h3 className="text-2xl font-bold text-primary mb-8">Informacje Kontaktowe</h3>
+                        <h3 className="text-2xl font-bold text-primary mb-8">{t('contact.info.title')}</h3>
                         <div className="space-y-8">
                             <div className="flex items-start gap-4">
                                 <div className="w-12 h-12 bg-card/90 text-primary rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
                                     <MapPin size={24} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">Adres</p>
-                                    <p className="text-[#5a4565]">ul. Więckowskiego 1b/3, 70-411 Szczecin</p>
+                                    <p className="font-bold text-primary">{t('contact.info.labels.address')}</p>
+                                    <p className="text-[#5a4565]">{t('footer.address')}</p>
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
@@ -41,8 +44,8 @@ const Contact = () => {
                                     <Phone size={24} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">Telefon</p>
-                                    <p className="text-[#5a4565]">+48 91 488 44 44</p>
+                                    <p className="font-bold text-primary">{t('contact.info.labels.phone')}</p>
+                                    <p className="text-[#5a4565]">{t('footer.phone')}</p>
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
@@ -50,8 +53,8 @@ const Contact = () => {
                                     <Mail size={24} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">Email</p>
-                                    <p className="text-[#5a4565]">info@artmedicalcenter.eu</p>
+                                    <p className="font-bold text-primary">{t('contact.info.labels.email')}</p>
+                                    <p className="text-[#5a4565]">{t('footer.email')}</p>
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
@@ -59,9 +62,9 @@ const Contact = () => {
                                     <Clock size={24} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">Godziny Otwarcia</p>
-                                    <p className="text-[#5a4565]">Pon - Pt: 09:00 - 20:00</p>
-                                    <p className="text-[#5a4565]">Soboty: 10:00 - 15:00</p>
+                                    <p className="font-bold text-primary">{t('contact.info.labels.hours')}</p>
+                                    <p className="text-[#5a4565]">{t('contact.info.hours.weekdays')}</p>
+                                    <p className="text-[#5a4565]">{t('contact.info.hours.saturday')}</p>
                                 </div>
                             </div>
                         </div>
@@ -75,13 +78,13 @@ const Contact = () => {
                     >
                         <form className="space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <input type="text" placeholder="Imię i Nazwisko" className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
-                                <input type="email" placeholder="Email" className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
+                                <input type="text" placeholder={t('contact.form.name')} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
+                                <input type="email" placeholder={t('contact.form.email')} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
                             </div>
-                            <input type="text" placeholder="Temat" className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
-                            <textarea placeholder="Wiadomość" rows={5} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors resize-none"></textarea>
+                            <input type="text" placeholder={t('contact.form.subject')} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
+                            <textarea placeholder={t('contact.form.message')} rows={5} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors resize-none"></textarea>
                             <button className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl transition-all hover:scale-[1.02]">
-                                Wyślij Wiadomość
+                                {t('contact.form.submit')}
                             </button>
                         </form>
                     </motion.div>

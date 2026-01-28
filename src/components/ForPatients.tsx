@@ -1,27 +1,26 @@
 import { motion } from 'framer-motion';
 import { ClipboardList, Bed, Coffee, CreditCard } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const ForPatients = () => {
+    const { t } = useTranslation();
+
     const info = [
         {
             icon: <ClipboardList size={32} />,
-            title: "Przygotowanie",
-            desc: "Dowiedz się jak przygotować się do pierwszej wizyty i planowanego zabiegu."
+            key: 'prep'
         },
         {
             icon: <Bed size={32} />,
-            title: "Rekonwalescencja",
-            desc: "Wskazówki dotyczące opieki pooperacyjnej dla szybkiego i bezpiecznego powrotu do formy."
+            key: 'recovery'
         },
         {
             icon: <Coffee size={32} />,
-            title: "Pobyt w Klinice",
-            desc: "Zapewniamy najwyższy standard opieki i komfortowy pobyt w naszych apartamentach."
+            key: 'stay'
         },
         {
             icon: <CreditCard size={32} />,
-            title: "Finansowanie",
-            desc: "Oferujemy dogodne systemy ratalne dopasowane do Twoich potrzeb."
+            key: 'finance'
         }
     ];
 
@@ -35,7 +34,7 @@ const ForPatients = () => {
                         viewport={{ once: true }}
                         className="text-4xl md:text-5xl font-bold text-primary mb-4"
                     >
-                        Niezbędnik <span className="text-primary">Pacjenta</span>
+                        {t('patients.title')} <span className="text-primary">{t('patients.titleHighlight')}</span>
                     </motion.h2>
                     <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
                 </div>
@@ -53,8 +52,8 @@ const ForPatients = () => {
                             <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
                                 {item.icon}
                             </div>
-                            <h3 className="text-xl font-bold text-primary mb-4">{item.title}</h3>
-                            <p className="text-[#5a4565] text-sm">{item.desc}</p>
+                            <h3 className="text-xl font-bold text-primary mb-4">{t(`patients.items.${item.key}.title`)}</h3>
+                            <p className="text-[#5a4565] text-sm">{t(`patients.items.${item.key}.desc`)}</p>
                         </motion.div>
                     ))}
                 </div>

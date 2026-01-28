@@ -5,6 +5,10 @@ export default {
         "./src/**/*.{js,ts,jsx,tsx}",
     ],
     darkMode: 'class',
+    safelist: [
+        'will-change-transform',
+        'will-change-opacity',
+    ],
     theme: {
         extend: {
             colors: {

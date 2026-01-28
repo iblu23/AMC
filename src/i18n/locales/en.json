@@ -84,5 +84,207 @@
     "switcherLabel": "Change language to {{language}}",
     "en": "English",
     "pl": "Polish"
+  },
+  "ourCenter": {
+    "intro": {
+      "welcome": "Welcome to AMC",
+      "title": "Safety. Technology. Comfort.",
+      "mission": "Art Medical Center is a private medical center in Szczecin, designed from the ground up according to the strictest hospital standards. Our mission is to combine world-class plastic surgery with the absolute priority of patient safety."
+    },
+    "safety": {
+      "title": "5 Pillars of AMC Safety",
+      "subtitle": "Rigorous procedures that protect your health.",
+      "pillars": {
+        "sanitary": {
+          "title": "Strict Sanitary Rigor",
+          "desc": "Highest hygiene standards and disinfection procedures."
+        },
+        "verification": {
+          "title": "Patient Verification",
+          "desc": "Detailed qualification for procedures for everyone's safety."
+        },
+        "isolation": {
+          "title": "Isolation & Comfort",
+          "desc": "Single rooms ensuring privacy and safety."
+        },
+        "staff": {
+          "title": "Dedicated Staff",
+          "desc": "Our team works exclusively at AMC, minimizing transmission risk."
+        },
+        "diagnostics": {
+          "title": "Extended Diagnostics",
+          "desc": "Requirement of additional laboratory tests for a full health picture."
+        }
+      }
+    },
+    "stats": {
+      "area": {
+        "label": "Medical Area"
+      },
+      "theaters": {
+        "label": "Operating Rooms"
+      },
+      "beds": {
+        "label": "Patient Beds"
+      },
+      "standards": {
+        "label": "Safety Standards"
+      }
+    },
+    "innovation": {
+      "tag": "Innovations",
+      "title": "Intelligent Clinic\nof the 21st Century",
+      "items": {
+        "integra": {
+          "title": "INTEGRA Smart Rooms",
+          "desc": "Digital operating room management system. Control lighting, image and devices from one panel without interrupting the surgeon."
+        },
+        "biocare": {
+          "title": "Biocare Coatings",
+          "desc": "Walls and ceilings covered with special silver-ion coatings, and copper handles for maximum antibacterial protection."
+        },
+        "hvac": {
+          "title": "AC & Ventilation",
+          "desc": "Advanced air filtration systems (laminar flow) ensuring sterility of the operating field."
+        },
+        "transmission": {
+          "title": "Image Transmission",
+          "desc": "High-resolution cameras enabling real-time consultations and educational purposes without third parties."
+        }
+      },
+      "apartment": {
+        "title": "Apartments",
+        "desc": "Private apartment with garage for patients and accompanying persons."
+      }
+    }
+  },
+  "services": {
+    "section": {
+      "tag": "Our Offer",
+      "title": "Comprehensive approach to",
+      "titleHighlight": "Your Beauty",
+      "allButton": "All Procedures"
+    },
+    "items": {
+      "plasticSurgery": {
+        "title": "Plastic Surgery",
+        "desc": "Body contouring, face correction and reconstructive procedures at the highest level."
+      },
+      "aestheticMedicine": {
+        "title": "Aesthetic Medicine",
+        "desc": "Skin revitalization, wrinkle reduction and lip modeling using the best preparations."
+      },
+      "cosmetology": {
+        "title": "Hi-Tech Cosmetology",
+        "desc": "Innovative laser therapies and firming treatments using the latest technologies."
+      },
+      "dermatology": {
+        "title": "Dermatology",
+        "desc": "Comprehensive skin diagnostics and effective treatment of dermatological conditions."
+      }
+    },
+    "learnMore": "Learn more"
+  },
+  "pricing": {
+    "title": "Treatment",
+    "titleHighlight": "Price List",
+    "disclaimer": "Prices are indicative and may change after consultation.",
+    "downloadButton": "Download Full Price List PDF",
+    "categories": {
+      "face": "Facial Surgery",
+      "breast": "Breast Surgery",
+      "body": "Body Contouring"
+    },
+    "items": {
+      "deepPlane": "Deep Plane Face Lift",
+      "eyelids": "Upper eyelid correction",
+      "ears": "Ear correction",
+      "implants": "Breast augmentation with implants",
+      "lift": "Breast lift",
+      "reduction": "Breast reduction",
+      "tummy": "Tummy tuck",
+      "lipo": "Liposuction (1 area)",
+      "arms": "Arm lift"
+    }
+  },
+  "patients": {
+    "title": "Patient",
+    "titleHighlight": "Essentials",
+    "items": {
+      "prep": {
+        "title": "Preparation",
+        "desc": "Learn how to prepare for your first visit and planned procedure."
+      },
+      "recovery": {
+        "title": "Recovery",
+        "desc": "Tips for postoperative care for a quick and safe return to form."
+      },
+      "stay": {
+        "title": "Stay at Clinic",
+        "desc": "We ensure the highest standard of care and a comfortable stay in our apartments."
+      },
+      "finance": {
+        "title": "Financing",
+        "desc": "We offer convenient installment systems tailored to your needs."
+      }
+    }
+  },
+  "gallery": {
+    "title": "Our",
+    "titleHighlight": "Gallery",
+    "view": "View"
+  },
+  "contact": {
+    "title": "Let's be in",
+    "titleHighlight": "Touch",
+    "info": {
+      "title": "Contact Information",
+      "labels": {
+        "address": "Address",
+        "phone": "Phone",
+        "email": "Email",
+        "hours": "Opening Hours"
+      },
+      "hours": {
+        "weekdays": "Mon - Fri: 09:00 - 20:00",
+        "saturday": "Saturdays: 10:00 - 15:00"
+      }
+    },
+    "form": {
+      "name": "Name and Surname",
+      "email": "Email",
+      "subject": "Subject",
+      "message": "Message",
+      "submit": "Send Message"
+    }
+  },
+  "news": {
+    "title": "News",
+    "seeAll": "See all",
+    "readMore": "Read more",
+    "items": {
+      "tech": {
+        "title": "New technology in face lifting",
+        "excerpt": "Introducing the innovative Deep Plane method."
+      },
+      "office": {
+        "title": "New office opening",
+        "excerpt": "We are happy to announce the opening of an additional office."
+      },
+      "award": {
+        "title": "Award for Dr. Śliwiński",
+        "excerpt": "Our main surgeon received a prestigious award."
+      }
+    }
+  },
+  "staff": {
+    "title": "Our",
+    "titleHighlight": "Team",
+    "subtitle": "Meet our experts for whom work is a passion, and patient safety is the highest value.",
+    "member": {
+      "name": "AMC Specialist",
+      "role": "AMC Expert",
+      "bio": "Member of the Art Medical Center team ensuring the highest standard of patient care."
+    }
   }
 }

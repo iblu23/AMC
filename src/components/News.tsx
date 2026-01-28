@@ -1,24 +1,24 @@
 import { motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const News = () => {
+    const { t } = useTranslation();
+
     const newsItems = [
         {
-            title: "Nowa technologia w liftingu twarzy",
+            key: 'tech',
             date: "15 Sty 2024",
-            excerpt: "Wprowadzamy innowacyjną metodę Deep Plane, która zapewnia jeszcze bardziej naturalne rezultaty.",
             image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
         },
         {
-            title: "Otwarcie nowego gabinetu",
+            key: 'office',
             date: "10 Sty 2024",
-            excerpt: "Z radością informujemy o otwarciu dodatkowego gabinetu konsultacyjnego w naszej klinice.",
             image: "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
         },
         {
-            title: "Nagroda dla Dr Śliwińskiego",
+            key: 'award',
             date: "5 Sty 2024",
-            excerpt: "Nasz główny chirurg otrzymał prestiżową nagrodę za wkład w rozwój chirurgii estetycznej.",
             image: "https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
         }
     ];
@@ -34,7 +34,7 @@ const News = () => {
                             viewport={{ once: true }}
                             className="text-4xl md:text-5xl font-bold mb-4"
                         >
-                            Aktualności
+                            {t('news.title')}
                         </motion.h2>
                         <div className="h-1 w-20 bg-gradient-purple rounded-full" />
                     </div>
@@ -45,7 +45,7 @@ const News = () => {
                         viewport={{ once: true }}
                         className="text-primary hover:text-primary/80 flex items-center gap-2 transition-colors"
                     >
-                        Zobacz wszystkie <ArrowRight size={20} />
+                        {t('news.seeAll')} <ArrowRight size={20} />
                     </motion.a>
                 </div>
 
@@ -63,7 +63,7 @@ const News = () => {
                             <div className="relative overflow-hidden rounded-3xl aspect-[4/3] mb-6">
                                 <img
                                     src={item.image}
-                                    alt={item.title}
+                                    alt={t(`news.items.${item.key}.title`)}
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60" />
@@ -73,13 +73,13 @@ const News = () => {
                                 </div>
                             </div>
                             <h3 className="px-6 text-xl font-bold mb-3 group-hover:text-primary transition-colors">
-                                {item.title}
+                                {t(`news.items.${item.key}.title`)}
                             </h3>
                             <p className="px-6 text-[#5a4565] text-sm leading-relaxed mb-4">
-                                {item.excerpt}
+                                {t(`news.items.${item.key}.excerpt`)}
                             </p>
                             <span className="px-6 pb-6 text-sm font-medium text-primary flex items-center gap-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-                                Czytaj więcej <ArrowRight size={16} />
+                                {t('news.readMore')} <ArrowRight size={16} />
                             </span>
                         </motion.a>
                     ))}

@@ -1,26 +1,29 @@
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 
 const Pricing = () => {
+    const { t } = useTranslation();
+
     const prices = [
         {
-            category: "Chirurgia Twarzy", items: [
-                { name: "Deep Plane Face Lift", price: "od 25 000 zł" },
-                { name: "Korekcja powiek górnych", price: "od 5 000 zł" },
-                { name: "Korekcja uszu", price: "od 4 500 zł" }
+            category: t('pricing.categories.face'), items: [
+                { name: t('pricing.items.deepPlane'), price: "od 25 000 zł" },
+                { name: t('pricing.items.eyelids'), price: "od 5 000 zł" },
+                { name: t('pricing.items.ears'), price: "od 4 500 zł" }
             ]
         },
         {
-            category: "Chirurgia Piersi", items: [
-                { name: "Powiększanie implantami", price: "od 18 000 zł" },
-                { name: "Podniesienie piersi", price: "od 15 000 zł" },
-                { name: "Redukcja piersi", price: "od 16 000 zł" }
+            category: t('pricing.categories.breast'), items: [
+                { name: t('pricing.items.implants'), price: "od 18 000 zł" },
+                { name: t('pricing.items.lift'), price: "od 15 000 zł" },
+                { name: t('pricing.items.reduction'), price: "od 16 000 zł" }
             ]
         },
         {
-            category: "Modelowanie Sylwetki", items: [
-                { name: "Plastyka brzucha", price: "od 18 000 zł" },
-                { name: "Liposukcja (1 okolica)", price: "od 7 000 zł" },
-                { name: "Plastyka ramion", price: "od 10 000 zł" }
+            category: t('pricing.categories.body'), items: [
+                { name: t('pricing.items.tummy'), price: "od 18 000 zł" },
+                { name: t('pricing.items.lipo'), price: "od 7 000 zł" },
+                { name: t('pricing.items.arms'), price: "od 10 000 zł" }
             ]
         }
     ];
@@ -35,10 +38,10 @@ const Pricing = () => {
                         viewport={{ once: true }}
                         className="text-4xl md:text-5xl font-bold text-primary mb-4"
                     >
-                        Cennik <span className="text-primary">Zabiegów</span>
+                        {t('pricing.title')} <span className="text-primary">{t('pricing.titleHighlight')}</span>
                     </motion.h2>
                     <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
-                    <p className="text-[#5a4565] italic">Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.</p>
+                    <p className="text-[#5a4565] italic">{t('pricing.disclaimer')}</p>
                 </div>
 
                 <div className="space-y-12">
@@ -66,7 +69,7 @@ const Pricing = () => {
 
                 <div className="mt-16 text-center">
                     <button className="bg-primary text-primary-foreground px-10 py-4 rounded-full font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-105">
-                        Pobierz Pełny Cennik PDF
+                        {t('pricing.downloadButton')}
                     </button>
                 </div>
             </div>
