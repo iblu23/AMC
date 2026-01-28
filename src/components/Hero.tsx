@@ -98,7 +98,7 @@ const Hero = () => {
                                     }}
                                     transition={{ type: "spring", stiffness: 400, damping: 15 }}
                                     style={{ transformStyle: "preserve-3d" }}
-                                    className="group relative flex flex-col items-center gap-3 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/40 dark:border-white/10 shadow-xl shadow-primary/5 backdrop-blur-md px-3 py-5 cursor-pointer"
+                                    className="group panel-glass-hover flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer"
                                 >
                                     <div
                                         className="relative w-10 h-10 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"

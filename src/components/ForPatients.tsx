@@ -47,7 +47,7 @@ const ForPatients = () => {
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
-                            className="bg-card p-8 rounded-3xl shadow-lg border border-primary/10 hover:border-primary/40 transition-colors text-center"
+                            className="panel-glass-hover p-8 rounded-3xl text-center cursor-pointer"
                         >
                             <div className="w-16 h-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
                                 {item.icon}

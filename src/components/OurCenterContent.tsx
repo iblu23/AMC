@@ -147,7 +147,7 @@ const OurCenterContent = () => {
                                     whileInView={{ opacity: 1, x: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ delay: idx * 0.1 }}
-                                    className="group bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-all hover:shadow-md flex items-center gap-5"
+                                    className="group panel-glass-hover p-5 rounded-2xl flex items-center gap-5 cursor-pointer"
                                 >
                                     <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
                                         {pillar.icon}

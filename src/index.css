@@ -73,6 +73,17 @@
   backdrop-filter: blur(12px);
 }
 
+.panel-glass-hover {
+  @apply transition-all duration-500 relative bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-transparent;
+}
+
+.panel-glass-hover:hover {
+  @apply bg-white/80 dark:bg-[#1a0f24]/80 backdrop-blur-2xl border-white/40 dark:border-primary/30 shadow-2xl z-10;
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+  transform: translateY(-8px) scale(1.03) rotateX(2deg);
+}
+
 .bg-gradient-medical {
   @apply bg-gradient-to-br from-[#efe7f4] via-[#fbf9fd] to-[#e4d8ed] dark:from-[#1c1222] dark:via-[#170f1d] dark:to-[#22142a];
 }

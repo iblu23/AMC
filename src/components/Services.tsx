@@ -53,9 +53,9 @@ const Services = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
-                            className="group p-10 rounded-[2.5rem] bg-white/80 dark:bg-[#201526] border border-[#e1d3eb] dark:border-[#36233f] hover:border-primary/40 dark:hover:border-primary/40 hover:scale-[1.03] transition-all duration-300 backdrop-blur-sm"
+                            className="group panel-glass-hover p-10 rounded-[2.5rem] cursor-pointer"
                         >
-                            <div className="w-16 h-16 rounded-2xl bg-white/80 dark:bg-[#2b1b34] shadow-xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform backdrop-blur">
+                            <div className="w-16 h-16 rounded-2xl bg-white/40 dark:bg-white/10 shadow-xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform backdrop-blur">
                                 {service.icon}
                             </div>
                             <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4">{t(`services.items.${service.key}.title`)}</h4>
