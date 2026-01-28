@@ -1,17 +1,28 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
-import Home from './pages/Home';
-import OurCenter from './pages/OurCenter';
-import StaffPage from './pages/Staff';
-import Procedures from './pages/Procedures';
-import ForPatients from './pages/ForPatients';
-import PriceList from './pages/PriceList';
-import Gallery from './pages/Gallery';
-import Contact from './pages/Contact';
 
-import NewsPage from './pages/NewsPage';
+// Lazy load all pages for better code splitting
+const Home = lazy(() => import('./pages/Home'));
+const OurCenter = lazy(() => import('./pages/OurCenter'));
+const StaffPage = lazy(() => import('./pages/Staff'));
+const Procedures = lazy(() => import('./pages/Procedures'));
+const ForPatients = lazy(() => import('./pages/ForPatients'));
+const PriceList = lazy(() => import('./pages/PriceList'));
+const Gallery = lazy(() => import('./pages/Gallery'));
+const Contact = lazy(() => import('./pages/Contact'));
+const NewsPage = lazy(() => import('./pages/NewsPage'));
+
+// Loading component
+const PageLoader = () => (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-slate-600 dark:text-slate-400">Loading...</p>
+        </div>
+    </div>
+);
 
 // Scroll to top on route change
 function ScrollToTop() {
@@ -30,20 +41,22 @@ function App() {
             <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
                 <LandingHeader />
                 <main>
-                    <Routes>
-                        <Route path="/" element={<Home />} />
-                        <Route path="/nasze-centrum" element={<OurCenter />} />
-                        <Route path="/zespol" element={<StaffPage />} />
+                    <Suspense fallback={<PageLoader />}>
+                        <Routes>
+                            <Route path="/" element={<Home />} />
+                            <Route path="/nasze-centrum" element={<OurCenter />} />
+                            <Route path="/zespol" element={<StaffPage />} />
 
-                        <Route path="/zabiegi" element={<Procedures />} />
+                            <Route path="/zabiegi" element={<Procedures />} />
 
-                        <Route path="/dla-pacjentow" element={<ForPatients />} />
-                        <Route path="/cennik" element={<PriceList />} />
-                        <Route path="/aktualnosci" element={<NewsPage />} />
-                        <Route path="/galeria" element={<Gallery />} />
-                        <Route path="/kontakt" element={<Contact />} />
-                        <Route path="*" element={<Home />} />
-                    </Routes>
+                            <Route path="/dla-pacjentow" element={<ForPatients />} />
+                            <Route path="/cennik" element={<PriceList />} />
+                            <Route path="/aktualnosci" element={<NewsPage />} />
+                            <Route path="/galeria" element={<Gallery />} />
+                            <Route path="/kontakt" element={<Contact />} />
+                            <Route path="*" element={<Home />} />
+                        </Routes>
+                    </Suspense>
                 </main>
                 <Footer />
             </div>

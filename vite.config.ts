@@ -13,17 +13,33 @@ export default defineConfig({
             compress: {
                 drop_console: true,
                 drop_debugger: true,
-                pure_funcs: ['console.log', 'console.info'],
-                passes: 2
+                pure_funcs: ['console.log', 'console.info', 'console.debug'],
+                passes: 3,
+                unsafe_arrows: true,
+                unsafe_methods: true
+            },
+            mangle: {
+                safari10: true
             }
         },
         rollupOptions: {
             output: {
-                manualChunks: {
-                    'react-vendor': ['react', 'react-dom', 'react-router-dom'],
-                    'animation-vendor': ['framer-motion'],
-                    'i18n-vendor': ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
-                    'icons-vendor': ['lucide-react']
+                manualChunks: (id) => {
+                    if (id.indexOf('node_modules') !== -1) {
+                        if (id.indexOf('react') !== -1 || id.indexOf('react-dom') !== -1 || id.indexOf('react-router') !== -1) {
+                            return 'react-vendor';
+                        }
+                        if (id.indexOf('framer-motion') !== -1) {
+                            return 'animation-vendor';
+                        }
+                        if (id.indexOf('i18next') !== -1 || id.indexOf('i18n') !== -1) {
+                            return 'i18n-vendor';
+                        }
+                        if (id.indexOf('lucide-react') !== -1) {
+                            return 'icons-vendor';
+                        }
+                        return 'vendor';
+                    }
                 },
                 // Optimize chunk file names
                 chunkFileNames: 'assets/js/[name]-[hash].js',
@@ -31,7 +47,7 @@ export default defineConfig({
                 assetFileNames: (assetInfo) => {
                     const info = assetInfo.name?.split('.');
                     const ext = info?.[info.length - 1];
-                    if (/png|jpe?g|svg|gif|tiff|bmp|ico/i.test(ext ?? '')) {
+                    if (/png|jpe?g|svg|gif|tiff|bmp|ico|webp/i.test(ext ?? '')) {
                         return `assets/images/[name]-[hash][extname]`;
                     } else if (/woff|woff2|eot|ttf|otf/i.test(ext ?? '')) {
                         return `assets/fonts/[name]-[hash][extname]`;
@@ -41,13 +57,15 @@ export default defineConfig({
             }
         },
         // Optimize chunk size
-        chunkSizeWarningLimit: 1000,
+        chunkSizeWarningLimit: 800,
         // Enable CSS code splitting
         cssCodeSplit: true,
         // Source maps for production debugging (optional, remove if not needed)
         sourcemap: false,
         // Optimize asset inlining
-        assetsInlineLimit: 4096
+        assetsInlineLimit: 2048,
+        // Report compressed size
+        reportCompressedSize: true
     },
     css: {
         postcss: './postcss.config.js',

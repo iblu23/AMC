@@ -216,6 +216,8 @@ const Home = () => {
                                         <img
                                             src={procedure.image}
                                             alt={t(`home.recommended.procedures.${procedure.translationKey}.title`)}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
