@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope, Droplets } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -23,16 +23,22 @@ const OurCenterContent = () => {
 
         const interval = setInterval(() => {
             setCurrentSet(prev => {
-                const next = [...prev];
-                // Rotate each slot to a new random image from the gallery that isn't currently shown
-                for (let i = 0; i < next.length; i++) {
-                    let nextIdx;
-                    do {
-                        nextIdx = Math.floor(Math.random() * galleryImages.length);
-                    } while (next.includes(nextIdx));
-                    next[i] = nextIdx;
+                // Use Set for O(1) lookup instead of array.includes
+                const currentSet = new Set(prev);
+                const availableIndices = Array.from(
+                    { length: galleryImages.length },
+                    (_, i) => i
+                ).filter(i => !currentSet.has(i));
+
+                if (availableIndices.length < 4) return prev;
+
+                // Fisher-Yates shuffle for better randomness and performance
+                for (let i = availableIndices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [availableIndices[i], availableIndices[j]] = [availableIndices[j], availableIndices[i]];
                 }
-                return next;
+
+                return availableIndices.slice(0, 4);
             });
         }, 5000); // Change every 5 seconds
 
@@ -40,24 +46,24 @@ const OurCenterContent = () => {
     }, [galleryImages.length]);
 
     // Top 5 Safety Pillars from the website - Updated to match Innovation icon style
-    const safetyPillars = [
+    const safetyPillars = useMemo(() => [
         { icon: <Droplets className="text-emerald-500" size={32} />, key: 'sanitary' },
         { icon: <UserCheck className="text-blue-500" size={32} />, key: 'verification' },
         { icon: <BedDouble className="text-rose-500" size={32} />, key: 'isolation' },
         { icon: <Stethoscope className="text-purple-500" size={32} />, key: 'staff' },
         { icon: <Microscope className="text-amber-500" size={32} />, key: 'diagnostics' },
-    ];
+    ], []);
 
     // Facility Stats
-    const facilityStats = [
+    const facilityStats = useMemo(() => [
         { value: "1400", unit: "m²", key: 'area' },
         { value: "2", unit: "", key: 'theaters' },
         { value: "16", unit: "", key: 'beds' },
         { value: "ISO", unit: "", key: 'standards' },
-    ];
+    ], []);
 
     // Technology Features
-    const techFeatures = [
+    const techFeatures = useMemo(() => [
         {
             key: 'integra',
             icon: <MonitorPlay className="text-blue-500" size={32} />
@@ -78,7 +84,7 @@ const OurCenterContent = () => {
             key: 'apartment',
             icon: <Building2 className="text-amber-500" size={32} />
         }
-    ];
+    ], []);
 
     return (
         <div className="space-y-8">
@@ -144,7 +150,7 @@ const OurCenterContent = () => {
                                 className="relative"
                             >
                                 <div className="absolute -inset-4 bg-primary/20 blur-[80px] rounded-[2.5rem]" />
-                                <div className="relative w-full rounded-[2rem] overflow-hidden shadow-2xl border border-primary/10 aspect-video">
+                                <div className="relative w-full rounded-[2rem] overflow-hidden border border-primary/10 aspect-video">
                                     <iframe
                                         className="absolute inset-0 h-full w-full"
                                         src="https://www.youtube.com/embed/XbMxDeFye3Y?rel=0"
@@ -164,7 +170,7 @@ const OurCenterContent = () => {
                                     initial={{ opacity: 0, x: 20 }}
                                     whileInView={{ opacity: 1, x: 0 }}
                                     viewport={{ once: true }}
-                                    transition={{ type: "spring", stiffness: 400, damping: 15, delay: idx * 0.1 }}
+                                    transition={{ type: "spring", stiffness: 600, damping: 20, delay: idx * 0.1 }}
                                     whileHover={{
                                         scale: 1.05,
                                         zIndex: 10
@@ -209,14 +215,20 @@ const OurCenterContent = () => {
                                 initial={{ opacity: 0, scale: 0.9 }}
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
-                                className="text-center p-8 rounded-3xl bg-white dark:bg-slate-900 shadow-xl border border-slate-100 dark:border-slate-800"
+                                transition={{ type: "spring", stiffness: 600, damping: 20 }}
+                                whileHover={{
+                                    scale: 1.05,
+                                    zIndex: 10
+                                }}
+                                className="group relative text-center p-8 rounded-3xl bg-white dark:bg-[#201526] border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 cursor-pointer"
                             >
-                                <div className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600 mb-2">
+                                <div className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-2 subpixel-antialiased">
                                     {stat.value}<span className="text-2xl ml-1">{stat.unit}</span>
                                 </div>
-                                <div className="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                                <div className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 group-hover:text-primary transition-colors duration-300">
                                     {t(`ourCenter.stats.${stat.key}.label`)}
                                 </div>
+                                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                             </motion.div>
                         ))}
                     </div>
@@ -243,7 +255,7 @@ const OurCenterContent = () => {
                                         initial={{ opacity: 0, x: -20 }}
                                         whileInView={{ opacity: 1, x: 0 }}
                                         viewport={{ once: true }}
-                                        transition={{ type: "spring", stiffness: 400, damping: 15, delay: idx * 0.1 }}
+                                        transition={{ type: "spring", stiffness: 600, damping: 20, delay: idx * 0.1 }}
                                         whileHover={{
                                             scale: 1.05,
                                             zIndex: 10
@@ -280,7 +292,7 @@ const OurCenterContent = () => {
 
                             {/* Gallery Grid for Innovation */}
                             <div className="relative z-10 grid grid-cols-2 gap-4">
-                                <div className="col-span-2 overflow-hidden rounded-[2.5rem] shadow-2xl h-80 relative group">
+                                <div className="col-span-2 overflow-hidden rounded-[2.5rem] h-80 relative group">
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[0]}
@@ -295,7 +307,7 @@ const OurCenterContent = () => {
                                     </AnimatePresence>
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
                                 </div>
-                                <div className="overflow-hidden rounded-[2rem] shadow-xl h-48 relative group">
+                                <div className="overflow-hidden rounded-[2rem] h-48 relative group">
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[1]}
@@ -309,7 +321,7 @@ const OurCenterContent = () => {
                                         />
                                     </AnimatePresence>
                                 </div>
-                                <div className="overflow-hidden rounded-[2rem] shadow-xl h-48 relative group">
+                                <div className="overflow-hidden rounded-[2rem] h-48 relative group">
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[2]}
@@ -323,7 +335,7 @@ const OurCenterContent = () => {
                                         />
                                     </AnimatePresence>
                                 </div>
-                                <div className="col-span-2 overflow-hidden rounded-[2rem] shadow-xl h-64 relative group">
+                                <div className="col-span-2 overflow-hidden rounded-[2rem] h-64 relative group">
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[3]}

@@ -64,14 +64,14 @@ const Hero = () => {
                         <MagneticButton
                             to="/kontakt"
                             variant="primary"
-                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-bold text-lg shadow-2xl shadow-primary/30"
+                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-bold text-lg border border-primary/20 hover:bg-primary"
                         >
                             {t('hero.primaryCta')}
                         </MagneticButton>
                         <MagneticButton
                             to="/nasze-centrum"
                             variant="secondary"
-                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-bold text-lg shadow-2xl shadow-primary/30"
+                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-bold text-lg border border-primary/20 hover:bg-primary"
                         >
                             {t('hero.secondaryCta')}
                         </MagneticButton>
@@ -93,7 +93,7 @@ const Hero = () => {
                                         scale: 1.1,
                                         zIndex: 10
                                     }}
-                                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                                    transition={{ type: "spring", stiffness: 600, damping: 20 }}
                                     className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
                                 >
                                     <div

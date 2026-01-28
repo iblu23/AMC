@@ -38,24 +38,24 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    className="relative w-full max-w-5xl md:min-h-[60vh] max-h-[95vh] overflow-y-auto bg-background rounded-[2.5rem] shadow-2xl border border-white/20 dark:border-slate-700 flex flex-col"
+                    className="relative w-full max-w-5xl md:min-h-[60vh] max-h-[95vh] overflow-y-auto bg-white dark:bg-[#201526] rounded-[2.5rem] border border-primary/20 flex flex-col"
                 >
                     <button
                         onClick={onClose}
-                        className="absolute top-6 right-6 z-10 p-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/20 text-primary transition-colors"
+                        className="absolute top-6 right-6 z-10 p-2 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-primary/20 text-primary transition-colors border border-primary/10"
                     >
                         <X size={24} />
                     </button>
 
                     <div className="p-6 sm:p-10">
-                        <h2 className="text-2xl sm:text-3xl font-black mb-4 text-slate-900 dark:text-white leading-tight pr-12">
+                        <h2 className="text-2xl sm:text-3xl font-black mb-4 text-slate-900 dark:text-white leading-tight pr-12 subpixel-antialiased uppercase tracking-wide">
                             {selectedItem.title}
                         </h2>
 
-                        <div className="h-1 w-20 bg-primary rounded-full mb-6" />
+                        <div className="h-1 w-20 bg-primary/40 rounded-full mb-6" />
 
                         {selectedItem.image && (
-                            <div className="mb-6 rounded-3xl overflow-hidden shadow-lg border border-white/10 aspect-video md:aspect-[21/9]">
+                            <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 aspect-video md:aspect-[21/9]">
                                 <img
                                     src={selectedItem.image}
                                     alt={selectedItem.title}
@@ -65,12 +65,12 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         )}
 
                         <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
-                            <p className="text-lg text-primary font-medium mb-4 leading-relaxed">
+                            <p className="text-lg text-primary font-bold mb-4 leading-relaxed subpixel-antialiased">
                                 {selectedItem.description}
                             </p>
 
                             {selectedItem.longDescription ? (
-                                <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line text-base sm:text-lg">
+                                <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line text-base sm:text-lg subpixel-antialiased">
                                     {selectedItem.longDescription}
                                 </div>
                             ) : (
@@ -83,7 +83,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         <div className="mt-8 flex justify-end">
                             <button
                                 onClick={onClose}
-                                className="px-8 py-3 bg-primary text-white rounded-full font-bold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
+                                className="px-8 py-3 bg-primary/80 text-white rounded-full font-bold hover:bg-primary transition-all border border-primary/10"
                             >
                                 {t('buttons.close')}
                             </button>

@@ -55,12 +55,13 @@ const DetailedProcedures = () => {
     const categories = [
         {
             key: 'plasticSurgery',
-            icon: <Sparkles className="w-6 h-6" />,
+            icon: <Sparkles className="text-purple-500" size={32} />,
             isStack: true, // Flag for stacked layout
             images: [
                 '/images/procedures/face_v.png',
                 '/images/procedures/breasts_v.png',
-                '/images/procedures/body_v.png'
+                '/images/procedures/body_v.png',
+                '/procedures/examination-female-breast-by-mammologist_151013-145.webp'
             ],
             subcategories: [
                 {
@@ -79,13 +80,13 @@ const DetailedProcedures = () => {
         },
         {
             key: 'generalSurgery',
-            icon: <Shield className="w-6 h-6" />,
+            icon: <Shield className="text-blue-500" size={32} />,
             image: '/images/procedures/general.png',
             items: ['inguinal', 'umbilical']
         },
         {
             key: 'aestheticMedicine',
-            icon: <HeartPulse className="w-6 h-6" />,
+            icon: <HeartPulse className="text-rose-500" size={32} />,
             image: '/images/procedures/aesthetic.png',
             items: ['hyaluronic', 'cellular']
         }
@@ -118,14 +119,14 @@ const DetailedProcedures = () => {
                                 <div className={`w-full ${category.isStack ? 'lg:w-5/12' : 'lg:w-1/2'} ${catIdx % 2 === 1 ? 'lg:order-2' : ''}`}>
                                     {/* Conditional rendering for stacked images (Plastic Surgery) vs Single Image */}
                                     {category.isStack ? (
-                                        <div className="flex flex-col gap-6">
+                                        <div className="flex flex-col gap-4">
                                             {category.images?.map((img, idx) => (
                                                 <div key={idx} className="relative group">
-                                                    <div className={`absolute -inset-4 bg-primary/20 rounded-[2.5rem] blur-xl group-hover:bg-primary/30 transition-all duration-700 opacity-0 group-hover:opacity-100 ${idx === 1 ? 'delay-100' : ''}`} />
+                                                    <div className={`absolute -inset-4 bg-primary/5 rounded-[2.5rem] opacity-0 group-hover:opacity-100 transition-all duration-500 ${idx === 1 ? 'delay-100' : ''}`} />
                                                     <img
                                                         src={img}
                                                         alt={`${category.key} ${idx + 1}`}
-                                                        className="relative rounded-[2rem] shadow-xl w-full object-cover h-[300px] lg:h-[350px]"
+                                                        className="relative rounded-[2rem] w-full object-cover h-[240px] lg:h-[280px] border border-primary/10"
                                                     />
                                                 </div>
                                             ))}
@@ -133,53 +134,56 @@ const DetailedProcedures = () => {
                                     ) : (
                                         // Standard Single Image Layout
                                         <div className="relative group">
-                                            <div className="absolute -inset-4 bg-primary/20 rounded-[3rem] blur-2xl group-hover:bg-primary/30 transition-all duration-700 opacity-50" />
+                                            <div className="absolute -inset-4 bg-primary/5 rounded-[3rem] opacity-50" />
                                             <img
                                                 src={category.image}
                                                 alt={t(`proceduresDetailed.categories.${category.key}.title`)}
-                                                className="relative rounded-[2.5rem] shadow-2xl w-full aspect-[4/3] object-cover"
+                                                className="relative rounded-[2.5rem] w-full aspect-[4/3] object-cover border border-primary/10"
                                             />
                                         </div>
                                     )}
                                 </div>
 
-                                <div className={`w-full ${category.isStack ? 'lg:w-7/12 sticky top-32' : 'lg:w-1/2'} space-y-8`}>
+                                <div className={`w-full ${category.isStack ? 'lg:w-7/12 sticky top-32' : 'lg:w-1/2'} space-y-3`}>
                                     <div className="flex items-center gap-4 text-primary">
                                         <div className="p-3 rounded-2xl bg-primary/10">
                                             {category.icon}
                                         </div>
-                                        <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
+                                        <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white subpixel-antialiased uppercase tracking-wide">
                                             {t(`proceduresDetailed.categories.${category.key}.title`)}
                                         </h3>
                                     </div>
-                                    <p className="text-xl text-slate-600 dark:text-slate-400">
+                                    <p className="text-xl text-slate-700 dark:text-slate-300 subpixel-antialiased">
                                         {t(`proceduresDetailed.categories.${category.key}.description`)}
                                     </p>
 
                                     {category.subcategories ? (
-                                        <div className="space-y-12">
+                                        <div className="space-y-4">
                                             {category.subcategories.map((sub) => (
-                                                <div key={sub.key} className="space-y-4">
+                                                <div key={sub.key} className="space-y-2">
                                                     <h4 className="text-xl font-bold text-primary uppercase tracking-widest pl-4 border-l-4 border-primary">
                                                         {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`)}
                                                     </h4>
                                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                                         {sub.items.map((item) => (
-                                                            <div
+                                                            <motion.div
                                                                 key={item}
                                                                 onClick={(e) => handleProcedureClick(e, category.key, sub.key, item)}
-                                                                className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
+                                                                whileHover={{ scale: 1.05, zIndex: 10 }}
+                                                                transition={{ type: "spring", stiffness: 600, damping: 20 }}
+                                                                className="group relative bg-white dark:bg-[#201526] p-6 rounded-2xl border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 cursor-pointer"
                                                             >
                                                                 <div className="flex justify-between items-start mb-2">
-                                                                    <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                                                                    <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors subpixel-antialiased">
                                                                         {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item}.name`)}
                                                                     </h5>
                                                                     <ChevronRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
                                                                 </div>
-                                                                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                                                                <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                                                                     {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item}.desc`)}
                                                                 </p>
-                                                            </div>
+                                                                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                                                            </motion.div>
                                                         ))}
                                                     </div>
                                                 </div>
@@ -188,21 +192,24 @@ const DetailedProcedures = () => {
                                     ) : (
                                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                             {category.items?.map((item) => (
-                                                <div
+                                                <motion.div
                                                     key={item}
                                                     onClick={(e) => handleProcedureClick(e, category.key, null, item)}
-                                                    className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
+                                                    whileHover={{ scale: 1.05, zIndex: 10 }}
+                                                    transition={{ type: "spring", stiffness: 600, damping: 20 }}
+                                                    className="group relative bg-white dark:bg-[#201526] p-6 rounded-2xl border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 cursor-pointer"
                                                 >
                                                     <div className="flex justify-between items-start mb-2">
-                                                        <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                                                        <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors subpixel-antialiased">
                                                             {t(`proceduresDetailed.categories.${category.key}.items.${item}.name`)}
                                                         </h5>
                                                         <ChevronRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
                                                     </div>
-                                                    <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                                                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
                                                         {t(`proceduresDetailed.categories.${category.key}.items.${item}.desc`)}
                                                     </p>
-                                                </div>
+                                                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                                                </motion.div>
                                             ))}
                                         </div>
                                     )}

@@ -38,7 +38,7 @@ const Services = () => {
                             <span className="text-gradient">{t('services.section.titleHighlight')}</span>
                         </h3>
                     </div>
-                    <Link to="/zabiegi" className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-bold uppercase tracking-widest text-sm shadow-lg shadow-primary/20 transition-all">
+                    <Link to="/zabiegi" className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-bold uppercase tracking-widest text-sm border border-primary/20 transition-all">
                         {t('services.section.allButton')}
                     </Link>
                 </div>
@@ -50,13 +50,22 @@ const Services = () => {
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ type: "spring", stiffness: 400, damping: 15, delay: index * 0.1 }}
+                            transition={{ type: "spring", stiffness: 600, damping: 20, delay: index * 0.1 }}
                             whileHover={{
                                 scale: 1.05,
                                 zIndex: 10
                             }}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={t(`proceduresDetailed.categories.${service.key}.title`)}
                             className="group relative bg-white dark:bg-[#201526] border border-primary/10 p-10 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
                             onClick={() => navigate(`/zabiegi#${service.key}`)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    navigate(`/zabiegi#${service.key}`);
+                                }
+                            }}
                         >
                             <div
                                 className="relative w-16 h-16 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center mb-8 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"

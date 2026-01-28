@@ -1,7 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, lazy, Suspense } from 'react';
+import { HelmetProvider } from 'react-helmet-async';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Lazy load all pages for better code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -36,31 +38,35 @@ function ScrollToTop() {
 
 function App() {
     return (
-        <Router>
-            <ScrollToTop />
-            <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
-                <LandingHeader />
-                <main>
-                    <Suspense fallback={<PageLoader />}>
-                        <Routes>
-                            <Route path="/" element={<Home />} />
-                            <Route path="/nasze-centrum" element={<OurCenter />} />
-                            <Route path="/zespol" element={<StaffPage />} />
+        <HelmetProvider>
+            <ErrorBoundary>
+                <Router>
+                    <ScrollToTop />
+                    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
+                        <LandingHeader />
+                        <main>
+                            <Suspense fallback={<PageLoader />}>
+                                <Routes>
+                                    <Route path="/" element={<Home />} />
+                                    <Route path="/nasze-centrum" element={<OurCenter />} />
+                                    <Route path="/zespol" element={<StaffPage />} />
 
-                            <Route path="/zabiegi" element={<Procedures />} />
+                                    <Route path="/zabiegi" element={<Procedures />} />
 
-                            <Route path="/dla-pacjentow" element={<ForPatients />} />
-                            <Route path="/cennik" element={<PriceList />} />
-                            <Route path="/aktualnosci" element={<NewsPage />} />
-                            <Route path="/galeria" element={<Gallery />} />
-                            <Route path="/kontakt" element={<Contact />} />
-                            <Route path="*" element={<Home />} />
-                        </Routes>
-                    </Suspense>
-                </main>
-                <Footer />
-            </div>
-        </Router>
+                                    <Route path="/dla-pacjentow" element={<ForPatients />} />
+                                    <Route path="/cennik" element={<PriceList />} />
+                                    <Route path="/aktualnosci" element={<NewsPage />} />
+                                    <Route path="/galeria" element={<Gallery />} />
+                                    <Route path="/kontakt" element={<Contact />} />
+                                    <Route path="*" element={<Home />} />
+                                </Routes>
+                            </Suspense>
+                        </main>
+                        <Footer />
+                    </div>
+                </Router>
+            </ErrorBoundary>
+        </HelmetProvider>
     );
 }
 
