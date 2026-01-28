@@ -1,9 +1,17 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { StaffModal } from '../components/StaffModal';
 
 const StaffPage = () => {
     const { t } = useTranslation();
+    const [selectedStaff, setSelectedStaff] = useState<(typeof specialists)[0] | null>(null);
+
+    // Split title segments like in OurCenterContent
+    const introTitleSegments = `${t('staff.title')} ${t('staff.titleHighlight')}`
+        .split(' ')
+        .map((segment) => segment.trim())
+        .filter(Boolean);
 
     const teamImages = useMemo(() => {
         const imports = import.meta.glob('../../team/*.jpg', {
@@ -16,30 +24,67 @@ const StaffPage = () => {
             .map((key) => imports[key]);
     }, []);
 
-    const specialists = teamImages.map((image, index) => ({
-        name: `${t('staff.member.name')} ${index + 1}`,
-        role: t('staff.member.role'),
-        image,
-        bio: t('staff.member.bio'),
-    }));
+    const specialists = teamImages
+        .map((image, index) => {
+            // Check if this is Artur Śliwiński's image
+            const isArturSliwinski = image.includes('artursliwinski');
+
+            return {
+                name: isArturSliwinski
+                    ? t('staff.arturSliwinski.name')
+                    : `${t('staff.member.name')} ${index + 1}`,
+                role: isArturSliwinski ? t('staff.arturSliwinski.role') : t('staff.member.role'),
+                image,
+                bio: isArturSliwinski ? t('staff.arturSliwinski.bio') : t('staff.member.bio'),
+                isArturSliwinski,
+            };
+        })
+        .sort((a, b) => {
+            // Move Artur Śliwiński to the top
+            if (a.isArturSliwinski) return -1;
+            if (b.isArturSliwinski) return 1;
+            return 0;
+        });
 
     return (
         <div className="pt-32 pb-24 min-h-screen bg-background">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    className="security-pillar-card px-8 sm:px-12 py-10 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16"
-                >
-                    <h1 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
-                        {`${t('staff.title')} ${t('staff.titleHighlight')}`.trim()}
-                    </h1>
-                    <p className="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
-                        {t('staff.subtitle')}
-                    </p>
-                </motion.div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                {/* Intro & Mission Section - copied from OurCenterContent */}
+                <section className="relative pb-8 overflow-visible">
+                    <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                        <motion.h1
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
+                        >
+                            {introTitleSegments.map((segment, index) => (
+                                <span key={segment + index}>
+                                    {index === 1 ? (
+                                        <span className="text-gradient inline-block">
+                                            {segment}
+                                        </span>
+                                    ) : (
+                                        <span className="inline-block">{segment}</span>
+                                    )}
+                                    {index < introTitleSegments.length - 1 && (
+                                        <span className="inline-block"> </span>
+                                    )}
+                                </span>
+                            ))}
+                        </motion.h1>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+                            className="text-base sm:text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-2xl sm:max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
+                        >
+                            {t('staff.subtitle')}
+                        </motion.p>
+                    </div>
+                </section>
 
+                {/* Team Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
                     {specialists.map((member, i) => (
                         <motion.div
@@ -48,17 +93,18 @@ const StaffPage = () => {
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
                             transition={{ delay: i * 0.1 }}
-                            className="group relative overflow-hidden rounded-3xl bg-[#f4eef8] dark:bg-[#1d101f] border border-[#e1d3eb]/60 dark:border-[#3a2444] shadow-lg"
+                            className="group relative overflow-hidden rounded-3xl bg-[#f4eef8] dark:bg-[#1d101f] border border-[#e1d3eb]/60 dark:border-[#3a2444] shadow-lg cursor-pointer"
+                            onClick={() => setSelectedStaff(member)}
                         >
                             <img
                                 src={member.image}
                                 alt={member.name}
                                 className="w-full h-80 object-cover transition-all duration-500 transform group-hover:scale-110"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6 backdrop-blur-sm">
-                                <h3 className="text-white font-normal text-xl">{member.name}</h3>
-                                <p className="text-primary font-medium mb-2">{member.role}</p>
-                                <p className="text-gray-200 text-sm">{member.bio}</p>
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-center justify-center p-6 backdrop-blur-sm">
+                                <button className="px-6 py-2 bg-white/20 backdrop-blur-sm border border-white/30 text-white rounded-full font-medium text-sm hover:bg-white/30 transition-all duration-300">
+                                    Read More
+                                </button>
                             </div>
                             <div className="p-6 bg-white/70 dark:bg-[#271732] group-hover:hidden">
                                 <h3 className="text-slate-900 dark:text-white font-normal text-xl">
@@ -70,6 +116,8 @@ const StaffPage = () => {
                     ))}
                 </div>
             </div>
+
+            <StaffModal selectedItem={selectedStaff} onClose={() => setSelectedStaff(null)} />
         </div>
     );
 };

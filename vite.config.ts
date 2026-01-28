@@ -35,7 +35,6 @@ export default defineConfig({
             output: {
                 manualChunks: (id) => {
                     if (id.includes('node_modules')) {
-                        // React core - critical, loaded first
                         if (id.includes('react-dom')) {
                             return 'react-dom-vendor';
                         }
@@ -45,30 +44,30 @@ export default defineConfig({
                         if (id.includes('react/') || id.includes('react\\')) {
                             return 'react-vendor';
                         }
-                        // Animation library - large, separate chunk
                         if (id.includes('framer-motion')) {
                             return 'animation-vendor';
                         }
-                        // Internationalization - can be lazy loaded
                         if (id.includes('i18next') || id.includes('i18n')) {
                             return 'i18n-vendor';
                         }
-                        // Icons - frequently used
                         if (id.includes('lucide-react')) {
                             return 'icons-vendor';
                         }
-                        // Analytics - non-critical
                         if (
                             id.includes('@vercel/analytics') ||
                             id.includes('@vercel/speed-insights')
                         ) {
                             return 'analytics-vendor';
                         }
-                        // React Query - data fetching
                         if (id.includes('@tanstack/react-query')) {
                             return 'query-vendor';
                         }
-                        // Other vendors
+                        if (id.includes('dompurify')) {
+                            return 'security-vendor';
+                        }
+                        if (id.includes('@hcaptcha')) {
+                            return 'captcha-vendor';
+                        }
                         return 'vendor';
                     }
                 },
@@ -87,7 +86,6 @@ export default defineConfig({
                 },
             },
         },
-        // Optimize chunk size - increased for better caching
         chunkSizeWarningLimit: 1000,
         // Enable CSS code splitting
         cssCodeSplit: true,
@@ -97,9 +95,11 @@ export default defineConfig({
         assetsInlineLimit: 4096,
         // Report compressed size
         reportCompressedSize: true,
-        // Module preload polyfill
         modulePreload: {
             polyfill: true,
+            resolveDependencies: (filename, deps) => {
+                return deps.filter((dep) => !dep.includes('analytics'));
+            },
         },
     },
     css: {

@@ -1,6 +1,7 @@
 import { useState, useRef } from 'react';
 import { Mail, Phone, MapPin, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 import DOMPurify from 'isomorphic-dompurify';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 
@@ -173,12 +174,23 @@ const Contact = () => {
 
     return (
         <section id="kontakt" className="py-6 bg-background relative">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16">
-                    <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
-                        {`${t('contact.title')} ${t('contact.titleHighlight')}`.trim()}
-                    </h2>
-                </div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                {/* Intro & Mission Section - matching OurCenterContent */}
+                <section className="relative pb-8 overflow-visible">
+                    <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                        <motion.h2
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
+                        >
+                            {t('contact.title')}{' '}
+                            <span className="text-gradient inline-block">
+                                {t('contact.titleHighlight')}
+                            </span>
+                        </motion.h2>
+                    </div>
+                </section>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
                     <div className="bg-card/80 dark:bg-card/60 p-12 rounded-3xl shadow-xl border border-primary/10">
@@ -238,9 +250,9 @@ const Contact = () => {
                         </div>
                     </div>
 
-                    <div>
+                    <div className="bg-card/80 dark:bg-card/60 p-6 sm:p-12 rounded-3xl shadow-xl border border-primary/10">
                         <form onSubmit={handleSubmit} className="space-y-6" noValidate>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                                 <div>
                                     <input
                                         type="text"
@@ -248,13 +260,14 @@ const Contact = () => {
                                         value={formData.name}
                                         onChange={handleChange}
                                         placeholder={t('contact.form.name')}
-                                        className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                        className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
                                             errors.name
                                                 ? 'border-red-500 focus:border-red-500'
                                                 : 'border-primary/10 focus:border-primary'
-                                        } outline-none transition-colors`}
+                                        } outline-none transition-colors text-base touch-manipulation`}
                                         aria-invalid={!!errors.name}
                                         aria-describedby={errors.name ? 'name-error' : undefined}
+                                        autoComplete="name"
                                         required
                                     />
                                     {errors.name && (
@@ -275,13 +288,15 @@ const Contact = () => {
                                         value={formData.email}
                                         onChange={handleChange}
                                         placeholder={t('contact.form.email')}
-                                        className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                        inputMode="email"
+                                        className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
                                             errors.email
                                                 ? 'border-red-500 focus:border-red-500'
                                                 : 'border-primary/10 focus:border-primary'
-                                        } outline-none transition-colors`}
+                                        } outline-none transition-colors text-base touch-manipulation`}
                                         aria-invalid={!!errors.email}
                                         aria-describedby={errors.email ? 'email-error' : undefined}
+                                        autoComplete="email"
                                         required
                                     />
                                     {errors.email && (
@@ -303,11 +318,11 @@ const Contact = () => {
                                     value={formData.subject}
                                     onChange={handleChange}
                                     placeholder={t('contact.form.subject')}
-                                    className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                    className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
                                         errors.subject
                                             ? 'border-red-500 focus:border-red-500'
                                             : 'border-primary/10 focus:border-primary'
-                                    } outline-none transition-colors`}
+                                    } outline-none transition-colors text-base touch-manipulation`}
                                     aria-invalid={!!errors.subject}
                                     aria-describedby={errors.subject ? 'subject-error' : undefined}
                                     required
@@ -330,11 +345,11 @@ const Contact = () => {
                                     onChange={handleChange}
                                     placeholder={t('contact.form.message')}
                                     rows={5}
-                                    className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                    className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
                                         errors.message
                                             ? 'border-red-500 focus:border-red-500'
                                             : 'border-primary/10 focus:border-primary'
-                                    } outline-none transition-colors resize-none`}
+                                    } outline-none transition-colors resize-none text-base touch-manipulation`}
                                     aria-invalid={!!errors.message}
                                     aria-describedby={errors.message ? 'message-error' : undefined}
                                     required
@@ -382,7 +397,7 @@ const Contact = () => {
                             <button
                                 type="submit"
                                 disabled={isSubmitting}
-                                className="w-full bg-primary text-primary-foreground font-normal py-4 rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                className="w-full bg-primary text-primary-foreground font-normal py-3 sm:py-4 rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 touch-manipulation min-h-[48px]"
                             >
                                 {isSubmitting
                                     ? t('contact.form.submitting')

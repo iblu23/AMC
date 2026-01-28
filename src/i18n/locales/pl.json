@@ -530,6 +530,11 @@
             "name": "Specjalista AMC",
             "role": "Ekspert AMC",
             "bio": "Członek zespołu Art Medical Center dbający o najwyższy standard opieki nad pacjentem."
+        },
+        "arturSliwinski": {
+            "name": "Artur Śliwiński, MD, PhD",
+            "role": "Specjalista Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej | Specjalista Chirurgii Ogólnej",
+            "bio": "Dr Artur Śliwiński jest certyfikowanym chirurgiem plastycznym i rekonstrukcyjnym z ponad 30-letnim doświadczeniem zawodowym w chirurgii estetycznej i rekonstrukcyjnej, medycynie estetycznej oraz chirurgii ogólnej. Jest znany z łączenia zaawansowanych technik chirurgicznych z silnym naciskiem na bezpieczeństwo pacjenta, naturalne wyniki i indywidualną opiekę.\n\nJest Założycielem i Dyrektorem Medycznym AMC Art Medical Center oraz konsultantem chirurgii plastycznej i rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologicznym w Szczecinie, gdzie specjalizuje się w chirurgii rekonstrukcji piersi. W latach 2010-2012 pełnił funkcję Kierownika Oddziału Chirurgii Plastycznej i Rekonstrukcyjnej w 109 Szpitalu Wojskowym w Szczecinie.\n\nDr Śliwiński jest aktywnym członkiem wiodących krajowych i międzynarodowych towarzystw zawodowych, w tym ISAPS, IPRAS, EACS i Polskiego Towarzystwa Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej, oraz regularnie uczestniczy w międzynarodowych konferencjach i zaawansowanych programach szkoleniowych."
         }
     }
 }

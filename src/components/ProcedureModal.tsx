@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 interface ProcedureModalProps {
     selectedItem: {
@@ -17,38 +18,80 @@ interface ProcedureModalProps {
 export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) => {
     const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
+    const modalRef = useRef<HTMLDivElement>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
+
+    useFocusTrap(modalRef, !!selectedItem);
 
     useEffect(() => {
         setMounted(true);
-        const handleEsc = (event: KeyboardEvent) => {
+    }, []);
+
+    useEffect(() => {
+        if (selectedItem) {
+            previousFocusRef.current = document.activeElement as HTMLElement;
+            document.body.style.overflow = 'hidden';
+            setTimeout(() => closeButtonRef.current?.focus(), 100);
+        }
+
+        return () => {
+            if (selectedItem) {
+                document.body.style.overflow = '';
+                previousFocusRef.current?.focus();
+            }
+        };
+    }, [selectedItem]);
+
+    const handleEscapeKey = useCallback(
+        (event: KeyboardEvent) => {
             if (event.key === 'Escape') {
                 onClose();
             }
-        };
-        window.addEventListener('keydown', handleEsc);
-        return () => window.removeEventListener('keydown', handleEsc);
-    }, [onClose]);
+        },
+        [onClose]
+    );
+
+    useEffect(() => {
+        if (selectedItem) {
+            window.addEventListener('keydown', handleEscapeKey);
+            return () => window.removeEventListener('keydown', handleEscapeKey);
+        }
+    }, [selectedItem, handleEscapeKey]);
 
     if (!selectedItem || !mounted) return null;
 
     return createPortal(
         <AnimatePresence>
-            <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm">
+            <div
+                className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm"
+                onClick={onClose}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="procedure-modal-title"
+            >
                 <motion.div
+                    ref={modalRef}
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: 20 }}
+                    onClick={(e) => e.stopPropagation()}
                     className="relative w-full max-w-5xl md:min-h-[60vh] max-h-[95vh] overflow-y-auto bg-white dark:bg-[#201526] rounded-[2.5rem] border border-primary/20 flex flex-col"
                 >
                     <button
+                        ref={closeButtonRef}
                         onClick={onClose}
                         className="absolute top-6 right-6 z-10 p-2 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-primary/20 text-primary transition-colors border border-primary/10"
+                        aria-label="Close modal"
                     >
-                        <X size={24} />
+                        <X size={24} aria-hidden="true" />
                     </button>
 
                     <div className="p-6 sm:p-10">
-                        <h2 className="text-2xl sm:text-3xl font-black mb-4 text-slate-900 dark:text-white leading-tight pr-12 subpixel-antialiased uppercase tracking-wide">
+                        <h2
+                            id="procedure-modal-title"
+                            className="text-2xl sm:text-3xl font-black mb-4 text-slate-900 dark:text-white leading-tight pr-12 subpixel-antialiased uppercase tracking-wide"
+                        >
                             {selectedItem.title}
                         </h2>
 

@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, PanInfo } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface GalleryModalProps {
@@ -13,6 +13,7 @@ interface GalleryModalProps {
 export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryModalProps) => {
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [mounted, setMounted] = useState(false);
+    const [direction, setDirection] = useState(0);
     const modalRef = useRef<HTMLDivElement>(null);
     const previousFocusRef = useRef<HTMLElement | null>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -39,12 +40,26 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
     }, [isOpen, initialIndex]);
 
     const showNext = useCallback(() => {
+        setDirection(1);
         setCurrentIndex((prev) => (prev + 1) % images.length);
     }, [images.length]);
 
     const showPrev = useCallback(() => {
+        setDirection(-1);
         setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
     }, [images.length]);
+
+    const handleDragEnd = useCallback(
+        (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+            const swipeThreshold = 50;
+            if (info.offset.x > swipeThreshold) {
+                showPrev();
+            } else if (info.offset.x < -swipeThreshold) {
+                showNext();
+            }
+        },
+        [showNext, showPrev]
+    );
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
@@ -124,24 +139,47 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                 <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
                     <motion.img
                         key={currentIndex}
-                        initial={{ opacity: 0, scale: 0.9 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.9 }}
-                        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+                        custom={direction}
+                        initial={{
+                            opacity: 0,
+                            x: direction > 0 ? 300 : -300,
+                        }}
+                        animate={{
+                            opacity: 1,
+                            x: 0,
+                        }}
+                        exit={{
+                            opacity: 0,
+                            x: direction > 0 ? -300 : 300,
+                        }}
+                        transition={{
+                            type: 'spring',
+                            stiffness: 300,
+                            damping: 30,
+                            opacity: { duration: 0.2 },
+                        }}
+                        drag="x"
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.2}
+                        onDragEnd={handleDragEnd}
                         src={images[currentIndex]}
                         alt={`Gallery Image ${currentIndex + 1}`}
-                        className="max-w-full max-h-[90vh] object-contain shadow-2xl rounded-lg pointer-events-auto select-none"
+                        className="max-w-full max-h-[90vh] object-contain shadow-2xl rounded-lg pointer-events-auto select-none cursor-grab active:cursor-grabbing"
+                        loading="eager"
+                        decoding="async"
                     />
                 </div>
 
                 {/* Mobile Navigation Helpers (Touch areas) */}
                 <div
-                    className="absolute inset-y-0 left-0 w-1/4 z-10 sm:hidden"
+                    className="absolute inset-y-0 left-0 w-1/4 z-10 sm:hidden active:bg-white/5"
                     onClick={showPrev}
+                    aria-label="Previous image"
                 />
                 <div
-                    className="absolute inset-y-0 right-0 w-1/4 z-10 sm:hidden"
+                    className="absolute inset-y-0 right-0 w-1/4 z-10 sm:hidden active:bg-white/5"
                     onClick={showNext}
+                    aria-label="Next image"
                 />
 
                 {/* Counter */}

@@ -11,6 +11,12 @@ const NewsPage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const articlesPerPage = 6;
 
+    // Split title segments like in OurCenterContent
+    const introTitleSegments = t('news.pageTitle')
+        .split(' ')
+        .map((segment) => segment.trim())
+        .filter(Boolean);
+
     const sortedNews = useMemo(() => sortNewsByDate(newsItems), []);
 
     // Pagination Logic
@@ -28,21 +34,41 @@ const NewsPage = () => {
 
     return (
         <div className="pt-32 pb-24 min-h-screen bg-background text-foreground">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                {/* Header */}
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    className="security-pillar-card px-8 sm:px-12 py-10 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16"
-                >
-                    <h1 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
-                        {t('news.pageTitle')}
-                    </h1>
-                    <p className="text-xl text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                        {t('news.pageSubtitle')}
-                    </p>
-                </motion.div>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                {/* Intro & Mission Section - copied from OurCenterContent */}
+                <section className="relative pb-8 overflow-visible">
+                    <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                        <motion.h1
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
+                        >
+                            {introTitleSegments.map((segment, index) => (
+                                <span key={segment + index}>
+                                    {index === 1 ? (
+                                        <span className="text-gradient inline-block">
+                                            {segment}
+                                        </span>
+                                    ) : (
+                                        <span className="inline-block">{segment}</span>
+                                    )}
+                                    {index < introTitleSegments.length - 1 && (
+                                        <span className="inline-block"> </span>
+                                    )}
+                                </span>
+                            ))}
+                        </motion.h1>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+                            className="text-base sm:text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-2xl sm:max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
+                        >
+                            {t('news.pageSubtitle')}
+                        </motion.p>
+                    </div>
+                </section>
 
                 {/* News Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

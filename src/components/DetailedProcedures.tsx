@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Sparkles, Shield, HeartPulse, Stethoscope, Bone } from 'lucide-react';
+import { ChevronDown, Sparkles, Shield, HeartPulse, Stethoscope, Bone, Users } from 'lucide-react';
 import { ProcedureModal } from './ProcedureModal';
 
 interface ProcedureItem {
@@ -22,7 +22,7 @@ interface Category {
     items?: ProcedureItem[];
 }
 
-const DetailedProcedures = () => {
+const DetailedProcedures = memo(() => {
     const { t } = useTranslation();
     const [selectedProcedure, setSelectedProcedure] = useState<{
         title: string;
@@ -30,6 +30,12 @@ const DetailedProcedures = () => {
         longDescription?: string;
         image?: string;
     } | null>(null);
+
+    // Split title segments like in OurCenterContent
+    const introTitleSegments = t('proceduresDetailed.title')
+        .split(' ')
+        .map((segment) => segment.trim())
+        .filter(Boolean);
 
     const [expandedCategory, setExpandedCategory] = useState<string[]>([]); // Support multiple expanded categories
     const [expandedSubcategory, setExpandedSubcategory] = useState<string[]>([]); // Start with all subcategories collapsed
@@ -48,138 +54,189 @@ const DetailedProcedures = () => {
         }
     }, [hash]);
 
-    const handleProcedureClick = (
-        e: React.MouseEvent,
-        categoryKey: string,
-        subCategoryKey: string | null,
-        itemKey: string
-    ) => {
-        e.stopPropagation();
+    const handleProcedureClick = useCallback(
+        (
+            e: React.MouseEvent,
+            categoryKey: string,
+            subCategoryKey: string | null,
+            itemKey: string
+        ) => {
+            e.stopPropagation();
 
-        const baseKey = subCategoryKey
-            ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}`
-            : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}`;
+            const baseKey = subCategoryKey
+                ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}`
+                : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}`;
 
-        const title = t(`${baseKey}.name`);
-        const description = t(`${baseKey}.desc`);
-        const longDescription = t(`${baseKey}.longDescription`, { defaultValue: '' });
+            const title = t(`${baseKey}.name`);
+            const description = t(`${baseKey}.desc`);
+            const longDescription = t(`${baseKey}.longDescription`, { defaultValue: '' });
 
-        setSelectedProcedure({
-            title,
-            description,
-            longDescription: longDescription || undefined,
-            image: t(`${baseKey}.image`, { defaultValue: '' }) || undefined,
-        });
-    };
+            setSelectedProcedure({
+                title,
+                description,
+                longDescription: longDescription || undefined,
+                image: t(`${baseKey}.image`, { defaultValue: '' }) || undefined,
+            });
+        },
+        [t]
+    );
 
-    const handleCategoryToggle = (categoryKey: string) => {
+    const handleCategoryToggle = useCallback((categoryKey: string) => {
         scrollPositionRef.current = window.scrollY;
 
-        // Toggle the clicked category without affecting others
-        if (expandedCategory.includes(categoryKey)) {
-            setExpandedCategory(expandedCategory.filter((key) => key !== categoryKey));
-        } else {
-            setExpandedCategory([...expandedCategory, categoryKey]);
-        }
+        setExpandedCategory((prev) => {
+            if (prev.includes(categoryKey)) {
+                return prev.filter((key) => key !== categoryKey);
+            }
+            return [...prev, categoryKey];
+        });
 
         requestAnimationFrame(() => {
             window.scrollTo({ top: scrollPositionRef.current, behavior: 'auto' });
         });
-    };
+    }, []);
 
-    const handleSubcategoryToggle = (subcategoryKey: string) => {
+    const handleSubcategoryToggle = useCallback((subcategoryKey: string) => {
         scrollPositionRef.current = window.scrollY;
 
-        if (expandedSubcategory.includes(subcategoryKey)) {
-            setExpandedSubcategory(expandedSubcategory.filter((key) => key !== subcategoryKey));
-        } else {
-            setExpandedSubcategory([...expandedSubcategory, subcategoryKey]);
-        }
+        setExpandedSubcategory((prev) => {
+            if (prev.includes(subcategoryKey)) {
+                return prev.filter((key) => key !== subcategoryKey);
+            }
+            return [...prev, subcategoryKey];
+        });
 
         requestAnimationFrame(() => {
             window.scrollTo({ top: scrollPositionRef.current, behavior: 'auto' });
         });
-    };
+    }, []);
 
-    const categories: Category[] = [
-        {
-            key: 'plasticSurgery',
-            icon: <Sparkles className="text-purple-500" size={28} />,
-            subcategories: [
-                {
-                    key: 'face',
-                    items: [
-                        { key: 'silhouette', image: '/images/procedures/face_v.png' },
-                        { key: 'upperEyels', image: '/images/procedures/face_v.png' },
-                        { key: 'lowerEyels', image: '/images/procedures/face_v.png' },
-                        { key: 'nose', image: '/images/procedures/face_v.png' },
-                        { key: 'lips', image: '/images/procedures/face_v.png' },
-                        { key: 'ears', image: '/images/procedures/face_v.png' },
-                        { key: 'facelift', image: '/images/procedures/facelifting.webp' },
-                    ],
-                },
-                {
-                    key: 'breasts',
-                    items: [
-                        { key: 'lift', image: '/images/procedures/breasts_v.png' },
-                        {
-                            key: 'augmentation',
-                            image: '/procedures/examination-female-breast-by-mammologist_151013-145.webp',
-                        },
-                    ],
-                },
-                {
-                    key: 'body',
-                    items: [
-                        { key: 'abdomen', image: '/images/procedures/body_v.png' },
-                        { key: 'thighs', image: '/images/procedures/body_v.png' },
-                        { key: 'arms', image: '/images/procedures/body_v.png' },
-                    ],
-                },
-            ],
-        },
-        {
-            key: 'generalSurgery',
-            icon: <Shield className="text-blue-500" size={28} />,
-            items: [
-                { key: 'inguinal', image: '/images/procedures/general.png' },
-                { key: 'umbilical', image: '/images/procedures/general.png' },
-            ],
-        },
-        {
-            key: 'aestheticMedicine',
-            icon: <HeartPulse className="text-rose-500" size={28} />,
-            items: [
-                { key: 'hyaluronic', image: '/images/procedures/aesthetic.png' },
-                { key: 'cellular', image: '/images/procedures/aesthetic.png' },
-            ],
-        },
-        {
-            key: 'laryngology',
-            icon: <Stethoscope className="text-teal-500" size={28} />,
-            items: [
-                { key: 'throatExam', image: '/images/procedures/laryngology.png' },
-                { key: 'voiceTherapy', image: '/images/procedures/laryngology.png' },
-            ],
-        },
-        {
-            key: 'orthopedics',
-            icon: <Bone className="text-amber-500" size={28} />,
-            items: [
-                { key: 'jointPain', image: '/images/procedures/orthopedics.png' },
-                { key: 'sportsInjury', image: '/images/procedures/orthopedics.png' },
-            ],
-        },
-    ];
+    const categories: Category[] = useMemo(
+        () => [
+            {
+                key: 'plasticSurgery',
+                icon: <Sparkles className="text-purple-500" size={28} />,
+                subcategories: [
+                    {
+                        key: 'face',
+                        items: [
+                            { key: 'silhouette', image: '/images/procedures/face_v.png' },
+                            { key: 'upperEyels', image: '/images/procedures/face_v.png' },
+                            { key: 'lowerEyels', image: '/images/procedures/face_v.png' },
+                            { key: 'nose', image: '/images/procedures/face_v.png' },
+                            { key: 'lips', image: '/images/procedures/face_v.png' },
+                            { key: 'ears', image: '/images/procedures/face_v.png' },
+                            { key: 'facelift', image: '/images/procedures/facelifting.webp' },
+                        ],
+                    },
+                    {
+                        key: 'breasts',
+                        items: [
+                            { key: 'lift', image: '/images/procedures/breasts_v.png' },
+                            {
+                                key: 'augmentation',
+                                image: '/procedures/examination-female-breast-by-mammologist_151013-145.webp',
+                            },
+                        ],
+                    },
+                    {
+                        key: 'body',
+                        items: [
+                            { key: 'abdomen', image: '/images/procedures/body_v.png' },
+                            { key: 'thighs', image: '/images/procedures/body_v.png' },
+                            { key: 'arms', image: '/images/procedures/body_v.png' },
+                        ],
+                    },
+                ],
+            },
+            {
+                key: 'generalSurgery',
+                icon: <Shield className="text-blue-500" size={28} />,
+                items: [
+                    { key: 'inguinal', image: '/images/procedures/general.png' },
+                    { key: 'umbilical', image: '/images/procedures/general.png' },
+                ],
+            },
+            {
+                key: 'aestheticMedicine',
+                icon: <HeartPulse className="text-rose-500" size={28} />,
+                items: [
+                    { key: 'hyaluronic', image: '/images/procedures/aesthetic.png' },
+                    { key: 'cellular', image: '/images/procedures/aesthetic.png' },
+                ],
+            },
+            {
+                key: 'laryngology',
+                icon: <Stethoscope className="text-teal-500" size={28} />,
+                items: [
+                    { key: 'throatExam', image: '/images/procedures/laryngology.png' },
+                    { key: 'voiceTherapy', image: '/images/procedures/laryngology.png' },
+                ],
+            },
+            {
+                key: 'orthopedics',
+                icon: <Bone className="text-amber-500" size={28} />,
+                items: [
+                    { key: 'jointPain', image: '/images/procedures/orthopedics.png' },
+                    { key: 'sportsInjury', image: '/images/procedures/orthopedics.png' },
+                ],
+            },
+            {
+                key: 'aestheticGynecology',
+                icon: <Users className="text-pink-500" size={28} />,
+                items: [
+                    { key: 'rejuvenation', image: '/images/procedures/aesthetic.png' },
+                    { key: 'labiaplasty', image: '/images/procedures/aesthetic.png' },
+                ],
+            },
+        ],
+        []
+    );
 
     return (
-        <section className="py-6 bg-background overflow-hidden">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16">
-                    <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
-                        {t('proceduresDetailed.title')}
-                    </h2>
-                </div>
+        <section className="py-6 overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                {/* Intro & Mission Section - copied from OurCenterContent */}
+                <section className="relative pb-8 overflow-visible">
+                    <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                        <motion.h1
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
+                        >
+                            {introTitleSegments.map((segment, index) => (
+                                <span key={segment + index}>
+                                    {index === 0 && segment === 'Procedures' ? (
+                                        <>
+                                            <span className="inline-block">Proce</span>
+                                            <span className="text-gradient inline-block">
+                                                dures
+                                            </span>
+                                        </>
+                                    ) : index === 0 ? (
+                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600 inline-block">
+                                            {segment}
+                                        </span>
+                                    ) : (
+                                        <span className="inline-block">{segment}</span>
+                                    )}
+                                    {index < introTitleSegments.length - 1 && (
+                                        <span className="inline-block"> </span>
+                                    )}
+                                </span>
+                            ))}
+                        </motion.h1>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+                            className="text-base sm:text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-2xl sm:max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
+                        >
+                            {t('proceduresDetailed.subtitle')}
+                        </motion.p>
+                    </div>
+                </section>
 
                 <div className="space-y-6">
                     {categories.map((category) => (
@@ -242,7 +299,7 @@ const DetailedProcedures = () => {
                                                                 }
                                                                 className="w-full text-left group/sub"
                                                             >
-                                                                <div className="flex items-center justify-between p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-xl hover:from-primary/10 transition-all duration-300">
+                                                                <div className="flex items-center justify-between p-4 bg-gradient-to-l from-primary/5 to-transparent rounded-xl hover:from-primary/10 transition-all duration-300">
                                                                     <h4 className="text-xl font-normal text-primary uppercase tracking-widest">
                                                                         {t(
                                                                             `proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`
@@ -406,6 +463,8 @@ const DetailedProcedures = () => {
             />
         </section>
     );
-};
+});
+
+DetailedProcedures.displayName = 'DetailedProcedures';
 
 export default DetailedProcedures;

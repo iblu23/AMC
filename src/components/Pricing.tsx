@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 
 const Pricing = () => {
     const { t } = useTranslation();
@@ -32,18 +33,31 @@ const Pricing = () => {
 
     return (
         <section id="cennik" className="py-6 bg-background relative">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-16">
-                    <div className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-4">
-                        <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                {/* Intro & Mission Section - matching OurCenterContent */}
+                <section className="relative pb-8 overflow-visible">
+                    <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                        <motion.h2
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
+                        >
                             {t('pricing.title')}{' '}
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+                            <span className="text-gradient inline-block">
                                 {t('pricing.titleHighlight')}
                             </span>
-                        </h2>
+                        </motion.h2>
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+                            className="text-base sm:text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-2xl sm:max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
+                        >
+                            Prices are indicative and may change after consultation.
+                        </motion.p>
                     </div>
-                    <p className="text-[#5a4565] italic mt-4">{t('pricing.disclaimer')}</p>
-                </div>
+                </section>
 
                 <div className="space-y-12">
                     {prices.map((cat, idx) => (

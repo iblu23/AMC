@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, lazy, Suspense, memo } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
@@ -16,24 +16,30 @@ const Gallery = lazy(() => import('./pages/Gallery'));
 const Contact = lazy(() => import('./pages/Contact'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 
-// Loading component
-const PageLoader = () => (
+const PageLoader = memo(() => (
     <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-            <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <div
+                className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"
+                role="status"
+                aria-label="Loading"
+            ></div>
             <p className="text-slate-600 dark:text-slate-400">Loading...</p>
         </div>
     </div>
-);
+));
 
-// Scroll to top on route change
-function ScrollToTop() {
+PageLoader.displayName = 'PageLoader';
+
+const ScrollToTop = memo(() => {
     const { pathname } = useLocation();
     useEffect(() => {
-        window.scrollTo(0, 0);
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }, [pathname]);
     return null;
-}
+});
+
+ScrollToTop.displayName = 'ScrollToTop';
 
 function App() {
     return (

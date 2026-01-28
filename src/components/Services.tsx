@@ -388,7 +388,7 @@ const Services = memo(() => {
                         </h2>
                         <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
                             {t('services.section.title')} <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">
                                 {t('services.section.titleHighlight')}
                             </span>
                         </h3>

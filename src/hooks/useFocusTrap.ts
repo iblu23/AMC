@@ -1,8 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, RefObject } from 'react';
 
-export const useFocusTrap = (isActive: boolean) => {
-    const containerRef = useRef<HTMLElement>(null);
-
+export const useFocusTrap = (containerRef: RefObject<HTMLElement>, isActive: boolean) => {
     useEffect(() => {
         if (!isActive || !containerRef.current) return;
 
@@ -30,13 +28,10 @@ export const useFocusTrap = (isActive: boolean) => {
             }
         };
 
-        firstElement?.focus();
         container.addEventListener('keydown', handleTabKey);
 
         return () => {
             container.removeEventListener('keydown', handleTabKey);
         };
-    }, [isActive]);
-
-    return containerRef;
+    }, [containerRef, isActive]);
 };

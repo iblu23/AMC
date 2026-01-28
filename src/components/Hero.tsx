@@ -96,8 +96,8 @@ const Hero = memo(() => {
                     >
                         <MagneticButton
                             to="/kontakt"
-                            variant="primary"
-                            className="w-full sm:w-auto min-w-[240px] px-8 py-5 sm:py-5 bg-primary text-white rounded-full transition-all font-medium text-base sm:text-lg border-2 border-primary hover:bg-primary/90 text-center shadow-lg active:scale-95"
+                            variant="secondary"
+                            className="w-full sm:w-auto min-w-[240px] px-8 py-5 sm:py-5 bg-white dark:bg-slate-800 text-primary dark:text-white rounded-full transition-all font-medium text-base sm:text-lg border-2 border-primary/30 hover:border-primary hover:bg-primary/5 text-center active:scale-95"
                         >
                             {t('hero.primaryCta')}
                         </MagneticButton>
@@ -114,7 +114,7 @@ const Hero = memo(() => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.6, ease: 'easeOut' }}
-                        className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-6 max-w-4xl mx-auto px-2"
+                        className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6 max-w-6xl mx-auto px-2"
                         style={{ perspective: '1000px' }}
                     >
                         {specialties.map((item, index) => {

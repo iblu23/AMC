@@ -167,7 +167,7 @@ const Testimonials = () => {
                                             <p className="font-normal text-gray-900 mb-1">
                                                 {testimonial.author}
                                             </p>
-                                            <p className="text-sm text-blue-600 font-medium mb-1">
+                                            <p className="text-sm text-purple-600 font-medium mb-1">
                                                 {testimonial.procedure}
                                             </p>
                                             <p className="text-xs text-gray-500">
@@ -186,7 +186,7 @@ const Testimonials = () => {
                         href="https://www.znanylekarz.pl/placowki/amc-art-medical-center"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors"
+                        className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-700 font-medium transition-colors"
                     >
                         {t('testimonials.cta')}
                         <svg

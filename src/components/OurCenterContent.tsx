@@ -66,7 +66,7 @@ const OurCenterContent = () => {
     const safetyPillars = useMemo(
         () => [
             { icon: <Droplets className="text-emerald-500" size={32} />, key: 'sanitary' },
-            { icon: <UserCheck className="text-blue-500" size={32} />, key: 'verification' },
+            { icon: <UserCheck className="text-purple-500" size={32} />, key: 'verification' },
             { icon: <BedDouble className="text-rose-500" size={32} />, key: 'isolation' },
             { icon: <Stethoscope className="text-purple-500" size={32} />, key: 'staff' },
             { icon: <Microscope className="text-amber-500" size={32} />, key: 'diagnostics' },
@@ -90,7 +90,7 @@ const OurCenterContent = () => {
         () => [
             {
                 key: 'integra',
-                icon: <MonitorPlay className="text-blue-500" size={32} />,
+                icon: <MonitorPlay className="text-purple-500" size={32} />,
             },
             {
                 key: 'biocare',
@@ -137,6 +137,9 @@ const OurCenterContent = () => {
                                         .
                                     </span>
                                 )}
+                                {index === introTitleSegments.length - 1 && (
+                                    <span className="inline-block">.</span>
+                                )}
                                 {index === 1 && <br className="block" />}
                             </span>
                         ))}
@@ -171,7 +174,7 @@ const OurCenterContent = () => {
                                     </h2>
                                     <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
                                         5 Pillars of AMC Safety. <br />
-                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
+                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">
                                             Rigorous procedures that protect your health.
                                         </span>
                                     </h3>
@@ -286,7 +289,7 @@ const OurCenterContent = () => {
                                 <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight group-hover:text-primary transition-colors duration-300">
                                     {t('ourCenter.innovation.title').split('\n')[0]}
                                     <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">
                                         {t('ourCenter.innovation.title').split('\n')[1]}
                                     </span>
                                 </h3>
@@ -338,7 +341,7 @@ const OurCenterContent = () => {
                             </div>
                         </div>
                         <div className="relative">
-                            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-blue-500/20 blur-[100px] rounded-full" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-purple-500/20 blur-[100px] rounded-full" />
 
                             {/* Gallery Grid for Innovation */}
                             <div className="relative z-10 grid grid-cols-2 gap-4">
