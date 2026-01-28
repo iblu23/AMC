@@ -6,9 +6,13 @@ const ThemeSwitcher = () => {
 
     useEffect(() => {
         const theme = localStorage.getItem('theme');
-        if (theme === 'dark' || (!theme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        if (theme === 'dark') {
             setIsDark(true);
             document.documentElement.classList.add('dark');
+        } else {
+            // Default to light if no theme is stored or if it's explicitly 'light'
+            setIsDark(false);
+            document.documentElement.classList.remove('dark');
         }
     }, []);
 

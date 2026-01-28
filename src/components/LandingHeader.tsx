@@ -75,7 +75,7 @@ const LandingHeader = () => {
                                 <Link
                                     key={item.href}
                                     to={item.href}
-                                    className={`px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 ${location.pathname === item.href
+                                    className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${location.pathname === item.href
                                         ? 'bg-primary text-white'
                                         : 'text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                                         }`}
@@ -110,7 +110,7 @@ const LandingHeader = () => {
                                 {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
                             </button>
 
-                            <Link to="/kontakt" className="hidden md:flex px-6 py-2.5 bg-primary text-white rounded-full font-bold text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
+                            <Link to="/kontakt" className="hidden md:flex items-center justify-center whitespace-nowrap px-6 py-2.5 bg-primary text-white rounded-full font-bold text-sm hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
                                 {t('buttons.bookAppointment')}
                             </Link>
                         </div>

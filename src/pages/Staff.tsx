@@ -24,7 +24,7 @@ const StaffPage = () => {
     }));
 
     return (
-        <div className="pt-32 pb-24 min-h-screen bg-white dark:bg-slate-950">
+        <div className="pt-32 pb-24 min-h-screen bg-background">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
                     <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white mb-6">

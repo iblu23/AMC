@@ -2,7 +2,7 @@ import ForPatientsSection from '../components/ForPatients';
 
 const ForPatients = () => {
     return (
-        <div className="pt-8 pb-6 bg-background min-h-screen">
+        <div className="pt-32 pb-24 bg-background min-h-screen">
             <ForPatientsSection />
         </div>
     );

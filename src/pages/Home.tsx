@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Hero from '../components/Hero';
+import News from '../components/News';
 
 const Home = () => {
     const { t } = useTranslation();
@@ -20,6 +21,32 @@ const Home = () => {
     }, []);
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const [direction, setDirection] = useState(0);
+
+    const paginate = (newDirection: number) => {
+        setDirection(newDirection);
+        setCurrentImageIndex((prev) => {
+            let next = prev + newDirection;
+            if (next < 0) next = featuredImages.length - 1;
+            if (next >= featuredImages.length) next = 0;
+            return next;
+        });
+    };
+
+    const slideVariants = {
+        enter: (direction: number) => ({
+            x: direction > 0 ? '100%' : '-100%',
+            opacity: 0
+        }),
+        center: {
+            x: 0,
+            opacity: 1
+        },
+        exit: (direction: number) => ({
+            x: direction < 0 ? '100%' : '-100%',
+            opacity: 0
+        })
+    };
 
     useEffect(() => {
         if (featuredImages.length <= 1) {
@@ -27,8 +54,8 @@ const Home = () => {
         }
 
         const interval = window.setInterval(() => {
-            setCurrentImageIndex((prev) => (prev + 1) % featuredImages.length);
-        }, 5000);
+            paginate(1);
+        }, 6000);
 
         return () => window.clearInterval(interval);
     }, [featuredImages.length]);
@@ -59,7 +86,7 @@ const Home = () => {
     ];
 
     return (
-        <div className="pt-4">
+        <div className="pt-0">
             {/* Hero Section */}
             <Hero />
 
@@ -68,53 +95,74 @@ const Home = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     {/* Two-column grid layout */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                        {/* Left Panel - Statistics & Highlights */}
                         <motion.div
                             initial={{ opacity: 0, x: -40 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.8 }}
-                            className="relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px]"
+                            className="relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px] group"
                         >
-                            <AnimatePresence mode="wait">
+                            <AnimatePresence initial={false} custom={direction} mode="popLayout">
                                 {currentFeatureImage && (
                                     <motion.img
-                                        key={currentFeatureImage}
+                                        key={currentImageIndex}
                                         src={currentFeatureImage}
+                                        custom={direction}
+                                        variants={slideVariants}
+                                        initial="enter"
+                                        animate="center"
+                                        exit="exit"
+                                        transition={{
+                                            x: { type: "spring", stiffness: 300, damping: 30 },
+                                            opacity: { duration: 0.2 }
+                                        }}
                                         alt={`AMC gallery slide ${currentImageIndex + 1}`}
                                         className="w-full h-full object-cover object-top absolute inset-0"
-                                        initial={{ opacity: 0, scale: 1.05 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.95 }}
-                                        transition={{ duration: 0.8 }}
                                     />
                                 )}
                             </AnimatePresence>
-                            {/* Overlay gradient for better text readability if we decide to add text over image later, or just for style */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+
+                            {/* Carousel Controls */}
+                            <div className="absolute inset-x-0 bottom-8 flex justify-center gap-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                <button
+                                    onClick={() => paginate(-1)}
+                                    className="p-3 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/40 transition-colors"
+                                    aria-label="Previous slide"
+                                >
+                                    <ChevronLeft size={24} />
+                                </button>
+                                <button
+                                    onClick={() => paginate(1)}
+                                    className="p-3 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/40 transition-colors"
+                                    aria-label="Next slide"
+                                >
+                                    <ChevronRight size={24} />
+                                </button>
+                            </div>
+
+                            {/* Overlay gradient for better text readability */}
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
                         </motion.div>
 
-                        {/* Right Panel - About AMC */}
                         <motion.div
                             initial={{ opacity: 0, x: 40 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.8 }}
-                            className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-[#2a1733] via-[#1f0f27] to-[#140819] text-white shadow-2xl"
+                            className="relative overflow-hidden rounded-[2.5rem] bg-gradient-medical shadow-xl border border-primary/10"
                         >
-                            <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_top_right,_rgba(215,193,228,0.35),_transparent_55%)]" />
-                            <div className="relative z-10 flex min-h-[400px] items-center justify-end px-6 py-12">
-                                <div className="w-full rounded-[2rem] border border-white/10 bg-white/10 p-8 backdrop-blur-xl shadow-2xl">
-                                    <div className="space-y-4">
+                            <div className="relative z-10 flex min-h-[400px] items-center justify-center p-6 md:p-12">
+                                <div className="w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-8 backdrop-blur-xl shadow-xl">
+                                    <div className="space-y-6">
                                         <div className="space-y-2">
                                             <h2 className="text-xs font-bold text-primary uppercase tracking-[0.3em]">
                                                 {t('home.about.tag')}
                                             </h2>
-                                            <h3 className="text-3xl md:text-4xl font-black tracking-tight text-white">
+                                            <h3 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
                                                 {t('home.about.title')}
                                             </h3>
                                         </div>
-                                        <div className="space-y-4 text-sm md:text-base leading-relaxed text-[#e7dff0]">
+                                        <div className="space-y-4 text-sm md:text-base leading-relaxed text-slate-600 dark:text-slate-300">
                                             <p>
                                                 {t('home.about.paragraph1')}
                                             </p>
@@ -124,7 +172,7 @@ const Home = () => {
                                         </div>
                                         <Link
                                             to="/nasze-centrum"
-                                            className="inline-flex items-center gap-3 self-start rounded-full bg-card px-6 py-3 text-xs font-semibold uppercase tracking-widest text-primary transition hover:bg-primary/10"
+                                            className="inline-flex items-center gap-3 self-start rounded-full bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-primary/90 shadow-lg shadow-primary/20"
                                         >
                                             {t('buttons.readMore')} <ArrowRight size={16} />
                                         </Link>
@@ -137,7 +185,7 @@ const Home = () => {
             </section>
 
             {/* Section 2: We Especially Recommend */}
-            <section className="py-6 bg-slate-50 dark:bg-slate-900">
+            <section className="py-6 bg-background">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-4">
                         <h2 className="text-sm font-bold text-primary uppercase tracking-[0.3em] mb-4">
@@ -189,6 +237,7 @@ const Home = () => {
                     </div>
                 </div>
             </section>
+            <News />
 
         </div>
     );
