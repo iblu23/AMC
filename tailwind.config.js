@@ -37,9 +37,9 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['"Inter"', '"Satoshi"', 'sans-serif'],
-                display: ['"Inter"', '"Satoshi"', 'sans-serif'],
-                serif: ['"Lora"', 'serif'],
+                sans: ['Inter', 'Satoshi', 'sans-serif'],
+                display: ['Inter', 'Satoshi', 'sans-serif'],
+                serif: ['Lora', 'serif'],
             },
             animation: {
                 'float': 'float 6s ease-in-out infinite',

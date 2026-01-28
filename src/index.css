@@ -1,6 +1,4 @@
 /* Font imports for deployment build */
-@import url('https://fonts.googleapis.com/css2?family=Lora:wght@400;500;600&display=swap');
-@import url('https://fonts.cdnfonts.com/css/satoshi');
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
 @tailwind base;
@@ -10,17 +8,22 @@
 @layer base {
     :root {
         --background: 290 40% 97%;
-        --foreground: 287 24% 15%; /* Darkened for better contrast */
+        --foreground: 287 24% 15%;
+        /* Darkened for better contrast */
         --primary: 285 24% 36%;
         --primary-foreground: 0 0% 100%;
         --secondary: 285 20% 92%;
-        --secondary-foreground: 285 24% 20%; /* Darkened for better contrast */
+        --secondary-foreground: 285 24% 20%;
+        /* Darkened for better contrast */
         --muted: 285 20% 88%;
-        --muted-foreground: 285 20% 30%; /* Darkened for better contrast */
+        --muted-foreground: 285 20% 30%;
+        /* Darkened for better contrast */
         --accent: 285 30% 68%;
-        --accent-foreground: 285 38% 12%; /* Darkened for better contrast */
+        --accent-foreground: 285 38% 12%;
+        /* Darkened for better contrast */
         --card: 0 0% 100%;
-        --card-foreground: 287 24% 15%; /* Darkened for better contrast */
+        --card-foreground: 287 24% 15%;
+        /* Darkened for better contrast */
         --border: 285 25% 85%;
 
         /* Performance optimization - define reusable color values */
