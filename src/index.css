@@ -46,6 +46,8 @@
   * {
     @apply border-border;
     box-sizing: border-box;
+    /* Improve touch scrolling on iOS */
+    -webkit-overflow-scrolling: touch;
   }
 
   html {
@@ -53,12 +55,28 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    /* Prevent text size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    -ms-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Enable hardware acceleration */
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
   }
 
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', sans-serif;
     -webkit-tap-highlight-color: transparent;
+    /* Improve font rendering on Windows */
+    font-feature-settings: 'kern' 1;
+    -webkit-font-feature-settings: 'kern' 1;
+    -moz-font-feature-settings: 'kern' 1;
+    /* Prevent pull-to-refresh on mobile */
+    overscroll-behavior-y: contain;
+    /* Optimize touch interactions */
+    touch-action: manipulation;
   }
 
   h1,
@@ -68,6 +86,9 @@
   h5,
   h6 {
     font-family: 'Outfit', sans-serif;
+    /* Prevent text inflation on mobile */
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
   }
 }
 
@@ -80,13 +101,30 @@
 .panel-glass-hover {
   @apply transition-all duration-500 relative bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-transparent;
   will-change: transform, backdrop-filter, background-color;
+  /* Optimize for touch devices */
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.panel-glass-hover:hover {
+.panel-glass-hover:hover,
+.panel-glass-hover:active {
   @apply bg-white/80 dark:bg-[#1a0f24]/80 backdrop-blur-2xl border-white/40 dark:border-primary/30 shadow-2xl z-10;
   -webkit-backdrop-filter: blur(25px);
   backdrop-filter: blur(25px);
   transform: translateY(-8px) scale(1.03) rotateX(2deg);
+  -webkit-transform: translateY(-8px) scale(1.03) rotateX(2deg);
+}
+
+/* Mobile-specific optimizations */
+@media (max-width: 768px) {
+
+  .panel-glass-hover:hover,
+  .panel-glass-hover:active {
+    /* Reduce transform complexity on mobile */
+    transform: translateY(-4px) scale(1.02);
+    -webkit-transform: translateY(-4px) scale(1.02);
+  }
 }
 
 .bg-gradient-medical {
@@ -374,4 +412,52 @@ button {
 /* Text glow on hover */
 .btn-premium:hover {
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+/* Mobile-specific button optimizations */
+@media (max-width: 768px) {
+  .btn-premium {
+    /* Reduce will-change scope on mobile */
+    will-change: transform;
+  }
+
+  .btn-premium:hover:not(:disabled),
+  .btn-premium:active:not(:disabled) {
+    /* Simplify 3D transforms on mobile for better performance */
+    transform: translateY(-3px) scale(1.02);
+    -webkit-transform: translateY(-3px) scale(1.02);
+    box-shadow:
+      0 10px 20px -5px rgba(111, 77, 124, 0.4),
+      0 5px 10px -3px rgba(111, 77, 124, 0.2);
+  }
+
+  .btn-premium:active:not(:disabled) {
+    transform: translateY(-1px) scale(0.99);
+    -webkit-transform: translateY(-1px) scale(0.99);
+  }
+
+  /* Disable complex animations on mobile */
+  .btn-premium.bg-primary:hover,
+  .btn-premium[class*="bg-primary"]:hover {
+    animation: none;
+  }
+
+  .btn-premium::after {
+    /* Disable shine effect on mobile */
+    display: none;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+  .btn-premium:hover:not(:disabled) {
+    /* Use active state instead of hover on touch devices */
+    transform: none;
+    box-shadow: initial;
+  }
+
+  .btn-premium:active:not(:disabled) {
+    transform: scale(0.98);
+    -webkit-transform: scale(0.98);
+  }
 }

@@ -14,8 +14,26 @@ export const MagneticButton = memo(({ to, children, className = '', variant = 'p
     const [position, setPosition] = useState({ x: 0, y: 0 });
     const [isHovered, setIsHovered] = useState(false);
     const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number }>>([]);
+    const [isMobile, setIsMobile] = useState(false);
+
+    // Detect mobile devices
+    useEffect(() => {
+        const checkMobile = () => {
+            const mobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+                window.matchMedia('(max-width: 768px)').matches ||
+                ('ontouchstart' in window);
+            setIsMobile(mobile);
+        };
+
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
 
     const handleMouseMove = useCallback((e: MouseEvent) => {
+        // Disable magnetic effect on mobile
+        if (isMobile) return;
+
         const button = buttonRef.current;
         if (!button) return;
 
@@ -27,18 +45,19 @@ export const MagneticButton = memo(({ to, children, className = '', variant = 'p
         const deltaY = (e.clientY - centerY) * 0.3;
 
         setPosition({ x: deltaX, y: deltaY });
-    }, []);
+    }, [isMobile]);
 
     const handleMouseEnter = useCallback(() => {
         setIsHovered(true);
-        // Reduced particle count from 6 to 4 for better performance
-        const newParticles = Array.from({ length: 4 }, (_, i) => ({
+        // Reduce particles on mobile: 2 instead of 4
+        const particleCount = isMobile ? 2 : 4;
+        const newParticles = Array.from({ length: particleCount }, (_, i) => ({
             id: Date.now() + i,
             x: Math.random() * 100 - 50,
             y: Math.random() * 100 - 50,
         }));
         setParticles(newParticles);
-    }, []);
+    }, [isMobile]);
 
     const handleMouseLeave = useCallback(() => {
         setPosition({ x: 0, y: 0 });
@@ -73,14 +92,15 @@ export const MagneticButton = memo(({ to, children, className = '', variant = 'p
                 to={to}
                 className={`btn-premium ${className}`}
                 style={{
-                    transform: `translate(${position.x}px, ${position.y}px)`,
+                    // Disable magnetic transform on mobile
+                    transform: isMobile ? 'none' : `translate(${position.x}px, ${position.y}px)`,
                     transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                 }}
             >
                 {children}
             </Link>
 
-            {/* Particle effects */}
+            {/* Particle effects - simplified on mobile */}
             {isHovered && particles.map((particle) => (
                 <motion.div
                     key={particle.id}
@@ -92,7 +112,7 @@ export const MagneticButton = memo(({ to, children, className = '', variant = 'p
                         y: particle.y,
                     }}
                     transition={{
-                        duration: 1.5,
+                        duration: isMobile ? 1 : 1.5,
                         repeat: Infinity,
                         repeatDelay: 0.5,
                         ease: 'easeOut',
@@ -101,8 +121,8 @@ export const MagneticButton = memo(({ to, children, className = '', variant = 'p
                         position: 'absolute',
                         left: '50%',
                         top: '50%',
-                        width: '8px',
-                        height: '8px',
+                        width: isMobile ? '6px' : '8px',
+                        height: isMobile ? '6px' : '8px',
                         borderRadius: '50%',
                         background: variant === 'primary'
                             ? 'linear-gradient(135deg, #9b7ba8, #6f4d7c)'
@@ -114,8 +134,8 @@ export const MagneticButton = memo(({ to, children, className = '', variant = 'p
                 />
             ))}
 
-            {/* Ambient glow layer */}
-            {isHovered && (
+            {/* Ambient glow layer - disabled on mobile for performance */}
+            {isHovered && !isMobile && (
                 <motion.div
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 0.4, scale: 1.2 }}
