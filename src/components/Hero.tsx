@@ -153,7 +153,7 @@ const Hero = memo(() => {
                                                 </motion.div>
                                             </div>
                                         </div>
-                                        <p className="text-center text-[10px] sm:text-xs font-normal tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary max-w-[130px] leading-tight h-[3rem] flex items-center justify-center overflow-hidden">
+                                        <p className="text-center text-[10px] sm:text-xs font-normal tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary max-w-[150px] leading-tight h-[3rem] flex items-center justify-center overflow-hidden">
                                             {t(item.labelKey)}
                                         </p>
                                         <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />
