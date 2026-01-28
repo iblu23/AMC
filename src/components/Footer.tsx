@@ -34,10 +34,10 @@ const Footer = () => {
                             {t('footer.description')}
                         </p>
                         <div className="flex gap-4">
-                            <a href="#" className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm">
+                            <a href="https://www.facebook.com/AmcArtMedicalCenter" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm">
                                 <Facebook size={20} />
                             </a>
-                            <a href="#" className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm">
+                            <a href="https://www.instagram.com/amcartmedicalcenter" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm">
                                 <Instagram size={20} />
                             </a>
                         </div>
@@ -45,7 +45,7 @@ const Footer = () => {
 
                     {/* Links */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-black uppercase tracking-widest text-sm mb-8">{t('footer.navigationTitle')}</h3>
+                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">{t('footer.navigationTitle')}</h3>
                         <ul className="space-y-4">
                             {navigationLinks.map((item) => (
                                 <li key={item.to}>
@@ -59,7 +59,7 @@ const Footer = () => {
 
                     {/* Procedures */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-black uppercase tracking-widest text-sm mb-8">{t('footer.proceduresTitle')}</h3>
+                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">{t('footer.proceduresTitle')}</h3>
                         <ul className="space-y-4">
                             {popularProcedures.map((key) => (
                                 <li key={key}>
@@ -73,7 +73,7 @@ const Footer = () => {
 
                     {/* Contact */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-black uppercase tracking-widest text-sm mb-8">{t('footer.contactTitle')}</h3>
+                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">{t('footer.contactTitle')}</h3>
                         <ul className="space-y-6">
                             <li className="flex items-start gap-4">
                                 <div className="text-primary mt-1"><MapPin size={20} /></div>
@@ -81,7 +81,7 @@ const Footer = () => {
                             </li>
                             <li className="flex items-center gap-4">
                                 <div className="text-primary"><Phone size={20} /></div>
-                                <span className="text-slate-600 dark:text-slate-400 font-bold">{t('footer.phone')}</span>
+                                <span className="text-slate-600 dark:text-slate-400 font-medium">{t('footer.phone')}</span>
                             </li>
                             <li className="flex items-center gap-4">
                                 <div className="text-primary"><Mail size={20} /></div>
@@ -96,8 +96,8 @@ const Footer = () => {
                         {t('footer.copyright', { year: new Date().getFullYear() })}
                     </p>
                     <div className="flex gap-8">
-                        <a href="#" className="text-slate-500 hover:text-primary text-xs font-bold uppercase tracking-widest transition-colors">{t('footer.privacyPolicy')}</a>
-                        <a href="#" className="text-slate-500 hover:text-primary text-xs font-bold uppercase tracking-widest transition-colors">{t('footer.terms')}</a>
+                        <a href="#" className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors">{t('footer.privacyPolicy')}</a>
+                        <a href="#" className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors">{t('footer.terms')}</a>
                     </div>
                 </div>
             </div>

@@ -308,17 +308,17 @@ const Services = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-1 gap-8">
                     <div className="max-w-2xl">
-                        <h2 className="text-sm font-bold text-primary uppercase tracking-[0.3em] mb-4">
+                        <h2 className="text-sm font-medium text-primary uppercase tracking-[0.3em] mb-4">
                             {t('services.section.tag')}
                         </h2>
-                        <h3 className="text-4xl md:text-5xl font-black text-foreground dark:text-white leading-tight">
+                        <h3 className="text-4xl md:text-5xl font-medium text-foreground dark:text-white leading-tight">
                             {t('services.section.title')} <br />
                             <span className="text-gradient">{t('services.section.titleHighlight')}</span>
                         </h3>
                     </div>
                     <Link
                         to="/zabiegi"
-                        className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-bold uppercase tracking-widest text-sm border border-primary/20 transition-all"
+                        className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all"
                     >
                         {t('services.section.allButton')}
                     </Link>
@@ -412,7 +412,7 @@ const Services = () => {
                                                 </motion.div>
                                             </div>
                                             <div>
-                                                <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4 subpixel-antialiased">
+                                                <h4 className="text-2xl font-medium text-foreground dark:text-white mb-4 subpixel-antialiased">
                                                     {t(`proceduresDetailed.categories.${service.key}.title`)}
                                                 </h4>
                                                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
@@ -421,7 +421,7 @@ const Services = () => {
                                             </div>
                                             <Link
                                                 to={`/zabiegi#${service.key}`}
-                                                className="relative flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all duration-300"
+                                                className="relative flex items-center gap-2 text-primary font-medium group-hover:gap-4 transition-all duration-300"
                                                 tabIndex={isCenter ? 0 : -1}
                                             >
                                                 {t('services.learnMore')} <span>→</span>
