@@ -80,24 +80,43 @@ const Hero = () => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.6 }}
                         className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 max-w-3xl mx-auto"
+                        style={{ perspective: "1000px" }}
                     >
                         {specialties.map((item) => {
                             const IconComponent = item.icon;
                             return (
-                                <div
+                                <motion.div
                                     key={item.labelKey}
-                                    className="group relative flex flex-col items-center gap-3 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/40 dark:border-white/10 shadow-xl shadow-primary/5 backdrop-blur-md px-3 py-5"
+                                    whileHover={{
+                                        scale: 1.1,
+                                        rotateX: 5,
+                                        rotateY: 5,
+                                        boxShadow: "0px 20px 40px -10px rgba(0,0,0,0.2)",
+                                        zIndex: 10
+                                    }}
+                                    transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                                    style={{ transformStyle: "preserve-3d" }}
+                                    className="group relative flex flex-col items-center gap-3 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/40 dark:border-white/10 shadow-xl shadow-primary/5 backdrop-blur-md px-3 py-5 cursor-pointer"
                                 >
-                                    <div className="relative w-10 h-10 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition">
+                                    <div
+                                        className="relative w-10 h-10 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
+                                        style={{ transform: "translateZ(30px)" }}
+                                    >
                                         <div className="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-[#201526]/60">
                                             <IconComponent className="w-5 h-5 text-primary" aria-hidden />
                                         </div>
                                     </div>
-                                    <p className="text-center text-xs font-semibold tracking-wide uppercase text-[#5a4565] dark:text-slate-300">
+                                    <p
+                                        className="text-center text-xs font-semibold tracking-wide uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary"
+                                        style={{ transform: "translateZ(20px)" }}
+                                    >
                                         {t(item.labelKey)}
                                     </p>
-                                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/10 via-transparent to-[#d7c1e4]/25 opacity-0 group-hover:opacity-100 transition" />
-                                </div>
+                                    <div
+                                        className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/10 via-transparent to-[#d7c1e4]/25 opacity-0 group-hover:opacity-100 transition duration-300"
+                                        style={{ transform: "translateZ(0px)" }}
+                                    />
+                                </motion.div>
                             );
                         })}
                     </motion.div>
