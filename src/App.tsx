@@ -22,18 +22,6 @@ function ScrollToTop() {
     return null;
 }
 
-import { useTranslation } from 'react-i18next';
-
-// Language wrapper to handle route-based localization
-const LangRoute = ({ lang, children }: { lang: string, children: React.ReactNode }) => {
-    const { i18n } = useTranslation();
-    useEffect(() => {
-        if (i18n.language !== lang) {
-            i18n.changeLanguage(lang);
-        }
-    }, [lang, i18n]);
-    return <>{children}</>;
-};
 
 function App() {
     return (
@@ -47,10 +35,7 @@ function App() {
                         <Route path="/nasze-centrum" element={<OurCenter />} />
                         <Route path="/zespol" element={<StaffPage />} />
 
-                        {/* Localized routes for Procedures */}
-                        <Route path="/zabiegi" element={<LangRoute lang="pl"><Procedures /></LangRoute>} />
-                        <Route path="/procedures" element={<LangRoute lang="en"><Procedures /></LangRoute>} />
-                        <Route path="/eingriffe" element={<LangRoute lang="de"><Procedures /></LangRoute>} />
+                        <Route path="/zabiegi" element={<Procedures />} />
 
                         <Route path="/dla-pacjentow" element={<ForPatients />} />
                         <Route path="/cennik" element={<PriceList />} />
