@@ -64,11 +64,8 @@ const LandingHeader = () => {
                     }`}>
                     <div className="flex justify-between items-center">
                         <div className="flex-shrink-0 pr-2 mr-2">
-                            <Link to="/" className="flex items-center gap-3 group">
-                                <img src={logo} alt="Art Medical Center" className="h-10 w-auto transition-transform group-hover:scale-105" />
-                                <span className="text-gradient font-black text-xl tracking-tighter hidden xs:block">
-                                    MEDICAL CENTER
-                                </span>
+                            <Link to="/" className="flex items-center gap-3">
+                                <img src={logo} alt="Art Medical Center" className="h-10 w-auto" />
                             </Link>
                         </div>
 
@@ -78,17 +75,12 @@ const LandingHeader = () => {
                                 <Link
                                     key={item.href}
                                     to={item.href}
-                                    className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300 group/nav ${location.pathname === item.href
-                                        ? 'bg-primary/10'
-                                        : 'hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${location.pathname === item.href
+                                        ? 'bg-primary text-white'
+                                        : 'text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
                                         }`}
                                 >
-                                    <span className={`${location.pathname === item.href
-                                        ? 'text-gradient'
-                                        : 'text-slate-600 dark:text-slate-300 group-hover/nav:text-gradient'
-                                        } transition-all duration-300`}>
-                                        {t(item.labelKey)}
-                                    </span>
+                                    {t(item.labelKey)}
                                 </Link>
                             ))}
                         </nav>
