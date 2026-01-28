@@ -8,7 +8,7 @@
   :root {
     --background: 290 40% 97%;
     --foreground: 287 24% 18%;
-    --primary: 285 24% 58%;
+    --primary: 285 24% 46%;
     --primary-foreground: 0 0% 100%;
     --secondary: 285 20% 92%;
     --secondary-foreground: 285 24% 25%;
@@ -21,14 +21,14 @@
     --border: 285 25% 85%;
 
     /* Performance optimization - define reusable color values */
-    --primary-rgb: 139, 123, 168;
-    --primary-shadow: rgba(111, 77, 124, 0.5);
+    --primary-rgb: 110, 97, 133;
+    --primary-shadow: rgba(88, 61, 99, 0.5);
   }
 
   .dark {
     --background: 285 32% 12%;
     --foreground: 285 30% 92%;
-    --primary: 285 24% 58%;
+    --primary: 285 24% 46%;
     --primary-foreground: 0 0% 100%;
     --secondary: 285 28% 20%;
     --secondary-foreground: 285 32% 88%;
