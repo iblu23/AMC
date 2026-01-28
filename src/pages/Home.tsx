@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, memo } from 'react';
+import { useEffect, useMemo, useState, memo, useCallback } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -38,15 +38,18 @@ const Home = memo(() => {
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
-    const paginate = (newDirection: number) => {
-        setDirection(newDirection);
-        setCurrentImageIndex((prev) => {
-            let next = prev + newDirection;
-            if (next < 0) next = featuredImages.length - 1;
-            if (next >= featuredImages.length) next = 0;
-            return next;
-        });
-    };
+    const paginate = useCallback(
+        (newDirection: number) => {
+            setDirection(newDirection);
+            setCurrentImageIndex((prev) => {
+                let next = prev + newDirection;
+                if (next < 0) next = featuredImages.length - 1;
+                if (next >= featuredImages.length) next = 0;
+                return next;
+            });
+        },
+        [featuredImages.length]
+    );
 
     const slideVariants = {
         enter: (direction: number) => ({
@@ -73,7 +76,7 @@ const Home = memo(() => {
         }, 6000);
 
         return () => window.clearInterval(interval);
-    }, [featuredImages.length, isMobile, prefersReducedMotion]);
+    }, [featuredImages.length, isMobile, prefersReducedMotion, paginate]);
 
     const currentFeatureImage =
         featuredImages.length > 0 ? featuredImages[currentImageIndex % featuredImages.length] : '';

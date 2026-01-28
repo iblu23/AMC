@@ -42,11 +42,7 @@ export default defineConfig({
                         if (id.includes('react-router')) {
                             return 'react-router-vendor';
                         }
-                        if (
-                            id.includes('react') &&
-                            !id.includes('react-dom') &&
-                            !id.includes('react-router')
-                        ) {
+                        if (id.includes('react/') || id.includes('react\\')) {
                             return 'react-vendor';
                         }
                         // Animation library - large, separate chunk

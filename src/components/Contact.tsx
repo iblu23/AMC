@@ -152,8 +152,11 @@ const Contact = () => {
             setSubmitStatus('error');
 
             // Report to error tracking in production
-            if (import.meta.env.PROD && (window as any).Sentry) {
-                (window as any).Sentry.captureException(error);
+            const windowWithSentry = window as Window & {
+                Sentry?: { captureException: (error: unknown) => void };
+            };
+            if (import.meta.env.PROD && windowWithSentry.Sentry) {
+                windowWithSentry.Sentry.captureException(error);
             }
         } finally {
             setIsSubmitting(false);

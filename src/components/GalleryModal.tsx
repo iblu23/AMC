@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -38,6 +38,14 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
         };
     }, [isOpen, initialIndex]);
 
+    const showNext = useCallback(() => {
+        setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, [images.length]);
+
+    const showPrev = useCallback(() => {
+        setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
+    }, [images.length]);
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (!isOpen) return;
@@ -66,15 +74,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
-    }, [isOpen, currentIndex, onClose]);
-
-    const showNext = () => {
-        setCurrentIndex((prev) => (prev + 1) % images.length);
-    };
-
-    const showPrev = () => {
-        setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-    };
+    }, [isOpen, currentIndex, onClose, showNext, showPrev]);
 
     if (!isOpen || !mounted) return null;
 
