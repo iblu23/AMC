@@ -78,12 +78,17 @@ const LandingHeader = () => {
                                 <Link
                                     key={item.href}
                                     to={item.href}
-                                    className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${location.pathname === item.href
-                                        ? 'bg-primary text-white'
-                                        : 'text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300 group/nav ${location.pathname === item.href
+                                        ? 'bg-primary/10'
+                                        : 'hover:bg-slate-100 dark:hover:bg-slate-800'
                                         }`}
                                 >
-                                    {t(item.labelKey)}
+                                    <span className={`${location.pathname === item.href
+                                        ? 'text-gradient'
+                                        : 'text-slate-600 dark:text-slate-300 group-hover/nav:text-gradient'
+                                        } transition-all duration-300`}>
+                                        {t(item.labelKey)}
+                                    </span>
                                 </Link>
                             ))}
                         </nav>
