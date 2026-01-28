@@ -32,20 +32,20 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         <X size={24} />
                     </button>
 
-                    <div className="p-8 sm:p-12">
-                        <h2 className="text-3xl sm:text-4xl font-black mb-6 text-slate-900 dark:text-white leading-tight">
+                    <div className="p-6 sm:p-10">
+                        <h2 className="text-2xl sm:text-3xl font-black mb-4 text-slate-900 dark:text-white leading-tight pr-12">
                             {selectedItem.title}
                         </h2>
 
-                        <div className="h-1 w-20 bg-primary rounded-full mb-8" />
+                        <div className="h-1 w-20 bg-primary rounded-full mb-6" />
 
                         <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
-                            <p className="text-xl text-primary font-medium mb-6 leading-relaxed">
+                            <p className="text-lg text-primary font-medium mb-4 leading-relaxed">
                                 {selectedItem.description}
                             </p>
 
                             {selectedItem.longDescription ? (
-                                <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                                <div className="space-y-4 text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-line text-base sm:text-lg">
                                     {selectedItem.longDescription}
                                 </div>
                             ) : (
@@ -55,7 +55,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             )}
                         </div>
 
-                        <div className="mt-10 flex justify-end">
+                        <div className="mt-8 flex justify-end">
                             <button
                                 onClick={onClose}
                                 className="px-8 py-3 bg-primary text-white rounded-full font-bold hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20"
