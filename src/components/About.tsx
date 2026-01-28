@@ -19,7 +19,7 @@ const About = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
                     >
-                        <h2 className="text-sm font-bold text-primary uppercase tracking-[0.3em] mb-4">Nasze Centrum</h2>
+                        <h2 className="text-sm font-normal text-primary uppercase tracking-[0.3em] mb-4">Nasze Centrum</h2>
                         <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-8 leading-tight">
                             Pasja do Piękna, <br />
                             <span className="text-gradient">Oparta na Nauce</span>
@@ -33,14 +33,14 @@ const About = () => {
                                 <div key={index} className="flex flex-col">
                                     <div className="mb-4 text-primary">{stat.icon}</div>
                                     <span className="text-3xl font-black text-slate-900 dark:text-white mb-1">{stat.value}</span>
-                                    <span className="text-xs text-slate-500 uppercase font-bold tracking-widest">{stat.label}</span>
+                                    <span className="text-xs text-slate-500 uppercase font-normal tracking-widest">{stat.label}</span>
                                 </div>
                             ))}
                         </div>
 
                         <Link
                             to="/nasze-centrum"
-                            className="inline-flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-primary text-white rounded-2xl font-bold hover:scale-105 active:scale-95 transition-all shadow-xl"
+                            className="inline-flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-primary text-white rounded-2xl font-normal hover:scale-105 active:scale-95 transition-all shadow-xl"
                         >
                             Poznaj naszą historię <span>→</span>
                         </Link>

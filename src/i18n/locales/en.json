@@ -164,9 +164,9 @@
   },
   "services": {
     "section": {
-      "tag": "Our Offer",
-      "title": "Comprehensive approach to",
-      "titleHighlight": "Your Beauty",
+      "tag": "Our Services",
+      "title": "Comprehensive Medical",
+      "titleHighlight": "Expertise",
       "allButton": "All Procedures"
     },
     "items": {
@@ -266,7 +266,19 @@
       "email": "Email",
       "subject": "Subject",
       "message": "Message",
-      "submit": "Send Message"
+      "submit": "Send Message",
+      "submitting": "Sending...",
+      "successMessage": "Thank you! Your message has been sent successfully. We will contact you soon.",
+      "errorMessage": "Sorry, there was an error sending your message. Please try again or contact us directly.",
+      "errors": {
+        "nameRequired": "Name is required",
+        "nameTooShort": "Name must be at least 2 characters",
+        "emailRequired": "Email is required",
+        "emailInvalid": "Please enter a valid email address",
+        "subjectRequired": "Subject is required",
+        "messageRequired": "Message is required",
+        "messageTooShort": "Message must be at least 10 characters"
+      }
     }
   },
   "news": {

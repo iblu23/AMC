@@ -96,7 +96,7 @@ const OurCenterContent = () => {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="text-primary font-bold tracking-[0.2em] uppercase mb-4"
+                        className="text-primary font-normal tracking-[0.2em] uppercase mb-4"
                     >
                         {t('ourCenter.intro.welcome')}
                     </motion.h2>
@@ -195,7 +195,7 @@ const OurCenterContent = () => {
                                         </motion.div>
                                     </div>
                                     <div>
-                                        <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
+                                        <h4 className="font-normal text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
                                         <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
                                     </div>
                                     <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -226,7 +226,7 @@ const OurCenterContent = () => {
                                 <div className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-2 subpixel-antialiased">
                                     {stat.value}<span className="text-2xl ml-1">{stat.unit}</span>
                                 </div>
-                                <div className="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 group-hover:text-primary transition-colors duration-300">
+                                <div className="text-sm font-normal uppercase tracking-wider text-slate-700 dark:text-slate-300 group-hover:text-primary transition-colors duration-300">
                                     {t(`ourCenter.stats.${stat.key}.label`)}
                                 </div>
                                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
@@ -241,7 +241,7 @@ const OurCenterContent = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div>
-                            <h1 className="text-primary font-bold tracking-widest uppercase mb-4">{t('ourCenter.innovation.tag')}</h1>
+                            <h1 className="text-primary font-normal tracking-widest uppercase mb-4">{t('ourCenter.innovation.tag')}</h1>
                             <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-12 leading-tight">
                                 {t('ourCenter.innovation.title').split('\n')[0]}
                                 <br />
@@ -280,7 +280,7 @@ const OurCenterContent = () => {
                                             </motion.div>
                                         </div>
                                         <div>
-                                            <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">{t(`ourCenter.innovation.items.${tech.key}.title`)}</h4>
+                                            <h4 className="font-normal text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">{t(`ourCenter.innovation.items.${tech.key}.title`)}</h4>
                                             <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">{t(`ourCenter.innovation.items.${tech.key}.desc`)}</p>
                                         </div>
                                         <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />

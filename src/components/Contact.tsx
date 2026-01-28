@@ -1,19 +1,123 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Clock } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, AlertCircle, CheckCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import DOMPurify from 'isomorphic-dompurify';
+
+interface FormData {
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+}
+
+interface FormErrors {
+    [key: string]: string;
+}
 
 const Contact = () => {
     const { t } = useTranslation();
+    const [formData, setFormData] = useState<FormData>({
+        name: '',
+        email: '',
+        subject: '',
+        message: ''
+    });
+    const [errors, setErrors] = useState<FormErrors>({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+
+    const validateForm = (): boolean => {
+        const newErrors: FormErrors = {};
+        
+        // Name validation
+        if (!formData.name.trim()) {
+            newErrors.name = t('contact.form.errors.nameRequired');
+        } else if (formData.name.trim().length < 2) {
+            newErrors.name = t('contact.form.errors.nameTooShort');
+        }
+        
+        // Email validation
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!formData.email.trim()) {
+            newErrors.email = t('contact.form.errors.emailRequired');
+        } else if (!emailRegex.test(formData.email)) {
+            newErrors.email = t('contact.form.errors.emailInvalid');
+        }
+        
+        // Subject validation
+        if (!formData.subject.trim()) {
+            newErrors.subject = t('contact.form.errors.subjectRequired');
+        }
+        
+        // Message validation
+        if (!formData.message.trim()) {
+            newErrors.message = t('contact.form.errors.messageRequired');
+        } else if (formData.message.trim().length < 10) {
+            newErrors.message = t('contact.form.errors.messageTooShort');
+        }
+        
+        setErrors(newErrors);
+        return Object.keys(newErrors).length === 0;
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        
+        if (!validateForm()) return;
+        
+        setIsSubmitting(true);
+        setSubmitStatus('idle');
+        
+        try {
+            // Sanitize inputs
+            const sanitizedData = {
+                name: DOMPurify.sanitize(formData.name.trim()),
+                email: DOMPurify.sanitize(formData.email.trim()),
+                subject: DOMPurify.sanitize(formData.subject.trim()),
+                message: DOMPurify.sanitize(formData.message.trim()),
+            };
+            
+            // TODO: Replace with actual API endpoint
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(sanitizedData),
+            });
+            
+            if (!response.ok) throw new Error('Submission failed');
+            
+            setSubmitStatus('success');
+            setFormData({ name: '', email: '', subject: '', message: '' });
+            setErrors({});
+        } catch (error) {
+            console.error('Form submission error:', error);
+            setSubmitStatus('error');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+        // Clear error when user starts typing
+        if (errors[name]) {
+            setErrors(prev => ({ ...prev, [name]: '' }));
+        }
+    };
 
     return (
-        <section id="kontakt" className="py-6 bg-background relative">
+        <section id="kontakt" className="pt-32 pb-6 bg-background relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-bold text-primary mb-4"
+                        className="text-3xl md:text-4xl font-normal text-primary mb-4"
                     >
                         {t('contact.title')} <span className="text-primary">{t('contact.titleHighlight')}</span>
                     </motion.h2>
@@ -28,14 +132,14 @@ const Contact = () => {
                         transition={{ duration: 0.8 }}
                         className="bg-card/80 dark:bg-card/60 p-12 rounded-3xl shadow-xl border border-primary/10"
                     >
-                        <h3 className="text-2xl font-bold text-primary mb-8">{t('contact.info.title')}</h3>
+                        <h3 className="text-2xl font-normal text-primary mb-8">{t('contact.info.title')}</h3>
                         <div className="space-y-8">
                             <div className="flex items-start gap-4">
                                 <div className="w-12 h-12 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm text-primary rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
                                     <MapPin className="text-rose-500" size={32} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">{t('contact.info.labels.address')}</p>
+                                    <p className="font-normal text-primary">{t('contact.info.labels.address')}</p>
                                     <p className="text-[#5a4565]">{t('footer.address')}</p>
                                 </div>
                             </div>
@@ -44,7 +148,7 @@ const Contact = () => {
                                     <Phone className="text-blue-500" size={32} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">{t('contact.info.labels.phone')}</p>
+                                    <p className="font-normal text-primary">{t('contact.info.labels.phone')}</p>
                                     <p className="text-[#5a4565]">{t('footer.phone')}</p>
                                 </div>
                             </div>
@@ -53,7 +157,7 @@ const Contact = () => {
                                     <Mail className="text-purple-500" size={32} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">{t('contact.info.labels.email')}</p>
+                                    <p className="font-normal text-primary">{t('contact.info.labels.email')}</p>
                                     <p className="text-[#5a4565]">{t('footer.email')}</p>
                                 </div>
                             </div>
@@ -62,7 +166,7 @@ const Contact = () => {
                                     <Clock className="text-amber-500" size={32} />
                                 </div>
                                 <div>
-                                    <p className="font-bold text-primary">{t('contact.info.labels.hours')}</p>
+                                    <p className="font-normal text-primary">{t('contact.info.labels.hours')}</p>
                                     <p className="text-[#5a4565]">{t('contact.info.hours.weekdays')}</p>
                                     <p className="text-[#5a4565]">{t('contact.info.hours.saturday')}</p>
                                 </div>
@@ -76,16 +180,114 @@ const Contact = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
                     >
-                        <form className="space-y-6">
+                        <form onSubmit={handleSubmit} className="space-y-6" noValidate>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <input type="text" placeholder={t('contact.form.name')} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
-                                <input type="email" placeholder={t('contact.form.email')} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
+                                <div>
+                                    <input 
+                                        type="text" 
+                                        name="name"
+                                        value={formData.name}
+                                        onChange={handleChange}
+                                        placeholder={t('contact.form.name')} 
+                                        className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                            errors.name ? 'border-red-500 focus:border-red-500' : 'border-primary/10 focus:border-primary'
+                                        } outline-none transition-colors`}
+                                        aria-invalid={!!errors.name}
+                                        aria-describedby={errors.name ? 'name-error' : undefined}
+                                        required
+                                    />
+                                    {errors.name && (
+                                        <p id="name-error" className="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1" role="alert">
+                                            <AlertCircle size={14} />
+                                            {errors.name}
+                                        </p>
+                                    )}
+                                </div>
+                                <div>
+                                    <input 
+                                        type="email" 
+                                        name="email"
+                                        value={formData.email}
+                                        onChange={handleChange}
+                                        placeholder={t('contact.form.email')} 
+                                        className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                            errors.email ? 'border-red-500 focus:border-red-500' : 'border-primary/10 focus:border-primary'
+                                        } outline-none transition-colors`}
+                                        aria-invalid={!!errors.email}
+                                        aria-describedby={errors.email ? 'email-error' : undefined}
+                                        required
+                                    />
+                                    {errors.email && (
+                                        <p id="email-error" className="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1" role="alert">
+                                            <AlertCircle size={14} />
+                                            {errors.email}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
-                            <input type="text" placeholder={t('contact.form.subject')} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors" />
-                            <textarea placeholder={t('contact.form.message')} rows={5} className="w-full px-6 py-4 rounded-2xl bg-card border border-primary/10 focus:border-primary outline-none transition-colors resize-none"></textarea>
-                            <button className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl transition-all hover:scale-[1.02]">
-                                {t('contact.form.submit')}
+                            <div>
+                                <input 
+                                    type="text" 
+                                    name="subject"
+                                    value={formData.subject}
+                                    onChange={handleChange}
+                                    placeholder={t('contact.form.subject')} 
+                                    className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                        errors.subject ? 'border-red-500 focus:border-red-500' : 'border-primary/10 focus:border-primary'
+                                    } outline-none transition-colors`}
+                                    aria-invalid={!!errors.subject}
+                                    aria-describedby={errors.subject ? 'subject-error' : undefined}
+                                    required
+                                />
+                                {errors.subject && (
+                                    <p id="subject-error" className="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1" role="alert">
+                                        <AlertCircle size={14} />
+                                        {errors.subject}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <textarea 
+                                    name="message"
+                                    value={formData.message}
+                                    onChange={handleChange}
+                                    placeholder={t('contact.form.message')} 
+                                    rows={5} 
+                                    className={`w-full px-6 py-4 rounded-2xl bg-card border ${
+                                        errors.message ? 'border-red-500 focus:border-red-500' : 'border-primary/10 focus:border-primary'
+                                    } outline-none transition-colors resize-none`}
+                                    aria-invalid={!!errors.message}
+                                    aria-describedby={errors.message ? 'message-error' : undefined}
+                                    required
+                                />
+                                {errors.message && (
+                                    <p id="message-error" className="mt-2 text-sm text-red-600 dark:text-red-400 flex items-center gap-1" role="alert">
+                                        <AlertCircle size={14} />
+                                        {errors.message}
+                                    </p>
+                                )}
+                            </div>
+                            <button 
+                                type="submit"
+                                disabled={isSubmitting}
+                                className="w-full bg-primary text-primary-foreground font-normal py-4 rounded-2xl shadow-lg shadow-primary/20 hover:shadow-xl transition-all hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                            >
+                                {isSubmitting ? t('contact.form.submitting') : t('contact.form.submit')}
                             </button>
+                            
+                            {/* Status Messages */}
+                            {submitStatus === 'success' && (
+                                <div className="p-4 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl text-green-800 dark:text-green-200 flex items-center gap-3" role="alert">
+                                    <CheckCircle size={20} />
+                                    <span>{t('contact.form.successMessage')}</span>
+                                </div>
+                            )}
+                            {submitStatus === 'error' && (
+                                <div className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-800 dark:text-red-200 flex items-center gap-3" role="alert">
+                                    <AlertCircle size={20} />
+                                    <span>{t('contact.form.errorMessage')}</span>
+                                </div>
+                            )}
                         </form>
                     </motion.div>
                 </div>

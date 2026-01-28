@@ -22,11 +22,12 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
-    console.error('Error caught by boundary:', error, errorInfo);
-    this.setState({ errorInfo });
+    // Log to console in development
+    if (import.meta.env.DEV) {
+      console.error('Error caught by boundary:', error, errorInfo);
+    }
     
-    // In production, send to error tracking service (Sentry, LogRocket, etc.)
-    // Example: Sentry.captureException(error, { extra: errorInfo });
+    this.setState({ errorInfo });
   }
 
   render() {
@@ -45,7 +46,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 </svg>
               </div>
             </div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+            <h1 className="text-3xl font-normal text-slate-900 dark:text-white mb-4">
               Coś poszło nie tak
             </h1>
             <p className="text-slate-600 dark:text-slate-400 mb-8">
@@ -53,7 +54,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </p>
             {this.state.error && (
               <details className="text-left mb-6 p-4 bg-red-50 dark:bg-red-900/10 rounded-lg">
-                <summary className="cursor-pointer font-semibold text-red-600 dark:text-red-400 mb-2">
+                <summary className="cursor-pointer font-normal text-red-600 dark:text-red-400 mb-2">
                   Szczegóły błędu (tylko w trybie deweloperskim)
                 </summary>
                 <pre className="text-xs overflow-auto text-slate-700 dark:text-slate-300">
@@ -65,13 +66,13 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="flex gap-4 justify-center">
               <button
                 onClick={() => window.location.reload()}
-                className="px-6 py-3 bg-primary text-white rounded-full font-semibold hover:bg-primary/90 transition-colors"
+                className="px-6 py-3 bg-primary text-white rounded-full font-normal hover:bg-primary/90 transition-colors"
               >
                 Odśwież stronę
               </button>
               <button
                 onClick={() => window.location.href = '/'}
-                className="px-6 py-3 bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white rounded-full font-semibold hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+                className="px-6 py-3 bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-white rounded-full font-normal hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
               >
                 Strona główna
               </button>

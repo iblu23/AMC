@@ -49,7 +49,7 @@ const Testimonials = () => {
     <section className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-normal text-gray-900 mb-4">
             {t('testimonials.title')}
           </h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
@@ -61,7 +61,7 @@ const Testimonials = () => {
                 <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
               ))}
             </div>
-            <span className="text-gray-700 font-semibold">
+            <span className="text-gray-700 font-normal">
               {t('testimonials.ratingLabel')}
             </span>
             <span className="text-gray-500">
@@ -109,7 +109,7 @@ const Testimonials = () => {
                     </blockquote>
 
                     <div className="border-t border-gray-100 pt-4 mt-auto">
-                      <p className="font-semibold text-gray-900 mb-1">{testimonial.author}</p>
+                      <p className="font-normal text-gray-900 mb-1">{testimonial.author}</p>
                       <p className="text-sm text-blue-600 font-medium mb-1">{testimonial.procedure}</p>
                       <p className="text-xs text-gray-500">{testimonial.date}</p>
                     </div>

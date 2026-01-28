@@ -51,12 +51,12 @@ const StaffPage = () => {
                                 className="w-full h-80 object-cover transition-all duration-500 transform group-hover:scale-110"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6 backdrop-blur-sm">
-                                <h3 className="text-white font-bold text-xl">{member.name}</h3>
+                                <h3 className="text-white font-normal text-xl">{member.name}</h3>
                                 <p className="text-primary font-medium mb-2">{member.role}</p>
                                 <p className="text-gray-200 text-sm">{member.bio}</p>
                             </div>
                             <div className="p-6 bg-white/70 dark:bg-[#271732] group-hover:hidden">
-                                <h3 className="text-slate-900 dark:text-white font-bold text-xl">{member.name}</h3>
+                                <h3 className="text-slate-900 dark:text-white font-normal text-xl">{member.name}</h3>
                                 <p className="text-primary font-medium">{member.role}</p>
                             </div>
                         </motion.div>

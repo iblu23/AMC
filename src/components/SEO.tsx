@@ -59,37 +59,68 @@ export const SEO = ({
 };
 
 // Default schema for the medical clinic
+// TODO: Replace placeholder values with actual clinic information
 export const medicalClinicSchema = {
   "@context": "https://schema.org",
   "@type": "MedicalClinic",
   "name": "Art Medical Center",
-  "description": "Nowoczesna klinika medycyny estetycznej i chirurgii plastycznej w Szczecinie",
+  "alternateName": "AMC Art Medical Center",
+  "description": "Nowoczesna klinika medycyny estetycznej i chirurgii plastycznej w Szczecinie. Oferujemy profesjonalne zabiegi z zakresu medycyny estetycznej, chirurgii plastycznej, laryngologii i ortopedii.",
   "url": "https://artmedicalcenter.pl",
-  "telephone": "+48-91-XXX-XX-XX",
+  "telephone": "+48-91-XXX-XX-XX", // TODO: Replace with actual phone number
+  "email": "kontakt@artmedicalcenter.pl", // TODO: Replace with actual email
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "ul. Przykładowa 1",
+    "streetAddress": "ul. Przykładowa 1", // TODO: Replace with actual street address
     "addressLocality": "Szczecin",
-    "postalCode": "70-000",
+    "addressRegion": "Zachodniopomorskie",
+    "postalCode": "70-000", // TODO: Replace with actual postal code
     "addressCountry": "PL"
   },
   "geo": {
     "@type": "GeoCoordinates",
-    "latitude": "53.4285",
-    "longitude": "14.5528"
+    "latitude": "53.4285", // TODO: Replace with actual latitude
+    "longitude": "14.5528" // TODO: Replace with actual longitude
   },
   "openingHoursSpecification": [
     {
       "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      "opens": "08:00",
-      "closes": "18:00"
+      "opens": "09:00",
+      "closes": "20:00"
+    },
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": "Saturday",
+      "opens": "10:00",
+      "closes": "15:00"
     }
   ],
-  "priceRange": "$$",
+  "priceRange": "$$-$$$",
   "medicalSpecialty": [
     "Plastic Surgery",
     "Aesthetic Medicine",
-    "General Surgery"
-  ]
+    "General Surgery",
+    "Laryngology",
+    "Orthopedics"
+  ],
+  "image": "https://artmedicalcenter.pl/images/brand/clinic-photo.jpg", // TODO: Add actual clinic photo
+  "logo": "https://artmedicalcenter.pl/images/brand/logo.png",
+  "sameAs": [
+    "https://www.facebook.com/AmcArtMedicalCenter",
+    "https://www.instagram.com/amcartmedicalcenter"
+  ],
+  "founder": {
+    "@type": "Person",
+    "name": "Dr. Artur Śliwiński",
+    "jobTitle": "Consultant in Plastic and Reconstructive Surgery"
+  },
+  "paymentAccepted": ["Cash", "Credit Card", "Debit Card", "Bank Transfer"],
+  "currenciesAccepted": "PLN",
+  "hasMap": "https://maps.google.com/?q=Art+Medical+Center+Szczecin", // TODO: Replace with actual Google Maps link
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": "4.8", // TODO: Replace with actual rating if available
+    "reviewCount": "50" // TODO: Replace with actual review count if available
+  }
 };

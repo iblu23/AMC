@@ -20,7 +20,7 @@ const News = () => {
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            className="text-4xl md:text-5xl font-bold mb-4"
+                            className="text-4xl md:text-5xl font-normal mb-4"
                         >
                             {t('news.title')}
                         </motion.h2>
@@ -31,7 +31,7 @@ const News = () => {
                         initial={{ opacity: 0, x: 20 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        className="text-primary hover:text-primary/80 flex items-center gap-2 transition-colors font-bold uppercase tracking-wider text-sm"
+                        className="text-primary hover:text-primary/80 flex items-center gap-2 transition-colors font-normal uppercase tracking-wider text-sm"
                     >
                         {t('news.seeAll')} <ArrowRight size={20} />
                     </motion.a>
@@ -55,12 +55,12 @@ const News = () => {
                                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60" />
-                                <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-semibold bg-primary/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
+                                <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-normal bg-primary/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
                                     <Calendar size={12} className="text-primary" />
                                     {item.date}
                                 </div>
                             </div>
-                            <h3 className="px-6 text-xl font-bold mb-3 group-hover:text-primary transition-colors">
+                            <h3 className="px-6 text-xl font-normal mb-3 group-hover:text-primary transition-colors">
                                 {t(`news.items.${item.key}.title`)}
                             </h3>
                             <p className="px-6 text-[#5a4565] text-sm leading-relaxed mb-4">

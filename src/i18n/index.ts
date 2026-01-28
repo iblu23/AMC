@@ -24,7 +24,7 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'en',
+    fallbackLng: 'pl',
     debug: false,
 
     interpolation: {
@@ -33,8 +33,14 @@ i18n
 
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
-      caches: ['localStorage']
-    }
+      caches: ['localStorage'],
+      lookupLocalStorage: 'i18nextLng'
+    },
+
+    // Handle language variants (e.g., en-US -> en)
+    load: 'languageOnly',
+    supportedLngs: ['pl', 'en', 'de'],
+    nonExplicitSupportedLngs: true
   });
 
 export default i18n;

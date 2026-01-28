@@ -32,7 +32,7 @@ const Hero = () => {
                         className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/50 dark:bg-slate-800/50 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-sm mb-8"
                     >
                         <Sparkles size={16} className="text-primary" />
-                        <span className="text-sm font-bold text-slate-700 dark:text-slate-200 uppercase tracking-widest">{t('hero.tagline')}</span>
+                        <span className="text-sm font-normal text-slate-700 dark:text-slate-200 uppercase tracking-widest">{t('hero.tagline')}</span>
                     </motion.div>
 
                     <motion.h1
@@ -65,14 +65,14 @@ const Hero = () => {
                         <MagneticButton
                             to="/kontakt"
                             variant="primary"
-                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-bold text-lg border border-primary/20 hover:bg-primary"
+                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-normal text-lg border border-primary/20 hover:bg-primary"
                         >
                             {t('hero.primaryCta')}
                         </MagneticButton>
                         <MagneticButton
                             to="/nasze-centrum"
                             variant="secondary"
-                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-bold text-lg border border-primary/20 hover:bg-primary"
+                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-normal text-lg border border-primary/20 hover:bg-primary"
                         >
                             {t('hero.secondaryCta')}
                         </MagneticButton>
@@ -108,7 +108,7 @@ const Hero = () => {
                                             </div>
                                         </div>
                                         <p
-                                            className="text-center text-xs font-semibold tracking-wide uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary"
+                                            className="text-center text-xs font-normal tracking-wide uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary"
                                         >
                                             {t(item.labelKey)}
                                         </p>

@@ -28,7 +28,7 @@ const ForPatients = () => {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-bold text-primary mb-4"
+                        className="text-4xl md:text-5xl font-normal text-primary mb-4"
                     >
                         {t('patients.title')} <span className="text-primary">{t('patients.titleHighlight')}</span>
                     </motion.h2>
@@ -52,7 +52,7 @@ const ForPatients = () => {
                             <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
                                 {item.icon}
                             </div>
-                            <h3 className="text-xl font-bold text-primary mb-4 subpixel-antialiased uppercase tracking-wide">{t(`patients.items.${item.key}.title`)}</h3>
+                            <h3 className="text-xl font-normal text-primary mb-4 subpixel-antialiased uppercase tracking-wide">{t(`patients.items.${item.key}.title`)}</h3>
                             <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">{t(`patients.items.${item.key}.desc`)}</p>
                             <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                         </motion.div>

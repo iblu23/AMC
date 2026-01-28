@@ -30,7 +30,7 @@ const Staff = () => {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-bold text-primary mb-4"
+                        className="text-4xl md:text-5xl font-normal text-primary mb-4"
                     >
                         Nasz <span className="text-primary">Zespół</span>
                     </motion.h2>
@@ -60,7 +60,7 @@ const Staff = () => {
                                     <p className="text-white text-sm leading-relaxed">{member.desc}</p>
                                 </div>
                             </div>
-                            <h3 className="text-xl font-bold text-primary mb-1">{member.name}</h3>
+                            <h3 className="text-xl font-normal text-primary mb-1">{member.name}</h3>
                             <p className="text-[#5a4565] font-medium">{member.role}</p>
                         </motion.div>
                     ))}

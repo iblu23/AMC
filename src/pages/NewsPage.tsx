@@ -73,19 +73,19 @@ const NewsPage = () => {
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
-                                    <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold text-primary flex items-center gap-2 shadow-sm border border-white/20">
+                                    <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-normal text-primary flex items-center gap-2 shadow-sm border border-white/20">
                                         <Calendar size={14} />
                                         {item.date}
                                     </div>
                                 </div>
                                 <div className="p-8 flex flex-col flex-grow">
-                                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-primary transition-colors">
+                                    <h3 className="text-xl font-normal text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-primary transition-colors">
                                         {t(`news.items.${item.key}.title`)}
                                     </h3>
                                     <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3 leading-relaxed flex-grow">
                                         {t(`news.items.${item.key}.excerpt`)}
                                     </p>
-                                    <button className="flex items-center gap-2 text-sm font-bold text-primary hover:gap-3 transition-all uppercase tracking-wider mt-auto">
+                                    <button className="flex items-center gap-2 text-sm font-normal text-primary hover:gap-3 transition-all uppercase tracking-wider mt-auto">
                                         {t('news.readMore')} <ArrowRight size={16} />
                                     </button>
                                 </div>
@@ -103,7 +103,7 @@ const NewsPage = () => {
                             <button
                                 key={number}
                                 onClick={() => paginate(number)}
-                                className={`w-12 h-12 rounded-full font-bold transition-all duration-500 flex items-center justify-center text-lg shadow-[0_4px_20px_rgba(0,0,0,0.05)] border ${currentPage === number
+                                className={`w-12 h-12 rounded-full font-normal transition-all duration-500 flex items-center justify-center text-lg shadow-[0_4px_20px_rgba(0,0,0,0.05)] border ${currentPage === number
                                     ? 'bg-[#7a598a] text-white shadow-[#7a598a]/30 scale-110 border-transparent'
                                     : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 border-transparent'
                                     }`}
@@ -113,10 +113,10 @@ const NewsPage = () => {
                         ))}
                         {totalPages > 5 && (
                             <>
-                                <span className="text-slate-400 font-bold px-2">...</span>
+                                <span className="text-slate-400 font-normal px-2">...</span>
                                 <button
                                     onClick={() => paginate(totalPages)}
-                                    className="w-12 h-12 rounded-full font-bold transition-all duration-500 flex items-center justify-center text-lg bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-[0_4px_20px_rgba(0,0,0,0.05)]"
+                                    className="w-12 h-12 rounded-full font-normal transition-all duration-500 flex items-center justify-center text-lg bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 shadow-[0_4px_20px_rgba(0,0,0,0.05)]"
                                 >
                                     {totalPages}
                                 </button>

@@ -164,10 +164,17 @@
     },
     "services": {
         "section": {
-            "tag": "Unser Angebot",
-            "title": "Umfassender Ansatz für",
-            "titleHighlight": "Ihre Schönheit",
-            "allButton": "Alle Eingriffe"
+            "tag": "Unsere Dienstleistungen",
+            "title": "Umfassende Medizinische",
+            "titleHighlight": "Expertise",
+            "allButton": "Alle Behandlungen"
+        },
+        "learnMore": "Mehr erfahren",
+        "carousel": {
+            "label": "Medizinische Dienstleistungen Karussell",
+            "instructions": "Verwenden Sie die Pfeiltasten zur Navigation zwischen den Diensten oder klicken Sie auf die Navigationsschaltflächen",
+            "previous": "Vorheriger Dienst",
+            "next": "Nächster Dienst"
         },
         "items": {
             "plasticSurgery": {
@@ -266,7 +273,19 @@
             "email": "E-Mail",
             "subject": "Betreff",
             "message": "Nachricht",
-            "submit": "Nachricht senden"
+            "submit": "Nachricht senden",
+            "submitting": "Wird gesendet...",
+            "successMessage": "Vielen Dank! Ihre Nachricht wurde erfolgreich gesendet. Wir werden uns bald bei Ihnen melden.",
+            "errorMessage": "Entschuldigung, beim Senden Ihrer Nachricht ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut oder kontaktieren Sie uns direkt.",
+            "errors": {
+                "nameRequired": "Name ist erforderlich",
+                "nameTooShort": "Name muss mindestens 2 Zeichen lang sein",
+                "emailRequired": "E-Mail ist erforderlich",
+                "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+                "subjectRequired": "Betreff ist erforderlich",
+                "messageRequired": "Nachricht ist erforderlich",
+                "messageTooShort": "Nachricht muss mindestens 10 Zeichen lang sein"
+            }
         }
     },
     "news": {

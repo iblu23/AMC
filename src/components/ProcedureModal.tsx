@@ -65,7 +65,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         )}
 
                         <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
-                            <p className="text-lg text-primary font-bold mb-4 leading-relaxed subpixel-antialiased">
+                            <p className="text-lg text-primary font-normal mb-4 leading-relaxed subpixel-antialiased">
                                 {selectedItem.description}
                             </p>
 
@@ -83,7 +83,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         <div className="mt-8 flex justify-end">
                             <button
                                 onClick={onClose}
-                                className="px-8 py-3 bg-primary/80 text-white rounded-full font-bold hover:bg-primary transition-all border border-primary/10"
+                                className="px-8 py-3 bg-primary/80 text-white rounded-full font-normal hover:bg-primary transition-all border border-primary/10"
                             >
                                 {t('buttons.close')}
                             </button>

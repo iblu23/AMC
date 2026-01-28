@@ -269,7 +269,19 @@
       "email": "Email",
       "subject": "Temat",
       "message": "Wiadomość",
-      "submit": "Wyślij Wiadomość"
+      "submit": "Wyślij Wiadomość",
+      "submitting": "Wysyłanie...",
+      "successMessage": "Dziękujemy! Twoja wiadomość została wysłana pomyślnie. Skontaktujemy się z Tobą wkrótce.",
+      "errorMessage": "Przepraszamy, wystąpił błąd podczas wysyłania wiadomości. Spróbuj ponownie lub skontaktuj się z nami bezpośrednio.",
+      "errors": {
+        "nameRequired": "Imię i nazwisko jest wymagane",
+        "nameTooShort": "Imię i nazwisko musi mieć co najmniej 2 znaki",
+        "emailRequired": "Email jest wymagany",
+        "emailInvalid": "Proszę podać prawidłowy adres email",
+        "subjectRequired": "Temat jest wymagany",
+        "messageRequired": "Wiadomość jest wymagana",
+        "messageTooShort": "Wiadomość musi mieć co najmniej 10 znaków"
+      }
     }
   },
   "news": {

@@ -155,7 +155,7 @@ const Home = () => {
                                 <div className="w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-8 backdrop-blur-xl shadow-xl">
                                     <div className="space-y-6">
                                         <div className="space-y-2">
-                                            <h2 className="text-xs font-bold text-primary uppercase tracking-[0.3em]">
+                                            <h2 className="text-xs font-normal text-primary uppercase tracking-[0.3em]">
                                                 {t('home.about.tag')}
                                             </h2>
                                             <h3 className="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
@@ -172,7 +172,7 @@ const Home = () => {
                                         </div>
                                         <Link
                                             to="/nasze-centrum"
-                                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white transition shadow-lg shadow-primary/20"
+                                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-3 text-xs font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20"
                                         >
                                             {t('buttons.readMore')} <ArrowRight size={16} />
                                         </Link>
@@ -188,7 +188,7 @@ const Home = () => {
             <section className="py-6 bg-background">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="text-center mb-4">
-                        <h2 className="text-sm font-bold text-primary uppercase tracking-[0.3em] mb-4">
+                        <h2 className="text-sm font-normal text-primary uppercase tracking-[0.3em] mb-4">
                             {t('home.recommended.tag')}
                         </h2>
                         <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
@@ -223,13 +223,13 @@ const Home = () => {
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                                     </div>
                                     <div className="p-6">
-                                        <h4 className="text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-primary transition-colors">
+                                        <h4 className="text-xl font-normal text-slate-900 dark:text-white mb-3 group-hover:text-primary transition-colors">
                                             {t(`home.recommended.procedures.${procedure.translationKey}.title`)}
                                         </h4>
                                         <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
                                             {t(`home.recommended.procedures.${procedure.translationKey}.description`)}
                                         </p>
-                                        <div className="flex items-center gap-2 text-primary font-bold text-sm group-hover:gap-4 transition-all">
+                                        <div className="flex items-center gap-2 text-primary font-normal text-sm group-hover:gap-4 transition-all">
                                             {t('buttons.seeMore')} <ArrowRight size={16} />
                                         </div>
                                     </div>

@@ -200,7 +200,7 @@ const DetailedProcedures = () => {
                                         <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
                                             {category.icon}
                                         </div>
-                                        <h3 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white uppercase tracking-wide">
+                                        <h3 className="text-2xl md:text-3xl font-normal text-slate-900 dark:text-white uppercase tracking-wide">
                                             {t(`proceduresDetailed.categories.${category.key}.title`)}
                                         </h3>
                                     </div>
@@ -239,7 +239,7 @@ const DetailedProcedures = () => {
                                                                 className="w-full text-left group/sub"
                                                             >
                                                                 <div className="flex items-center justify-between p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-xl hover:from-primary/10 transition-all duration-300">
-                                                                    <h4 className="text-xl font-bold text-primary uppercase tracking-widest">
+                                                                    <h4 className="text-xl font-normal text-primary uppercase tracking-widest">
                                                                         {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`)}
                                                                     </h4>
                                                                     <motion.div
@@ -278,7 +278,7 @@ const DetailedProcedures = () => {
                                                                                         />
                                                                                         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-60 group-hover/grid:opacity-90 transition-opacity duration-300" />
                                                                                         <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                                                                                            <p className="text-sm font-semibold line-clamp-2">
+                                                                                            <p className="text-sm font-normal line-clamp-2">
                                                                                                 {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item.key}.name`)}
                                                                                             </p>
                                                                                         </div>
@@ -310,7 +310,7 @@ const DetailedProcedures = () => {
                                                             />
                                                             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-60 group-hover/grid:opacity-90 transition-opacity duration-300" />
                                                             <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                                                                <p className="text-sm font-semibold line-clamp-2">
+                                                                <p className="text-sm font-normal line-clamp-2">
                                                                     {t(`proceduresDetailed.categories.${category.key}.items.${item.key}.name`)}
                                                                 </p>
                                                             </div>

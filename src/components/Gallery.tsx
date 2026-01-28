@@ -34,7 +34,7 @@ const Gallery = () => {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-bold text-primary mb-4"
+                        className="text-4xl md:text-5xl font-normal text-primary mb-4"
                     >
                         {t('gallery.title')} <span className="text-primary">{t('gallery.titleHighlight')}</span>
                     </motion.h2>
@@ -66,7 +66,7 @@ const Gallery = () => {
                                     className="bg-white/20 hover:bg-white/30 border border-white/40 text-white px-6 py-3 rounded-full flex items-center gap-3 backdrop-blur-md shadow-xl transition-all"
                                 >
                                     <Eye className="w-5 h-5 drop-shadow-md" />
-                                    <span className="font-bold uppercase tracking-wider text-sm drop-shadow-md">{t('gallery.view') || 'View'}</span>
+                                    <span className="font-normal uppercase tracking-wider text-sm drop-shadow-md">{t('gallery.view') || 'View'}</span>
                                 </motion.button>
                             </div>
                         </motion.div>

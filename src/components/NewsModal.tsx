@@ -42,7 +42,7 @@ export const NewsModal = ({ selectedItem, onClose }: NewsModalProps) => {
                             <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
                         </div>
                         <div className="p-6 sm:p-8 md:p-10">
-                            <div className="flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-widest mb-6">
+                            <div className="flex items-center gap-2 text-xs font-normal text-primary uppercase tracking-widest mb-6">
                                 <Calendar size={14} />
                                 {selectedItem.date}
                             </div>
@@ -61,7 +61,7 @@ export const NewsModal = ({ selectedItem, onClose }: NewsModalProps) => {
                             </div>
                             <button
                                 onClick={onClose}
-                                className="mt-10 w-full md:w-auto px-8 py-4 bg-primary text-white rounded-full font-bold text-sm hover:scale-105 transition-transform shadow-lg shadow-primary/20"
+                                className="mt-10 w-full md:w-auto px-8 py-4 bg-primary text-white rounded-full font-normal text-sm hover:scale-105 transition-transform shadow-lg shadow-primary/20"
                             >
                                 {t('buttons.close') || 'Close'}
                             </button>

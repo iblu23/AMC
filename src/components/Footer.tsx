@@ -77,7 +77,7 @@ const Footer = () => {
                         <ul className="space-y-6">
                             <li className="flex items-start gap-4">
                                 <div className="text-primary mt-1"><MapPin size={20} /></div>
-                                <span className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: t('footer.address') }} />
+                                <span className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">{t('footer.address')}</span>
                             </li>
                             <li className="flex items-center gap-4">
                                 <div className="text-primary"><Phone size={20} /></div>

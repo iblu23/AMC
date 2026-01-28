@@ -174,6 +174,12 @@ const Services = () => {
         if (!isDragging) return;
         setIsDragging(false);
 
+        // Cancel any existing animation before starting new one
+        if (animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+            animationFrameId.current = null;
+        }
+
         // Apply momentum if not in reduced motion mode
         if (!prefersReducedMotion.current && Math.abs(dragVelocity.current) > 0.01) {
             animationFrameId.current = requestAnimationFrame(applyMomentum);
@@ -328,6 +334,10 @@ const Services = () => {
                 <div
                     ref={containerRef}
                     className="relative h-[650px] overflow-visible px-4 md:px-12 lg:px-16"
+                    role="region"
+                    aria-label={t('services.carousel.label')}
+                    aria-live="polite"
+                    aria-atomic="false"
                     style={{ 
                         perspective: '3000px',
                         cursor: isDragging ? 'grabbing' : 'grab',
@@ -339,24 +349,32 @@ const Services = () => {
                     onMouseDown={handleMouseDown}
                     onTouchStart={handleTouchStart}
                 >
+                    {/* Screen reader instructions */}
+                    <div className="sr-only" role="status" aria-live="polite">
+                        {t('services.carousel.instructions')}
+                    </div>
                     {/* Navigation Arrows */}
                     <button
                         onClick={() => rotate(-1)}
                         className="absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full text-primary hover:bg-primary hover:text-white transition-all duration-300 hover:scale-110"
-                        aria-label="Previous service"
+                        aria-label={t('services.carousel.previous')}
+                        aria-controls="services-carousel"
+                        type="button"
                     >
-                        <ChevronLeft size={24} />
+                        <ChevronLeft size={24} aria-hidden="true" />
                     </button>
                     <button
                         onClick={() => rotate(1)}
                         className="absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full text-primary hover:bg-primary hover:text-white transition-all duration-300 hover:scale-110"
-                        aria-label="Next service"
+                        aria-label={t('services.carousel.next')}
+                        aria-controls="services-carousel"
+                        type="button"
                     >
-                        <ChevronRight size={24} />
+                        <ChevronRight size={24} aria-hidden="true" />
                     </button>
 
                     {/* Cards */}
-                    <div className="absolute inset-0 flex items-center justify-center">
+                    <div id="services-carousel" className="absolute inset-0 flex items-center justify-center">
                         <AnimatePresence mode="popLayout">
                             {visibleIndices.map((serviceIndex, idx) => {
                                 const service = services[serviceIndex];
