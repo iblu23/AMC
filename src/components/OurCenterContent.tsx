@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +12,30 @@ const OurCenterContent = () => {
     }) as Record<string, string>;
 
     const galleryImages = Object.values(importedImages);
+
+    // State for cycling images
+    const [currentSet, setCurrentSet] = useState([0, 1, 2]);
+
+    useEffect(() => {
+        if (galleryImages.length <= 3) return;
+
+        const interval = setInterval(() => {
+            setCurrentSet(prev => {
+                const next = [...prev];
+                // Rotate each slot to a new random image from the gallery that isn't currently shown
+                for (let i = 0; i < next.length; i++) {
+                    let nextIdx;
+                    do {
+                        nextIdx = Math.floor(Math.random() * galleryImages.length);
+                    } while (next.includes(nextIdx));
+                    next[i] = nextIdx;
+                }
+                return next;
+            });
+        }, 5000); // Change every 5 seconds
+
+        return () => clearInterval(interval);
+    }, [galleryImages.length]);
 
     // Top 5 Safety Pillars from the website
     const safetyPillars = [
@@ -196,44 +221,49 @@ const OurCenterContent = () => {
 
                             {/* Gallery Grid for Innovation */}
                             <div className="relative z-10 grid grid-cols-2 gap-4">
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    className="col-span-2 overflow-hidden rounded-[2.5rem] shadow-2xl h-80"
-                                >
-                                    <img
-                                        src={galleryImages[0]}
-                                        alt="Sala Operacyjna AMC"
-                                        className="w-full h-full object-cover"
-                                    />
-                                </motion.div>
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: 0.2 }}
-                                    className="overflow-hidden rounded-[2rem] shadow-xl h-48"
-                                >
-                                    <img
-                                        src={galleryImages[1]}
-                                        alt="Sprzęt Medyczny"
-                                        className="w-full h-full object-cover"
-                                    />
-                                </motion.div>
-                                <motion.div
-                                    initial={{ opacity: 0, scale: 0.9 }}
-                                    whileInView={{ opacity: 1, scale: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: 0.3 }}
-                                    className="overflow-hidden rounded-[2rem] shadow-xl h-48"
-                                >
-                                    <img
-                                        src={galleryImages[2]}
-                                        alt="Nowoczesny Sprzęt"
-                                        className="w-full h-full object-cover"
-                                    />
-                                </motion.div>
+                                <div className="col-span-2 overflow-hidden rounded-[2.5rem] shadow-2xl h-80 relative group">
+                                    <AnimatePresence mode="wait">
+                                        <motion.img
+                                            key={currentSet[0]}
+                                            initial={{ opacity: 0, scale: 1.1 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.95 }}
+                                            transition={{ duration: 1 }}
+                                            src={galleryImages[currentSet[0]] || "https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"}
+                                            alt="Sala Operacyjna AMC"
+                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                        />
+                                    </AnimatePresence>
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+                                </div>
+                                <div className="overflow-hidden rounded-[2rem] shadow-xl h-48 relative group">
+                                    <AnimatePresence mode="wait">
+                                        <motion.img
+                                            key={currentSet[1]}
+                                            initial={{ opacity: 0, x: 20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: -20 }}
+                                            transition={{ duration: 0.8 }}
+                                            src={galleryImages[currentSet[1]] || "https://images.unsplash.com/photo-1551076805-e1869033e561?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"}
+                                            alt="Sprzęt Medyczny"
+                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                        />
+                                    </AnimatePresence>
+                                </div>
+                                <div className="overflow-hidden rounded-[2rem] shadow-xl h-48 relative group">
+                                    <AnimatePresence mode="wait">
+                                        <motion.img
+                                            key={currentSet[2]}
+                                            initial={{ opacity: 0, x: -20 }}
+                                            animate={{ opacity: 1, x: 0 }}
+                                            exit={{ opacity: 0, x: 20 }}
+                                            transition={{ duration: 0.8 }}
+                                            src={galleryImages[currentSet[2]] || "https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"}
+                                            alt="Nowoczesny Sprzęt"
+                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                        />
+                                    </AnimatePresence>
+                                </div>
                             </div>
 
                             {/* Decorative elements */}
