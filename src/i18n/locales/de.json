@@ -1,0 +1,308 @@
+{
+    "nav": {
+        "home": "Startseite",
+        "about": "Unser Zentrum",
+        "team": "Team",
+        "procedures": "Eingriffe",
+        "patients": "Für Patienten",
+        "pricing": "Preisliste",
+        "gallery": "Galerie",
+        "questions": "FAQ",
+        "news": "Aktuelles",
+        "contact": "Kontakt"
+    },
+    "buttons": {
+        "bookAppointment": "Termin buchen",
+        "bookConsultation": "Beratung buchen",
+        "discoverClinic": "Klinik entdecken",
+        "readMore": "Weiterlesen",
+        "seeMore": "Mehr erfahren",
+        "close": "Schließen"
+    },
+    "hero": {
+        "tagline": "Ihre Gesundheit & Schönheit",
+        "headline": {
+            "line1Start": "Fühlen Sie sich",
+            "highlight": "Einzigartig",
+            "line2": "in unseren Händen"
+        },
+        "description": "Im Art Medical Center trifft Luxus auf Wissenschaft. Entdecken Sie höchste Pflegestandards und modernste plastische Chirurgie.",
+        "primaryCta": "Beratung buchen",
+        "secondaryCta": "Klinik entdecken"
+    },
+    "home": {
+        "specialties": {
+            "aestheticMedicine": "Ästhetische Medizin",
+            "cosmeticSurgery": "Plastische Chirurgie",
+            "generalSurgery": "Allgemeinchirurgie",
+            "laryngology": "Laryngologie",
+            "orthopedics": "Orthopädie"
+        },
+        "about": {
+            "tag": "Über die Klinik",
+            "title": "Art Medical Center",
+            "paragraph1": "Willkommen im AMC Art Medical Center – einem privaten medizinischen Zentrum, das nach neuesten Krankenhausstandards und internationalen Sicherheitsrichtlinien entworfen wurde.",
+            "paragraph2": "Das Zentrum für Plastische Chirurgie AMC ART MEDICAL CENTER in Stettin wird von Dr. Artur Śliwiński geleitet, Fachberater für plastische und rekonstruktive Chirurgie am Westpommerschen Onkologiezentrum."
+        },
+        "recommended": {
+            "tag": "Empfohlene Eingriffe",
+            "title": {
+                "regular": "Besonders",
+                "highlight": "Empfohlen"
+            },
+            "subtitle": "Entdecken Sie unsere beliebtesten Behandlungen, denen Patienten vertrauen und die für spektakuläre Ergebnisse bekannt sind.",
+            "procedures": {
+                "augmentation": {
+                    "title": "Brustvergrößerung",
+                    "description": "Körperformung mit modernsten Implantaten für einen natürlichen Effekt."
+                },
+                "rhinoplasty": {
+                    "title": "Nasenkorrektur",
+                    "description": "Präzise plastische Chirurgie der Nase für harmonische Gesichtsproportionen."
+                },
+                "liposuction": {
+                    "title": "HD Liposuktion",
+                    "description": "Fortschrittliche Körperformung mit präziser Fettabsaugung."
+                },
+                "facelift": {
+                    "title": "Facelift",
+                    "description": "Umfassende Verjüngung von Gesicht und Hals für ein frisches, natürliches Aussehen."
+                }
+            }
+        }
+    },
+    "footer": {
+        "description": "Wir schaffen Schönheit auf Basis von Sicherheit und Vertrauen. Eine moderne Klinik im Herzen von Stettin, die medizinische Standards auf Weltniveau bietet.",
+        "navigationTitle": "Navigation",
+        "proceduresTitle": "Beliebte Eingriffe",
+        "contactTitle": "Kontakt",
+        "address": "ul. Piękna 12/4\n70-123 Stettin, Polen",
+        "phone": "+48 91 123 45 67",
+        "email": "recepcja@artmedicalcenter.pl",
+        "privacyPolicy": "Datenschutz",
+        "terms": "Nutzungsbedingungen",
+        "copyright": "© {{year}} Art Medical Center. Mit Präzision gefertigt."
+    },
+    "language": {
+        "switcherLabel": "Sprache auf {{language}} ändern",
+        "en": "Englisch",
+        "pl": "Polnisch",
+        "de": "Deutsch"
+    },
+    "ourCenter": {
+        "intro": {
+            "welcome": "Willkommen im AMC",
+            "title": "Sicherheit. Technologie. Komfort.",
+            "mission": "Das Art Medical Center ist ein privates medizinisches Zentrum in Stettin, das von Grund auf nach den strengsten Krankenhausstandards konzipiert wurde. Unsere Mission ist es, Weltklasse-Plastische Chirurgie mit der absoluten Priorität der Patientensicherheit zu verbinden."
+        },
+        "safety": {
+            "title": "5 Säulen der AMC-Sicherheit",
+            "subtitle": "Strenge Verfahren zum Schutz Ihrer Gesundheit.",
+            "pillars": {
+                "sanitary": {
+                    "title": "Strenge sanitäre Disziplin",
+                    "desc": "Höchste Hygienestandards und Desinfektionsverfahren."
+                },
+                "verification": {
+                    "title": "Patientenverifizierung",
+                    "desc": "Detaillierte Qualifikation für Eingriffe zur Sicherheit aller."
+                },
+                "isolation": {
+                    "title": "Isolation & Komfort",
+                    "desc": "Einzelzimmer, die Privatsphäre und Sicherheit gewährleisten."
+                },
+                "staff": {
+                    "title": "Engagiertes Personal",
+                    "desc": "Unser Team arbeitet exklusiv im AMC, was das Übertragungsrisiko minimiert."
+                },
+                "diagnostics": {
+                    "title": "Erweiterte Diagnostik",
+                    "desc": "Anforderung zusätzlicher Labortests für ein vollständiges Gesundheitsbild."
+                }
+            }
+        },
+        "stats": {
+            "area": {
+                "label": "Medizinischer Bereich"
+            },
+            "theaters": {
+                "label": "Operationssäle"
+            },
+            "beds": {
+                "label": "Patientenbetten"
+            },
+            "standards": {
+                "label": "Sicherheitsstandards"
+            }
+        },
+        "innovation": {
+            "tag": "Innovationen",
+            "title": "Intelligente Klinik\ndes 21. Jahrhunderts",
+            "items": {
+                "integra": {
+                    "title": "INTEGRA Smart Rooms",
+                    "desc": "Digitales Managementsystem für Operationssäle. Steuerung von Beleuchtung, Bild und Geräten über ein Panel, ohne den Chirurgen zu unterbrechen."
+                },
+                "biocare": {
+                    "title": "Biocare Beschichtungen",
+                    "desc": "Wände und Decken mit speziellen Silberionen-Beschichtungen sowie Kupfergriffe für maximalen antibakteriellen Schutz."
+                },
+                "hvac": {
+                    "title": "Klima & Lüftung",
+                    "desc": "Fortschrittliche Luftfiltersysteme (Laminar-Flow), die die Sterilität des Operationsfeldes gewährleisten."
+                },
+                "transmission": {
+                    "title": "Bildübertragung",
+                    "desc": "Hochauflösende Kameras ermöglichen Echtzeit-Konsultationen und Bildungszwecke ohne Dritte."
+                }
+            },
+            "apartment": {
+                "title": "Apartments",
+                "desc": "Privates Apartment mit Garage für Patienten und Begleitpersonen."
+            }
+        }
+    },
+    "services": {
+        "section": {
+            "tag": "Unser Angebot",
+            "title": "Umfassender Ansatz für",
+            "titleHighlight": "Ihre Schönheit",
+            "allButton": "Alle Eingriffe"
+        },
+        "items": {
+            "plasticSurgery": {
+                "title": "Plastische Chirurgie",
+                "desc": "Körperformung, Gesichtskorrektur und rekonstruktive Eingriffe auf höchstem Niveau."
+            },
+            "aestheticMedicine": {
+                "title": "Ästhetische Medizin",
+                "desc": "Hautrevitalisierung, Faltenreduktion und Lippenmodellierung mit den besten Präparaten."
+            },
+            "cosmetology": {
+                "title": "Hi-Tech Kosmetologie",
+                "desc": "Innovative Lasertherapien und straffende Behandlungen mit neuesten Technologien."
+            },
+            "dermatology": {
+                "title": "Dermatologie",
+                "desc": "Umfassende Hautdiagnostik und effektive Behandlung dermatologischer Erkrankungen."
+            }
+        },
+        "learnMore": "Mehr erfahren"
+    },
+    "pricing": {
+        "title": "Behandlung",
+        "titleHighlight": "Preisliste",
+        "disclaimer": "Die Preise sind Richtwerte und können sich nach der Beratung ändern.",
+        "downloadButton": "Vollständige Preisliste als PDF laden",
+        "categories": {
+            "face": "Gesichtschirurgie",
+            "breast": "Brustchirurgie",
+            "body": "Körperformung"
+        },
+        "items": {
+            "deepPlane": "Deep Plane Facelift",
+            "eyelids": "Oberlidkorrektur",
+            "ears": "Ohrenkorrektur",
+            "implants": "Brustvergrößerung mit Implantaten",
+            "lift": "Bruststraffung",
+            "reduction": "Brustverkleinerung",
+            "tummy": "Bauchstraffung",
+            "lipo": "Fettabsaugung (1 Zone)",
+            "arms": "Oberarmstraffung"
+        }
+    },
+    "patients": {
+        "title": "Wichtige",
+        "titleHighlight": "Infos",
+        "items": {
+            "prep": {
+                "title": "Vorbereitung",
+                "desc": "Erfahren Sie, wie Sie sich auf Ihren ersten Besuch und den geplanten Eingriff vorbereiten."
+            },
+            "recovery": {
+                "title": "Erholung",
+                "desc": "Tipps zur postoperativen Pflege für eine schnelle und sichere Rückkehr zur Form."
+            },
+            "stay": {
+                "title": "Aufenthalt",
+                "desc": "Wir gewährleisten höchsten Pflegestandard und einen komfortablen Aufenthalt in unseren Apartments."
+            },
+            "finance": {
+                "title": "Finanzierung",
+                "desc": "Wir bieten bequeme Ratensysteme, die auf Ihre Bedürfnisse zugeschnitten sind."
+            }
+        }
+    },
+    "gallery": {
+        "title": "Unsere",
+        "titleHighlight": "Galerie",
+        "view": "Ansehen"
+    },
+    "contact": {
+        "title": "Bleiben wir in",
+        "titleHighlight": "Kontakt",
+        "info": {
+            "title": "Kontaktinformationen",
+            "labels": {
+                "address": "Adresse",
+                "phone": "Telefon",
+                "email": "E-Mail",
+                "hours": "Öffnungszeiten"
+            },
+            "hours": {
+                "weekdays": "Mo - Fr: 09:00 - 20:00",
+                "saturday": "Samstags: 10:00 - 15:00"
+            }
+        },
+        "form": {
+            "name": "Vor- und Nachname",
+            "email": "E-Mail",
+            "subject": "Betreff",
+            "message": "Nachricht",
+            "submit": "Nachricht senden"
+        }
+    },
+    "news": {
+        "title": "Aktuelles",
+        "seeAll": "Alle sehen",
+        "readMore": "Weiterlesen",
+        "pageTitle": "Neueste Nachrichten",
+        "pageSubtitle": "Bleiben Sie auf dem Laufenden über Veranstaltungen, Konferenzen und Innovationen im Art Medical Center.",
+        "items": {
+            "item1": {
+                "title": "Ästhetik-Kurs an der Akademikliniken Stockholm",
+                "excerpt": "Dr. Artur Śliwiński nahm am Ästhetik-Kurs der Akademikliniken Stockholm in Schweden teil, der von Dr. Per Heden geleitet wurde."
+            },
+            "item2": {
+                "title": "Innovativer Eingriff bei AMC",
+                "excerpt": "Das AMC war die erste Einrichtung in Europa, die eine innovative orthopädische Kniegelenksoperation durchführte. Wir sind sehr stolz auf diesen Erfolg."
+            },
+            "item3": {
+                "title": "24. ISAPS-Kongress - Miami Beach",
+                "excerpt": "Dr. Artur Śliwiński verbrachte 5 Tage auf dem 24. ISAPS-Kongress in Miami, Florida, der ein beispielloses Spektrum an ästhetisch-chirurgischen Themen abdeckte."
+            },
+            "item4": {
+                "title": "VII. Lernkonferenz an der PMU",
+                "excerpt": "Konferenz zum Thema: 'Tumore – wissenschaftlich bestätigte Therapie zur Unterstützung von Prävention und Ernährung' an der Pommerschen Medizinischen Universität."
+            },
+            "item5": {
+                "title": "7. Internationales Brustsymposium",
+                "excerpt": "Erfahrungsaustausch und Suche nach Antworten auf die Frage: Welche Art von Operation wird den Patienten zufriedenstellen? Düsseldorf 2019."
+            },
+            "item6": {
+                "title": "Rekonstruktive und Ästhetische Chirurgie",
+                "excerpt": "Dr. Śliwiński erweitert konsequent sein Wissen und meistert neue Fähigkeiten im Bereich der plastischen Chirurgie, um die beste Versorgung zu bieten."
+            }
+        }
+    },
+    "staff": {
+        "title": "Unser",
+        "titleHighlight": "Team",
+        "subtitle": "Lernen Sie unsere Experten kennen, für die Arbeit Leidenschaft ist und Patientensicherheit den höchsten Wert darstellt.",
+        "member": {
+            "name": "AMC Spezialist",
+            "role": "AMC Experte",
+            "bio": "Mitglied des Art Medical Center Teams, das den höchsten Standard der Patientenversorgung gewährleistet."
+        }
+    }
+}

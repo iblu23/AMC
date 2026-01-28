@@ -34,6 +34,7 @@ const LandingHeader = () => {
     const availableLanguages = [
         { code: 'pl', label: t('language.pl') },
         { code: 'en', label: t('language.en') },
+        { code: 'de', label: t('language.de') },
     ];
 
     const currentLanguage = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];

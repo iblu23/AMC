@@ -86,7 +86,8 @@
   "language": {
     "switcherLabel": "Zmień język na {{language}}",
     "en": "Angielski",
-    "pl": "Polski"
+    "pl": "Polski",
+    "de": "Niemiecki"
   },
   "ourCenter": {
     "intro": {

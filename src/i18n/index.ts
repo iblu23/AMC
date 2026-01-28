@@ -5,6 +5,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 // Import translation files
 import en from './locales/en.json';
 import pl from './locales/pl.json';
+import de from './locales/de.json';
 
 const resources = {
   en: {
@@ -12,6 +13,9 @@ const resources = {
   },
   pl: {
     translation: pl
+  },
+  de: {
+    translation: de
   }
 };
 
@@ -22,11 +26,11 @@ i18n
     resources,
     fallbackLng: 'en',
     debug: false,
-    
+
     interpolation: {
       escapeValue: false
     },
-    
+
     detection: {
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage']
