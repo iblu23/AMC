@@ -83,7 +83,7 @@ const OurCenterContent = () => {
     ];
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-2">
             {/* 1. Intro & Mission */}
             <section className="relative">
                 <div className="max-w-4xl mx-auto text-center px-4">
@@ -117,7 +117,7 @@ const OurCenterContent = () => {
             </section>
 
             {/* 2 & 3. Combined Video & Safety Section */}
-            <section className="bg-slate-50 dark:bg-slate-900/50 py-16 rounded-[3rem] overflow-hidden">
+            <section className="bg-slate-50 dark:bg-slate-900/50 py-4 rounded-[3rem] overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                         {/* Video Side */}
