@@ -95,6 +95,9 @@
             "title": "Safety. Technology. Comfort.",
             "mission": "Art Medical Center is a private medical center in Szczecin, designed from the ground up according to the strictest hospital standards. Our mission is to combine world-class plastic surgery with the absolute priority of patient safety."
         },
+        "video": {
+            "title": "Art Medical Center Video"
+        },
         "safety": {
             "title": "5 Pillars of\nAMC Safety",
             "subtitle": "Rigorous procedures that protect your health.",
@@ -167,16 +170,28 @@
             "tag": "Our Services",
             "title": "Comprehensive Medical",
             "titleHighlight": "Expertise",
-            "allButton": "All Procedures"
+            "allButton": "All Procedures",
+            "galleryButton": "Gallery",
+            "priceListButton": "Price List"
+        },
+        "carousel": {
+            "label": "Services carousel"
         },
         "items": {
             "plasticSurgery": {
                 "title": "Plastic Surgery",
-                "desc": "Body contouring, face correction and reconstructive procedures at the highest level."
+                "desc": "Transformative procedures with the highest safety standards, delivering natural and lasting results.",
+                "link": "/zabiegi#chirurgia-plastyczna"
+            },
+            "aestheticGynecology": {
+                "title": "Aesthetic Gynecology",
+                "desc": "Specialized treatments enhancing comfort and confidence with cutting-edge techniques.",
+                "link": "/zabiegi#ginekologia-estetyczna"
             },
             "aestheticMedicine": {
                 "title": "Aesthetic Medicine",
-                "desc": "Skin revitalization, wrinkle reduction and lip modeling using the best preparations."
+                "desc": "Non-invasive solutions for rejuvenation and beauty, tailored to individual needs.",
+                "link": "/zabiegi#medycyna-estetyczna"
             },
             "cosmetology": {
                 "title": "Hi-Tech Cosmetology",
@@ -185,6 +200,21 @@
             "dermatology": {
                 "title": "Dermatology",
                 "desc": "Comprehensive skin diagnostics and effective treatment of dermatological conditions."
+            },
+            "orthopedics": {
+                "title": "Orthopedics",
+                "desc": "Advanced care for musculoskeletal conditions, ensuring mobility and pain relief.",
+                "link": "/zabiegi#ortopedia"
+            },
+            "generalSurgery": {
+                "title": "General Surgery",
+                "desc": "Precision surgical interventions with a focus on patient safety and recovery.",
+                "link": "/zabiegi#chirurgia-ogolna"
+            },
+            "urology": {
+                "title": "Urology",
+                "desc": "Comprehensive treatment for urological conditions with state-of-the-art technology.",
+                "link": "/zabiegi#urologia"
             }
         },
         "learnMore": "Learn more"

@@ -170,16 +170,28 @@
             "tag": "Nasza Oferta",
             "title": "Kompleksowe podejście do",
             "titleHighlight": "Twojego Piękna",
-            "allButton": "Wszystkie Zabiegi"
+            "allButton": "Wszystkie Zabiegi",
+            "galleryButton": "Galeria",
+            "priceListButton": "Cennik"
+        },
+        "carousel": {
+            "label": "Karuzela usług"
         },
         "items": {
             "plasticSurgery": {
                 "title": "Chirurgia Plastyczna",
-                "desc": "Modelowanie sylwetki, korekta twarzy i zabiegi rekonstrukcyjne na najwyższym poziomie."
+                "desc": "Zabiegi transformacyjne z najwyższymi standardami bezpieczeństwa, zapewniające naturalne i trwałe rezultaty.",
+                "link": "/zabiegi#chirurgia-plastyczna"
+            },
+            "aestheticGynecology": {
+                "title": "Ginekologia Estetyczna",
+                "desc": "Specjalistyczne zabiegi zwiększające komfort i pewność siebie z wykorzystaniem najnowocześniejszych technik.",
+                "link": "/zabiegi#ginekologia-estetyczna"
             },
             "aestheticMedicine": {
                 "title": "Medycyna Estetyczna",
-                "desc": "Rewitalizacja skóry, redukcja zmarszczek i modelowanie ust przy użyciu najlepszych preparatów."
+                "desc": "Nieinwazyjne rozwiązania odmładzające i upiększające, dostosowane do indywidualnych potrzeb.",
+                "link": "/zabiegi#medycyna-estetyczna"
             },
             "cosmetology": {
                 "title": "Kosmetologia Hi-Tech",
@@ -188,6 +200,21 @@
             "dermatology": {
                 "title": "Dermatologia",
                 "desc": "Kompleksowa diagnostyka skóry i skuteczne leczenie schorzeń dermatologicznych."
+            },
+            "orthopedics": {
+                "title": "Ortopedia",
+                "desc": "Zaawansowana opieka nad schorzeniami układu mięśniowo-szkieletowego, zapewniająca mobilność i ulgę w bólu.",
+                "link": "/zabiegi#ortopedia"
+            },
+            "generalSurgery": {
+                "title": "Chirurgia Ogólna",
+                "desc": "Precyzyjne interwencje chirurgiczne z naciskiem na bezpieczeństwo pacjenta i rekonwalescencję.",
+                "link": "/zabiegi#chirurgia-ogolna"
+            },
+            "urology": {
+                "title": "Urologia",
+                "desc": "Kompleksowe leczenie schorzeń urologicznych z wykorzystaniem najnowocześniejszych technologii.",
+                "link": "/zabiegi#urologia"
             }
         },
         "learnMore": "Dowiedz się więcej"
