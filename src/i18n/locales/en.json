@@ -363,7 +363,8 @@
               },
               "facelift": {
                 "name": "Facial surgery (face lifting)",
-                "desc": "Surgical tightening of tissues and removal of excess facial skin."
+                "desc": "Surgical tightening of tissues and removal of excess facial skin.",
+                "longDescription": "Procedure based on lifting the facial skin layer and enabling the removal of redundant skin and fat tissue excess. This procedure can be performed as a full face lift, covering facial and neck correction, or a partial face lift, focusing only on correcting the face in the mandibular area. In order to obtain the most satisfying results this particular procedure is often combined with eyelid correction. Face lift does not stop the ageing process, yet it provides an effect of considerable rejuvenation, and therefore middle-aged patients are best candidates to undergo this procedure.\n\nClassic face lift covers:\n- Subcutaneous face lift (preparing the adipo-cutaneous flap within the subcutaneous layer)\n- Rotation of the flap’s stretching up and back, until ptosis reduction is obtained\n- Excess skin removal\n\nThis technique does not pose any influence on the ageing effect or on drop of deeper face and neck structures within the scope of SMAS. Incisions are guided in a manner that facilitates concealing scars. The procedure is conducted in the operating room, under general anaesthesia, with participation of anaesthesiological and surgical staff. The procedure lasts between 2 and 4 hours. The patient is required to stay in the clinic between 3 and 5 days."
               }
             }
           },

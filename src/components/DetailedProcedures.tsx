@@ -1,9 +1,32 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Sparkles, Shield, HeartPulse } from 'lucide-react';
+import { ProcedureModal } from './ProcedureModal';
 
 const DetailedProcedures = () => {
     const { t } = useTranslation();
+    const [selectedProcedure, setSelectedProcedure] = useState<{
+        title: string;
+        description: string;
+        longDescription?: string;
+    } | null>(null);
+
+    const handleProcedureClick = (categoryKey: string, subCategoryKey: string | null, itemKey: string) => {
+        const baseKey = subCategoryKey
+            ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}`
+            : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}`;
+
+        const title = t(`${baseKey}.name`);
+        const description = t(`${baseKey}.desc`);
+        const longDescription = t(`${baseKey}.longDescription`, { defaultValue: '' });
+
+        setSelectedProcedure({
+            title,
+            description,
+            longDescription: longDescription || undefined
+        });
+    };
 
     const categories = [
         {
@@ -120,6 +143,7 @@ const DetailedProcedures = () => {
                                                         {sub.items.map((item) => (
                                                             <div
                                                                 key={item}
+                                                                onClick={() => handleProcedureClick(category.key, sub.key, item)}
                                                                 className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
                                                             >
                                                                 <div className="flex justify-between items-start mb-2">
@@ -142,6 +166,7 @@ const DetailedProcedures = () => {
                                             {category.items?.map((item) => (
                                                 <div
                                                     key={item}
+                                                    onClick={() => handleProcedureClick(category.key, null, item)}
                                                     className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
                                                 >
                                                     <div className="flex justify-between items-start mb-2">
@@ -163,6 +188,11 @@ const DetailedProcedures = () => {
                     ))}
                 </div>
             </div>
+
+            <ProcedureModal
+                selectedItem={selectedProcedure}
+                onClose={() => setSelectedProcedure(null)}
+            />
         </section>
     );
 };

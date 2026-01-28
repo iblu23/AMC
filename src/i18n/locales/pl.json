@@ -366,7 +366,8 @@
               },
               "facelift": {
                 "name": "Chirurgia twarzy (face lifting)",
-                "desc": "Chirurgiczne napięcie tkanek i usunięcie nadmiaru skóry twarzy."
+                "desc": "Chirurgiczne napięcie tkanek i usunięcie nadmiaru skóry twarzy.",
+                "longDescription": "Zabieg polegający na uniesieniu warstwy skóry twarzy i umożliwieniu usunięcia nadmiaru skóry oraz nadmiaru tkanki tłuszczowej. Zabieg ten może być wykonany jako pełny lifting twarzy, obejmujący korekcję twarzy i szyi, lub jako częściowy lifting twarzy, skupiający się tylko na korekcji twarzy w okolicy żuchwy. W celu uzyskania najbardziej satysfakcjonujących rezultatów, ten konkretny zabieg często łączy się z korekcją powiek. Lifting twarzy nie zatrzymuje procesu starzenia, jednak daje efekt znacznego odmłodzenia, dlatego najlepszymi kandydatami do poddania się temu zabiegowi są pacjenci w średnim wieku.\n\nKlasyczny lifting twarzy obejmuje:\n- Lifting podskórny (przygotowanie płata skórno-tłuszczowego w warstwie podskórnej)\n- Rotację uniesienia i cofnięcia płata, aż do uzyskania redukcji opadania\n- Usunięcie nadmiaru skóry\n\nTa technika nie wpływa na efekt starzenia ani na opadanie głębszych struktur twarzy i szyi w zakresie SMAS. Cięcia są prowadzone w sposób ułatwiający ukrycie blizn. Zabieg przeprowadzany jest na sali operacyjnej, w znieczuleniu ogólnym, z udziałem personelu anestezjologicznego i chirurgicznego. Zabieg trwa od 2 do 4 godzin. Pacjent musi pozostać w klinice od 3 do 5 dni."
               }
             }
           },
