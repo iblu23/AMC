@@ -16,9 +16,7 @@ const OurCenterContent = () => {
     // State for cycling images
     const [currentSet, setCurrentSet] = useState([0, 1, 2, 3]);
 
-    // State for 3D card tilt effect
-    const [cardTilt, setCardTilt] = useState<{ [key: number]: { rotateX: number; rotateY: number } }>({});
-    const [techCardTilt, setTechCardTilt] = useState<{ [key: number]: { rotateX: number; rotateY: number } }>({});
+
 
     useEffect(() => {
         if (galleryImages.length <= 4) return;
@@ -83,7 +81,7 @@ const OurCenterContent = () => {
     ];
 
     return (
-        <div className="space-y-2">
+        <div className="space-y-8">
             {/* 1. Intro & Mission */}
             <section className="relative">
                 <div className="max-w-4xl mx-auto text-center px-4">
@@ -117,9 +115,9 @@ const OurCenterContent = () => {
             </section>
 
             {/* 2 & 3. Combined Video & Safety Section */}
-            <section className="bg-slate-50 dark:bg-slate-900/50 py-4 rounded-[3rem] overflow-hidden">
+            <section className="bg-slate-50 dark:bg-slate-900/50 py-16 rounded-[3rem] overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
                         {/* Video Side */}
                         <div className="lg:col-span-7">
                             {/* Section Title Panel */}
@@ -127,9 +125,9 @@ const OurCenterContent = () => {
                                 initial={{ opacity: 0, x: -20 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
-                                className="security-pillar-card p-10 rounded-3xl mb-12 flex flex-col items-center text-center justify-center"
+                                className="security-pillar-card px-10 py-6 rounded-3xl mb-4 flex flex-col items-center text-center justify-center"
                             >
-                                <div style={{ transform: 'translateZ(20px)', transformStyle: 'preserve-3d' }}>
+                                <div >
                                     <h3 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-4 leading-tight">
                                         {t('ourCenter.safety.title')}
                                     </h3>
@@ -166,49 +164,34 @@ const OurCenterContent = () => {
                                     initial={{ opacity: 0, x: 20 }}
                                     whileInView={{ opacity: 1, x: 0 }}
                                     viewport={{ once: true }}
-                                    transition={{ delay: idx * 0.1 }}
-                                    className="group security-pillar-card p-5 rounded-2xl flex items-center gap-5 cursor-pointer"
-                                    style={{
-                                        transform: cardTilt[idx]
-                                            ? `perspective(1000px) translateY(-8px) rotateX(${cardTilt[idx].rotateX}deg) rotateY(${cardTilt[idx].rotateY}deg) scale(1.03)`
-                                            : 'perspective(1000px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1)',
+                                    transition={{ type: "spring", stiffness: 400, damping: 15, delay: idx * 0.1 }}
+                                    whileHover={{
+                                        scale: 1.05,
+                                        zIndex: 10
                                     }}
-                                    onMouseMove={(e) => {
-                                        if (window.innerWidth < 768) return;
-                                        const rect = e.currentTarget.getBoundingClientRect();
-                                        const x = e.clientX - rect.left;
-                                        const y = e.clientY - rect.top;
-                                        const centerX = rect.width / 2;
-                                        const centerY = rect.height / 2;
-                                        const rotateY = ((x - centerX) / centerX) * 8;
-                                        const rotateX = ((centerY - y) / centerY) * 8;
-                                        setCardTilt(prev => ({ ...prev, [idx]: { rotateX, rotateY } }));
-                                    }}
-                                    onMouseLeave={() => {
-                                        setCardTilt(prev => ({ ...prev, [idx]: { rotateX: 0, rotateY: 0 } }));
-                                    }}
+                                    className="group relative bg-white dark:bg-[#201526] border border-primary/10 p-5 rounded-2xl flex items-center gap-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
                                 >
                                     <div
-                                        className="relative flex-shrink-0 w-12 h-12 bg-gradient-to-br from-primary/20 to-accent/20 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 shadow-lg"
-                                        style={{ transform: 'translateZ(60px)', transformStyle: 'preserve-3d' }}
+                                        className="relative flex-shrink-0 w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 ring-1 ring-primary/10 group-hover:ring-primary/40"
                                     >
                                         <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                         <motion.div
                                             animate={{ y: [0, -4, 0] }}
-                                            whileHover={{ rotate: 15, scale: 1.25 }}
+                                            whileHover={{ rotate: 15, scale: 1.1 }}
                                             transition={{
                                                 y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
                                                 rotate: { type: "spring", stiffness: 300, damping: 10 }
                                             }}
-                                            className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] transition-all duration-500"
+                                            className="relative z-10 flex items-center justify-center transition-all duration-500"
                                         >
                                             {pillar.icon}
                                         </motion.div>
                                     </div>
-                                    <div style={{ transform: 'translateZ(30px)', transformStyle: 'preserve-3d' }}>
-                                        <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
-                                        <p className="text-sm text-slate-500 dark:text-slate-400 leading-tight mt-1">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
+                                    <div>
+                                        <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
+                                        <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
                                     </div>
+                                    <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                                 </motion.div>
                             ))}
                         </div>
@@ -260,49 +243,34 @@ const OurCenterContent = () => {
                                         initial={{ opacity: 0, x: -20 }}
                                         whileInView={{ opacity: 1, x: 0 }}
                                         viewport={{ once: true }}
-                                        transition={{ delay: idx * 0.1 }}
-                                        className="group security-pillar-card p-5 rounded-2xl flex items-center gap-5 cursor-pointer"
-                                        style={{
-                                            transform: techCardTilt[idx]
-                                                ? `perspective(1000px) translateY(-8px) rotateX(${techCardTilt[idx].rotateX}deg) rotateY(${techCardTilt[idx].rotateY}deg) scale(1.03)`
-                                                : 'perspective(1000px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1)',
+                                        transition={{ type: "spring", stiffness: 400, damping: 15, delay: idx * 0.1 }}
+                                        whileHover={{
+                                            scale: 1.05,
+                                            zIndex: 10
                                         }}
-                                        onMouseMove={(e) => {
-                                            if (window.innerWidth < 768) return;
-                                            const rect = e.currentTarget.getBoundingClientRect();
-                                            const x = e.clientX - rect.left;
-                                            const y = e.clientY - rect.top;
-                                            const centerX = rect.width / 2;
-                                            const centerY = rect.height / 2;
-                                            const rotateY = ((x - centerX) / centerX) * 8;
-                                            const rotateX = ((centerY - y) / centerY) * 8;
-                                            setTechCardTilt(prev => ({ ...prev, [idx]: { rotateX, rotateY } }));
-                                        }}
-                                        onMouseLeave={() => {
-                                            setTechCardTilt(prev => ({ ...prev, [idx]: { rotateX: 0, rotateY: 0 } }));
-                                        }}
+                                        className="group relative bg-white dark:bg-[#201526] border border-primary/10 p-5 rounded-2xl flex items-center gap-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
                                     >
                                         <div
-                                            className="relative flex-shrink-0 w-12 h-12 bg-white/40 dark:bg-white/10 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 backdrop-blur shadow-lg"
-                                            style={{ transform: 'translateZ(60px)', transformStyle: 'preserve-3d' }}
+                                            className="relative flex-shrink-0 w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 ring-1 ring-primary/10 group-hover:ring-primary/40"
                                         >
                                             <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                             <motion.div
                                                 animate={{ y: [0, -4, 0] }}
-                                                whileHover={{ rotate: 15, scale: 1.25 }}
+                                                whileHover={{ rotate: 15, scale: 1.1 }}
                                                 transition={{
                                                     y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
                                                     rotate: { type: "spring", stiffness: 300, damping: 10 }
                                                 }}
-                                                className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] transition-all duration-500"
+                                                className="relative z-10 flex items-center justify-center transition-all duration-500"
                                             >
                                                 {tech.icon}
                                             </motion.div>
                                         </div>
-                                        <div style={{ transform: 'translateZ(30px)', transformStyle: 'preserve-3d' }}>
-                                            <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300">{t(`ourCenter.innovation.items.${tech.key}.title`)}</h4>
-                                            <p className="text-sm text-slate-500 dark:text-slate-400 leading-tight mt-1">{t(`ourCenter.innovation.items.${tech.key}.desc`)}</p>
+                                        <div>
+                                            <h4 className="font-bold text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">{t(`ourCenter.innovation.items.${tech.key}.title`)}</h4>
+                                            <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">{t(`ourCenter.innovation.items.${tech.key}.desc`)}</p>
                                         </div>
+                                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                                     </motion.div>
                                 ))}
                             </div>

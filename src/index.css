@@ -52,10 +52,10 @@
 
   html {
     scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
+    -webkit-font-smoothing: subpixel-antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    /* Prevent text size adjustment on orientation change */
+    font-variant-ligatures: common-ligatures;
     -webkit-text-size-adjust: 100%;
     -moz-text-size-adjust: 100%;
     -ms-text-size-adjust: 100%;
@@ -132,10 +132,11 @@
 }
 
 .text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-[#b99cc9] dark:from-[#d0b9dc] dark:to-primary;
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+  filter: drop-shadow(0 0 1px rgba(111, 77, 124, 0.1));
 }
 
 .perspective-1000 {

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -8,8 +7,7 @@ const Services = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
-    // State for 3D card tilt effect
-    const [cardTilt, setCardTilt] = useState<{ [key: number]: { rotateX: number; rotateY: number } }>({});
+
 
     const services = [
         {
@@ -52,55 +50,40 @@ const Services = () => {
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="group security-pillar-card p-10 rounded-[2.5rem] cursor-pointer"
-                            style={{
-                                transform: cardTilt[index]
-                                    ? `perspective(1000px) translateY(-8px) rotateX(${cardTilt[index].rotateX}deg) rotateY(${cardTilt[index].rotateY}deg) scale(1.03)`
-                                    : 'perspective(1000px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1)',
+                            transition={{ type: "spring", stiffness: 400, damping: 15, delay: index * 0.1 }}
+                            whileHover={{
+                                scale: 1.05,
+                                zIndex: 10
                             }}
-                            onMouseMove={(e) => {
-                                if (window.innerWidth < 768) return;
-                                const rect = e.currentTarget.getBoundingClientRect();
-                                const x = e.clientX - rect.left;
-                                const y = e.clientY - rect.top;
-                                const centerX = rect.width / 2;
-                                const centerY = rect.height / 2;
-                                const rotateY = ((x - centerX) / centerX) * 8;
-                                const rotateX = ((centerY - y) / centerY) * 8;
-                                setCardTilt(prev => ({ ...prev, [index]: { rotateX, rotateY } }));
-                            }}
-                            onMouseLeave={() => {
-                                setCardTilt(prev => ({ ...prev, [index]: { rotateX: 0, rotateY: 0 } }));
-                            }}
+                            className="group relative bg-white dark:bg-[#201526] border border-primary/10 p-10 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
                             onClick={() => navigate(`/zabiegi#${service.key}`)}
                         >
                             <div
-                                className="relative w-16 h-16 rounded-2xl bg-white/40 dark:bg-white/10 shadow-xl flex items-center justify-center mb-8 backdrop-blur"
-                                style={{ transform: 'translateZ(60px)', transformStyle: 'preserve-3d' }}
+                                className="relative w-16 h-16 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center mb-8 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
                             >
                                 <div className="absolute inset-0 bg-primary/40 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                 <motion.div
                                     animate={{ y: [0, -6, 0] }}
-                                    whileHover={{ rotate: 15, scale: 1.25 }}
+                                    whileHover={{ rotate: 15, scale: 1.1 }}
                                     transition={{
                                         y: { duration: 3.5, repeat: Infinity, ease: "easeInOut" },
                                         rotate: { type: "spring", stiffness: 300, damping: 10 }
                                     }}
-                                    className="relative z-10 flex items-center justify-center text-primary group-hover:text-white transition-colors duration-500 drop-shadow-[0_15px_15px_rgba(0,0,0,0.3)]"
+                                    className="relative z-10 flex items-center justify-center text-primary group-hover:text-white transition-colors duration-500"
                                 >
                                     {service.icon}
                                 </motion.div>
                             </div>
-                            <div style={{ transform: 'translateZ(30px)', transformStyle: 'preserve-3d' }}>
-                                <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4">{t(`proceduresDetailed.categories.${service.key}.title`)}</h4>
-                                <p className="text-[#5a4565] dark:text-[#cdb7d9] leading-relaxed mb-8">
+                            <div>
+                                <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4 subpixel-antialiased">{t(`proceduresDetailed.categories.${service.key}.title`)}</h4>
+                                <p className="text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
                                     {t(`proceduresDetailed.categories.${service.key}.description`)}
                                 </p>
                             </div>
-                            <Link to={`/zabiegi#${service.key}`} className="flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all duration-300">
+                            <Link to={`/zabiegi#${service.key}`} className="relative flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all duration-300">
                                 {t('services.learnMore')} <span>→</span>
                             </Link>
+                            <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                         </motion.div>
                     ))}
                 </div>

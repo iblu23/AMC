@@ -50,7 +50,7 @@ const Hero = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.2 }}
-                        className="text-xl md:text-2xl text-slate-600 dark:text-slate-400 mb-12 max-w-3xl mx-auto leading-relaxed"
+                        className="text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-12 max-w-3xl mx-auto leading-relaxed subpixel-antialiased"
                     >
                         {t('hero.description')}
                     </motion.p>
@@ -91,32 +91,25 @@ const Hero = () => {
                                     key={item.labelKey}
                                     whileHover={{
                                         scale: 1.1,
-                                        rotateX: 5,
-                                        rotateY: 5,
-                                        boxShadow: "0px 20px 40px -10px rgba(0,0,0,0.2)",
                                         zIndex: 10
                                     }}
                                     transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                                    style={{ transformStyle: "preserve-3d" }}
-                                    className="group panel-glass-hover flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer"
+                                    className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
                                 >
                                     <div
                                         className="relative w-12 h-12 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
-                                        style={{ transform: "translateZ(30px)" }}
                                     >
-                                        <div className="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-[#201526]/60 backdrop-blur-sm">
+                                        <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
                                             <IconComponent className={`w-6 h-6 ${item.color}`} aria-hidden />
                                         </div>
                                     </div>
                                     <p
                                         className="text-center text-xs font-semibold tracking-wide uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary"
-                                        style={{ transform: "translateZ(20px)" }}
                                     >
                                         {t(item.labelKey)}
                                     </p>
                                     <div
-                                        className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/10 via-transparent to-[#d7c1e4]/25 opacity-0 group-hover:opacity-100 transition duration-300"
-                                        style={{ transform: "translateZ(0px)" }}
+                                        className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none"
                                     />
                                 </motion.div>
                             );
