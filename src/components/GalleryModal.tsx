@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -13,12 +13,29 @@ interface GalleryModalProps {
 export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryModalProps) => {
     const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [mounted, setMounted] = useState(false);
+    const modalRef = useRef<HTMLDivElement>(null);
+    const previousFocusRef = useRef<HTMLElement | null>(null);
+    const closeButtonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
         setMounted(true);
         if (isOpen) {
             setCurrentIndex(initialIndex);
+            // Store the currently focused element
+            previousFocusRef.current = document.activeElement as HTMLElement;
+            // Focus the modal
+            setTimeout(() => closeButtonRef.current?.focus(), 100);
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
         }
+        
+        return () => {
+            if (isOpen) {
+                document.body.style.overflow = '';
+                // Restore focus to the previously focused element
+                previousFocusRef.current?.focus();
+            }
+        };
     }, [isOpen, initialIndex]);
 
     useEffect(() => {
@@ -27,6 +44,25 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
             if (e.key === 'Escape') onClose();
             if (e.key === 'ArrowLeft') showPrev();
             if (e.key === 'ArrowRight') showNext();
+            
+            // Focus trap
+            if (e.key === 'Tab') {
+                const focusableElements = modalRef.current?.querySelectorAll(
+                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                if (!focusableElements || focusableElements.length === 0) return;
+                
+                const firstElement = focusableElements[0] as HTMLElement;
+                const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
+                
+                if (e.shiftKey && document.activeElement === firstElement) {
+                    e.preventDefault();
+                    lastElement.focus();
+                } else if (!e.shiftKey && document.activeElement === lastElement) {
+                    e.preventDefault();
+                    firstElement.focus();
+                }
+            }
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
@@ -45,15 +81,21 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
     return createPortal(
         <AnimatePresence>
             <motion.div
+                ref={modalRef}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 className="fixed inset-0 z-[10000] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Image gallery viewer"
             >
                 {/* Close Button */}
                 <button
+                    ref={closeButtonRef}
                     onClick={onClose}
                     className="absolute top-6 right-6 z-20 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+                    aria-label="Close gallery"
                 >
                     <X size={32} />
                 </button>

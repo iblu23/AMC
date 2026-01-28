@@ -43,6 +43,7 @@ export default {
             animation: {
                 'float': 'float 6s ease-in-out infinite',
                 'scroll': 'scroll 2s ease-in-out infinite',
+                'gradient': 'gradient 8s linear infinite',
             },
             keyframes: {
                 float: {
@@ -53,7 +54,17 @@ export default {
                     '0%': { transform: 'translateY(0)', opacity: 0 },
                     '50%': { transform: 'translateY(12px)', opacity: 1 },
                     '100%': { transform: 'translateY(24px)', opacity: 0 },
-                }
+                },
+                gradient: {
+                    '0%, 100%': {
+                        'background-size': '200% 200%',
+                        'background-position': 'left center'
+                    },
+                    '50%': {
+                        'background-size': '200% 200%',
+                        'background-position': 'right center'
+                    },
+                },
             }
         },
     },

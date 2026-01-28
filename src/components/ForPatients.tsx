@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ClipboardList, Bed, Coffee, CreditCard } from 'lucide-react';
+import { ClipboardList, Bed, Coffee } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const ForPatients = () => {
@@ -17,10 +17,6 @@ const ForPatients = () => {
         {
             icon: <Coffee className="text-amber-500" size={32} />,
             key: 'stay'
-        },
-        {
-            icon: <CreditCard className="text-rose-500" size={32} />,
-            key: 'finance'
         }
     ];
 
@@ -39,7 +35,7 @@ const ForPatients = () => {
                     <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {info.map((item, index) => (
                         <motion.div
                             key={index}

@@ -327,6 +327,36 @@
             }
         }
     },
+    "proceduresDetailed": {
+        "title": "Eingriffe",
+        "categories": {
+            "plasticSurgery": {
+                "title": "Plastische Chirurgie",
+                "description": "Höchste Präzision bei chirurgischen Eingriffen zur Körperformung und Gesichtskorrektur.",
+                "items": {}
+            },
+            "generalSurgery": {
+                "title": "Allgemeinchirurgie",
+                "description": "Professionelle chirurgische Eingriffe nach höchsten Sicherheitsstandards.",
+                "items": {}
+            },
+            "aestheticMedicine": {
+                "title": "Ästhetische Medizin",
+                "description": "Minimal-invasive verjüngende und hautregenerierende Behandlungen.",
+                "items": {}
+            },
+            "laryngology": {
+                "title": "Laryngologie",
+                "description": "Spezialisierte HNO-Eingriffe für Hals-, Nasen- und Ohrenerkrankungen mit modernen Techniken.",
+                "items": {}
+            },
+            "orthopedics": {
+                "title": "Orthopädie",
+                "description": "Fortschrittliche orthopädische Behandlungen für Erkrankungen des Bewegungsapparates und der Gelenke.",
+                "items": {}
+            }
+        }
+    },
     "staff": {
         "title": "Unser",
         "titleHighlight": "Team",

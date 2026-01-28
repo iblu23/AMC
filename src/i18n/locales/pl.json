@@ -430,6 +430,16 @@
             "desc": "Innowacyjna terapia łącząca osocze bogatopłytkowe z kwasem hialuronowym."
           }
         }
+      },
+      "laryngology": {
+        "title": "Laryngologia",
+        "description": "Specjalistyczne zabiegi laryngologiczne w zakresie chorób gardła, nosa i uszu z wykorzystaniem nowoczesnych technik.",
+        "items": {}
+      },
+      "orthopedics": {
+        "title": "Ortopedia",
+        "description": "Zaawansowane leczenie ortopedyczne schorzeń układu mięśniowo-szkieletowego i stawów.",
+        "items": {}
       }
     }
   },

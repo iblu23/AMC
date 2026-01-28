@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Sparkles, Wand2, HeartPulse, Syringe, Ear, Bone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { MagneticButton } from './MagneticButton';
 
 const Hero = () => {
@@ -87,31 +88,35 @@ const Hero = () => {
                         {specialties.map((item) => {
                             const IconComponent = item.icon;
                             return (
-                                <motion.div
+                                <Link
                                     key={item.labelKey}
-                                    whileHover={{
-                                        scale: 1.1,
-                                        zIndex: 10
-                                    }}
-                                    transition={{ type: "spring", stiffness: 600, damping: 20 }}
-                                    className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
+                                    to="/zabiegi"
                                 >
-                                    <div
-                                        className="relative w-12 h-12 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
+                                    <motion.div
+                                        whileHover={{
+                                            scale: 1.1,
+                                            zIndex: 10
+                                        }}
+                                        transition={{ type: "spring", stiffness: 600, damping: 20 }}
+                                        className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 h-[120px]"
                                     >
-                                        <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
-                                            <IconComponent className={`w-6 h-6 ${item.color}`} aria-hidden />
+                                        <div
+                                            className="relative w-12 h-12 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
+                                        >
+                                            <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
+                                                <IconComponent className={`w-6 h-6 ${item.color}`} aria-hidden />
+                                            </div>
                                         </div>
-                                    </div>
-                                    <p
-                                        className="text-center text-xs font-semibold tracking-wide uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary"
-                                    >
-                                        {t(item.labelKey)}
-                                    </p>
-                                    <div
-                                        className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none"
-                                    />
-                                </motion.div>
+                                        <p
+                                            className="text-center text-xs font-semibold tracking-wide uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary"
+                                        >
+                                            {t(item.labelKey)}
+                                        </p>
+                                        <div
+                                            className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none"
+                                        />
+                                    </motion.div>
+                                </Link>
                             );
                         })}
                     </motion.div>

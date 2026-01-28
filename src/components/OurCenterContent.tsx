@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope, Droplets } from 'lucide-react';
+import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope, Droplets, Wand2, HeartPulse, Syringe, Ear, Bone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const OurCenterContent = () => {
@@ -83,6 +83,30 @@ const OurCenterContent = () => {
         {
             key: 'apartment',
             icon: <Building2 className="text-amber-500" size={32} />
+        }
+    ], []);
+
+    // Specialty Modules from Homepage
+    const specialtyModules = useMemo(() => [
+        {
+            key: 'aestheticMedicine',
+            icon: <Wand2 className="text-rose-500" size={32} />
+        },
+        {
+            key: 'cosmeticSurgery',
+            icon: <HeartPulse className="text-purple-500" size={32} />
+        },
+        {
+            key: 'generalSurgery',
+            icon: <Syringe className="text-blue-500" size={32} />
+        },
+        {
+            key: 'laryngology',
+            icon: <Ear className="text-emerald-500" size={32} />
+        },
+        {
+            key: 'orthopedics',
+            icon: <Bone className="text-amber-500" size={32} />
         }
     ], []);
 

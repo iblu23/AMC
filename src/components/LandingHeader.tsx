@@ -77,7 +77,7 @@ const LandingHeader = () => {
                                     to={item.href}
                                     className={`px-3 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all duration-200 ${location.pathname === item.href
                                         ? 'bg-primary text-white'
-                                        : 'text-slate-600 dark:text-slate-300'
+                                        : 'text-primary/80 hover:text-primary transition-colors'
                                         }`}
                                 >
                                     {t(item.labelKey)}
@@ -93,7 +93,7 @@ const LandingHeader = () => {
                                         onClick={() => handleLanguageChange(language.code)}
                                         className={`px-3 py-1 text-xs font-semibold rounded-full transition-colors ${currentLanguage === language.code
                                             ? 'bg-primary text-white'
-                                            : 'text-slate-600 dark:text-slate-300'
+                                            : 'text-primary/70 hover:text-primary'
                                             }`}
                                         aria-label={t('language.switcherLabel', { language: language.label })}
                                     >
@@ -125,7 +125,7 @@ const LandingHeader = () => {
                             <Link
                                 key={item.href}
                                 to={item.href}
-                                className={`text-lg font-bold py-2 ${location.pathname === item.href ? 'text-primary' : 'text-slate-700 dark:text-slate-200'
+                                className={`text-lg font-bold py-2 ${location.pathname === item.href ? 'text-primary' : 'text-primary/80'
                                     }`}
                             >
                                 {t(item.labelKey)}

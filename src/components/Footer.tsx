@@ -1,6 +1,7 @@
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import logo from '../../icons/logo.png';
 
 const Footer = () => {
     const { t } = useTranslation();
@@ -22,9 +23,12 @@ const Footer = () => {
 
                     {/* Brand */}
                     <div className="space-y-6">
-                        <Link to="/" className="text-2xl font-black text-primary tracking-tighter flex items-center gap-2">
-                            <span className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-sm">AMC</span>
-                            <span className="dark:text-white">MEDICAL <span className="text-primary font-light">CENTER</span></span>
+                        <Link to="/" className="flex items-center">
+                            <img 
+                                src={logo} 
+                                alt="Art Medical Center" 
+                                className="h-12 w-auto"
+                            />
                         </Link>
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                             {t('footer.description')}

@@ -427,6 +427,16 @@
             "desc": "Innovative therapy combining platelet-rich plasma with hyaluronic acid."
           }
         }
+      },
+      "laryngology": {
+        "title": "Laryngology",
+        "description": "Specialized ENT procedures for throat, nose, and ear conditions with modern techniques.",
+        "items": {}
+      },
+      "orthopedics": {
+        "title": "Orthopedics",
+        "description": "Advanced orthopedic treatments for musculoskeletal conditions and joint disorders.",
+        "items": {}
       }
     }
   },

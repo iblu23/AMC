@@ -1,13 +1,14 @@
-import { motion } from 'framer-motion';
-import { Shield, Sparkles, HeartPulse } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Shield, Sparkles, HeartPulse, Ear, Bone, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const Services = () => {
     const { t } = useTranslation();
     const navigate = useNavigate();
-
-
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const containerRef = useRef<HTMLDivElement>(null);
 
     const services = [
         {
@@ -24,78 +25,215 @@ const Services = () => {
             icon: <HeartPulse className="text-rose-500" size={32} />,
             key: 'aestheticMedicine',
             color: 'lavender'
+        },
+        {
+            icon: <Ear className="text-emerald-500" size={32} />,
+            key: 'laryngology',
+            color: 'emerald'
+        },
+        {
+            icon: <Bone className="text-amber-500" size={32} />,
+            key: 'orthopedics',
+            color: 'amber'
         }
     ];
 
+    const totalServices = services.length;
+
+    const rotate = useCallback((direction: number) => {
+        setCurrentIndex((prev) => {
+            const next = prev + direction;
+            if (next < 0) return totalServices - 1;
+            if (next >= totalServices) return 0;
+            return next;
+        });
+    }, [totalServices]);
+
+    const handleKeyDown = useCallback((e: KeyboardEvent) => {
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            rotate(-1);
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            rotate(1);
+        }
+    }, [rotate]);
+
+    const handleWheel = useCallback((e: WheelEvent) => {
+        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+            e.preventDefault();
+            if (e.deltaX > 30) rotate(1);
+            else if (e.deltaX < -30) rotate(-1);
+        }
+    }, [rotate]);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        window.addEventListener('keydown', handleKeyDown);
+        container.addEventListener('wheel', handleWheel, { passive: false });
+
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown);
+            container.removeEventListener('wheel', handleWheel);
+        };
+    }, [handleKeyDown, handleWheel]);
+
+    const getVisibleIndices = () => {
+        const indices = [];
+        for (let i = -2; i <= 2; i++) {
+            let index = currentIndex + i;
+            if (index < 0) index = totalServices + index;
+            if (index >= totalServices) index = index - totalServices;
+            indices.push(index);
+        }
+        return indices;
+    };
+
+    const getCardStyle = (position: number) => {
+        const isCenter = position === 0;
+        const isAdjacent = Math.abs(position) === 1;
+
+        return {
+            scale: isCenter ? 1.08 : isAdjacent ? 0.85 : 0.72,
+            opacity: isCenter ? 1 : isAdjacent ? 0.75 : 0.4,
+            rotateY: position * 18,
+            x: position * 42 + '%',
+            zIndex: isCenter ? 30 : isAdjacent ? 20 : 10,
+            filter: isCenter ? 'brightness(1) blur(0px)' : isAdjacent ? 'brightness(0.88) blur(0px)' : 'brightness(0.65) blur(0.5px)',
+        };
+    };
+
+    const visibleIndices = getVisibleIndices();
+
     return (
-        <section id="uslugi" className="py-16 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] overflow-hidden mx-4 sm:mx-6 lg:mx-8 mb-12">
+        <section 
+            id="uslugi" 
+            className="py-1 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] overflow-hidden mx-4 sm:mx-6 lg:mx-8 mb-12"
+        >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-1 gap-8">
                     <div className="max-w-2xl">
-                        <h2 className="text-sm font-bold text-primary uppercase tracking-[0.3em] mb-4">{t('services.section.tag')}</h2>
+                        <h2 className="text-sm font-bold text-primary uppercase tracking-[0.3em] mb-4">
+                            {t('services.section.tag')}
+                        </h2>
                         <h3 className="text-4xl md:text-5xl font-black text-foreground dark:text-white leading-tight">
                             {t('services.section.title')} <br />
                             <span className="text-gradient">{t('services.section.titleHighlight')}</span>
                         </h3>
                     </div>
-                    <Link to="/zabiegi" className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-bold uppercase tracking-widest text-sm border border-primary/20 transition-all">
+                    <Link 
+                        to="/zabiegi" 
+                        className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-bold uppercase tracking-widest text-sm border border-primary/20 transition-all"
+                    >
                         {t('services.section.allButton')}
                     </Link>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {services.map((service, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ type: "spring", stiffness: 600, damping: 20, delay: index * 0.1 }}
-                            whileHover={{
-                                scale: 1.05,
-                                zIndex: 10
-                            }}
-                            role="button"
-                            tabIndex={0}
-                            aria-label={t(`proceduresDetailed.categories.${service.key}.title`)}
-                            className="group relative bg-white dark:bg-[#201526] border border-primary/10 p-10 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
-                            onClick={() => navigate(`/zabiegi#${service.key}`)}
-                            onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                    e.preventDefault();
-                                    navigate(`/zabiegi#${service.key}`);
-                                }
-                            }}
-                        >
-                            <div
-                                className="relative w-16 h-16 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center mb-8 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
-                            >
-                                <div className="absolute inset-0 bg-primary/40 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                                <motion.div
-                                    animate={{ y: [0, -6, 0] }}
-                                    whileHover={{ rotate: 15, scale: 1.1 }}
-                                    transition={{
-                                        y: { duration: 3.5, repeat: Infinity, ease: "easeInOut" },
-                                        rotate: { type: "spring", stiffness: 300, damping: 10 }
-                                    }}
-                                    className="relative z-10 flex items-center justify-center text-primary group-hover:text-white transition-colors duration-500"
-                                >
-                                    {service.icon}
-                                </motion.div>
-                            </div>
-                            <div>
-                                <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4 subpixel-antialiased">{t(`proceduresDetailed.categories.${service.key}.title`)}</h4>
-                                <p className="text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
-                                    {t(`proceduresDetailed.categories.${service.key}.description`)}
-                                </p>
-                            </div>
-                            <Link to={`/zabiegi#${service.key}`} className="relative flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all duration-300">
-                                {t('services.learnMore')} <span>→</span>
-                            </Link>
-                            <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                        </motion.div>
-                    ))}
-                </div>
+                {/* Carousel Container */}
+                <div 
+                    ref={containerRef}
+                    className="relative h-[650px] overflow-visible px-4 md:px-12 lg:px-16"
+                    style={{ perspective: '3000px' }}
+                >
+                    {/* Navigation Arrows */}
+                    <button
+                        onClick={() => rotate(-1)}
+                        className="absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-primary/20 text-primary hover:bg-primary hover:text-white transition-all duration-300 shadow-xl hover:scale-110"
+                        aria-label="Previous service"
+                    >
+                        <ChevronLeft size={24} />
+                    </button>
+                    <button
+                        onClick={() => rotate(1)}
+                        className="absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-primary/20 text-primary hover:bg-primary hover:text-white transition-all duration-300 shadow-xl hover:scale-110"
+                        aria-label="Next service"
+                    >
+                        <ChevronRight size={24} />
+                    </button>
+
+                    {/* Cards */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                        <AnimatePresence mode="popLayout">
+                            {visibleIndices.map((serviceIndex, idx) => {
+                                const service = services[serviceIndex];
+                                const position = idx - 2;
+                                const isCenter = position === 0;
+
+                                return (
+                                    <motion.div
+                                        key={`${serviceIndex}-${currentIndex}`}
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={getCardStyle(position)}
+                                        exit={{ opacity: 0, scale: 0.8 }}
+                                        transition={{
+                                            duration: 0.55,
+                                            ease: [0.25, 0.46, 0.45, 0.94],
+                                        }}
+                                        className="absolute w-full max-w-sm"
+                                        style={{
+                                            transformStyle: 'preserve-3d',
+                                        }}
+                                    >
+                                        <motion.div
+                                            whileHover={isCenter ? { scale: 1.02 } : {}}
+                                            role="button"
+                                            tabIndex={isCenter ? 0 : -1}
+                                            aria-label={t(`proceduresDetailed.categories.${service.key}.title`)}
+                                            className={`group relative bg-white dark:bg-[#201526] border border-primary/10 p-8 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 transition-all duration-500 ${
+                                                isCenter 
+                                                    ? 'hover:ring-primary/30 shadow-2xl shadow-primary/10' 
+                                                    : Math.abs(position) === 1 
+                                                        ? 'pointer-events-none shadow-lg shadow-black/5' 
+                                                        : 'pointer-events-none shadow-md shadow-black/5'
+                                            }`}
+                                            onClick={() => isCenter && navigate(`/zabiegi#${service.key}`)}
+                                            onKeyDown={(e) => {
+                                                if (isCenter && (e.key === 'Enter' || e.key === ' ')) {
+                                                    e.preventDefault();
+                                                    navigate(`/zabiegi#${service.key}`);
+                                                }
+                                            }}
+                                        >
+                                            <div className="relative w-16 h-16 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center mb-8 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
+                                                <div className="absolute inset-0 bg-primary/40 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
+                                                <motion.div
+                                                    animate={isCenter ? { y: [0, -6, 0] } : {}}
+                                                    whileHover={isCenter ? { rotate: 15, scale: 1.1 } : {}}
+                                                    transition={{
+                                                        y: { duration: 3.5, repeat: Infinity, ease: "easeInOut" },
+                                                        rotate: { type: "spring", stiffness: 300, damping: 10 }
+                                                    }}
+                                                    className="relative z-10 flex items-center justify-center text-primary group-hover:text-white transition-colors duration-500"
+                                                >
+                                                    {service.icon}
+                                                </motion.div>
+                                            </div>
+                                            <div>
+                                                <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4 subpixel-antialiased">
+                                                    {t(`proceduresDetailed.categories.${service.key}.title`)}
+                                                </h4>
+                                                <p className="text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
+                                                    {t(`proceduresDetailed.categories.${service.key}.description`)}
+                                                </p>
+                                            </div>
+                                            <Link 
+                                                to={`/zabiegi#${service.key}`} 
+                                                className="relative flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all duration-300"
+                                                tabIndex={isCenter ? 0 : -1}
+                                            >
+                                                {t('services.learnMore')} <span>→</span>
+                                            </Link>
+                                            <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                                        </motion.div>
+                                    </motion.div>
+                                );
+                            })}
+                        </AnimatePresence>
+                    </div>
+
+                    </div>
             </div>
         </section>
     );
