@@ -11,12 +11,6 @@ const NewsPage = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const articlesPerPage = 6;
 
-    // Split title segments like in OurCenterContent
-    const introTitleSegments = t('news.pageTitle')
-        .split(' ')
-        .map((segment) => segment.trim())
-        .filter(Boolean);
-
     const sortedNews = useMemo(() => sortNewsByDate(newsItems), []);
 
     // Pagination Logic
@@ -44,20 +38,10 @@ const NewsPage = () => {
                             transition={{ duration: 0.8, ease: 'easeOut' }}
                             className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
                         >
-                            {introTitleSegments.map((segment, index) => (
-                                <span key={segment + index}>
-                                    {index === 1 ? (
-                                        <span className="text-gradient inline-block">
-                                            {segment}
-                                        </span>
-                                    ) : (
-                                        <span className="inline-block">{segment}</span>
-                                    )}
-                                    {index < introTitleSegments.length - 1 && (
-                                        <span className="inline-block"> </span>
-                                    )}
-                                </span>
-                            ))}
+                            <span
+                                dangerouslySetInnerHTML={{ __html: t('news.pageTitle') }}
+                                className="[&_.text-gradient]:text-transparent [&_.text-gradient]:bg-clip-text [&_.text-gradient]:bg-gradient-to-r [&_.text-gradient]:from-primary [&_.text-gradient]:via-[#9b7fb2] [&_.text-gradient]:to-accent dark:[&_.text-gradient]:from-[#e2d5ec] dark:[&_.text-gradient]:via-[#b395ca] dark:[&_.text-gradient]:to-accent"
+                            />
                         </motion.h1>
                         <motion.p
                             initial={{ opacity: 0, y: 20 }}

@@ -221,7 +221,7 @@
         "learnMore": "Learn more"
     },
     "testimonials": {
-        "title": "Patient Recommendations",
+        "title": "Patient <span class=\"text-gradient\">Recommendations</span>",
         "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
         "ratingLabel": "5.0 / 5.0",
         "reviewCount": "{{count}} reviews",
@@ -317,7 +317,7 @@
         "title": "News",
         "seeAll": "See all",
         "readMore": "Read more",
-        "pageTitle": "Latest News",
+        "pageTitle": "Latest <span class=\"text-gradient\">News</span>",
         "pageSubtitle": "Keep up to date with events, conferences, and innovations at Art Medical Center.",
         "items": {
             "item1": {
@@ -379,7 +379,7 @@
         }
     },
     "proceduresDetailed": {
-        "title": "Procedures",
+        "title": "Pro<span class=\"text-gradient\">cedures</span>",
         "subtitle": "Detailed descriptions of medical procedures are presented to promote understanding, safety, and informed patient care.",
         "categories": {
             "plasticSurgery": {

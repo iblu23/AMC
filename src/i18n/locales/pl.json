@@ -221,7 +221,7 @@
         "learnMore": "Dowiedz się więcej"
     },
     "testimonials": {
-        "title": "Rekomendacje pacjentów",
+        "title": "Rekomendacje <span class=\"text-gradient\">pacjentów</span>",
         "description": "Autentyczne opinie ZnanyLekarz opisujące profesjonalizm, jakość opieki i satysfakcję pacjentów.",
         "ratingLabel": "5,0 / 5,0",
         "reviewCount": "{{count}} opinii",
@@ -252,6 +252,7 @@
     "patients": {
         "title": "Niezbędnik",
         "titleHighlight": "Pacjenta",
+        "subtitle": "Niezbędne narzędzia i zasoby zaprojektowane wokół opieki nad pacjentem.",
         "items": {
             "prep": {
                 "title": "Przygotowanie",
@@ -316,7 +317,7 @@
         "title": "Aktualności",
         "seeAll": "Zobacz wszystkie",
         "readMore": "Czytaj więcej",
-        "pageTitle": "Aktualności",
+        "pageTitle": "Najnowsze <span class=\"text-gradient\">Aktualności</span>",
         "pageSubtitle": "Bądź na bieżąco z wydarzeniami, konferencjami i innowacjami w Art Medical Center.",
         "items": {
             "item1": {
@@ -378,7 +379,8 @@
         }
     },
     "proceduresDetailed": {
-        "title": "Zabiegi",
+        "title": "Zab<span class=\"text-gradient\">iegi</span>",
+        "subtitle": "Szczegółowe opisy zabiegów medycznych przedstawione w celu promowania zrozumienia, bezpieczeństwa i świadomej opieki nad pacjentem.",
         "categories": {
             "plasticSurgery": {
                 "title": "Chirurgia Plastyczna",

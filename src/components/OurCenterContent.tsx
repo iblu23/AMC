@@ -174,7 +174,7 @@ const OurCenterContent = () => {
                                     </h2>
                                     <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
                                         5 Pillars of AMC Safety. <br />
-                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">
+                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
                                             Rigorous procedures that protect your health.
                                         </span>
                                     </h3>
@@ -289,7 +289,7 @@ const OurCenterContent = () => {
                                 <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight group-hover:text-primary transition-colors duration-300">
                                     {t('ourCenter.innovation.title').split('\n')[0]}
                                     <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-purple-600">
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
                                         {t('ourCenter.innovation.title').split('\n')[1]}
                                     </span>
                                 </h3>

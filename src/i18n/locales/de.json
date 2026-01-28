@@ -100,7 +100,7 @@
             "title": "Art Medical Center Video"
         },
         "safety": {
-            "title": "5 Säulen der AMC-Sicherheit",
+            "title": "5 Säulen der\nAMC-Sicherheit",
             "subtitle": "Strenge Verfahren zum Schutz Ihrer Gesundheit.",
             "pillars": {
                 "sanitary": {
@@ -221,7 +221,7 @@
         "learnMore": "Mehr erfahren"
     },
     "testimonials": {
-        "title": "Patientenempfehlungen",
+        "title": "Patienten<span class=\"text-gradient\">empfehlungen</span>",
         "description": "Authentische ZnanyLekarz-Bewertungen über Professionalität, Pflegequalität und Patientenzufriedenheit.",
         "ratingLabel": "5,0 / 5,0",
         "reviewCount": "{{count}} Bewertungen",
@@ -252,6 +252,7 @@
     "patients": {
         "title": "Wichtige",
         "titleHighlight": "Infos",
+        "subtitle": "Wichtige Werkzeuge und Ressourcen, die um die Patientenversorgung herum konzipiert wurden.",
         "items": {
             "prep": {
                 "title": "Vorbereitung",
@@ -316,7 +317,7 @@
         "title": "Aktuelles",
         "seeAll": "Alle sehen",
         "readMore": "Weiterlesen",
-        "pageTitle": "Neueste Nachrichten",
+        "pageTitle": "Neueste <span class=\"text-gradient\">Nachrichten</span>",
         "pageSubtitle": "Bleiben Sie auf dem Laufenden über Veranstaltungen, Konferenzen und Innovationen im Art Medical Center.",
         "items": {
             "item1": {
@@ -378,7 +379,8 @@
         }
     },
     "proceduresDetailed": {
-        "title": "Eingriffe",
+        "title": "Ein<span class=\"text-gradient\">griffe</span>",
+        "subtitle": "Detaillierte Beschreibungen medizinischer Eingriffe werden präsentiert, um Verständnis, Sicherheit und informierte Patientenversorgung zu fördern.",
         "categories": {
             "plasticSurgery": {
                 "title": "Plastische Chirurgie",
