@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Shield, Sparkles, HeartPulse, Microscope } from 'lucide-react';
+import { Shield, Sparkles, HeartPulse } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -8,24 +8,19 @@ const Services = () => {
 
     const services = [
         {
-            icon: <Shield className="text-[#6f4d7c]" />,
+            icon: <Sparkles className="text-[#6f4d7c]" />,
             key: 'plasticSurgery',
             color: 'plum'
         },
         {
-            icon: <Sparkles className="text-[#8c6a99]" />,
-            key: 'aestheticMedicine',
+            icon: <Shield className="text-[#8c6a99]" />,
+            key: 'generalSurgery',
             color: 'amethyst'
         },
         {
             icon: <HeartPulse className="text-[#b99cc9]" />,
-            key: 'cosmetology',
+            key: 'aestheticMedicine',
             color: 'lavender'
-        },
-        {
-            icon: <Microscope className="text-[#d7c1e4]" />,
-            key: 'dermatology',
-            color: 'mauve'
         }
     ];
 
@@ -45,7 +40,7 @@ const Services = () => {
                     </Link>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     {services.map((service, index) => (
                         <motion.div
                             key={index}
@@ -58,9 +53,9 @@ const Services = () => {
                             <div className="w-16 h-16 rounded-2xl bg-white/40 dark:bg-white/10 shadow-xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform backdrop-blur">
                                 {service.icon}
                             </div>
-                            <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4">{t(`services.items.${service.key}.title`)}</h4>
+                            <h4 className="text-2xl font-bold text-foreground dark:text-white mb-4">{t(`proceduresDetailed.categories.${service.key}.title`)}</h4>
                             <p className="text-[#5a4565] dark:text-[#cdb7d9] leading-relaxed mb-8">
-                                {t(`services.items.${service.key}.desc`)}
+                                {t(`proceduresDetailed.categories.${service.key}.description`)}
                             </p>
                             <Link to="/zabiegi" className="flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all">
                                 {t('services.learnMore')} <span>→</span>
