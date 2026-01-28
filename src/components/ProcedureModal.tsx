@@ -29,7 +29,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
 
     return (
         <AnimatePresence>
-            <div className="fixed inset-0 z-[100] flex items-start justify-center pt-10 sm:pt-16 px-4 sm:px-6 bg-black/60 backdrop-blur-sm">
+            <div className="fixed inset-0 z-[100] flex items-start justify-center pt-14 sm:pt-24 px-4 sm:px-6 bg-black/60 backdrop-blur-sm">
                 <motion.div
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
