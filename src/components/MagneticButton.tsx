@@ -68,7 +68,7 @@ export const MagneticButton = ({ to, children, className = '', variant = 'primar
             <Link
                 ref={buttonRef}
                 to={to}
-                className={`btn ${className}`}
+                className={`btn-premium ${className}`}
                 style={{
                     transform: `translate(${position.x}px, ${position.y}px)`,
                     transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',

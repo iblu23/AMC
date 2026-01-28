@@ -154,9 +154,7 @@ button {
 }
 
 /* Button Effects with Roboto Font - ENHANCED */
-button,
-.btn,
-a[class*="btn"] {
+.btn-premium {
   font-family: 'Roboto', 'Inter', sans-serif;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -197,8 +195,8 @@ a[class*="btn"] {
 
 /* The pulse animation is now only applied on hover */
 
-.bg-primary:hover,
-button[class*="bg-primary"]:hover {
+.btn-premium.bg-primary:hover,
+.btn-premium[class*="bg-primary"]:hover {
   background: linear-gradient(45deg, #6f4d7c, #9b7ba8, #6f4d7c, #8a6a97);
   background-size: 300% 300%;
   animation: gradientShift 3s ease infinite, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -217,8 +215,7 @@ button[class*="bg-primary"]:hover {
   }
 }
 
-button::before,
-.btn::before {
+.btn-premium::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -232,16 +229,14 @@ button::before,
   pointer-events: none;
 }
 
-button:active::before,
-.btn:active::before {
+.btn-premium:active::before {
   width: 400px;
   height: 400px;
   animation: ripple 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Dramatic 3D hover effect with shadow */
-button:hover:not(:disabled),
-.btn:hover {
+.btn-premium:hover:not(:disabled) {
   transform: translateY(-6px) rotateX(5deg) scale(1.05);
   box-shadow:
     0 20px 40px -10px rgba(111, 77, 124, 0.5),
@@ -251,8 +246,7 @@ button:hover:not(:disabled),
 }
 
 /* 3D active press effect */
-button:active:not(:disabled),
-.btn:active {
+.btn-premium:active:not(:disabled) {
   transform: translateY(-2px) rotateX(-2deg) scale(0.98);
   box-shadow:
     0 8px 16px -4px rgba(111, 77, 124, 0.4),
@@ -261,8 +255,7 @@ button:active:not(:disabled),
 }
 
 /* Enhanced disabled state */
-button:disabled,
-.btn:disabled {
+.btn-premium:disabled {
   opacity: 0.4;
   cursor: not-allowed;
   transform: none !important;
@@ -271,8 +264,8 @@ button:disabled,
 }
 
 /* Mega glow effect for primary buttons */
-.bg-primary:hover,
-button[class*="bg-primary"]:hover {
+.btn-premium.bg-primary:hover,
+.btn-premium[class*="bg-primary"]:hover {
   box-shadow:
     0 0 40px rgba(111, 77, 124, 0.6),
     0 0 80px rgba(111, 77, 124, 0.4),
@@ -297,8 +290,7 @@ button[class*="bg-primary"]:hover {
   }
 }
 
-button::after,
-.btn::after {
+.btn-premium::after {
   content: '';
   position: absolute;
   top: 0;
@@ -316,8 +308,7 @@ button::after,
   transform: skewX(-20deg);
 }
 
-button:hover::after,
-.btn:hover::after {
+.btn-premium:hover::after {
   animation: shine 1.5s ease-in-out infinite;
 }
 
@@ -339,8 +330,7 @@ button:hover::after,
 }
 
 /* Focus state for accessibility - enhanced */
-button:focus-visible,
-.btn:focus-visible {
+.btn-premium:focus-visible {
   outline: 3px solid hsl(var(--primary));
   outline-offset: 4px;
   box-shadow:
@@ -349,7 +339,7 @@ button:focus-visible,
 }
 
 /* Secondary button enhancements - MATCHING PRIMARY */
-.border-2:hover {
+.btn-premium.border-2:hover {
   transform: translateY(-6px) rotateX(5deg) scale(1.05);
   background: linear-gradient(45deg, rgba(111, 77, 124, 0.1), rgba(155, 123, 168, 0.1), rgba(111, 77, 124, 0.1), rgba(138, 106, 151, 0.1));
   background-size: 300% 300%;
@@ -363,7 +353,6 @@ button:focus-visible,
 }
 
 /* Text glow on hover */
-button:hover,
-.btn:hover {
+.btn-premium:hover {
   text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
 }
