@@ -202,22 +202,22 @@ const Home = memo(() => {
             {/* Section 2: We Especially Recommend */}
             <section className="py-6 bg-background">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-4">
-                        <h2 className="text-sm font-normal text-primary uppercase tracking-[0.3em] mb-4">
+                    <div className="text-center mb-6 sm:mb-8">
+                        <h2 className="text-xs sm:text-sm font-medium text-primary uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
                             {t('home.recommended.tag')}
                         </h2>
-                        <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
+                        <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-4 sm:mb-6 leading-tight px-2">
                             {t('home.recommended.title.regular')}{' '}
                             <span className="text-gradient">
                                 {t('home.recommended.title.highlight')}
                             </span>
                         </h3>
-                        <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
+                        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl sm:max-w-3xl mx-auto px-4">
                             {t('home.recommended.subtitle')}
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
                         {featuredProcedures.map((procedure, index) => (
                             <motion.div
                                 key={procedure.translationKey}
@@ -228,9 +228,9 @@ const Home = memo(() => {
                             >
                                 <Link
                                     to={procedure.link}
-                                    className="group block bg-card rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:scale-[1.02]"
+                                    className="group block bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 active:border-primary/30 sm:hover:border-primary/30 transition-all duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
                                 >
-                                    <div className="relative h-64 overflow-hidden">
+                                    <div className="relative h-48 sm:h-64 overflow-hidden">
                                         <img
                                             src={procedure.image}
                                             alt={t(
@@ -245,18 +245,18 @@ const Home = memo(() => {
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                                     </div>
-                                    <div className="p-6">
-                                        <h4 className="text-xl font-normal text-slate-900 dark:text-white mb-3 group-hover:text-primary transition-colors">
+                                    <div className="p-4 sm:p-6">
+                                        <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-slate-900 dark:text-white mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
                                             {t(
                                                 `home.recommended.procedures.${procedure.translationKey}.title`
                                             )}
                                         </h4>
-                                        <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                                        <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
                                             {t(
                                                 `home.recommended.procedures.${procedure.translationKey}.description`
                                             )}
                                         </p>
-                                        <div className="flex items-center gap-2 text-primary font-normal text-sm group-hover:gap-4 transition-all">
+                                        <div className="flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-4 transition-all">
                                             {t('buttons.seeMore')} <ArrowRight size={16} />
                                         </div>
                                     </div>

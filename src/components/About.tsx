@@ -22,30 +22,33 @@ const About = () => {
             className="py-6 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
                     <div>
-                        <h2 className="text-sm font-normal text-primary uppercase tracking-[0.3em] mb-4">
+                        <h2 className="text-xs sm:text-sm font-medium text-primary uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
                             Nasze Centrum
                         </h2>
-                        <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-8 leading-tight">
+                        <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 leading-tight">
                             Pasja do Piękna, <br />
                             <span className="text-gradient">Oparta na Nauce</span>
                         </h3>
-                        <p className="text-slate-600 dark:text-slate-400 text-lg mb-8 leading-relaxed">
+                        <p className="text-slate-600 dark:text-slate-400 text-base sm:text-lg mb-6 sm:mb-8 leading-relaxed">
                             Art Medical Center to nowoczesna klinika w sercu Szczecina, która od lat
                             wyznacza standardy w dziedzinie chirurgii plastycznej. Naszym
                             priorytetem jest bezpieczeństwo, komfort oraz naturalny efekt, który
                             wydobywa autentyczne piękno.
                         </p>
 
-                        <div className="grid grid-cols-3 gap-8 mb-12">
+                        <div className="grid grid-cols-3 gap-4 sm:gap-8 mb-8 sm:mb-12">
                             {stats.map((stat, index) => (
-                                <div key={index} className="flex flex-col">
-                                    <div className="mb-4 text-primary">{stat.icon}</div>
-                                    <span className="text-3xl font-black text-slate-900 dark:text-white mb-1">
+                                <div
+                                    key={index}
+                                    className="flex flex-col items-center sm:items-start text-center sm:text-left"
+                                >
+                                    <div className="mb-2 sm:mb-4 text-primary">{stat.icon}</div>
+                                    <span className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white mb-1">
                                         {stat.value}
                                     </span>
-                                    <span className="text-xs text-slate-500 uppercase font-normal tracking-widest">
+                                    <span className="text-[10px] sm:text-xs text-slate-500 uppercase font-medium tracking-wide sm:tracking-widest leading-tight">
                                         {stat.label}
                                     </span>
                                 </div>
@@ -54,7 +57,7 @@ const About = () => {
 
                         <Link
                             to="/nasze-centrum"
-                            className="inline-flex items-center gap-3 px-8 py-4 bg-slate-900 dark:bg-primary text-white rounded-2xl font-normal hover:scale-105 active:scale-95 transition-all shadow-xl"
+                            className="inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-4 sm:py-4 bg-slate-900 dark:bg-primary text-white rounded-2xl font-medium text-sm sm:text-base hover:scale-105 active:scale-95 transition-all shadow-xl w-full sm:w-auto"
                         >
                             Poznaj naszą historię <span>→</span>
                         </Link>

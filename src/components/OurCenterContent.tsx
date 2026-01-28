@@ -121,7 +121,7 @@ const OurCenterContent = () => {
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: 'easeOut' }}
-                        className="text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-4 min-h-[1.2em]"
+                        className="text-4xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
                     >
                         {introTitleSegments.map((segment, index) => (
                             <span key={segment + index}>
@@ -145,7 +145,7 @@ const OurCenterContent = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-                        className="text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center"
+                        className="text-base sm:text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-2xl sm:max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
                     >
                         {t('ourCenter.intro.mission')}
                     </motion.p>
