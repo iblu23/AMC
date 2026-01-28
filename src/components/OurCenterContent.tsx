@@ -196,9 +196,13 @@ const OurCenterContent = () => {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div>
-                            <h2 className="text-primary font-bold tracking-widest uppercase mb-4">{t('ourCenter.innovation.tag')}</h2>
-                            <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-8 whitespace-pre-line">
-                                {t('ourCenter.innovation.title')}
+                            <h1 className="text-primary font-bold tracking-widest uppercase mb-4">{t('ourCenter.innovation.tag')}</h1>
+                            <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-12 leading-tight">
+                                {t('ourCenter.innovation.title').split('\n')[0]}
+                                <br />
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
+                                    {t('ourCenter.innovation.title').split('\n')[1]}
+                                </span>
                             </h3>
                             <div className="space-y-8">
                                 {techFeatures.map((tech, idx) => (
