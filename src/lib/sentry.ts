@@ -13,23 +13,9 @@ export const initSentry = () => {
     Sentry.init({
       dsn,
       environment,
-      integrations: [
-        new Sentry.BrowserTracing({
-          // Set sampling rate for performance monitoring
-          tracePropagationTargets: ['localhost', /^https:\/\/artmedicalcenter\.pl/],
-        }),
-        new Sentry.Replay({
-          maskAllText: true,
-          blockAllMedia: true,
-        }),
-      ],
       
       // Performance Monitoring
       tracesSampleRate: 0.1, // Capture 10% of transactions for performance monitoring
-      
-      // Session Replay
-      replaysSessionSampleRate: 0.1, // Sample 10% of sessions
-      replaysOnErrorSampleRate: 1.0, // Sample 100% of sessions with errors
       
       // Release tracking
       release: import.meta.env.VITE_APP_VERSION || 'unknown',

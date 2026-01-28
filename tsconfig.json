@@ -23,6 +23,14 @@
     "include": [
         "src"
     ],
+    "exclude": [
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx",
+        "src/components/__tests__",
+        "src/test",
+        "node_modules",
+        "dist"
+    ],
     "references": [
         {
             "path": "./tsconfig.node.json"
