@@ -119,8 +119,14 @@ const OurCenterContent = () => {
                         {/* Video Side */}
                         <div className="lg:col-span-7">
                             <div className="mb-8">
-                                <h3 className="text-3xl font-black text-slate-900 dark:text-white mb-4">{t('ourCenter.safety.title')}</h3>
-                                <p className="text-slate-600 dark:text-slate-400 max-w-xl">{t('ourCenter.safety.subtitle')}</p>
+                                <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight">
+                                    {t('ourCenter.safety.title').split('\n')[0]}
+                                    <br />
+                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-600">
+                                        {t('ourCenter.safety.title').split('\n')[1]}
+                                    </span>
+                                </h3>
+                                <p className="text-slate-600 dark:text-slate-400 max-w-xl text-lg">{t('ourCenter.safety.subtitle')}</p>
                             </div>
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
