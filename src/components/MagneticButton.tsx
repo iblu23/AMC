@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState, useEffect, useCallback, memo } from 'react';
 import { Link } from 'react-router-dom';
 
 interface MagneticButtonProps {
@@ -9,43 +9,46 @@ interface MagneticButtonProps {
     variant?: 'primary' | 'secondary';
 }
 
-export const MagneticButton = ({ to, children, className = '', variant = 'primary' }: MagneticButtonProps) => {
+export const MagneticButton = memo(({ to, children, className = '', variant = 'primary' }: MagneticButtonProps) => {
     const buttonRef = useRef<HTMLAnchorElement>(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
     const [isHovered, setIsHovered] = useState(false);
     const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number }>>([]);
 
-    useEffect(() => {
+    const handleMouseMove = useCallback((e: MouseEvent) => {
         const button = buttonRef.current;
         if (!button) return;
 
-        const handleMouseMove = (e: MouseEvent) => {
-            const rect = button.getBoundingClientRect();
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
+        const rect = button.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
 
-            const deltaX = (e.clientX - centerX) * 0.3;
-            const deltaY = (e.clientY - centerY) * 0.3;
+        const deltaX = (e.clientX - centerX) * 0.3;
+        const deltaY = (e.clientY - centerY) * 0.3;
 
-            setPosition({ x: deltaX, y: deltaY });
-        };
+        setPosition({ x: deltaX, y: deltaY });
+    }, []);
 
-        const handleMouseEnter = () => {
-            setIsHovered(true);
-            // Create particles on hover
-            const newParticles = Array.from({ length: 6 }, (_, i) => ({
-                id: Date.now() + i,
-                x: Math.random() * 100 - 50,
-                y: Math.random() * 100 - 50,
-            }));
-            setParticles(newParticles);
-        };
+    const handleMouseEnter = useCallback(() => {
+        setIsHovered(true);
+        // Reduced particle count from 6 to 4 for better performance
+        const newParticles = Array.from({ length: 4 }, (_, i) => ({
+            id: Date.now() + i,
+            x: Math.random() * 100 - 50,
+            y: Math.random() * 100 - 50,
+        }));
+        setParticles(newParticles);
+    }, []);
 
-        const handleMouseLeave = () => {
-            setPosition({ x: 0, y: 0 });
-            setIsHovered(false);
-            setParticles([]);
-        };
+    const handleMouseLeave = useCallback(() => {
+        setPosition({ x: 0, y: 0 });
+        setIsHovered(false);
+        setParticles([]);
+    }, []);
+
+    useEffect(() => {
+        const button = buttonRef.current;
+        if (!button) return;
 
         button.addEventListener('mousemove', handleMouseMove);
         button.addEventListener('mouseenter', handleMouseEnter);
@@ -56,7 +59,7 @@ export const MagneticButton = ({ to, children, className = '', variant = 'primar
             button.removeEventListener('mouseenter', handleMouseEnter);
             button.removeEventListener('mouseleave', handleMouseLeave);
         };
-    }, []);
+    }, [handleMouseMove, handleMouseEnter, handleMouseLeave]);
 
     return (
         <motion.div
@@ -137,4 +140,6 @@ export const MagneticButton = ({ to, children, className = '', variant = 'primar
             )}
         </motion.div>
     );
-};
+});
+
+MagneticButton.displayName = 'MagneticButton';
