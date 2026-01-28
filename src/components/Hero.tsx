@@ -204,7 +204,7 @@ const Hero = memo(() => {
                                                       },
                                                   }
                                         }
-                                        className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/50 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg sm:group-hover:shadow-2xl sm:group-hover:shadow-primary/20 border border-primary/5 sm:group-hover:border-primary/20"
+                                        className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/50 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg sm:group-hover:shadow-2xl sm:group-hover:shadow-primary/20 border border-primary/5 sm:group-hover:border-primary/20 overflow-hidden"
                                         style={
                                             !isMobile
                                                 ? {
@@ -213,8 +213,19 @@ const Hero = memo(() => {
                                                 : {}
                                         }
                                     >
+                                        {/* Glow effect for icons */}
+                                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-[#9b7fb2]/15 to-accent/15 rounded-2xl sm:rounded-3xl blur-md opacity-50 sm:group-hover:opacity-80 transition-all duration-300" />
+
+                                        {/* Gradient border for icons */}
+                                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-[#9b7fb2]/30 to-accent/30 dark:from-[#e2d5ec]/30 dark:via-[#b395ca]/30 dark:to-accent/30 rounded-2xl sm:rounded-3xl opacity-20 sm:group-hover:opacity-40 transition-all duration-300" />
+
+                                        {/* Subtle gradient overlay */}
+                                        <div className="absolute inset-0 bg-gradient-to-tl from-primary/3 via-transparent to-accent/3 pointer-events-none" />
+
+                                        {/* Animated shimmer effect */}
+                                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 dark:via-white/2 to-transparent sm:group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
                                         <motion.div
-                                            className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300"
+                                            className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm"
                                             initial={{ opacity: 0, scale: 0.5, rotate: -180 }}
                                             animate={{ opacity: 1, scale: 1, rotate: 0 }}
                                             transition={{
