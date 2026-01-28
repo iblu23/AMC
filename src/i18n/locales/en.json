@@ -189,6 +189,13 @@
     },
     "learnMore": "Learn more"
   },
+  "testimonials": {
+    "title": "Patient Recommendations",
+    "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
+    "ratingLabel": "5.0 / 5.0",
+    "reviewCount": "{{count}} reviews",
+    "cta": "See all testimonials on ZnanyLekarz"
+  },
   "pricing": {
     "title": "Treatment",
     "titleHighlight": "Price List",

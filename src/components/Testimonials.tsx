@@ -1,0 +1,142 @@
+import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { testimonials } from '../data/testimonialsData';
+import { Star } from 'lucide-react';
+
+const Testimonials = () => {
+  const { t } = useTranslation();
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [itemsPerSlide, setItemsPerSlide] = useState(4);
+
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 640) {
+        setItemsPerSlide(1);
+      } else if (window.innerWidth < 1024) {
+        setItemsPerSlide(2);
+      } else if (window.innerWidth < 1280) {
+        setItemsPerSlide(3);
+      } else {
+        setItemsPerSlide(4);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const maxIndex = Math.max(0, testimonials.length - itemsPerSlide);
+
+
+  // Auto-scroll every 4 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => {
+        const nextIndex = prev >= maxIndex ? 0 : prev + 1;
+        return nextIndex;
+      });
+    }, 4000);
+
+    return () => clearInterval(interval);
+  }, [maxIndex]);
+
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const transitionDuration = prefersReducedMotion ? '0ms' : '400ms';
+
+  return (
+    <section className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
+            {t('testimonials.title')}
+          </h2>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            {t('testimonials.description')}
+          </p>
+          <div className="flex items-center justify-center gap-2 mt-4">
+            <div className="flex gap-1">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
+              ))}
+            </div>
+            <span className="text-gray-700 font-semibold">
+              {t('testimonials.ratingLabel')}
+            </span>
+            <span className="text-gray-500">
+              • {t('testimonials.reviewCount', { count: 182 })}
+            </span>
+          </div>
+        </div>
+
+        <div
+          ref={carouselRef}
+          className="relative focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-lg"
+          role="region"
+          aria-label="Rekomendacje pacjentów"
+          aria-live="polite"
+          tabIndex={0}
+        >
+          <div className="overflow-hidden px-2 md:px-4">
+            <div
+              className="flex transition-transform ease-in-out"
+              style={{
+                transform: `translateX(-${currentIndex * (100 / itemsPerSlide)}%)`,
+                transitionDuration: transitionDuration,
+              }}
+            >
+              {testimonials.map((testimonial, index) => (
+                <div
+                  key={testimonial.id}
+                  className="flex-shrink-0 px-2 md:px-3"
+                  style={{ width: `${100 / itemsPerSlide}%` }}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`Opinia ${index + 1} z ${testimonials.length}`}
+                >
+                  <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 h-full flex flex-col border border-gray-100">
+                    <div className="flex gap-1 mb-4">
+                      {[...Array(testimonial.rating)].map((_, i) => (
+                        <Star key={i} className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                      ))}
+                    </div>
+
+                    <blockquote className="flex-grow mb-4">
+                      <p className="text-gray-700 leading-relaxed text-sm md:text-base line-clamp-6">
+                        "{testimonial.text}"
+                      </p>
+                    </blockquote>
+
+                    <div className="border-t border-gray-100 pt-4 mt-auto">
+                      <p className="font-semibold text-gray-900 mb-1">{testimonial.author}</p>
+                      <p className="text-sm text-blue-600 font-medium mb-1">{testimonial.procedure}</p>
+                      <p className="text-xs text-gray-500">{testimonial.date}</p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+        </div>
+
+        <div className="text-center mt-8">
+          <a
+            href="https://www.znanylekarz.pl/placowki/amc-art-medical-center"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium transition-colors"
+          >
+            {t('testimonials.cta')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Testimonials;

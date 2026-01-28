@@ -192,6 +192,13 @@
     },
     "learnMore": "Dowiedz się więcej"
   },
+  "testimonials": {
+    "title": "Rekomendacje pacjentów",
+    "description": "Autentyczne opinie ZnanyLekarz opisujące profesjonalizm, jakość opieki i satysfakcję pacjentów.",
+    "ratingLabel": "5,0 / 5,0",
+    "reviewCount": "{{count}} opinii",
+    "cta": "Zobacz wszystkie rekomendacje na ZnanyLekarz"
+  },
   "pricing": {
     "title": "Cennik",
     "titleHighlight": "Zabiegów",

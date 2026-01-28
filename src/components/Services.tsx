@@ -9,6 +9,17 @@ const Services = () => {
     const navigate = useNavigate();
     const [currentIndex, setCurrentIndex] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
+    
+    // Drag state
+    const [isDragging, setIsDragging] = useState(false);
+    const dragStartX = useRef(0);
+    const dragStartY = useRef(0);
+    const lastDragX = useRef(0);
+    const dragVelocity = useRef(0);
+    const lastDragTime = useRef(0);
+    const animationFrameId = useRef<number | null>(null);
+    const rotationOffset = useRef(0);
+    const prefersReducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     const services = [
         {
@@ -49,6 +60,40 @@ const Services = () => {
         });
     }, [totalServices]);
 
+    // Smooth rotation with fractional positioning
+    const smoothRotate = useCallback((delta: number) => {
+        rotationOffset.current += delta;
+        
+        // Normalize rotation offset
+        while (rotationOffset.current >= 1) {
+            rotationOffset.current -= 1;
+            setCurrentIndex((prev) => (prev + 1) % totalServices);
+        }
+        while (rotationOffset.current <= -1) {
+            rotationOffset.current += 1;
+            setCurrentIndex((prev) => (prev - 1 + totalServices) % totalServices);
+        }
+    }, [totalServices]);
+
+    // Apply momentum physics
+    const applyMomentum = useCallback(() => {
+        if (Math.abs(dragVelocity.current) < 0.001) {
+            dragVelocity.current = 0;
+            animationFrameId.current = null;
+            return;
+        }
+
+        // Apply friction
+        const friction = 0.92;
+        dragVelocity.current *= friction;
+
+        // Apply velocity to rotation
+        smoothRotate(dragVelocity.current);
+
+        // Continue animation
+        animationFrameId.current = requestAnimationFrame(applyMomentum);
+    }, [smoothRotate]);
+
     const handleKeyDown = useCallback((e: KeyboardEvent) => {
         if (e.key === 'ArrowLeft') {
             e.preventDefault();
@@ -62,10 +107,120 @@ const Services = () => {
     const handleWheel = useCallback((e: WheelEvent) => {
         if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
             e.preventDefault();
-            if (e.deltaX > 30) rotate(1);
-            else if (e.deltaX < -30) rotate(-1);
+            if (prefersReducedMotion.current) {
+                if (e.deltaX > 30) rotate(1);
+                else if (e.deltaX < -30) rotate(-1);
+            } else {
+                const delta = -e.deltaX * 0.002;
+                smoothRotate(delta);
+            }
         }
-    }, [rotate]);
+    }, [rotate, smoothRotate]);
+
+    // Mouse drag handlers
+    const handleDragStart = useCallback((clientX: number, clientY: number) => {
+        setIsDragging(true);
+        dragStartX.current = clientX;
+        dragStartY.current = clientY;
+        lastDragX.current = clientX;
+        lastDragTime.current = Date.now();
+        dragVelocity.current = 0;
+        
+        // Cancel any ongoing momentum
+        if (animationFrameId.current) {
+            cancelAnimationFrame(animationFrameId.current);
+            animationFrameId.current = null;
+        }
+    }, []);
+
+    const handleDragMove = useCallback((clientX: number, clientY: number) => {
+        if (!isDragging) return;
+
+        const deltaX = clientX - lastDragX.current;
+        const deltaY = clientY - dragStartY.current;
+        const now = Date.now();
+        const deltaTime = now - lastDragTime.current;
+
+        // Check if this is more of a vertical scroll
+        const totalDeltaX = Math.abs(clientX - dragStartX.current);
+        const totalDeltaY = Math.abs(deltaY);
+        
+        if (totalDeltaX < 10 && totalDeltaY > 10) {
+            // User is scrolling vertically, cancel drag
+            return;
+        }
+
+        if (deltaTime > 0) {
+            // Calculate velocity (pixels per ms, then convert to rotation units)
+            const pixelVelocity = deltaX / deltaTime;
+            // Sensitivity: how much rotation per pixel
+            const sensitivity = 0.003;
+            dragVelocity.current = pixelVelocity * sensitivity;
+            
+            // Clamp velocity to prevent disorientation
+            const maxVelocity = 0.15;
+            dragVelocity.current = Math.max(-maxVelocity, Math.min(maxVelocity, dragVelocity.current));
+        }
+
+        // Apply rotation based on drag distance
+        const rotationDelta = deltaX * 0.003;
+        smoothRotate(rotationDelta);
+
+        lastDragX.current = clientX;
+        lastDragTime.current = now;
+    }, [isDragging, smoothRotate]);
+
+    const handleDragEnd = useCallback(() => {
+        if (!isDragging) return;
+        setIsDragging(false);
+
+        // Apply momentum if not in reduced motion mode
+        if (!prefersReducedMotion.current && Math.abs(dragVelocity.current) > 0.01) {
+            animationFrameId.current = requestAnimationFrame(applyMomentum);
+        } else {
+            dragVelocity.current = 0;
+        }
+    }, [isDragging, applyMomentum]);
+
+    // Mouse event handlers
+    const handleMouseDown = useCallback((e: React.MouseEvent) => {
+        e.preventDefault();
+        handleDragStart(e.clientX, e.clientY);
+    }, [handleDragStart]);
+
+    const handleMouseMove = useCallback((e: MouseEvent) => {
+        handleDragMove(e.clientX, e.clientY);
+    }, [handleDragMove]);
+
+    const handleMouseUp = useCallback(() => {
+        handleDragEnd();
+    }, [handleDragEnd]);
+
+    // Touch event handlers
+    const handleTouchStart = useCallback((e: React.TouchEvent) => {
+        if (e.touches.length === 1) {
+            const touch = e.touches[0];
+            handleDragStart(touch.clientX, touch.clientY);
+        }
+    }, [handleDragStart]);
+
+    const handleTouchMove = useCallback((e: TouchEvent) => {
+        if (e.touches.length === 1) {
+            const touch = e.touches[0];
+            handleDragMove(touch.clientX, touch.clientY);
+            
+            // Prevent default only if we're dragging horizontally
+            const deltaX = Math.abs(touch.clientX - dragStartX.current);
+            const deltaY = Math.abs(touch.clientY - dragStartY.current);
+            if (deltaX > deltaY && deltaX > 10) {
+                e.preventDefault();
+            }
+        }
+    }, [handleDragMove]);
+
+    const handleTouchEnd = useCallback(() => {
+        handleDragEnd();
+    }, [handleDragEnd]);
 
     useEffect(() => {
         const container = containerRef.current;
@@ -79,6 +234,44 @@ const Services = () => {
             container.removeEventListener('wheel', handleWheel);
         };
     }, [handleKeyDown, handleWheel]);
+
+    // Mouse drag listeners
+    useEffect(() => {
+        if (isDragging) {
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleMouseUp);
+            
+            return () => {
+                window.removeEventListener('mousemove', handleMouseMove);
+                window.removeEventListener('mouseup', handleMouseUp);
+            };
+        }
+    }, [isDragging, handleMouseMove, handleMouseUp]);
+
+    // Touch drag listeners
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        container.addEventListener('touchmove', handleTouchMove, { passive: false });
+        container.addEventListener('touchend', handleTouchEnd);
+        container.addEventListener('touchcancel', handleTouchEnd);
+
+        return () => {
+            container.removeEventListener('touchmove', handleTouchMove);
+            container.removeEventListener('touchend', handleTouchEnd);
+            container.removeEventListener('touchcancel', handleTouchEnd);
+        };
+    }, [handleTouchMove, handleTouchEnd]);
+
+    // Cleanup animation frame on unmount
+    useEffect(() => {
+        return () => {
+            if (animationFrameId.current) {
+                cancelAnimationFrame(animationFrameId.current);
+            }
+        };
+    }, []);
 
     const getVisibleIndices = () => {
         const indices = [];
@@ -108,8 +301,8 @@ const Services = () => {
     const visibleIndices = getVisibleIndices();
 
     return (
-        <section 
-            id="uslugi" 
+        <section
+            id="uslugi"
             className="py-1 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] overflow-hidden mx-4 sm:mx-6 lg:mx-8 mb-12"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -123,8 +316,8 @@ const Services = () => {
                             <span className="text-gradient">{t('services.section.titleHighlight')}</span>
                         </h3>
                     </div>
-                    <Link 
-                        to="/zabiegi" 
+                    <Link
+                        to="/zabiegi"
                         className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-bold uppercase tracking-widest text-sm border border-primary/20 transition-all"
                     >
                         {t('services.section.allButton')}
@@ -132,22 +325,31 @@ const Services = () => {
                 </div>
 
                 {/* Carousel Container */}
-                <div 
+                <div
                     ref={containerRef}
                     className="relative h-[650px] overflow-visible px-4 md:px-12 lg:px-16"
-                    style={{ perspective: '3000px' }}
+                    style={{ 
+                        perspective: '3000px',
+                        cursor: isDragging ? 'grabbing' : 'grab',
+                        userSelect: 'none',
+                        WebkitUserSelect: 'none',
+                        MozUserSelect: 'none',
+                        msUserSelect: 'none'
+                    }}
+                    onMouseDown={handleMouseDown}
+                    onTouchStart={handleTouchStart}
                 >
                     {/* Navigation Arrows */}
                     <button
                         onClick={() => rotate(-1)}
-                        className="absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-primary/20 text-primary hover:bg-primary hover:text-white transition-all duration-300 shadow-xl hover:scale-110"
+                        className="absolute -left-2 md:left-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full text-primary hover:bg-primary hover:text-white transition-all duration-300 hover:scale-110"
                         aria-label="Previous service"
                     >
                         <ChevronLeft size={24} />
                     </button>
                     <button
                         onClick={() => rotate(1)}
-                        className="absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border border-primary/20 text-primary hover:bg-primary hover:text-white transition-all duration-300 shadow-xl hover:scale-110"
+                        className="absolute -right-2 md:right-0 top-1/2 -translate-y-1/2 z-40 p-4 rounded-full text-primary hover:bg-primary hover:text-white transition-all duration-300 hover:scale-110"
                         aria-label="Next service"
                     >
                         <ChevronRight size={24} />
@@ -181,13 +383,12 @@ const Services = () => {
                                             role="button"
                                             tabIndex={isCenter ? 0 : -1}
                                             aria-label={t(`proceduresDetailed.categories.${service.key}.title`)}
-                                            className={`group relative bg-white dark:bg-[#201526] border border-primary/10 p-8 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 transition-all duration-500 ${
-                                                isCenter 
-                                                    ? 'hover:ring-primary/30 shadow-2xl shadow-primary/10' 
-                                                    : Math.abs(position) === 1 
-                                                        ? 'pointer-events-none shadow-lg shadow-black/5' 
+                                            className={`group relative bg-white dark:bg-[#201526] border-primary/10 p-8 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 transition-all duration-500 ${isCenter
+                                                    ? 'hover:ring-primary/30 shadow-2xl shadow-primary/10'
+                                                    : Math.abs(position) === 1
+                                                        ? 'pointer-events-none shadow-lg shadow-black/5'
                                                         : 'pointer-events-none shadow-md shadow-black/5'
-                                            }`}
+                                                }`}
                                             onClick={() => isCenter && navigate(`/zabiegi#${service.key}`)}
                                             onKeyDown={(e) => {
                                                 if (isCenter && (e.key === 'Enter' || e.key === ' ')) {
@@ -218,8 +419,8 @@ const Services = () => {
                                                     {t(`proceduresDetailed.categories.${service.key}.description`)}
                                                 </p>
                                             </div>
-                                            <Link 
-                                                to={`/zabiegi#${service.key}`} 
+                                            <Link
+                                                to={`/zabiegi#${service.key}`}
                                                 className="relative flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all duration-300"
                                                 tabIndex={isCenter ? 0 : -1}
                                             >
@@ -233,7 +434,7 @@ const Services = () => {
                         </AnimatePresence>
                     </div>
 
-                    </div>
+                </div>
             </div>
         </section>
     );

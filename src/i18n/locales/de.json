@@ -189,6 +189,13 @@
         },
         "learnMore": "Mehr erfahren"
     },
+    "testimonials": {
+        "title": "Patientenempfehlungen",
+        "description": "Authentische ZnanyLekarz-Bewertungen über Professionalität, Pflegequalität und Patientenzufriedenheit.",
+        "ratingLabel": "5,0 / 5,0",
+        "reviewCount": "{{count}} Bewertungen",
+        "cta": "Alle Empfehlungen auf ZnanyLekarz ansehen"
+    },
     "pricing": {
         "title": "Behandlung",
         "titleHighlight": "Preisliste",
