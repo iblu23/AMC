@@ -66,9 +66,9 @@ const DetailedProcedures = () => {
                                 initial={{ opacity: 0, x: catIdx % 2 === 0 ? -30 : 30 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true, margin: "-100px" }}
-                                className="flex flex-col lg:flex-row gap-12 items-start"
+                                className={`flex flex-col lg:flex-row gap-12 ${category.isStack ? 'items-start' : 'items-center'}`}
                             >
-                                <div className={`w-full lg:w-5/12 ${catIdx % 2 === 1 ? 'lg:order-2' : ''}`}>
+                                <div className={`w-full ${category.isStack ? 'lg:w-5/12' : 'lg:w-1/2'} ${catIdx % 2 === 1 ? 'lg:order-2' : ''}`}>
                                     {/* Conditional rendering for stacked images (Plastic Surgery) vs Single Image */}
                                     {category.isStack ? (
                                         <div className="flex flex-col gap-6">
@@ -85,18 +85,18 @@ const DetailedProcedures = () => {
                                         </div>
                                     ) : (
                                         // Standard Single Image Layout
-                                        <div className="relative group sticky top-32">
+                                        <div className="relative group">
                                             <div className="absolute -inset-4 bg-primary/20 rounded-[3rem] blur-2xl group-hover:bg-primary/30 transition-all duration-700 opacity-50" />
                                             <img
                                                 src={category.image}
                                                 alt={t(`proceduresDetailed.categories.${category.key}.title`)}
-                                                className="relative rounded-[2.5rem] shadow-2xl w-full aspect-[3/4] object-cover"
+                                                className="relative rounded-[2.5rem] shadow-2xl w-full aspect-[4/3] object-cover"
                                             />
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="w-full lg:w-7/12 space-y-8 sticky top-32">
+                                <div className={`w-full ${category.isStack ? 'lg:w-7/12 sticky top-32' : 'lg:w-1/2'} space-y-8`}>
                                     <div className="flex items-center gap-4 text-primary">
                                         <div className="p-3 rounded-2xl bg-primary/10">
                                             {category.icon}
