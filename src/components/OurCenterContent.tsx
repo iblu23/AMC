@@ -14,10 +14,10 @@ const OurCenterContent = () => {
     const galleryImages = Object.values(importedImages);
 
     // State for cycling images
-    const [currentSet, setCurrentSet] = useState([0, 1, 2]);
+    const [currentSet, setCurrentSet] = useState([0, 1, 2, 3]);
 
     useEffect(() => {
-        if (galleryImages.length <= 3) return;
+        if (galleryImages.length <= 4) return;
 
         const interval = setInterval(() => {
             setCurrentSet(prev => {
@@ -266,6 +266,20 @@ const OurCenterContent = () => {
                                             src={galleryImages[currentSet[2]] || "https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"}
                                             alt="Nowoczesny Sprzęt"
                                             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                        />
+                                    </AnimatePresence>
+                                </div>
+                                <div className="col-span-2 overflow-hidden rounded-[2rem] shadow-xl h-64 relative group">
+                                    <AnimatePresence mode="wait">
+                                        <motion.img
+                                            key={currentSet[3]}
+                                            initial={{ opacity: 0, scale: 1.1 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.95 }}
+                                            transition={{ duration: 1 }}
+                                            src={galleryImages[currentSet[3]] || "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"}
+                                            alt="Gabinet Zabiegowy"
+                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                                         />
                                     </AnimatePresence>
                                 </div>
