@@ -153,7 +153,7 @@ button {
   }
 }
 
-/* Button Effects with Roboto Font */
+/* Button Effects with Roboto Font - ENHANCED */
 button,
 .btn,
 a[class*="btn"] {
@@ -162,20 +162,57 @@ a[class*="btn"] {
   letter-spacing: 0.02em;
   position: relative;
   overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   transform-origin: center;
   will-change: transform, box-shadow;
+  perspective: 1000px;
+  transform-style: preserve-3d;
 }
 
-/* Ripple effect */
+/* Continuous pulse animation - HOVER ONLY */
+@keyframes pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(111, 77, 124, 0.7);
+  }
+
+  50% {
+    box-shadow: 0 0 0 15px rgba(111, 77, 124, 0);
+  }
+}
+
+/* Gradient shift animation */
+@keyframes gradientShift {
+
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* The pulse animation is now only applied on hover */
+
+.bg-primary:hover,
+button[class*="bg-primary"]:hover {
+  background: linear-gradient(45deg, #6f4d7c, #9b7ba8, #6f4d7c, #8a6a97);
+  background-size: 300% 300%;
+  animation: gradientShift 3s ease infinite, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Enhanced ripple effect */
 @keyframes ripple {
   0% {
-    transform: scale(0);
-    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.8;
   }
 
   100% {
-    transform: scale(4);
+    transform: translate(-50%, -50%) scale(4);
     opacity: 0;
   }
 }
@@ -189,54 +226,74 @@ button::before,
   width: 0;
   height: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.5);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
   transform: translate(-50%, -50%);
   transition: width 0.6s, height 0.6s;
+  pointer-events: none;
 }
 
 button:active::before,
 .btn:active::before {
-  width: 300px;
-  height: 300px;
-  animation: ripple 0.6s ease-out;
+  width: 400px;
+  height: 400px;
+  animation: ripple 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Hover lift effect */
+/* Dramatic 3D hover effect with shadow */
 button:hover:not(:disabled),
 .btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 16px -4px rgba(111, 77, 124, 0.3);
+  transform: translateY(-6px) rotateX(5deg) scale(1.05);
+  box-shadow:
+    0 20px 40px -10px rgba(111, 77, 124, 0.5),
+    0 10px 20px -5px rgba(111, 77, 124, 0.3),
+    0 0 60px rgba(111, 77, 124, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-/* Active press effect */
+/* 3D active press effect */
 button:active:not(:disabled),
 .btn:active {
-  transform: translateY(0) scale(0.98);
-  box-shadow: 0 2px 8px -2px rgba(111, 77, 124, 0.2);
+  transform: translateY(-2px) rotateX(-2deg) scale(0.98);
+  box-shadow:
+    0 8px 16px -4px rgba(111, 77, 124, 0.4),
+    0 4px 8px -2px rgba(111, 77, 124, 0.2),
+    inset 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Disabled state */
+/* Enhanced disabled state */
 button:disabled,
 .btn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
   transform: none !important;
+  animation: none !important;
+  filter: grayscale(0.5);
 }
 
-/* Glow effect for primary buttons */
+/* Mega glow effect for primary buttons */
 .bg-primary:hover,
 button[class*="bg-primary"]:hover {
-  box-shadow: 0 0 20px rgba(111, 77, 124, 0.4), 0 8px 16px -4px rgba(111, 77, 124, 0.3);
+  box-shadow:
+    0 0 40px rgba(111, 77, 124, 0.6),
+    0 0 80px rgba(111, 77, 124, 0.4),
+    0 20px 40px -10px rgba(111, 77, 124, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
-/* Shine effect */
+/* Enhanced shine effect */
 @keyframes shine {
   0% {
-    left: -100%;
+    left: -150%;
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
   }
 
   100% {
-    left: 100%;
+    left: 150%;
+    opacity: 0;
   }
 }
 
@@ -245,22 +302,63 @@ button::after,
   content: '';
   position: absolute;
   top: 0;
-  left: -100%;
-  width: 50%;
+  left: -150%;
+  width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: left 0.5s;
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.3),
+      rgba(255, 255, 255, 0.1),
+      transparent);
+  transition: left 0.7s;
   pointer-events: none;
+  transform: skewX(-20deg);
 }
 
 button:hover::after,
 .btn:hover::after {
-  animation: shine 0.8s ease-in-out;
+  animation: shine 1.5s ease-in-out infinite;
 }
 
-/* Focus state for accessibility */
+/* Particle effect layer */
+@keyframes particle {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(-100px) scale(0);
+    opacity: 0;
+  }
+}
+
+/* Focus state for accessibility - enhanced */
 button:focus-visible,
 .btn:focus-visible {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 2px;
+  outline: 3px solid hsl(var(--primary));
+  outline-offset: 4px;
+  box-shadow:
+    0 0 0 4px rgba(111, 77, 124, 0.2),
+    0 0 20px rgba(111, 77, 124, 0.4);
+}
+
+/* Secondary button enhancements */
+.border-2:hover {
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    0 15px 30px -8px rgba(111, 77, 124, 0.3),
+    0 8px 16px -4px rgba(111, 77, 124, 0.2),
+    inset 0 1px 0 rgba(111, 77, 124, 0.1);
+}
+
+/* Text glow on hover */
+button:hover,
+.btn:hover {
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
 }
