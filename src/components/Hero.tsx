@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Sparkles, Wand2, HeartPulse, Syringe, Ear, Bone } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { MagneticButton } from './MagneticButton';
 
 const Hero = () => {
     const { t } = useTranslation();
@@ -61,18 +61,20 @@ const Hero = () => {
                         transition={{ duration: 0.8, delay: 0.4 }}
                         className="flex flex-col sm:flex-row gap-6 justify-center"
                     >
-                        <Link
+                        <MagneticButton
                             to="/kontakt"
-                            className="btn px-10 py-5 bg-primary text-white rounded-full hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all font-bold text-lg shadow-2xl shadow-primary/30"
+                            variant="primary"
+                            className="px-10 py-5 bg-primary text-white rounded-full hover:bg-primary/90 hover:scale-105 active:scale-95 transition-all font-bold text-lg shadow-2xl shadow-primary/30"
                         >
                             {t('hero.primaryCta')}
-                        </Link>
-                        <Link
+                        </MagneticButton>
+                        <MagneticButton
                             to="/nasze-centrum"
-                            className="btn px-10 py-5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-2 border-slate-200 dark:border-slate-800 rounded-full hover:border-primary hover:shadow-lg transition-all font-bold text-lg"
+                            variant="secondary"
+                            className="px-10 py-5 bg-white dark:bg-slate-900 text-slate-900 dark:text-white border-2 border-slate-200 dark:border-slate-800 rounded-full hover:border-primary hover:shadow-lg transition-all font-bold text-lg"
                         >
                             {t('hero.secondaryCta')}
-                        </Link>
+                        </MagneticButton>
                     </motion.div>
 
                     <motion.div
