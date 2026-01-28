@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom';
 
 const About = () => {
     const stats = [
-        { icon: <Users size={24} />, value: '15k+', label: 'Pacjentów' },
-        { icon: <Target size={24} />, value: '20+', label: 'Lat Ekspertyzy' },
-        { icon: <Award size={24} />, value: '50+', label: 'Certyfikatów' },
+        { icon: <Users className="text-blue-500" size={32} />, value: '15k+', label: 'Pacjentów' },
+        { icon: <Target className="text-rose-500" size={32} />, value: '20+', label: 'Lat Ekspertyzy' },
+        { icon: <Award className="text-amber-500" size={32} />, value: '50+', label: 'Certyfikatów' },
     ];
 
     return (

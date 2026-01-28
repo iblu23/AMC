@@ -489,12 +489,10 @@ button {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    transparent 50%,
-    rgba(110, 97, 133, 0.05) 100%
-  );
+  background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%,
+      rgba(110, 97, 133, 0.05) 100%);
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
@@ -513,11 +511,9 @@ button {
   left: -50%;
   width: 200%;
   height: 200%;
-  background: radial-gradient(
-    circle at center,
-    rgba(255, 255, 255, 0.15) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(circle at center,
+      rgba(255, 255, 255, 0.15) 0%,
+      transparent 70%);
   opacity: 0;
   transition: opacity 0.35s ease;
   pointer-events: none;
@@ -530,7 +526,7 @@ button {
 }
 
 /* Ensure content stays above overlays */
-.security-pillar-card > * {
+.security-pillar-card>* {
   position: relative;
   z-index: 2;
 }
@@ -563,7 +559,7 @@ button {
   .security-pillar-card {
     will-change: transform;
   }
-  
+
   .security-pillar-card:hover {
     transform: perspective(1000px) translateY(-4px) scale(1.02) !important;
     -webkit-transform: perspective(1000px) translateY(-4px) scale(1.02) !important;
@@ -571,7 +567,7 @@ button {
       0 12px 24px -8px rgba(110, 97, 133, 0.3),
       0 6px 12px -4px rgba(110, 97, 133, 0.2);
   }
-  
+
   .dark .security-pillar-card:hover {
     box-shadow:
       0 12px 24px -8px rgba(110, 97, 133, 0.4),
@@ -585,7 +581,7 @@ button {
     transform: perspective(1000px) translateY(0) scale(1) !important;
     -webkit-transform: perspective(1000px) translateY(0) scale(1) !important;
   }
-  
+
   .security-pillar-card:active {
     transform: perspective(1000px) translateY(-2px) scale(1.01) !important;
     -webkit-transform: perspective(1000px) translateY(-2px) scale(1.01) !important;
@@ -593,7 +589,7 @@ button {
       0 8px 16px -6px rgba(110, 97, 133, 0.25),
       0 4px 8px -3px rgba(110, 97, 133, 0.15);
   }
-  
+
   .security-pillar-card::after {
     display: none;
   }
@@ -604,7 +600,7 @@ button {
   .security-pillar-card {
     transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
   }
-  
+
   .security-pillar-card:hover {
     transform: none !important;
     -webkit-transform: none !important;

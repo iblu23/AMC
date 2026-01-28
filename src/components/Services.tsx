@@ -13,17 +13,17 @@ const Services = () => {
 
     const services = [
         {
-            icon: <Sparkles className="text-[#6f4d7c]" />,
+            icon: <Sparkles className="text-purple-500" size={32} />,
             key: 'plasticSurgery',
             color: 'plum'
         },
         {
-            icon: <Shield className="text-[#8c6a99]" />,
+            icon: <Shield className="text-blue-500" size={32} />,
             key: 'generalSurgery',
             color: 'amethyst'
         },
         {
-            icon: <HeartPulse className="text-[#b99cc9]" />,
+            icon: <HeartPulse className="text-rose-500" size={32} />,
             key: 'aestheticMedicine',
             color: 'lavender'
         }

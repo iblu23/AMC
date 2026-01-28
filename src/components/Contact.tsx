@@ -31,8 +31,8 @@ const Contact = () => {
                         <h3 className="text-2xl font-bold text-primary mb-8">{t('contact.info.title')}</h3>
                         <div className="space-y-8">
                             <div className="flex items-start gap-4">
-                                <div className="w-12 h-12 bg-card/90 text-primary rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                                    <MapPin size={24} />
+                                <div className="w-12 h-12 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm text-primary rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                                    <MapPin className="text-rose-500" size={32} />
                                 </div>
                                 <div>
                                     <p className="font-bold text-primary">{t('contact.info.labels.address')}</p>
@@ -40,8 +40,8 @@ const Contact = () => {
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
-                                <div className="w-12 h-12 bg-card/90 text-primary rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                                    <Phone size={24} />
+                                <div className="w-12 h-12 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm text-primary rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                                    <Phone className="text-blue-500" size={32} />
                                 </div>
                                 <div>
                                     <p className="font-bold text-primary">{t('contact.info.labels.phone')}</p>
@@ -49,8 +49,8 @@ const Contact = () => {
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
-                                <div className="w-12 h-12 bg-card/90 text-primary rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                                    <Mail size={24} />
+                                <div className="w-12 h-12 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm text-primary rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                                    <Mail className="text-purple-500" size={32} />
                                 </div>
                                 <div>
                                     <p className="font-bold text-primary">{t('contact.info.labels.email')}</p>
@@ -58,8 +58,8 @@ const Contact = () => {
                                 </div>
                             </div>
                             <div className="flex items-start gap-4">
-                                <div className="w-12 h-12 bg-card/90 text-primary rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                                    <Clock size={24} />
+                                <div className="w-12 h-12 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm text-primary rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                                    <Clock className="text-amber-500" size={32} />
                                 </div>
                                 <div>
                                     <p className="font-bold text-primary">{t('contact.info.labels.hours')}</p>

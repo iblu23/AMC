@@ -7,11 +7,11 @@ const Hero = () => {
     const { t } = useTranslation();
 
     const specialties = [
-        { icon: Wand2, labelKey: 'home.specialties.aestheticMedicine' },
-        { icon: HeartPulse, labelKey: 'home.specialties.cosmeticSurgery' },
-        { icon: Syringe, labelKey: 'home.specialties.generalSurgery' },
-        { icon: Ear, labelKey: 'home.specialties.laryngology' },
-        { icon: Bone, labelKey: 'home.specialties.orthopedics' }
+        { icon: Wand2, labelKey: 'home.specialties.aestheticMedicine', color: 'text-rose-500' },
+        { icon: HeartPulse, labelKey: 'home.specialties.cosmeticSurgery', color: 'text-purple-500' },
+        { icon: Syringe, labelKey: 'home.specialties.generalSurgery', color: 'text-blue-500' },
+        { icon: Ear, labelKey: 'home.specialties.laryngology', color: 'text-emerald-500' },
+        { icon: Bone, labelKey: 'home.specialties.orthopedics', color: 'text-amber-500' }
     ];
 
     return (
@@ -101,11 +101,11 @@ const Hero = () => {
                                     className="group panel-glass-hover flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer"
                                 >
                                     <div
-                                        className="relative w-10 h-10 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
+                                        className="relative w-12 h-12 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300"
                                         style={{ transform: "translateZ(30px)" }}
                                     >
-                                        <div className="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-[#201526]/60">
-                                            <IconComponent className="w-5 h-5 text-primary" aria-hidden />
+                                        <div className="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-[#201526]/60 backdrop-blur-sm">
+                                            <IconComponent className={`w-6 h-6 ${item.color}`} aria-hidden />
                                         </div>
                                     </div>
                                     <p

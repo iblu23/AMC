@@ -41,13 +41,13 @@ const OurCenterContent = () => {
         return () => clearInterval(interval);
     }, [galleryImages.length]);
 
-    // Top 5 Safety Pillars from the website
+    // Top 5 Safety Pillars from the website - Updated to match Innovation icon style
     const safetyPillars = [
-        { icon: <ShieldCheck size={28} />, key: 'sanitary' },
-        { icon: <UserCheck size={28} />, key: 'verification' },
-        { icon: <BedDouble size={28} />, key: 'isolation' },
-        { icon: <Stethoscope size={28} />, key: 'staff' },
-        { icon: <Microscope size={28} />, key: 'diagnostics' },
+        { icon: <ShieldCheck className="text-emerald-500" size={32} />, key: 'sanitary' },
+        { icon: <UserCheck className="text-blue-500" size={32} />, key: 'verification' },
+        { icon: <BedDouble className="text-rose-500" size={32} />, key: 'isolation' },
+        { icon: <Stethoscope className="text-purple-500" size={32} />, key: 'staff' },
+        { icon: <Microscope className="text-amber-500" size={32} />, key: 'diagnostics' },
     ];
 
     // Facility Stats

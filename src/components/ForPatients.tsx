@@ -7,19 +7,19 @@ const ForPatients = () => {
 
     const info = [
         {
-            icon: <ClipboardList size={32} />,
+            icon: <ClipboardList className="text-blue-500" size={32} />,
             key: 'prep'
         },
         {
-            icon: <Bed size={32} />,
+            icon: <Bed className="text-emerald-500" size={32} />,
             key: 'recovery'
         },
         {
-            icon: <Coffee size={32} />,
+            icon: <Coffee className="text-amber-500" size={32} />,
             key: 'stay'
         },
         {
-            icon: <CreditCard size={32} />,
+            icon: <CreditCard className="text-rose-500" size={32} />,
             key: 'finance'
         }
     ];
