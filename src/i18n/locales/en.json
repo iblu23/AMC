@@ -431,12 +431,30 @@
       "laryngology": {
         "title": "Laryngology",
         "description": "Specialized ENT procedures for throat, nose, and ear conditions with modern techniques.",
-        "items": {}
+        "items": {
+          "throatExam": {
+            "name": "Throat Examination",
+            "desc": "Comprehensive diagnostic examination of the throat and vocal cords."
+          },
+          "voiceTherapy": {
+            "name": "Voice Therapy",
+            "desc": "Professional treatment for voice disorders and vocal cord conditions."
+          }
+        }
       },
       "orthopedics": {
         "title": "Orthopedics",
         "description": "Advanced orthopedic treatments for musculoskeletal conditions and joint disorders.",
-        "items": {}
+        "items": {
+          "jointPain": {
+            "name": "Joint Pain Treatment",
+            "desc": "Diagnosis and treatment of joint pain and mobility issues."
+          },
+          "sportsInjury": {
+            "name": "Sports Injury Rehabilitation",
+            "desc": "Specialized care for sports-related injuries and recovery."
+          }
+        }
       }
     }
   },

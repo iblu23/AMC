@@ -434,12 +434,30 @@
       "laryngology": {
         "title": "Laryngologia",
         "description": "Specjalistyczne zabiegi laryngologiczne w zakresie chorób gardła, nosa i uszu z wykorzystaniem nowoczesnych technik.",
-        "items": {}
+        "items": {
+          "throatExam": {
+            "name": "Badanie gardła",
+            "desc": "Kompleksowe badanie diagnostyczne gardła i strun głosowych."
+          },
+          "voiceTherapy": {
+            "name": "Terapia głosu",
+            "desc": "Profesjonalne leczenie zaburzeń głosu i schorzeń strun głosowych."
+          }
+        }
       },
       "orthopedics": {
         "title": "Ortopedia",
         "description": "Zaawansowane leczenie ortopedyczne schorzeń układu mięśniowo-szkieletowego i stawów.",
-        "items": {}
+        "items": {
+          "jointPain": {
+            "name": "Leczenie bólu stawów",
+            "desc": "Diagnostyka i leczenie bólu stawów oraz problemów z ruchomością."
+          },
+          "sportsInjury": {
+            "name": "Rehabilitacja urazów sportowych",
+            "desc": "Specjalistyczna opieka nad urazami sportowymi i rekonwalescencją."
+          }
+        }
       }
     }
   },

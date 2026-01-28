@@ -348,12 +348,30 @@
             "laryngology": {
                 "title": "Laryngologie",
                 "description": "Spezialisierte HNO-Eingriffe für Hals-, Nasen- und Ohrenerkrankungen mit modernen Techniken.",
-                "items": {}
+                "items": {
+                    "throatExam": {
+                        "name": "Halsuntersuchung",
+                        "desc": "Umfassende diagnostische Untersuchung von Hals und Stimmbändern."
+                    },
+                    "voiceTherapy": {
+                        "name": "Stimmtherapie",
+                        "desc": "Professionelle Behandlung von Stimmstörungen und Stimmbanderkrankungen."
+                    }
+                }
             },
             "orthopedics": {
                 "title": "Orthopädie",
                 "description": "Fortschrittliche orthopädische Behandlungen für Erkrankungen des Bewegungsapparates und der Gelenke.",
-                "items": {}
+                "items": {
+                    "jointPain": {
+                        "name": "Gelenkschmerzbehandlung",
+                        "desc": "Diagnose und Behandlung von Gelenkschmerzen und Mobilitätsproblemen."
+                    },
+                    "sportsInjury": {
+                        "name": "Sportverletzungsrehabilitation",
+                        "desc": "Spezialisierte Versorgung bei Sportverletzungen und Genesung."
+                    }
+                }
             }
         }
     },
