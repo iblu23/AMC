@@ -100,11 +100,11 @@ const News = () => {
                         <div className="h-1 w-20 bg-gradient-purple rounded-full" />
                     </div>
                     <motion.a
-                        href="#"
+                        href="/aktualnosci"
                         initial={{ opacity: 0, x: 20 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        className="text-primary hover:text-primary/80 flex items-center gap-2 transition-colors"
+                        className="text-primary hover:text-primary/80 flex items-center gap-2 transition-colors font-bold uppercase tracking-wider text-sm"
                     >
                         {t('news.seeAll')} <ArrowRight size={20} />
                     </motion.a>
