@@ -12,7 +12,6 @@ interface MagneticButtonProps {
 export const MagneticButton = memo(
     ({ to, children, className = '', variant = 'primary' }: MagneticButtonProps) => {
         const buttonRef = useRef<HTMLAnchorElement>(null);
-        const [position, setPosition] = useState({ x: 0, y: 0 });
         const [isHovered, setIsHovered] = useState(false);
         const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number }>>([]);
         const [isMobile, setIsMobile] = useState(false);
@@ -34,25 +33,7 @@ export const MagneticButton = memo(
             return () => window.removeEventListener('resize', checkMobile);
         }, []);
 
-        const handleMouseMove = useCallback(
-            (e: MouseEvent) => {
-                // Disable magnetic effect on mobile
-                if (isMobile) return;
-
-                const button = buttonRef.current;
-                if (!button) return;
-
-                const rect = button.getBoundingClientRect();
-                const centerX = rect.left + rect.width / 2;
-                const centerY = rect.top + rect.height / 2;
-
-                const deltaX = (e.clientX - centerX) * 0.3;
-                const deltaY = (e.clientY - centerY) * 0.3;
-
-                setPosition({ x: deltaX, y: deltaY });
-            },
-            [isMobile]
-        );
+        // Magnetic effect disabled - movement removed
 
         const handleMouseEnter = useCallback(() => {
             setIsHovered(true);
@@ -67,7 +48,6 @@ export const MagneticButton = memo(
         }, [isMobile]);
 
         const handleMouseLeave = useCallback(() => {
-            setPosition({ x: 0, y: 0 });
             setIsHovered(false);
             setParticles([]);
         }, []);
@@ -76,16 +56,14 @@ export const MagneticButton = memo(
             const button = buttonRef.current;
             if (!button) return;
 
-            button.addEventListener('mousemove', handleMouseMove);
             button.addEventListener('mouseenter', handleMouseEnter);
             button.addEventListener('mouseleave', handleMouseLeave);
 
             return () => {
-                button.removeEventListener('mousemove', handleMouseMove);
                 button.removeEventListener('mouseenter', handleMouseEnter);
                 button.removeEventListener('mouseleave', handleMouseLeave);
             };
-        }, [handleMouseMove, handleMouseEnter, handleMouseLeave]);
+        }, [handleMouseEnter, handleMouseLeave]);
 
         return (
             <motion.div className="relative inline-block w-full sm:w-auto">
@@ -94,11 +72,8 @@ export const MagneticButton = memo(
                     to={to}
                     className={`btn-premium ${className}`}
                     style={{
-                        // Disable magnetic transform on mobile
-                        transform: isMobile
-                            ? 'none'
-                            : `translate(${position.x}px, ${position.y}px)`,
-                        transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                        // Disable magnetic transform completely
+                        transform: 'none',
                     }}
                 >
                     {children}

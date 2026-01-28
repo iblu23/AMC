@@ -97,14 +97,14 @@ const Hero = memo(() => {
                         <MagneticButton
                             to="/kontakt"
                             variant="secondary"
-                            className="w-full sm:w-auto min-w-[240px] px-8 py-5 sm:py-5 bg-white dark:bg-slate-800 text-primary dark:text-white rounded-full transition-all font-medium text-base sm:text-lg border-2 border-primary/30 hover:border-primary hover:bg-primary/5 text-center active:scale-95"
+                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center"
                         >
                             {t('hero.primaryCta')}
                         </MagneticButton>
                         <MagneticButton
                             to="/nasze-centrum"
                             variant="secondary"
-                            className="w-full sm:w-auto min-w-[240px] px-8 py-5 sm:py-5 bg-white dark:bg-slate-800 text-primary dark:text-white rounded-full transition-all font-medium text-base sm:text-lg border-2 border-primary/30 hover:border-primary hover:bg-primary/5 text-center active:scale-95"
+                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center"
                         >
                             {t('hero.secondaryCta')}
                         </MagneticButton>

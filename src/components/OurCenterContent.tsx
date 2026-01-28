@@ -283,7 +283,7 @@ const OurCenterContent = () => {
                                 }}
                                 className="group relative p-6 rounded-3xl bg-white dark:bg-[#201526] border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-6"
                             >
-                                <h1 className="text-primary font-normal tracking-widest uppercase mb-4">
+                                <h1 className="text-sm font-normal text-primary uppercase tracking-widest mb-4 group-hover:text-primary-dark transition-colors duration-300">
                                     {t('ourCenter.innovation.tag')}
                                 </h1>
                                 <h3 className="text-4xl lg:text-5xl font-black text-slate-900 dark:text-white mb-6 leading-tight group-hover:text-primary transition-colors duration-300">

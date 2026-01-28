@@ -125,7 +125,7 @@ const LandingHeader = memo(() => {
 
                             <Link
                                 to="/kontakt"
-                                className="hidden md:flex items-center justify-center whitespace-nowrap px-6 py-2.5 bg-primary text-white rounded-full font-bold text-base transition-all shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:scale-105"
+                                className="hidden md:flex btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 whitespace-nowrap"
                             >
                                 {t('buttons.bookAppointment')}
                             </Link>
