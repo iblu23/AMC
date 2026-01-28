@@ -63,8 +63,8 @@ const LandingHeader = () => {
                 <div className={`rounded-full transition-all duration-300 ${scrolled ? 'glass px-6 py-2' : 'bg-transparent py-2'
                     }`}>
                     <div className="flex justify-between items-center">
-                        <div className="flex-shrink-0 pr-2 mr-2">
-                            <Link to="/" className="flex items-center gap-3">
+                        <div className={`flex-shrink-0 ${scrolled ? 'pr-0.25 mr-0.25 pl-2' : 'pr-0 mr-0 pl-6'}`}>
+                            <Link to="/" className={`flex items-center ${scrolled ? 'gap-0.5' : 'gap-0.125'}`}>
                                 <img src={logo} alt="Art Medical Center" className="h-10 w-auto" />
                             </Link>
                         </div>
