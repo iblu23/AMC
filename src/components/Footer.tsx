@@ -1,9 +1,10 @@
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { memo } from 'react';
 import logo from '../../icons/logo.png';
 
-const Footer = () => {
+const Footer = memo(() => {
     const { t } = useTranslation();
 
     const navigationLinks = [
@@ -20,24 +21,29 @@ const Footer = () => {
         <footer className="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-6 pb-4 mt-auto">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-
                     {/* Brand */}
                     <div className="space-y-6">
                         <Link to="/" className="flex items-center">
-                            <img 
-                                src={logo} 
-                                alt="Art Medical Center" 
-                                className="h-12 w-auto"
-                            />
+                            <img src={logo} alt="Art Medical Center" className="h-12 w-auto" />
                         </Link>
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                             {t('footer.description')}
                         </p>
                         <div className="flex gap-4">
-                            <a href="https://www.facebook.com/AmcArtMedicalCenter" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm">
+                            <a
+                                href="https://www.facebook.com/AmcArtMedicalCenter"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm"
+                            >
                                 <Facebook size={20} />
                             </a>
-                            <a href="https://www.instagram.com/amcartmedicalcenter" target="_blank" rel="noopener noreferrer" className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm">
+                            <a
+                                href="https://www.instagram.com/amcartmedicalcenter"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm"
+                            >
                                 <Instagram size={20} />
                             </a>
                         </div>
@@ -45,11 +51,16 @@ const Footer = () => {
 
                     {/* Links */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">{t('footer.navigationTitle')}</h3>
+                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">
+                            {t('footer.navigationTitle')}
+                        </h3>
                         <ul className="space-y-4">
                             {navigationLinks.map((item) => (
                                 <li key={item.to}>
-                                    <Link to={item.to} className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium">
+                                    <Link
+                                        to={item.to}
+                                        className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
+                                    >
                                         {t(item.labelKey)}
                                     </Link>
                                 </li>
@@ -59,11 +70,16 @@ const Footer = () => {
 
                     {/* Procedures */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">{t('footer.proceduresTitle')}</h3>
+                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">
+                            {t('footer.proceduresTitle')}
+                        </h3>
                         <ul className="space-y-4">
                             {popularProcedures.map((key) => (
                                 <li key={key}>
-                                    <Link to="/zabiegi" className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium">
+                                    <Link
+                                        to="/zabiegi"
+                                        className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
+                                    >
                                         {t(`home.recommended.procedures.${key}.title`)}
                                     </Link>
                                 </li>
@@ -73,19 +89,33 @@ const Footer = () => {
 
                     {/* Contact */}
                     <div>
-                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">{t('footer.contactTitle')}</h3>
+                        <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">
+                            {t('footer.contactTitle')}
+                        </h3>
                         <ul className="space-y-6">
                             <li className="flex items-start gap-4">
-                                <div className="text-primary mt-1"><MapPin size={20} /></div>
-                                <span className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">{t('footer.address')}</span>
+                                <div className="text-primary mt-1">
+                                    <MapPin size={20} />
+                                </div>
+                                <span className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                                    {t('footer.address')}
+                                </span>
                             </li>
                             <li className="flex items-center gap-4">
-                                <div className="text-primary"><Phone size={20} /></div>
-                                <span className="text-slate-600 dark:text-slate-400 font-medium">{t('footer.phone')}</span>
+                                <div className="text-primary">
+                                    <Phone size={20} />
+                                </div>
+                                <span className="text-slate-600 dark:text-slate-400 font-medium">
+                                    {t('footer.phone')}
+                                </span>
                             </li>
                             <li className="flex items-center gap-4">
-                                <div className="text-primary"><Mail size={20} /></div>
-                                <span className="text-slate-600 dark:text-slate-400 text-sm">{t('footer.email')}</span>
+                                <div className="text-primary">
+                                    <Mail size={20} />
+                                </div>
+                                <span className="text-slate-600 dark:text-slate-400 text-sm">
+                                    {t('footer.email')}
+                                </span>
                             </li>
                         </ul>
                     </div>
@@ -96,13 +126,25 @@ const Footer = () => {
                         {t('footer.copyright', { year: new Date().getFullYear() })}
                     </p>
                     <div className="flex gap-8">
-                        <a href="#" className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors">{t('footer.privacyPolicy')}</a>
-                        <a href="#" className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors">{t('footer.terms')}</a>
+                        <a
+                            href="#"
+                            className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
+                        >
+                            {t('footer.privacyPolicy')}
+                        </a>
+                        <a
+                            href="#"
+                            className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
+                        >
+                            {t('footer.terms')}
+                        </a>
                     </div>
                 </div>
             </div>
         </footer>
     );
-};
+});
+
+Footer.displayName = 'Footer';
 
 export default Footer;

@@ -1,8 +1,13 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App.tsx'
-import './index.css'
-import './i18n'
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
+import App from './App.tsx';
+import { queryClient } from './lib/queryClient';
+import './index.css';
+import './i18n';
 
 // Initialize Sentry error tracking (only in production if enabled)
 if (import.meta.env.PROD && import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true') {
@@ -13,6 +18,11 @@ if (import.meta.env.PROD && import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-        <App />
-    </React.StrictMode>,
-)
+        <QueryClientProvider client={queryClient}>
+            <App />
+            <Analytics />
+            <SpeedInsights />
+            {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+        </QueryClientProvider>
+    </React.StrictMode>
+);

@@ -8,39 +8,38 @@ import pl from './locales/pl.json';
 import de from './locales/de.json';
 
 const resources = {
-  en: {
-    translation: en
-  },
-  pl: {
-    translation: pl
-  },
-  de: {
-    translation: de
-  }
+    en: {
+        translation: en,
+    },
+    pl: {
+        translation: pl,
+    },
+    de: {
+        translation: de,
+    },
 };
 
-i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources,
-    fallbackLng: 'pl',
-    debug: false,
+i18n.use(LanguageDetector)
+    .use(initReactI18next)
+    .init({
+        resources,
+        fallbackLng: 'pl',
+        debug: false,
 
-    interpolation: {
-      escapeValue: false
-    },
+        interpolation: {
+            escapeValue: false,
+        },
 
-    detection: {
-      order: ['localStorage', 'navigator', 'htmlTag'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'i18nextLng'
-    },
+        detection: {
+            order: ['localStorage', 'navigator', 'htmlTag'],
+            caches: ['localStorage'],
+            lookupLocalStorage: 'i18nextLng',
+        },
 
-    // Handle language variants (e.g., en-US -> en)
-    load: 'languageOnly',
-    supportedLngs: ['pl', 'en', 'de'],
-    nonExplicitSupportedLngs: true
-  });
+        // Handle language variants (e.g., en-US -> en)
+        load: 'languageOnly',
+        supportedLngs: ['pl', 'en', 'de'],
+        nonExplicitSupportedLngs: true,
+    });
 
 export default i18n;

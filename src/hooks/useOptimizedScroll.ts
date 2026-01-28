@@ -9,7 +9,7 @@ export const useOptimizedScroll = (threshold: number = 20) => {
 
     useEffect(() => {
         let ticking = false;
-        
+
         const handleScroll = () => {
             if (!ticking) {
                 window.requestAnimationFrame(() => {
@@ -25,7 +25,7 @@ export const useOptimizedScroll = (threshold: number = 20) => {
 
         // Add passive listener for better scroll performance
         window.addEventListener('scroll', handleScroll, { passive: true });
-        
+
         return () => {
             window.removeEventListener('scroll', handleScroll);
         };

@@ -8,7 +8,7 @@ const StaffPage = () => {
     const teamImages = useMemo(() => {
         const imports = import.meta.glob('../../team/*.jpg', {
             eager: true,
-            import: 'default'
+            import: 'default',
         }) as Record<string, string>;
 
         return Object.keys(imports)
@@ -20,7 +20,7 @@ const StaffPage = () => {
         name: `${t('staff.member.name')} ${index + 1}`,
         role: t('staff.member.role'),
         image,
-        bio: t('staff.member.bio')
+        bio: t('staff.member.bio'),
     }));
 
     return (
@@ -28,7 +28,8 @@ const StaffPage = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
                     <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white mb-6">
-                        {t('staff.title')} <span className="text-gradient">{t('staff.titleHighlight')}</span>
+                        {t('staff.title')}{' '}
+                        <span className="text-gradient">{t('staff.titleHighlight')}</span>
                     </h1>
                     <p className="text-xl text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
                         {t('staff.subtitle')}
@@ -56,7 +57,9 @@ const StaffPage = () => {
                                 <p className="text-gray-200 text-sm">{member.bio}</p>
                             </div>
                             <div className="p-6 bg-white/70 dark:bg-[#271732] group-hover:hidden">
-                                <h3 className="text-slate-900 dark:text-white font-normal text-xl">{member.name}</h3>
+                                <h3 className="text-slate-900 dark:text-white font-normal text-xl">
+                                    {member.name}
+                                </h3>
                                 <p className="text-primary font-medium">{member.role}</p>
                             </div>
                         </motion.div>

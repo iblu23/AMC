@@ -10,8 +10,10 @@ export const isSafari = (): boolean => {
 
 export const isIOS = (): boolean => {
     if (typeof window === 'undefined') return false;
-    return /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-           (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    return (
+        /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+    );
 };
 
 export const isFirefox = (): boolean => {
@@ -21,13 +23,17 @@ export const isFirefox = (): boolean => {
 
 export const isMobile = (): boolean => {
     if (typeof window === 'undefined') return false;
-    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+        navigator.userAgent
+    );
 };
 
 export const supportsBackdropFilter = (): boolean => {
     if (typeof window === 'undefined') return false;
-    return CSS.supports('backdrop-filter', 'blur(10px)') || 
-           CSS.supports('-webkit-backdrop-filter', 'blur(10px)');
+    return (
+        CSS.supports('backdrop-filter', 'blur(10px)') ||
+        CSS.supports('-webkit-backdrop-filter', 'blur(10px)')
+    );
 };
 
 export const supportsWebP = (): Promise<boolean> => {
@@ -39,7 +45,8 @@ export const supportsWebP = (): Promise<boolean> => {
         const img = new Image();
         img.onload = () => resolve(img.width === 1);
         img.onerror = () => resolve(false);
-        img.src = 'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=';
+        img.src =
+            'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=';
     });
 };
 

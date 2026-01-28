@@ -28,7 +28,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
             // Prevent body scroll
             document.body.style.overflow = 'hidden';
         }
-        
+
         return () => {
             if (isOpen) {
                 document.body.style.overflow = '';
@@ -44,17 +44,17 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
             if (e.key === 'Escape') onClose();
             if (e.key === 'ArrowLeft') showPrev();
             if (e.key === 'ArrowRight') showNext();
-            
+
             // Focus trap
             if (e.key === 'Tab') {
                 const focusableElements = modalRef.current?.querySelectorAll(
                     'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
                 );
                 if (!focusableElements || focusableElements.length === 0) return;
-                
+
                 const firstElement = focusableElements[0] as HTMLElement;
                 const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
-                
+
                 if (e.shiftKey && document.activeElement === firstElement) {
                     e.preventDefault();
                     lastElement.focus();
@@ -102,13 +102,19 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
 
                 {/* Navigation Buttons */}
                 <button
-                    onClick={(e) => { e.stopPropagation(); showPrev(); }}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        showPrev();
+                    }}
                     className="absolute left-4 md:left-8 z-20 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors backdrop-blur-md hidden sm:block"
                 >
                     <ChevronLeft size={40} />
                 </button>
                 <button
-                    onClick={(e) => { e.stopPropagation(); showNext(); }}
+                    onClick={(e) => {
+                        e.stopPropagation();
+                        showNext();
+                    }}
                     className="absolute right-4 md:right-8 z-20 p-3 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors backdrop-blur-md hidden sm:block"
                 >
                     <ChevronRight size={40} />
@@ -129,8 +135,14 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                 </div>
 
                 {/* Mobile Navigation Helpers (Touch areas) */}
-                <div className="absolute inset-y-0 left-0 w-1/4 z-10 sm:hidden" onClick={showPrev} />
-                <div className="absolute inset-y-0 right-0 w-1/4 z-10 sm:hidden" onClick={showNext} />
+                <div
+                    className="absolute inset-y-0 left-0 w-1/4 z-10 sm:hidden"
+                    onClick={showPrev}
+                />
+                <div
+                    className="absolute inset-y-0 right-0 w-1/4 z-10 sm:hidden"
+                    onClick={showNext}
+                />
 
                 {/* Counter */}
                 <div className="absolute bottom-6 left-1/2 -translate-x-1/2 text-white/80 font-medium tracking-widest bg-black/40 px-4 py-2 rounded-full backdrop-blur-sm">

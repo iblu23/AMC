@@ -7,7 +7,7 @@ import { NewsModal } from './NewsModal';
 
 const News = () => {
     const { t } = useTranslation();
-    const [selectedItem, setSelectedItem] = useState<typeof newsItems[0] | null>(null);
+    const [selectedItem, setSelectedItem] = useState<(typeof newsItems)[0] | null>(null);
 
     const topNewsItems = useMemo(() => sortNewsByDate(newsItems).slice(0, 3), []);
 

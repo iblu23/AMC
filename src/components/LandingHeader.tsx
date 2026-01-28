@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import logo from '../../icons/logo.png';
 
-const LandingHeader = () => {
+const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const location = useLocation();
@@ -56,27 +56,26 @@ const LandingHeader = () => {
 
     return (
         <header
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-medical/80 backdrop-blur-sm ${scrolled ? 'py-4 shadow-lg shadow-primary/10' : 'py-6'
-                }`}
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-medical/80 backdrop-blur-sm ${
+                scrolled ? 'py-4 shadow-lg shadow-primary/10' : 'py-6'
+            }`}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="relative px-6 py-3">
                     {/* Visual border overlay - decorative only, no layout impact */}
-                    <div 
+                    <div
                         className={`absolute inset-0 rounded-full pointer-events-none transition-all duration-300 ${
-                            scrolled 
-                                ? 'opacity-100 scale-100' 
-                                : 'opacity-0 scale-95'
+                            scrolled ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
                         }`}
                         style={{
                             background: 'rgba(255, 255, 255, 0.1)',
                             backdropFilter: 'blur(12px)',
                             WebkitBackdropFilter: 'blur(12px)',
                             border: '1px solid rgba(255, 255, 255, 0.2)',
-                            boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.07)'
+                            boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
                         }}
                     />
-                    
+
                     <div className="relative flex justify-between items-center">
                         <div className="flex-shrink-0 -ml-2 -mt-1">
                             <Link to="/" className="flex items-center">
@@ -112,7 +111,9 @@ const LandingHeader = () => {
                                                 ? 'bg-primary text-white'
                                                 : 'text-primary/70 hover:text-primary'
                                         }`}
-                                        aria-label={t('language.switcherLabel', { language: language.label })}
+                                        aria-label={t('language.switcherLabel', {
+                                            language: language.label,
+                                        })}
                                     >
                                         {language.code.toUpperCase()}
                                     </button>
@@ -126,8 +127,8 @@ const LandingHeader = () => {
                                 {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
                             </button>
 
-                            <Link 
-                                to="/kontakt" 
+                            <Link
+                                to="/kontakt"
                                 className="hidden md:flex items-center justify-center whitespace-nowrap px-6 py-2.5 bg-primary text-white rounded-full font-bold text-base transition-all shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/30 hover:scale-105"
                             >
                                 {t('buttons.bookAppointment')}
@@ -145,8 +146,11 @@ const LandingHeader = () => {
                             <Link
                                 key={item.href}
                                 to={item.href}
-                                className={`text-xl font-bold py-2 ${location.pathname === item.href ? 'text-primary' : 'text-primary/80'
-                                    }`}
+                                className={`text-xl font-bold py-2 ${
+                                    location.pathname === item.href
+                                        ? 'text-primary'
+                                        : 'text-primary/80'
+                                }`}
                             >
                                 {t(item.labelKey)}
                             </Link>
@@ -156,17 +160,23 @@ const LandingHeader = () => {
                                 <button
                                     key={language.code}
                                     onClick={() => handleLanguageChange(language.code)}
-                                    className={`flex-1 py-3 rounded-xl font-bold ${currentLanguage === language.code
-                                        ? 'bg-primary text-white'
-                                        : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
-                                        }`}
-                                    aria-label={t('language.switcherLabel', { language: language.label })}
+                                    className={`flex-1 py-3 rounded-xl font-bold ${
+                                        currentLanguage === language.code
+                                            ? 'bg-primary text-white'
+                                            : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                                    }`}
+                                    aria-label={t('language.switcherLabel', {
+                                        language: language.label,
+                                    })}
                                 >
                                     {language.label}
                                 </button>
                             ))}
                         </div>
-                        <Link to="/kontakt" className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-center">
+                        <Link
+                            to="/kontakt"
+                            className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-center"
+                        >
                             {t('buttons.bookAppointment')}
                         </Link>
                     </nav>
@@ -174,6 +184,8 @@ const LandingHeader = () => {
             )}
         </header>
     );
-};
+});
+
+LandingHeader.displayName = 'LandingHeader';
 
 export default LandingHeader;

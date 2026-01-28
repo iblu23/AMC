@@ -14,12 +14,7 @@ interface UseIntersectionObserverOptions {
 export const useIntersectionObserver = (
     options: UseIntersectionObserverOptions = {}
 ): [React.RefObject<HTMLDivElement>, boolean] => {
-    const {
-        threshold = 0.1,
-        root = null,
-        rootMargin = '0px',
-        freezeOnceVisible = false
-    } = options;
+    const { threshold = 0.1, root = null, rootMargin = '0px', freezeOnceVisible = false } = options;
 
     const elementRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);

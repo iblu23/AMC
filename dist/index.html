@@ -3,7 +3,8 @@
 
 <head>
   <meta charset="UTF-8" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" href="/images/logo/logo.png" />
+  <link rel="apple-touch-icon" href="/images/logo/logo.png" />
   <link rel="manifest" href="/manifest.json" />
 
   <!-- DNS Prefetch and Preconnect for performance -->
@@ -14,17 +15,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://www.youtube.com">
 
-  <!-- Preload critical fonts -->
+  <!-- Corben font loading - font-display swap -->
   <link rel="preload"
-    href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200;300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
     as="style">
 
   <link
-    href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200;300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'">
   <noscript>
     <link
-      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@200;300;400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet">
   </noscript>
 
@@ -50,7 +51,13 @@
 
   <!-- SEO and browser compatibility -->
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <meta name="description" content="Art Medical Center - Medycyna Estetyczna i Chirurgia Plastyczna w Szczecinie" />
+  <meta name="description" content="Art Medical Center - Medycyna Estetyczna i Chirurgia Plastyczna w Szczecinie. Profesjonalne zabiegi estetyczne, chirurgia plastyczna, laryngologia i ortopedia." />
+  <meta name="keywords" content="medycyna estetyczna szczecin, chirurgia plastyczna szczecin, klinika estetyczna, zabiegi estetyczne" />
+  <meta name="author" content="Art Medical Center" />
+  <link rel="alternate" hreflang="pl" href="https://artmedicalcenter.eu/" />
+  <link rel="alternate" hreflang="en" href="https://artmedicalcenter.eu/en" />
+  <link rel="alternate" hreflang="de" href="https://artmedicalcenter.eu/de" />
+  <link rel="alternate" hreflang="x-default" href="https://artmedicalcenter.eu/" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
@@ -69,10 +76,13 @@
   <meta property="twitter:image" content="/images/logo/logo.png" />
 
   <title>Art Medical Center - Medycyna Estetyczna Szczecin</title>
-  <script type="module" crossorigin src="/assets/js/index-Cx4TDoB4.js"></script>
+  
+  <!-- Plausible Analytics - Privacy-friendly analytics -->
+  <script defer data-domain="artmedicalcenter.pl" src="https://plausible.io/js/script.js"></script>
+  <script type="module" crossorigin src="/assets/js/index-D_I1Qjz4.js"></script>
   <link rel="modulepreload" crossorigin href="/assets/js/i18n-vendor-qGjAp03o.js">
-  <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-DsW9q-MO.js">
-  <link rel="stylesheet" crossorigin href="/assets/css/index-BMsD2pkW.css">
+  <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-BZN6UEE6.js">
+  <link rel="stylesheet" crossorigin href="/assets/css/index-CT-0_q3W.css">
 </head>
 
 <body class="dark:bg-gray-900">

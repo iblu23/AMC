@@ -6,11 +6,11 @@ import DOMPurify from 'isomorphic-dompurify';
  * @returns Sanitized HTML string safe for rendering
  */
 export const sanitizeHtml = (dirty: string): string => {
-  return DOMPurify.sanitize(dirty, {
-    ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'span'],
-    ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
-    ALLOW_DATA_ATTR: false,
-  });
+    return DOMPurify.sanitize(dirty, {
+        ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'span'],
+        ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
+        ALLOW_DATA_ATTR: false,
+    });
 };
 
 /**
@@ -19,7 +19,7 @@ export const sanitizeHtml = (dirty: string): string => {
  * @returns Plain text with HTML stripped
  */
 export const sanitizeText = (text: string): string => {
-  return DOMPurify.sanitize(text, { ALLOWED_TAGS: [] });
+    return DOMPurify.sanitize(text, { ALLOWED_TAGS: [] });
 };
 
 /**
@@ -28,12 +28,12 @@ export const sanitizeText = (text: string): string => {
  * @returns Sanitized URL or empty string if invalid
  */
 export const sanitizeUrl = (url: string): string => {
-  const sanitized = DOMPurify.sanitize(url);
-  
-  // Block dangerous protocols
-  if (sanitized.match(/^(javascript|data|vbscript):/i)) {
-    return '';
-  }
-  
-  return sanitized;
+    const sanitized = DOMPurify.sanitize(url);
+
+    // Block dangerous protocols
+    if (sanitized.match(/^(javascript|data|vbscript):/i)) {
+        return '';
+    }
+
+    return sanitized;
 };

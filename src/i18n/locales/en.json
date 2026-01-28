@@ -1,490 +1,490 @@
 {
-  "nav": {
-    "home": "Home",
-    "about": "Our Center",
-    "team": "Team",
-    "procedures": "Procedures",
-    "patients": "For Patients",
-    "pricing": "Price List",
-    "gallery": "Gallery",
-    "questions": "FAQ",
-    "news": "News",
-    "contact": "Contact"
-  },
-  "buttons": {
-    "bookAppointment": "Book Appointment",
-    "bookConsultation": "Book a Consultation",
-    "discoverClinic": "Explore the Clinic",
-    "readMore": "Read more",
-    "seeMore": "Learn more",
-    "close": "Close"
-  },
-  "hero": {
-    "tagline": "Your Health & Beauty",
-    "headline": {
-      "line1Start": "Feel",
-      "highlight": "Exceptional",
-      "line2": "in Our Hands"
+    "nav": {
+        "home": "Home",
+        "about": "Our Center",
+        "team": "Team",
+        "procedures": "Procedures",
+        "patients": "For Patients",
+        "pricing": "Price List",
+        "gallery": "Gallery",
+        "questions": "FAQ",
+        "news": "News",
+        "contact": "Contact"
     },
-    "description": "Art Medical Center is where luxury meets science. Discover the highest standard of care and modern plastic surgery treatments.",
-    "primaryCta": "Book a Consultation",
-    "secondaryCta": "Explore the Clinic"
-  },
-  "home": {
-    "specialties": {
-      "aestheticMedicine": "Aesthetic Medicine",
-      "cosmeticSurgery": "Plastic Surgery",
-      "generalSurgery": "General Surgery",
-      "laryngology": "Laryngology",
-      "orthopedics": "Orthopedics"
+    "buttons": {
+        "bookAppointment": "Book Appointment",
+        "bookConsultation": "Book a Consultation",
+        "discoverClinic": "Explore the Clinic",
+        "readMore": "Read more",
+        "seeMore": "Learn more",
+        "close": "Close"
     },
-    "about": {
-      "tag": "About the Clinic",
-      "title": "Art Medical Center",
-      "paragraph1": "Welcome to AMC Art Medical Center—a private medical center designed and built around the latest hospital standards and international safety guidelines.",
-      "paragraph2": "The Plastic Surgery Center AMC ART MEDICAL CENTER in Szczecin is led by Dr. Artur Śliwiński, consultant in plastic and reconstructive surgery at the West Pomeranian Oncology Center."
+    "hero": {
+        "tagline": "Your Health & Beauty",
+        "headline": {
+            "line1Start": "Feel",
+            "highlight": "Exceptional",
+            "line2": "in Our Hands"
+        },
+        "description": "Art Medical Center is where luxury meets science. Discover the highest standard of care and modern plastic surgery treatments.",
+        "primaryCta": "Book a Consultation",
+        "secondaryCta": "Explore the Clinic"
     },
-    "recommended": {
-      "tag": "Recommended Procedures",
-      "title": {
-        "regular": "Especially",
-        "highlight": "Recommended"
-      },
-      "subtitle": "Discover our most popular procedures trusted by patients and known for spectacular results.",
-      "procedures": {
-        "augmentation": {
-          "title": "Breast Augmentation",
-          "description": "Body contouring with the latest implants for a natural effect."
+    "home": {
+        "specialties": {
+            "aestheticMedicine": "Aesthetic Medicine",
+            "cosmeticSurgery": "Plastic Surgery",
+            "generalSurgery": "General Surgery",
+            "laryngology": "Laryngology",
+            "orthopedics": "Orthopedics"
         },
-        "rhinoplasty": {
-          "title": "Rhinoplasty",
-          "description": "Precise plastic surgery of the nose for harmonious facial proportions."
+        "about": {
+            "tag": "About the Clinic",
+            "title": "Art Medical Center",
+            "paragraph1": "Welcome to AMC Art Medical Center—a private medical center designed and built around the latest hospital standards and international safety guidelines.",
+            "paragraph2": "The Plastic Surgery Center AMC ART MEDICAL CENTER in Szczecin is led by Dr. Artur Śliwiński, consultant in plastic and reconstructive surgery at the West Pomeranian Oncology Center."
         },
-        "liposuction": {
-          "title": "HD Liposuction",
-          "description": "Advanced body contouring with precise fat removal."
-        },
-        "facelift": {
-          "title": "Facelift",
-          "description": "Comprehensive rejuvenation of the face and neck for a fresh, natural look."
-        }
-      }
-    }
-  },
-  "footer": {
-    "description": "We create beauty based on safety and trust. A modern clinic in the heart of Szczecin offering world-class medical standards.",
-    "navigationTitle": "Navigation",
-    "proceduresTitle": "Popular Procedures",
-    "contactTitle": "Contact",
-    "address": "ul. Piękna 12/4\n70-123 Szczecin, Poland",
-    "phone": "+48 91 123 45 67",
-    "email": "recepcja@artmedicalcenter.pl",
-    "privacyPolicy": "Privacy Policy",
-    "terms": "Terms of Use",
-    "copyright": "© {{year}} Art Medical Center. Crafted with Precision."
-  },
-  "language": {
-    "switcherLabel": "Change language to {{language}}",
-    "en": "English",
-    "pl": "Polish",
-    "de": "German"
-  },
-  "ourCenter": {
-    "intro": {
-      "welcome": "Welcome to AMC",
-      "title": "Safety. Technology. Comfort.",
-      "mission": "Art Medical Center is a private medical center in Szczecin, designed from the ground up according to the strictest hospital standards. Our mission is to combine world-class plastic surgery with the absolute priority of patient safety."
-    },
-    "safety": {
-      "title": "5 Pillars of\nAMC Safety",
-      "subtitle": "Rigorous procedures that protect your health.",
-      "pillars": {
-        "sanitary": {
-          "title": "Strict Sanitary Rigor",
-          "desc": "Highest hygiene standards and disinfection procedures."
-        },
-        "verification": {
-          "title": "Patient Verification",
-          "desc": "Detailed qualification for procedures for everyone's safety."
-        },
-        "isolation": {
-          "title": "Isolation & Comfort",
-          "desc": "Single rooms ensuring privacy and safety."
-        },
-        "staff": {
-          "title": "Dedicated Staff",
-          "desc": "Our team works exclusively at AMC, minimizing transmission risk."
-        },
-        "diagnostics": {
-          "title": "Extended Diagnostics",
-          "desc": "Requirement of additional laboratory tests for a full health picture."
-        }
-      }
-    },
-    "stats": {
-      "area": {
-        "label": "Medical Area"
-      },
-      "theaters": {
-        "label": "Operating Rooms"
-      },
-      "beds": {
-        "label": "Patient Beds"
-      },
-      "standards": {
-        "label": "Safety Standards"
-      }
-    },
-    "innovation": {
-      "tag": "Innovations",
-      "title": "Intelligent Clinic\nof the 21st Century",
-      "items": {
-        "integra": {
-          "title": "INTEGRA Smart Rooms",
-          "desc": "Digital operating room management system. Control lighting, image and devices from one panel without interrupting the surgeon."
-        },
-        "biocare": {
-          "title": "Biocare Coatings",
-          "desc": "Walls and ceilings covered with special silver-ion coatings, and copper handles for maximum antibacterial protection."
-        },
-        "hvac": {
-          "title": "AC & Ventilation",
-          "desc": "Advanced air filtration systems (laminar flow) ensuring sterility of the operating field."
-        },
-        "transmission": {
-          "title": "Image Transmission",
-          "desc": "High-resolution cameras enabling real-time consultations and educational purposes without third parties."
-        },
-        "apartment": {
-          "title": "Apartments",
-          "desc": "Private apartment with garage for patients and accompanying persons."
-        }
-      }
-    }
-  },
-  "services": {
-    "section": {
-      "tag": "Our Services",
-      "title": "Comprehensive Medical",
-      "titleHighlight": "Expertise",
-      "allButton": "All Procedures"
-    },
-    "items": {
-      "plasticSurgery": {
-        "title": "Plastic Surgery",
-        "desc": "Body contouring, face correction and reconstructive procedures at the highest level."
-      },
-      "aestheticMedicine": {
-        "title": "Aesthetic Medicine",
-        "desc": "Skin revitalization, wrinkle reduction and lip modeling using the best preparations."
-      },
-      "cosmetology": {
-        "title": "Hi-Tech Cosmetology",
-        "desc": "Innovative laser therapies and firming treatments using the latest technologies."
-      },
-      "dermatology": {
-        "title": "Dermatology",
-        "desc": "Comprehensive skin diagnostics and effective treatment of dermatological conditions."
-      }
-    },
-    "learnMore": "Learn more"
-  },
-  "testimonials": {
-    "title": "Patient Recommendations",
-    "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
-    "ratingLabel": "5.0 / 5.0",
-    "reviewCount": "{{count}} reviews",
-    "cta": "See all testimonials on ZnanyLekarz"
-  },
-  "pricing": {
-    "title": "Treatment",
-    "titleHighlight": "Price List",
-    "disclaimer": "Prices are indicative and may change after consultation.",
-    "downloadButton": "Download Full Price List PDF",
-    "categories": {
-      "face": "Facial Surgery",
-      "breast": "Breast Surgery",
-      "body": "Body Contouring"
-    },
-    "items": {
-      "deepPlane": "Deep Plane Face Lift",
-      "eyelids": "Upper eyelid correction",
-      "ears": "Ear correction",
-      "implants": "Breast augmentation with implants",
-      "lift": "Breast lift",
-      "reduction": "Breast reduction",
-      "tummy": "Tummy tuck",
-      "lipo": "Liposuction (1 area)",
-      "arms": "Arm lift"
-    }
-  },
-  "patients": {
-    "title": "Patient",
-    "titleHighlight": "Essentials",
-    "items": {
-      "prep": {
-        "title": "Preparation",
-        "desc": "Learn how to prepare for your first visit and planned procedure."
-      },
-      "recovery": {
-        "title": "Recovery",
-        "desc": "Tips for postoperative care for a quick and safe return to form."
-      },
-      "stay": {
-        "title": "Stay at Clinic",
-        "desc": "We ensure the highest standard of care and a comfortable stay in our apartments."
-      },
-      "finance": {
-        "title": "Financing",
-        "desc": "We offer convenient installment systems tailored to your needs."
-      }
-    }
-  },
-  "gallery": {
-    "title": "Our",
-    "titleHighlight": "Gallery",
-    "view": "View"
-  },
-  "contact": {
-    "title": "Let's be in",
-    "titleHighlight": "Touch",
-    "info": {
-      "title": "Contact Information",
-      "labels": {
-        "address": "Address",
-        "phone": "Phone",
-        "email": "Email",
-        "hours": "Opening Hours"
-      },
-      "hours": {
-        "weekdays": "Mon - Fri: 09:00 - 20:00",
-        "saturday": "Saturdays: 10:00 - 15:00"
-      }
-    },
-    "form": {
-      "name": "Name and Surname",
-      "email": "Email",
-      "subject": "Subject",
-      "message": "Message",
-      "submit": "Send Message",
-      "submitting": "Sending...",
-      "successMessage": "Thank you! Your message has been sent successfully. We will contact you soon.",
-      "errorMessage": "Sorry, there was an error sending your message. Please try again or contact us directly.",
-      "errors": {
-        "nameRequired": "Name is required",
-        "nameTooShort": "Name must be at least 2 characters",
-        "emailRequired": "Email is required",
-        "emailInvalid": "Please enter a valid email address",
-        "subjectRequired": "Subject is required",
-        "messageRequired": "Message is required",
-        "messageTooShort": "Message must be at least 10 characters"
-      }
-    }
-  },
-  "news": {
-    "title": "News",
-    "seeAll": "See all",
-    "readMore": "Read more",
-    "pageTitle": "Latest News",
-    "pageSubtitle": "Keep up to date with events, conferences, and innovations at Art Medical Center.",
-    "items": {
-      "item1": {
-        "title": "Aesthetics Course at Akademikliniken Stockholm",
-        "excerpt": "Dr. Artur Śliwiński attended the Aesthetics Course held at Akademikliniken Stockholm in Sweden, hosted by Dr. Per Heden."
-      },
-      "item2": {
-        "title": "Innovative Procedure at AMC",
-        "excerpt": "AMC was the first institution in Europe to conduct an innovative orthopaedic knee joint surgery. We are extremely proud of this achievement."
-      },
-      "item3": {
-        "title": "24th ISAPS Congress - Miami Beach",
-        "excerpt": "Dr. Artur Śliwiński spent 5 days at the 24th ISAPS Congress in Miami, Florida, covering an unprecedented range of aesthetic surgery topics."
-      },
-      "item4": {
-        "title": "VII Learning Conference at PMU",
-        "excerpt": "Conference entitled: 'Tumours – scientifically confirmed therapy supporting prevention and nutrition' held at Pomeranian Medical University."
-      },
-      "item5": {
-        "title": "7th International Breast Symposium",
-        "excerpt": "Sharing experiences and looking for answers to the question: what kind of surgery will satisfy the patient? Düsseldorf 2019."
-      },
-      "item6": {
-        "title": "Reconstructive and Aesthetic Surgery",
-        "excerpt": "Dr. Śliwiński consistently expands his knowledge and masters new skills in the scope of plastic surgery to offer the best care."
-      },
-      "item7": {
-        "title": "The First European BioBridge Generation Regeneration Conference",
-        "excerpt": "The First European BioBridge Generation Regeneration Conference was held on 20-21 of last September in beautiful Venice and attracted numerous special guests."
-      },
-      "item8": {
-        "title": "Current Controversies and Latest Techniques in Breast Surgery",
-        "excerpt": "Dr Artur Śliwiński had the honour of attending the 5th Breast Care Surgical Excellence Symposium in Hamburg, focusing on the latest techniques."
-      },
-      "item9": {
-        "title": "3rd International Congress Plastic & Aesthetic Gynecology",
-        "excerpt": "Dr Artur Śliwiński was a guest and speaker at the 3rd International Congress Plastic & Aesthetic Gynecology in Warsaw."
-      },
-      "item10": {
-        "title": "Sixth Bergamo Open Rhinoplasty Course",
-        "excerpt": "Another international event attended by Artur Śliwiński, MD, PhD. The Course was held in Bergamo, Italy, and is the biggest rhinoplasty event globally."
-      },
-      "item11": {
-        "title": "International Video Course in Breast Reconstruction",
-        "excerpt": "Held in Rome and conducted by Professor Stefano Pompei. Dr. Śliwiński was among the few physicians invited from Poland."
-      },
-      "item12": {
-        "title": "BioBridge Poland 2018",
-        "excerpt": "The biggest scientific conference in Poland dedicated to regenerative medicine. Speakers included Artur Śliwiński, MD, PhD."
-      },
-      "item13": {
-        "title": "PANI - beautiful breasts",
-        "excerpt": "October is Breast Cancer Awareness Month. On this occasion, we recommend reading about breast health and prevention."
-      },
-      "item14": {
-        "title": "II CONFERENCE ON BREAST CANCER – ONCOLOGY AND PLASTIC SURGERY",
-        "excerpt": "The 2nd conference on breast cancer – oncology and plastic surgery in Poznań, where Dr. Śliwiński gave a talk on advanced techniques."
-      }
-    }
-  },
-  "proceduresDetailed": {
-    "title": "Procedures",
-    "categories": {
-      "plasticSurgery": {
-        "title": "Plastic Surgery",
-        "description": "Highest precision surgical procedures for body contouring and facial features correction.",
-        "subcategories": {
-          "face": {
-            "title": "Face",
-            "items": {
-              "silhouette": {
-                "name": "Face lifting (silhouette threads)",
-                "desc": "Non-invasive facial rejuvenation using silhouette threads."
-              },
-              "upperEyels": {
-                "name": "Upper eyelid surgery",
-                "desc": "Reduction of excess skin on the upper eyelids for a refreshed look."
-              },
-              "lowerEyels": {
-                "name": "Lower eyelid surgery",
-                "desc": "Removal of bags under the eyes and smoothing of the lower eyelid."
-              },
-              "nose": {
-                "name": "Nose surgery",
-                "desc": "Precise plastic surgery of the nose for better facial harmony."
-              },
-              "lips": {
-                "name": "Lip correction",
-                "desc": "Improvement of lip contour and volume."
-              },
-              "ears": {
-                "name": "Cosmetic ear surgery",
-                "desc": "Correction of protruding ears and cartilage modeling."
-              },
-              "facelift": {
-                "name": "Facial surgery (face lifting)",
-                "desc": "Surgical tightening of tissues and removal of excess facial skin.",
-                "longDescription": "Procedure based on lifting the facial skin layer and enabling the removal of redundant skin and fat tissue excess. This procedure can be performed as a full face lift, covering facial and neck correction, or a partial face lift, focusing only on correcting the face in the mandibular area. In order to obtain the most satisfying results this particular procedure is often combined with eyelid correction. Face lift does not stop the ageing process, yet it provides an effect of considerable rejuvenation, and therefore middle-aged patients are best candidates to undergo this procedure.\n\nClassic face lift covers:\n- Subcutaneous face lift (preparing the adipo-cutaneous flap within the subcutaneous layer)\n- Rotation of the flap’s stretching up and back, until ptosis reduction is obtained\n- Excess skin removal\n\nThis technique does not pose any influence on the ageing effect or on drop of deeper face and neck structures within the scope of SMAS. Incisions are guided in a manner that facilitates concealing scars. The procedure is conducted in the operating room, under general anaesthesia, with participation of anaesthesiological and surgical staff. The procedure lasts between 2 and 4 hours. The patient is required to stay in the clinic between 3 and 5 days."
-              }
+        "recommended": {
+            "tag": "Recommended Procedures",
+            "title": {
+                "regular": "Especially",
+                "highlight": "Recommended"
+            },
+            "subtitle": "Discover our most popular procedures trusted by patients and known for spectacular results.",
+            "procedures": {
+                "augmentation": {
+                    "title": "Breast Augmentation",
+                    "description": "Body contouring with the latest implants for a natural effect."
+                },
+                "rhinoplasty": {
+                    "title": "Rhinoplasty",
+                    "description": "Precise plastic surgery of the nose for harmonious facial proportions."
+                },
+                "liposuction": {
+                    "title": "HD Liposuction",
+                    "description": "Advanced body contouring with precise fat removal."
+                },
+                "facelift": {
+                    "title": "Facelift",
+                    "description": "Comprehensive rejuvenation of the face and neck for a fresh, natural look."
+                }
             }
-          },
-          "breasts": {
-            "title": "Breasts",
-            "items": {
-              "lift": {
-                "name": "Breast lift",
-                "desc": "Restoring firmness and shape to the breasts."
-              },
-              "augmentation": {
-                "name": "Breast augmentation",
-                "desc": "Breast enhancement using modern implants."
-              }
+        }
+    },
+    "footer": {
+        "description": "We create beauty based on safety and trust. A modern clinic in the heart of Szczecin offering world-class medical standards.",
+        "navigationTitle": "Navigation",
+        "proceduresTitle": "Popular Procedures",
+        "contactTitle": "Contact",
+        "address": "ul. Piękna 12/4\n70-123 Szczecin, Poland",
+        "phone": "+48 91 123 45 67",
+        "email": "recepcja@artmedicalcenter.pl",
+        "privacyPolicy": "Privacy Policy",
+        "terms": "Terms of Use",
+        "copyright": "© {{year}} Art Medical Center. Crafted with Precision."
+    },
+    "language": {
+        "switcherLabel": "Change language to {{language}}",
+        "en": "English",
+        "pl": "Polish",
+        "de": "German"
+    },
+    "ourCenter": {
+        "intro": {
+            "welcome": "Welcome to AMC",
+            "title": "Safety. Technology. Comfort.",
+            "mission": "Art Medical Center is a private medical center in Szczecin, designed from the ground up according to the strictest hospital standards. Our mission is to combine world-class plastic surgery with the absolute priority of patient safety."
+        },
+        "safety": {
+            "title": "5 Pillars of\nAMC Safety",
+            "subtitle": "Rigorous procedures that protect your health.",
+            "pillars": {
+                "sanitary": {
+                    "title": "Strict Sanitary Rigor",
+                    "desc": "Highest hygiene standards and disinfection procedures."
+                },
+                "verification": {
+                    "title": "Patient Verification",
+                    "desc": "Detailed qualification for procedures for everyone's safety."
+                },
+                "isolation": {
+                    "title": "Isolation & Comfort",
+                    "desc": "Single rooms ensuring privacy and safety."
+                },
+                "staff": {
+                    "title": "Dedicated Staff",
+                    "desc": "Our team works exclusively at AMC, minimizing transmission risk."
+                },
+                "diagnostics": {
+                    "title": "Extended Diagnostics",
+                    "desc": "Requirement of additional laboratory tests for a full health picture."
+                }
             }
-          },
-          "body": {
-            "title": "Body",
-            "items": {
-              "abdomen": {
-                "name": "Abdominal plastic surgery",
-                "desc": "Abdominal modeling by removing excess skin and fat."
-              },
-              "thighs": {
-                "name": "Thigh lift procedure",
-                "desc": "Firming and modeling of the thigh contour."
-              },
-              "arms": {
-                "name": "Arm lift surgery",
-                "desc": "Reduction of loose skin on the arms."
-              }
+        },
+        "stats": {
+            "area": {
+                "label": "Medical Area"
+            },
+            "theaters": {
+                "label": "Operating Rooms"
+            },
+            "beds": {
+                "label": "Patient Beds"
+            },
+            "standards": {
+                "label": "Safety Standards"
             }
-          }
+        },
+        "innovation": {
+            "tag": "Innovations",
+            "title": "Intelligent Clinic\nof the 21st Century",
+            "items": {
+                "integra": {
+                    "title": "INTEGRA Smart Rooms",
+                    "desc": "Digital operating room management system. Control lighting, image and devices from one panel without interrupting the surgeon."
+                },
+                "biocare": {
+                    "title": "Biocare Coatings",
+                    "desc": "Walls and ceilings covered with special silver-ion coatings, and copper handles for maximum antibacterial protection."
+                },
+                "hvac": {
+                    "title": "AC & Ventilation",
+                    "desc": "Advanced air filtration systems (laminar flow) ensuring sterility of the operating field."
+                },
+                "transmission": {
+                    "title": "Image Transmission",
+                    "desc": "High-resolution cameras enabling real-time consultations and educational purposes without third parties."
+                },
+                "apartment": {
+                    "title": "Apartments",
+                    "desc": "Private apartment with garage for patients and accompanying persons."
+                }
+            }
         }
-      },
-      "generalSurgery": {
-        "title": "General Surgery",
-        "description": "Professional surgical procedures performed to the highest safety standards.",
+    },
+    "services": {
+        "section": {
+            "tag": "Our Services",
+            "title": "Comprehensive Medical",
+            "titleHighlight": "Expertise",
+            "allButton": "All Procedures"
+        },
         "items": {
-          "inguinal": {
-            "name": "Inguinal hernia",
-            "desc": "Surgical treatment of a hernia in the groin."
-          },
-          "umbilical": {
-            "name": "Umbilical hernia",
-            "desc": "Repair of an abdominal wall defect in the umbilical area."
-          }
-        }
-      },
-      "aestheticMedicine": {
-        "title": "Aesthetic Medicine",
-        "description": "Minimally invasive rejuvenating and skin-regenerating treatments.",
+            "plasticSurgery": {
+                "title": "Plastic Surgery",
+                "desc": "Body contouring, face correction and reconstructive procedures at the highest level."
+            },
+            "aestheticMedicine": {
+                "title": "Aesthetic Medicine",
+                "desc": "Skin revitalization, wrinkle reduction and lip modeling using the best preparations."
+            },
+            "cosmetology": {
+                "title": "Hi-Tech Cosmetology",
+                "desc": "Innovative laser therapies and firming treatments using the latest technologies."
+            },
+            "dermatology": {
+                "title": "Dermatology",
+                "desc": "Comprehensive skin diagnostics and effective treatment of dermatological conditions."
+            }
+        },
+        "learnMore": "Learn more"
+    },
+    "testimonials": {
+        "title": "Patient Recommendations",
+        "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
+        "ratingLabel": "5.0 / 5.0",
+        "reviewCount": "{{count}} reviews",
+        "cta": "See all testimonials on ZnanyLekarz"
+    },
+    "pricing": {
+        "title": "Treatment",
+        "titleHighlight": "Price List",
+        "disclaimer": "Prices are indicative and may change after consultation.",
+        "downloadButton": "Download Full Price List PDF",
+        "categories": {
+            "face": "Facial Surgery",
+            "breast": "Breast Surgery",
+            "body": "Body Contouring"
+        },
         "items": {
-          "hyaluronic": {
-            "name": "Hyaluronic acid",
-            "desc": "Natural filling of wrinkles and modeling of facial features."
-          },
-          "cellular": {
-            "name": "Cellular matrix",
-            "desc": "Innovative therapy combining platelet-rich plasma with hyaluronic acid."
-          }
+            "deepPlane": "Deep Plane Face Lift",
+            "eyelids": "Upper eyelid correction",
+            "ears": "Ear correction",
+            "implants": "Breast augmentation with implants",
+            "lift": "Breast lift",
+            "reduction": "Breast reduction",
+            "tummy": "Tummy tuck",
+            "lipo": "Liposuction (1 area)",
+            "arms": "Arm lift"
         }
-      },
-      "laryngology": {
-        "title": "Laryngology",
-        "description": "Specialized ENT procedures for throat, nose, and ear conditions with modern techniques.",
+    },
+    "patients": {
+        "title": "Patient",
+        "titleHighlight": "Essentials",
         "items": {
-          "throatExam": {
-            "name": "Throat Examination",
-            "desc": "Comprehensive diagnostic examination of the throat and vocal cords."
-          },
-          "voiceTherapy": {
-            "name": "Voice Therapy",
-            "desc": "Professional treatment for voice disorders and vocal cord conditions."
-          }
+            "prep": {
+                "title": "Preparation",
+                "desc": "Learn how to prepare for your first visit and planned procedure."
+            },
+            "recovery": {
+                "title": "Recovery",
+                "desc": "Tips for postoperative care for a quick and safe return to form."
+            },
+            "stay": {
+                "title": "Stay at Clinic",
+                "desc": "We ensure the highest standard of care and a comfortable stay in our apartments."
+            },
+            "finance": {
+                "title": "Financing",
+                "desc": "We offer convenient installment systems tailored to your needs."
+            }
         }
-      },
-      "orthopedics": {
-        "title": "Orthopedics",
-        "description": "Advanced orthopedic treatments for musculoskeletal conditions and joint disorders.",
+    },
+    "gallery": {
+        "title": "Our",
+        "titleHighlight": "Gallery",
+        "view": "View"
+    },
+    "contact": {
+        "title": "Let's be in",
+        "titleHighlight": "Touch",
+        "info": {
+            "title": "Contact Information",
+            "labels": {
+                "address": "Address",
+                "phone": "Phone",
+                "email": "Email",
+                "hours": "Opening Hours"
+            },
+            "hours": {
+                "weekdays": "Mon - Fri: 09:00 - 20:00",
+                "saturday": "Saturdays: 10:00 - 15:00"
+            }
+        },
+        "form": {
+            "name": "Name and Surname",
+            "email": "Email",
+            "subject": "Subject",
+            "message": "Message",
+            "submit": "Send Message",
+            "submitting": "Sending...",
+            "successMessage": "Thank you! Your message has been sent successfully. We will contact you soon.",
+            "errorMessage": "Sorry, there was an error sending your message. Please try again or contact us directly.",
+            "errors": {
+                "nameRequired": "Name is required",
+                "nameTooShort": "Name must be at least 2 characters",
+                "emailRequired": "Email is required",
+                "emailInvalid": "Please enter a valid email address",
+                "subjectRequired": "Subject is required",
+                "messageRequired": "Message is required",
+                "messageTooShort": "Message must be at least 10 characters"
+            }
+        }
+    },
+    "news": {
+        "title": "News",
+        "seeAll": "See all",
+        "readMore": "Read more",
+        "pageTitle": "Latest News",
+        "pageSubtitle": "Keep up to date with events, conferences, and innovations at Art Medical Center.",
         "items": {
-          "jointPain": {
-            "name": "Joint Pain Treatment",
-            "desc": "Diagnosis and treatment of joint pain and mobility issues."
-          },
-          "sportsInjury": {
-            "name": "Sports Injury Rehabilitation",
-            "desc": "Specialized care for sports-related injuries and recovery."
-          }
+            "item1": {
+                "title": "Aesthetics Course at Akademikliniken Stockholm",
+                "excerpt": "Dr. Artur Śliwiński attended the Aesthetics Course held at Akademikliniken Stockholm in Sweden, hosted by Dr. Per Heden."
+            },
+            "item2": {
+                "title": "Innovative Procedure at AMC",
+                "excerpt": "AMC was the first institution in Europe to conduct an innovative orthopaedic knee joint surgery. We are extremely proud of this achievement."
+            },
+            "item3": {
+                "title": "24th ISAPS Congress - Miami Beach",
+                "excerpt": "Dr. Artur Śliwiński spent 5 days at the 24th ISAPS Congress in Miami, Florida, covering an unprecedented range of aesthetic surgery topics."
+            },
+            "item4": {
+                "title": "VII Learning Conference at PMU",
+                "excerpt": "Conference entitled: 'Tumours – scientifically confirmed therapy supporting prevention and nutrition' held at Pomeranian Medical University."
+            },
+            "item5": {
+                "title": "7th International Breast Symposium",
+                "excerpt": "Sharing experiences and looking for answers to the question: what kind of surgery will satisfy the patient? Düsseldorf 2019."
+            },
+            "item6": {
+                "title": "Reconstructive and Aesthetic Surgery",
+                "excerpt": "Dr. Śliwiński consistently expands his knowledge and masters new skills in the scope of plastic surgery to offer the best care."
+            },
+            "item7": {
+                "title": "The First European BioBridge Generation Regeneration Conference",
+                "excerpt": "The First European BioBridge Generation Regeneration Conference was held on 20-21 of last September in beautiful Venice and attracted numerous special guests."
+            },
+            "item8": {
+                "title": "Current Controversies and Latest Techniques in Breast Surgery",
+                "excerpt": "Dr Artur Śliwiński had the honour of attending the 5th Breast Care Surgical Excellence Symposium in Hamburg, focusing on the latest techniques."
+            },
+            "item9": {
+                "title": "3rd International Congress Plastic & Aesthetic Gynecology",
+                "excerpt": "Dr Artur Śliwiński was a guest and speaker at the 3rd International Congress Plastic & Aesthetic Gynecology in Warsaw."
+            },
+            "item10": {
+                "title": "Sixth Bergamo Open Rhinoplasty Course",
+                "excerpt": "Another international event attended by Artur Śliwiński, MD, PhD. The Course was held in Bergamo, Italy, and is the biggest rhinoplasty event globally."
+            },
+            "item11": {
+                "title": "International Video Course in Breast Reconstruction",
+                "excerpt": "Held in Rome and conducted by Professor Stefano Pompei. Dr. Śliwiński was among the few physicians invited from Poland."
+            },
+            "item12": {
+                "title": "BioBridge Poland 2018",
+                "excerpt": "The biggest scientific conference in Poland dedicated to regenerative medicine. Speakers included Artur Śliwiński, MD, PhD."
+            },
+            "item13": {
+                "title": "PANI - beautiful breasts",
+                "excerpt": "October is Breast Cancer Awareness Month. On this occasion, we recommend reading about breast health and prevention."
+            },
+            "item14": {
+                "title": "II CONFERENCE ON BREAST CANCER – ONCOLOGY AND PLASTIC SURGERY",
+                "excerpt": "The 2nd conference on breast cancer – oncology and plastic surgery in Poznań, where Dr. Śliwiński gave a talk on advanced techniques."
+            }
         }
-      }
+    },
+    "proceduresDetailed": {
+        "title": "Procedures",
+        "categories": {
+            "plasticSurgery": {
+                "title": "Plastic Surgery",
+                "description": "Highest precision surgical procedures for body contouring and facial features correction.",
+                "subcategories": {
+                    "face": {
+                        "title": "Face",
+                        "items": {
+                            "silhouette": {
+                                "name": "Face lifting (silhouette threads)",
+                                "desc": "Non-invasive facial rejuvenation using silhouette threads."
+                            },
+                            "upperEyels": {
+                                "name": "Upper eyelid surgery",
+                                "desc": "Reduction of excess skin on the upper eyelids for a refreshed look."
+                            },
+                            "lowerEyels": {
+                                "name": "Lower eyelid surgery",
+                                "desc": "Removal of bags under the eyes and smoothing of the lower eyelid."
+                            },
+                            "nose": {
+                                "name": "Nose surgery",
+                                "desc": "Precise plastic surgery of the nose for better facial harmony."
+                            },
+                            "lips": {
+                                "name": "Lip correction",
+                                "desc": "Improvement of lip contour and volume."
+                            },
+                            "ears": {
+                                "name": "Cosmetic ear surgery",
+                                "desc": "Correction of protruding ears and cartilage modeling."
+                            },
+                            "facelift": {
+                                "name": "Facial surgery (face lifting)",
+                                "desc": "Surgical tightening of tissues and removal of excess facial skin.",
+                                "longDescription": "Procedure based on lifting the facial skin layer and enabling the removal of redundant skin and fat tissue excess. This procedure can be performed as a full face lift, covering facial and neck correction, or a partial face lift, focusing only on correcting the face in the mandibular area. In order to obtain the most satisfying results this particular procedure is often combined with eyelid correction. Face lift does not stop the ageing process, yet it provides an effect of considerable rejuvenation, and therefore middle-aged patients are best candidates to undergo this procedure.\n\nClassic face lift covers:\n- Subcutaneous face lift (preparing the adipo-cutaneous flap within the subcutaneous layer)\n- Rotation of the flap’s stretching up and back, until ptosis reduction is obtained\n- Excess skin removal\n\nThis technique does not pose any influence on the ageing effect or on drop of deeper face and neck structures within the scope of SMAS. Incisions are guided in a manner that facilitates concealing scars. The procedure is conducted in the operating room, under general anaesthesia, with participation of anaesthesiological and surgical staff. The procedure lasts between 2 and 4 hours. The patient is required to stay in the clinic between 3 and 5 days."
+                            }
+                        }
+                    },
+                    "breasts": {
+                        "title": "Breasts",
+                        "items": {
+                            "lift": {
+                                "name": "Breast lift",
+                                "desc": "Restoring firmness and shape to the breasts."
+                            },
+                            "augmentation": {
+                                "name": "Breast augmentation",
+                                "desc": "Breast enhancement using modern implants."
+                            }
+                        }
+                    },
+                    "body": {
+                        "title": "Body",
+                        "items": {
+                            "abdomen": {
+                                "name": "Abdominal plastic surgery",
+                                "desc": "Abdominal modeling by removing excess skin and fat."
+                            },
+                            "thighs": {
+                                "name": "Thigh lift procedure",
+                                "desc": "Firming and modeling of the thigh contour."
+                            },
+                            "arms": {
+                                "name": "Arm lift surgery",
+                                "desc": "Reduction of loose skin on the arms."
+                            }
+                        }
+                    }
+                }
+            },
+            "generalSurgery": {
+                "title": "General Surgery",
+                "description": "Professional surgical procedures performed to the highest safety standards.",
+                "items": {
+                    "inguinal": {
+                        "name": "Inguinal hernia",
+                        "desc": "Surgical treatment of a hernia in the groin."
+                    },
+                    "umbilical": {
+                        "name": "Umbilical hernia",
+                        "desc": "Repair of an abdominal wall defect in the umbilical area."
+                    }
+                }
+            },
+            "aestheticMedicine": {
+                "title": "Aesthetic Medicine",
+                "description": "Minimally invasive rejuvenating and skin-regenerating treatments.",
+                "items": {
+                    "hyaluronic": {
+                        "name": "Hyaluronic acid",
+                        "desc": "Natural filling of wrinkles and modeling of facial features."
+                    },
+                    "cellular": {
+                        "name": "Cellular matrix",
+                        "desc": "Innovative therapy combining platelet-rich plasma with hyaluronic acid."
+                    }
+                }
+            },
+            "laryngology": {
+                "title": "Laryngology",
+                "description": "Specialized ENT procedures for throat, nose, and ear conditions with modern techniques.",
+                "items": {
+                    "throatExam": {
+                        "name": "Throat Examination",
+                        "desc": "Comprehensive diagnostic examination of the throat and vocal cords."
+                    },
+                    "voiceTherapy": {
+                        "name": "Voice Therapy",
+                        "desc": "Professional treatment for voice disorders and vocal cord conditions."
+                    }
+                }
+            },
+            "orthopedics": {
+                "title": "Orthopedics",
+                "description": "Advanced orthopedic treatments for musculoskeletal conditions and joint disorders.",
+                "items": {
+                    "jointPain": {
+                        "name": "Joint Pain Treatment",
+                        "desc": "Diagnosis and treatment of joint pain and mobility issues."
+                    },
+                    "sportsInjury": {
+                        "name": "Sports Injury Rehabilitation",
+                        "desc": "Specialized care for sports-related injuries and recovery."
+                    }
+                }
+            }
+        }
+    },
+    "staff": {
+        "title": "Our",
+        "titleHighlight": "Team",
+        "subtitle": "Meet our experts for whom work is a passion, and patient safety is the highest value.",
+        "member": {
+            "name": "AMC Specialist",
+            "role": "AMC Expert",
+            "bio": "Member of the Art Medical Center team ensuring the highest standard of patient care."
+        }
     }
-  },
-  "staff": {
-    "title": "Our",
-    "titleHighlight": "Team",
-    "subtitle": "Meet our experts for whom work is a passion, and patient safety is the highest value.",
-    "member": {
-      "name": "AMC Specialist",
-      "role": "AMC Expert",
-      "bio": "Member of the Art Medical Center team ensuring the highest standard of patient care."
-    }
-  }
 }

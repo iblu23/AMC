@@ -5,12 +5,23 @@ import { Link } from 'react-router-dom';
 const About = () => {
     const stats = [
         { icon: <Users className="text-blue-500" size={32} />, value: '15k+', label: 'Pacjentów' },
-        { icon: <Target className="text-rose-500" size={32} />, value: '20+', label: 'Lat Ekspertyzy' },
-        { icon: <Award className="text-amber-500" size={32} />, value: '50+', label: 'Certyfikatów' },
+        {
+            icon: <Target className="text-rose-500" size={32} />,
+            value: '20+',
+            label: 'Lat Ekspertyzy',
+        },
+        {
+            icon: <Award className="text-amber-500" size={32} />,
+            value: '50+',
+            label: 'Certyfikatów',
+        },
     ];
 
     return (
-        <section id="nasze-centrum" className="py-6 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+        <section
+            id="nasze-centrum"
+            className="py-6 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800"
+        >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
                     <motion.div
@@ -19,21 +30,30 @@ const About = () => {
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
                     >
-                        <h2 className="text-sm font-normal text-primary uppercase tracking-[0.3em] mb-4">Nasze Centrum</h2>
+                        <h2 className="text-sm font-normal text-primary uppercase tracking-[0.3em] mb-4">
+                            Nasze Centrum
+                        </h2>
                         <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-8 leading-tight">
                             Pasja do Piękna, <br />
                             <span className="text-gradient">Oparta na Nauce</span>
                         </h3>
                         <p className="text-slate-600 dark:text-slate-400 text-lg mb-8 leading-relaxed">
-                            Art Medical Center to nowoczesna klinika w sercu Szczecina, która od lat wyznacza standardy w dziedzinie chirurgii plastycznej. Naszym priorytetem jest bezpieczeństwo, komfort oraz naturalny efekt, który wydobywa autentyczne piękno.
+                            Art Medical Center to nowoczesna klinika w sercu Szczecina, która od lat
+                            wyznacza standardy w dziedzinie chirurgii plastycznej. Naszym
+                            priorytetem jest bezpieczeństwo, komfort oraz naturalny efekt, który
+                            wydobywa autentyczne piękno.
                         </p>
 
                         <div className="grid grid-cols-3 gap-8 mb-12">
                             {stats.map((stat, index) => (
                                 <div key={index} className="flex flex-col">
                                     <div className="mb-4 text-primary">{stat.icon}</div>
-                                    <span className="text-3xl font-black text-slate-900 dark:text-white mb-1">{stat.value}</span>
-                                    <span className="text-xs text-slate-500 uppercase font-normal tracking-widest">{stat.label}</span>
+                                    <span className="text-3xl font-black text-slate-900 dark:text-white mb-1">
+                                        {stat.value}
+                                    </span>
+                                    <span className="text-xs text-slate-500 uppercase font-normal tracking-widest">
+                                        {stat.label}
+                                    </span>
                                 </div>
                             ))}
                         </div>

@@ -7,7 +7,7 @@ import { NewsModal } from '../components/NewsModal';
 
 const NewsPage = () => {
     const { t } = useTranslation();
-    const [selectedItem, setSelectedItem] = useState<typeof newsItems[0] | null>(null);
+    const [selectedItem, setSelectedItem] = useState<(typeof newsItems)[0] | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const articlesPerPage = 6;
 
@@ -40,7 +40,7 @@ const NewsPage = () => {
                     </motion.h1>
                     <motion.div
                         initial={{ opacity: 0, width: 0 }}
-                        animate={{ opacity: 1, width: "100px" }}
+                        animate={{ opacity: 1, width: '100px' }}
                         className="h-1 bg-gradient-to-r from-primary to-purple-400 mx-auto rounded-full mb-6"
                     />
                     <motion.p
@@ -103,10 +103,11 @@ const NewsPage = () => {
                             <button
                                 key={number}
                                 onClick={() => paginate(number)}
-                                className={`w-12 h-12 rounded-full font-normal transition-all duration-500 flex items-center justify-center text-lg shadow-[0_4px_20px_rgba(0,0,0,0.05)] border ${currentPage === number
-                                    ? 'bg-[#7a598a] text-white shadow-[#7a598a]/30 scale-110 border-transparent'
-                                    : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 border-transparent'
-                                    }`}
+                                className={`w-12 h-12 rounded-full font-normal transition-all duration-500 flex items-center justify-center text-lg shadow-[0_4px_20px_rgba(0,0,0,0.05)] border ${
+                                    currentPage === number
+                                        ? 'bg-[#7a598a] text-white shadow-[#7a598a]/30 scale-110 border-transparent'
+                                        : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 border-transparent'
+                                }`}
                             >
                                 {number}
                             </button>

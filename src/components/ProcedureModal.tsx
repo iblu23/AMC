@@ -75,7 +75,8 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                 </div>
                             ) : (
                                 <p className="text-slate-500 italic">
-                                    {t('proceduresDetailed.noDetailsAvailable') || 'Szczegółowy opis wkrótce...'}
+                                    {t('proceduresDetailed.noDetailsAvailable') ||
+                                        'Szczegółowy opis wkrótce...'}
                                 </p>
                             )}
                         </div>

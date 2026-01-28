@@ -30,7 +30,7 @@ const DetailedProcedures = () => {
         longDescription?: string;
         image?: string;
     } | null>(null);
-    
+
     const [expandedCategory, setExpandedCategory] = useState<string[]>([]); // Support multiple expanded categories
     const [expandedSubcategory, setExpandedSubcategory] = useState<string[]>([]); // Start with all subcategories collapsed
     const scrollPositionRef = useRef<number>(0);
@@ -48,7 +48,12 @@ const DetailedProcedures = () => {
         }
     }, [hash]);
 
-    const handleProcedureClick = (e: React.MouseEvent, categoryKey: string, subCategoryKey: string | null, itemKey: string) => {
+    const handleProcedureClick = (
+        e: React.MouseEvent,
+        categoryKey: string,
+        subCategoryKey: string | null,
+        itemKey: string
+    ) => {
         e.stopPropagation();
 
         const baseKey = subCategoryKey
@@ -63,20 +68,20 @@ const DetailedProcedures = () => {
             title,
             description,
             longDescription: longDescription || undefined,
-            image: t(`${baseKey}.image`, { defaultValue: '' }) || undefined
+            image: t(`${baseKey}.image`, { defaultValue: '' }) || undefined,
         });
     };
 
     const handleCategoryToggle = (categoryKey: string) => {
         scrollPositionRef.current = window.scrollY;
-        
+
         // Toggle the clicked category without affecting others
         if (expandedCategory.includes(categoryKey)) {
-            setExpandedCategory(expandedCategory.filter(key => key !== categoryKey));
+            setExpandedCategory(expandedCategory.filter((key) => key !== categoryKey));
         } else {
             setExpandedCategory([...expandedCategory, categoryKey]);
         }
-        
+
         requestAnimationFrame(() => {
             window.scrollTo({ top: scrollPositionRef.current, behavior: 'auto' });
         });
@@ -84,13 +89,13 @@ const DetailedProcedures = () => {
 
     const handleSubcategoryToggle = (subcategoryKey: string) => {
         scrollPositionRef.current = window.scrollY;
-        
+
         if (expandedSubcategory.includes(subcategoryKey)) {
-            setExpandedSubcategory(expandedSubcategory.filter(key => key !== subcategoryKey));
+            setExpandedSubcategory(expandedSubcategory.filter((key) => key !== subcategoryKey));
         } else {
             setExpandedSubcategory([...expandedSubcategory, subcategoryKey]);
         }
-        
+
         requestAnimationFrame(() => {
             window.scrollTo({ top: scrollPositionRef.current, behavior: 'auto' });
         });
@@ -110,58 +115,61 @@ const DetailedProcedures = () => {
                         { key: 'nose', image: '/images/procedures/face_v.png' },
                         { key: 'lips', image: '/images/procedures/face_v.png' },
                         { key: 'ears', image: '/images/procedures/face_v.png' },
-                        { key: 'facelift', image: '/images/procedures/facelifting.webp' }
-                    ]
+                        { key: 'facelift', image: '/images/procedures/facelifting.webp' },
+                    ],
                 },
                 {
                     key: 'breasts',
                     items: [
                         { key: 'lift', image: '/images/procedures/breasts_v.png' },
-                        { key: 'augmentation', image: '/procedures/examination-female-breast-by-mammologist_151013-145.webp' }
-                    ]
+                        {
+                            key: 'augmentation',
+                            image: '/procedures/examination-female-breast-by-mammologist_151013-145.webp',
+                        },
+                    ],
                 },
                 {
                     key: 'body',
                     items: [
                         { key: 'abdomen', image: '/images/procedures/body_v.png' },
                         { key: 'thighs', image: '/images/procedures/body_v.png' },
-                        { key: 'arms', image: '/images/procedures/body_v.png' }
-                    ]
-                }
-            ]
+                        { key: 'arms', image: '/images/procedures/body_v.png' },
+                    ],
+                },
+            ],
         },
         {
             key: 'generalSurgery',
             icon: <Shield className="text-blue-500" size={28} />,
             items: [
                 { key: 'inguinal', image: '/images/procedures/general.png' },
-                { key: 'umbilical', image: '/images/procedures/general.png' }
-            ]
+                { key: 'umbilical', image: '/images/procedures/general.png' },
+            ],
         },
         {
             key: 'aestheticMedicine',
             icon: <HeartPulse className="text-rose-500" size={28} />,
             items: [
                 { key: 'hyaluronic', image: '/images/procedures/aesthetic.png' },
-                { key: 'cellular', image: '/images/procedures/aesthetic.png' }
-            ]
+                { key: 'cellular', image: '/images/procedures/aesthetic.png' },
+            ],
         },
         {
             key: 'laryngology',
             icon: <Stethoscope className="text-teal-500" size={28} />,
             items: [
                 { key: 'throatExam', image: '/images/procedures/laryngology.png' },
-                { key: 'voiceTherapy', image: '/images/procedures/laryngology.png' }
-            ]
+                { key: 'voiceTherapy', image: '/images/procedures/laryngology.png' },
+            ],
         },
         {
             key: 'orthopedics',
             icon: <Bone className="text-amber-500" size={28} />,
             items: [
                 { key: 'jointPain', image: '/images/procedures/orthopedics.png' },
-                { key: 'sportsInjury', image: '/images/procedures/orthopedics.png' }
-            ]
-        }
+                { key: 'sportsInjury', image: '/images/procedures/orthopedics.png' },
+            ],
+        },
     ];
 
     return (
@@ -186,7 +194,7 @@ const DetailedProcedures = () => {
                             key={category.key}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-50px" }}
+                            viewport={{ once: true, margin: '-50px' }}
                             className="scroll-mt-24"
                         >
                             {/* Category Header - Accordion Trigger */}
@@ -201,12 +209,18 @@ const DetailedProcedures = () => {
                                             {category.icon}
                                         </div>
                                         <h3 className="text-2xl md:text-3xl font-normal text-slate-900 dark:text-white uppercase tracking-wide">
-                                            {t(`proceduresDetailed.categories.${category.key}.title`)}
+                                            {t(
+                                                `proceduresDetailed.categories.${category.key}.title`
+                                            )}
                                         </h3>
                                     </div>
                                     <motion.div
-                                        animate={{ rotate: expandedCategory.includes(category.key) ? 180 : 0 }}
-                                        transition={{ duration: 0.3, ease: "easeInOut" }}
+                                        animate={{
+                                            rotate: expandedCategory.includes(category.key)
+                                                ? 180
+                                                : 0,
+                                        }}
+                                        transition={{ duration: 0.3, ease: 'easeInOut' }}
                                     >
                                         <ChevronDown className="w-6 h-6 text-primary" />
                                     </motion.div>
@@ -218,14 +232,16 @@ const DetailedProcedures = () => {
                                 {expandedCategory.includes(category.key) && (
                                     <motion.div
                                         initial={{ height: 0, opacity: 0 }}
-                                        animate={{ height: "auto", opacity: 1 }}
+                                        animate={{ height: 'auto', opacity: 1 }}
                                         exit={{ height: 0, opacity: 0 }}
                                         transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
                                         className="overflow-hidden"
                                     >
                                         <div className="pt-6 pb-2">
                                             <p className="text-lg text-slate-700 dark:text-slate-300 mb-6 px-2">
-                                                {t(`proceduresDetailed.categories.${category.key}.description`)}
+                                                {t(
+                                                    `proceduresDetailed.categories.${category.key}.description`
+                                                )}
                                             </p>
 
                                             {/* Subcategories - Always Start Expanded but Can Toggle */}
@@ -235,16 +251,28 @@ const DetailedProcedures = () => {
                                                         <div key={sub.key}>
                                                             {/* Subcategory Header - Clickable */}
                                                             <button
-                                                                onClick={() => handleSubcategoryToggle(sub.key)}
+                                                                onClick={() =>
+                                                                    handleSubcategoryToggle(sub.key)
+                                                                }
                                                                 className="w-full text-left group/sub"
                                                             >
                                                                 <div className="flex items-center justify-between p-4 bg-gradient-to-r from-primary/5 to-transparent rounded-xl hover:from-primary/10 transition-all duration-300">
                                                                     <h4 className="text-xl font-normal text-primary uppercase tracking-widest">
-                                                                        {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`)}
+                                                                        {t(
+                                                                            `proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`
+                                                                        )}
                                                                     </h4>
                                                                     <motion.div
-                                                                        animate={{ rotate: expandedSubcategory.includes(sub.key) ? 180 : 0 }}
-                                                                        transition={{ duration: 0.3 }}
+                                                                        animate={{
+                                                                            rotate: expandedSubcategory.includes(
+                                                                                sub.key
+                                                                            )
+                                                                                ? 180
+                                                                                : 0,
+                                                                        }}
+                                                                        transition={{
+                                                                            duration: 0.3,
+                                                                        }}
                                                                     >
                                                                         <ChevronDown className="w-5 h-5 text-primary" />
                                                                     </motion.div>
@@ -253,37 +281,78 @@ const DetailedProcedures = () => {
 
                                                             {/* Subcategory Content - Grid Layout */}
                                                             <AnimatePresence initial={false}>
-                                                                {expandedSubcategory.includes(sub.key) && (
+                                                                {expandedSubcategory.includes(
+                                                                    sub.key
+                                                                ) && (
                                                                     <motion.div
-                                                                        initial={{ height: 0, opacity: 0 }}
-                                                                        animate={{ height: "auto", opacity: 1 }}
-                                                                        exit={{ height: 0, opacity: 0 }}
-                                                                        transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
+                                                                        initial={{
+                                                                            height: 0,
+                                                                            opacity: 0,
+                                                                        }}
+                                                                        animate={{
+                                                                            height: 'auto',
+                                                                            opacity: 1,
+                                                                        }}
+                                                                        exit={{
+                                                                            height: 0,
+                                                                            opacity: 0,
+                                                                        }}
+                                                                        transition={{
+                                                                            duration: 0.4,
+                                                                            ease: [0.4, 0, 0.2, 1],
+                                                                        }}
                                                                         className="overflow-hidden"
                                                                     >
                                                                         <div className="pt-4">
                                                                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                                                                                {sub.items.map((item) => (
-                                                                                    <motion.div
-                                                                                        key={item.key}
-                                                                                        whileHover={{ scale: 1.05, zIndex: 10 }}
-                                                                                        transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                                                                                        onClick={(e) => handleProcedureClick(e, category.key, sub.key, item.key)}
-                                                                                        className="group/grid relative aspect-square rounded-xl overflow-hidden cursor-pointer border border-primary/10 hover:border-primary/30 transition-all duration-300"
-                                                                                    >
-                                                                                        <img
-                                                                                            src={item.image || '/images/procedures/default.png'}
-                                                                                            alt={t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item.key}.name`)}
-                                                                                            className="w-full h-full object-cover transition-transform duration-500 group-hover/grid:scale-110"
-                                                                                        />
-                                                                                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-60 group-hover/grid:opacity-90 transition-opacity duration-300" />
-                                                                                        <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                                                                                            <p className="text-sm font-normal line-clamp-2">
-                                                                                                {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item.key}.name`)}
-                                                                                            </p>
-                                                                                        </div>
-                                                                                    </motion.div>
-                                                                                ))}
+                                                                                {sub.items.map(
+                                                                                    (item) => (
+                                                                                        <motion.div
+                                                                                            key={
+                                                                                                item.key
+                                                                                            }
+                                                                                            whileHover={{
+                                                                                                scale: 1.05,
+                                                                                                zIndex: 10,
+                                                                                            }}
+                                                                                            transition={{
+                                                                                                type: 'spring',
+                                                                                                stiffness: 400,
+                                                                                                damping: 25,
+                                                                                            }}
+                                                                                            onClick={(
+                                                                                                e
+                                                                                            ) =>
+                                                                                                handleProcedureClick(
+                                                                                                    e,
+                                                                                                    category.key,
+                                                                                                    sub.key,
+                                                                                                    item.key
+                                                                                                )
+                                                                                            }
+                                                                                            className="group/grid relative aspect-square rounded-xl overflow-hidden cursor-pointer border border-primary/10 hover:border-primary/30 transition-all duration-300"
+                                                                                        >
+                                                                                            <img
+                                                                                                src={
+                                                                                                    item.image ||
+                                                                                                    '/images/procedures/default.png'
+                                                                                                }
+                                                                                                alt={t(
+                                                                                                    `proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item.key}.name`
+                                                                                                )}
+                                                                                                className="w-full h-full object-cover transition-transform duration-500 group-hover/grid:scale-110"
+                                                                                            />
+                                                                                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-60 group-hover/grid:opacity-90 transition-opacity duration-300" />
+                                                                                            <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
+                                                                                                <p className="text-sm font-normal line-clamp-2">
+                                                                                                    {t(
+                                                                                                        `proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item.key}.name`
+                                                                                                    )}
+                                                                                                </p>
+                                                                                            </div>
+                                                                                        </motion.div>
+                                                                                    )
+                                                                                )}
                                                                             </div>
                                                                         </div>
                                                                     </motion.div>
@@ -299,19 +368,37 @@ const DetailedProcedures = () => {
                                                         <motion.div
                                                             key={item.key}
                                                             whileHover={{ scale: 1.05, zIndex: 10 }}
-                                                            transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                                                            onClick={(e) => handleProcedureClick(e, category.key, null, item.key)}
+                                                            transition={{
+                                                                type: 'spring',
+                                                                stiffness: 400,
+                                                                damping: 25,
+                                                            }}
+                                                            onClick={(e) =>
+                                                                handleProcedureClick(
+                                                                    e,
+                                                                    category.key,
+                                                                    null,
+                                                                    item.key
+                                                                )
+                                                            }
                                                             className="group/grid relative aspect-square rounded-xl overflow-hidden cursor-pointer border border-primary/10 hover:border-primary/30 transition-all duration-300"
                                                         >
                                                             <img
-                                                                src={item.image || '/images/procedures/default.png'}
-                                                                alt={t(`proceduresDetailed.categories.${category.key}.items.${item.key}.name`)}
+                                                                src={
+                                                                    item.image ||
+                                                                    '/images/procedures/default.png'
+                                                                }
+                                                                alt={t(
+                                                                    `proceduresDetailed.categories.${category.key}.items.${item.key}.name`
+                                                                )}
                                                                 className="w-full h-full object-cover transition-transform duration-500 group-hover/grid:scale-110"
                                                             />
                                                             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-60 group-hover/grid:opacity-90 transition-opacity duration-300" />
                                                             <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
                                                                 <p className="text-sm font-normal line-clamp-2">
-                                                                    {t(`proceduresDetailed.categories.${category.key}.items.${item.key}.name`)}
+                                                                    {t(
+                                                                        `proceduresDetailed.categories.${category.key}.items.${item.key}.name`
+                                                                    )}
                                                                 </p>
                                                             </div>
                                                         </motion.div>

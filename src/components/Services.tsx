@@ -1,15 +1,15 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse, Ear, Bone, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-const Services = () => {
+const Services = memo(() => {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const [currentIndex, setCurrentIndex] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
-    
+
     // Drag state
     const [isDragging, setIsDragging] = useState(false);
     const dragStartX = useRef(0);
@@ -19,61 +19,69 @@ const Services = () => {
     const lastDragTime = useRef(0);
     const animationFrameId = useRef<number | null>(null);
     const rotationOffset = useRef(0);
-    const prefersReducedMotion = useRef(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const prefersReducedMotion = useRef(
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
 
     const services = [
         {
             icon: <Sparkles className="text-purple-500" size={32} />,
             key: 'plasticSurgery',
-            color: 'plum'
+            color: 'plum',
         },
         {
             icon: <Shield className="text-blue-500" size={32} />,
             key: 'generalSurgery',
-            color: 'amethyst'
+            color: 'amethyst',
         },
         {
             icon: <HeartPulse className="text-rose-500" size={32} />,
             key: 'aestheticMedicine',
-            color: 'lavender'
+            color: 'lavender',
         },
         {
             icon: <Ear className="text-emerald-500" size={32} />,
             key: 'laryngology',
-            color: 'emerald'
+            color: 'emerald',
         },
         {
             icon: <Bone className="text-amber-500" size={32} />,
             key: 'orthopedics',
-            color: 'amber'
-        }
+            color: 'amber',
+        },
     ];
 
     const totalServices = services.length;
 
-    const rotate = useCallback((direction: number) => {
-        setCurrentIndex((prev) => {
-            const next = prev + direction;
-            if (next < 0) return totalServices - 1;
-            if (next >= totalServices) return 0;
-            return next;
-        });
-    }, [totalServices]);
+    const rotate = useCallback(
+        (direction: number) => {
+            setCurrentIndex((prev) => {
+                const next = prev + direction;
+                if (next < 0) return totalServices - 1;
+                if (next >= totalServices) return 0;
+                return next;
+            });
+        },
+        [totalServices]
+    );
 
     // Smooth rotation with fractional positioning
-    const smoothRotate = useCallback((delta: number) => {
-        rotationOffset.current += delta;
-        
-        // Normalize rotation offset
-        while (rotationOffset.current >= 1) {
-            rotationOffset.current -= 1;
-            setCurrentIndex((prev) => (prev + 1) % totalServices);
-        }
-        while (rotationOffset.current <= -1) {
-            rotationOffset.current += 1;
-            setCurrentIndex((prev) => (prev - 1 + totalServices) % totalServices);
-        }
-    }, [totalServices]);
+    const smoothRotate = useCallback(
+        (delta: number) => {
+            rotationOffset.current += delta;
+
+            // Normalize rotation offset
+            while (rotationOffset.current >= 1) {
+                rotationOffset.current -= 1;
+                setCurrentIndex((prev) => (prev + 1) % totalServices);
+            }
+            while (rotationOffset.current <= -1) {
+                rotationOffset.current += 1;
+                setCurrentIndex((prev) => (prev - 1 + totalServices) % totalServices);
+            }
+        },
+        [totalServices]
+    );
 
     // Apply momentum physics
     const applyMomentum = useCallback(() => {
@@ -94,28 +102,34 @@ const Services = () => {
         animationFrameId.current = requestAnimationFrame(applyMomentum);
     }, [smoothRotate]);
 
-    const handleKeyDown = useCallback((e: KeyboardEvent) => {
-        if (e.key === 'ArrowLeft') {
-            e.preventDefault();
-            rotate(-1);
-        } else if (e.key === 'ArrowRight') {
-            e.preventDefault();
-            rotate(1);
-        }
-    }, [rotate]);
-
-    const handleWheel = useCallback((e: WheelEvent) => {
-        if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-            e.preventDefault();
-            if (prefersReducedMotion.current) {
-                if (e.deltaX > 30) rotate(1);
-                else if (e.deltaX < -30) rotate(-1);
-            } else {
-                const delta = -e.deltaX * 0.002;
-                smoothRotate(delta);
+    const handleKeyDown = useCallback(
+        (e: KeyboardEvent) => {
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                rotate(-1);
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                rotate(1);
             }
-        }
-    }, [rotate, smoothRotate]);
+        },
+        [rotate]
+    );
+
+    const handleWheel = useCallback(
+        (e: WheelEvent) => {
+            if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+                e.preventDefault();
+                if (prefersReducedMotion.current) {
+                    if (e.deltaX > 30) rotate(1);
+                    else if (e.deltaX < -30) rotate(-1);
+                } else {
+                    const delta = -e.deltaX * 0.002;
+                    smoothRotate(delta);
+                }
+            }
+        },
+        [rotate, smoothRotate]
+    );
 
     // Mouse drag handlers
     const handleDragStart = useCallback((clientX: number, clientY: number) => {
@@ -125,7 +139,7 @@ const Services = () => {
         lastDragX.current = clientX;
         lastDragTime.current = Date.now();
         dragVelocity.current = 0;
-        
+
         // Cancel any ongoing momentum
         if (animationFrameId.current) {
             cancelAnimationFrame(animationFrameId.current);
@@ -133,42 +147,48 @@ const Services = () => {
         }
     }, []);
 
-    const handleDragMove = useCallback((clientX: number, clientY: number) => {
-        if (!isDragging) return;
+    const handleDragMove = useCallback(
+        (clientX: number, clientY: number) => {
+            if (!isDragging) return;
 
-        const deltaX = clientX - lastDragX.current;
-        const deltaY = clientY - dragStartY.current;
-        const now = Date.now();
-        const deltaTime = now - lastDragTime.current;
+            const deltaX = clientX - lastDragX.current;
+            const deltaY = clientY - dragStartY.current;
+            const now = Date.now();
+            const deltaTime = now - lastDragTime.current;
 
-        // Check if this is more of a vertical scroll
-        const totalDeltaX = Math.abs(clientX - dragStartX.current);
-        const totalDeltaY = Math.abs(deltaY);
-        
-        if (totalDeltaX < 10 && totalDeltaY > 10) {
-            // User is scrolling vertically, cancel drag
-            return;
-        }
+            // Check if this is more of a vertical scroll
+            const totalDeltaX = Math.abs(clientX - dragStartX.current);
+            const totalDeltaY = Math.abs(deltaY);
 
-        if (deltaTime > 0) {
-            // Calculate velocity (pixels per ms, then convert to rotation units)
-            const pixelVelocity = deltaX / deltaTime;
-            // Sensitivity: how much rotation per pixel
-            const sensitivity = 0.003;
-            dragVelocity.current = pixelVelocity * sensitivity;
-            
-            // Clamp velocity to prevent disorientation
-            const maxVelocity = 0.15;
-            dragVelocity.current = Math.max(-maxVelocity, Math.min(maxVelocity, dragVelocity.current));
-        }
+            if (totalDeltaX < 10 && totalDeltaY > 10) {
+                // User is scrolling vertically, cancel drag
+                return;
+            }
 
-        // Apply rotation based on drag distance
-        const rotationDelta = deltaX * 0.003;
-        smoothRotate(rotationDelta);
+            if (deltaTime > 0) {
+                // Calculate velocity (pixels per ms, then convert to rotation units)
+                const pixelVelocity = deltaX / deltaTime;
+                // Sensitivity: how much rotation per pixel
+                const sensitivity = 0.003;
+                dragVelocity.current = pixelVelocity * sensitivity;
 
-        lastDragX.current = clientX;
-        lastDragTime.current = now;
-    }, [isDragging, smoothRotate]);
+                // Clamp velocity to prevent disorientation
+                const maxVelocity = 0.15;
+                dragVelocity.current = Math.max(
+                    -maxVelocity,
+                    Math.min(maxVelocity, dragVelocity.current)
+                );
+            }
+
+            // Apply rotation based on drag distance
+            const rotationDelta = deltaX * 0.003;
+            smoothRotate(rotationDelta);
+
+            lastDragX.current = clientX;
+            lastDragTime.current = now;
+        },
+        [isDragging, smoothRotate]
+    );
 
     const handleDragEnd = useCallback(() => {
         if (!isDragging) return;
@@ -189,40 +209,52 @@ const Services = () => {
     }, [isDragging, applyMomentum]);
 
     // Mouse event handlers
-    const handleMouseDown = useCallback((e: React.MouseEvent) => {
-        e.preventDefault();
-        handleDragStart(e.clientX, e.clientY);
-    }, [handleDragStart]);
+    const handleMouseDown = useCallback(
+        (e: React.MouseEvent) => {
+            e.preventDefault();
+            handleDragStart(e.clientX, e.clientY);
+        },
+        [handleDragStart]
+    );
 
-    const handleMouseMove = useCallback((e: MouseEvent) => {
-        handleDragMove(e.clientX, e.clientY);
-    }, [handleDragMove]);
+    const handleMouseMove = useCallback(
+        (e: MouseEvent) => {
+            handleDragMove(e.clientX, e.clientY);
+        },
+        [handleDragMove]
+    );
 
     const handleMouseUp = useCallback(() => {
         handleDragEnd();
     }, [handleDragEnd]);
 
     // Touch event handlers
-    const handleTouchStart = useCallback((e: React.TouchEvent) => {
-        if (e.touches.length === 1) {
-            const touch = e.touches[0];
-            handleDragStart(touch.clientX, touch.clientY);
-        }
-    }, [handleDragStart]);
-
-    const handleTouchMove = useCallback((e: TouchEvent) => {
-        if (e.touches.length === 1) {
-            const touch = e.touches[0];
-            handleDragMove(touch.clientX, touch.clientY);
-            
-            // Prevent default only if we're dragging horizontally
-            const deltaX = Math.abs(touch.clientX - dragStartX.current);
-            const deltaY = Math.abs(touch.clientY - dragStartY.current);
-            if (deltaX > deltaY && deltaX > 10) {
-                e.preventDefault();
+    const handleTouchStart = useCallback(
+        (e: React.TouchEvent) => {
+            if (e.touches.length === 1) {
+                const touch = e.touches[0];
+                handleDragStart(touch.clientX, touch.clientY);
             }
-        }
-    }, [handleDragMove]);
+        },
+        [handleDragStart]
+    );
+
+    const handleTouchMove = useCallback(
+        (e: TouchEvent) => {
+            if (e.touches.length === 1) {
+                const touch = e.touches[0];
+                handleDragMove(touch.clientX, touch.clientY);
+
+                // Prevent default only if we're dragging horizontally
+                const deltaX = Math.abs(touch.clientX - dragStartX.current);
+                const deltaY = Math.abs(touch.clientY - dragStartY.current);
+                if (deltaX > deltaY && deltaX > 10) {
+                    e.preventDefault();
+                }
+            }
+        },
+        [handleDragMove]
+    );
 
     const handleTouchEnd = useCallback(() => {
         handleDragEnd();
@@ -246,7 +278,7 @@ const Services = () => {
         if (isDragging) {
             window.addEventListener('mousemove', handleMouseMove);
             window.addEventListener('mouseup', handleMouseUp);
-            
+
             return () => {
                 window.removeEventListener('mousemove', handleMouseMove);
                 window.removeEventListener('mouseup', handleMouseUp);
@@ -300,7 +332,11 @@ const Services = () => {
             rotateY: position * 18,
             x: position * 42 + '%',
             zIndex: isCenter ? 30 : isAdjacent ? 20 : 10,
-            filter: isCenter ? 'brightness(1) blur(0px)' : isAdjacent ? 'brightness(0.88) blur(0px)' : 'brightness(0.65) blur(0.5px)',
+            filter: isCenter
+                ? 'brightness(1) blur(0px)'
+                : isAdjacent
+                  ? 'brightness(0.88) blur(0px)'
+                  : 'brightness(0.65) blur(0.5px)',
         };
     };
 
@@ -319,7 +355,9 @@ const Services = () => {
                         </h2>
                         <h3 className="text-4xl md:text-5xl font-medium text-foreground dark:text-white leading-tight">
                             {t('services.section.title')} <br />
-                            <span className="text-gradient">{t('services.section.titleHighlight')}</span>
+                            <span className="text-gradient">
+                                {t('services.section.titleHighlight')}
+                            </span>
                         </h3>
                     </div>
                     <Link
@@ -338,13 +376,13 @@ const Services = () => {
                     aria-label={t('services.carousel.label')}
                     aria-live="polite"
                     aria-atomic="false"
-                    style={{ 
+                    style={{
                         perspective: '3000px',
                         cursor: isDragging ? 'grabbing' : 'grab',
                         userSelect: 'none',
                         WebkitUserSelect: 'none',
                         MozUserSelect: 'none',
-                        msUserSelect: 'none'
+                        msUserSelect: 'none',
                     }}
                     onMouseDown={handleMouseDown}
                     onTouchStart={handleTouchStart}
@@ -374,7 +412,10 @@ const Services = () => {
                     </button>
 
                     {/* Cards */}
-                    <div id="services-carousel" className="absolute inset-0 flex items-center justify-center">
+                    <div
+                        id="services-carousel"
+                        className="absolute inset-0 flex items-center justify-center"
+                    >
                         <AnimatePresence mode="popLayout">
                             {visibleIndices.map((serviceIndex, idx) => {
                                 const service = services[serviceIndex];
@@ -400,16 +441,24 @@ const Services = () => {
                                             whileHover={isCenter ? { scale: 1.02 } : {}}
                                             role="button"
                                             tabIndex={isCenter ? 0 : -1}
-                                            aria-label={t(`proceduresDetailed.categories.${service.key}.title`)}
-                                            className={`group relative bg-white dark:bg-[#201526] border-primary/10 p-8 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 transition-all duration-500 ${isCenter
+                                            aria-label={t(
+                                                `proceduresDetailed.categories.${service.key}.title`
+                                            )}
+                                            className={`group relative bg-white dark:bg-[#201526] border-primary/10 p-8 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 transition-all duration-500 ${
+                                                isCenter
                                                     ? 'hover:ring-primary/30 shadow-2xl shadow-primary/10'
                                                     : Math.abs(position) === 1
-                                                        ? 'pointer-events-none shadow-lg shadow-black/5'
-                                                        : 'pointer-events-none shadow-md shadow-black/5'
-                                                }`}
-                                            onClick={() => isCenter && navigate(`/zabiegi#${service.key}`)}
+                                                      ? 'pointer-events-none shadow-lg shadow-black/5'
+                                                      : 'pointer-events-none shadow-md shadow-black/5'
+                                            }`}
+                                            onClick={() =>
+                                                isCenter && navigate(`/zabiegi#${service.key}`)
+                                            }
                                             onKeyDown={(e) => {
-                                                if (isCenter && (e.key === 'Enter' || e.key === ' ')) {
+                                                if (
+                                                    isCenter &&
+                                                    (e.key === 'Enter' || e.key === ' ')
+                                                ) {
                                                     e.preventDefault();
                                                     navigate(`/zabiegi#${service.key}`);
                                                 }
@@ -419,10 +468,20 @@ const Services = () => {
                                                 <div className="absolute inset-0 bg-primary/40 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                                 <motion.div
                                                     animate={isCenter ? { y: [0, -6, 0] } : {}}
-                                                    whileHover={isCenter ? { rotate: 15, scale: 1.1 } : {}}
+                                                    whileHover={
+                                                        isCenter ? { rotate: 15, scale: 1.1 } : {}
+                                                    }
                                                     transition={{
-                                                        y: { duration: 3.5, repeat: Infinity, ease: "easeInOut" },
-                                                        rotate: { type: "spring", stiffness: 300, damping: 10 }
+                                                        y: {
+                                                            duration: 3.5,
+                                                            repeat: Infinity,
+                                                            ease: 'easeInOut',
+                                                        },
+                                                        rotate: {
+                                                            type: 'spring',
+                                                            stiffness: 300,
+                                                            damping: 10,
+                                                        },
                                                     }}
                                                     className="relative z-10 flex items-center justify-center text-primary group-hover:text-white transition-colors duration-500"
                                                 >
@@ -431,10 +490,14 @@ const Services = () => {
                                             </div>
                                             <div>
                                                 <h4 className="text-2xl font-medium text-foreground dark:text-white mb-4 subpixel-antialiased">
-                                                    {t(`proceduresDetailed.categories.${service.key}.title`)}
+                                                    {t(
+                                                        `proceduresDetailed.categories.${service.key}.title`
+                                                    )}
                                                 </h4>
                                                 <p className="text-slate-700 dark:text-slate-300 leading-relaxed mb-8">
-                                                    {t(`proceduresDetailed.categories.${service.key}.description`)}
+                                                    {t(
+                                                        `proceduresDetailed.categories.${service.key}.description`
+                                                    )}
                                                 </p>
                                             </div>
                                             <Link
@@ -451,11 +514,12 @@ const Services = () => {
                             })}
                         </AnimatePresence>
                     </div>
-
                 </div>
             </div>
         </section>
     );
-};
+});
+
+Services.displayName = 'Services';
 
 export default Services;

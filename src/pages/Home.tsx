@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, memo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -6,13 +6,13 @@ import { useTranslation } from 'react-i18next';
 import Hero from '../components/Hero';
 import News from '../components/News';
 
-const Home = () => {
+const Home = memo(() => {
     const { t } = useTranslation();
 
     const featuredImages = useMemo(() => {
         const imports = import.meta.glob('../../Gallery/*.jpg', {
             eager: true,
-            import: 'default'
+            import: 'default',
         }) as Record<string, string>;
 
         return Object.keys(imports)
@@ -36,16 +36,16 @@ const Home = () => {
     const slideVariants = {
         enter: (direction: number) => ({
             x: direction > 0 ? '100%' : '-100%',
-            opacity: 0
+            opacity: 0,
         }),
         center: {
             x: 0,
-            opacity: 1
+            opacity: 1,
         },
         exit: (direction: number) => ({
             x: direction < 0 ? '100%' : '-100%',
-            opacity: 0
-        })
+            opacity: 0,
+        }),
     };
 
     useEffect(() => {
@@ -60,29 +60,30 @@ const Home = () => {
         return () => window.clearInterval(interval);
     }, [featuredImages.length]);
 
-    const currentFeatureImage = featuredImages.length > 0 ? featuredImages[currentImageIndex % featuredImages.length] : '';
+    const currentFeatureImage =
+        featuredImages.length > 0 ? featuredImages[currentImageIndex % featuredImages.length] : '';
 
     const featuredProcedures = [
         {
             translationKey: 'augmentation',
             image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            link: '/zabiegi'
+            link: '/zabiegi',
         },
         {
             translationKey: 'rhinoplasty',
             image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            link: '/zabiegi'
+            link: '/zabiegi',
         },
         {
             translationKey: 'liposuction',
             image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            link: '/zabiegi'
+            link: '/zabiegi',
         },
         {
             translationKey: 'facelift',
             image: 'https://images.unsplash.com/photo-1527613426441-4da17471b66d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80',
-            link: '/zabiegi'
-        }
+            link: '/zabiegi',
+        },
     ];
 
     return (
@@ -113,8 +114,8 @@ const Home = () => {
                                         animate="center"
                                         exit="exit"
                                         transition={{
-                                            x: { type: "spring", stiffness: 300, damping: 30 },
-                                            opacity: { duration: 0.2 }
+                                            x: { type: 'spring', stiffness: 300, damping: 30 },
+                                            opacity: { duration: 0.2 },
                                         }}
                                         alt={`AMC gallery slide ${currentImageIndex + 1}`}
                                         className="w-full h-full object-cover object-top absolute inset-0"
@@ -163,12 +164,8 @@ const Home = () => {
                                             </h3>
                                         </div>
                                         <div className="space-y-4 text-sm md:text-base leading-relaxed text-slate-600 dark:text-slate-300">
-                                            <p>
-                                                {t('home.about.paragraph1')}
-                                            </p>
-                                            <p>
-                                                {t('home.about.paragraph2')}
-                                            </p>
+                                            <p>{t('home.about.paragraph1')}</p>
+                                            <p>{t('home.about.paragraph2')}</p>
                                         </div>
                                         <Link
                                             to="/nasze-centrum"
@@ -192,7 +189,10 @@ const Home = () => {
                             {t('home.recommended.tag')}
                         </h2>
                         <h3 className="text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6">
-                            {t('home.recommended.title.regular')} <span className="text-gradient">{t('home.recommended.title.highlight')}</span>
+                            {t('home.recommended.title.regular')}{' '}
+                            <span className="text-gradient">
+                                {t('home.recommended.title.highlight')}
+                            </span>
                         </h3>
                         <p className="text-lg text-slate-600 dark:text-slate-400 max-w-3xl mx-auto">
                             {t('home.recommended.subtitle')}
@@ -215,19 +215,27 @@ const Home = () => {
                                     <div className="relative h-64 overflow-hidden">
                                         <img
                                             src={procedure.image}
-                                            alt={t(`home.recommended.procedures.${procedure.translationKey}.title`)}
+                                            alt={t(
+                                                `home.recommended.procedures.${procedure.translationKey}.title`
+                                            )}
                                             loading="lazy"
                                             decoding="async"
+                                            width="800"
+                                            height="600"
                                             className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                                     </div>
                                     <div className="p-6">
                                         <h4 className="text-xl font-normal text-slate-900 dark:text-white mb-3 group-hover:text-primary transition-colors">
-                                            {t(`home.recommended.procedures.${procedure.translationKey}.title`)}
+                                            {t(
+                                                `home.recommended.procedures.${procedure.translationKey}.title`
+                                            )}
                                         </h4>
                                         <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
-                                            {t(`home.recommended.procedures.${procedure.translationKey}.description`)}
+                                            {t(
+                                                `home.recommended.procedures.${procedure.translationKey}.description`
+                                            )}
                                         </p>
                                         <div className="flex items-center gap-2 text-primary font-normal text-sm group-hover:gap-4 transition-all">
                                             {t('buttons.seeMore')} <ArrowRight size={16} />
@@ -240,9 +248,10 @@ const Home = () => {
                 </div>
             </section>
             <News />
-
         </div>
     );
-};
+});
+
+Home.displayName = 'Home';
 
 export default Home;

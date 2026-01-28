@@ -10,13 +10,10 @@ const Gallery = () => {
 
     const importedImages = import.meta.glob('../../Gallery/*.jpg', {
         eager: true,
-        import: 'default'
+        import: 'default',
     }) as Record<string, string>;
 
-    const excludedBasenames = new Set([
-        'd1229029d3f80f9d1d2d4.jpg',
-        '32c28dd760ae031247a48.jpg'
-    ]);
+    const excludedBasenames = new Set(['d1229029d3f80f9d1d2d4.jpg', '32c28dd760ae031247a48.jpg']);
 
     const images = Object.keys(importedImages)
         .filter((key) => {
@@ -36,7 +33,8 @@ const Gallery = () => {
                         viewport={{ once: true }}
                         className="text-4xl md:text-5xl font-normal text-primary mb-4"
                     >
-                        {t('gallery.title')} <span className="text-primary">{t('gallery.titleHighlight')}</span>
+                        {t('gallery.title')}{' '}
+                        <span className="text-primary">{t('gallery.titleHighlight')}</span>
                     </motion.h2>
                     <div className="h-1 w-20 bg-gradient-to-r from-primary to-[#b99cc9] mx-auto rounded-full mb-6" />
                 </div>
@@ -66,7 +64,9 @@ const Gallery = () => {
                                     className="bg-white/20 hover:bg-white/30 border border-white/40 text-white px-6 py-3 rounded-full flex items-center gap-3 backdrop-blur-md shadow-xl transition-all"
                                 >
                                     <Eye className="w-5 h-5 drop-shadow-md" />
-                                    <span className="font-normal uppercase tracking-wider text-sm drop-shadow-md">{t('gallery.view') || 'View'}</span>
+                                    <span className="font-normal uppercase tracking-wider text-sm drop-shadow-md">
+                                        {t('gallery.view') || 'View'}
+                                    </span>
                                 </motion.button>
                             </div>
                         </motion.div>
