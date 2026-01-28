@@ -16,20 +16,9 @@ const Footer = () => {
     const popularProcedures = ['augmentation', 'liposuction', 'rhinoplasty', 'facelift'];
 
     return (
-        <footer
-            className="relative bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-24 pb-12 mt-auto overflow-hidden"
-            style={{
-                backgroundImage: 'url("/news/footer_img.png")',
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                backgroundAttachment: 'fixed'
-            }}
-        >
-            {/* Overlay for readability */}
-            <div className="absolute inset-0 bg-white/90 dark:bg-slate-950/90 backdrop-blur-[2px]" />
-
-            <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
+        <footer className="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-6 pb-4 mt-auto">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
 
                     {/* Brand */}
                     <div className="space-y-6">
@@ -98,7 +87,7 @@ const Footer = () => {
                     </div>
                 </div>
 
-                <div className="pt-10 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
                     <p className="text-slate-500 dark:text-slate-500 text-sm">
                         {t('footer.copyright', { year: new Date().getFullYear() })}
                     </p>
