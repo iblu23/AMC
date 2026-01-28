@@ -148,29 +148,16 @@ const OurCenterContent = () => {
                             </motion.div>
                         </div>
 
-                        {/* Pillars Side - Added perspective for 3D effect */}
-                        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4" style={{ perspective: "2000px" }}>
+                        {/* Pillars Side */}
+                        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
                             {safetyPillars.map((pillar, idx) => (
                                 <motion.div
                                     key={idx}
                                     initial={{ opacity: 0, x: 20 }}
                                     whileInView={{ opacity: 1, x: 0 }}
                                     viewport={{ once: true }}
-                                    transition={{
-                                        delay: idx * 0.1,
-                                        type: "spring",
-                                        stiffness: 400,
-                                        damping: 25
-                                    }}
-                                    whileHover={{
-                                        scale: 1.05,
-                                        rotateX: 5,
-                                        rotateY: -5,
-                                        z: 50,
-                                        boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)"
-                                    }}
-                                    style={{ transformStyle: "preserve-3d" }}
-                                    className="group p-5 rounded-2xl flex items-center gap-5 cursor-pointer bg-white/40 dark:bg-slate-800/40 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-lg transition-colors duration-300 hover:bg-white/60 dark:hover:bg-slate-800/60"
+                                    transition={{ delay: idx * 0.1 }}
+                                    className="group panel-glass-hover p-5 rounded-2xl flex items-center gap-5 cursor-pointer"
                                 >
                                     <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
                                         {pillar.icon}
