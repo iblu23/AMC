@@ -130,12 +130,12 @@ const Hero = memo(() => {
                                                 ease: 'easeInOut',
                                             },
                                         }}
-                                        className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 h-[120px]"
+                                        className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 h-[140px]"
                                         style={{
                                             transformStyle: 'preserve-3d',
                                         }}
                                     >
-                                        <div className="relative w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
+                                        <div className="relative w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
                                             <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
                                                 <motion.div
                                                     animate={
@@ -147,13 +147,13 @@ const Hero = memo(() => {
                                                     }}
                                                 >
                                                     <IconComponent
-                                                        className={`w-8 h-8 ${item.color}`}
+                                                        className={`w-10 h-10 ${item.color}`}
                                                         aria-hidden
                                                     />
                                                 </motion.div>
                                             </div>
                                         </div>
-                                        <p className="text-center text-[10px] sm:text-xs font-normal tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary max-w-[90px] leading-tight h-[2.5rem] flex items-center justify-center overflow-hidden">
+                                        <p className="text-center text-[10px] sm:text-xs font-normal tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary max-w-[110px] leading-tight h-[3rem] flex items-center justify-center overflow-hidden">
                                             {t(item.labelKey)}
                                         </p>
                                         <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />
