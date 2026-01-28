@@ -379,7 +379,7 @@ const Services = memo(() => {
                     scale: 1.02,
                     zIndex: 10,
                 }}
-                className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16 p-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 transition-all duration-300 mb-1.5"
+                className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16 pt-4 pb-3 px-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 transition-all duration-300 mb-1.5"
             >
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-1 gap-4">
                     <div className="max-w-2xl">
