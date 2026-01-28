@@ -68,56 +68,85 @@ const Hero = memo(() => {
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
                 <div className="text-center">
-                    <motion.h1
+                    <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: 'easeOut' }}
-                        className="text-5xl sm:text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] px-2"
+                        className="relative group"
+                        whileHover={{
+                            scale: 1.02,
+                            y: -5,
+                            transition: { duration: 0.3, ease: 'easeOut' },
+                        }}
                     >
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                            {t('hero.headline.line1Start')} {t('hero.headline.highlight')}
-                        </span>{' '}
-                        <br />
-                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                            {t('hero.headline.line2')}
-                        </span>
-                    </motion.h1>
+                        {/* Glow effect */}
+                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-                        className="text-lg sm:text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-8 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-4"
-                    >
-                        {t('hero.description')}
-                    </motion.p>
+                        {/* Gradient border */}
+                        <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[2rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
-                        className="flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-stretch sm:items-center px-4 max-w-lg sm:max-w-none mx-auto"
-                    >
-                        <MagneticButton
-                            to="/kontakt"
-                            variant="secondary"
-                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center"
-                        >
-                            {t('hero.primaryCta')}
-                        </MagneticButton>
-                        <MagneticButton
-                            to="/nasze-centrum"
-                            variant="secondary"
-                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center"
-                        >
-                            {t('hero.secondaryCta')}
-                        </MagneticButton>
+                        {/* Main panel */}
+                        <div className="relative w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-8 sm:p-12 backdrop-blur-xl shadow-xl max-w-4xl mx-auto overflow-hidden group-hover:shadow-2xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300">
+                            {/* Subtle gradient overlay */}
+                            <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+
+                            {/* Animated shimmer effect */}
+                            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
+
+                            <motion.h1
+                                initial={{ opacity: 0, y: 30 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
+                                className="relative text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] px-2 group-hover:scale-105 transition-transform duration-300"
+                            >
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                    {t('hero.headline.line1Start')} {t('hero.headline.highlight')}
+                                </span>{' '}
+                                <br />
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                    {t('hero.headline.line2')}
+                                </span>
+                            </motion.h1>
+
+                            <motion.p
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
+                                className="relative text-lg sm:text-xl md:text-2xl mb-8 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-4"
+                            >
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#6b4691] to-[#5a3d7a] dark:from-[#c9a8d8] dark:via-[#8b6aa8] dark:to-[#5a3d7a] drop-shadow-sm">
+                                    {t('hero.description')}
+                                </span>
+                            </motion.p>
+
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
+                                className="relative flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-stretch sm:items-center px-4 max-w-lg sm:max-w-none mx-auto"
+                            >
+                                <MagneticButton
+                                    to="/kontakt"
+                                    variant="secondary"
+                                    className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30 hover:scale-105 transform"
+                                >
+                                    {t('hero.primaryCta')}
+                                </MagneticButton>
+                                <MagneticButton
+                                    to="/nasze-centrum"
+                                    variant="secondary"
+                                    className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30 hover:scale-105 transform"
+                                >
+                                    {t('hero.secondaryCta')}
+                                </MagneticButton>
+                            </motion.div>
+                        </div>
                     </motion.div>
 
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 50 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.6, ease: 'easeOut' }}
+                        transition={{ duration: 1, delay: 0.8, ease: 'easeOut' }}
                         className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6 max-w-6xl mx-auto px-2"
                         style={{ perspective: '1000px' }}
                     >
@@ -127,34 +156,55 @@ const Hero = memo(() => {
                             return (
                                 <Link key={item.labelKey} to="/zabiegi">
                                     <motion.div
-                                        whileHover={
-                                            !isMobile
-                                                ? {
-                                                      scale: 1.1,
-                                                      zIndex: 10,
-                                                  }
-                                                : {}
-                                        }
+                                        initial={{ opacity: 0, y: 30, scale: 0.9 }}
                                         animate={
                                             !isMobile && !prefersReducedMotion
                                                 ? {
-                                                      scale: isActive ? 1.05 : 1,
-                                                      rotateY: isActive ? [0, 5, -5, 0] : 0,
+                                                      opacity: 1,
+                                                      y: isActive ? -5 : 0,
+                                                      scale: isActive ? 1.08 : 1,
+                                                      rotateY: isActive ? [0, 8, -8, 0] : 0,
                                                   }
                                                 : {
-                                                      scale: isActive ? 1.02 : 1,
+                                                      opacity: 1,
+                                                      y: isActive ? -2 : 0,
+                                                      scale: isActive ? 1.03 : 1,
                                                   }
                                         }
                                         transition={{
                                             type: 'spring',
-                                            stiffness: 600,
-                                            damping: 20,
+                                            stiffness: 400,
+                                            damping: 25,
+                                            duration: 0.6,
+                                            delay: 0.8 + index * 0.1,
+                                            ease: 'easeOut',
                                             rotateY: {
-                                                duration: 0.6,
+                                                duration: 0.8,
                                                 ease: 'easeInOut',
                                             },
                                         }}
-                                        className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/5 active:ring-primary/30 sm:group-hover:ring-primary/30 transition-all duration-300 min-h-[140px] sm:h-[169px]"
+                                        whileHover={
+                                            !isMobile
+                                                ? {
+                                                      scale: 1.15,
+                                                      y: -8,
+                                                      zIndex: 10,
+                                                      rotateY: 5,
+                                                      transition: {
+                                                          duration: 0.3,
+                                                          ease: 'easeOut',
+                                                      },
+                                                  }
+                                                : {
+                                                      scale: 1.05,
+                                                      y: -3,
+                                                      transition: {
+                                                          duration: 0.3,
+                                                          ease: 'easeOut',
+                                                      },
+                                                  }
+                                        }
+                                        className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/50 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg sm:group-hover:shadow-2xl sm:group-hover:shadow-primary/20 border border-primary/5 sm:group-hover:border-primary/20"
                                         style={
                                             !isMobile
                                                 ? {
@@ -163,19 +213,47 @@ const Hero = memo(() => {
                                                 : {}
                                         }
                                     >
-                                        <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300">
+                                        <motion.div
+                                            className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300"
+                                            initial={{ opacity: 0, scale: 0.5, rotate: -180 }}
+                                            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                                            transition={{
+                                                duration: 0.8,
+                                                delay: 1.0 + index * 0.1,
+                                                ease: 'easeOut',
+                                                type: 'spring',
+                                                stiffness: 300,
+                                                damping: 20,
+                                            }}
+                                        >
                                             <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
                                                 <motion.div
+                                                    initial={{ opacity: 0, scale: 0 }}
                                                     animate={
                                                         isActive &&
                                                         !isMobile &&
                                                         !prefersReducedMotion
-                                                            ? { rotate: [0, 10, -10, 0] }
-                                                            : {}
+                                                            ? {
+                                                                  opacity: 1,
+                                                                  scale: [1, 1.1, 1],
+                                                                  rotate: [0, 10, -10, 0],
+                                                              }
+                                                            : { opacity: 1, scale: 1 }
                                                     }
                                                     transition={{
                                                         duration: 0.6,
-                                                        ease: 'easeInOut',
+                                                        delay: 1.2 + index * 0.1,
+                                                        ease: 'easeOut',
+                                                        type: 'spring',
+                                                        stiffness: 400,
+                                                        scale: {
+                                                            duration: 0.8,
+                                                            ease: 'easeInOut',
+                                                        },
+                                                        rotate: {
+                                                            duration: 0.6,
+                                                            ease: 'easeInOut',
+                                                        },
                                                     }}
                                                 >
                                                     <IconComponent
@@ -184,10 +262,21 @@ const Hero = memo(() => {
                                                     />
                                                 </motion.div>
                                             </div>
-                                        </div>
-                                        <p className="text-center text-[10px] sm:text-xs font-medium tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors active:text-primary sm:group-hover:text-primary max-w-[200px] leading-tight min-h-[2.5rem] flex items-center justify-center px-1 sm:px-2">
+                                        </motion.div>
+                                        <motion.p
+                                            className="text-center text-[10px] sm:text-xs font-medium tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors active:text-primary sm:group-hover:text-primary max-w-[200px] leading-tight min-h-[2.5rem] flex items-center justify-center px-1 sm:px-2"
+                                            initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
+                                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                                            transition={{
+                                                duration: 0.7,
+                                                delay: 1.4 + index * 0.1,
+                                                ease: 'easeOut',
+                                                type: 'spring',
+                                                stiffness: 350,
+                                            }}
+                                        >
                                             {t(item.labelKey)}
-                                        </p>
+                                        </motion.p>
                                         <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />
                                     </motion.div>
                                 </Link>
