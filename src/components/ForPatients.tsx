@@ -23,18 +23,16 @@ const ForPatients = () => {
     return (
         <section id="dla-pacjentow" className="py-6 bg-background relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-4">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-normal text-primary mb-4"
-                    >
-                        {t('patients.title')}{' '}
-                        <span className="text-primary">{t('patients.titleHighlight')}</span>
-                    </motion.h2>
-                    <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
-                </div>
+                <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-8"
+                >
+                    <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
+                        {`${t('patients.title')} ${t('patients.titleHighlight')}`.trim()}
+                    </h2>
+                </motion.div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {info.map((item, index) => (

@@ -2,28 +2,14 @@ import { useState, useEffect, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useOptimizedScroll } from '../hooks/useOptimizedScroll';
 import logo from '../../icons/logo.png';
 
 const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
+    const scrolled = useOptimizedScroll(20);
     const location = useLocation();
     const { t, i18n } = useTranslation();
-
-    useEffect(() => {
-        let ticking = false;
-        const handleScroll = () => {
-            if (!ticking) {
-                window.requestAnimationFrame(() => {
-                    setScrolled(window.scrollY > 20);
-                    ticking = false;
-                });
-                ticking = true;
-            }
-        };
-        window.addEventListener('scroll', handleScroll, { passive: true });
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
 
     // Close menu when route changes
     useEffect(() => {

@@ -8,6 +8,8 @@ import News from '../components/News';
 
 const Home = memo(() => {
     const { t } = useTranslation();
+    const [isMobile, setIsMobile] = useState(false);
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
     const featuredImages = useMemo(() => {
         const imports = import.meta.glob('../../Gallery/*.jpg', {
@@ -22,6 +24,19 @@ const Home = memo(() => {
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [direction, setDirection] = useState(0);
+
+    // Detect mobile and reduced motion
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        const checkReducedMotion = () =>
+            setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        checkMobile();
+        checkReducedMotion();
+
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
 
     const paginate = (newDirection: number) => {
         setDirection(newDirection);
@@ -49,7 +64,7 @@ const Home = memo(() => {
     };
 
     useEffect(() => {
-        if (featuredImages.length <= 1) {
+        if (featuredImages.length <= 1 || isMobile || prefersReducedMotion) {
             return;
         }
 
@@ -58,7 +73,7 @@ const Home = memo(() => {
         }, 6000);
 
         return () => window.clearInterval(interval);
-    }, [featuredImages.length]);
+    }, [featuredImages.length, isMobile, prefersReducedMotion]);
 
     const currentFeatureImage =
         featuredImages.length > 0 ? featuredImages[currentImageIndex % featuredImages.length] : '';
@@ -218,8 +233,9 @@ const Home = memo(() => {
                                             alt={t(
                                                 `home.recommended.procedures.${procedure.translationKey}.title`
                                             )}
-                                            loading="lazy"
+                                            loading={index < 2 ? 'eager' : 'lazy'}
                                             decoding="async"
+                                            fetchPriority={index === 0 ? 'high' : 'auto'}
                                             width="800"
                                             height="600"
                                             className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"

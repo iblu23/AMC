@@ -22,6 +22,7 @@ const Services = memo(() => {
     const prefersReducedMotion = useRef(
         window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
+    const isMobile = useRef(window.innerWidth < 768);
 
     const services = [
         {
@@ -83,7 +84,7 @@ const Services = memo(() => {
         [totalServices]
     );
 
-    // Apply momentum physics
+    // Apply momentum physics - simplified on mobile
     const applyMomentum = useCallback(() => {
         if (Math.abs(dragVelocity.current) < 0.001) {
             dragVelocity.current = 0;
@@ -91,8 +92,8 @@ const Services = memo(() => {
             return;
         }
 
-        // Apply friction
-        const friction = 0.92;
+        // Apply friction - stronger on mobile for better control
+        const friction = isMobile.current ? 0.85 : 0.92;
         dragVelocity.current *= friction;
 
         // Apply velocity to rotation
@@ -326,6 +327,18 @@ const Services = memo(() => {
         const isCenter = position === 0;
         const isAdjacent = Math.abs(position) === 1;
 
+        // Simplified transforms on mobile for better performance
+        if (isMobile.current) {
+            return {
+                scale: isCenter ? 1.05 : isAdjacent ? 0.9 : 0.75,
+                opacity: isCenter ? 1 : isAdjacent ? 0.6 : 0.3,
+                rotateY: 0, // Disable 3D rotation on mobile
+                x: position * 45 + '%',
+                zIndex: isCenter ? 30 : isAdjacent ? 20 : 10,
+                filter: isCenter ? 'brightness(1)' : 'brightness(0.8)',
+            };
+        }
+
         return {
             scale: isCenter ? 1.08 : isAdjacent ? 0.85 : 0.72,
             opacity: isCenter ? 1 : isAdjacent ? 0.75 : 0.4,
@@ -438,7 +451,9 @@ const Services = memo(() => {
                                         }}
                                     >
                                         <motion.div
-                                            whileHover={isCenter ? { scale: 1.02 } : {}}
+                                            whileHover={
+                                                isCenter && !isMobile.current ? { scale: 1.02 } : {}
+                                            }
                                             role="button"
                                             tabIndex={isCenter ? 0 : -1}
                                             aria-label={t(
@@ -467,9 +482,17 @@ const Services = memo(() => {
                                             <div className="relative w-16 h-16 rounded-2xl bg-slate-100 dark:bg-white/5 flex items-center justify-center mb-8 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
                                                 <div className="absolute inset-0 bg-primary/40 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                                 <motion.div
-                                                    animate={isCenter ? { y: [0, -6, 0] } : {}}
+                                                    animate={
+                                                        isCenter &&
+                                                        !isMobile.current &&
+                                                        !prefersReducedMotion.current
+                                                            ? { y: [0, -6, 0] }
+                                                            : {}
+                                                    }
                                                     whileHover={
-                                                        isCenter ? { rotate: 15, scale: 1.1 } : {}
+                                                        isCenter && !isMobile.current
+                                                            ? { rotate: 15, scale: 1.1 }
+                                                            : {}
                                                     }
                                                     transition={{
                                                         y: {

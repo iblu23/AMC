@@ -1,9 +1,14 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-    plugins: [react()],
+    plugins: [
+        react({
+            // Optimize JSX runtime
+            jsxRuntime: 'automatic',
+        }),
+    ],
     base: '/',
     build: {
         target: ['es2015', 'edge88', 'firefox78', 'chrome87', 'safari13'],
@@ -14,40 +19,61 @@ export default defineConfig({
                 drop_console: true,
                 drop_debugger: true,
                 pure_funcs: ['console.log', 'console.info', 'console.debug'],
-                passes: 3,
+                passes: 2, // Reduced from 3 for faster builds
                 unsafe_arrows: true,
-                unsafe_methods: true
+                unsafe_methods: true,
+                ecma: 2015,
             },
             mangle: {
-                safari10: true
-            }
+                safari10: true,
+            },
+            format: {
+                comments: false,
+            },
         },
         rollupOptions: {
             output: {
                 manualChunks: (id) => {
-                    if (id.indexOf('node_modules') !== -1) {
-                        // React ecosystem - highest priority
-                        if (id.indexOf('react-dom') !== -1) {
+                    if (id.includes('node_modules')) {
+                        // React core - critical, loaded first
+                        if (id.includes('react-dom')) {
+                            return 'react-dom-vendor';
+                        }
+                        if (id.includes('react-router')) {
+                            return 'react-router-vendor';
+                        }
+                        if (
+                            id.includes('react') &&
+                            !id.includes('react-dom') &&
+                            !id.includes('react-router')
+                        ) {
                             return 'react-vendor';
                         }
-                        if (id.indexOf('react-router') !== -1) {
-                            return 'react-vendor';
-                        }
-                        if (id.indexOf('react') !== -1 && id.indexOf('react-dom') === -1 && id.indexOf('react-router') === -1) {
-                            return 'react-vendor';
-                        }
-                        // Animation library
-                        if (id.indexOf('framer-motion') !== -1) {
+                        // Animation library - large, separate chunk
+                        if (id.includes('framer-motion')) {
                             return 'animation-vendor';
                         }
-                        // Internationalization
-                        if (id.indexOf('i18next') !== -1 || id.indexOf('i18n') !== -1) {
+                        // Internationalization - can be lazy loaded
+                        if (id.includes('i18next') || id.includes('i18n')) {
                             return 'i18n-vendor';
                         }
-                        // Icons
-                        if (id.indexOf('lucide-react') !== -1) {
+                        // Icons - frequently used
+                        if (id.includes('lucide-react')) {
                             return 'icons-vendor';
                         }
+                        // Analytics - non-critical
+                        if (
+                            id.includes('@vercel/analytics') ||
+                            id.includes('@vercel/speed-insights')
+                        ) {
+                            return 'analytics-vendor';
+                        }
+                        // React Query - data fetching
+                        if (id.includes('@tanstack/react-query')) {
+                            return 'query-vendor';
+                        }
+                        // Other vendors
+                        return 'vendor';
                     }
                 },
                 // Optimize chunk file names
@@ -62,33 +88,53 @@ export default defineConfig({
                         return `assets/fonts/[name]-[hash][extname]`;
                     }
                     return `assets/[ext]/[name]-[hash][extname]`;
-                }
-            }
+                },
+            },
         },
-        // Optimize chunk size
-        chunkSizeWarningLimit: 800,
+        // Optimize chunk size - increased for better caching
+        chunkSizeWarningLimit: 1000,
         // Enable CSS code splitting
         cssCodeSplit: true,
-        // Source maps for production debugging (optional, remove if not needed)
+        // Source maps disabled for production
         sourcemap: false,
-        // Optimize asset inlining
-        assetsInlineLimit: 2048,
+        // Optimize asset inlining - smaller threshold for better caching
+        assetsInlineLimit: 4096,
         // Report compressed size
-        reportCompressedSize: true
+        reportCompressedSize: true,
+        // Module preload polyfill
+        modulePreload: {
+            polyfill: true,
+        },
     },
     css: {
         postcss: './postcss.config.js',
         // Enable CSS modules optimization
         modules: {
-            localsConvention: 'camelCase'
-        }
+            localsConvention: 'camelCase',
+        },
     },
     server: {
-        host: true
+        host: true,
     },
     // Optimize dependencies
     optimizeDeps: {
-        include: ['react', 'react-dom', 'react-router-dom', 'framer-motion'],
-        exclude: []
-    }
-})
+        include: [
+            'react',
+            'react-dom',
+            'react-router-dom',
+            'framer-motion',
+            'i18next',
+            'react-i18next',
+            '@tanstack/react-query',
+            'lucide-react',
+        ],
+        exclude: ['@vercel/analytics', '@vercel/speed-insights'],
+        // Force optimize these dependencies
+        force: false,
+    },
+    // Performance optimizations
+    esbuild: {
+        logOverride: { 'this-is-undefined-in-esm': 'silent' },
+        legalComments: 'none',
+    },
+});

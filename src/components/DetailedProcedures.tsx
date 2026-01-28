@@ -173,19 +173,19 @@ const DetailedProcedures = () => {
     ];
 
     return (
-        <section className="py-24 bg-background overflow-hidden">
+        <section className="py-6 bg-background overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-16">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-6"
-                    >
+                <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16"
+                >
+                    <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
                         {t('proceduresDetailed.title')}
-                    </motion.h2>
-                    <div className="h-1.5 w-32 bg-primary mx-auto rounded-full" />
-                </div>
+                    </h2>
+                </motion.div>
 
                 <div className="space-y-6">
                     {categories.map((category) => (

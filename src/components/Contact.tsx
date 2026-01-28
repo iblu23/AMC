@@ -170,20 +170,19 @@ const Contact = () => {
     };
 
     return (
-        <section id="kontakt" className="pt-32 pb-6 bg-background relative">
+        <section id="kontakt" className="py-6 bg-background relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-16">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="text-3xl md:text-4xl font-normal text-primary mb-4"
-                    >
-                        {t('contact.title')}{' '}
-                        <span className="text-primary">{t('contact.titleHighlight')}</span>
-                    </motion.h2>
-                    <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
-                </div>
+                <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16"
+                >
+                    <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
+                        {`${t('contact.title')} ${t('contact.titleHighlight')}`.trim()}
+                    </h2>
+                </motion.div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
                     <motion.div

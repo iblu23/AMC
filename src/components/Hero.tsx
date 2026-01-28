@@ -8,6 +8,8 @@ import { MagneticButton } from './MagneticButton';
 const Hero = memo(() => {
     const { t } = useTranslation();
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [isMobile, setIsMobile] = useState(false);
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
     const specialties = [
         { icon: Wand2, labelKey: 'home.specialties.aestheticMedicine', color: 'text-rose-500' },
@@ -21,14 +23,29 @@ const Hero = memo(() => {
         { icon: Bone, labelKey: 'home.specialties.orthopedics', color: 'text-amber-500' },
     ];
 
-    // Auto-scroll carousel effect
+    // Detect mobile and reduced motion preference
     useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        const checkReducedMotion = () =>
+            setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        checkMobile();
+        checkReducedMotion();
+
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    // Auto-scroll carousel effect - disabled on mobile and reduced motion for performance
+    useEffect(() => {
+        if (isMobile || prefersReducedMotion) return;
+
         const interval = setInterval(() => {
             setCurrentIndex((prev) => (prev + 1) % specialties.length);
-        }, 3000); // Rotate every 3 seconds
+        }, 3000);
 
         return () => clearInterval(interval);
-    }, [specialties.length]);
+    }, [specialties.length, isMobile, prefersReducedMotion]);
 
     return (
         <section
@@ -104,7 +121,7 @@ const Hero = memo(() => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.6 }}
-                        className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 max-w-3xl mx-auto"
+                        className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 max-w-4xl mx-auto"
                         style={{ perspective: '1000px' }}
                     >
                         {specialties.map((item, index) => {
@@ -113,14 +130,24 @@ const Hero = memo(() => {
                             return (
                                 <Link key={item.labelKey} to="/zabiegi">
                                     <motion.div
-                                        whileHover={{
-                                            scale: 1.1,
-                                            zIndex: 10,
-                                        }}
-                                        animate={{
-                                            scale: isActive ? 1.05 : 1,
-                                            rotateY: isActive ? [0, 5, -5, 0] : 0,
-                                        }}
+                                        whileHover={
+                                            !isMobile
+                                                ? {
+                                                      scale: 1.1,
+                                                      zIndex: 10,
+                                                  }
+                                                : {}
+                                        }
+                                        animate={
+                                            !isMobile && !prefersReducedMotion
+                                                ? {
+                                                      scale: isActive ? 1.05 : 1,
+                                                      rotateY: isActive ? [0, 5, -5, 0] : 0,
+                                                  }
+                                                : {
+                                                      scale: isActive ? 1.02 : 1,
+                                                  }
+                                        }
                                         transition={{
                                             type: 'spring',
                                             stiffness: 600,
@@ -130,16 +157,24 @@ const Hero = memo(() => {
                                                 ease: 'easeInOut',
                                             },
                                         }}
-                                        className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 h-[140px]"
-                                        style={{
-                                            transformStyle: 'preserve-3d',
-                                        }}
+                                        className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 h-[169px]"
+                                        style={
+                                            !isMobile
+                                                ? {
+                                                      transformStyle: 'preserve-3d',
+                                                  }
+                                                : {}
+                                        }
                                     >
-                                        <div className="relative w-20 h-20 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
+                                        <div className="relative w-24 h-24 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
                                             <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
                                                 <motion.div
                                                     animate={
-                                                        isActive ? { rotate: [0, 10, -10, 0] } : {}
+                                                        isActive &&
+                                                        !isMobile &&
+                                                        !prefersReducedMotion
+                                                            ? { rotate: [0, 10, -10, 0] }
+                                                            : {}
                                                     }
                                                     transition={{
                                                         duration: 0.6,
@@ -147,13 +182,13 @@ const Hero = memo(() => {
                                                     }}
                                                 >
                                                     <IconComponent
-                                                        className={`w-10 h-10 ${item.color}`}
+                                                        className={`w-12 h-12 ${item.color}`}
                                                         aria-hidden
                                                     />
                                                 </motion.div>
                                             </div>
                                         </div>
-                                        <p className="text-center text-[10px] sm:text-xs font-normal tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary max-w-[165px] leading-tight h-[3rem] flex items-center justify-center overflow-hidden">
+                                        <p className="text-center text-[9px] sm:text-xs font-normal tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary max-w-[200px] leading-tight h-[2.5rem] flex items-center justify-center overflow-hidden px-2">
                                             {t(item.labelKey)}
                                         </p>
                                         <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />

@@ -35,17 +35,21 @@ const Pricing = () => {
         <section id="cennik" className="py-6 bg-background relative">
             <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-16">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
+                    <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-normal text-primary mb-4"
+                        transition={{ duration: 0.6 }}
+                        className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-4"
                     >
-                        {t('pricing.title')}{' '}
-                        <span className="text-primary">{t('pricing.titleHighlight')}</span>
-                    </motion.h2>
-                    <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
-                    <p className="text-[#5a4565] italic">{t('pricing.disclaimer')}</p>
+                        <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
+                            {t('pricing.title')}{' '}
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
+                                {t('pricing.titleHighlight')}
+                            </span>
+                        </h2>
+                    </motion.div>
+                    <p className="text-[#5a4565] italic mt-4">{t('pricing.disclaimer')}</p>
                 </div>
 
                 <div className="space-y-12">

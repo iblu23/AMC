@@ -8,25 +8,21 @@
   <link rel="manifest" href="/manifest.json" />
 
   <!-- DNS Prefetch and Preconnect for performance -->
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-  <link rel="dns-prefetch" href="https://www.youtube.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://www.youtube.com">
-
-  <!-- Corben font loading - font-display swap -->
-  <link rel="preload"
-    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
-    as="style">
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'">
+  
+  <!-- Preload critical assets -->
+  <link rel="preload" href="/images/logo/logo.png" as="image" type="image/png">
+  
+  <!-- Optimized font loading with font-display swap for better LCP -->
+  <link rel="preload" as="style" 
+    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" 
+    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap" 
+    media="print" onload="this.media='all'">
   <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet">
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap">
   </noscript>
 
   <!-- Viewport settings for optimal mobile experience -->

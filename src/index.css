@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap');
+/* Fonts loaded via HTML for better performance */
 
 @tailwind base;
 @tailwind components;
@@ -101,11 +101,15 @@
 
 .panel-glass-hover {
     @apply transition-all duration-500 relative bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border-transparent;
-    will-change: transform, backdrop-filter, background-color;
     /* Optimize for touch devices */
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
+}
+
+/* Only apply will-change on hover for better performance */
+.panel-glass-hover:hover {
+    will-change: transform;
 }
 
 .panel-glass-hover:hover,
@@ -186,13 +190,15 @@ button {
     min-height: -webkit-fill-available;
 }
 
-/* Optimize GPU acceleration for animations */
-.will-change-transform {
-    will-change: transform;
-}
+/* Optimize GPU acceleration - only when needed */
+@media (hover: hover) and (pointer: fine) {
+    .will-change-transform:hover {
+        will-change: transform;
+    }
 
-.will-change-opacity {
-    will-change: opacity;
+    .will-change-opacity:hover {
+        will-change: opacity;
+    }
 }
 
 /* Fix for Firefox backdrop-filter */
@@ -208,6 +214,9 @@ button {
 
 /* Button Effects with Corben Font - ENHANCED */
 .btn-premium {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-family: 'Corben', 'Inter', serif;
     font-weight: 400;
     letter-spacing: 0.02em;
@@ -215,12 +224,16 @@ button {
     overflow: hidden;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     transform-origin: center;
-    will-change: transform, box-shadow;
-    perspective: 1000px;
-    transform-style: preserve-3d;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Only add will-change on hover for desktop */
+@media (hover: hover) and (pointer: fine) {
+    .btn-premium:hover {
+        will-change: transform, box-shadow;
+    }
 }
 
 /* Continuous pulse animation - HOVER ONLY */
@@ -486,10 +499,19 @@ button {
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.3);
     transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-    transform-style: preserve-3d;
-    -webkit-transform-style: preserve-3d;
-    will-change: transform, box-shadow;
     overflow: hidden;
+}
+
+/* Only add 3D transforms on desktop */
+@media (hover: hover) and (pointer: fine) {
+    .security-pillar-card {
+        transform-style: preserve-3d;
+        -webkit-transform-style: preserve-3d;
+    }
+
+    .security-pillar-card:hover {
+        will-change: transform, box-shadow;
+    }
 }
 
 .dark .security-pillar-card {

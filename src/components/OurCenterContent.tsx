@@ -110,25 +110,22 @@ const OurCenterContent = () => {
     return (
         <div className="space-y-8">
             {/* 1. Intro & Mission */}
-            <section className="relative">
-                <div className="max-w-4xl mx-auto text-center px-4">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
+            <section className="relative pb-16">
+                <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8">
+                    <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: true }}
-                        className="text-primary font-normal tracking-[0.2em] uppercase mb-4"
+                        transition={{ duration: 0.6 }}
+                        className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-8"
                     >
-                        {t('ourCenter.intro.welcome')}
-                    </motion.h2>
-                    <motion.h3
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ delay: 0.1 }}
-                        className="text-4xl md:text-5xl font-black leading-tight mb-8 text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent"
-                    >
-                        {t('ourCenter.intro.title')}
-                    </motion.h3>
+                        <h2 className="text-primary font-normal tracking-[0.2em uppercase mb-4">
+                            {t('ourCenter.intro.welcome')}
+                        </h2>
+                        <h3 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
+                            {t('ourCenter.intro.title')}
+                        </h3>
+                    </motion.div>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}

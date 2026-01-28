@@ -30,11 +30,11 @@ const Staff = () => {
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-normal text-primary mb-4"
+                        className="text-3xl lg:text-4xl font-black text-primary mb-4"
                     >
-                        Nasz <span className="text-primary">Zespół</span>
+                        Our Team
                     </motion.h2>
-                    <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
+                    <div className="h-1 w-20 bg-gradient-to-r from-primary to-[#b99cc9] mx-auto rounded-full mb-6" />
                     <p className="text-[#5a4565] max-w-2xl mx-auto">
                         Poznaj naszych ekspertów, którzy z pasją dbają o Twoje zdrowie i wygląd.
                     </p>

@@ -8,9 +8,16 @@ const Testimonials = () => {
     const [currentIndex, setCurrentIndex] = useState(0);
     const carouselRef = useRef<HTMLDivElement>(null);
     const [itemsPerSlide, setItemsPerSlide] = useState(4);
+    const [isMobile, setIsMobile] = useState(false);
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+    const touchStartX = useRef(0);
+    const touchEndX = useRef(0);
 
     useEffect(() => {
         const handleResize = () => {
+            const mobile = window.innerWidth < 768;
+            setIsMobile(mobile);
+
             if (window.innerWidth < 640) {
                 setItemsPerSlide(1);
             } else if (window.innerWidth < 1024) {
@@ -22,15 +29,21 @@ const Testimonials = () => {
             }
         };
 
+        const checkReducedMotion = () =>
+            setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
         handleResize();
+        checkReducedMotion();
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);
 
     const maxIndex = Math.max(0, testimonials.length - itemsPerSlide);
 
-    // Auto-scroll every 4 seconds
+    // Auto-scroll every 4 seconds - disabled on mobile for better control
     useEffect(() => {
+        if (isMobile || prefersReducedMotion) return;
+
         const interval = setInterval(() => {
             setCurrentIndex((prev) => {
                 const nextIndex = prev >= maxIndex ? 0 : prev + 1;
@@ -39,10 +52,31 @@ const Testimonials = () => {
         }, 4000);
 
         return () => clearInterval(interval);
-    }, [maxIndex]);
+    }, [maxIndex, isMobile, prefersReducedMotion]);
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const transitionDuration = prefersReducedMotion ? '0ms' : '400ms';
+
+    // Touch swipe handlers
+    const handleTouchStart = (e: React.TouchEvent) => {
+        touchStartX.current = e.touches[0].clientX;
+    };
+
+    const handleTouchMove = (e: React.TouchEvent) => {
+        touchEndX.current = e.touches[0].clientX;
+    };
+
+    const handleTouchEnd = () => {
+        const swipeThreshold = 50;
+        const diff = touchStartX.current - touchEndX.current;
+
+        if (Math.abs(diff) > swipeThreshold) {
+            if (diff > 0 && currentIndex < maxIndex) {
+                setCurrentIndex(currentIndex + 1);
+            } else if (diff < 0 && currentIndex > 0) {
+                setCurrentIndex(currentIndex - 1);
+            }
+        }
+    };
 
     return (
         <section className="py-16 md:py-24 bg-gradient-to-b from-white to-gray-50">
@@ -76,6 +110,9 @@ const Testimonials = () => {
                     aria-label="Rekomendacje pacjentów"
                     aria-live="polite"
                     tabIndex={0}
+                    onTouchStart={handleTouchStart}
+                    onTouchMove={handleTouchMove}
+                    onTouchEnd={handleTouchEnd}
                 >
                     <div className="overflow-hidden px-2 md:px-4">
                         <div

@@ -88,12 +88,7 @@ export const MagneticButton = memo(
         }, [handleMouseMove, handleMouseEnter, handleMouseLeave]);
 
         return (
-            <motion.div
-                style={{
-                    position: 'relative',
-                    display: 'inline-block',
-                }}
-            >
+            <motion.div className="relative inline-block w-full sm:w-auto">
                 <Link
                     ref={buttonRef}
                     to={to}

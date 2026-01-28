@@ -50,22 +50,24 @@ function App() {
                     <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
                         <LandingHeader />
                         <main id="main-content" tabIndex={-1}>
-                            <Suspense fallback={<PageLoader />}>
-                                <Routes>
-                                    <Route path="/" element={<Home />} />
-                                    <Route path="/nasze-centrum" element={<OurCenter />} />
-                                    <Route path="/zespol" element={<StaffPage />} />
+                            <ErrorBoundary>
+                                <Suspense fallback={<PageLoader />}>
+                                    <Routes>
+                                        <Route path="/" element={<Home />} />
+                                        <Route path="/nasze-centrum" element={<OurCenter />} />
+                                        <Route path="/zespol" element={<StaffPage />} />
 
-                                    <Route path="/zabiegi" element={<Procedures />} />
+                                        <Route path="/zabiegi" element={<Procedures />} />
 
-                                    <Route path="/dla-pacjentow" element={<ForPatients />} />
-                                    <Route path="/cennik" element={<PriceList />} />
-                                    <Route path="/aktualnosci" element={<NewsPage />} />
-                                    <Route path="/galeria" element={<Gallery />} />
-                                    <Route path="/kontakt" element={<Contact />} />
-                                    <Route path="*" element={<Home />} />
-                                </Routes>
-                            </Suspense>
+                                        <Route path="/dla-pacjentow" element={<ForPatients />} />
+                                        <Route path="/cennik" element={<PriceList />} />
+                                        <Route path="/aktualnosci" element={<NewsPage />} />
+                                        <Route path="/galeria" element={<Gallery />} />
+                                        <Route path="/kontakt" element={<Contact />} />
+                                        <Route path="*" element={<Home />} />
+                                    </Routes>
+                                </Suspense>
+                            </ErrorBoundary>
                         </main>
                         <Footer />
                     </div>

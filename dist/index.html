@@ -8,25 +8,21 @@
   <link rel="manifest" href="/manifest.json" />
 
   <!-- DNS Prefetch and Preconnect for performance -->
-  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-  <link rel="dns-prefetch" href="https://www.youtube.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://www.youtube.com">
-
-  <!-- Corben font loading - font-display swap -->
-  <link rel="preload"
-    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
-    as="style">
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
-    rel="stylesheet" media="print" onload="this.media='all'">
+  
+  <!-- Preload critical assets -->
+  <link rel="preload" href="/images/logo/logo.png" as="image" type="image/png">
+  
+  <!-- Optimized font loading with font-display swap for better LCP -->
+  <link rel="preload" as="style" 
+    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" 
+    href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap" 
+    media="print" onload="this.media='all'">
   <noscript>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet">
+    <link rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Corben:wght@400&family=Inter:wght@400;500;600;700&display=swap">
   </noscript>
 
   <!-- Viewport settings for optimal mobile experience -->
@@ -79,10 +75,13 @@
   
   <!-- Plausible Analytics - Privacy-friendly analytics -->
   <script defer data-domain="artmedicalcenter.pl" src="https://plausible.io/js/script.js"></script>
-  <script type="module" crossorigin src="/assets/js/index-D_I1Qjz4.js"></script>
-  <link rel="modulepreload" crossorigin href="/assets/js/i18n-vendor-qGjAp03o.js">
-  <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-BZN6UEE6.js">
-  <link rel="stylesheet" crossorigin href="/assets/css/index-CT-0_q3W.css">
+  <script type="module" crossorigin src="/assets/js/index-Cd-v7K6z.js"></script>
+  <link rel="modulepreload" crossorigin href="/assets/js/i18n-vendor-1dPSG7N5.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/vendor-D5Bx3pIs.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/react-vendor-DySv6zka.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/react-dom-vendor-Jn7-myjn.js">
+  <link rel="modulepreload" crossorigin href="/assets/js/react-router-vendor-BXuvfdvR.js">
+  <link rel="stylesheet" crossorigin href="/assets/css/index-elmCGHju.css">
 </head>
 
 <body class="dark:bg-gray-900">
