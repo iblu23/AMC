@@ -123,7 +123,7 @@ const Home = () => {
                             </AnimatePresence>
 
                             {/* Carousel Controls */}
-                            <div className="absolute inset-x-0 bottom-8 flex justify-center gap-4 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <div className="absolute inset-x-0 bottom-8 flex justify-center gap-4 z-20">
                                 <button
                                     onClick={() => paginate(-1)}
                                     className="p-3 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/40 transition-colors"
