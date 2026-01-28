@@ -169,7 +169,7 @@ const OurCenterContent = () => {
                                 className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-6 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-1.5"
                             >
                                 <div className="max-w-2xl">
-                                    <h2 className="text-sm font-normal text-purple-800 dark:text-purple-300 uppercase tracking-widest mb-4 transition-colors duration-300">
+                                    <h2 className="text-sm font-normal text-primary-dark uppercase tracking-widest mb-4 transition-colors duration-300">
                                         Safety Standards
                                     </h2>
                                     <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
