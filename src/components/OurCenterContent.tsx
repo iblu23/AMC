@@ -108,56 +108,57 @@ const OurCenterContent = () => {
                 </div>
             </section>
 
-            {/* 2. Video Section */}
-            <section className="py-2">
-                <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8 }}
-                        className="relative"
-                    >
-                        <div className="absolute -inset-6 bg-primary/20 blur-[120px] rounded-[3rem]" />
-                        <div className="relative w-full rounded-[2.5rem] overflow-hidden shadow-3xl border border-primary/15">
-                            <div className="relative w-full pb-[56.25%] bg-black/40">
-                                <iframe
-                                    className="absolute inset-0 h-full w-full"
-                                    src="https://www.youtube.com/embed/XbMxDeFye3Y?rel=0"
-                                    title={t('ourCenter.video.title')}
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                    allowFullScreen
-                                />
-                            </div>
-                        </div>
-                    </motion.div>
-                </div>
-            </section>
-
-            {/* 3. Safety Pillars */}
-            <section className="bg-slate-50 dark:bg-slate-900/50 py-8 rounded-[3rem]">
+            {/* 2 & 3. Combined Video & Safety Section */}
+            <section className="bg-slate-50 dark:bg-slate-900/50 py-16 rounded-[3rem] overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-16">
-                        <h3 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">{t('ourCenter.safety.title')}</h3>
-                        <p className="text-slate-500 dark:text-slate-400">{t('ourCenter.safety.subtitle')}</p>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
-                        {safetyPillars.map((pillar, idx) => (
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        {/* Video Side */}
+                        <div className="lg:col-span-7">
+                            <div className="mb-8">
+                                <h3 className="text-3xl font-black text-slate-900 dark:text-white mb-4">{t('ourCenter.safety.title')}</h3>
+                                <p className="text-slate-600 dark:text-slate-400 max-w-xl">{t('ourCenter.safety.subtitle')}</p>
+                            </div>
                             <motion.div
-                                key={idx}
-                                initial={{ opacity: 0, y: 20 }}
-                                whileInView={{ opacity: 1, y: 0 }}
+                                initial={{ opacity: 0, scale: 0.95 }}
+                                whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
-                                transition={{ delay: idx * 0.1 }}
-                                className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-lg border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-colors text-center"
+                                transition={{ duration: 0.8 }}
+                                className="relative"
                             >
-                                <div className="w-14 h-14 mx-auto bg-primary/10 rounded-full flex items-center justify-center text-primary mb-4">
-                                    {pillar.icon}
+                                <div className="absolute -inset-4 bg-primary/20 blur-[80px] rounded-[2.5rem]" />
+                                <div className="relative w-full rounded-[2rem] overflow-hidden shadow-2xl border border-primary/10 aspect-video">
+                                    <iframe
+                                        className="absolute inset-0 h-full w-full"
+                                        src="https://www.youtube.com/embed/XbMxDeFye3Y?rel=0"
+                                        title={t('ourCenter.video.title')}
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowFullScreen
+                                    />
                                 </div>
-                                <h4 className="font-bold text-slate-900 dark:text-white mb-2">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
-                                <p className="text-sm text-slate-600 dark:text-slate-400">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
                             </motion.div>
-                        ))}
+                        </div>
+
+                        {/* Pillars Side */}
+                        <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                            {safetyPillars.map((pillar, idx) => (
+                                <motion.div
+                                    key={idx}
+                                    initial={{ opacity: 0, x: 20 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: idx * 0.1 }}
+                                    className="group bg-white dark:bg-slate-900 p-5 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 hover:border-primary/30 transition-all hover:shadow-md flex items-center gap-5"
+                                >
+                                    <div className="flex-shrink-0 w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+                                        {pillar.icon}
+                                    </div>
+                                    <div>
+                                        <h4 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">{t(`ourCenter.safety.pillars.${pillar.key}.title`)}</h4>
+                                        <p className="text-xs text-slate-500 dark:text-slate-400 leading-tight mt-1">{t(`ourCenter.safety.pillars.${pillar.key}.desc`)}</p>
+                                    </div>
+                                </motion.div>
+                            ))}
+                        </div>
                     </div>
                 </div>
             </section>
