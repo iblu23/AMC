@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { memo } from 'react';
+import { memo, useState, useEffect } from 'react';
 import { Sparkles, Wand2, HeartPulse, Syringe, Ear, Bone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -7,6 +7,7 @@ import { MagneticButton } from './MagneticButton';
 
 const Hero = memo(() => {
     const { t } = useTranslation();
+    const [currentIndex, setCurrentIndex] = useState(0);
 
     const specialties = [
         { icon: Wand2, labelKey: 'home.specialties.aestheticMedicine', color: 'text-rose-500' },
@@ -19,6 +20,15 @@ const Hero = memo(() => {
         { icon: Ear, labelKey: 'home.specialties.laryngology', color: 'text-emerald-500' },
         { icon: Bone, labelKey: 'home.specialties.orthopedics', color: 'text-amber-500' },
     ];
+
+    // Auto-scroll carousel effect
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setCurrentIndex((prev) => (prev + 1) % specialties.length);
+        }, 3000); // Rotate every 3 seconds
+
+        return () => clearInterval(interval);
+    }, [specialties.length]);
 
     return (
         <section
@@ -72,19 +82,19 @@ const Hero = memo(() => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, delay: 0.4 }}
-                        className="flex flex-col sm:flex-row gap-6 justify-center"
+                        className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center"
                     >
                         <MagneticButton
                             to="/kontakt"
                             variant="primary"
-                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-normal text-lg border border-primary/20 hover:bg-primary"
+                            className="w-full sm:w-auto min-w-[240px] px-8 sm:px-10 py-4 sm:py-5 bg-primary/80 text-white rounded-full transition-all font-normal text-lg border border-primary/20 hover:bg-primary text-center"
                         >
                             {t('hero.primaryCta')}
                         </MagneticButton>
                         <MagneticButton
                             to="/nasze-centrum"
                             variant="secondary"
-                            className="px-10 py-5 bg-primary/80 text-white rounded-full transition-all font-normal text-lg border border-primary/20 hover:bg-primary"
+                            className="w-full sm:w-auto min-w-[240px] px-8 sm:px-10 py-4 sm:py-5 bg-primary/80 text-white rounded-full transition-all font-normal text-lg border border-primary/20 hover:bg-primary text-center"
                         >
                             {t('hero.secondaryCta')}
                         </MagneticButton>
@@ -97,8 +107,9 @@ const Hero = memo(() => {
                         className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 max-w-3xl mx-auto"
                         style={{ perspective: '1000px' }}
                     >
-                        {specialties.map((item) => {
+                        {specialties.map((item, index) => {
                             const IconComponent = item.icon;
+                            const isActive = index === currentIndex;
                             return (
                                 <Link key={item.labelKey} to="/zabiegi">
                                     <motion.div
@@ -106,18 +117,43 @@ const Hero = memo(() => {
                                             scale: 1.1,
                                             zIndex: 10,
                                         }}
-                                        transition={{ type: 'spring', stiffness: 600, damping: 20 }}
+                                        animate={{
+                                            scale: isActive ? 1.05 : 1,
+                                            rotateY: isActive ? [0, 5, -5, 0] : 0,
+                                        }}
+                                        transition={{
+                                            type: 'spring',
+                                            stiffness: 600,
+                                            damping: 20,
+                                            rotateY: {
+                                                duration: 0.6,
+                                                ease: 'easeInOut',
+                                            },
+                                        }}
                                         className="group relative bg-white dark:bg-[#201526] flex flex-col items-center gap-3 rounded-3xl px-3 py-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 h-[120px]"
+                                        style={{
+                                            transformStyle: 'preserve-3d',
+                                        }}
                                     >
-                                        <div className="relative w-12 h-12 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
+                                        <div className="relative w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
                                             <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
-                                                <IconComponent
-                                                    className={`w-6 h-6 ${item.color}`}
-                                                    aria-hidden
-                                                />
+                                                <motion.div
+                                                    animate={
+                                                        isActive ? { rotate: [0, 10, -10, 0] } : {}
+                                                    }
+                                                    transition={{
+                                                        duration: 0.6,
+                                                        ease: 'easeInOut',
+                                                    }}
+                                                >
+                                                    <IconComponent
+                                                        className={`w-8 h-8 ${item.color}`}
+                                                        aria-hidden
+                                                    />
+                                                </motion.div>
                                             </div>
                                         </div>
-                                        <p className="text-center text-xs font-normal tracking-wide uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary">
+                                        <p className="text-center text-[10px] sm:text-xs font-normal tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors group-hover:text-primary max-w-[90px] leading-tight h-[2.5rem] flex items-center justify-center overflow-hidden">
                                             {t(item.labelKey)}
                                         </p>
                                         <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />
