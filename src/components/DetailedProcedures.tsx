@@ -9,21 +9,23 @@ const DetailedProcedures = () => {
         {
             key: 'plasticSurgery',
             icon: <Sparkles className="w-6 h-6" />,
-            image: '/images/procedures/face.png', // Main face image
+            isStack: true, // Flag for stacked layout
+            images: [
+                '/images/procedures/face_v.png',
+                '/images/procedures/breasts_v.png',
+                '/images/procedures/body_v.png'
+            ],
             subcategories: [
                 {
                     key: 'face',
-                    image: '/images/procedures/face.png',
                     items: ['silhouette', 'upperEyels', 'lowerEyels', 'nose', 'lips', 'ears', 'facelift']
                 },
                 {
                     key: 'breasts',
-                    image: '/images/procedures/breasts.png',
                     items: ['lift', 'augmentation']
                 },
                 {
                     key: 'body',
-                    image: '/images/procedures/body.png',
                     items: ['abdomen', 'thighs', 'arms']
                 }
             ]
@@ -64,20 +66,37 @@ const DetailedProcedures = () => {
                                 initial={{ opacity: 0, x: catIdx % 2 === 0 ? -30 : 30 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true, margin: "-100px" }}
-                                className="flex flex-col lg:flex-row gap-12 items-center"
+                                className="flex flex-col lg:flex-row gap-12 items-start"
                             >
-                                <div className={`w-full lg:w-1/2 ${catIdx % 2 === 1 ? 'lg:order-2' : ''}`}>
-                                    <div className="relative group">
-                                        <div className="absolute -inset-4 bg-primary/20 rounded-[3rem] blur-2xl group-hover:bg-primary/30 transition-all duration-700 opacity-50" />
-                                        <img
-                                            src={category.image}
-                                            alt={t(`proceduresDetailed.categories.${category.key}.title`)}
-                                            className="relative rounded-[2.5rem] shadow-2xl w-full aspect-[4/3] object-cover"
-                                        />
-                                    </div>
+                                <div className={`w-full lg:w-5/12 ${catIdx % 2 === 1 ? 'lg:order-2' : ''}`}>
+                                    {/* Conditional rendering for stacked images (Plastic Surgery) vs Single Image */}
+                                    {category.isStack ? (
+                                        <div className="flex flex-col gap-6">
+                                            {category.images?.map((img, idx) => (
+                                                <div key={idx} className="relative group">
+                                                    <div className={`absolute -inset-4 bg-primary/20 rounded-[2.5rem] blur-xl group-hover:bg-primary/30 transition-all duration-700 opacity-0 group-hover:opacity-100 ${idx === 1 ? 'delay-100' : ''}`} />
+                                                    <img
+                                                        src={img}
+                                                        alt={`${category.key} ${idx + 1}`}
+                                                        className="relative rounded-[2rem] shadow-xl w-full object-cover h-[300px] lg:h-[350px]"
+                                                    />
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        // Standard Single Image Layout
+                                        <div className="relative group sticky top-32">
+                                            <div className="absolute -inset-4 bg-primary/20 rounded-[3rem] blur-2xl group-hover:bg-primary/30 transition-all duration-700 opacity-50" />
+                                            <img
+                                                src={category.image}
+                                                alt={t(`proceduresDetailed.categories.${category.key}.title`)}
+                                                className="relative rounded-[2.5rem] shadow-2xl w-full aspect-[3/4] object-cover"
+                                            />
+                                        </div>
+                                    )}
                                 </div>
 
-                                <div className="w-full lg:w-1/2 space-y-8">
+                                <div className="w-full lg:w-7/12 space-y-8 sticky top-32">
                                     <div className="flex items-center gap-4 text-primary">
                                         <div className="p-3 rounded-2xl bg-primary/10">
                                             {category.icon}
