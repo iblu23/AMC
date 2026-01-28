@@ -5,6 +5,13 @@ import { useTranslation } from 'react-i18next';
 const OurCenterContent = () => {
     const { t } = useTranslation();
 
+    const importedImages = import.meta.glob('../../Gallery/*.jpg', {
+        eager: true,
+        import: 'default'
+    }) as Record<string, string>;
+
+    const galleryImages = Object.values(importedImages);
+
     // Top 5 Safety Pillars from the website
     const safetyPillars = [
         { icon: <ShieldCheck size={28} />, key: 'sanitary' },
@@ -186,11 +193,49 @@ const OurCenterContent = () => {
                         </div>
                         <div className="relative">
                             <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-blue-500/20 blur-[100px] rounded-full" />
-                            <img
-                                src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
-                                alt="Sala Operacyjna AMC"
-                                className="relative rounded-[2.5rem] shadow-2xl z-10 w-full"
-                            />
+
+                            {/* Gallery Grid for Innovation */}
+                            <div className="relative z-10 grid grid-cols-2 gap-4">
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    className="col-span-2 overflow-hidden rounded-[2.5rem] shadow-2xl h-80"
+                                >
+                                    <img
+                                        src={galleryImages[0]}
+                                        alt="Sala Operacyjna AMC"
+                                        className="w-full h-full object-cover"
+                                    />
+                                </motion.div>
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: 0.2 }}
+                                    className="overflow-hidden rounded-[2rem] shadow-xl h-48"
+                                >
+                                    <img
+                                        src={galleryImages[1]}
+                                        alt="Sprzęt Medyczny"
+                                        className="w-full h-full object-cover"
+                                    />
+                                </motion.div>
+                                <motion.div
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: 0.3 }}
+                                    className="overflow-hidden rounded-[2rem] shadow-xl h-48"
+                                >
+                                    <img
+                                        src={galleryImages[2]}
+                                        alt="Nowoczesny Sprzęt"
+                                        className="w-full h-full object-cover"
+                                    />
+                                </motion.div>
+                            </div>
+
                             {/* Decorative elements */}
                             <div className="absolute -bottom-10 -left-10 bg-white dark:bg-slate-800 p-6 rounded-2xl shadow-xl z-20 max-w-xs hidden md:block border border-slate-100 dark:border-slate-700">
                                 <div className="flex items-center gap-3 mb-2">
