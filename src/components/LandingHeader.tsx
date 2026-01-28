@@ -64,8 +64,11 @@ const LandingHeader = () => {
                     }`}>
                     <div className="flex justify-between items-center">
                         <div className="flex-shrink-0 pr-2 mr-2">
-                            <Link to="/" className="flex items-center gap-3">
-                                <img src={logo} alt="Art Medical Center" className="h-10 w-auto" />
+                            <Link to="/" className="flex items-center gap-3 group">
+                                <img src={logo} alt="Art Medical Center" className="h-10 w-auto transition-transform group-hover:scale-105" />
+                                <span className="text-gradient font-black text-xl tracking-tighter hidden xs:block">
+                                    MEDICAL CENTER
+                                </span>
                             </Link>
                         </div>
 
