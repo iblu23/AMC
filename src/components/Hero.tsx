@@ -1,20 +1,28 @@
 import { motion } from 'framer-motion';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, Wand2, HeartPulse, Syringe, Ear, Bone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const Hero = () => {
     const { t } = useTranslation();
 
+    const specialties = [
+        { icon: Wand2, labelKey: 'home.specialties.aestheticMedicine' },
+        { icon: HeartPulse, labelKey: 'home.specialties.cosmeticSurgery' },
+        { icon: Syringe, labelKey: 'home.specialties.generalSurgery' },
+        { icon: Ear, labelKey: 'home.specialties.laryngology' },
+        { icon: Bone, labelKey: 'home.specialties.orthopedics' }
+    ];
+
     return (
         <section id="start" className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-gradient-medical">
             {/* Background Decorations */}
             <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
                 <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
-                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-400/10 blur-[120px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
+                <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse" style={{ animationDelay: '2s' }} />
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 relative z-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
                 <div className="text-center">
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
@@ -66,15 +74,36 @@ const Hero = () => {
                             {t('hero.secondaryCta')}
                         </Link>
                     </motion.div>
+
+                    <motion.div
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.6 }}
+                        className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5 max-w-3xl mx-auto"
+                    >
+                        {specialties.map((item) => {
+                            const IconComponent = item.icon;
+                            return (
+                                <div
+                                    key={item.labelKey}
+                                    className="group relative flex flex-col items-center gap-3 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/40 dark:border-white/10 shadow-xl shadow-primary/5 backdrop-blur-md px-3 py-5"
+                                >
+                                    <div className="relative w-10 h-10 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition">
+                                        <div className="absolute inset-0 flex items-center justify-center bg-white/60 dark:bg-[#201526]/60">
+                                            <IconComponent className="w-5 h-5 text-primary" aria-hidden />
+                                        </div>
+                                    </div>
+                                    <p className="text-center text-xs font-semibold tracking-wide uppercase text-[#5a4565] dark:text-slate-300">
+                                        {t(item.labelKey)}
+                                    </p>
+                                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/10 via-transparent to-[#d7c1e4]/25 opacity-0 group-hover:opacity-100 transition" />
+                                </div>
+                            );
+                        })}
+                    </motion.div>
                 </div>
             </div>
 
-            {/* Float decorations */}
-            <div className="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce opacity-50 dark:text-white">
-                <div className="w-6 h-10 rounded-full border-2 border-slate-400 dark:border-slate-600 flex justify-center p-1">
-                    <div className="w-1.5 h-1.5 bg-slate-400 dark:bg-slate-600 rounded-full animate-scroll" />
-                </div>
-            </div>
         </section>
     );
 };

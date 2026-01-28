@@ -23,9 +23,9 @@ const Staff = () => {
     ];
 
     return (
-        <section id="zespol" className="py-24 bg-white relative">
+        <section id="zespol" className="py-6 bg-background relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="text-center mb-16">
+                <div className="text-center mb-6">
                     <motion.h2
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -35,7 +35,7 @@ const Staff = () => {
                         Nasz <span className="text-primary">Zespół</span>
                     </motion.h2>
                     <div className="h-1 w-20 bg-gradient-purple mx-auto rounded-full mb-6" />
-                    <p className="text-purple-700 max-w-2xl mx-auto">
+                    <p className="text-[#5a4565] max-w-2xl mx-auto">
                         Poznaj naszych ekspertów, którzy z pasją dbają o Twoje zdrowie i wygląd.
                     </p>
                 </div>
@@ -50,7 +50,7 @@ const Staff = () => {
                             transition={{ delay: index * 0.1 }}
                             className="group"
                         >
-                            <div className="relative overflow-hidden rounded-3xl aspect-[3/4] mb-6 shadow-xl">
+                            <div className="relative overflow-hidden rounded-3xl aspect-[3/4] mb-6 shadow-xl border border-primary/10 bg-card">
                                 <img
                                     src={member.image}
                                     alt={member.name}
@@ -61,7 +61,7 @@ const Staff = () => {
                                 </div>
                             </div>
                             <h3 className="text-xl font-bold text-primary mb-1">{member.name}</h3>
-                            <p className="text-primary font-medium">{member.role}</p>
+                            <p className="text-[#5a4565] font-medium">{member.role}</p>
                         </motion.div>
                     ))}
                 </div>

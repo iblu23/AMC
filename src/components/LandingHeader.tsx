@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import ThemeSwitcher from './ThemeSwitcher';
+import logo from '../../icons/logo.png';
 
 const LandingHeader = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -47,17 +48,16 @@ const LandingHeader = () => {
 
     return (
         <header
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'py-4' : 'py-6'
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-medical/80 backdrop-blur-sm ${scrolled ? 'py-4 shadow-lg shadow-primary/10' : 'py-6'
                 }`}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className={`rounded-full transition-all duration-300 ${scrolled ? 'glass px-6 py-2' : 'bg-transparent py-2'
                     }`}>
                     <div className="flex justify-between items-center">
-                        <div className="flex-shrink-0">
-                            <Link to="/" className="text-2xl font-black text-primary tracking-tighter flex items-center gap-2">
-                                <span className="w-8 h-8 rounded-lg bg-primary text-white flex items-center justify-center text-sm">AMC</span>
-                                <span className="hidden sm:inline dark:text-white">MEDICAL <span className="text-primary font-light">CENTER</span></span>
+                        <div className="flex-shrink-0 pr-2 mr-2">
+                            <Link to="/" className="flex items-center gap-3">
+                                <img src={logo} alt="Art Medical Center" className="h-10 w-auto" />
                             </Link>
                         </div>
 

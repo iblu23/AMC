@@ -6,35 +6,35 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --primary: 262.1 83.3% 57.8%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --background: 290 40% 97%;
+    --foreground: 287 24% 18%;
+    --primary: 291 24% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 289 34% 92%;
+    --secondary-foreground: 288 32% 25%;
+    --muted: 289 28% 88%;
+    --muted-foreground: 291 20% 38%;
+    --accent: 285 30% 68%;
+    --accent-foreground: 288 38% 15%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --border: 214.3 31.8% 91.4%;
+    --card-foreground: 287 24% 18%;
+    --border: 288 30% 85%;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --primary: 263.4 70% 50.4%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
+    --background: 287 32% 12%;
+    --foreground: 291 30% 92%;
+    --primary: 291 35% 70%;
+    --primary-foreground: 292 32% 12%;
+    --secondary: 286 28% 20%;
+    --secondary-foreground: 289 32% 88%;
+    --muted: 286 25% 24%;
+    --muted-foreground: 288 20% 70%;
+    --accent: 289 38% 48%;
+    --accent-foreground: 0 0% 100%;
+    --card: 287 32% 14%;
+    --card-foreground: 291 30% 92%;
+    --border: 288 22% 28%;
   }
 }
 
@@ -63,11 +63,11 @@
 }
 
 .bg-gradient-medical {
-  @apply bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950;
+  @apply bg-gradient-to-br from-[#efe7f4] via-[#fbf9fd] to-[#e4d8ed] dark:from-[#1c1222] dark:via-[#170f1d] dark:to-[#22142a];
 }
 
 .text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600 dark:from-blue-400 dark:to-purple-400;
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-[#b99cc9] dark:from-[#d0b9dc] dark:to-primary;
 }
 
 .perspective-1000 {

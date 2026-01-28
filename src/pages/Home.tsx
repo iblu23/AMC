@@ -1,25 +1,39 @@
-import { motion } from 'framer-motion';
+import { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import aestheticMedicineIcon from '../../icons/aesthetic medicine.png';
-import cosmeticSurgeryIcon from '../../icons/cosmetic surgery.png';
-import generalSurgeryIcon from '../../icons/general surgery.png';
-import laryngologyIcon from '../../icons/laryngology.png';
-import orthopedicsIcon from '../../icons/orthopedics.png';
-import drSliwinskiPortrait from '../../icons/artursliwinskiopis.png';
 import Hero from '../components/Hero';
 
 const Home = () => {
     const { t } = useTranslation();
 
-    const specialties = [
-        { src: aestheticMedicineIcon, labelKey: 'home.specialties.aestheticMedicine' },
-        { src: cosmeticSurgeryIcon, labelKey: 'home.specialties.cosmeticSurgery' },
-        { src: generalSurgeryIcon, labelKey: 'home.specialties.generalSurgery' },
-        { src: laryngologyIcon, labelKey: 'home.specialties.laryngology' },
-        { src: orthopedicsIcon, labelKey: 'home.specialties.orthopedics' }
-    ];
+    const featuredImages = useMemo(() => {
+        const imports = import.meta.glob('../../Gallery/*.jpg', {
+            eager: true,
+            import: 'default'
+        }) as Record<string, string>;
+
+        return Object.keys(imports)
+            .sort()
+            .map((key) => imports[key]);
+    }, []);
+
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+    useEffect(() => {
+        if (featuredImages.length <= 1) {
+            return;
+        }
+
+        const interval = window.setInterval(() => {
+            setCurrentImageIndex((prev) => (prev + 1) % featuredImages.length);
+        }, 5000);
+
+        return () => window.clearInterval(interval);
+    }, [featuredImages.length]);
+
+    const currentFeatureImage = featuredImages.length > 0 ? featuredImages[currentImageIndex % featuredImages.length] : '';
 
     const featuredProcedures = [
         {
@@ -45,40 +59,13 @@ const Home = () => {
     ];
 
     return (
-        <div className="pt-16">
+        <div className="pt-4">
             {/* Hero Section */}
             <Hero />
 
             {/* Section 1: About AMC Plastic Surgery Clinic */}
-            <section className="py-16 bg-white dark:bg-slate-950">
+            <section className="py-4 bg-background">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 mb-12"
-                    >
-                        {specialties.map((item) => (
-                            <div
-                                key={item.labelKey}
-                                className="group relative flex flex-col items-center gap-4 rounded-3xl bg-white/70 dark:bg-slate-900/70 border border-white/40 dark:border-white/10 shadow-xl shadow-primary/5 backdrop-blur-md px-4 py-6"
-                            >
-                                <div className="relative w-16 h-16 rounded-2xl overflow-hidden ring-2 ring-primary/10 group-hover:ring-primary/40 transition">
-                                    <img
-                                        src={item.src}
-                                        alt={t(item.labelKey)}
-                                        className="w-full h-full object-cover"
-                                    />
-                                </div>
-                                <p className="text-center text-xs font-semibold tracking-wide uppercase text-slate-600 dark:text-slate-300">
-                                    {t(item.labelKey)}
-                                </p>
-                                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-blue-500/10 opacity-0 group-hover:opacity-100 transition" />
-                            </div>
-                        ))}
-                    </motion.div>
-
                     {/* Two-column grid layout */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         {/* Left Panel - Statistics & Highlights */}
@@ -89,11 +76,20 @@ const Home = () => {
                             transition={{ duration: 0.8 }}
                             className="relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px]"
                         >
-                            <img
-                                src={drSliwinskiPortrait}
-                                alt="Dr n. med. Artur Śliwiński"
-                                className="w-full h-full object-cover object-top absolute inset-0"
-                            />
+                            <AnimatePresence mode="wait">
+                                {currentFeatureImage && (
+                                    <motion.img
+                                        key={currentFeatureImage}
+                                        src={currentFeatureImage}
+                                        alt={`AMC gallery slide ${currentImageIndex + 1}`}
+                                        className="w-full h-full object-cover object-top absolute inset-0"
+                                        initial={{ opacity: 0, scale: 1.05 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.95 }}
+                                        transition={{ duration: 0.8 }}
+                                    />
+                                )}
+                            </AnimatePresence>
                             {/* Overlay gradient for better text readability if we decide to add text over image later, or just for style */}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
                         </motion.div>
@@ -104,20 +100,21 @@ const Home = () => {
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.8 }}
-                            className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-slate-950 to-slate-900 text-white shadow-2xl"
+                            className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-r from-[#2a1733] via-[#1f0f27] to-[#140819] text-white shadow-2xl"
                         >
+                            <div className="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_top_right,_rgba(215,193,228,0.35),_transparent_55%)]" />
                             <div className="relative z-10 flex min-h-[400px] items-center justify-end px-6 py-12">
-                                <div className="w-full rounded-[2rem] border border-white/15 bg-slate-900/75 p-8 backdrop-blur-xl shadow-2xl">
+                                <div className="w-full rounded-[2rem] border border-white/10 bg-white/10 p-8 backdrop-blur-xl shadow-2xl">
                                     <div className="space-y-4">
                                         <div className="space-y-2">
                                             <h2 className="text-xs font-bold text-primary uppercase tracking-[0.3em]">
                                                 {t('home.about.tag')}
                                             </h2>
-                                            <h3 className="text-3xl md:text-4xl font-black tracking-tight">
+                                            <h3 className="text-3xl md:text-4xl font-black tracking-tight text-white">
                                                 {t('home.about.title')}
                                             </h3>
                                         </div>
-                                        <div className="space-y-4 text-sm md:text-base leading-relaxed text-slate-100/90">
+                                        <div className="space-y-4 text-sm md:text-base leading-relaxed text-[#e7dff0]">
                                             <p>
                                                 {t('home.about.paragraph1')}
                                             </p>
@@ -127,7 +124,7 @@ const Home = () => {
                                         </div>
                                         <Link
                                             to="/nasze-centrum"
-                                            className="inline-flex items-center gap-3 self-start rounded-full bg-white/10 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-white/20"
+                                            className="inline-flex items-center gap-3 self-start rounded-full bg-card px-6 py-3 text-xs font-semibold uppercase tracking-widest text-primary transition hover:bg-primary/10"
                                         >
                                             {t('buttons.readMore')} <ArrowRight size={16} />
                                         </Link>
@@ -140,9 +137,9 @@ const Home = () => {
             </section>
 
             {/* Section 2: We Especially Recommend */}
-            <section className="py-24 bg-slate-50 dark:bg-slate-900">
+            <section className="py-6 bg-slate-50 dark:bg-slate-900">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="text-center mb-16">
+                    <div className="text-center mb-4">
                         <h2 className="text-sm font-bold text-primary uppercase tracking-[0.3em] mb-4">
                             {t('home.recommended.tag')}
                         </h2>
@@ -165,7 +162,7 @@ const Home = () => {
                             >
                                 <Link
                                     to={procedure.link}
-                                    className="group block bg-white dark:bg-slate-800 rounded-[2rem] overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]"
+                                    className="group block bg-card rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 hover:border-primary/30 transition-all duration-300 hover:scale-[1.02]"
                                 >
                                     <div className="relative h-64 overflow-hidden">
                                         <img

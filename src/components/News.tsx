@@ -24,7 +24,7 @@ const News = () => {
     ];
 
     return (
-        <section id="aktualnosci" className="py-24 bg-purple-light text-primary">
+        <section id="aktualnosci" className="py-6 bg-background text-primary">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
                     <div>
@@ -58,7 +58,7 @@ const News = () => {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
-                            className="group block"
+                            className="group block bg-card rounded-3xl shadow-lg border border-primary/10 hover:border-primary/30 transition-colors"
                         >
                             <div className="relative overflow-hidden rounded-3xl aspect-[4/3] mb-6">
                                 <img
@@ -72,13 +72,13 @@ const News = () => {
                                     {item.date}
                                 </div>
                             </div>
-                            <h3 className="text-xl font-bold mb-3 group-hover:text-primary transition-colors">
+                            <h3 className="px-6 text-xl font-bold mb-3 group-hover:text-primary transition-colors">
                                 {item.title}
                             </h3>
-                            <p className="text-purple-700 text-sm leading-relaxed mb-4">
+                            <p className="px-6 text-[#5a4565] text-sm leading-relaxed mb-4">
                                 {item.excerpt}
                             </p>
-                            <span className="text-sm font-medium text-primary flex items-center gap-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                            <span className="px-6 pb-6 text-sm font-medium text-primary flex items-center gap-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                                 Czytaj więcej <ArrowRight size={16} />
                             </span>
                         </motion.a>

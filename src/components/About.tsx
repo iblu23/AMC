@@ -10,7 +10,7 @@ const About = () => {
     ];
 
     return (
-        <section id="nasze-centrum" className="py-24 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
+        <section id="nasze-centrum" className="py-6 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
                     <motion.div
@@ -53,18 +53,17 @@ const About = () => {
                         transition={{ duration: 0.8 }}
                         className="relative"
                     >
-                        <div className="absolute -inset-4 bg-primary/20 blur-[100px] rounded-[3rem]" />
-                        <div className="grid grid-cols-2 gap-4 relative">
-                            <img
-                                src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
-                                alt="Klinika 1"
-                                className="rounded-[2rem] shadow-2xl h-80 w-full object-cover translate-y-8"
-                            />
-                            <img
-                                src="https://images.unsplash.com/photo-1516549655169-df83a0774514?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80"
-                                alt="Klinika 2"
-                                className="rounded-[2rem] shadow-2xl h-80 w-full object-cover"
-                            />
+                        <div className="absolute -inset-6 bg-primary/20 blur-[120px] rounded-[3rem]" />
+                        <div className="relative w-full rounded-[2.5rem] overflow-hidden shadow-3xl border border-primary/15">
+                            <div className="relative w-full pb-[56.25%] bg-black/40">
+                                <iframe
+                                    className="absolute inset-0 h-full w-full"
+                                    src="https://www.youtube.com/embed/XbMxDeFye3Y?rel=0"
+                                    title="Wideo Art Medical Center"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowFullScreen
+                                />
+                            </div>
                         </div>
                     </motion.div>
                 </div>

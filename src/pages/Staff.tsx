@@ -1,32 +1,24 @@
+import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 
 const StaffPage = () => {
-    const specialists = [
-        {
-            name: 'Dr n. med. Jan Kowalski',
-            role: 'Chirurg Plastyczny',
-            image: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-            bio: 'Specjalista z ponad 20-letnim doświadczeniem w chirurgii rekonstrukcyjnej i estetycznej.'
-        },
-        {
-            name: 'Lek. med. Anna Nowak',
-            role: 'Medycyna Estetyczna',
-            image: 'https://images.unsplash.com/photo-1594824476967-48c8b964273f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-            bio: 'Ekspertka w dziedzinie nieinwazyjnych metod odmładzania i rewitalizacji skóry.'
-        },
-        {
-            name: 'Dr n. med. Paweł Wiśniewski',
-            role: 'Dermatolog',
-            image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-            bio: 'Specjalizuje się w diagnostyce zmian skórnych oraz laseroterapii dermatologicznej.'
-        },
-        {
-            name: 'Mgr Maria Lewandowska',
-            role: 'Kosmetolog',
-            image: 'https://images.unsplash.com/photo-1559839734-2b71f1e59816?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80',
-            bio: 'Pasjonatka nowoczesnej kosmetologii i terapii łączonych w pielęgnacji cery.'
-        }
-    ];
+    const teamImages = useMemo(() => {
+        const imports = import.meta.glob('../../team/*.jpg', {
+            eager: true,
+            import: 'default'
+        }) as Record<string, string>;
+
+        return Object.keys(imports)
+            .sort()
+            .map((key) => imports[key]);
+    }, []);
+
+    const specialists = teamImages.map((image, index) => ({
+        name: `Specjalista AMC ${index + 1}`,
+        role: 'Ekspert AMC',
+        image,
+        bio: 'Członek zespołu Art Medical Center dbający o najwyższy standard opieki nad pacjentem.'
+    }));
 
     return (
         <div className="pt-32 pb-24 min-h-screen bg-white dark:bg-slate-950">
@@ -48,19 +40,19 @@ const StaffPage = () => {
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
                             transition={{ delay: i * 0.1 }}
-                            className="group relative overflow-hidden rounded-3xl bg-slate-100 dark:bg-slate-900 shadow-lg"
+                            className="group relative overflow-hidden rounded-3xl bg-[#f4eef8] dark:bg-[#1d101f] border border-[#e1d3eb]/60 dark:border-[#3a2444] shadow-lg"
                         >
                             <img
                                 src={member.image}
                                 alt={member.name}
-                                className="w-full h-80 object-cover grayscale group-hover:grayscale-0 transition-all duration-500 transform group-hover:scale-110"
+                                className="w-full h-80 object-cover transition-all duration-500 transform group-hover:scale-110"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6">
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex flex-col justify-end p-6 backdrop-blur-sm">
                                 <h3 className="text-white font-bold text-xl">{member.name}</h3>
                                 <p className="text-primary font-medium mb-2">{member.role}</p>
-                                <p className="text-gray-300 text-sm">{member.bio}</p>
+                                <p className="text-gray-200 text-sm">{member.bio}</p>
                             </div>
-                            <div className="p-6 bg-white dark:bg-slate-900 group-hover:hidden">
+                            <div className="p-6 bg-white/70 dark:bg-[#271732] group-hover:hidden">
                                 <h3 className="text-slate-900 dark:text-white font-bold text-xl">{member.name}</h3>
                                 <p className="text-primary font-medium">{member.role}</p>
                             </div>
