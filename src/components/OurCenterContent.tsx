@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope } from 'lucide-react';
+import { ShieldCheck, MonitorPlay, Thermometer, UserCheck, Microscope, Building2, Wifi, BedDouble, Stethoscope, Droplets } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const OurCenterContent = () => {
@@ -43,7 +43,7 @@ const OurCenterContent = () => {
 
     // Top 5 Safety Pillars from the website - Updated to match Innovation icon style
     const safetyPillars = [
-        { icon: <ShieldCheck className="text-emerald-500" size={32} />, key: 'sanitary' },
+        { icon: <Droplets className="text-emerald-500" size={32} />, key: 'sanitary' },
         { icon: <UserCheck className="text-blue-500" size={32} />, key: 'verification' },
         { icon: <BedDouble className="text-rose-500" size={32} />, key: 'isolation' },
         { icon: <Stethoscope className="text-purple-500" size={32} />, key: 'staff' },
