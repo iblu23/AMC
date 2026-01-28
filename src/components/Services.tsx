@@ -40,7 +40,7 @@ const Services = () => {
                             <span className="text-gradient">{t('services.section.titleHighlight')}</span>
                         </h3>
                     </div>
-                    <Link to="/zabiegi" className="px-8 py-4 bg-white/70 dark:bg-[#24152d] text-foreground dark:text-white rounded-2xl font-bold border border-[#d8c8e1] dark:border-[#382243] hover:bg-primary hover:text-primary-foreground transition-all">
+                    <Link to="/zabiegi" className="btn-premium inline-flex items-center gap-3 px-8 py-4 bg-primary/80 text-white rounded-full font-bold uppercase tracking-widest text-sm shadow-lg shadow-primary/20 transition-all">
                         {t('services.section.allButton')}
                     </Link>
                 </div>
