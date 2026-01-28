@@ -194,7 +194,7 @@ const OurCenterContent = () => {
             {/* 5. Technology Grid */}
             <section className="relative overflow-hidden">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div>
                             <h2 className="text-primary font-bold tracking-widest uppercase mb-4">{t('ourCenter.innovation.tag')}</h2>
                             <h3 className="text-4xl font-black text-slate-900 dark:text-white mb-8 whitespace-pre-line">
