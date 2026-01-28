@@ -64,9 +64,9 @@ const Hero = memo(() => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
                 <div className="text-center">
                     <motion.h1
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.8 }}
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, ease: 'easeOut' }}
                         className="text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-8 tracking-tighter leading-[1.1]"
                     >
                         {t('hero.headline.line1Start')}{' '}
@@ -77,7 +77,7 @@ const Hero = memo(() => {
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
+                        transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
                         className="text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-12 max-w-3xl mx-auto leading-relaxed subpixel-antialiased"
                     >
                         {t('hero.description')}
@@ -86,7 +86,7 @@ const Hero = memo(() => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.4 }}
+                        transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
                         className="flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center"
                     >
                         <MagneticButton
@@ -108,7 +108,7 @@ const Hero = memo(() => {
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.6 }}
+                        transition={{ duration: 0.8, delay: 0.6, ease: 'easeOut' }}
                         className="mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-6 max-w-4xl mx-auto"
                         style={{ perspective: '1000px' }}
                     >

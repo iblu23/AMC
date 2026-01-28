@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-
 const Staff = () => {
     const team = [
         {
@@ -26,14 +24,7 @@ const Staff = () => {
         <section id="zespol" className="py-6 bg-background relative">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-6">
-                    <motion.h2
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="text-3xl lg:text-4xl font-black text-primary mb-4"
-                    >
-                        Our Team
-                    </motion.h2>
+                    <h2 className="text-3xl lg:text-4xl font-black text-primary mb-4">Our Team</h2>
                     <div className="h-1 w-20 bg-gradient-to-r from-primary to-[#b99cc9] mx-auto rounded-full mb-6" />
                     <p className="text-[#5a4565] max-w-2xl mx-auto">
                         Poznaj naszych ekspertów, którzy z pasją dbają o Twoje zdrowie i wygląd.
@@ -42,14 +33,7 @@ const Staff = () => {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
                     {team.map((member, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                            className="group"
-                        >
+                        <div key={index} className="group">
                             <div className="relative overflow-hidden rounded-3xl aspect-[3/4] mb-6 shadow-xl border border-primary/10 bg-card">
                                 <img
                                     src={member.image}
@@ -64,7 +48,7 @@ const Staff = () => {
                             </div>
                             <h3 className="text-xl font-normal text-primary mb-1">{member.name}</h3>
                             <p className="text-[#5a4565] font-medium">{member.role}</p>
-                        </motion.div>
+                        </div>
                     ))}
                 </div>
             </div>

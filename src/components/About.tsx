@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Target, Users, Award } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -24,12 +23,7 @@ const About = () => {
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-                    <motion.div
-                        initial={{ opacity: 0, x: -30 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8 }}
-                    >
+                    <div>
                         <h2 className="text-sm font-normal text-primary uppercase tracking-[0.3em] mb-4">
                             Nasze Centrum
                         </h2>
@@ -64,15 +58,9 @@ const About = () => {
                         >
                             Poznaj naszą historię <span>→</span>
                         </Link>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8 }}
-                        className="relative"
-                    >
+                    <div className="relative">
                         <div className="absolute -inset-6 bg-primary/20 blur-[120px] rounded-[3rem]" />
                         <div className="relative w-full rounded-[2.5rem] overflow-hidden shadow-3xl border border-primary/15">
                             <div className="relative w-full pb-[56.25%] bg-black/40">
@@ -85,7 +73,7 @@ const About = () => {
                                 />
                             </div>
                         </div>
-                    </motion.div>
+                    </div>
                 </div>
             </div>
         </section>

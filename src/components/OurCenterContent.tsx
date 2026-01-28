@@ -115,27 +115,24 @@ const OurCenterContent = () => {
     return (
         <div className="space-y-8">
             {/* 1. Intro & Mission */}
-            <section className="relative pb-4">
+            <section className="relative pb-8 overflow-visible">
                 <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
                     <motion.h1
-                        initial={{ opacity: 0, scale: 0.95 }}
-                        whileInView={{ opacity: 1, scale: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8 }}
-                        className="text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-2 tracking-normal leading-tight text-center overflow-visible py-2"
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, ease: 'easeOut' }}
+                        className="text-6xl md:text-8xl font-black text-slate-900 dark:text-white mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-4 min-h-[1.2em]"
                     >
                         {introTitleSegments.map((segment, index) => (
                             <span key={segment + index}>
                                 {index === 1 ? (
-                                    <span className="text-gradient inline-block align-baseline">
-                                        {segment}
-                                    </span>
+                                    <span className="text-gradient inline-block">{segment}</span>
                                 ) : (
-                                    <span className="inline-block align-baseline">{segment}</span>
+                                    <span className="inline-block">{segment}</span>
                                 )}
                                 {index < introTitleSegments.length - 1 && (
                                     <span
-                                        className={`inline-block align-baseline ${index === 1 ? 'text-gradient' : ''}`}
+                                        className={`inline-block ${index === 1 ? 'text-gradient' : ''}`}
                                     >
                                         .
                                     </span>
@@ -146,9 +143,8 @@ const OurCenterContent = () => {
                     </motion.h1>
                     <motion.p
                         initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
                         className="text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center"
                     >
                         {t('ourCenter.intro.mission')}
@@ -163,10 +159,6 @@ const OurCenterContent = () => {
                         {/* Video Side */}
                         <div className="lg:col-span-7 flex flex-col">
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.6, delay: 0.2 }}
                                 whileHover={{
                                     scale: 1.02,
                                     zIndex: 10,
@@ -186,13 +178,7 @@ const OurCenterContent = () => {
                                 </div>
                                 <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                             </motion.div>
-                            <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.8 }}
-                                className="relative flex-1"
-                            >
+                            <div className="relative flex-1">
                                 <div className="absolute -inset-4 bg-primary/20 blur-[80px] rounded-[2.5rem]" />
                                 <div className="relative w-full h-full rounded-[2rem] overflow-hidden border border-primary/10 aspect-video">
                                     <iframe
@@ -203,7 +189,7 @@ const OurCenterContent = () => {
                                         allowFullScreen
                                     />
                                 </div>
-                            </motion.div>
+                            </div>
                         </div>
 
                         {/* Pillars Side */}
@@ -211,15 +197,6 @@ const OurCenterContent = () => {
                             {safetyPillars.map((pillar, idx) => (
                                 <motion.div
                                     key={idx}
-                                    initial={{ opacity: 0, x: 20 }}
-                                    whileInView={{ opacity: 1, x: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{
-                                        type: 'spring',
-                                        stiffness: 600,
-                                        damping: 20,
-                                        delay: idx * 0.1,
-                                    }}
                                     whileHover={{
                                         scale: 1.05,
                                         zIndex: 10,
@@ -271,10 +248,6 @@ const OurCenterContent = () => {
                         {facilityStats.map((stat, idx) => (
                             <motion.div
                                 key={idx}
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ type: 'spring', stiffness: 600, damping: 20 }}
                                 whileHover={{
                                     scale: 1.05,
                                     zIndex: 10,
@@ -301,10 +274,6 @@ const OurCenterContent = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div>
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.95 }}
-                                whileInView={{ opacity: 1, scale: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.6, delay: 0.2 }}
                                 whileHover={{
                                     scale: 1.05,
                                     zIndex: 10,
@@ -327,15 +296,6 @@ const OurCenterContent = () => {
                                 {techFeatures.map((tech, idx) => (
                                     <motion.div
                                         key={idx}
-                                        initial={{ opacity: 0, x: -20 }}
-                                        whileInView={{ opacity: 1, x: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{
-                                            type: 'spring',
-                                            stiffness: 600,
-                                            damping: 20,
-                                            delay: idx * 0.1,
-                                        }}
                                         whileHover={{
                                             scale: 1.05,
                                             zIndex: 10,
@@ -386,7 +346,6 @@ const OurCenterContent = () => {
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[0]}
-                                            initial={{ opacity: 0, scale: 1.1 }}
                                             animate={{ opacity: 1, scale: 1 }}
                                             exit={{ opacity: 0, scale: 0.95 }}
                                             transition={{ duration: 1 }}
@@ -404,7 +363,6 @@ const OurCenterContent = () => {
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[1]}
-                                            initial={{ opacity: 0, x: 20 }}
                                             animate={{ opacity: 1, x: 0 }}
                                             exit={{ opacity: 0, x: -20 }}
                                             transition={{ duration: 0.8 }}
@@ -421,7 +379,6 @@ const OurCenterContent = () => {
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[2]}
-                                            initial={{ opacity: 0, x: -20 }}
                                             animate={{ opacity: 1, x: 0 }}
                                             exit={{ opacity: 0, x: 20 }}
                                             transition={{ duration: 0.8 }}
@@ -438,7 +395,6 @@ const OurCenterContent = () => {
                                     <AnimatePresence mode="wait">
                                         <motion.img
                                             key={currentSet[3]}
-                                            initial={{ opacity: 0, scale: 1.1 }}
                                             animate={{ opacity: 1, scale: 1 }}
                                             exit={{ opacity: 0, scale: 0.95 }}
                                             transition={{ duration: 1 }}

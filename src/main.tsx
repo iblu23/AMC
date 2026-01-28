@@ -16,6 +16,23 @@ if (import.meta.env.PROD && import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true
     });
 }
 
+// Register service worker for caching and offline support
+if (import.meta.env.PROD) {
+    import('./utils/serviceWorkerRegistration').then(({ registerServiceWorker }) => {
+        registerServiceWorker();
+    });
+}
+
+// Initialize performance monitoring
+if (typeof window !== 'undefined') {
+    import('./utils/performance').then(() => {
+        // Performance monitoring starts automatically
+        if (import.meta.env.DEV) {
+            console.log('Performance monitoring initialized');
+        }
+    });
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
         <QueryClientProvider client={queryClient}>

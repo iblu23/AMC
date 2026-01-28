@@ -361,10 +361,6 @@ const Services = memo(() => {
             className="py-0 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] overflow-hidden mb-6"
         >
             <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.2 }}
                 whileHover={{
                     scale: 1.02,
                     zIndex: 10,
@@ -464,7 +460,6 @@ const Services = memo(() => {
                                 return (
                                     <motion.div
                                         key={`${serviceIndex}-${currentIndex}`}
-                                        initial={{ opacity: 0, scale: 0.8 }}
                                         animate={getCardStyle(position)}
                                         exit={{ opacity: 0, scale: 0.8 }}
                                         transition={{

@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { newsItems, sortNewsByDate } from '../data/newsData';
@@ -16,36 +15,22 @@ const News = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
                     <div>
-                        <motion.h2
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            className="text-4xl md:text-5xl font-normal mb-4"
-                        >
-                            {t('news.title')}
-                        </motion.h2>
+                        <h2 className="text-4xl md:text-5xl font-normal mb-4">{t('news.title')}</h2>
                         <div className="h-1 w-20 bg-gradient-purple rounded-full" />
                     </div>
-                    <motion.a
+                    <a
                         href="/aktualnosci"
-                        initial={{ opacity: 0, x: 20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
                         className="text-primary hover:text-primary/80 flex items-center gap-2 transition-colors font-normal uppercase tracking-wider text-sm"
                     >
                         {t('news.seeAll')} <ArrowRight size={20} />
-                    </motion.a>
+                    </a>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {topNewsItems.map((item, index) => (
-                        <motion.div
+                    {topNewsItems.map((item) => (
+                        <div
                             key={item.key}
                             onClick={() => setSelectedItem(item)}
-                            initial={{ opacity: 0, y: 30 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
                             className="group cursor-pointer block bg-card rounded-3xl shadow-lg border border-primary/10 hover:border-primary/30 transition-colors"
                         >
                             <div className="relative overflow-hidden rounded-3xl aspect-[4/3] mb-6">
@@ -69,7 +54,7 @@ const News = () => {
                             <span className="px-6 pb-6 text-sm font-medium text-primary flex items-center gap-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
                                 {t('news.readMore')} <ArrowRight size={16} />
                             </span>
-                        </motion.div>
+                        </div>
                     ))}
                 </div>
 

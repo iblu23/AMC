@@ -27,31 +27,21 @@ const Gallery = () => {
         <section id="galeria" className="py-6 bg-background relative overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12">
-                    <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.6 }}
-                        className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-4"
-                    >
+                    <div className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-4">
                         <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
                             {t('gallery.title')}{' '}
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">
                                 {t('gallery.titleHighlight')}
                             </span>
                         </h2>
-                    </motion.div>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
                     {images.map((img, index) => (
-                        <motion.div
+                        <div
                             key={index}
                             onClick={() => setSelectedImageIndex(index)}
-                            initial={{ opacity: 0, scale: 0.9 }}
-                            whileInView={{ opacity: 1, scale: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.05 }}
                             className="relative aspect-square overflow-hidden rounded-3xl cursor-pointer group shadow-lg hover:shadow-2xl transition-all duration-500"
                         >
                             <img
@@ -73,7 +63,7 @@ const Gallery = () => {
                                     </span>
                                 </motion.button>
                             </div>
-                        </motion.div>
+                        </div>
                     ))}
                 </div>
             </div>

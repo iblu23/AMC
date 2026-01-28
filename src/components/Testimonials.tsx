@@ -83,10 +83,6 @@ const Testimonials = () => {
         <section className="py-3 md:py-5 bg-gradient-to-b from-white to-gray-50">
             <div className="container mx-auto px-4 md:px-6">
                 <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: 0.2 }}
                     whileHover={{
                         scale: 1.02,
                         zIndex: 10,

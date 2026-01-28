@@ -175,28 +175,15 @@ const DetailedProcedures = () => {
     return (
         <section className="py-6 bg-background overflow-hidden">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <motion.div
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6 }}
-                    className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16"
-                >
+                <div className="security-pillar-card px-8 sm:px-10 py-8 rounded-3xl text-center mx-auto bg-white dark:bg-[#201526] border border-primary/10 ring-1 ring-primary/10 shadow-lg shadow-primary/10 mb-16">
                     <h2 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent leading-tight py-2">
                         {t('proceduresDetailed.title')}
                     </h2>
-                </motion.div>
+                </div>
 
                 <div className="space-y-6">
                     {categories.map((category) => (
-                        <motion.div
-                            id={category.key}
-                            key={category.key}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: '-50px' }}
-                            className="scroll-mt-24"
-                        >
+                        <div id={category.key} key={category.key} className="scroll-mt-24">
                             {/* Category Header - Accordion Trigger */}
                             <button
                                 onClick={() => handleCategoryToggle(category.key)}
@@ -231,7 +218,6 @@ const DetailedProcedures = () => {
                             <AnimatePresence initial={false}>
                                 {expandedCategory.includes(category.key) && (
                                     <motion.div
-                                        initial={{ height: 0, opacity: 0 }}
                                         animate={{ height: 'auto', opacity: 1 }}
                                         exit={{ height: 0, opacity: 0 }}
                                         transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
@@ -409,7 +395,7 @@ const DetailedProcedures = () => {
                                     </motion.div>
                                 )}
                             </AnimatePresence>
-                        </motion.div>
+                        </div>
                     ))}
                 </div>
             </div>

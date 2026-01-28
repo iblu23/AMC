@@ -70,7 +70,10 @@ const LandingHeader = memo(() => {
                         </div>
 
                         {/* Desktop Navigation */}
-                        <nav className="hidden lg:flex items-center space-x-1">
+                        <nav
+                            aria-label="Main navigation"
+                            className="hidden lg:flex items-center space-x-1"
+                        >
                             {navItems.map((item) => (
                                 <Link
                                     key={item.href}
@@ -109,8 +112,15 @@ const LandingHeader = memo(() => {
                             <button
                                 onClick={() => setIsMenuOpen(!isMenuOpen)}
                                 className="lg:hidden p-2 text-slate-700 dark:text-slate-200 transition-colors"
+                                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                                aria-expanded={isMenuOpen}
+                                aria-controls="mobile-menu"
                             >
-                                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+                                {isMenuOpen ? (
+                                    <X size={24} aria-hidden="true" />
+                                ) : (
+                                    <Menu size={24} aria-hidden="true" />
+                                )}
                             </button>
 
                             <Link
@@ -126,8 +136,8 @@ const LandingHeader = memo(() => {
 
             {/* Mobile Navigation */}
             {isMenuOpen && (
-                <div className="lg:hidden mx-4 mt-2 p-6 rounded-3xl glass animate-in fade-in slide-in-from-top-4 duration-300">
-                    <nav className="flex flex-col space-y-4">
+                <div id="mobile-menu" className="lg:hidden mx-4 mt-2 p-6 rounded-3xl glass">
+                    <nav aria-label="Mobile navigation" className="flex flex-col space-y-4">
                         {navItems.map((item) => (
                             <Link
                                 key={item.href}
