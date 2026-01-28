@@ -23,7 +23,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     initial={{ opacity: 0, scale: 0.9, y: 20 }}
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.9, y: 20 }}
-                    className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-background rounded-[2.5rem] shadow-2xl border border-white/20 dark:border-slate-700"
+                    className="relative w-full max-w-5xl md:min-h-[60vh] max-h-[95vh] overflow-y-auto bg-background rounded-[2.5rem] shadow-2xl border border-white/20 dark:border-slate-700 flex flex-col"
                 >
                     <button
                         onClick={onClose}
