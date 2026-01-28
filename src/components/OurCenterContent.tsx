@@ -193,8 +193,12 @@ const OurCenterContent = () => {
                                         <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                         <motion.div
                                             animate={{ y: [0, -4, 0] }}
-                                            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                                            className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] group-hover:scale-125 transition-transform duration-500"
+                                            whileHover={{ rotate: 15, scale: 1.25 }}
+                                            transition={{
+                                                y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                                                rotate: { type: "spring", stiffness: 300, damping: 10 }
+                                            }}
+                                            className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] transition-all duration-500"
                                         >
                                             {pillar.icon}
                                         </motion.div>
@@ -283,8 +287,12 @@ const OurCenterContent = () => {
                                             <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                             <motion.div
                                                 animate={{ y: [0, -4, 0] }}
-                                                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                                                className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] group-hover:scale-125 transition-transform duration-500"
+                                                whileHover={{ rotate: 15, scale: 1.25 }}
+                                                transition={{
+                                                    y: { duration: 3, repeat: Infinity, ease: "easeInOut" },
+                                                    rotate: { type: "spring", stiffness: 300, damping: 10 }
+                                                }}
+                                                className="relative z-10 flex items-center justify-center drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)] transition-all duration-500"
                                             >
                                                 {tech.icon}
                                             </motion.div>

@@ -82,8 +82,12 @@ const Services = () => {
                                 <div className="absolute inset-0 bg-primary/40 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
                                 <motion.div
                                     animate={{ y: [0, -6, 0] }}
-                                    transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-                                    className="relative z-10 flex items-center justify-center text-primary group-hover:text-white transition-colors duration-500 drop-shadow-[0_15px_15px_rgba(0,0,0,0.3)] group-hover:scale-125 transition-transform duration-500"
+                                    whileHover={{ rotate: 15, scale: 1.25 }}
+                                    transition={{
+                                        y: { duration: 3.5, repeat: Infinity, ease: "easeInOut" },
+                                        rotate: { type: "spring", stiffness: 300, damping: 10 }
+                                    }}
+                                    className="relative z-10 flex items-center justify-center text-primary group-hover:text-white transition-colors duration-500 drop-shadow-[0_15px_15px_rgba(0,0,0,0.3)]"
                                 >
                                     {service.icon}
                                 </motion.div>
