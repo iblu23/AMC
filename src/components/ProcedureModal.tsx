@@ -8,6 +8,7 @@ interface ProcedureModalProps {
         title: string;
         description: string;
         longDescription?: string;
+        image?: string;
     } | null;
     onClose: () => void;
 }
@@ -49,6 +50,16 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         </h2>
 
                         <div className="h-1 w-20 bg-primary rounded-full mb-6" />
+
+                        {selectedItem.image && (
+                            <div className="mb-6 rounded-3xl overflow-hidden shadow-lg border border-white/10 aspect-video md:aspect-[21/9]">
+                                <img
+                                    src={selectedItem.image}
+                                    alt={selectedItem.title}
+                                    className="w-full h-full object-cover"
+                                />
+                            </div>
+                        )}
 
                         <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
                             <p className="text-lg text-primary font-medium mb-4 leading-relaxed">

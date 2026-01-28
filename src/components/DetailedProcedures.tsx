@@ -10,7 +10,13 @@ const DetailedProcedures = () => {
         title: string;
         description: string;
         longDescription?: string;
+        image?: string;
     } | null>(null);
+
+    // Map specific procedures to images
+    const procedureImages: Record<string, string> = {
+        facelift: '/images/procedures/facelifting.webp'
+    };
 
     const handleProcedureClick = (categoryKey: string, subCategoryKey: string | null, itemKey: string) => {
         const baseKey = subCategoryKey
@@ -24,7 +30,8 @@ const DetailedProcedures = () => {
         setSelectedProcedure({
             title,
             description,
-            longDescription: longDescription || undefined
+            longDescription: longDescription || undefined,
+            image: procedureImages[itemKey]
         });
     };
 
