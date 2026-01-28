@@ -17,7 +17,7 @@ export const newsItems = [
     {
         key: 'item4',
         date: "16 Nov 2019",
-        image: "https://images.unsplash.com/photo-1576091160550-217358c7db11?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+        image: "/images/news/basic_1459_pl-9839.jpg"
     },
     {
         key: 'item5',
