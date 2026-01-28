@@ -38,23 +38,20 @@ export const RotatingImages = ({
     }
 
     return (
-        <div className={`relative w-full h-full ${className}`}>
-            {/* Fixed container to prevent layout shifts */}
-            <div className="absolute inset-0">
-                <AnimatePresence mode="wait">
-                    <motion.img
-                        key={currentIndex}
-                        src={images[currentIndex]}
-                        alt={`${alt} - Image ${currentIndex + 1}`}
-                        className="w-full h-full object-contain"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5 }}
-                        style={{ position: 'absolute' }}
-                    />
-                </AnimatePresence>
-            </div>
+        <div className="relative w-full h-full">
+            <AnimatePresence mode="wait">
+                <motion.img
+                    key={currentIndex}
+                    src={images[currentIndex]}
+                    alt={`${alt} - Image ${currentIndex + 1}`}
+                    className={`w-full h-full ${className || 'object-contain'}`}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.5 }}
+                    style={{ position: 'absolute', top: 0, left: 0 }}
+                />
+            </AnimatePresence>
 
             {/* Navigation dots */}
             <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2 z-10">

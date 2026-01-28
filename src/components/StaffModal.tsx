@@ -75,20 +75,25 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         <div className="h-1 w-20 bg-primary/40 rounded-full mb-6" />
 
                         {selectedItem.isArturSliwinski ? (
-                            <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 aspect-video md:aspect-[21/9] max-w-4xl mx-auto bg-slate-100 dark:bg-slate-800">
-                                <RotatingImages
-                                    images={arturImages}
-                                    alt={selectedItem.name}
-                                    interval={3000}
-                                />
+                            <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 w-full max-w-2xl mx-auto bg-slate-100 dark:bg-slate-800">
+                                <div className="aspect-[4/3] relative">
+                                    <RotatingImages
+                                        images={arturImages}
+                                        alt={selectedItem.name}
+                                        interval={3000}
+                                        className="object-cover"
+                                    />
+                                </div>
                             </div>
                         ) : selectedItem.image ? (
-                            <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 aspect-video md:aspect-[21/9]">
-                                <img
-                                    src={selectedItem.image}
-                                    alt={selectedItem.name}
-                                    className="w-full h-full object-cover"
-                                />
+                            <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 w-full max-w-2xl mx-auto">
+                                <div className="aspect-[4/3] relative">
+                                    <img
+                                        src={selectedItem.image}
+                                        alt={selectedItem.name}
+                                        className="w-full h-full object-cover absolute inset-0"
+                                    />
+                                </div>
                             </div>
                         ) : null}
 
