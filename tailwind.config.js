@@ -37,8 +37,8 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['"Satoshi"', 'sans-serif'],
-                display: ['"Satoshi"', 'sans-serif'],
+                sans: ['"Inter"', '"Satoshi"', 'sans-serif'],
+                display: ['"Inter"', '"Satoshi"', 'sans-serif'],
                 serif: ['"Lora"', 'serif'],
             },
             animation: {

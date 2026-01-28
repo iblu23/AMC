@@ -70,7 +70,7 @@
 
     body {
         @apply bg-background text-foreground;
-        font-family: 'Lora', serif;
+        font-family: 'Inter', sans-serif;
         font-weight: 400;
         -webkit-tap-highlight-color: transparent;
         /* Improve font rendering on Windows */
@@ -92,9 +92,8 @@
     h4,
     h5,
     h6 {
-        font-family: 'Inter', 'Satoshi', sans-serif;
-        font-weight: 600;
-        letter-spacing: -0.05em;
+        font-family: 'Inter', sans-serif;
+        @apply font-semibold tracking-tight;
         /* Prevent text inflation on mobile */
         text-size-adjust: 100%;
         -webkit-text-size-adjust: 100%;
@@ -126,7 +125,7 @@
 
     /* Body Text: High readability with bold/medium weights for glassmorphism backgrounds */
     p {
-        @apply font-bold leading-relaxed;
+        @apply font-medium leading-relaxed;
     }
 
     /* Strong emphasis */
