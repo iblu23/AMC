@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { Eye } from 'lucide-react';
 
 const Gallery = () => {
     const { t } = useTranslation();
@@ -45,15 +46,22 @@ const Gallery = () => {
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.05 }}
-                            className="relative aspect-square overflow-hidden rounded-3xl cursor-pointer group"
+                            className="relative aspect-square overflow-hidden rounded-3xl cursor-pointer group shadow-lg hover:shadow-2xl transition-all duration-500"
                         >
                             <img
                                 src={img}
                                 alt={`Gallery ${index}`}
                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                             />
-                            <div className="absolute inset-0 bg-primary/25 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-                                <span className="text-primary-foreground font-bold text-lg tracking-wide">{t('gallery.view')}</span>
+                            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
+                                <motion.button
+                                    whileHover={{ scale: 1.05 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    className="bg-white/20 hover:bg-white/30 border border-white/40 text-white px-6 py-3 rounded-full flex items-center gap-3 backdrop-blur-md shadow-xl transition-all"
+                                >
+                                    <Eye className="w-5 h-5 drop-shadow-md" />
+                                    <span className="font-bold uppercase tracking-wider text-sm drop-shadow-md">{t('gallery.view') || 'View'}</span>
+                                </motion.button>
                             </div>
                         </motion.div>
                     ))}
