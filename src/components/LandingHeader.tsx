@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import ThemeSwitcher from './ThemeSwitcher';
 import logo from '../../icons/logo.png';
 
 const LandingHeader = () => {
@@ -102,7 +101,6 @@ const LandingHeader = () => {
                                     </button>
                                 ))}
                             </div>
-                            <ThemeSwitcher />
 
                             <button
                                 onClick={() => setIsMenuOpen(!isMenuOpen)}
