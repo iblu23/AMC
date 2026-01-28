@@ -330,6 +330,108 @@
       }
     }
   },
+  "proceduresDetailed": {
+    "title": "Zabiegi",
+    "categories": {
+      "plasticSurgery": {
+        "title": "Chirurgia Plastyczna",
+        "description": "Najwyższa precyzja zabiegów operacyjnych modelujących sylwetkę i korygujących rysy twarzy.",
+        "subcategories": {
+          "face": {
+            "title": "Twarz",
+            "items": {
+              "silhouette": {
+                "name": "Face lifting (nici silhouette)",
+                "desc": "Bezinwazyjne odmładzanie twarzy przy użyciu nici silhouette."
+              },
+              "upperEyels": {
+                "name": "Plastyka powiek górnych",
+                "desc": "Redukcja nadmiaru skóry powiek górnych, przywracająca świeże spojrzenie."
+              },
+              "lowerEyels": {
+                "name": "Plastyka powiek dolnych",
+                "desc": "Usunięcie worków pod oczami i wygładzenie dolnej powieki."
+              },
+              "nose": {
+                "name": "Korekta nosa",
+                "desc": "Precyzyjna chirurgia plastyczna nosa dla lepszej harmonii twarzy."
+              },
+              "lips": {
+                "name": "Korekta warg",
+                "desc": "Poprawa konturu i objętości warg."
+              },
+              "ears": {
+                "name": "Korekta uszu",
+                "desc": "Korekta odstających uszu i modelowanie chrząstki."
+              },
+              "facelift": {
+                "name": "Chirurgia twarzy (face lifting)",
+                "desc": "Chirurgiczne napięcie tkanek i usunięcie nadmiaru skóry twarzy."
+              }
+            }
+          },
+          "breasts": {
+            "title": "Piersi",
+            "items": {
+              "lift": {
+                "name": "Podniesienie piersi",
+                "desc": "Przywrócenie jędrności i kształtu piersiom."
+              },
+              "augmentation": {
+                "name": "Powiększanie piersi",
+                "desc": "Powiększenie piersi przy użyciu nowoczesnych implantów."
+              }
+            }
+          },
+          "body": {
+            "title": "Ciało",
+            "items": {
+              "abdomen": {
+                "name": "Plastyka brzucha",
+                "desc": "Modelowanie brzucha poprzez usunięcie nadmiaru skóry i tkanki tłuszczowej."
+              },
+              "thighs": {
+                "name": "Podniesienie ud",
+                "desc": "Ujędrnienie i wymodelowanie konturu ud."
+              },
+              "arms": {
+                "name": "Plastyka ramion",
+                "desc": "Redukcja wiotkiej skóry ramion."
+              }
+            }
+          }
+        }
+      },
+      "generalSurgery": {
+        "title": "Chirurgia Ogólna",
+        "description": "Profesjonalne zabiegi chirurgiczne wykonywane w najwyższym standardzie bezpieczeństwa.",
+        "items": {
+          "inguinal": {
+            "name": "Przepuklina pachwinowa",
+            "desc": "Chirurgiczne zaopatrzenie przepukliny w pachwinie."
+          },
+          "umbilical": {
+            "name": "Przepuklina pępkowa",
+            "desc": "Naprawa ubytku w powłoce brzusznej w okolicy pępka."
+          }
+        }
+      },
+      "aestheticMedicine": {
+        "title": "Medycyna Estetyczna",
+        "description": "Małoinwazyjne zabiegi odmładzające i regenerujące skórę.",
+        "items": {
+          "hyaluronic": {
+            "name": "Kwas hialuronowy",
+            "desc": "Naturalne wypełnianie zmarszczek i modelowanie rysów twarzy."
+          },
+          "cellular": {
+            "name": "Cellular Matrix",
+            "desc": "Innowacyjna terapia łącząca osocze bogatopłytkowe z kwasem hialuronowym."
+          }
+        }
+      }
+    }
+  },
   "staff": {
     "title": "Nasz",
     "titleHighlight": "Zespół",

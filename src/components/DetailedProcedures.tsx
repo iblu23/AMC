@@ -1,0 +1,151 @@
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { ChevronRight, Sparkles, Shield, HeartPulse } from 'lucide-react';
+
+const DetailedProcedures = () => {
+    const { t } = useTranslation();
+
+    const categories = [
+        {
+            key: 'plasticSurgery',
+            icon: <Sparkles className="w-6 h-6" />,
+            image: '/images/procedures/face.png', // Main face image
+            subcategories: [
+                {
+                    key: 'face',
+                    image: '/images/procedures/face.png',
+                    items: ['silhouette', 'upperEyels', 'lowerEyels', 'nose', 'lips', 'ears', 'facelift']
+                },
+                {
+                    key: 'breasts',
+                    image: '/images/procedures/breasts.png',
+                    items: ['lift', 'augmentation']
+                },
+                {
+                    key: 'body',
+                    image: '/images/procedures/body.png',
+                    items: ['abdomen', 'thighs', 'arms']
+                }
+            ]
+        },
+        {
+            key: 'generalSurgery',
+            icon: <Shield className="w-6 h-6" />,
+            image: '/images/procedures/general.png',
+            items: ['inguinal', 'umbilical']
+        },
+        {
+            key: 'aestheticMedicine',
+            icon: <HeartPulse className="w-6 h-6" />,
+            image: '/images/procedures/aesthetic.png',
+            items: ['hyaluronic', 'cellular']
+        }
+    ];
+
+    return (
+        <section className="py-24 bg-background overflow-hidden">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="text-center mb-20">
+                    <motion.h2
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="text-4xl md:text-6xl font-black text-slate-900 dark:text-white mb-6"
+                    >
+                        {t('proceduresDetailed.title')}
+                    </motion.h2>
+                    <div className="h-1.5 w-32 bg-primary mx-auto rounded-full" />
+                </div>
+
+                <div className="space-y-32">
+                    {categories.map((category, catIdx) => (
+                        <div key={category.key} className="relative">
+                            <motion.div
+                                initial={{ opacity: 0, x: catIdx % 2 === 0 ? -30 : 30 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true, margin: "-100px" }}
+                                className="flex flex-col lg:flex-row gap-12 items-center"
+                            >
+                                <div className={`w-full lg:w-1/2 ${catIdx % 2 === 1 ? 'lg:order-2' : ''}`}>
+                                    <div className="relative group">
+                                        <div className="absolute -inset-4 bg-primary/20 rounded-[3rem] blur-2xl group-hover:bg-primary/30 transition-all duration-700 opacity-50" />
+                                        <img
+                                            src={category.image}
+                                            alt={t(`proceduresDetailed.categories.${category.key}.title`)}
+                                            className="relative rounded-[2.5rem] shadow-2xl w-full aspect-[4/3] object-cover"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="w-full lg:w-1/2 space-y-8">
+                                    <div className="flex items-center gap-4 text-primary">
+                                        <div className="p-3 rounded-2xl bg-primary/10">
+                                            {category.icon}
+                                        </div>
+                                        <h3 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
+                                            {t(`proceduresDetailed.categories.${category.key}.title`)}
+                                        </h3>
+                                    </div>
+                                    <p className="text-xl text-slate-600 dark:text-slate-400">
+                                        {t(`proceduresDetailed.categories.${category.key}.description`)}
+                                    </p>
+
+                                    {category.subcategories ? (
+                                        <div className="space-y-12">
+                                            {category.subcategories.map((sub) => (
+                                                <div key={sub.key} className="space-y-4">
+                                                    <h4 className="text-xl font-bold text-primary uppercase tracking-widest pl-4 border-l-4 border-primary">
+                                                        {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`)}
+                                                    </h4>
+                                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                        {sub.items.map((item) => (
+                                                            <div
+                                                                key={item}
+                                                                className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
+                                                            >
+                                                                <div className="flex justify-between items-start mb-2">
+                                                                    <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                                                                        {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item}.name`)}
+                                                                    </h5>
+                                                                    <ChevronRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
+                                                                </div>
+                                                                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                                                                    {t(`proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.items.${item}.desc`)}
+                                                                </p>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            {category.items?.map((item) => (
+                                                <div
+                                                    key={item}
+                                                    className="panel-glass-hover p-6 rounded-2xl group cursor-pointer"
+                                                >
+                                                    <div className="flex justify-between items-start mb-2">
+                                                        <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-primary transition-colors">
+                                                            {t(`proceduresDetailed.categories.${category.key}.items.${item}.name`)}
+                                                        </h5>
+                                                        <ChevronRight className="w-5 h-5 text-primary opacity-0 group-hover:opacity-100 transition-all -translate-x-2 group-hover:translate-x-0" />
+                                                    </div>
+                                                    <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                                                        {t(`proceduresDetailed.categories.${category.key}.items.${item}.desc`)}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            </motion.div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+};
+
+export default DetailedProcedures;

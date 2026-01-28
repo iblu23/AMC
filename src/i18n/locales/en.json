@@ -327,6 +327,108 @@
       }
     }
   },
+  "proceduresDetailed": {
+    "title": "Procedures",
+    "categories": {
+      "plasticSurgery": {
+        "title": "Plastic Surgery",
+        "description": "Highest precision surgical procedures for body contouring and facial features correction.",
+        "subcategories": {
+          "face": {
+            "title": "Face",
+            "items": {
+              "silhouette": {
+                "name": "Face lifting (silhouette threads)",
+                "desc": "Non-invasive facial rejuvenation using silhouette threads."
+              },
+              "upperEyels": {
+                "name": "Upper eyelid surgery",
+                "desc": "Reduction of excess skin on the upper eyelids for a refreshed look."
+              },
+              "lowerEyels": {
+                "name": "Lower eyelid surgery",
+                "desc": "Removal of bags under the eyes and smoothing of the lower eyelid."
+              },
+              "nose": {
+                "name": "Nose surgery",
+                "desc": "Precise plastic surgery of the nose for better facial harmony."
+              },
+              "lips": {
+                "name": "Lip correction",
+                "desc": "Improvement of lip contour and volume."
+              },
+              "ears": {
+                "name": "Cosmetic ear surgery",
+                "desc": "Correction of protruding ears and cartilage modeling."
+              },
+              "facelift": {
+                "name": "Facial surgery (face lifting)",
+                "desc": "Surgical tightening of tissues and removal of excess facial skin."
+              }
+            }
+          },
+          "breasts": {
+            "title": "Breasts",
+            "items": {
+              "lift": {
+                "name": "Breast lift",
+                "desc": "Restoring firmness and shape to the breasts."
+              },
+              "augmentation": {
+                "name": "Breast augmentation",
+                "desc": "Breast enhancement using modern implants."
+              }
+            }
+          },
+          "body": {
+            "title": "Body",
+            "items": {
+              "abdomen": {
+                "name": "Abdominal plastic surgery",
+                "desc": "Abdominal modeling by removing excess skin and fat."
+              },
+              "thighs": {
+                "name": "Thigh lift procedure",
+                "desc": "Firming and modeling of the thigh contour."
+              },
+              "arms": {
+                "name": "Arm lift surgery",
+                "desc": "Reduction of loose skin on the arms."
+              }
+            }
+          }
+        }
+      },
+      "generalSurgery": {
+        "title": "General Surgery",
+        "description": "Professional surgical procedures performed to the highest safety standards.",
+        "items": {
+          "inguinal": {
+            "name": "Inguinal hernia",
+            "desc": "Surgical treatment of a hernia in the groin."
+          },
+          "umbilical": {
+            "name": "Umbilical hernia",
+            "desc": "Repair of an abdominal wall defect in the umbilical area."
+          }
+        }
+      },
+      "aestheticMedicine": {
+        "title": "Aesthetic Medicine",
+        "description": "Minimally invasive rejuvenating and skin-regenerating treatments.",
+        "items": {
+          "hyaluronic": {
+            "name": "Hyaluronic acid",
+            "desc": "Natural filling of wrinkles and modeling of facial features."
+          },
+          "cellular": {
+            "name": "Cellular matrix",
+            "desc": "Innovative therapy combining platelet-rich plasma with hyaluronic acid."
+          }
+        }
+      }
+    }
+  },
   "staff": {
     "title": "Our",
     "titleHighlight": "Team",
