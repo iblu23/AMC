@@ -26,19 +26,28 @@ export default defineConfig({
             output: {
                 manualChunks: (id) => {
                     if (id.indexOf('node_modules') !== -1) {
-                        if (id.indexOf('react') !== -1 || id.indexOf('react-dom') !== -1 || id.indexOf('react-router') !== -1) {
+                        // React ecosystem - highest priority
+                        if (id.indexOf('react-dom') !== -1) {
                             return 'react-vendor';
                         }
+                        if (id.indexOf('react-router') !== -1) {
+                            return 'react-vendor';
+                        }
+                        if (id.indexOf('react') !== -1 && id.indexOf('react-dom') === -1 && id.indexOf('react-router') === -1) {
+                            return 'react-vendor';
+                        }
+                        // Animation library
                         if (id.indexOf('framer-motion') !== -1) {
                             return 'animation-vendor';
                         }
+                        // Internationalization
                         if (id.indexOf('i18next') !== -1 || id.indexOf('i18n') !== -1) {
                             return 'i18n-vendor';
                         }
+                        // Icons
                         if (id.indexOf('lucide-react') !== -1) {
                             return 'icons-vendor';
                         }
-                        return 'vendor';
                     }
                 },
                 // Optimize chunk file names
