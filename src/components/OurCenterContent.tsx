@@ -127,14 +127,29 @@ const OurCenterContent = () => {
                                 initial={{ opacity: 0, x: -20 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
-                                className="security-pillar-card p-6 rounded-2xl mb-6"
+                                className="security-pillar-card p-6 rounded-2xl mb-6 flex items-center gap-6"
                             >
-                                <h3 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-3 leading-tight">
-                                    {t('ourCenter.safety.title')}
-                                </h3>
-                                <p className="text-base text-slate-600 dark:text-slate-400">
-                                    {t('ourCenter.safety.subtitle')}
-                                </p>
+                                <div
+                                    className="relative flex-shrink-0 w-16 h-16 bg-gradient-to-br from-emerald-400/20 to-emerald-600/20 rounded-2xl flex items-center justify-center text-emerald-500 shadow-xl"
+                                    style={{ transform: 'translateZ(40px)', transformStyle: 'preserve-3d' }}
+                                >
+                                    <div className="absolute inset-0 bg-emerald-500/20 blur-xl opacity-50 rounded-full" />
+                                    <motion.div
+                                        animate={{ y: [0, -3, 0] }}
+                                        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                                        className="relative z-10"
+                                    >
+                                        <ShieldCheck size={40} />
+                                    </motion.div>
+                                </div>
+                                <div style={{ transform: 'translateZ(20px)', transformStyle: 'preserve-3d' }}>
+                                    <h3 className="text-3xl lg:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-2 leading-tight">
+                                        {t('ourCenter.safety.title')}
+                                    </h3>
+                                    <p className="text-base text-slate-600 dark:text-slate-400">
+                                        {t('ourCenter.safety.subtitle')}
+                                    </p>
+                                </div>
                             </motion.div>
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
