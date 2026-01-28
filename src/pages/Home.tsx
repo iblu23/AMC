@@ -172,7 +172,7 @@ const Home = () => {
                                         </div>
                                         <Link
                                             to="/nasze-centrum"
-                                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white transition shadow-lg shadow-primary/20"
+                                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-3 text-xs font-semibold uppercase tracking-widest text-white transition shadow-lg shadow-primary/20"
                                         >
                                             {t('buttons.readMore')} <ArrowRight size={16} />
                                         </Link>
