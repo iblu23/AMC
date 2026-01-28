@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 const Services = () => {
     const { t } = useTranslation();
+    const navigate = useNavigate();
 
     const services = [
         {
@@ -49,6 +50,7 @@ const Services = () => {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
                             className="group panel-glass-hover p-10 rounded-[2.5rem] cursor-pointer"
+                            onClick={() => navigate(`/zabiegi#${service.key}`)}
                         >
                             <div className="w-16 h-16 rounded-2xl bg-white/40 dark:bg-white/10 shadow-xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform backdrop-blur">
                                 {service.icon}
@@ -57,7 +59,7 @@ const Services = () => {
                             <p className="text-[#5a4565] dark:text-[#cdb7d9] leading-relaxed mb-8">
                                 {t(`proceduresDetailed.categories.${service.key}.description`)}
                             </p>
-                            <Link to="/zabiegi" className="flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all">
+                            <Link to={`/zabiegi#${service.key}`} className="flex items-center gap-2 text-primary font-bold group-hover:gap-4 transition-all">
                                 {t('services.learnMore')} <span>→</span>
                             </Link>
                         </motion.div>

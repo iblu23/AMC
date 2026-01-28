@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Sparkles, Shield, HeartPulse } from 'lucide-react';
@@ -12,6 +13,19 @@ const DetailedProcedures = () => {
         longDescription?: string;
         image?: string;
     } | null>(null);
+
+    const { hash } = useLocation();
+
+    useEffect(() => {
+        if (hash) {
+            setTimeout(() => {
+                const element = document.getElementById(hash.replace('#', ''));
+                if (element) {
+                    element.scrollIntoView({ behavior: 'smooth' });
+                }
+            }, 100);
+        }
+    }, [hash]);
 
     // Map specific procedures to images
     const procedureImages: Record<string, string> = {
@@ -94,7 +108,7 @@ const DetailedProcedures = () => {
 
                 <div className="space-y-32">
                     {categories.map((category, catIdx) => (
-                        <div key={category.key} className="relative">
+                        <div id={category.key} key={category.key} className="relative scroll-mt-40">
                             <motion.div
                                 initial={{ opacity: 0, x: catIdx % 2 === 0 ? -30 : 30 }}
                                 whileInView={{ opacity: 1, x: 0 }}
