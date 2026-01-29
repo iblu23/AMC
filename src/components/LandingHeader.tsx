@@ -43,25 +43,11 @@ const LandingHeader = memo(() => {
     return (
         <header
             className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-medical/80 backdrop-blur-sm ${
-                scrolled ? 'py-4 shadow-lg shadow-primary/10' : 'py-6'
+                scrolled ? 'py-3.5 shadow-lg shadow-primary/10' : 'py-5'
             }`}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="relative px-6 py-3">
-                    {/* Visual border overlay - decorative only, no layout impact */}
-                    <div
-                        className={`absolute inset-0 rounded-full pointer-events-none transition-all duration-300 ${
-                            scrolled ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-                        }`}
-                        style={{
-                            background: 'rgba(255, 255, 255, 0.1)',
-                            backdropFilter: 'blur(12px)',
-                            WebkitBackdropFilter: 'blur(12px)',
-                            border: '1px solid rgba(255, 255, 255, 0.2)',
-                            boxShadow: '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
-                        }}
-                    />
-
+                <div className="relative px-5 py-2.5">
                     <div className="relative flex justify-between items-center">
                         <div className="flex-shrink-0 -ml-2 -mt-1">
                             <Link to="/" className="flex items-center">
@@ -78,7 +64,7 @@ const LandingHeader = memo(() => {
                                 <Link
                                     key={item.href}
                                     to={item.href}
-                                    className={`px-3 py-2 rounded-full text-base font-bold whitespace-nowrap transition-all duration-200 ${
+                                    className={`px-2.5 py-1.5 rounded-full text-base font-bold whitespace-nowrap transition-all duration-200 ${
                                         location.pathname === item.href
                                             ? 'bg-primary text-white'
                                             : 'text-primary/80 hover:text-primary transition-colors'
@@ -89,7 +75,7 @@ const LandingHeader = memo(() => {
                             ))}
                         </nav>
 
-                        <div className="flex items-center space-x-4">
+                        <div className="flex items-center space-x-3.5">
                             <div className="hidden md:flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 p-1">
                                 {availableLanguages.map((language) => (
                                     <button
@@ -125,7 +111,7 @@ const LandingHeader = memo(() => {
 
                             <Link
                                 to="/kontakt"
-                                className="hidden md:flex btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 whitespace-nowrap"
+                                className="hidden md:flex btn-premium inline-flex items-center gap-2.5 self-start rounded-full bg-primary/80 px-5 py-4 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 whitespace-nowrap"
                             >
                                 {t('buttons.bookAppointment')}
                             </Link>

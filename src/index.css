@@ -7,7 +7,7 @@
 
 @layer base {
     :root {
-        --background: 290 40% 97%;
+        --background: 290 40% 92%;
         --foreground: 287 24% 15%;
         /* Darkened for better contrast */
         --primary: 285 24% 36%;
@@ -32,7 +32,7 @@
     }
 
     .dark {
-        --background: 285 32% 12%;
+        --background: 285 32% 11.4%;
         --foreground: 285 30% 92%;
         --primary: 285 24% 36%;
         --primary-foreground: 0 0% 100%;
@@ -187,7 +187,7 @@
 }
 
 .bg-gradient-medical {
-    @apply bg-gradient-to-br from-[#efe7f4] via-[#fbf9fd] to-[#e4d8ed] dark:from-[#1c1222] dark:via-[#170f1d] dark:to-[#22142a];
+    @apply bg-gradient-to-br from-[#e3dbec] via-[#eeeef0] to-[#d9cde1] dark:from-[#1b1120] dark:via-[#160e1c] dark:to-[#201328];
 }
 
 .bg-gradient-glass-purple-teal {
