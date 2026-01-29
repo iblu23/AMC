@@ -160,22 +160,50 @@ const OurCenterContent = () => {
                         {/* Video Side */}
                         <div className="lg:col-span-7 flex flex-col">
                             <motion.div
+                                initial={{ opacity: 0, x: -40 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8 }}
+                                className="relative group mb-1.5"
                                 whileHover={{
                                     scale: 1.02,
-                                    zIndex: 10,
+                                    y: -3,
+                                    transition: { duration: 0.3, ease: 'easeOut' },
                                 }}
-                                className="safety-uiverse-card group mb-1.5 cursor-pointer"
                             >
-                                <div className="card__border"></div>
-                                <div className="content-internal max-w-2xl px-6 py-8">
-                                    <h2 className="text-sm font-normal text-white uppercase tracking-widest mb-4 opacity-80">
-                                        Safety Standards
-                                    </h2>
-                                    <h3 className="text-3xl md:text-4xl font-black text-white leading-tight">
-                                        5 Pillars of AMC Safety. <br />
-                                        Rigorous procedures that protect your health.
-                                    </h3>
-                                    <hr className="line opacity-20 my-4" />
+                                {/* Glow effect */}
+                                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2.5rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+
+                                {/* Gradient border */}
+                                <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[2.5rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+                                {/* Main panel */}
+                                <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                                    <div className="relative z-10 flex items-center justify-start p-6 md:p-8">
+                                        <div className="w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-6 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                            {/* Subtle gradient overlay */}
+                                            <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+
+                                            {/* Animated shimmer effect */}
+                                            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
+
+                                            <div className="space-y-4 relative z-10">
+                                                <h2 className="text-xs font-normal text-primary uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300">
+                                                    {t('ourCenter.safety.subtitle')}
+                                                </h2>
+                                                <h3 className="text-2xl md:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent group-hover:scale-105 transition-transform duration-300 leading-tight">
+                                                    {t('ourCenter.safety.title')
+                                                        .split('\n')
+                                                        .map((line, i) => (
+                                                            <span key={i}>
+                                                                {line}
+                                                                {i === 0 && <br />}
+                                                            </span>
+                                                        ))}
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </motion.div>
                             <div className="relative flex-1">
@@ -198,10 +226,11 @@ const OurCenterContent = () => {
                                 <motion.div
                                     key={idx}
                                     whileHover={{
-                                        scale: 1.05,
+                                        scale: 1.03,
+                                        y: -2,
                                         zIndex: 10,
                                     }}
-                                    className="group relative bg-white dark:bg-[#201526] border border-primary/10 p-5 rounded-2xl flex items-center gap-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
+                                    className="group relative security-pillar-card p-5 rounded-2xl flex items-center gap-5 cursor-pointer ring-1 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
                                 >
                                     <div className="relative flex-shrink-0 w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 ring-1 ring-primary/10 group-hover:ring-primary/40">
                                         <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
@@ -274,25 +303,51 @@ const OurCenterContent = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div>
                             <motion.div
+                                initial={{ opacity: 0, x: -40 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8 }}
+                                className="relative group mb-8"
                                 whileHover={{
-                                    scale: 1.05,
-                                    zIndex: 10,
+                                    scale: 1.02,
+                                    y: -3,
+                                    transition: { duration: 0.3, ease: 'easeOut' },
                                 }}
-                                className="group relative p-6 rounded-3xl bg-white dark:bg-[#201526] border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-6"
                             >
-                                <h1 className="text-sm font-normal text-primary uppercase tracking-widest mb-4 group-hover:text-primary-dark transition-colors duration-300">
-                                    {t('ourCenter.innovation.tag')}
-                                </h1>
-                                <h3 className="text-4xl lg:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent mb-6 leading-tight group-hover:text-primary transition-colors duration-300">
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                                        {t('ourCenter.innovation.title').split('\n')[0]}
-                                    </span>
-                                    <br />
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                                        {t('ourCenter.innovation.title').split('\n')[1]}
-                                    </span>
-                                </h3>
-                                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                                {/* Glow effect */}
+                                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2.5rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+
+                                {/* Gradient border */}
+                                <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[2.5rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+                                {/* Main panel */}
+                                <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                                    <div className="relative z-10 flex items-center justify-start p-6 md:p-8">
+                                        <div className="w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-6 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                            {/* Subtle gradient overlay */}
+                                            <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+
+                                            {/* Animated shimmer effect */}
+                                            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
+
+                                            <div className="space-y-2 relative z-10">
+                                                <h1 className="text-xs font-normal text-primary uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300 mb-2">
+                                                    {t('ourCenter.innovation.tag')}
+                                                </h1>
+                                                <h3 className="text-3xl md:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent group-hover:scale-105 transition-transform duration-300 leading-tight">
+                                                    {t('ourCenter.innovation.title')
+                                                        .split('\n')
+                                                        .map((line, i) => (
+                                                            <span key={i}>
+                                                                {line}
+                                                                {i === 0 && <br />}
+                                                            </span>
+                                                        ))}
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </motion.div>
                             <div className="space-y-4">
                                 {techFeatures.map((tech, idx) => (
