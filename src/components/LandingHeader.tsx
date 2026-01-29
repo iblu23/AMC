@@ -46,7 +46,7 @@ const LandingHeader = memo(() => {
                 scrolled ? 'py-3.5 shadow-lg shadow-primary/10' : 'py-5'
             }`}
         >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                 <div className="relative px-5 py-2.5">
                     <div className="relative flex justify-between items-center">
                         <div className="flex-shrink-0 -ml-2 -mt-1">

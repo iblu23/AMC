@@ -66,7 +66,7 @@ const Hero = memo(() => {
                 />
             </div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 py-6 relative z-10">
                 <div className="text-center">
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
@@ -86,7 +86,7 @@ const Hero = memo(() => {
                         <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[2rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                         {/* Main panel */}
-                        <div className="relative w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-8 sm:p-12 backdrop-blur-xl shadow-xl max-w-4xl mx-auto overflow-hidden group-hover:shadow-2xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300">
+                        <div className="relative w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-8 sm:p-12 backdrop-blur-xl shadow-xl max-w-6xl mx-auto overflow-hidden group-hover:shadow-2xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300">
                             {/* Subtle gradient overlay */}
                             <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
 

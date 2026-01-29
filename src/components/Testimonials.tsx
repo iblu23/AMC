@@ -87,7 +87,7 @@ const Testimonials = () => {
                         scale: 1.02,
                         zIndex: 10,
                     }}
-                    className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-1.5"
+                    className="group relative max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 p-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-1.5"
                 >
                     <div className="max-w-2xl mx-auto text-center">
                         <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-2 group-hover:text-primary-dark transition-colors duration-300">

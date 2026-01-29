@@ -22,7 +22,7 @@ const Staff = () => {
 
     return (
         <section id="zespol" className="py-6 bg-background relative">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                 <div className="text-center mb-6">
                     <h2 className="text-3xl lg:text-4xl font-black text-primary mb-4">Our Team</h2>
                     <div className="h-1 w-20 bg-gradient-to-r from-primary to-[#b99cc9] mx-auto rounded-full mb-6" />

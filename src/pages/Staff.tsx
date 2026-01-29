@@ -48,7 +48,7 @@ const StaffPage = () => {
 
     return (
         <div className="pt-32 pb-24 min-h-screen bg-background">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible">
                     {/* Background Decorations - Copied from Hero */}
@@ -60,7 +60,7 @@ const StaffPage = () => {
                         />
                     </div>
 
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16 text-center relative z-10">
+                    <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center relative z-10">
                         <motion.div
                             initial={{ opacity: 0, y: 30 }}
                             animate={{ opacity: 1, y: 0 }}

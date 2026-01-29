@@ -111,7 +111,7 @@ const Home = memo(() => {
 
             {/* Section 1: About AMC Plastic Surgery Clinic */}
             <section className="py-4 bg-background">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                     {/* Two-column grid layout */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <motion.div
@@ -250,7 +250,7 @@ const Home = memo(() => {
 
             {/* Section 2: We Especially Recommend */}
             <section className="py-6 bg-background">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                     <div className="text-center mb-6 sm:mb-8">
                         <h2 className="text-xs sm:text-sm font-medium text-primary uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
                             {t('home.recommended.tag')}

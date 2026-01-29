@@ -116,7 +116,7 @@ const OurCenterContent = () => {
         <div className="space-y-8">
             {/* 1. Intro & Mission */}
             <section className="relative pb-12 overflow-visible">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16 text-center">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center">
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -196,7 +196,7 @@ const OurCenterContent = () => {
 
             {/* 2 & 3. Combined Video & Safety Section */}
             <section className="bg-slate-50 dark:bg-slate-900/50 pt-6 pb-3 rounded-[3rem] overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                         {/* Video Side */}
                         <div className="lg:col-span-7 flex flex-col">
@@ -313,7 +313,7 @@ const OurCenterContent = () => {
 
             {/* 4. Facility Stats */}
             <section>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                         {facilityStats.map((stat, idx) => (
                             <motion.div
@@ -340,7 +340,7 @@ const OurCenterContent = () => {
 
             {/* 5. Technology Grid */}
             <section className="relative overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <div>
                             <motion.div
