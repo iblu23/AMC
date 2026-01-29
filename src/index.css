@@ -741,6 +741,189 @@ button {
 }
 
 /* ========================================
+   Scrollable Navigation Menu Styles
+   ======================================== */
+
+/* Base scrollable navigation container */
+.nav-scrollable {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enable scrolling when content exceeds viewport */
+.nav-scrollable.is-scrollable {
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* Custom scrollbar for webkit browsers */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(110, 97, 133, 0.3) transparent;
+}
+
+/* Webkit scrollbar styling */
+.nav-scrollable.is-scrollable::-webkit-scrollbar {
+    width: 6px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.nav-scrollable.is-scrollable::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.nav-scrollable.is-scrollable::-webkit-scrollbar-thumb {
+    background: rgba(110, 97, 133, 0.3);
+    border-radius: 3px;
+    transition: background 0.3s ease;
+}
+
+.nav-scrollable.is-scrollable::-webkit-scrollbar-thumb:hover {
+    background: rgba(110, 97, 133, 0.5);
+}
+
+/* Show scrollbar on hover or when scrolling */
+.nav-scrollable.is-scrollable:hover::-webkit-scrollbar,
+.nav-scrollable.is-scrollable.is-scrolling::-webkit-scrollbar {
+    opacity: 1;
+}
+
+/* Mobile navigation scrolling */
+@media (max-width: 1023px) {
+    .nav-scrollable-mobile {
+        max-height: calc(100vh - 200px); /* Account for header and padding */
+        overflow-y: auto;
+        overflow-x: hidden;
+        /* Better touch scrolling */
+        -webkit-overflow-scrolling: touch;
+        /* Prevent momentum scrolling bounce */
+        overscroll-behavior-y: contain;
+    }
+
+    /* Larger scrollbar for touch */
+    .nav-scrollable-mobile::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    .nav-scrollable-mobile::-webkit-scrollbar-thumb {
+        background: rgba(110, 97, 133, 0.4);
+        border-radius: 4px;
+    }
+}
+
+/* Desktop navigation scrolling */
+@media (min-width: 1024px) {
+    .nav-scrollable-desktop {
+        max-height: calc(100vh - 120px); /* Account for header */
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Enable scroll on hover for desktop */
+    .nav-scrollable-desktop.is-scrollable:hover {
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    /* Smooth scroll behavior */
+    .nav-scrollable-desktop {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Scroll indicators */
+.nav-scroll-indicator {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 40px;
+    pointer-events: none;
+    z-index: 10;
+    transition: opacity 0.3s ease;
+}
+
+.nav-scroll-indicator-top {
+    top: 0;
+    background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.9),
+        rgba(255, 255, 255, 0.7),
+        transparent
+    );
+}
+
+.dark .nav-scroll-indicator-top {
+    background: linear-gradient(
+        to bottom,
+        rgba(30, 20, 40, 0.9),
+        rgba(30, 20, 40, 0.7),
+        transparent
+    );
+}
+
+.nav-scroll-indicator-bottom {
+    bottom: 0;
+    background: linear-gradient(
+        to top,
+        rgba(255, 255, 255, 0.9),
+        rgba(255, 255, 255, 0.7),
+        transparent
+    );
+}
+
+.dark .nav-scroll-indicator-bottom {
+    background: linear-gradient(to top, rgba(30, 20, 40, 0.9), rgba(30, 20, 40, 0.7), transparent);
+}
+
+/* Hide indicators when not needed */
+.nav-scroll-indicator.hidden {
+    opacity: 0;
+}
+
+/* Enhanced touch feedback for mobile */
+@media (hover: none) and (pointer: coarse) {
+    .nav-scrollable-mobile a,
+    .nav-scrollable-mobile button {
+        min-height: 44px; /* iOS touch target size */
+        touch-action: manipulation;
+    }
+
+    /* Add subtle active state */
+    .nav-scrollable-mobile a:active,
+    .nav-scrollable-mobile button:active {
+        transform: scale(0.98);
+        transition: transform 0.1s ease;
+    }
+}
+
+/* Performance optimizations */
+.nav-scrollable {
+    /* Hardware acceleration for smooth scrolling */
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    will-change: scroll-position;
+}
+
+/* Reduce motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+    .nav-scrollable {
+        scroll-behavior: auto;
+        transition: none;
+    }
+
+    .nav-scroll-indicator {
+        transition: none;
+    }
+}
+
+/* Firefox scrollbar styling */
+@-moz-document url-prefix() {
+    .nav-scrollable.is-scrollable {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(110, 97, 133, 0.3) transparent;
+    }
+}
+
+/* ========================================
    Gradient Text Effects - Futuristic Industrial (Purple)
    ======================================== */
 

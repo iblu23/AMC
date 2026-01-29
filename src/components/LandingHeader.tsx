@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useOptimizedScroll } from '../hooks/useOptimizedScroll';
+import { useNavigationScroll } from '../hooks/useNavigationScroll';
 import logo from '../../icons/logo.png';
 
 const LandingHeader = memo(() => {
@@ -10,6 +11,20 @@ const LandingHeader = memo(() => {
     const scrolled = useOptimizedScroll(20);
     const location = useLocation();
     const { t, i18n } = useTranslation();
+
+    // Navigation scrolling hook for desktop
+    const desktopNavScroll = useNavigationScroll({
+        isMenuOpen: false, // Desktop nav is always visible
+        enableHoverScroll: true,
+        enableTouchScroll: false,
+    });
+
+    // Navigation scrolling hook for mobile
+    const mobileNavScroll = useNavigationScroll({
+        isMenuOpen,
+        enableHoverScroll: false,
+        enableTouchScroll: true,
+    });
 
     // Close menu when route changes
     useEffect(() => {
@@ -57,9 +72,33 @@ const LandingHeader = memo(() => {
 
                         {/* Desktop Navigation */}
                         <nav
+                            ref={desktopNavScroll.navRef}
                             aria-label="Main navigation"
-                            className="hidden lg:flex items-center space-x-1"
+                            className={`hidden lg:flex items-center space-x-1 nav-scrollable nav-scrollable-desktop ${
+                                desktopNavScroll.isScrollable ? 'is-scrollable' : ''
+                            } ${desktopNavScroll.scrollState.isScrolling ? 'is-scrolling' : ''}`}
                         >
+                            {/* Scroll indicators for desktop */}
+                            {desktopNavScroll.isScrollable && (
+                                <>
+                                    <div
+                                        className={`nav-scroll-indicator nav-scroll-indicator-top ${
+                                            desktopNavScroll.scrollState.scrollTop > 10
+                                                ? 'hidden'
+                                                : ''
+                                        }`}
+                                    />
+                                    <div
+                                        className={`nav-scroll-indicator nav-scroll-indicator-bottom ${
+                                            desktopNavScroll.scrollState.scrollTop +
+                                                desktopNavScroll.scrollState.clientHeight >=
+                                            desktopNavScroll.scrollState.scrollHeight - 10
+                                                ? 'hidden'
+                                                : ''
+                                        }`}
+                                    />
+                                </>
+                            )}
                             {navItems.map((item) => (
                                 <Link
                                     key={item.href}
@@ -123,45 +162,72 @@ const LandingHeader = memo(() => {
             {/* Mobile Navigation */}
             {isMenuOpen && (
                 <div id="mobile-menu" className="lg:hidden mx-4 mt-2 p-6 rounded-3xl glass">
-                    <nav aria-label="Mobile navigation" className="flex flex-col space-y-4">
-                        {navItems.map((item) => (
-                            <Link
-                                key={item.href}
-                                to={item.href}
-                                className={`text-xl font-bold py-2 ${
-                                    location.pathname === item.href
-                                        ? 'text-primary'
-                                        : 'text-primary/80'
-                                }`}
-                            >
-                                {t(item.labelKey)}
-                            </Link>
-                        ))}
-                        <div className="flex items-center justify-between gap-2">
-                            {availableLanguages.map((language) => (
-                                <button
-                                    key={language.code}
-                                    onClick={() => handleLanguageChange(language.code)}
-                                    className={`flex-1 py-3 rounded-xl font-bold ${
-                                        currentLanguage === language.code
-                                            ? 'bg-primary text-white'
-                                            : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                    <div className="relative">
+                        {/* Scroll indicators for mobile */}
+                        {mobileNavScroll.isScrollable && (
+                            <>
+                                <div
+                                    className={`nav-scroll-indicator nav-scroll-indicator-top ${
+                                        mobileNavScroll.scrollState.scrollTop > 10 ? 'hidden' : ''
                                     }`}
-                                    aria-label={t('language.switcherLabel', {
-                                        language: language.label,
-                                    })}
-                                >
-                                    {language.label}
-                                </button>
-                            ))}
-                        </div>
-                        <Link
-                            to="/kontakt"
-                            className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-center"
+                                />
+                                <div
+                                    className={`nav-scroll-indicator nav-scroll-indicator-bottom ${
+                                        mobileNavScroll.scrollState.scrollTop +
+                                            mobileNavScroll.scrollState.clientHeight >=
+                                        mobileNavScroll.scrollState.scrollHeight - 10
+                                            ? 'hidden'
+                                            : ''
+                                    }`}
+                                />
+                            </>
+                        )}
+                        <nav
+                            ref={mobileNavScroll.navRef}
+                            aria-label="Mobile navigation"
+                            className={`flex flex-col space-y-4 nav-scrollable nav-scrollable-mobile ${
+                                mobileNavScroll.isScrollable ? 'is-scrollable' : ''
+                            } ${mobileNavScroll.scrollState.isScrolling ? 'is-scrolling' : ''}`}
                         >
-                            {t('buttons.bookAppointment')}
-                        </Link>
-                    </nav>
+                            {navItems.map((item) => (
+                                <Link
+                                    key={item.href}
+                                    to={item.href}
+                                    className={`text-xl font-bold py-2 ${
+                                        location.pathname === item.href
+                                            ? 'text-primary'
+                                            : 'text-primary/80'
+                                    }`}
+                                >
+                                    {t(item.labelKey)}
+                                </Link>
+                            ))}
+                            <div className="flex items-center justify-between gap-2">
+                                {availableLanguages.map((language) => (
+                                    <button
+                                        key={language.code}
+                                        onClick={() => handleLanguageChange(language.code)}
+                                        className={`flex-1 py-3 rounded-xl font-bold ${
+                                            currentLanguage === language.code
+                                                ? 'bg-primary text-white'
+                                                : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                                        }`}
+                                        aria-label={t('language.switcherLabel', {
+                                            language: language.label,
+                                        })}
+                                    >
+                                        {language.label}
+                                    </button>
+                                ))}
+                            </div>
+                            <Link
+                                to="/kontakt"
+                                className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-center"
+                            >
+                                {t('buttons.bookAppointment')}
+                            </Link>
+                        </nav>
+                    </div>
                 </div>
             )}
         </header>

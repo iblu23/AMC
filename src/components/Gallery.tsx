@@ -111,7 +111,6 @@ const Gallery = memo(() => {
                                 alt={`Gallery image ${index + 1}`}
                                 loading="lazy"
                                 decoding="async"
-                                fetchPriority={index < 6 ? 'high' : 'low'}
                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 will-change-transform"
                             />
                             <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">

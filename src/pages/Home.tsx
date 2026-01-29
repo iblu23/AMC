@@ -287,7 +287,6 @@ const Home = memo(() => {
                                             )}
                                             loading={index < 2 ? 'eager' : 'lazy'}
                                             decoding="async"
-                                            fetchPriority={index === 0 ? 'high' : 'auto'}
                                             width="800"
                                             height="600"
                                             className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
