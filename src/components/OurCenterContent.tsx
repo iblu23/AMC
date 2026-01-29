@@ -164,20 +164,19 @@ const OurCenterContent = () => {
                                     scale: 1.02,
                                     zIndex: 10,
                                 }}
-                                className="group relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-6 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-1.5"
+                                className="safety-uiverse-card group mb-1.5 cursor-pointer"
                             >
-                                <div className="max-w-2xl">
-                                    <h2 className="text-sm font-normal text-primary-dark uppercase tracking-widest mb-4 transition-colors duration-300">
+                                <div className="card__border"></div>
+                                <div className="content-internal max-w-2xl px-6 py-8">
+                                    <h2 className="text-sm font-normal text-white uppercase tracking-widest mb-4 opacity-80">
                                         Safety Standards
                                     </h2>
-                                    <h3 className="text-3xl md:text-4xl font-black text-slate-900 dark:text-white leading-tight group-hover:text-primary transition-colors duration-300">
-                                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                                            5 Pillars of AMC Safety. <br />
-                                            Rigorous procedures that protect your health.
-                                        </span>
+                                    <h3 className="text-3xl md:text-4xl font-black text-white leading-tight">
+                                        5 Pillars of AMC Safety. <br />
+                                        Rigorous procedures that protect your health.
                                     </h3>
+                                    <hr className="line opacity-20 my-4" />
                                 </div>
-                                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                             </motion.div>
                             <div className="relative flex-1">
                                 <div className="absolute -inset-4 bg-primary/20 blur-[80px] rounded-[2.5rem]" />

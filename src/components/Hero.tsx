@@ -225,7 +225,7 @@ const Hero = memo(() => {
                                         {/* Animated shimmer effect */}
                                         <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 dark:via-white/2 to-transparent sm:group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
                                         <motion.div
-                                            className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm"
+                                            className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300"
                                             initial={{ opacity: 0, scale: 0.5, rotate: -180 }}
                                             animate={{ opacity: 1, scale: 1, rotate: 0 }}
                                             transition={{

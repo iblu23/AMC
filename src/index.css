@@ -792,3 +792,351 @@ button {
         @apply bg-gradient-to-r from-indigo-600 to-purple-500 bg-clip-text text-transparent;
     }
 }
+
+/* Safety Standards Uiverse Card Style */
+.safety-uiverse-card {
+    --white: hsl(0, 0%, 100%);
+    --black: hsl(240, 15%, 9%);
+    --paragraph: hsl(0, 0%, 83%);
+    --line: hsl(240, 9%, 17%);
+    --primary-u: hsl(266, 92%, 58%);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem;
+    width: 100%;
+    background-color: hsla(240, 15%, 9%, 1);
+    background-image:
+        radial-gradient(at 88% 40%, hsla(240, 15%, 9%, 1) 0px, transparent 85%),
+        radial-gradient(at 49% 30%, hsla(240, 15%, 9%, 1) 0px, transparent 85%),
+        radial-gradient(at 14% 26%, hsla(240, 15%, 9%, 1) 0px, transparent 85%),
+        radial-gradient(at 0% 64%, hsla(263, 93%, 56%, 1) 0px, transparent 85%),
+        radial-gradient(at 41% 94%, hsla(284, 100%, 84%, 1) 0px, transparent 85%),
+        radial-gradient(at 100% 99%, hsla(306, 100%, 57%, 1) 0px, transparent 85%);
+    border-radius: 1.5rem;
+    box-shadow: 0px -16px 24px 0px rgba(255, 255, 255, 0.25) inset;
+    overflow: hidden;
+}
+
+.safety-uiverse-card .card__border {
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+    background-image: linear-gradient(0deg, hsl(0, 0%, 100%) -50%, hsl(0, 0%, 40%) 100%);
+    border-radius: 1.5rem;
+}
+
+.safety-uiverse-card .card__border::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    /* Changed from fixed to absolute to be contained in the card */
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(0deg);
+    transform-origin: center;
+    width: 300%;
+    height: 300%;
+    background-image: linear-gradient(
+        0deg,
+        hsla(0, 0%, 100%, 0) 0%,
+        hsl(277, 95%, 60%) 40%,
+        hsl(277, 95%, 60%) 60%,
+        hsla(0, 0%, 40%, 0) 100%
+    );
+    animation: rotate-safety 8s linear infinite;
+}
+
+@keyframes rotate-safety {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}
+
+.safety-uiverse-card .content-internal {
+    position: relative;
+    z-index: 1;
+}
+
+/* Social Media Panel - Uiverse Style */
+.social-main_back {
+    position: absolute;
+    border-radius: 10px;
+    transform: rotate(90deg);
+    width: 11em;
+    height: 11em;
+    background: linear-gradient(270deg, #03a9f4, #cc39a4, #ffb5d2);
+    z-index: -2;
+    box-shadow: inset 0px 0px 180px 5px #ffffff;
+}
+
+.social-main {
+    display: flex;
+    flex-wrap: wrap;
+    width: 14em;
+    align-items: center;
+    justify-content: center;
+    z-index: -1;
+    position: relative;
+}
+
+.social-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    border-top-left-radius: 10px;
+    background: lightgrey;
+    transition:
+        0.4s ease-in-out,
+        0.2s background-color ease-in-out,
+        0.2s background-image ease-in-out;
+    background: rgba(255, 255, 255, 0.596);
+    backdrop-filter: blur(5px);
+    border: 1px solid transparent;
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.social-card .instagram-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #cc39a4;
+}
+
+.social-card:nth-child(2) {
+    border-radius: 0px;
+}
+
+.social-card:nth-child(2) .twitter-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #03a9f4;
+}
+
+.social-card:nth-child(3) {
+    border-top-right-radius: 10px;
+    border-top-left-radius: 0px;
+}
+
+.social-card:nth-child(3) .facebook-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #4267b2;
+}
+
+.social-card:nth-child(4) {
+    border-radius: 0px;
+}
+
+.social-card:nth-child(4) .youtube-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #ff0000;
+}
+
+.social-card:nth-child(5) {
+    border-radius: 0px;
+}
+
+.social-card:nth-child(5) .linkedin-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #0077b5;
+}
+
+.social-card:nth-child(6) {
+    border-radius: 0px;
+}
+
+.social-card:nth-child(6) .tiktok-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #000000;
+}
+
+.social-card:nth-child(7) {
+    border-bottom-left-radius: 10px;
+    border-top-left-radius: 0px;
+}
+
+.social-card:nth-child(7) .email-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #ea4335;
+}
+
+.social-card:nth-child(8) {
+    border-radius: 0px;
+}
+
+.social-card:nth-child(8) .phone-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #34a853;
+}
+
+.social-card:nth-child(9) {
+    border-bottom-right-radius: 10px;
+    border-top-left-radius: 0px;
+}
+
+.social-card:nth-child(9) .map-icon {
+    opacity: 0;
+    transition: 0.2s ease-in-out;
+    fill: #4285f4;
+}
+
+.social-main:hover {
+    width: 14em;
+    cursor: pointer;
+}
+
+.social-main:hover .social-main_back {
+    opacity: 0;
+}
+
+.social-main:hover .social-card {
+    margin: 0.2em;
+    border-radius: 10px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.social-main:hover .social-text {
+    opacity: 0;
+    z-index: -3;
+}
+
+.social-main:hover .instagram-icon {
+    opacity: 1;
+}
+
+.social-main:hover .twitter-icon {
+    opacity: 1;
+}
+
+.social-main:hover .facebook-icon {
+    opacity: 1;
+}
+
+.social-main:hover .youtube-icon {
+    opacity: 1;
+}
+
+.social-main:hover .linkedin-icon {
+    opacity: 1;
+}
+
+.social-main:hover .tiktok-icon {
+    opacity: 1;
+}
+
+.social-main:hover .email-icon {
+    opacity: 1;
+}
+
+.social-main:hover .phone-icon {
+    opacity: 1;
+}
+
+.social-main:hover .map-icon {
+    opacity: 1;
+}
+
+.social-card:nth-child(1):hover {
+    background-color: #cc39a4;
+}
+
+.social-card:nth-child(1):hover .instagram-icon {
+    fill: white;
+}
+
+.social-card:nth-child(2):hover {
+    background-color: #03a9f4;
+}
+
+.social-card:nth-child(2):hover .twitter-icon {
+    fill: white;
+}
+
+.social-card:nth-child(3):hover {
+    background-color: #4267b2;
+}
+
+.social-card:nth-child(3):hover .facebook-icon {
+    fill: white;
+}
+
+.social-card:nth-child(4):hover {
+    background-color: #ff0000;
+}
+
+.social-card:nth-child(4):hover .youtube-icon {
+    fill: white;
+}
+
+.social-card:nth-child(5):hover {
+    background-color: #0077b5;
+}
+
+.social-card:nth-child(5):hover .linkedin-icon {
+    fill: white;
+}
+
+.social-card:nth-child(6):hover {
+    background-color: #000000;
+}
+
+.social-card:nth-child(6):hover .tiktok-icon {
+    fill: white;
+}
+
+.social-card:nth-child(7):hover {
+    background-color: #ea4335;
+}
+
+.social-card:nth-child(7):hover .email-icon {
+    fill: white;
+}
+
+.social-card:nth-child(8):hover {
+    background-color: #34a853;
+}
+
+.social-card:nth-child(8):hover .phone-icon {
+    fill: white;
+}
+
+.social-card:nth-child(9):hover {
+    background-color: #4285f4;
+}
+
+.social-card:nth-child(9):hover .map-icon {
+    fill: white;
+}
+
+.social-text {
+    position: absolute;
+    font-size: 0.7em;
+    transition: 0.4s ease-in-out;
+    color: black;
+    text-align: center;
+    font-weight: bold;
+    letter-spacing: 0.33em;
+    z-index: 3;
+}
