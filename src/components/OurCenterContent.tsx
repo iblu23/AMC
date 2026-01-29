@@ -115,41 +115,82 @@ const OurCenterContent = () => {
     return (
         <div className="space-y-8">
             {/* 1. Intro & Mission */}
-            <section className="relative pb-8 overflow-visible">
-                <div className="max-w-7xl mx-auto text-center px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16">
-                    <motion.h1
+            <section className="relative pb-12 overflow-visible">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 md:px-12 xl:px-16 text-center">
+                    <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: 'easeOut' }}
-                        className="text-4xl sm:text-6xl md:text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent mb-4 sm:mb-4 tracking-normal leading-[1.2] text-center overflow-visible py-3 sm:py-4 min-h-[1.2em] px-2"
+                        className="relative group inline-block w-full"
+                        whileHover={{
+                            scale: 1.01,
+                            y: -3,
+                            transition: { duration: 0.3, ease: 'easeOut' },
+                        }}
                     >
-                        {introTitleSegments.map((segment, index) => (
-                            <span key={segment + index}>
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent inline-block">
-                                    {segment}
-                                </span>
-                                {index < introTitleSegments.length - 1 && (
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent inline-block">
-                                        .
-                                    </span>
-                                )}
-                                {index === introTitleSegments.length - 1 && (
-                                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent inline-block">
-                                        .
-                                    </span>
-                                )}
-                                {index === 1 && <br className="block" />}
-                            </span>
-                        ))}
-                    </motion.h1>
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-                        className="text-base sm:text-xl md:text-2xl text-slate-700 dark:text-slate-300 mb-2 max-w-2xl sm:max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
-                    >
-                        {t('ourCenter.intro.mission')}
-                    </motion.p>
+                        {/* Glow effect */}
+                        <div className="absolute -inset-2 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[3rem] blur-xl opacity-75 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-300" />
+
+                        {/* Gradient border */}
+                        <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[3rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+                        {/* Main panel */}
+                        <div className="relative overflow-hidden rounded-[3rem] bg-gradient-medical shadow-2xl border border-primary/10 group-hover:shadow-3xl transition-all duration-300">
+                            <div className="relative z-10 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16">
+                                <div className="w-full rounded-[2.5rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-10 sm:p-14 backdrop-blur-2xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                    {/* Subtle gradient overlay */}
+                                    <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+
+                                    {/* Animated shimmer effect */}
+                                    <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
+
+                                    <div className="relative z-10 space-y-8">
+                                        <motion.h1
+                                            initial={{ opacity: 0, y: 30 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{
+                                                duration: 0.8,
+                                                delay: 0.1,
+                                                ease: 'easeOut',
+                                            }}
+                                            className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center overflow-visible py-2 group-hover:scale-[1.03] transition-transform duration-300"
+                                        >
+                                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm">
+                                                {introTitleSegments.map((segment, index) => (
+                                                    <span key={segment + index}>
+                                                        <span>{segment}</span>
+                                                        {index < introTitleSegments.length - 1 && (
+                                                            <span>.</span>
+                                                        )}
+                                                        {index ===
+                                                            introTitleSegments.length - 1 && (
+                                                            <span>.</span>
+                                                        )}
+                                                        {index === 1 && <br className="block" />}
+                                                    </span>
+                                                ))}
+                                            </span>
+                                        </motion.h1>
+
+                                        <motion.p
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{
+                                                duration: 0.8,
+                                                delay: 0.3,
+                                                ease: 'easeOut',
+                                            }}
+                                            className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
+                                        >
+                                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#6b4691] to-[#5a3d7a] dark:from-[#c9a8d8] dark:via-[#8b6aa8] dark:to-[#5a3d7a] drop-shadow-sm font-medium">
+                                                {t('ourCenter.intro.mission')}
+                                            </span>
+                                        </motion.p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
                 </div>
             </section>
 
