@@ -1,6 +1,7 @@
-import {useState, useEffect, useMemo} from 'react';
-import {motion, AnimatePresence} from 'framer-motion';
-import {ShieldCheck,
+import { useState, useEffect, useMemo } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    ShieldCheck,
     MonitorPlay,
     Thermometer,
     UserCheck,
@@ -9,8 +10,9 @@ import {ShieldCheck,
     Wifi,
     BedDouble,
     Stethoscope,
-    Droplets,} from 'lucide-react';
-import {useTranslation} from 'react-i18next';
+    Droplets,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const OurCenterContent = () => {
     const { t } = useTranslation();
@@ -23,7 +25,7 @@ const OurCenterContent = () => {
     const importedImages = import.meta.glob('../../Gallery/*.jpg', {
         eager: true,
         import: 'default',
-   });
+    });
 
     const galleryImages = Object.values(importedImages);
 
@@ -38,7 +40,7 @@ const OurCenterContent = () => {
                 // Use Set for O(1) lookup instead of array.includes
                 const currentSet = new Set(prev);
                 const availableIndices = Array.from(
-                    { length: galleryImages.length},
+                    { length: galleryImages.length },
                     (_, i) => i
                 ).filter((i) => !currentSet.has(i));
 
@@ -150,16 +152,16 @@ const OurCenterContent = () => {
                                                 duration: 0.8,
                                                 delay: 0.1,
                                                 ease: 'easeOut',
-                                           }}
+                                            }}
                                             className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center overflow-visible py-2 group-hover:scale-[1.03] transition-transform duration-300"
                                         >
-                                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                 {introTitleSegments.map((segment, index) => (
                                                     <span key={segment + index}>
                                                         <span>{segment}</span>
                                                         {index < introTitleSegments.length - 1 && (
                                                             <span>.</span>
-                                                         )}
+                                                        )}
                                                         {index ===
                                                             introTitleSegments.length - 1 && (
                                                             <span>.</span>
@@ -180,7 +182,7 @@ const OurCenterContent = () => {
                                             }}
                                             className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
                                         >
-                                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#6b4691] to-[#5a3d7a] dark:from-[#c9a8d8] dark:via-[#8b6aa8] dark:to-[#5a3d7a] drop-shadow-sm">
+                                            <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
                                                 {t('ourCenter.intro.mission')}
                                             </span>
                                         </motion.p>
@@ -208,7 +210,7 @@ const OurCenterContent = () => {
                                     scale: 1.02,
                                     y: -3,
                                     transition: { duration: 0.3, ease: 'easeOut' },
-                               }}
+                                }}
                             >
                                 {/* Glow effect */}
                                 <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2.5rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
@@ -319,7 +321,7 @@ const OurCenterContent = () => {
                                 whileHover={{
                                     scale: 1.05,
                                     zIndex: 10,
-                               }}
+                                }}
                                 className="group relative text-center p-8 rounded-3xl bg-white dark:bg-[#201526] border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 cursor-pointer"
                             >
                                 <div className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent mb-2 subpixel-antialiased">
