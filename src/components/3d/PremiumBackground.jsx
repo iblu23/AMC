@@ -362,7 +362,7 @@ export const PremiumBackground = () => {
                             scale={[2.5, 2.5, 1]}
                         />
 
-                        <Environment files="/hdri/city.hdr" background={false} />
+                        <Environment preset="apartment" />
                     </Suspense>
 
                     <ambientLight intensity={0.7} />
