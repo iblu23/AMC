@@ -123,6 +123,7 @@ export default defineConfig({
             'lucide-react',
             'three',
             '@react-three/fiber',
+            'coolshapes-react',
         ],
         exclude: ['@vercel/analytics', '@vercel/speed-insights'],
         force: false,
