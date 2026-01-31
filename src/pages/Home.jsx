@@ -1,8 +1,8 @@
-import {useEffect, useMemo, useState, memo, useCallback} from 'react';
-import {AnimatePresence, motion} from 'framer-motion';
-import {Link} from 'react-router-dom';
-import {ArrowRight, ChevronLeft, ChevronRight} from 'lucide-react';
-import {useTranslation} from 'react-i18next';
+import { useEffect, useMemo, useState, memo, useCallback } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import Hero from '../components/Hero';
 import News from '../components/News';
 
@@ -15,7 +15,7 @@ const Home = memo(() => {
         const imports = import.meta.glob('../../Gallery/*.jpg', {
             eager: true,
             import: 'default',
-       });
+        });
 
         return Object.keys(imports)
             .sort()
@@ -52,19 +52,19 @@ const Home = memo(() => {
     );
 
     const slideVariants = {
-    enter: {
-        x: '100%',
-        opacity: 0,
-    },
-    center: {
-        x: 0,
-        opacity: 1,
-    },
-    exit: {
-        x: '-100%',
-        opacity: 0,
-    },
-};
+        enter: {
+            x: '100%',
+            opacity: 0,
+        },
+        center: {
+            x: 0,
+            opacity: 1,
+        },
+        exit: {
+            x: '-100%',
+            opacity: 0,
+        },
+    };
 
     useEffect(() => {
         if (featuredImages.length <= 1 || isMobile || prefersReducedMotion) {
@@ -110,7 +110,7 @@ const Home = memo(() => {
             <Hero />
 
             {/* Section 1: About AMC Plastic Surgery Clinic */}
-            <section className="py-4 bg-background">
+            <section className="py-4 bg-transparent relative z-10">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                     {/* Two-column grid layout */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -249,7 +249,7 @@ const Home = memo(() => {
             </section>
 
             {/* Section 2: We Especially Recommend */}
-            <section className="py-6 bg-background">
+            <section className="py-6 bg-transparent relative z-10">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                     <div className="text-center mb-6 sm:mb-8">
                         <h2 className="text-xs sm:text-sm font-medium text-primary uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
@@ -297,7 +297,7 @@ const Home = memo(() => {
                                         <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-slate-900 dark:text-white mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
                                             {t(
                                                 `home.recommended.procedures.${procedure.translationKey}.title`
-                                              )}
+                                            )}
                                         </h4>
                                         <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
                                             {t(

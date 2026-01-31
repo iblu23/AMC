@@ -4,6 +4,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import PremiumBackground from './components/3d/PremiumBackground';
 
 // Lazy load all pages for better code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -53,9 +54,10 @@ function App() {
                     >
                         Skip to main content
                     </a>
-                    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
+                    <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
+                        <PremiumBackground />
                         <LandingHeader />
-                        <main id="main-content" tabIndex={-1}>
+                        <main id="main-content" tabIndex={-1} className="relative z-10">
                             <ErrorBoundary>
                                 <Suspense fallback={<PageLoader />}>
                                     <Routes>

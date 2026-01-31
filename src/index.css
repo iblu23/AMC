@@ -7,24 +7,20 @@
 
 @layer base {
     :root {
-        --background: 290 40% 92%;
-        --foreground: 287 24% 15%;
-        /* Darkened for better contrast */
-        --primary: 285 24% 36%;
+        --background: 275 27% 82% / 0;
+        --foreground: 287 40% 12%;
+        /* Darkened for better contrast on light bg */
+        --primary: 285 45% 42%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 285 20% 92%;
-        --secondary-foreground: 285 24% 20%;
-        /* Darkened for better contrast */
-        --muted: 285 20% 88%;
-        --muted-foreground: 285 20% 30%;
-        /* Darkened for better contrast */
-        --accent: 285 30% 68%;
-        --accent-foreground: 285 38% 12%;
-        /* Darkened for better contrast */
-        --card: 0 0% 100%;
-        --card-foreground: 287 24% 15%;
-        /* Darkened for better contrast */
-        --border: 285 25% 85%;
+        --secondary: 275 20% 88%;
+        --secondary-foreground: 285 40% 15%;
+        --muted: 275 15% 85%;
+        --muted-foreground: 285 20% 35%;
+        --accent: 285 35% 58%;
+        --accent-foreground: 285 45% 10%;
+        --card: 0 0% 100% / 0.5;
+        --card-foreground: 287 40% 12%;
+        --border: 275 25% 75%;
 
         /* Performance optimization - define reusable color values */
         --primary-rgb: 110, 97, 133;
@@ -32,25 +28,24 @@
     }
 
     .dark {
-        --background: 285 32% 11.4%;
-        --foreground: 285 30% 92%;
-        --primary: 285 24% 36%;
+        --background: 275 27% 82% / 0;
+        --foreground: 285 45% 10%;
+        --primary: 285 45% 42%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 285 28% 20%;
-        --secondary-foreground: 285 32% 88%;
-        --muted: 285 25% 24%;
-        --muted-foreground: 285 20% 70%;
-        --accent: 285 38% 48%;
-        --accent-foreground: 0 0% 100%;
-        --card: 285 32% 14%;
-        --card-foreground: 285 30% 92%;
-        --border: 285 22% 28%;
+        --secondary: 275 25% 78%;
+        --secondary-foreground: 285 45% 15%;
+        --muted: 275 20% 75%;
+        --muted-foreground: 285 25% 25%;
+        --accent: 285 40% 55%;
+        --accent-foreground: 285 50% 10%;
+        --card: 285 30% 90% / 0.4;
+        --card-foreground: 285 45% 10%;
+        --border: 275 30% 70%;
     }
 }
 
 @layer base {
     * {
-        @apply border-border;
         box-sizing: border-box;
         /* Improve touch scrolling on iOS */
         -webkit-overflow-scrolling: touch;
@@ -72,7 +67,7 @@
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-transparent text-foreground;
         font-family: 'Inter', sans-serif;
         font-weight: 400;
         -webkit-tap-highlight-color: transparent;
@@ -149,9 +144,9 @@
 }
 
 .glass {
-    @apply bg-white/70 dark:bg-black/70 backdrop-blur-md border border-white/20 dark:border-white/10 shadow-xl;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    @apply bg-white/20 dark:bg-black/30 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-xl;
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
 }
 
 .panel-glass-hover {
@@ -187,7 +182,7 @@
 }
 
 .bg-gradient-medical {
-    @apply bg-gradient-to-br from-[#e3dbec] via-[#eeeef0] to-[#d9cde1] dark:from-[#1b1120] dark:via-[#160e1c] dark:to-[#201328];
+    @apply bg-gradient-to-br from-[#ffffff]/40 via-[#d2c3dd]/30 to-[#b395ca]/40 dark:from-[#ffffff]/30 dark:via-[#d2c3dd]/20 dark:to-[#b395ca]/30;
 }
 
 .bg-gradient-glass-purple-teal {
@@ -790,7 +785,8 @@ button {
 /* Mobile navigation scrolling */
 @media (max-width: 1023px) {
     .nav-scrollable-mobile {
-        max-height: calc(100vh - 200px); /* Account for header and padding */
+        max-height: calc(100vh - 200px);
+        /* Account for header and padding */
         overflow-y: auto;
         overflow-x: hidden;
         /* Better touch scrolling */
@@ -813,7 +809,8 @@ button {
 /* Desktop navigation scrolling */
 @media (min-width: 1024px) {
     .nav-scrollable-desktop {
-        max-height: calc(100vh - 120px); /* Account for header */
+        max-height: calc(100vh - 120px);
+        /* Account for header */
         overflow: hidden;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
@@ -883,7 +880,8 @@ button {
 @media (hover: none) and (pointer: coarse) {
     .nav-scrollable-mobile a,
     .nav-scrollable-mobile button {
-        min-height: 44px; /* iOS touch target size */
+        min-height: 44px;
+        /* iOS touch target size */
         touch-action: manipulation;
     }
 

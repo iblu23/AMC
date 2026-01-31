@@ -1,7 +1,7 @@
-import {Facebook, Instagram, Mail, MapPin, Phone} from 'lucide-react';
-import {Link} from 'react-router-dom';
-import {useTranslation} from 'react-i18next';
-import {memo} from 'react';
+import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { memo } from 'react';
 import logo from '../../icons/logo.png';
 
 const Footer = memo(() => {
@@ -18,7 +18,7 @@ const Footer = memo(() => {
     const popularProcedures = ['augmentation', 'liposuction', 'rhinoplasty', 'facelift'];
 
     return (
-        <footer className="bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pt-6 pb-4 mt-auto">
+        <footer className="bg-transparent border-none pt-6 pb-4 mt-auto relative z-10">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                     {/* Brand */}
