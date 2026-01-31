@@ -105,11 +105,11 @@ const Hero = memo(() => {
                                 className="relative text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] px-2 group-hover:scale-105 transition-transform duration-300"
                                 style={{ willChange: 'transform' }}
                             >
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                     {t('hero.headline.line1Start')} {t('hero.headline.highlight')}
                                 </span>{' '}
                                 <br />
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                     {t('hero.headline.line2')}
                                 </span>
                             </motion.h1>
@@ -120,7 +120,7 @@ const Hero = memo(() => {
                                 transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
                                 className="relative text-lg sm:text-xl md:text-2xl mb-8 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-4"
                             >
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#6b4691] to-[#5a3d7a] dark:from-[#c9a8d8] dark:via-[#8b6aa8] dark:to-[#5a3d7a] drop-shadow-sm">
+                                <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
                                     {t('hero.description')}
                                 </span>
                             </motion.p>
