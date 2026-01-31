@@ -69,9 +69,6 @@ const Hero = memo(() => {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 py-6 relative z-10">
                 <div className="text-center">
                     <motion.div
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: 'easeOut' }}
                         className="relative group"
                         whileHover={
                             !isMobile
@@ -99,9 +96,6 @@ const Hero = memo(() => {
                             <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
 
                             <motion.h1
-                                initial={{ opacity: 0, y: 30 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
                                 className="relative text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] px-2 group-hover:scale-105 transition-transform duration-300"
                                 style={{ willChange: 'transform' }}
                             >
@@ -114,12 +108,7 @@ const Hero = memo(() => {
                                 </span>
                             </motion.h1>
 
-                            <motion.p
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-                                className="relative text-lg sm:text-xl md:text-2xl mb-8 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-4"
-                            >
+                            <motion.p className="relative text-lg sm:text-xl md:text-2xl mb-8 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-4">
                                 <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
                                     {t('hero.description')}
                                 </span>
@@ -127,7 +116,6 @@ const Hero = memo(() => {
 
                             <motion.div
                                 initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
                                 className="relative flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-stretch sm:items-center px-4 max-w-lg sm:max-w-none mx-auto"
                             >
@@ -151,7 +139,6 @@ const Hero = memo(() => {
 
                     <motion.div
                         initial={{ opacity: 0, y: 50 }}
-                        animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.8, ease: 'easeOut' }}
                         className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6 max-w-6xl mx-auto px-2"
                         style={{ perspective: '1000px' }}

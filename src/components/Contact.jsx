@@ -174,9 +174,6 @@ const Contact = () => {
 
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center relative z-10">
                         <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, ease: 'easeOut' }}
                             className="relative group w-full"
                             whileHover={{
                                 scale: 1.01,
@@ -202,16 +199,7 @@ const Contact = () => {
                                         <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
 
                                         <div className="relative z-10 space-y-6">
-                                            <motion.h1
-                                                initial={{ opacity: 0, y: 30 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                transition={{
-                                                    duration: 0.8,
-                                                    delay: 0.1,
-                                                    ease: 'easeOut',
-                                                }}
-                                                className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center px-2 group-hover:scale-[1.03] transition-transform duration-300"
-                                            >
+                                            <motion.h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center px-2 group-hover:scale-[1.03] transition-transform duration-300">
                                                 <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                     {t('contact.title')}{' '}
                                                     {t('contact.titleHighlight')}

@@ -47,9 +47,6 @@ const Pricing = () => {
 
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center relative z-10">
                         <motion.div
-                            initial={{ opacity: 0, y: 30 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8, ease: 'easeOut' }}
                             className="relative group w-full"
                             whileHover={{
                                 scale: 1.01,
@@ -75,32 +72,14 @@ const Pricing = () => {
                                         <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
 
                                         <div className="relative z-10 space-y-6">
-                                            <motion.h1
-                                                initial={{ opacity: 0, y: 30 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                transition={{
-                                                    duration: 0.8,
-                                                    delay: 0.1,
-                                                    ease: 'easeOut',
-                                                }}
-                                                className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center px-2 group-hover:scale-[1.03] transition-transform duration-300"
-                                            >
+                                            <motion.h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center px-2 group-hover:scale-[1.03] transition-transform duration-300">
                                                 <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                     {t('pricing.title')}{' '}
                                                     {t('pricing.titleHighlight')}
                                                 </span>
                                             </motion.h1>
 
-                                            <motion.p
-                                                initial={{ opacity: 0, y: 20 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                transition={{
-                                                    duration: 0.8,
-                                                    delay: 0.2,
-                                                    ease: 'easeOut',
-                                                }}
-                                                className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
-                                            >
+                                            <motion.p className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4">
                                                 <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
                                                     Prices are indicative and may change after
                                                     consultation.
