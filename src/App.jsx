@@ -1,9 +1,9 @@
-import {BrowserRouter , Routes, Route, useLocation} from 'react-router-dom';
-import {useEffect, lazy, Suspense, memo} from 'react';
-import {HelmetProvider} from 'react-helmet-async';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { useEffect, lazy, Suspense, memo } from 'react';
+import { HelmetProvider } from 'react-helmet-async';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
-import {ErrorBoundary} from './components/ErrorBoundary';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Lazy load all pages for better code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -27,7 +27,7 @@ const PageLoader = memo(() => (
             <p className="text-slate-600 dark:text-slate-400">Loading...</p>
         </div>
     </div>
-);
+));
 
 PageLoader.displayName = 'PageLoader';
 
