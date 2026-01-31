@@ -198,7 +198,7 @@ const Home = memo(() => {
                                                     whileInView={{ opacity: 1, y: 0 }}
                                                     viewport={{ once: true }}
                                                     transition={{ duration: 0.8, delay: 0.1 }}
-                                                    className="text-xs font-normal text-primary uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300"
+                                                    className="text-xs font-normal text-black uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300"
                                                 >
                                                     {t('home.about.tag')}
                                                 </motion.h2>
@@ -207,7 +207,7 @@ const Home = memo(() => {
                                                     whileInView={{ opacity: 1, y: 0 }}
                                                     viewport={{ once: true }}
                                                     transition={{ duration: 0.8, delay: 0.2 }}
-                                                    className="text-3xl md:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent group-hover:scale-105 transition-transform duration-300"
+                                                    className="text-3xl md:text-4xl font-black tracking-tight text-black group-hover:scale-105 transition-transform duration-300"
                                                 >
                                                     {t('home.about.title')}
                                                 </motion.h3>
@@ -217,12 +217,12 @@ const Home = memo(() => {
                                                 whileInView={{ opacity: 1, y: 0 }}
                                                 viewport={{ once: true }}
                                                 transition={{ duration: 0.8, delay: 0.3 }}
-                                                className="space-y-4 text-sm md:text-base leading-relaxed text-slate-600 dark:text-slate-300"
+                                                className="space-y-4 text-sm md:text-base leading-relaxed text-black"
                                             >
-                                                <p className="group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors duration-300">
+                                                <p className="group-hover:text-black transition-colors duration-300">
                                                     {t('home.about.paragraph1')}
                                                 </p>
-                                                <p className="group-hover:text-slate-700 dark:group-hover:text-slate-200 transition-colors duration-300">
+                                                <p className="group-hover:text-black transition-colors duration-300">
                                                     {t('home.about.paragraph2')}
                                                 </p>
                                             </motion.div>
@@ -252,16 +252,16 @@ const Home = memo(() => {
             <section className="py-6 bg-transparent relative z-10">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
                     <div className="text-center mb-6 sm:mb-8">
-                        <h2 className="text-xs sm:text-sm font-medium text-primary uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
+                        <h2 className="text-xs sm:text-sm font-medium text-black uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
                             {t('home.recommended.tag')}
                         </h2>
-                        <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent mb-4 sm:mb-6 leading-tight px-2">
+                        <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-black mb-4 sm:mb-6 leading-tight px-2">
                             {t('home.recommended.title.regular')}{' '}
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
+                            <span className="text-black">
                                 {t('home.recommended.title.highlight')}
                             </span>
                         </h3>
-                        <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl sm:max-w-3xl mx-auto px-4">
+                        <p className="text-base sm:text-lg text-black max-w-2xl sm:max-w-3xl mx-auto px-4">
                             {t('home.recommended.subtitle')}
                         </p>
                     </div>
@@ -294,12 +294,12 @@ const Home = memo(() => {
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                                     </div>
                                     <div className="p-4 sm:p-6">
-                                        <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-slate-900 dark:text-white mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
+                                        <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-black mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
                                             {t(
                                                 `home.recommended.procedures.${procedure.translationKey}.title`
                                             )}
                                         </h4>
-                                        <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
+                                        <p className="text-black text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
                                             {t(
                                                 `home.recommended.procedures.${procedure.translationKey}.description`
                                             )}

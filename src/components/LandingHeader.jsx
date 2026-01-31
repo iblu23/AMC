@@ -1,9 +1,9 @@
-import {useState, useEffect, memo} from 'react';
-import {Link, useLocation} from 'react-router-dom';
-import {Menu, X} from 'lucide-react';
-import {useTranslation} from 'react-i18next';
-import {useOptimizedScroll} from '../hooks/useOptimizedScroll';
-import {useNavigationScroll} from '../hooks/useNavigationScroll';
+import { useState, useEffect, memo } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useOptimizedScroll } from '../hooks/useOptimizedScroll';
+import { useNavigationScroll } from '../hooks/useNavigationScroll';
 import logo from '../../icons/logo.png';
 
 const LandingHeader = memo(() => {
@@ -32,9 +32,9 @@ const LandingHeader = memo(() => {
     }, [location]);
 
     const availableLanguages = [
-        { code: 'pl', label: t('language.pl') },
-        { code: 'en', label: t('language.en') },
-        { code: 'de', label: t('language.de') },
+        { code: 'pl', label: t('language.pl'), flag: '🇵🇱' },
+        { code: 'en', label: t('language.en'), flag: '🇬🇧' },
+        { code: 'de', label: t('language.de'), flag: '🇩🇪' },
     ];
 
     const currentLanguage = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
@@ -103,10 +103,10 @@ const LandingHeader = memo(() => {
                                 <Link
                                     key={item.href}
                                     to={item.href}
-                                    className={`px-2.5 py-1.5 rounded-full text-base font-bold whitespace-nowrap transition-all duration-200 ${
+                                    className={`px-2.5 py-1.5 rounded-full text-lg font-bold whitespace-nowrap transition-all duration-200 ${
                                         location.pathname === item.href
                                             ? 'bg-primary text-white'
-                                            : 'text-primary/80 hover:text-primary transition-colors'
+                                            : 'text-black hover:text-black transition-colors'
                                     }`}
                                 >
                                     {t(item.labelKey)}
@@ -120,7 +120,7 @@ const LandingHeader = memo(() => {
                                     <button
                                         key={language.code}
                                         onClick={() => handleLanguageChange(language.code)}
-                                        className={`px-3 py-1 text-sm font-bold rounded-full transition-colors ${
+                                        className={`px-3 py-1 text-base font-bold rounded-full transition-colors ${
                                             currentLanguage === language.code
                                                 ? 'bg-primary text-white'
                                                 : 'text-primary/70 hover:text-primary'
@@ -129,7 +129,7 @@ const LandingHeader = memo(() => {
                                             language: language.label,
                                         })}
                                     >
-                                        {language.code.toUpperCase()}
+                                        {language.flag}
                                     </button>
                                 ))}
                             </div>
@@ -150,7 +150,7 @@ const LandingHeader = memo(() => {
 
                             <Link
                                 to="/kontakt"
-                                className="hidden md:flex btn-premium inline-flex items-center gap-2.5 self-start rounded-full bg-primary/80 px-5 py-4 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 whitespace-nowrap"
+                                className="hidden md:flex btn-premium inline-flex items-center gap-2.5 self-start rounded-full bg-primary/80 px-5 py-4 text-base font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 whitespace-nowrap"
                             >
                                 {t('buttons.bookAppointment')}
                             </Link>
@@ -193,7 +193,7 @@ const LandingHeader = memo(() => {
                                 <Link
                                     key={item.href}
                                     to={item.href}
-                                    className={`text-xl font-bold py-2 ${
+                                    className={`text-2xl font-bold py-2 ${
                                         location.pathname === item.href
                                             ? 'text-primary'
                                             : 'text-primary/80'
@@ -207,7 +207,7 @@ const LandingHeader = memo(() => {
                                     <button
                                         key={language.code}
                                         onClick={() => handleLanguageChange(language.code)}
-                                        className={`flex-1 py-3 rounded-xl font-bold ${
+                                        className={`flex-1 py-3 rounded-xl text-lg font-bold ${
                                             currentLanguage === language.code
                                                 ? 'bg-primary text-white'
                                                 : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
@@ -216,13 +216,13 @@ const LandingHeader = memo(() => {
                                             language: language.label,
                                         })}
                                     >
-                                        {language.label}
+                                        {language.flag}
                                     </button>
                                 ))}
                             </div>
                             <Link
                                 to="/kontakt"
-                                className="w-full py-4 bg-primary text-white rounded-2xl font-bold text-center"
+                                className="w-full py-4 bg-primary text-white rounded-2xl text-lg font-bold text-center"
                             >
                                 {t('buttons.bookAppointment')}
                             </Link>

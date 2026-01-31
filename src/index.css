@@ -8,18 +8,22 @@
 @layer base {
     :root {
         --background: 275 27% 82% / 0;
-        --foreground: 287 40% 12%;
-        /* Darkened for better contrast on light bg */
+        --foreground: 0 0% 0%;
+        /* Changed to black */
         --primary: 285 45% 42%;
         --primary-foreground: 0 0% 100%;
         --secondary: 275 20% 88%;
-        --secondary-foreground: 285 40% 15%;
+        --secondary-foreground: 0 0% 0%;
+        /* Changed to black */
         --muted: 275 15% 85%;
-        --muted-foreground: 285 20% 35%;
+        --muted-foreground: 0 0% 0%;
+        /* Changed to black */
         --accent: 285 35% 58%;
-        --accent-foreground: 285 45% 10%;
+        --accent-foreground: 0 0% 0%;
+        /* Changed to black */
         --card: 0 0% 100% / 0.5;
-        --card-foreground: 287 40% 12%;
+        --card-foreground: 0 0% 0%;
+        /* Changed to black */
         --border: 275 25% 75%;
 
         /* Performance optimization - define reusable color values */
@@ -29,17 +33,22 @@
 
     .dark {
         --background: 275 27% 82% / 0;
-        --foreground: 285 45% 10%;
+        --foreground: 0 0% 0%;
+        /* Changed to black for consistency */
         --primary: 285 45% 42%;
         --primary-foreground: 0 0% 100%;
         --secondary: 275 25% 78%;
-        --secondary-foreground: 285 45% 15%;
+        --secondary-foreground: 0 0% 0%;
+        /* Changed to black for consistency */
         --muted: 275 20% 75%;
-        --muted-foreground: 285 25% 25%;
+        --muted-foreground: 0 0% 0%;
+        /* Changed to black for consistency */
         --accent: 285 40% 55%;
-        --accent-foreground: 285 50% 10%;
+        --accent-foreground: 0 0% 0%;
+        /* Changed to black for consistency */
         --card: 285 30% 90% / 0.4;
-        --card-foreground: 285 45% 10%;
+        --card-foreground: 0 0% 0%;
+        /* Changed to black for consistency */
         --border: 275 30% 70%;
     }
 }
