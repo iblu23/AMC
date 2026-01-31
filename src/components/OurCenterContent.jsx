@@ -152,8 +152,8 @@ const OurCenterContent = () => {
                                                         )}
                                                         {index ===
                                                             introTitleSegments.length - 1 && (
-                                                            <span>.</span>
-                                                        )}
+                                                                <span>.</span>
+                                                            )}
                                                         {index === 1 && <br className="block" />}
                                                     </span>
                                                 ))}
@@ -174,7 +174,7 @@ const OurCenterContent = () => {
             </section>
 
             {/* 2 & 3. Combined Video & Safety Section */}
-            <section className="bg-slate-50 dark:bg-slate-900/50 pt-6 pb-3 rounded-[3rem] overflow-hidden">
+            <section className="py-12 overflow-hidden">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                         {/* Video Side */}

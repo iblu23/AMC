@@ -1,8 +1,8 @@
-import {useState, useEffect, useRef} from 'react';
-import {motion} from 'framer-motion';
-import {useTranslation} from 'react-i18next';
-import {testimonials} from '../data/testimonialsData';
-import {Star} from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { testimonials } from '../data/testimonialsData';
+import { Star } from 'lucide-react';
 
 const Testimonials = () => {
     const { t } = useTranslation();
@@ -80,7 +80,7 @@ const Testimonials = () => {
     };
 
     return (
-        <section className="py-3 md:py-5 bg-gradient-to-b from-white to-gray-50">
+        <section className="py-12 bg-transparent overflow-hidden">
             <div className="container mx-auto px-4 md:px-6">
                 <motion.div
                     whileHover={{
@@ -95,7 +95,7 @@ const Testimonials = () => {
                         </h2>
                         <h3 className="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent leading-tight group-hover:text-primary transition-colors duration-300 mb-4">
                             <span
-                                dangerouslySetInnerHTML={{ __html: t('testimonials.title')}}
+                                dangerouslySetInnerHTML={{ __html: t('testimonials.title') }}
                                 className="[&_.text-gradient]:text-transparent [&_.text-gradient]:bg-clip-text [&_.text-gradient]:bg-gradient-to-r [&_.text-gradient]:from-primary [&_.text-gradient]:via-[#9b7fb2] [&_.text-gradient]:to-accent dark:[&_.text-gradient]:from-[#e2d5ec] dark:[&_.text-gradient]:via-[#b395ca] dark:[&_.text-gradient]:to-accent"
                             />
                         </h3>

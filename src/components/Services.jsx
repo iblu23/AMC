@@ -372,7 +372,7 @@ const Services = memo(() => {
     return (
         <section
             id="uslugi"
-            className="py-0 bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] overflow-hidden mb-6"
+            className="py-12 overflow-hidden"
         >
             <motion.div
                 whileHover={{
@@ -497,10 +497,10 @@ const Services = memo(() => {
                                                 `proceduresDetailed.categories.${service.key}.title`
                                             )}
                                             className={`group relative bg-white dark:bg-[#201526] border-primary/10 p-8 rounded-[2.5rem] cursor-pointer ring-2 ring-primary/5 transition-all duration-500 ${isCenter
-                                                    ? 'hover:ring-primary/30 shadow-2xl shadow-primary/10'
-                                                    : Math.abs(position) === 1
-                                                        ? 'pointer-events-none shadow-lg shadow-black/5'
-                                                        : 'pointer-events-none shadow-md shadow-black/5'
+                                                ? 'hover:ring-primary/30 shadow-2xl shadow-primary/10'
+                                                : Math.abs(position) === 1
+                                                    ? 'pointer-events-none shadow-lg shadow-black/5'
+                                                    : 'pointer-events-none shadow-md shadow-black/5'
                                                 }`}
                                             onClick={() =>
                                                 isCenter && navigate(`/zabiegi#${service.key}`)}

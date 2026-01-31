@@ -6,8 +6,8 @@ import { MagneticButton } from './MagneticButton';
 import { Coolshape } from 'coolshapes-react';
 
 // Import custom icons
-import aestheticMedicineVideo from '../../icons/breast-augmentation.mp4';
-import cosmeticSurgeryVideo from '../../icons/lifting.mp4';
+import aestheticMedicineVideo from '/videos/breast-augmentation.mp4';
+import cosmeticSurgeryVideo from '/videos/lifting.mp4';
 import aestheticMedicineIcon from '../../icons/aesthetic medicine.png';
 import cosmeticSurgeryIcon from '../../icons/cosmetic surgery.png';
 import generalSurgeryIcon from '../../icons/general surgery.png';
