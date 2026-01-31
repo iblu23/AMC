@@ -84,6 +84,8 @@ export default defineConfig({
                         return `assets/images/[name]-[hash][extname]`;
                     } else if (/woff|woff2|eot|ttf|otf/i.test(ext ?? '')) {
                         return `assets/fonts/[name]-[hash][extname]`;
+                    } else if (/mp4|webm|ogg|mp3|wav/i.test(ext ?? '')) {
+                        return `assets/videos/[name]-[hash][extname]`;
                     }
                     return `assets/[ext]/[name]-[hash][extname]`;
                 },
