@@ -26,12 +26,10 @@ Object.defineProperty(window, 'matchMedia', {
 });
 
 // Mock IntersectionObserver
-global.IntersectionObserver = class IntersectionObserver
-    implements globalThis.IntersectionObserver
-{
-    readonly root: Element | null = null;
-    readonly rootMargin = '';
-    readonly thresholds: ReadonlyArray<number> = [];
+global.IntersectionObserver = class IntersectionObserver {
+    root = null;
+    rootMargin = '';
+    thresholds = [];
     constructor() {}
     disconnect() {}
     observe() {}
@@ -42,7 +40,7 @@ global.IntersectionObserver = class IntersectionObserver
 };
 
 // Mock ResizeObserver
-global.ResizeObserver = class ResizeObserver implements globalThis.ResizeObserver {
+global.ResizeObserver = class ResizeObserver {
     constructor() {}
     disconnect() {}
     observe() {}

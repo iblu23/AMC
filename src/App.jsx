@@ -27,7 +27,7 @@ const PageLoader = memo(() => (
             <p className="text-slate-600 dark:text-slate-400">Loading...</p>
         </div>
     </div>
-});
+);
 
 PageLoader.displayName = 'PageLoader';
 
@@ -77,7 +77,7 @@ function App() {
                         </main>
                         <Footer />
                     </div>
-                </Router>
+                </BrowserRouter>
             </ErrorBoundary>
         </HelmetProvider>
     );

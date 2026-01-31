@@ -27,7 +27,7 @@ const DetailedProcedures = memo(() => {
     }, [hash]);
 
     const handleProcedureClick = useCallback(
-        (e) => {
+        (e, categoryKey, subCategoryKey, itemKey) => {
             e.stopPropagation();
 
             const baseKey = subCategoryKey

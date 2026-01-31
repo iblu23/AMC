@@ -4,7 +4,7 @@ import {useEffect, useRef, useState} from 'react';
  * Optimized Intersection Observer hook for lazy loading and animations
  * with better performance on mobile devices
  */
-export const useIntersectionObserver = (options): [React.RefObject, boolean] => {
+export const useIntersectionObserver = (options) => {
     const { threshold = 0.1, root = null, rootMargin = '0px', freezeOnceVisible = false } = options;
 
     const elementRef = useRef(null);
