@@ -332,7 +332,7 @@ export const PremiumBackground = () => {
                 <Canvas key={`premium-bg-${canvasKey}`} {...canvasConfig} onError={handleError}>
                     <PerspectiveCamera makeDefault={true} position={[0, 0, 10]} fov={45} />
 
-                    <Suspense fallback={<div style={{ display: 'none' }} />}>
+                    <Suspense fallback={null}>
                         {/* Layered organic waves */}
                         <FluidSurface
                             color1="#b395ca"
