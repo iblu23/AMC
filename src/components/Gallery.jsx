@@ -82,7 +82,7 @@ const Gallery = memo(() => {
                                                 }}
                                                 className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center px-2 group-hover:scale-[1.03] transition-transform duration-300"
                                             >
-                                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                     {t('gallery.title')}{' '}
                                                     {t('gallery.titleHighlight')}
                                                 </span>

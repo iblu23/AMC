@@ -98,7 +98,7 @@ const NewsPage = () => {
                                                 }}
                                                 className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
                                             >
-                                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#6b4691] to-[#5a3d7a] dark:from-[#c9a8d8] dark:via-[#8b6aa8] dark:to-[#5a3d7a] drop-shadow-sm font-medium">
+                                                <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
                                                     {t('news.pageSubtitle')}
                                                 </span>
                                             </motion.p>

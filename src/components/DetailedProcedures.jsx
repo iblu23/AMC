@@ -218,7 +218,7 @@ const DetailedProcedures = memo(() => {
                                                     dangerouslySetInnerHTML={{
                                                         __html: t('proceduresDetailed.title'),
                                                     }}
-                                                    className="[&_.text-gradient]:text-transparent [&_.text-gradient]:bg-clip-text [&_.text-gradient]:bg-gradient-to-r [&_.text-gradient]:from-primary [&_.text-gradient]:via-[#9b7fb2] [&_.text-gradient]:to-accent dark:[&_.text-gradient]:from-[#e2d5ec] dark:[&_.text-gradient]:via-[#b395ca] dark:[&_.text-gradient]:to-accent group-hover:drop-shadow-md transition-all duration-300"
+                                                    className="[&_.text-gradient]:text-slate-900 dark:[&_.text-gradient]:text-white group-hover:drop-shadow-md transition-all duration-300"
                                                 />
                                             </motion.h1>
 
@@ -232,7 +232,7 @@ const DetailedProcedures = memo(() => {
                                                 }}
                                                 className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
                                             >
-                                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#6b4691] to-[#5a3d7a] dark:from-[#c9a8d8] dark:via-[#8b6aa8] dark:to-[#5a3d7a] drop-shadow-sm font-medium">
+                                                <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
                                                     {t('proceduresDetailed.subtitle')}
                                                 </span>
                                             </motion.p>
