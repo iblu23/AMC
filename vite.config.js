@@ -17,59 +17,68 @@ export default defineConfig({
             compress: {
                 drop_console: true,
                 drop_debugger: true,
-                pure_funcs: ['console.log', 'console.info', 'console.debug'],
-                passes: 2,
+                pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.trace'],
+                passes: 3,
                 unsafe_arrows: true,
                 unsafe_methods: true,
+                unsafe_comps: true,
+                unsafe_math: true,
                 ecma: 2015,
+                dead_code: true,
+                unused: true,
             },
             mangle: {
                 safari10: true,
+                toplevel: true,
             },
             format: {
                 comments: false,
+                ecma: 2015,
             },
         },
         rollupOptions: {
             output: {
                 manualChunks: (id) => {
                     if (id.includes('node_modules')) {
+                        // React core - critical for initial load
+                        if (
+                            id.includes('/react/') ||
+                            id.includes('\\react\\') ||
+                            id.includes('scheduler')
+                        ) {
+                            return 'react-core';
+                        }
                         if (id.includes('react-dom')) {
-                            return 'react-dom-vendor';
+                            return 'react-dom';
                         }
                         if (id.includes('react-router')) {
-                            return 'react-router-vendor';
+                            return 'react-router';
                         }
-                        if (id.includes('react/') || id.includes('react\\')) {
-                            return 'react-vendor';
-                        }
-                        if (id.includes('framer-motion')) {
-                            return 'animation-vendor';
-                        }
-                        if (id.includes('i18next') || id.includes('i18n')) {
-                            return 'i18n-vendor';
-                        }
-                        if (id.includes('lucide-react')) {
-                            return 'icons-vendor';
-                        }
+                        // Three.js - lazy loaded, keep together
                         if (
-                            id.includes('@vercel/analytics') ||
-                            id.includes('@vercel/speed-insights')
+                            id.includes('three') ||
+                            id.includes('@react-three') ||
+                            id.includes('react-reconciler')
                         ) {
-                            return 'analytics-vendor';
+                            return 'three';
                         }
+                        // Animation libraries - lazy loaded
+                        if (id.includes('framer-motion')) {
+                            return 'framer-motion';
+                        }
+                        // i18n - can be lazy loaded
+                        if (id.includes('i18next') || id.includes('i18n')) {
+                            return 'i18n';
+                        }
+                        // Query libraries
                         if (id.includes('@tanstack/react-query')) {
-                            return 'query-vendor';
+                            return 'react-query';
                         }
-                        if (id.includes('dompurify')) {
-                            return 'security-vendor';
+                        // Icons - separate chunk
+                        if (id.includes('lucide-react')) {
+                            return 'icons';
                         }
-                        if (id.includes('@hcaptcha')) {
-                            return 'captcha-vendor';
-                        }
-                        if (id.includes('three') || id.includes('@react-three')) {
-                            return '3d-vendor';
-                        }
+                        // Everything else in vendor
                         return 'vendor';
                     }
                 },
@@ -87,11 +96,12 @@ export default defineConfig({
                 },
             },
         },
-        chunkSizeWarningLimit: 1000,
+        chunkSizeWarningLimit: 800,
         cssCodeSplit: true,
         sourcemap: false,
         assetsInlineLimit: 4096,
         reportCompressedSize: true,
+        cssMinify: true,
         modulePreload: {
             polyfill: true,
             resolveDependencies: (filename, deps) => {
@@ -124,6 +134,12 @@ export default defineConfig({
         ],
         exclude: ['@vercel/analytics', '@vercel/speed-insights'],
         force: false,
+        esbuildOptions: {
+            target: 'es2015',
+            supported: {
+                'top-level-await': true,
+            },
+        },
     },
     esbuild: {
         logOverride: { 'this-is-undefined-in-esm': 'silent' },

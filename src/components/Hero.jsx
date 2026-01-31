@@ -73,11 +73,16 @@ const Hero = memo(() => {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: 'easeOut' }}
                         className="relative group"
-                        whileHover={{
-                            scale: 1.02,
-                            y: -5,
-                            transition: { duration: 0.3, ease: 'easeOut' },
-                        }}
+                        whileHover={
+                            !isMobile
+                                ? {
+                                      scale: 1.02,
+                                      y: -5,
+                                      transition: { duration: 0.3, ease: 'easeOut' },
+                                  }
+                                : undefined
+                        }
+                        style={{ willChange: 'transform' }}
                     >
                         {/* Glow effect */}
                         <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
@@ -98,6 +103,7 @@ const Hero = memo(() => {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
                                 className="relative text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] px-2 group-hover:scale-105 transition-transform duration-300"
+                                style={{ willChange: 'transform' }}
                             >
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                     {t('hero.headline.line1Start')} {t('hero.headline.highlight')}
@@ -167,8 +173,8 @@ const Hero = memo(() => {
                                                   }
                                                 : {
                                                       opacity: 1,
-                                                      y: isActive ? -2 : 0,
-                                                      scale: isActive ? 1.03 : 1,
+                                                      y: 0,
+                                                      scale: 1,
                                                   }
                                         }
                                         transition={{
@@ -184,7 +190,7 @@ const Hero = memo(() => {
                                             },
                                         }}
                                         whileHover={
-                                            !isMobile
+                                            !isMobile && !prefersReducedMotion
                                                 ? {
                                                       scale: 1.15,
                                                       y: -8,
@@ -195,22 +201,16 @@ const Hero = memo(() => {
                                                           ease: 'easeOut',
                                                       },
                                                   }
-                                                : {
-                                                      scale: 1.05,
-                                                      y: -3,
-                                                      transition: {
-                                                          duration: 0.3,
-                                                          ease: 'easeOut',
-                                                      },
-                                                  }
+                                                : undefined
                                         }
                                         className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/50 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg sm:group-hover:shadow-2xl sm:group-hover:shadow-primary/20 border border-primary/5 sm:group-hover:border-primary/20 overflow-hidden"
                                         style={
-                                            !isMobile
+                                            !isMobile && !prefersReducedMotion
                                                 ? {
                                                       transformStyle: 'preserve-3d',
+                                                      willChange: 'transform',
                                                   }
-                                                : {}
+                                                : { willChange: 'auto' }
                                         }
                                     >
                                         {/* Glow effect for icons */}

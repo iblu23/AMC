@@ -5,13 +5,14 @@ import { PerspectiveCamera, Environment } from '@react-three/drei';
 import * as THREE from 'three';
 import { ErrorBoundary } from '../ErrorBoundary';
 
+// Memoize shaders outside component for better performance
 const vertexShader = `
   varying vec2 vUv;
   varying vec3 vPosition;
   varying vec3 vNormal;
   uniform float uTime;
   
-  // Simple noise function for displacement
+  // Optimized noise function for displacement
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec4 permute(vec4 x) { return mod289(((x*34.0)+1.0)*x); }
@@ -135,14 +136,18 @@ const FluidSurface = React.memo(({ color1, color2, opacity, speed, position, rot
         [color1, color2, opacity]
     );
 
-    // Optimize frame updates - skip mouse tracking on mobile for better performance
+    // Optimize frame updates - throttle updates and skip mouse tracking on mobile
     useFrame((state) => {
         if (!meshRef.current) return;
 
         const { clock } = state;
-        meshRef.current.material.uniforms.uTime.value = clock.getElapsedTime() * speed;
+        const time = clock.getElapsedTime();
 
-        if (!isMobile) {
+        // Update time uniform
+        meshRef.current.material.uniforms.uTime.value = time * speed;
+
+        // Update mouse position only on desktop and throttle updates
+        if (!isMobile && Math.floor(time * 30) % 2 === 0) {
             meshRef.current.material.uniforms.uMouse.value.set(
                 mouse.x * 0.5 + 0.5,
                 mouse.y * 0.5 + 0.5,
@@ -209,14 +214,17 @@ export const PremiumBackground = () => {
         () => ({
             dpr: isMobile ? [1, 1.5] : [1, 2],
             gl: {
-                antialias: !isMobile, // Disable antialiasing on mobile for better performance
+                antialias: !isMobile,
                 alpha: true,
                 powerPreference: 'high-performance',
                 stencil: false,
                 depth: false,
+                preserveDrawingBuffer: false,
             },
-            frameloop: 'always',
+            frameloop: 'demand',
             performance: { min: 0.5 },
+            flat: true,
+            linear: true,
         }),
         [isMobile]
     );
