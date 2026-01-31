@@ -6,6 +6,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
+        "build:clean": "rm -rf node_modules/.vite dist && vite build",
         "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
         "lint:fix": "eslint . --ext js,jsx --fix",
         "format": "prettier --write \"src/**/*.{js,jsx,css,json}\"",
@@ -29,6 +30,8 @@
         "@tanstack/react-query-devtools": "^5.62.7",
         "@vercel/analytics": "^1.4.1",
         "@vercel/speed-insights": "^1.1.0",
+        "coolshapes-react": "^1.0.1",
+        "figma-developer-mcp": "^0.6.4",
         "framer-motion": "^11.0.0",
         "i18next": "^25.8.0",
         "i18next-browser-languagedetector": "^8.2.0",
