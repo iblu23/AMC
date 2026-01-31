@@ -5,15 +5,41 @@
         "es2020": true,
         "node": true
     },
-    "extends": ["eslint:recommended"],
-    "ignorePatterns": ["dist", "node_modules", "api", "build", "coverage", "storybook-static"],
+    "extends": [
+        "eslint:recommended",
+        "plugin:react/recommended",
+        "plugin:react/jsx-runtime",
+        "plugin:react-hooks/recommended"
+    ],
+    "ignorePatterns": [
+        "dist",
+        "node_modules",
+        "api",
+        "build",
+        "coverage",
+        "storybook-static",
+        "venv",
+        "cursor-windsurf-ai-bypass",
+        "**/*.d.js",
+        "**/*.d.ts"
+    ],
     "parserOptions": {
         "ecmaVersion": "latest",
-        "sourceType": "module"
+        "sourceType": "module",
+        "ecmaFeatures": {
+            "jsx": true
+        }
     },
-    "plugins": ["react-refresh"],
+    "plugins": ["react-refresh", "react", "react-hooks"],
+    "settings": {
+        "react": {
+            "version": "detect"
+        }
+    },
     "rules": {
         "react-refresh/only-export-components": ["warn", { "allowConstantExport": true }],
+        "react/react-in-jsx-scope": "off",
+        "react/prop-types": "off",
         "no-unused-vars": "off",
         "no-console": "off"
     },

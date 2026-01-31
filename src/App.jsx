@@ -1,0 +1,86 @@
+import {BrowserRouter , Routes, Route, useLocation} from 'react-router-dom';
+import {useEffect, lazy, Suspense, memo} from 'react';
+import {HelmetProvider} from 'react-helmet-async';
+import LandingHeader from './components/LandingHeader';
+import Footer from './components/Footer';
+import {ErrorBoundary} from './components/ErrorBoundary';
+
+// Lazy load all pages for better code splitting
+const Home = lazy(() => import('./pages/Home'));
+const OurCenter = lazy(() => import('./pages/OurCenter'));
+const StaffPage = lazy(() => import('./pages/Staff'));
+const Procedures = lazy(() => import('./pages/Procedures'));
+const ForPatients = lazy(() => import('./pages/ForPatients'));
+const PriceList = lazy(() => import('./pages/PriceList'));
+const Gallery = lazy(() => import('./pages/Gallery'));
+const Contact = lazy(() => import('./pages/Contact'));
+const NewsPage = lazy(() => import('./pages/NewsPage'));
+
+const PageLoader = memo(() => (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+            <div
+                className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"
+                role="status"
+                aria-label="Loading"
+            ></div>
+            <p className="text-slate-600 dark:text-slate-400">Loading...</p>
+        </div>
+    </div>
+});
+
+PageLoader.displayName = 'PageLoader';
+
+const ScrollToTop = memo(() => {
+    const { pathname } = useLocation();
+    useEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }, [pathname]);
+    return null;
+});
+
+ScrollToTop.displayName = 'ScrollToTop';
+
+function App() {
+    return (
+        <HelmetProvider>
+            <ErrorBoundary>
+                <BrowserRouter>
+                    <ScrollToTop />
+                    <a
+                        href="#main-content"
+                        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-6 focus:py-3 focus:bg-primary focus:text-white focus:rounded-full focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                    >
+                        Skip to main content
+                    </a>
+                    <div className="min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
+                        <LandingHeader />
+                        <main id="main-content" tabIndex={-1}>
+                            <ErrorBoundary>
+                                <Suspense fallback={<PageLoader />}>
+                                    <Routes>
+                                        <Route path="/" element={<Home />} />
+                                        <Route path="/nasze-centrum" element={<OurCenter />} />
+                                        <Route path="/zespol" element={<StaffPage />} />
+
+                                        <Route path="/zabiegi" element={<Procedures />} />
+
+                                        <Route path="/dla-pacjentow" element={<ForPatients />} />
+                                        <Route path="/cennik" element={<PriceList />} />
+                                        <Route path="/aktualnosci" element={<NewsPage />} />
+                                        <Route path="/galeria" element={<Gallery />} />
+                                        <Route path="/kontakt" element={<Contact />} />
+                                        <Route path="*" element={<Home />} />
+                                    </Routes>
+                                </Suspense>
+                            </ErrorBoundary>
+                        </main>
+                        <Footer />
+                    </div>
+                </Router>
+            </ErrorBoundary>
+        </HelmetProvider>
+    );
+}
+
+export default App;

@@ -1,0 +1,132 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+// https://vitejs.dev/config/
+export default defineConfig({
+    plugins: [
+        react({
+            jsxRuntime: 'automatic',
+        }),
+    ],
+    base: '/',
+    build: {
+        target: ['es2015', 'edge88', 'firefox78', 'chrome87', 'safari13'],
+        cssTarget: ['chrome87', 'firefox78', 'safari13', 'edge88'],
+        minify: 'terser',
+        terserOptions: {
+            compress: {
+                drop_console: true,
+                drop_debugger: true,
+                pure_funcs: ['console.log', 'console.info', 'console.debug'],
+                passes: 2,
+                unsafe_arrows: true,
+                unsafe_methods: true,
+                ecma: 2015,
+            },
+            mangle: {
+                safari10: true,
+            },
+            format: {
+                comments: false,
+            },
+        },
+        rollupOptions: {
+            output: {
+                manualChunks: (id) => {
+                    if (id.includes('node_modules')) {
+                        if (id.includes('react-dom')) {
+                            return 'react-dom-vendor';
+                        }
+                        if (id.includes('react-router')) {
+                            return 'react-router-vendor';
+                        }
+                        if (id.includes('react/') || id.includes('react\\')) {
+                            return 'react-vendor';
+                        }
+                        if (id.includes('framer-motion')) {
+                            return 'animation-vendor';
+                        }
+                        if (id.includes('i18next') || id.includes('i18n')) {
+                            return 'i18n-vendor';
+                        }
+                        if (id.includes('lucide-react')) {
+                            return 'icons-vendor';
+                        }
+                        if (
+                            id.includes('@vercel/analytics') ||
+                            id.includes('@vercel/speed-insights')
+                        ) {
+                            return 'analytics-vendor';
+                        }
+                        if (id.includes('@tanstack/react-query')) {
+                            return 'query-vendor';
+                        }
+                        if (id.includes('dompurify')) {
+                            return 'security-vendor';
+                        }
+                        if (id.includes('@hcaptcha')) {
+                            return 'captcha-vendor';
+                        }
+                        if (id.includes('three') || id.includes('@react-three')) {
+                            return '3d-vendor';
+                        }
+                        return 'vendor';
+                    }
+                },
+                chunkFileNames: 'assets/js/[name]-[hash].js',
+                entryFileNames: 'assets/js/[name]-[hash].js',
+                assetFileNames: (assetInfo) => {
+                    const info = assetInfo.name?.split('.');
+                    const ext = info?.[info.length - 1];
+                    if (/png|jpe?g|svg|gif|tiff|bmp|ico|webp/i.test(ext ?? '')) {
+                        return `assets/images/[name]-[hash][extname]`;
+                    } else if (/woff|woff2|eot|ttf|otf/i.test(ext ?? '')) {
+                        return `assets/fonts/[name]-[hash][extname]`;
+                    }
+                    return `assets/[ext]/[name]-[hash][extname]`;
+                },
+            },
+        },
+        chunkSizeWarningLimit: 1000,
+        cssCodeSplit: true,
+        sourcemap: false,
+        assetsInlineLimit: 4096,
+        reportCompressedSize: true,
+        modulePreload: {
+            polyfill: true,
+            resolveDependencies: (filename, deps) => {
+                return deps.filter((dep) => !dep.includes('analytics'));
+            },
+        },
+    },
+    css: {
+        postcss: './postcss.config.js',
+        modules: {
+            localsConvention: 'camelCase',
+        },
+    },
+    server: {
+        host: true,
+    },
+    optimizeDeps: {
+        include: [
+            'react',
+            'react-dom',
+            'react-router-dom',
+            'framer-motion',
+            'i18next',
+            'react-i18next',
+            '@tanstack/react-query',
+            'lucide-react',
+            'three',
+            '@react-three/fiber',
+            '@react-three/drei',
+        ],
+        exclude: ['@vercel/analytics', '@vercel/speed-insights'],
+        force: false,
+    },
+    esbuild: {
+        logOverride: { 'this-is-undefined-in-esm': 'silent' },
+        legalComments: 'none',
+    },
+});

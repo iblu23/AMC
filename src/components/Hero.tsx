@@ -160,16 +160,16 @@ const Hero = memo(() => {
                                         animate={
                                             !isMobile && !prefersReducedMotion
                                                 ? {
-                                                      opacity: 1,
-                                                      y: isActive ? -5 : 0,
-                                                      scale: isActive ? 1.08 : 1,
-                                                      rotateY: isActive ? [0, 8, -8, 0] : 0,
-                                                  }
+                                                    opacity: 1,
+                                                    y: isActive ? -5 : 0,
+                                                    scale: isActive ? 1.08 : 1,
+                                                    rotateY: isActive ? [0, 8, -8, 0] : 0,
+                                                }
                                                 : {
-                                                      opacity: 1,
-                                                      y: isActive ? -2 : 0,
-                                                      scale: isActive ? 1.03 : 1,
-                                                  }
+                                                    opacity: 1,
+                                                    y: isActive ? -2 : 0,
+                                                    scale: isActive ? 1.03 : 1,
+                                                }
                                         }
                                         transition={{
                                             type: 'spring',
@@ -186,30 +186,30 @@ const Hero = memo(() => {
                                         whileHover={
                                             !isMobile
                                                 ? {
-                                                      scale: 1.15,
-                                                      y: -8,
-                                                      zIndex: 10,
-                                                      rotateY: 5,
-                                                      transition: {
-                                                          duration: 0.3,
-                                                          ease: 'easeOut',
-                                                      },
-                                                  }
+                                                    scale: 1.15,
+                                                    y: -8,
+                                                    zIndex: 10,
+                                                    rotateY: 5,
+                                                    transition: {
+                                                        duration: 0.3,
+                                                        ease: 'easeOut',
+                                                    },
+                                                }
                                                 : {
-                                                      scale: 1.05,
-                                                      y: -3,
-                                                      transition: {
-                                                          duration: 0.3,
-                                                          ease: 'easeOut',
-                                                      },
-                                                  }
+                                                    scale: 1.05,
+                                                    y: -3,
+                                                    transition: {
+                                                        duration: 0.3,
+                                                        ease: 'easeOut',
+                                                    },
+                                                }
                                         }
                                         className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/50 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg sm:group-hover:shadow-2xl sm:group-hover:shadow-primary/20 border border-primary/5 sm:group-hover:border-primary/20 overflow-hidden"
                                         style={
                                             !isMobile
                                                 ? {
-                                                      transformStyle: 'preserve-3d',
-                                                  }
+                                                    transformStyle: 'preserve-3d',
+                                                }
                                                 : {}
                                         }
                                     >
@@ -242,13 +242,13 @@ const Hero = memo(() => {
                                                     initial={{ opacity: 0, scale: 0 }}
                                                     animate={
                                                         isActive &&
-                                                        !isMobile &&
-                                                        !prefersReducedMotion
+                                                            !isMobile &&
+                                                            !prefersReducedMotion
                                                             ? {
-                                                                  opacity: 1,
-                                                                  scale: [1, 1.1, 1],
-                                                                  rotate: [0, 10, -10, 0],
-                                                              }
+                                                                opacity: 1,
+                                                                scale: [1, 1.1, 1],
+                                                                rotate: [0, 10, -10, 0],
+                                                            }
                                                             : { opacity: 1, scale: 1 }
                                                     }
                                                     transition={{
