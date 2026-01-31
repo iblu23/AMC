@@ -1,8 +1,8 @@
-import {useState, useMemo, memo} from 'react';
-import {motion} from 'framer-motion';
-import {useTranslation} from 'react-i18next';
-import {Eye} from 'lucide-react';
-import {GalleryModal} from './GalleryModal';
+import { useState, useMemo, memo } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { Eye } from 'lucide-react';
+import { GalleryModal } from './GalleryModal';
 
 const Gallery = memo(() => {
     const { t } = useTranslation();
@@ -12,7 +12,7 @@ const Gallery = memo(() => {
         const importedImages = import.meta.glob('../../Gallery/*.jpg', {
             eager: true,
             import: 'default',
-       });
+        });
 
         const excludedBasenames = new Set([
             'd1229029d3f80f9d1d2d4.jpg',
@@ -34,7 +34,7 @@ const Gallery = memo(() => {
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible">
                     {/* Background Decorations - Copied from Hero */}
-                    <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
                         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
                         <div
                             className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
@@ -102,7 +102,7 @@ const Gallery = memo(() => {
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true, margin: '50px' }}
-                            transition={{ duration: 0.5, delay: index * 0.05}}
+                            transition={{ duration: 0.5, delay: index * 0.05 }}
                             onClick={() => setSelectedImageIndex(index)}
                             className="relative aspect-square overflow-hidden rounded-3xl cursor-pointer group shadow-lg hover:shadow-2xl transition-all duration-500"
                         >
@@ -116,7 +116,7 @@ const Gallery = memo(() => {
                             <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95}}
+                                    whileTap={{ scale: 0.95 }}
                                     className="bg-white/20 hover:bg-white/30 border border-white/40 text-white px-6 py-3 rounded-full flex items-center gap-3 backdrop-blur-md shadow-xl transition-all"
                                     aria-label={`View image ${index + 1}`}
                                 >

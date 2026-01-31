@@ -249,7 +249,7 @@ export const PremiumBackground = () => {
         // CSS Fallback with flowing wave pattern using CSS
         return (
             <div
-                className="fixed inset-0 -z-10 overflow-hidden"
+                className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
                 style={{
                     background:
                         'linear-gradient(135deg, #ffffff 0%, #f8f4fc 30%, #ede4f5 60%, #e2d5ec 100%)',
@@ -316,7 +316,7 @@ export const PremiumBackground = () => {
 
     return (
         <div
-            className="fixed inset-0 -z-10 overflow-hidden"
+            className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
             style={{
                 background:
                     'linear-gradient(135deg, #ffffff 0%, #f8f4fc 40%, #ede4f5 70%, #e2d5ec 100%)',
@@ -376,22 +376,6 @@ export const PremiumBackground = () => {
                 </Suspense>
                 <ambientLight intensity={0.9} />
             </Canvas>
-
-            {/* Subtle overlays for depth and premium feel */}
-            <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                    background:
-                        'radial-gradient(ellipse at 20% 30%, rgba(255,255,255,0.5) 0%, transparent 50%)',
-                }}
-            />
-            <div
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                    background:
-                        'radial-gradient(ellipse at 80% 70%, rgba(232,223,240,0.4) 0%, transparent 50%)',
-                }}
-            />
 
             {/* Very subtle noise texture */}
             <div

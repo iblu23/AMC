@@ -1,7 +1,7 @@
-import {useMemo, useState} from 'react';
-import {motion} from 'framer-motion';
-import {useTranslation} from 'react-i18next';
-import {StaffModal} from '../components/StaffModal';
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { StaffModal } from '../components/StaffModal';
 
 const StaffPage = () => {
     const { t } = useTranslation();
@@ -52,7 +52,7 @@ const StaffPage = () => {
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible">
                     {/* Background Decorations - Copied from Hero */}
-                    <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
                         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
                         <div
                             className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
@@ -83,12 +83,6 @@ const StaffPage = () => {
                                 <div className="relative z-10 flex flex-col items-center justify-center p-6 md:p-12">
                                     {/* Layer 4: Interior Glass Panel */}
                                     <div className="w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-8 sm:p-12 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
-                                        {/* Subtle gradient overlay */}
-                                        <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
-
-                                        {/* Animated shimmer effect */}
-                                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-
                                         <div className="relative z-10 space-y-6">
                                             <motion.h1
                                                 initial={{ opacity: 0, y: 30 }}
@@ -97,7 +91,7 @@ const StaffPage = () => {
                                                     duration: 0.8,
                                                     delay: 0.1,
                                                     ease: 'easeOut',
-                                               }}
+                                                }}
                                                 className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center px-2 group-hover:scale-[1.03] transition-transform duration-300"
                                             >
                                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
@@ -143,7 +137,7 @@ const StaffPage = () => {
                             initial={{ opacity: 0, scale: 0.9 }}
                             whileInView={{ opacity: 1, scale: 1 }}
                             viewport={{ once: true }}
-                            transition={{ delay: i * 0.1}}
+                            transition={{ delay: i * 0.1 }}
                             className="group relative overflow-hidden rounded-3xl bg-[#f4eef8] dark:bg-[#1d101f] border border-[#e1d3eb]/60 dark:border-[#3a2444] shadow-lg cursor-pointer h-[500px]"
                             onClick={() => setSelectedStaff(member)}
                         >

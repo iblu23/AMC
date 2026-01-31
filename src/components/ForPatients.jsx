@@ -1,6 +1,6 @@
-import {motion} from 'framer-motion';
-import {ClipboardList, Bed, Coffee} from 'lucide-react';
-import {useTranslation} from 'react-i18next';
+import { motion } from 'framer-motion';
+import { ClipboardList, Bed, Coffee } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const ForPatients = () => {
     const { t } = useTranslation();
@@ -32,7 +32,7 @@ const ForPatients = () => {
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible">
                     {/* Background Decorations - Copied from Hero */}
-                    <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
                         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
                         <div
                             className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
@@ -77,7 +77,7 @@ const ForPatients = () => {
                                                     duration: 0.8,
                                                     delay: 0.1,
                                                     ease: 'easeOut',
-                                               }}
+                                                }}
                                                 className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center px-2 group-hover:scale-[1.03] transition-transform duration-300"
                                             >
                                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">

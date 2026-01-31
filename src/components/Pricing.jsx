@@ -1,5 +1,5 @@
-import {useTranslation} from 'react-i18next';
-import {motion} from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import { motion } from 'framer-motion';
 
 const Pricing = () => {
     const { t } = useTranslation();
@@ -37,7 +37,7 @@ const Pricing = () => {
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible">
                     {/* Background Decorations - Copied from Hero */}
-                    <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
                         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
                         <div
                             className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
@@ -93,12 +93,12 @@ const Pricing = () => {
 
                                             <motion.p
                                                 initial={{ opacity: 0, y: 20 }}
-                                                animate={{ opacity: 1, y: 0}}
+                                                animate={{ opacity: 1, y: 0 }}
                                                 transition={{
                                                     duration: 0.8,
                                                     delay: 0.2,
                                                     ease: 'easeOut',
-                                               }}
+                                                }}
                                                 className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4"
                                             >
                                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#6b4691] to-[#5a3d7a] dark:from-[#c9a8d8] dark:via-[#8b6aa8] dark:to-[#5a3d7a] drop-shadow-sm font-medium">

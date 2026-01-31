@@ -154,7 +154,7 @@ const Contact = () => {
         setFormData((prev) => ({ ...prev, [name]: value }));
         // Clear error when user starts typing
         if (errors[name]) {
-            setErrors((prev) => ({ ...prev, [name]: "" }));
+            setErrors((prev) => ({ ...prev, [name]: '' }));
         }
     };
 
@@ -164,7 +164,7 @@ const Contact = () => {
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible">
                     {/* Background Decorations - Copied from Hero */}
-                    <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
                         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
                         <div
                             className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
@@ -293,10 +293,11 @@ const Contact = () => {
                                         value={formData.name}
                                         onChange={handleChange}
                                         placeholder={t('contact.form.name')}
-                                        className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${errors.name
+                                        className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
+                                            errors.name
                                                 ? 'border-red-500 focus:border-red-500'
                                                 : 'border-primary/10 focus:border-primary'
-                                            } outline-none transition-colors text-base touch-manipulation`}
+                                        } outline-none transition-colors text-base touch-manipulation`}
                                         aria-invalid={!!errors.name}
                                         aria-describedby={errors.name ? 'name-error' : undefined}
                                         autoComplete="name"
@@ -321,10 +322,11 @@ const Contact = () => {
                                         onChange={handleChange}
                                         placeholder={t('contact.form.email')}
                                         inputMode="email"
-                                        className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${errors.email
+                                        className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
+                                            errors.email
                                                 ? 'border-red-500 focus:border-red-500'
                                                 : 'border-primary/10 focus:border-primary'
-                                            } outline-none transition-colors text-base touch-manipulation`}
+                                        } outline-none transition-colors text-base touch-manipulation`}
                                         aria-invalid={!!errors.email}
                                         aria-describedby={errors.email ? 'email-error' : undefined}
                                         autoComplete="email"
@@ -349,10 +351,11 @@ const Contact = () => {
                                     value={formData.subject}
                                     onChange={handleChange}
                                     placeholder={t('contact.form.subject')}
-                                    className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${errors.subject
+                                    className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
+                                        errors.subject
                                             ? 'border-red-500 focus:border-red-500'
                                             : 'border-primary/10 focus:border-primary'
-                                        } outline-none transition-colors text-base touch-manipulation`}
+                                    } outline-none transition-colors text-base touch-manipulation`}
                                     aria-invalid={!!errors.subject}
                                     aria-describedby={errors.subject ? 'subject-error' : undefined}
                                     required
@@ -375,10 +378,11 @@ const Contact = () => {
                                     onChange={handleChange}
                                     placeholder={t('contact.form.message')}
                                     rows={5}
-                                    className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${errors.message
+                                    className={`w-full px-4 sm:px-6 py-3 sm:py-4 rounded-2xl bg-card border ${
+                                        errors.message
                                             ? 'border-red-500 focus:border-red-500'
                                             : 'border-primary/10 focus:border-primary'
-                                        } outline-none transition-colors resize-none text-base touch-manipulation`}
+                                    } outline-none transition-colors resize-none text-base touch-manipulation`}
                                     aria-invalid={!!errors.message}
                                     aria-describedby={errors.message ? 'message-error' : undefined}
                                     required
