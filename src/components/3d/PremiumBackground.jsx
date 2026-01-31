@@ -1,5 +1,5 @@
 /* eslint-disable react/no-unknown-property */
-import React, { useRef, useMemo, Suspense } from 'react';
+import React, { useRef, useMemo, Suspense, useEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, Environment } from '@react-three/drei';
 import * as THREE from 'three';
@@ -80,6 +80,7 @@ const vertexShader = `
 `;
 
 const fragmentShader = `
+  precision highp float;
   varying vec2 vUv;
   varying vec3 vPosition;
   varying vec3 vNormal;
@@ -174,10 +175,15 @@ const FluidSurface = React.memo(({ color1, color2, opacity, speed, position, rot
 FluidSurface.displayName = 'FluidSurface';
 
 export const PremiumBackground = () => {
+    const [mounted, setMounted] = useState(false);
     const [hasError, setHasError] = React.useState(false);
     const [isSupported, setIsSupported] = React.useState(true);
     const [isMobile, setIsMobile] = React.useState(false);
     const [canvasKey, setCanvasKey] = React.useState(0);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     React.useEffect(() => {
         let mounted = true;
@@ -300,6 +306,8 @@ export const PremiumBackground = () => {
         return config;
     }, [isMobile, canvasKey]);
 
+    if (!mounted) return null;
+
     if (hasError || !isSupported) {
         console.log('PremiumBackground: Using fallback gradient', { hasError, isSupported });
         return (
@@ -322,9 +330,9 @@ export const PremiumBackground = () => {
         <div className="fixed inset-0 -z-10 bg-[#d2c3dd] overflow-hidden">
             <ErrorBoundary fallback={null}>
                 <Canvas key={`premium-bg-${canvasKey}`} {...canvasConfig} onError={handleError}>
-                    <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={45} />
+                    <PerspectiveCamera makeDefault={true} position={[0, 0, 10]} fov={45} />
 
-                    <Suspense fallback={null}>
+                    <Suspense fallback={<div style={{ display: 'none' }} />}>
                         {/* Layered organic waves */}
                         <FluidSurface
                             color1="#b395ca"
@@ -354,7 +362,7 @@ export const PremiumBackground = () => {
                             scale={[2.5, 2.5, 1]}
                         />
 
-                        <Environment preset="apartment" />
+                        <Environment files="/hdri/city.hdr" background={false} />
                     </Suspense>
 
                     <ambientLight intensity={0.7} />
