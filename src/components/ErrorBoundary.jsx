@@ -1,4 +1,4 @@
-import {Component} from 'react';
+import { Component } from 'react';
 
 export class ErrorBoundary extends Component {
     constructor(props) {
@@ -21,10 +21,16 @@ export class ErrorBoundary extends Component {
 
     render() {
         if (this.state.hasError) {
-            if (this.props.fallback) {
+            if (this.props.fallback !== undefined) {
                 return this.props.fallback;
             }
 
+            // In production, don't show error UI - just render nothing or a minimal fallback
+            if (!import.meta.env.DEV) {
+                return null;
+            }
+
+            // Only show detailed error UI in development
             return (
                 <div className="min-h-screen flex items-center justify-center bg-background px-4">
                     <div className="text-center max-w-md">
