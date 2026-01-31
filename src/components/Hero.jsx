@@ -1,9 +1,19 @@
 import { motion } from 'framer-motion';
 import { memo, useState, useEffect } from 'react';
-import { Wand2, HeartPulse, Syringe, Ear, Bone, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { MagneticButton } from './MagneticButton';
+import { Coolshape } from 'coolshapes-react';
+
+// Import custom icons
+import aestheticMedicineVideo from '../../icons/breast-augmentation.mp4';
+import cosmeticSurgeryVideo from '../../icons/lifting.mp4';
+import aestheticMedicineIcon from '../../icons/aesthetic medicine.png';
+import cosmeticSurgeryIcon from '../../icons/cosmetic surgery.png';
+import generalSurgeryIcon from '../../icons/general surgery.png';
+import laryngologyIcon from '../../icons/laryngology.png';
+import orthopedicsIcon from '../../icons/orthopedics.png';
+import aestheticGynecologyIcon from '../../icons/aesthetic gynecology.png';
 
 const Hero = memo(() => {
     const { t } = useTranslation();
@@ -12,19 +22,35 @@ const Hero = memo(() => {
     const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
     const specialties = [
-        { icon: Wand2, labelKey: 'home.specialties.aestheticMedicine', color: 'text-rose-500' },
         {
-            icon: HeartPulse,
-            labelKey: 'home.specialties.cosmeticSurgery',
-            color: 'text-purple-500',
+            video: aestheticMedicineVideo,
+            image: aestheticMedicineIcon,
+            labelKey: 'home.specialties.aestheticMedicine',
         },
-        { icon: Syringe, labelKey: 'home.specialties.generalSurgery', color: 'text-blue-500' },
-        { icon: Ear, labelKey: 'home.specialties.laryngology', color: 'text-emerald-500' },
-        { icon: Bone, labelKey: 'home.specialties.orthopedics', color: 'text-amber-500' },
         {
-            icon: Sparkles,
+            video: cosmeticSurgeryVideo,
+            image: cosmeticSurgeryIcon,
+            labelKey: 'home.specialties.cosmeticSurgery',
+        },
+        {
+            shape: { type: 'star', index: 2 },
+            image: generalSurgeryIcon,
+            labelKey: 'home.specialties.generalSurgery',
+        },
+        {
+            shape: { type: 'ellipse', index: 5 },
+            image: laryngologyIcon,
+            labelKey: 'home.specialties.laryngology',
+        },
+        {
+            shape: { type: 'polygon', index: 3 },
+            image: orthopedicsIcon,
+            labelKey: 'home.specialties.orthopedics',
+        },
+        {
+            shape: { type: 'flower', index: 1 },
+            image: aestheticGynecologyIcon,
             labelKey: 'home.specialties.aestheticGynecology',
-            color: 'text-pink-500',
         },
     ];
 
@@ -98,7 +124,7 @@ const Hero = memo(() => {
                                     {/* Animated shimmer effect */}
                                     <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
 
-<motion.h1
+                                    <motion.h1
                                         initial={{ opacity: 0, y: 30 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
@@ -154,12 +180,12 @@ const Hero = memo(() => {
 
                     <motion.div
                         initial={{ opacity: 0, y: 50 }}
+                        animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.8, ease: 'easeOut' }}
                         className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6 max-w-6xl mx-auto px-2"
                         style={{ perspective: '1000px' }}
                     >
                         {specialties.map((item, index) => {
-                            const IconComponent = item.icon;
                             const isActive = index === currentIndex;
                             return (
                                 <Link key={item.labelKey} to="/zabiegi">
@@ -226,56 +252,31 @@ const Hero = memo(() => {
 
                                         {/* Animated shimmer effect */}
                                         <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 dark:via-white/2 to-transparent sm:group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-                                        <motion.div
-                                            className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300"
-                                            initial={{ opacity: 0, scale: 0.5, rotate: -180 }}
-                                            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                                            transition={{
-                                                duration: 0.8,
-                                                delay: 1.0 + index * 0.1,
-                                                ease: 'easeOut',
-                                                type: 'spring',
-                                                stiffness: 300,
-                                                damping: 20,
-                                            }}
-                                        >
-                                            <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-white/5">
-                                                <motion.div
-                                                    initial={{ opacity: 0, scale: 0 }}
-                                                    animate={
-                                                        isActive &&
-                                                        !isMobile &&
-                                                        !prefersReducedMotion
-                                                            ? {
-                                                                  opacity: 1,
-                                                                  scale: [1, 1.1, 1],
-                                                                  rotate: [0, 10, -10, 0],
-                                                              }
-                                                            : { opacity: 1, scale: 1 }
-                                                    }
-                                                    transition={{
-                                                        duration: 0.6,
-                                                        delay: 1.2 + index * 0.1,
-                                                        ease: 'easeOut',
-                                                        type: 'spring',
-                                                        stiffness: 400,
-                                                        scale: {
-                                                            duration: 0.8,
-                                                            ease: 'easeInOut',
-                                                        },
-                                                        rotate: {
-                                                            duration: 0.6,
-                                                            ease: 'easeInOut',
-                                                        },
-                                                    }}
-                                                >
-                                                    <IconComponent
-                                                        className={`w-8 h-8 sm:w-12 sm:h-12 ${item.color}`}
-                                                        aria-hidden
-                                                    />
-                                                </motion.div>
-                                            </div>
-                                        </motion.div>
+                                        <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300 bg-white flex items-center justify-center">
+                                            {item.video && !isMobile && !prefersReducedMotion ? (
+                                                <video
+                                                    src={item.video}
+                                                    autoPlay
+                                                    loop
+                                                    muted
+                                                    playsInline
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            ) : item.shape ? (
+                                                <Coolshape
+                                                    type={item.shape.type}
+                                                    index={item.shape.index}
+                                                    noise={true}
+                                                    size={isMobile ? 64 : 96}
+                                                />
+                                            ) : (
+                                                <img
+                                                    src={item.image}
+                                                    alt={t(item.labelKey)}
+                                                    className="w-full h-full object-cover"
+                                                />
+                                            )}
+                                        </div>
                                         <motion.p
                                             className="text-center text-[10px] sm:text-xs font-medium tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors active:text-primary sm:group-hover:text-primary max-w-[200px] leading-tight min-h-[2.5rem] flex items-center justify-center px-1 sm:px-2"
                                             initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
