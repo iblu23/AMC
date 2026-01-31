@@ -3,17 +3,24 @@ import { memo, useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { MagneticButton } from './MagneticButton';
-import { Coolshape } from 'coolshapes-react';
 
-// Import custom icons
-import aestheticMedicineVideo from '/videos/breast-augmentation.mp4';
-import cosmeticSurgeryVideo from '/videos/lifting.mp4';
-import aestheticMedicineIcon from '../../icons/aesthetic medicine.png';
-import cosmeticSurgeryIcon from '../../icons/cosmetic surgery.png';
-import generalSurgeryIcon from '../../icons/general surgery.png';
-import laryngologyIcon from '../../icons/laryngology.png';
-import orthopedicsIcon from '../../icons/orthopedics.png';
-import aestheticGynecologyIcon from '../../icons/aesthetic gynecology.png';
+// Import 2D specialty icons
+import {
+    PlasticSurgeryIcon,
+    GeneralSurgeryIcon,
+    AestheticMedicineIcon,
+    LaryngologyIcon,
+    OrthopedicsIcon,
+    AestheticGynecologyIcon,
+} from './icons';
+
+// Fallback images
+import aestheticMedicineImg from '../../icons/aesthetic medicine.png';
+import cosmeticSurgeryImg from '../../icons/cosmetic surgery.png';
+import generalSurgeryImg from '../../icons/general surgery.png';
+import laryngologyImg from '../../icons/laryngology.png';
+import orthopedicsImg from '../../icons/orthopedics.png';
+import aestheticGynecologyImg from '../../icons/aesthetic gynecology.png';
 
 const Hero = memo(() => {
     const { t } = useTranslation();
@@ -23,33 +30,33 @@ const Hero = memo(() => {
 
     const specialties = [
         {
-            video: aestheticMedicineVideo,
-            image: aestheticMedicineIcon,
+            IconComponent: AestheticMedicineIcon,
+            image: aestheticMedicineImg,
             labelKey: 'home.specialties.aestheticMedicine',
         },
         {
-            video: cosmeticSurgeryVideo,
-            image: cosmeticSurgeryIcon,
+            IconComponent: PlasticSurgeryIcon,
+            image: cosmeticSurgeryImg,
             labelKey: 'home.specialties.cosmeticSurgery',
         },
         {
-            shape: { type: 'star', index: 2 },
-            image: generalSurgeryIcon,
+            IconComponent: GeneralSurgeryIcon,
+            image: generalSurgeryImg,
             labelKey: 'home.specialties.generalSurgery',
         },
         {
-            shape: { type: 'ellipse', index: 5 },
-            image: laryngologyIcon,
+            IconComponent: LaryngologyIcon,
+            image: laryngologyImg,
             labelKey: 'home.specialties.laryngology',
         },
         {
-            shape: { type: 'polygon', index: 3 },
-            image: orthopedicsIcon,
+            IconComponent: OrthopedicsIcon,
+            image: orthopedicsImg,
             labelKey: 'home.specialties.orthopedics',
         },
         {
-            shape: { type: 'flower', index: 1 },
-            image: aestheticGynecologyIcon,
+            IconComponent: AestheticGynecologyIcon,
+            image: aestheticGynecologyImg,
             labelKey: 'home.specialties.aestheticGynecology',
         },
     ];
@@ -128,15 +135,20 @@ const Hero = memo(() => {
                                         initial={{ opacity: 0, y: 30 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
-                                        className="relative text-5xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] px-2 group-hover:scale-105 transition-transform duration-300"
-                                        style={{ willChange: 'transform' }}
+                                        className="relative text-5xl sm:text-6xl md:text-7xl mb-6 sm:mb-8 px-2 group-hover:scale-105 transition-transform duration-300"
+                                        style={{
+                                            willChange: 'transform',
+                                            fontFamily: "'Open Sans', sans-serif",
+                                            fontWeight: 400,
+                                            lineHeight: 1.625,
+                                        }}
                                     >
-                                        <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                        <span className="text-slate-600 dark:text-slate-400">
                                             {t('hero.headline.line1Start')}{' '}
                                             {t('hero.headline.highlight')}
                                         </span>{' '}
                                         <br />
-                                        <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                        <span className="text-slate-600 dark:text-slate-400">
                                             {t('hero.headline.line2')}
                                         </span>
                                     </motion.h1>
@@ -145,9 +157,14 @@ const Hero = memo(() => {
                                         initial={{ opacity: 0, y: 20 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-                                        className="relative text-lg sm:text-xl md:text-2xl mb-8 sm:mb-12 max-w-2xl mx-auto leading-relaxed px-4"
+                                        className="relative text-lg sm:text-xl md:text-2xl mb-8 sm:mb-12 max-w-2xl mx-auto px-4"
+                                        style={{
+                                            fontFamily: "'Open Sans', sans-serif",
+                                            fontWeight: 400,
+                                            lineHeight: 1.625,
+                                        }}
                                     >
-                                        <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
+                                        <span className="text-slate-600 dark:text-slate-400">
                                             {t('hero.description')}
                                         </span>
                                     </motion.p>
@@ -217,57 +234,22 @@ const Hero = memo(() => {
                                                 ease: 'easeInOut',
                                             },
                                         }}
-                                        whileHover={
-                                            !isMobile && !prefersReducedMotion
-                                                ? {
-                                                      scale: 1.15,
-                                                      y: -8,
-                                                      zIndex: 10,
-                                                      rotateY: 5,
-                                                      transition: {
-                                                          duration: 0.3,
-                                                          ease: 'easeOut',
-                                                      },
-                                                  }
-                                                : undefined
-                                        }
-                                        className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/50 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg sm:group-hover:shadow-2xl sm:group-hover:shadow-primary/20 border border-primary/5 sm:group-hover:border-primary/20 overflow-hidden"
-                                        style={
-                                            !isMobile && !prefersReducedMotion
-                                                ? {
-                                                      transformStyle: 'preserve-3d',
-                                                      willChange: 'transform',
-                                                  }
-                                                : { willChange: 'auto' }
-                                        }
+                                        className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg border border-primary/5 overflow-hidden"
                                     >
                                         {/* Glow effect for icons */}
-                                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-[#9b7fb2]/15 to-accent/15 rounded-2xl sm:rounded-3xl blur-md opacity-50 sm:group-hover:opacity-80 transition-all duration-300" />
+                                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-[#9b7fb2]/15 to-accent/15 rounded-2xl sm:rounded-3xl blur-md opacity-50 transition-all duration-300" />
 
                                         {/* Gradient border for icons */}
-                                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-[#9b7fb2]/30 to-accent/30 dark:from-[#e2d5ec]/30 dark:via-[#b395ca]/30 dark:to-accent/30 rounded-2xl sm:rounded-3xl opacity-20 sm:group-hover:opacity-40 transition-all duration-300" />
+                                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-[#9b7fb2]/30 to-accent/30 dark:from-[#e2d5ec]/30 dark:via-[#b395ca]/30 dark:to-accent/30 rounded-2xl sm:rounded-3xl opacity-20 transition-all duration-300" />
 
                                         {/* Subtle gradient overlay */}
                                         <div className="absolute inset-0 bg-gradient-to-tl from-primary/3 via-transparent to-accent/3 pointer-events-none" />
 
-                                        {/* Animated shimmer effect */}
-                                        <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/5 dark:via-white/2 to-transparent sm:group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-                                        <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 sm:group-hover:ring-primary/40 transition-all duration-300 bg-white flex items-center justify-center">
-                                            {item.video && !isMobile && !prefersReducedMotion ? (
-                                                <video
-                                                    src={item.video}
-                                                    autoPlay
-                                                    loop
-                                                    muted
-                                                    playsInline
-                                                    className="w-full h-full object-cover"
-                                                />
-                                            ) : item.shape ? (
-                                                <Coolshape
-                                                    type={item.shape.type}
-                                                    index={item.shape.index}
-                                                    noise={true}
-                                                    size={isMobile ? 64 : 96}
+                                        <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 bg-white flex items-center justify-center">
+                                            {item.IconComponent && !prefersReducedMotion ? (
+                                                <item.IconComponent
+                                                    isActive={isActive}
+                                                    isHovered={false}
                                                 />
                                             ) : (
                                                 <img

@@ -57,3 +57,11 @@ export {
     ExternalLink,
     Search,
 } from 'lucide-react';
+
+// Custom 2D Medical Specialty Icons
+export { PlasticSurgeryIcon } from './PlasticSurgeryIcon';
+export { GeneralSurgeryIcon } from './GeneralSurgeryIcon';
+export { AestheticMedicineIcon } from './AestheticMedicineIcon';
+export { LaryngologyIcon } from './LaryngologyIcon';
+export { OrthopedicsIcon } from './OrthopedicsIcon';
+export { AestheticGynecologyIcon } from './AestheticGynecologyIcon';
