@@ -1,7 +1,7 @@
 /* eslint-disable react/no-unknown-property */
 import React, { useRef, useMemo, Suspense, useEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerspectiveCamera } from '@react-three/drei';
+// Removed @react-three/drei dependency to fix production build issues
 import * as THREE from 'three';
 import { ErrorBoundary } from '../ErrorBoundary';
 
@@ -267,6 +267,7 @@ export const PremiumBackground = () => {
     // Memoize Canvas configuration for performance
     const canvasConfig = React.useMemo(() => {
         const config = {
+            camera: { position: [0, 0, 10], fov: 45 },
             dpr: isMobile ? [1, 1.5] : [1, 2],
             gl: {
                 antialias: !isMobile,
@@ -328,46 +329,46 @@ export const PremiumBackground = () => {
 
     return (
         <div className="fixed inset-0 -z-10 bg-[#d2c3dd] overflow-hidden">
-            <ErrorBoundary fallback={null}>
-                <Canvas key={`premium-bg-${canvasKey}`} {...canvasConfig} onError={handleError}>
-                    <PerspectiveCamera makeDefault={true} position={[0, 0, 10]} fov={45} />
-
-                    <Suspense fallback={null}>
-                        {/* Layered organic waves */}
-                        <FluidSurface
-                            color1="#b395ca"
-                            color2="#ffffff"
-                            opacity={0.3}
-                            speed={0.6}
-                            position={[0, 0, -5]}
-                            rotation={[-Math.PI / 4, 0, 0]}
-                            scale={[1.5, 1.5, 1]}
-                        />
-                        <FluidSurface
-                            color1="#d2c3dd"
-                            color2="#e2d5ec"
-                            opacity={0.25}
-                            speed={0.3}
-                            position={[2, 2, -10]}
-                            rotation={[-Math.PI / 3, 0.2, 0]}
-                            scale={[2, 2, 1]}
-                        />
-                        <FluidSurface
-                            color1="#ffffff"
-                            color2="#b395ca"
-                            opacity={0.2}
-                            speed={0.45}
-                            position={[-2, -3, -15]}
-                            rotation={[-Math.PI / 2.5, -0.1, 0.1]}
-                            scale={[2.5, 2.5, 1]}
-                        />
-                    </Suspense>
-
-                    <ambientLight intensity={0.7} />
-                    <pointLight position={[10, 10, 10]} intensity={0.8} color="#ffffff" />
-                    <pointLight position={[-10, -10, -5]} intensity={0.4} color="#e2d5ec" />
-                </Canvas>
-            </ErrorBoundary>
+            <Canvas
+                key={`premium-bg-${canvasKey}`}
+                camera={{ position: [0, 0, 10], fov: 45 }}
+                dpr={[1, 2]}
+                gl={{ alpha: true, antialias: true }}
+                style={{ background: 'transparent' }}
+            >
+                <Suspense fallback={null}>
+                    <FluidSurface
+                        color1="#b395ca"
+                        color2="#ffffff"
+                        opacity={0.3}
+                        speed={0.6}
+                        position={[0, 0, -5]}
+                        rotation={[-Math.PI / 4, 0, 0]}
+                        scale={[1.5, 1.5, 1]}
+                    />
+                    <FluidSurface
+                        color1="#d2c3dd"
+                        color2="#e2d5ec"
+                        opacity={0.25}
+                        speed={0.3}
+                        position={[2, 2, -10]}
+                        rotation={[-Math.PI / 3, 0.2, 0]}
+                        scale={[2, 2, 1]}
+                    />
+                    <FluidSurface
+                        color1="#ffffff"
+                        color2="#b395ca"
+                        opacity={0.2}
+                        speed={0.45}
+                        position={[-2, -3, -15]}
+                        rotation={[-Math.PI / 2.5, -0.1, 0.1]}
+                        scale={[2.5, 2.5, 1]}
+                    />
+                </Suspense>
+                <ambientLight intensity={0.7} />
+                <pointLight position={[10, 10, 10]} intensity={0.8} color="#ffffff" />
+                <pointLight position={[-10, -10, -5]} intensity={0.4} color="#e2d5ec" />
+            </Canvas>
 
             {/* Subtle overlays for depth and content readability */}
             <div className="absolute inset-0 bg-gradient-to-tr from-[#d2c3dd] via-transparent to-[#ffffff]/40 pointer-events-none"></div>

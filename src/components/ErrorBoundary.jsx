@@ -11,10 +11,8 @@ export class ErrorBoundary extends Component {
     }
 
     componentDidCatch(error, errorInfo) {
-        // Log to console in development
-        if (import.meta.env.DEV) {
-            console.error('Error caught by boundary:', error, errorInfo);
-        }
+        // Always log errors to help debug production issues
+        console.error('Error caught by boundary:', error, errorInfo);
 
         this.setState({ errorInfo });
     }

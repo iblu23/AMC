@@ -15,21 +15,15 @@ export default defineConfig({
         minify: 'terser',
         terserOptions: {
             compress: {
-                drop_console: true,
+                drop_console: false,
                 drop_debugger: true,
-                pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.trace'],
-                passes: 3,
-                unsafe_arrows: true,
-                unsafe_methods: true,
-                unsafe_comps: true,
-                unsafe_math: true,
+                passes: 2,
                 ecma: 2015,
                 dead_code: true,
                 unused: true,
             },
             mangle: {
                 safari10: true,
-                toplevel: true,
             },
             format: {
                 comments: false,
@@ -129,7 +123,6 @@ export default defineConfig({
             'lucide-react',
             'three',
             '@react-three/fiber',
-            '@react-three/drei',
         ],
         exclude: ['@vercel/analytics', '@vercel/speed-insights'],
         force: false,
