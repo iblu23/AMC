@@ -204,9 +204,9 @@ export const PremiumBackground = () => {
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
-    const handleError = React.useCallback(() => {
+    const handleError = React.useCallback((error) => {
         setHasError(true);
-        console.warn('3D background failed to load, using fallback');
+        console.warn('3D background failed to load, using fallback:', error);
     }, []);
 
     // Memoize Canvas configuration for performance
@@ -219,12 +219,9 @@ export const PremiumBackground = () => {
                 powerPreference: 'high-performance',
                 stencil: false,
                 depth: false,
-                preserveDrawingBuffer: false,
             },
-            frameloop: 'demand',
+            frameloop: 'always',
             performance: { min: 0.5 },
-            flat: true,
-            linear: true,
         }),
         [isMobile]
     );

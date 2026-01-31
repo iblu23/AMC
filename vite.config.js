@@ -54,13 +54,13 @@ export default defineConfig({
                         if (id.includes('react-router')) {
                             return 'react-router';
                         }
-                        // Three.js - lazy loaded, keep together
+                        // Three.js and React Three - include in vendor to avoid circular dependencies
                         if (
                             id.includes('three') ||
                             id.includes('@react-three') ||
                             id.includes('react-reconciler')
                         ) {
-                            return 'three';
+                            return 'vendor';
                         }
                         // Animation libraries - lazy loaded
                         if (id.includes('framer-motion')) {
