@@ -218,7 +218,8 @@ export const PremiumBackground = () => {
 
     const handleError = React.useCallback((error) => {
         setHasError(true);
-        console.warn('3D background failed to load, using fallback:', error);
+        // Always log errors to help debug production issues
+        console.error('3D background failed to load, using fallback:', error);
     }, []);
 
     // Memoize Canvas configuration for performance
@@ -239,6 +240,7 @@ export const PremiumBackground = () => {
     );
 
     if (hasError || !isSupported) {
+        console.log('PremiumBackground: Using fallback gradient', { hasError, isSupported });
         return (
             <div className="fixed inset-0 -z-10 bg-gradient-to-br from-[#d2c3dd] via-[#e2d5ec] to-[#ffffff] overflow-hidden">
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#b395ca_0%,transparent_50%)] opacity-30"></div>
@@ -252,6 +254,8 @@ export const PremiumBackground = () => {
             </div>
         );
     }
+
+    console.log('PremiumBackground: Rendering 3D Canvas', { isMobile });
 
     return (
         <div className="fixed inset-0 -z-10 bg-[#d2c3dd] overflow-hidden">
