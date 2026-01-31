@@ -55,7 +55,16 @@ function App() {
                         Skip to main content
                     </a>
                     <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
-                        <PremiumBackground />
+                        <ErrorBoundary
+                            fallback={
+                                <div className="fixed inset-0 -z-10 bg-gradient-to-br from-[#d2c3dd] via-[#e2d5ec] to-[#ffffff] overflow-hidden">
+                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#b395ca_0%,transparent_50%)] opacity-30"></div>
+                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40"></div>
+                                </div>
+                            }
+                        >
+                            <PremiumBackground />
+                        </ErrorBoundary>
                         <LandingHeader />
                         <main id="main-content" tabIndex={-1} className="relative z-10">
                             <ErrorBoundary>

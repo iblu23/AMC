@@ -179,29 +179,41 @@ export const PremiumBackground = () => {
     const [isMobile, setIsMobile] = React.useState(false);
 
     React.useEffect(() => {
-        // Check for mobile device
-        const checkMobile = () => {
-            setIsMobile(window.innerWidth < 768);
-        };
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
+        try {
+            // Check for mobile device
+            const checkMobile = () => {
+                setIsMobile(window.innerWidth < 768);
+            };
+            checkMobile();
+            window.addEventListener('resize', checkMobile);
 
-        // Check for WebGL support
-        const canvas = document.createElement('canvas');
-        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            // Check for WebGL support
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
 
-        if (!gl) {
-            setIsSupported(false);
+            if (!gl) {
+                setIsSupported(false);
+                return () => window.removeEventListener('resize', checkMobile);
+            }
+
+            // Check for required extensions
+            const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+            if (!debugInfo) {
+                if (import.meta.env.DEV) {
+                    console.warn(
+                        'WebGL debug info not available, 3D background may not work properly'
+                    );
+                }
+            }
+
             return () => window.removeEventListener('resize', checkMobile);
+        } catch (error) {
+            if (import.meta.env.DEV) {
+                console.error('Error initializing 3D background:', error);
+            }
+            setHasError(true);
+            setIsSupported(false);
         }
-
-        // Check for required extensions
-        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-        if (!debugInfo) {
-            console.warn('WebGL debug info not available, 3D background may not work properly');
-        }
-
-        return () => window.removeEventListener('resize', checkMobile);
     }, []);
 
     const handleError = React.useCallback((error) => {
