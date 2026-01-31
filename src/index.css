@@ -1,5 +1,5 @@
-/* Font imports for deployment build - Updated 2026-01-28 */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* Font imports for medical aesthetic - Open Sans (Body) & PT Serif (Display/Headings) */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -68,7 +68,7 @@
 
     body {
         @apply bg-transparent text-foreground;
-        font-family: 'Inter', sans-serif;
+        font-family: 'Open Sans', sans-serif;
         font-weight: 400;
         -webkit-tap-highlight-color: transparent;
         /* Improve font rendering on Windows */
@@ -90,7 +90,7 @@
     h4,
     h5,
     h6 {
-        font-family: 'Inter', sans-serif;
+        font-family: 'PT Serif', serif;
         @apply font-semibold tracking-tight;
         /* Prevent text inflation on mobile */
         text-size-adjust: 100%;
@@ -305,8 +305,8 @@ button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Montserrat', 'Inter', sans-serif;
-    font-weight: 500;
+    font-family: 'Open Sans', sans-serif;
+    font-weight: 600;
     letter-spacing: 0.02em;
     position: relative;
     overflow: hidden;
