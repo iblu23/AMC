@@ -3,6 +3,7 @@ import React, { useRef, useMemo, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { PerspectiveCamera, Environment } from '@react-three/drei';
 import * as THREE from 'three';
+import { ErrorBoundary } from '../ErrorBoundary';
 
 const vertexShader = `
   varying vec2 vUv;
@@ -109,9 +110,19 @@ const fragmentShader = `
   }
 `;
 
-const FluidSurface = ({ color1, color2, opacity, speed, position, rotation, scale }) => {
+const FluidSurface = React.memo(({ color1, color2, opacity, speed, position, rotation, scale }) => {
     const meshRef = useRef();
     const { mouse } = useThree();
+
+    // Detect mobile for reduced geometry
+    const isMobile = useMemo(() => {
+        return typeof window !== 'undefined' && window.innerWidth < 768;
+    }, []);
+
+    // Reduce geometry complexity on mobile devices
+    const geometryArgs = useMemo(() => {
+        return isMobile ? [30, 30, 64, 64] : [30, 30, 128, 128];
+    }, [isMobile]);
 
     const uniforms = useMemo(
         () => ({
@@ -121,22 +132,28 @@ const FluidSurface = ({ color1, color2, opacity, speed, position, rotation, scal
             uMouse: { value: new THREE.Vector3(0, 0, 0) },
             uOpacity: { value: opacity },
         }),
-        []
+        [color1, color2, opacity]
     );
 
+    // Optimize frame updates - skip mouse tracking on mobile for better performance
     useFrame((state) => {
+        if (!meshRef.current) return;
+
         const { clock } = state;
         meshRef.current.material.uniforms.uTime.value = clock.getElapsedTime() * speed;
-        meshRef.current.material.uniforms.uMouse.value.set(
-            mouse.x * 0.5 + 0.5,
-            mouse.y * 0.5 + 0.5,
-            0
-        );
+
+        if (!isMobile) {
+            meshRef.current.material.uniforms.uMouse.value.set(
+                mouse.x * 0.5 + 0.5,
+                mouse.y * 0.5 + 0.5,
+                0
+            );
+        }
     });
 
     return (
         <mesh ref={meshRef} position={position} rotation={rotation} scale={scale}>
-            <planeGeometry args={[30, 30, 128, 128]} />
+            <planeGeometry args={geometryArgs} />
             <shaderMaterial
                 vertexShader={vertexShader}
                 fragmentShader={fragmentShader}
@@ -147,51 +164,122 @@ const FluidSurface = ({ color1, color2, opacity, speed, position, rotation, scal
             />
         </mesh>
     );
-};
+});
+
+FluidSurface.displayName = 'FluidSurface';
 
 export const PremiumBackground = () => {
+    const [hasError, setHasError] = React.useState(false);
+    const [isSupported, setIsSupported] = React.useState(true);
+    const [isMobile, setIsMobile] = React.useState(false);
+
+    React.useEffect(() => {
+        // Check for mobile device
+        const checkMobile = () => {
+            setIsMobile(window.innerWidth < 768);
+        };
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+
+        // Check for WebGL support
+        const canvas = document.createElement('canvas');
+        const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+
+        if (!gl) {
+            setIsSupported(false);
+            return () => window.removeEventListener('resize', checkMobile);
+        }
+
+        // Check for required extensions
+        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
+        if (!debugInfo) {
+            console.warn('WebGL debug info not available, 3D background may not work properly');
+        }
+
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
+
+    const handleError = React.useCallback(() => {
+        setHasError(true);
+        console.warn('3D background failed to load, using fallback');
+    }, []);
+
+    // Memoize Canvas configuration for performance
+    const canvasConfig = React.useMemo(
+        () => ({
+            dpr: isMobile ? [1, 1.5] : [1, 2],
+            gl: {
+                antialias: !isMobile, // Disable antialiasing on mobile for better performance
+                alpha: true,
+                powerPreference: 'high-performance',
+                stencil: false,
+                depth: false,
+            },
+            frameloop: 'always',
+            performance: { min: 0.5 },
+        }),
+        [isMobile]
+    );
+
+    if (hasError || !isSupported) {
+        return (
+            <div className="fixed inset-0 -z-10 bg-gradient-to-br from-[#d2c3dd] via-[#e2d5ec] to-[#ffffff] overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#b395ca_0%,transparent_50%)] opacity-30"></div>
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40"></div>
+                <div
+                    className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay"
+                    style={{
+                        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+                    }}
+                ></div>
+            </div>
+        );
+    }
+
     return (
         <div className="fixed inset-0 -z-10 bg-[#d2c3dd] overflow-hidden">
-            <Canvas dpr={[1, 2]} gl={{ antialias: true, alpha: true }}>
-                <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={45} />
+            <ErrorBoundary fallback={null}>
+                <Canvas {...canvasConfig} onError={handleError}>
+                    <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={45} />
 
-                <Suspense fallback={null}>
-                    {/* Layered organic waves */}
-                    <FluidSurface
-                        color1="#b395ca"
-                        color2="#ffffff"
-                        opacity={0.3}
-                        speed={0.6}
-                        position={[0, 0, -5]}
-                        rotation={[-Math.PI / 4, 0, 0]}
-                        scale={[1.5, 1.5, 1]}
-                    />
-                    <FluidSurface
-                        color1="#d2c3dd"
-                        color2="#e2d5ec"
-                        opacity={0.25}
-                        speed={0.3}
-                        position={[2, 2, -10]}
-                        rotation={[-Math.PI / 3, 0.2, 0]}
-                        scale={[2, 2, 1]}
-                    />
-                    <FluidSurface
-                        color1="#ffffff"
-                        color2="#b395ca"
-                        opacity={0.2}
-                        speed={0.45}
-                        position={[-2, -3, -15]}
-                        rotation={[-Math.PI / 2.5, -0.1, 0.1]}
-                        scale={[2.5, 2.5, 1]}
-                    />
+                    <Suspense fallback={null}>
+                        {/* Layered organic waves */}
+                        <FluidSurface
+                            color1="#b395ca"
+                            color2="#ffffff"
+                            opacity={0.3}
+                            speed={0.6}
+                            position={[0, 0, -5]}
+                            rotation={[-Math.PI / 4, 0, 0]}
+                            scale={[1.5, 1.5, 1]}
+                        />
+                        <FluidSurface
+                            color1="#d2c3dd"
+                            color2="#e2d5ec"
+                            opacity={0.25}
+                            speed={0.3}
+                            position={[2, 2, -10]}
+                            rotation={[-Math.PI / 3, 0.2, 0]}
+                            scale={[2, 2, 1]}
+                        />
+                        <FluidSurface
+                            color1="#ffffff"
+                            color2="#b395ca"
+                            opacity={0.2}
+                            speed={0.45}
+                            position={[-2, -3, -15]}
+                            rotation={[-Math.PI / 2.5, -0.1, 0.1]}
+                            scale={[2.5, 2.5, 1]}
+                        />
 
-                    <Environment preset="apartment" />
-                </Suspense>
+                        <Environment preset="apartment" />
+                    </Suspense>
 
-                <ambientLight intensity={0.7} />
-                <pointLight position={[10, 10, 10]} intensity={0.8} color="#ffffff" />
-                <pointLight position={[-10, -10, -5]} intensity={0.4} color="#e2d5ec" />
-            </Canvas>
+                    <ambientLight intensity={0.7} />
+                    <pointLight position={[10, 10, 10]} intensity={0.8} color="#ffffff" />
+                    <pointLight position={[-10, -10, -5]} intensity={0.4} color="#e2d5ec" />
+                </Canvas>
+            </ErrorBoundary>
 
             {/* Subtle overlays for depth and content readability */}
             <div className="absolute inset-0 bg-gradient-to-tr from-[#d2c3dd] via-transparent to-[#ffffff]/40 pointer-events-none"></div>
