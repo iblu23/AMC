@@ -177,44 +177,80 @@ export const PremiumBackground = () => {
     const [hasError, setHasError] = React.useState(false);
     const [isSupported, setIsSupported] = React.useState(true);
     const [isMobile, setIsMobile] = React.useState(false);
+    const [canvasKey, setCanvasKey] = React.useState(0);
 
     React.useEffect(() => {
+        let mounted = true;
+
         try {
             // Check for mobile device
             const checkMobile = () => {
-                setIsMobile(window.innerWidth < 768);
+                if (mounted) {
+                    setIsMobile(window.innerWidth < 768);
+                }
             };
             checkMobile();
             window.addEventListener('resize', checkMobile);
 
-            // Check for WebGL support
-            const canvas = document.createElement('canvas');
-            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            // Check for WebGL support with detailed logging
+            const testCanvas = document.createElement('canvas');
+            const gl =
+                testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+            const gl2 = testCanvas.getContext('webgl2');
+
+            console.log('PremiumBackground: WebGL Detection', {
+                webgl1: !!gl,
+                webgl2: !!gl2,
+                userAgent: navigator.userAgent,
+                isMobile: window.innerWidth < 768,
+                canvasKey,
+            });
 
             if (!gl) {
-                setIsSupported(false);
+                console.warn('PremiumBackground: WebGL not supported, using fallback');
+                if (mounted) setIsSupported(false);
+                // Clean up test canvas
+                testCanvas.width = 0;
+                testCanvas.height = 0;
                 return () => window.removeEventListener('resize', checkMobile);
             }
 
-            // Check for required extensions
+            // Log WebGL capabilities
+            console.log('PremiumBackground: WebGL Capabilities', {
+                vendor: gl.getParameter(gl.VENDOR),
+                renderer: gl.getParameter(gl.RENDERER),
+                version: gl.getParameter(gl.VERSION),
+                shadingLanguageVersion: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
+                maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
+                maxVertexAttribs: gl.getParameter(gl.MAX_VERTEX_ATTRIBS),
+            });
+
+            // Check for required extensions (optional, won't block rendering)
             const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
             if (!debugInfo) {
-                if (import.meta.env.DEV) {
-                    console.warn(
-                        'WebGL debug info not available, 3D background may not work properly'
-                    );
-                }
+                console.log(
+                    'PremiumBackground: WEBGL_debug_renderer_info not available (non-critical)'
+                );
             }
 
-            return () => window.removeEventListener('resize', checkMobile);
+            // Clean up test canvas
+            testCanvas.width = 0;
+            testCanvas.height = 0;
+
+            console.log('PremiumBackground: Initialization successful');
+
+            return () => {
+                mounted = false;
+                window.removeEventListener('resize', checkMobile);
+            };
         } catch (error) {
-            if (import.meta.env.DEV) {
-                console.error('Error initializing 3D background:', error);
+            console.error('PremiumBackground: Error during initialization:', error);
+            if (mounted) {
+                setHasError(true);
+                setIsSupported(false);
             }
-            setHasError(true);
-            setIsSupported(false);
         }
-    }, []);
+    }, [canvasKey]);
 
     const handleError = React.useCallback((error) => {
         setHasError(true);
@@ -223,21 +259,46 @@ export const PremiumBackground = () => {
     }, []);
 
     // Memoize Canvas configuration for performance
-    const canvasConfig = React.useMemo(
-        () => ({
+    const canvasConfig = React.useMemo(() => {
+        const config = {
             dpr: isMobile ? [1, 1.5] : [1, 2],
             gl: {
                 antialias: !isMobile,
                 alpha: true,
-                powerPreference: 'high-performance',
+                powerPreference: 'default',
                 stencil: false,
-                depth: false,
+                depth: true,
+                preserveDrawingBuffer: false,
+                failIfMajorPerformanceCaveat: false, // Don't fail on slower devices
             },
             frameloop: 'always',
             performance: { min: 0.5 },
-        }),
-        [isMobile]
-    );
+            onCreated: ({ gl, scene }) => {
+                try {
+                    // gl is the WebGLRenderer, get the actual WebGL context
+                    const context = gl.getContext();
+                    console.log('PremiumBackground: Canvas created successfully', {
+                        renderer: context.getParameter(context.RENDERER),
+                        vendor: context.getParameter(context.VENDOR),
+                        version: context.getParameter(context.VERSION),
+                        isMobile,
+                        canvasKey,
+                    });
+                } catch (error) {
+                    console.error('PremiumBackground: Error in onCreated:', error);
+                    // Force re-render with new canvas
+                    setCanvasKey((prev) => prev + 1);
+                }
+            },
+            onError: (error) => {
+                console.error('PremiumBackground: Canvas error:', error);
+                setHasError(true);
+            },
+        };
+
+        console.log('PremiumBackground: Canvas config', { isMobile, config, canvasKey });
+        return config;
+    }, [isMobile, canvasKey]);
 
     if (hasError || !isSupported) {
         console.log('PremiumBackground: Using fallback gradient', { hasError, isSupported });
@@ -260,7 +321,7 @@ export const PremiumBackground = () => {
     return (
         <div className="fixed inset-0 -z-10 bg-[#d2c3dd] overflow-hidden">
             <ErrorBoundary fallback={null}>
-                <Canvas {...canvasConfig} onError={handleError}>
+                <Canvas key={`premium-bg-${canvasKey}`} {...canvasConfig} onError={handleError}>
                     <PerspectiveCamera makeDefault position={[0, 0, 10]} fov={45} />
 
                     <Suspense fallback={null}>
