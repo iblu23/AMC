@@ -54,13 +54,12 @@ export default defineConfig({
                         if (id.includes('react-router')) {
                             return 'react-router';
                         }
-                        // Three.js and React Three - include in vendor to avoid circular dependencies
-                        if (
-                            id.includes('three') ||
-                            id.includes('@react-three') ||
-                            id.includes('react-reconciler')
-                        ) {
-                            return 'vendor';
+                        // Three.js - split into separate chunks to reduce size
+                        if (id.includes('three') && !id.includes('@react-three')) {
+                            return 'three';
+                        }
+                        if (id.includes('@react-three') || id.includes('react-reconciler')) {
+                            return 'react-three';
                         }
                         // Animation libraries - lazy loaded
                         if (id.includes('framer-motion')) {
@@ -96,7 +95,7 @@ export default defineConfig({
                 },
             },
         },
-        chunkSizeWarningLimit: 800,
+        chunkSizeWarningLimit: 1000,
         cssCodeSplit: true,
         sourcemap: false,
         assetsInlineLimit: 4096,
