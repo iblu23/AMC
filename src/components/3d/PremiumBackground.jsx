@@ -1,7 +1,7 @@
 /* eslint-disable react/no-unknown-property */
 import React, { useRef, useMemo, Suspense, useEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { PerspectiveCamera, Environment } from '@react-three/drei';
+import { PerspectiveCamera } from '@react-three/drei';
 import * as THREE from 'three';
 import { ErrorBoundary } from '../ErrorBoundary';
 
@@ -361,8 +361,6 @@ export const PremiumBackground = () => {
                             rotation={[-Math.PI / 2.5, -0.1, 0.1]}
                             scale={[2.5, 2.5, 1]}
                         />
-
-                        <Environment preset="apartment" />
                     </Suspense>
 
                     <ambientLight intensity={0.7} />
