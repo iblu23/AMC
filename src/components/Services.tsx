@@ -12,10 +12,12 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 const Services = memo(() => {
     const { t } = useTranslation();
     const navigate = useNavigate();
+    const { isMobile, prefersReducedMotion } = usePerformanceMode();
     const [currentIndex, setCurrentIndex] = useState(0);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -28,10 +30,6 @@ const Services = memo(() => {
     const lastDragTime = useRef(0);
     const animationFrameId = useRef<number | null>(null);
     const rotationOffset = useRef(0);
-    const prefersReducedMotion = useRef(
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-    const isMobile = useRef(window.innerWidth < 768);
 
     const services = [
         {
@@ -107,7 +105,7 @@ const Services = memo(() => {
         }
 
         // Apply friction - stronger on mobile for better control
-        const friction = isMobile.current ? 0.85 : 0.92;
+        const friction = isMobile ? 0.85 : 0.92;
         dragVelocity.current *= friction;
 
         // Apply velocity to rotation
@@ -115,7 +113,7 @@ const Services = memo(() => {
 
         // Continue animation
         animationFrameId.current = requestAnimationFrame(applyMomentum);
-    }, [smoothRotate]);
+    }, [smoothRotate, isMobile]);
 
     const handleKeyDown = useCallback(
         (e: KeyboardEvent) => {
@@ -134,7 +132,7 @@ const Services = memo(() => {
         (e: WheelEvent) => {
             if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
                 e.preventDefault();
-                if (prefersReducedMotion.current) {
+                if (prefersReducedMotion) {
                     if (e.deltaX > 30) rotate(1);
                     else if (e.deltaX < -30) rotate(-1);
                 } else {
@@ -143,7 +141,7 @@ const Services = memo(() => {
                 }
             }
         },
-        [rotate, smoothRotate]
+        [rotate, smoothRotate, prefersReducedMotion]
     );
 
     // Mouse drag handlers
@@ -216,12 +214,12 @@ const Services = memo(() => {
         }
 
         // Apply momentum if not in reduced motion mode
-        if (!prefersReducedMotion.current && Math.abs(dragVelocity.current) > 0.01) {
+        if (!prefersReducedMotion && Math.abs(dragVelocity.current) > 0.01) {
             animationFrameId.current = requestAnimationFrame(applyMomentum);
         } else {
             dragVelocity.current = 0;
         }
-    }, [isDragging, applyMomentum]);
+    }, [isDragging, applyMomentum, prefersReducedMotion]);
 
     // Mouse event handlers
     const handleMouseDown = useCallback(
@@ -342,7 +340,7 @@ const Services = memo(() => {
         const isAdjacent = Math.abs(position) === 1;
 
         // Simplified transforms on mobile for better performance
-        if (isMobile.current) {
+        if (isMobile) {
             return {
                 scale: isCenter ? 1.05 : isAdjacent ? 0.9 : 0.75,
                 opacity: isCenter ? 1 : isAdjacent ? 0.6 : 0.3,
@@ -541,7 +539,7 @@ const Services = memo(() => {
                                     >
                                         <motion.div
                                             whileHover={
-                                                isCenter && !isMobile.current ? { scale: 1.02 } : {}
+                                                isCenter && !isMobile ? { scale: 1.02 } : {}
                                             }
                                             role="button"
                                             tabIndex={isCenter ? 0 : -1}
@@ -573,13 +571,13 @@ const Services = memo(() => {
                                                 <motion.div
                                                     animate={
                                                         isCenter &&
-                                                        !isMobile.current &&
-                                                        !prefersReducedMotion.current
+                                                        !isMobile &&
+                                                        !prefersReducedMotion
                                                             ? { y: [0, -6, 0] }
                                                             : {}
                                                     }
                                                     whileHover={
-                                                        isCenter && !isMobile.current
+                                                        isCenter && !isMobile
                                                             ? { rotate: 15, scale: 1.1 }
                                                             : {}
                                                     }

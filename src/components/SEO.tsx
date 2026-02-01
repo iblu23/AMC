@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async';
+import { useTranslation } from 'react-i18next';
 
 interface SEOProps {
     title: string;
@@ -17,11 +18,19 @@ export const SEO = ({
     schema,
     canonical,
 }: SEOProps) => {
+    const { i18n } = useTranslation();
     const siteUrl = 'https://artmedicalcenter.eu';
     const fullTitle = `${title} | Art Medical Center`;
     const currentUrl =
         canonical || (typeof window !== 'undefined' ? window.location.href : siteUrl);
     const imageUrl = image.startsWith('http') ? image : `${siteUrl}${image}`;
+
+    const langToLocale: Record<string, string> = {
+        pl: 'pl_PL',
+        en: 'en_US',
+        de: 'de_DE',
+    };
+    const currentLocale = langToLocale[i18n.language] || 'pl_PL';
 
     return (
         <Helmet>
@@ -37,7 +46,7 @@ export const SEO = ({
             <meta property="og:description" content={description} />
             <meta property="og:image" content={imageUrl} />
             <meta property="og:site_name" content="Art Medical Center" />
-            <meta property="og:locale" content="pl_PL" />
+            <meta property="og:locale" content={currentLocale} />
 
             {/* Twitter */}
             <meta name="twitter:card" content="summary_large_image" />

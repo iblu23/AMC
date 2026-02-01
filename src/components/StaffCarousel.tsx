@@ -20,12 +20,18 @@ const THEME = {
     primaryLight: '#9b7fb2', // Light purple accent
     primaryDark: '#583d63', // Dark purple
     accent: '#b395ca', // Soft lavender accent
+    teal: '#7fb2a8', // Teal accent
     glow: 'rgba(110, 97, 133, 0.5)', // Primary glow
     glowLight: 'rgba(179, 149, 202, 0.4)', // Light accent glow
     border: 'rgba(155, 127, 178, 0.6)', // Border color
+    bg: '#faf9fc', // Light background
+    bgDark: '#1a1625', // Dark background
+    textLight: '#fff',
+    textDark: '#2d2640',
+    textMuted: '#8b7fa0',
 };
 
-// Spectacular portrait card with wild scroll-triggered animation
+// Premium portrait card with aspect ratio change effect
 const PortraitCard = ({
     member,
     index,
@@ -51,57 +57,22 @@ const PortraitCard = ({
     // Spectacular stagger: wave pattern from top-left
     const waveDelay = row * 0.15 + col * 0.12;
 
-    // Wild animation variants - spectacular entrance
+    // Card entrance animation
     const cardVariants = {
         hidden: {
             opacity: 0,
-            y: prefersReducedMotion ? 0 : 80,
-            x: prefersReducedMotion ? 0 : col < 2 ? -40 : 40,
-            scale: prefersReducedMotion ? 1 : 0.6,
-            rotateX: prefersReducedMotion ? 0 : 45,
-            rotateY: prefersReducedMotion ? 0 : col < 2 ? -15 : 15,
-            filter: prefersReducedMotion ? 'blur(0px)' : 'blur(20px)',
+            y: prefersReducedMotion ? 0 : 60,
+            scale: prefersReducedMotion ? 1 : 0.8,
+            filter: prefersReducedMotion ? 'blur(0px)' : 'blur(10px)',
         },
         visible: {
             opacity: 1,
             y: 0,
-            x: 0,
             scale: 1,
-            rotateX: 0,
-            rotateY: 0,
             filter: 'blur(0px)',
             transition: {
-                duration: prefersReducedMotion ? 0.3 : 1.2,
+                duration: prefersReducedMotion ? 0.3 : 0.8,
                 delay: waveDelay,
-                ease: [0.16, 1, 0.3, 1], // Spectacular spring-like ease
-                opacity: { duration: 0.8, delay: waveDelay },
-                filter: { duration: 0.6, delay: waveDelay + 0.2 },
-                scale: {
-                    type: 'spring',
-                    stiffness: 200,
-                    damping: 20,
-                    delay: waveDelay,
-                },
-            },
-        },
-    };
-
-    // Info panel with dramatic slide-up
-    const infoVariants = {
-        hidden: {
-            opacity: 0,
-            y: prefersReducedMotion ? 0 : 60,
-            scale: 0.9,
-            rotateX: prefersReducedMotion ? 0 : 20,
-        },
-        visible: {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            rotateX: 0,
-            transition: {
-                duration: prefersReducedMotion ? 0.2 : 0.8,
-                delay: waveDelay + 0.5,
                 ease: [0.16, 1, 0.3, 1],
             },
         },
@@ -110,134 +81,264 @@ const PortraitCard = ({
     return (
         <motion.div
             ref={cardRef}
-            className="flex flex-col items-center perspective-1000"
-            style={{ perspective: '1000px' }}
+            className="flex flex-col items-center"
             initial="hidden"
             animate={isInView ? 'visible' : 'hidden'}
             variants={cardVariants}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
         >
-            <motion.div
-                className="h-[320px] sm:h-[379px] w-[260px] sm:w-[300px] rounded-[30px] sm:rounded-[40px] overflow-hidden relative cursor-pointer preserve-3d mx-auto"
-                style={{
-                    transformStyle: 'preserve-3d',
-                    boxShadow: isHovered
-                        ? '0 30px 60px -15px rgba(0, 0, 0, 0.4)'
-                        : '0 20px 40px -10px rgba(0, 0, 0, 0.3)',
-                    transition: 'box-shadow 0.5s ease, transform 0.5s ease',
-                    transform: isHovered
-                        ? 'translateY(-10px) scale(1.03)'
-                        : 'translateY(0) scale(1)',
-                }}
+            {/* Premium Card Container */}
+            <div
+                className="premium-staff-card relative cursor-pointer mx-auto"
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
                 onClick={() => onSelectStaff(member)}
-                whileHover={{
-                    rotateY: 5,
-                    rotateX: -5,
+                style={{
+                    width: '18rem',
+                    height: '27rem',
+                    borderRadius: '1.5rem',
+                    padding: '0.4rem',
+                    background: THEME.bg,
+                    overflow: 'hidden',
+                    position: 'relative',
                 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
             >
-                {/* Animated border gradient - project purple theme */}
-                <motion.div
-                    className="absolute -inset-[2px] rounded-[42px] z-0"
+                {/* Animated conic gradient border - matching hero icon panels */}
+                <div
+                    className="staff-card-border absolute -inset-[3px] rounded-[1.6rem] z-0 transition-opacity duration-500"
                     style={{
-                        background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.accent}, ${THEME.primaryLight}, ${THEME.primary})`,
-                        backgroundSize: '300% 300%',
-                    }}
-                    animate={
-                        isInView
-                            ? {
-                                  backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'],
-                              }
-                            : {}
-                    }
-                    transition={{
-                        duration: 4,
-                        repeat: Infinity,
-                        delay: waveDelay + 0.5,
-                        ease: 'linear',
+                        opacity: isHovered ? 1 : 0.9,
                     }}
                 />
 
-                {/* Inner content container */}
-                <div className="absolute inset-[2px] rounded-[38px] overflow-hidden">
-                    {/* Portrait image */}
-                    <div className="portrait-image-container w-full h-full relative overflow-hidden">
-                        <img
-                            src={member.image}
-                            alt={member.name}
-                            className="w-full h-full object-cover"
-                        />
-
-                        {/* Vignette overlay with purple tint */}
-                        <div
-                            className="absolute inset-0 pointer-events-none"
-                            style={{
-                                background: `radial-gradient(ellipse at center, transparent 50%, ${THEME.primaryDark}40 100%)`,
-                            }}
-                        />
-                    </div>
-
-                    {/* Name and title panel */}
-                    <motion.div
-                        className="absolute bottom-0 left-0 right-0 overflow-hidden portrait-info"
+                {/* Card inner content */}
+                <div
+                    className="relative rounded-[1.25rem] overflow-hidden h-full z-10"
+                    style={{ background: THEME.bg }}
+                >
+                    {/* Backdrop blur panel at bottom */}
+                    <div
+                        className="absolute bottom-[0.4rem] left-[0.4rem] z-20 pointer-events-none transition-transform duration-300"
                         style={{
-                            background: `linear-gradient(to top, ${THEME.primaryDark}00 0%, ${THEME.primaryDark}00 100%)`,
-                            backdropFilter: 'blur(0px)',
+                            width: 'calc(100% - 0.8rem)',
+                            height: '30%',
+                            maskImage: 'linear-gradient(transparent, rgba(0,0,0,0.9) 80%)',
+                            WebkitMaskImage: 'linear-gradient(transparent, rgba(0,0,0,0.9) 80%)',
+                            backdropFilter: 'blur(0.8rem)',
+                            borderRadius: '0 0 1rem 1rem',
+                            transform: isHovered ? 'translateY(100%)' : 'translateY(0)',
                         }}
-                        variants={infoVariants}
-                    >
-                        <div className="text-center p-4 pt-8">
-                            <motion.h3 className="font-script text-lg font-semibold text-white relative">
-                                {member.name}
-                            </motion.h3>
+                    />
 
-                            {/* Role with gradient reveal - project purple theme */}
-                            <motion.p
-                                className="font-script-italic text-sm mt-1"
+                    {/* Portrait image with aspect ratio change */}
+                    <img
+                        src={member.image}
+                        alt={member.name}
+                        className="w-full object-cover rounded-[1.1rem] transition-all duration-300"
+                        style={{
+                            aspectRatio: isHovered ? '1 / 1' : '2 / 3',
+                            objectPosition: isHovered ? '50% 10%' : '50% 5%',
+                            display: 'block',
+                        }}
+                    />
+
+                    {/* Info section - revealed on hover */}
+                    <section
+                        className="px-4 pt-3 pb-4 flex flex-col"
+                        style={{
+                            height: 'calc(33.3333% - 0.5rem)',
+                        }}
+                    >
+                        {/* Name */}
+                        <h2
+                            className="font-script text-xl font-semibold m-0 mb-2 transition-all duration-300"
+                            style={{
+                                color: isHovered ? THEME.textDark : THEME.textLight,
+                                opacity: isHovered ? 1 : 0,
+                                transform: isHovered ? 'translateY(0)' : 'translateY(-200%)',
+                                marginBottom: isHovered ? '0.5rem' : '1rem',
+                            }}
+                        >
+                            {member.name}
+                        </h2>
+
+                        {/* Role description */}
+                        <p
+                            className="text-sm leading-snug m-0 transition-all duration-300"
+                            style={{
+                                color: THEME.textMuted,
+                                opacity: isHovered ? 1 : 0,
+                                transform: isHovered ? 'translateY(0)' : 'translateY(100%)',
+                                transitionDelay: isHovered ? '0.1s' : '0s',
+                            }}
+                        >
+                            {member.role}
+                        </p>
+
+                        {/* Action row */}
+                        <div
+                            className="flex-1 flex items-end justify-between mt-2 transition-all duration-300"
+                            style={{
+                                opacity: isHovered ? 1 : 0,
+                                transform: isHovered ? 'translateY(0)' : 'translateY(100%)',
+                                transitionDelay: isHovered ? '0.15s' : '0s',
+                            }}
+                        >
+                            {/* Tag/specialty indicator */}
+                            <span className="text-xs font-medium" style={{ color: THEME.primary }}>
+                                {member.isArturSliwinski ? 'Dyrektor' : 'Specjalista'}
+                            </span>
+
+                            {/* View profile button */}
+                            <button
+                                className="relative px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200"
                                 style={{
-                                    background: `linear-gradient(90deg, ${THEME.primaryLight}, ${THEME.accent})`,
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent',
-                                    backgroundClip: 'text',
+                                    background: THEME.accent,
+                                    color: THEME.textDark,
+                                    border: 'none',
+                                    cursor: 'pointer',
                                 }}
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                transition={{
-                                    duration: 0.6,
-                                    delay: waveDelay + 0.9,
-                                    ease: [0.16, 1, 0.3, 1],
+                                onMouseEnter={(e) => {
+                                    e.currentTarget.style.background = THEME.primaryLight;
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.currentTarget.style.background = THEME.accent;
                                 }}
                             >
-                                {member.role}
-                            </motion.p>
+                                <span className="flex items-center gap-1">
+                                    <span>Zobacz</span>
+                                    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+                                        <path
+                                            d="M4.5 2.5L8 6L4.5 9.5"
+                                            stroke="currentColor"
+                                            strokeWidth="1.5"
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                        />
+                                    </svg>
+                                </span>
+                            </button>
                         </div>
+                    </section>
 
-                        {/* Bottom accent line - project purple theme */}
-                        <motion.div
-                            className="h-[2px] mx-auto"
+                    {/* Vignette overlay - visible when not hovered */}
+                    <div
+                        className="absolute inset-0 pointer-events-none rounded-[1.1rem] transition-opacity duration-300"
+                        style={{
+                            background: `radial-gradient(ellipse at center, transparent 40%, ${THEME.primaryDark}60 100%)`,
+                            opacity: isHovered ? 0 : 1,
+                        }}
+                    />
+
+                    {/* Name overlay when not hovered */}
+                    <div
+                        className="absolute bottom-0 left-0 right-0 p-4 text-center transition-opacity duration-300 pointer-events-none"
+                        style={{
+                            background: `linear-gradient(to top, ${THEME.primaryDark}cc 0%, transparent 100%)`,
+                            opacity: isHovered ? 0 : 1,
+                        }}
+                    >
+                        <h3
+                            className="font-script text-lg font-semibold"
+                            style={{ color: THEME.textLight }}
+                        >
+                            {member.name}
+                        </h3>
+                        <p
+                            className="text-sm mt-1"
                             style={{
-                                background: `linear-gradient(90deg, transparent, ${THEME.primary}, ${THEME.accent}, ${THEME.primary}, transparent)`,
+                                background: `linear-gradient(90deg, ${THEME.primaryLight}, ${THEME.accent})`,
+                                WebkitBackgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                backgroundClip: 'text',
                             }}
-                            initial={{ width: 0, opacity: 0 }}
-                            animate={isInView ? { width: '80%', opacity: 1 } : {}}
-                            transition={{
-                                duration: 0.8,
-                                delay: waveDelay + 1,
-                                ease: [0.16, 1, 0.3, 1],
-                            }}
-                        />
-                    </motion.div>
+                        >
+                            {member.role}
+                        </p>
+                    </div>
                 </div>
-            </motion.div>
+
+                {/* External glow shadow on hover */}
+                <div
+                    className="absolute inset-0 rounded-[1.5rem] -z-10 transition-all duration-500"
+                    style={{
+                        boxShadow: isHovered
+                            ? `0 25px 50px -12px ${THEME.glow}, 0 15px 30px -8px ${THEME.glowLight}`
+                            : '0 10px 30px -10px rgba(0, 0, 0, 0.2)',
+                    }}
+                />
+            </div>
         </motion.div>
     );
 };
 
 export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps) => {
     return (
-        <div className="container min-h-[600px] sm:h-[150vh] sm:min-h-[900px] w-full max-h-[1200px] max-w-[1280px] flex justify-center items-center mx-auto p-4 sm:p-8 relative">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-9 lg:gap-12 max-w-[1280px] mx-auto relative z-10">
+        <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12">
+            {/* CSS for conic gradient border animation - matching hero icons */}
+            <style>{`
+                @property --staff-gradient-angle {
+                    syntax: '<angle>';
+                    initial-value: 0deg;
+                    inherits: false;
+                }
+                
+                @keyframes staffBorderSpin {
+                    0% { --staff-gradient-angle: 0deg; }
+                    100% { --staff-gradient-angle: 360deg; }
+                }
+                
+                .staff-card-border {
+                    background: conic-gradient(from var(--staff-gradient-angle),
+                        rgba(147, 51, 234, 0.2) 0deg,
+                        rgba(255, 255, 255, 0.95) 40deg,
+                        rgba(147, 51, 234, 0.2) 80deg,
+                        rgba(147, 51, 234, 0.2) 120deg,
+                        rgba(255, 255, 255, 0.95) 160deg,
+                        rgba(147, 51, 234, 0.2) 200deg,
+                        rgba(147, 51, 234, 0.2) 240deg,
+                        rgba(255, 255, 255, 0.95) 280deg,
+                        rgba(147, 51, 234, 0.2) 320deg,
+                        rgba(147, 51, 234, 0.2) 360deg);
+                    animation: staffBorderSpin 6.2s linear infinite;
+                }
+                
+                .dark .staff-card-border {
+                    background: conic-gradient(from var(--staff-gradient-angle),
+                        rgba(179, 149, 202, 0.3) 0deg,
+                        rgba(255, 255, 255, 0.8) 40deg,
+                        rgba(179, 149, 202, 0.3) 80deg,
+                        rgba(179, 149, 202, 0.3) 120deg,
+                        rgba(255, 255, 255, 0.8) 160deg,
+                        rgba(179, 149, 202, 0.3) 200deg,
+                        rgba(179, 149, 202, 0.3) 240deg,
+                        rgba(255, 255, 255, 0.8) 280deg,
+                        rgba(179, 149, 202, 0.3) 320deg,
+                        rgba(179, 149, 202, 0.3) 360deg);
+                }
+                
+                .premium-staff-card {
+                    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                }
+                
+                .premium-staff-card:hover {
+                    transform: scale(1.02);
+                }
+                
+                .premium-staff-card:hover .staff-card-border {
+                    animation: staffBorderSpin 3.1s linear infinite;
+                }
+                
+                @media (prefers-reduced-motion: reduce) {
+                    .premium-staff-card,
+                    .premium-staff-card *,
+                    .staff-card-border {
+                        transition: none !important;
+                        animation: none !important;
+                    }
+                }
+            `}</style>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-9 lg:gap-12 w-full relative z-10">
                 {specialists.map((member, index) => (
                     <PortraitCard
                         key={`${member.name}-${index}`}

@@ -1,9 +1,41 @@
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { GalleryModal } from './GalleryModal';
+
+// Gallery images
+const galleryImages = [
+    '/Gallery/0fb9952b69426281e7a98.jpg',
+    '/Gallery/1920b85cf806417bdec25.jpg',
+    '/Gallery/1cefb993c068d640bfd95.jpg',
+    '/Gallery/206ff2747f59873cfdf66.jpg',
+    '/Gallery/2f88139868a6557fb4e19.jpg',
+    '/Gallery/32c28dd760ae031247a48.jpg',
+    '/Gallery/49e973b87f94376dd3326.jpg',
+    '/Gallery/5fc29fb995c82c6a8bfe2.jpg',
+    '/Gallery/68e8f744c2234fe33b914.jpg',
+    '/Gallery/6d5dff9765f1543116c39.jpg',
+    '/Gallery/81785a16a576aea1883f4.jpg',
+    '/Gallery/ce577e5a96d1b4e36b5e2.jpg',
+    '/Gallery/d1229029d3f80f9d1d2d4.jpg',
+    '/Gallery/ea806a71c525dc8c04e65.jpg',
+    '/Gallery/f443aa5400739abe91e85.jpg',
+    '/Gallery/fdf8f31f452adfaaa27e3.jpg',
+    '/Gallery/fe97df897999faefa0950.jpg',
+];
 
 const Gallery = memo(() => {
     const { t } = useTranslation();
+    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+
+    // Get grid span classes based on index for alternating layout
+    // Pattern: small (1x1), big (2x1), small (1x1), big (2x1)...
+    const getGridClasses = (index: number): string => {
+        // Odd indices (1, 3, 5, 7...) are big (horizontal stretch)
+        if (index % 2 === 1) return 'col-span-2 row-span-1';
+        // Even indices (0, 2, 4, 6...) are small
+        return 'col-span-1 row-span-1';
+    };
 
     return (
         <section id="galeria" className="py-6 bg-background relative overflow-hidden">
@@ -101,46 +133,116 @@ const Gallery = memo(() => {
                     </div>
                 </section>
 
-                {/* Gallery Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 py-12">
-                    {[
-                        '/Gallery/0fb9952b69426281e7a98.jpg',
-                        '/Gallery/1920b85cf806417bdec25.jpg',
-                        '/Gallery/1cefb993c068d640bfd95.jpg',
-                        '/Gallery/206ff2747f59873cfdf66.jpg',
-                        '/Gallery/2f88139868a6557fb4e19.jpg',
-                        '/Gallery/32c28dd760ae031247a48.jpg',
-                        '/Gallery/49e973b87f94376dd3326.jpg',
-                        '/Gallery/5fc29fb995c82c6a8bfe2.jpg',
-                        '/Gallery/68e8f744c2234fe33b914.jpg',
-                        '/Gallery/6d5dff9765f1543116c39.jpg',
-                        '/Gallery/81785a16a576aea1883f4.jpg',
-                        '/Gallery/ce577e5a96d1b4e36b5e2.jpg',
-                        '/Gallery/d1229029d3f80f9d1d2d4.jpg',
-                        '/Gallery/ea806a71c525dc8c04e65.jpg',
-                        '/Gallery/f443aa5400739abe91e85.jpg',
-                        '/Gallery/fdf8f31f452adfaaa27e3.jpg',
-                        '/Gallery/fe97df897999faefa0950.jpg',
-                    ].map((src, index) => (
+                {/* Dynamic Gallery Grid */}
+                <div
+                    className="gallery-grid grid gap-2 md:gap-3 py-12"
+                    style={{
+                        gridTemplateColumns: 'repeat(6, 1fr)',
+                        gridAutoRows: 'minmax(120px, 1fr)',
+                    }}
+                >
+                    {galleryImages.map((src, index) => (
                         <motion.div
                             key={src}
-                            className="relative aspect-square rounded-xl overflow-hidden cursor-pointer group"
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.5, delay: index * 0.05 }}
-                            whileHover={{ scale: 1.02 }}
+                            className={`gallery-item-premium relative overflow-hidden rounded-xl cursor-pointer group ${getGridClasses(index)}`}
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            viewport={{ once: true, margin: '-50px' }}
+                            transition={{ duration: 0.5, delay: index * 0.03 }}
+                            onClick={() => setSelectedIndex(index)}
+                            whileHover={{
+                                scale: 1.03,
+                                transition: { duration: 0.3, ease: 'easeOut' },
+                            }}
                         >
-                            <img
-                                src={src}
-                                alt={`Gallery image ${index + 1}`}
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            {/* Animated gradient border - medical aesthetic colors */}
+                            <div
+                                className="absolute -inset-[2px] rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-500 z-10 pointer-events-none"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, #9b7fb2 0%, #6e6185 25%, #b395ca 50%, #7fb2a8 75%, #9b7fb2 100%)',
+                                    backgroundSize: '300% 300%',
+                                    animation: 'gradientShift 3s ease infinite',
+                                }}
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                            {/* Inner container */}
+                            <div className="relative rounded-xl overflow-hidden bg-background z-20 h-full">
+                                {/* Image - optimized for sharpness */}
+                                <img
+                                    src={src}
+                                    alt={`Gallery image ${index + 1}`}
+                                    className="gallery-image w-full h-full object-cover transition-all duration-700 ease-out group-hover:scale-110"
+                                    loading="lazy"
+                                    decoding="async"
+                                    style={{
+                                        imageRendering: 'auto',
+                                        WebkitBackfaceVisibility: 'hidden',
+                                        backfaceVisibility: 'hidden',
+                                        transform: 'translateZ(0)',
+                                    }}
+                                />
+
+                                {/* Premium vignette overlay */}
+                                <div
+                                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
+                                    style={{
+                                        background:
+                                            'radial-gradient(ellipse at center, transparent 40%, rgba(110, 97, 133, 0.15) 100%)',
+                                    }}
+                                />
+
+                                {/* Elegant shimmer sweep */}
+                                <div
+                                    className="absolute inset-0 opacity-0 group-hover:opacity-100 pointer-events-none overflow-hidden"
+                                    style={{
+                                        background:
+                                            'linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.25) 45%, rgba(255, 255, 255, 0.4) 50%, rgba(255, 255, 255, 0.25) 55%, transparent 60%)',
+                                        transform: 'translateX(-100%)',
+                                        animation: 'shimmerSweep 1.2s ease-in-out forwards',
+                                    }}
+                                />
+
+                                {/* Soft inner glow frame */}
+                                <div
+                                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
+                                    style={{
+                                        boxShadow:
+                                            'inset 0 0 30px rgba(179, 149, 202, 0.2), inset 0 0 60px rgba(127, 178, 168, 0.1)',
+                                    }}
+                                />
+
+                                {/* Bottom subtle gradient for depth */}
+                                <div
+                                    className="absolute bottom-0 left-0 right-0 h-1/3 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
+                                    style={{
+                                        background:
+                                            'linear-gradient(to top, rgba(110, 97, 133, 0.3) 0%, transparent 100%)',
+                                    }}
+                                />
+                            </div>
+
+                            {/* External premium shadow */}
+                            <div
+                                className="absolute inset-0 rounded-xl -z-10 opacity-0 group-hover:opacity-100 transition-all duration-500"
+                                style={{
+                                    boxShadow:
+                                        '0 20px 40px -10px rgba(110, 97, 133, 0.4), 0 10px 20px -5px rgba(127, 178, 168, 0.2)',
+                                    transform: 'translateY(4px)',
+                                }}
+                            />
                         </motion.div>
                     ))}
                 </div>
             </div>
+
+            {/* Lightbox Modal */}
+            <GalleryModal
+                images={galleryImages}
+                initialIndex={selectedIndex ?? 0}
+                isOpen={selectedIndex !== null}
+                onClose={() => setSelectedIndex(null)}
+            />
         </section>
     );
 });

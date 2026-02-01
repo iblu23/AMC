@@ -1,28 +1,28 @@
 import { useState, useEffect } from 'react';
+import { prefersReducedMotion, isMobile as isMobileDevice } from '../utils/browserDetection';
 
 /**
  * Hook to detect user's reduced motion preference
  * Returns true if user prefers reduced motion
  */
 export const useReducedMotion = (): boolean => {
-    const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
+    const [reduced, setReduced] = useState(() => {
         if (typeof window === 'undefined') return false;
-        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-        return mediaQuery.matches;
+        return prefersReducedMotion();
     });
 
     useEffect(() => {
         const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         const handleChange = (event: MediaQueryListEvent) => {
-            setPrefersReducedMotion(event.matches);
+            setReduced(event.matches);
         };
 
         mediaQuery.addEventListener('change', handleChange);
         return () => mediaQuery.removeEventListener('change', handleChange);
     }, []);
 
-    return prefersReducedMotion;
+    return reduced;
 };
 
 /**
@@ -31,12 +31,12 @@ export const useReducedMotion = (): boolean => {
 export const useIsMobile = (): boolean => {
     const [isMobile, setIsMobile] = useState(() => {
         if (typeof window === 'undefined') return false;
-        return window.innerWidth < 768 || 'ontouchstart' in window;
+        return isMobileDevice();
     });
 
     useEffect(() => {
         const checkMobile = () => {
-            setIsMobile(window.innerWidth < 768 || 'ontouchstart' in window);
+            setIsMobile(isMobileDevice());
         };
 
         window.addEventListener('resize', checkMobile, { passive: true });

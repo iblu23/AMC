@@ -1,8 +1,9 @@
 import { motion } from 'framer-motion';
-import { memo, useState, useEffect } from 'react';
+import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { MagneticButton } from './MagneticButton';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 // Import 2D specialty icons
 import {
@@ -23,7 +24,7 @@ import aestheticGynecologyImg from '../../icons/aesthetic gynecology.png';
 
 const Hero = memo(() => {
     const { t } = useTranslation();
-    const [isMobile, setIsMobile] = useState(false);
+    const { isMobile } = usePerformanceMode();
 
     const specialties = [
         {
@@ -57,14 +58,6 @@ const Hero = memo(() => {
             labelKey: 'home.specialties.laryngology',
         },
     ];
-
-    // Detect mobile for layout adjustments
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
 
     return (
         <section

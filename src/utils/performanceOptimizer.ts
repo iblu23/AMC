@@ -1,3 +1,5 @@
+import { prefersReducedMotion, isMobile as isMobileDevice } from './browserDetection';
+
 // Extended Navigator interface to include experimental APIs
 interface NavigatorExtended extends Navigator {
     deviceMemory?: number;
@@ -21,13 +23,11 @@ type ThrottledFunction<T extends (...args: unknown[]) => unknown> = (
 
 export const performanceOptimizer = {
     shouldReduceMotion: (): boolean => {
-        if (typeof window === 'undefined') return false;
-        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        return prefersReducedMotion();
     },
 
     isMobileDevice: (): boolean => {
-        if (typeof window === 'undefined') return false;
-        return window.innerWidth < 768;
+        return isMobileDevice();
     },
 
     hasLowMemory: (): boolean => {

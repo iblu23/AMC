@@ -3,6 +3,7 @@ import React, { useRef, useMemo, Suspense, useEffect, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ErrorBoundary } from '../ErrorBoundary';
+import { usePerformanceMode } from '../../hooks/useReducedMotion';
 
 // Vertex shader for flowing wave lines
 const waveVertexShader = `
@@ -133,11 +134,7 @@ const FlowingWaves = React.memo(
         scale,
     }) => {
         const meshRef = useRef();
-
-        // Detect mobile for reduced complexity
-        const isMobile = useMemo(() => {
-            return typeof window !== 'undefined' && window.innerWidth < 768;
-        }, []);
+        const { isMobile } = usePerformanceMode();
 
         const uniforms = useMemo(
             () => ({
@@ -182,7 +179,7 @@ export const PremiumBackground = () => {
     const [mounted, setMounted] = useState(false);
     const [hasError, setHasError] = React.useState(false);
     const [isSupported, setIsSupported] = React.useState(true);
-    const [isMobile, setIsMobile] = React.useState(false);
+    const { isMobile } = usePerformanceMode();
     const [canvasKey, setCanvasKey] = React.useState(0);
 
     useEffect(() => {
@@ -193,15 +190,6 @@ export const PremiumBackground = () => {
         let mounted = true;
 
         try {
-            // Check for mobile device
-            const checkMobile = () => {
-                if (mounted) {
-                    setIsMobile(window.innerWidth < 768);
-                }
-            };
-            checkMobile();
-            window.addEventListener('resize', checkMobile);
-
             // Check for WebGL support
             const testCanvas = document.createElement('canvas');
             // Try WebGL 2 first, then WebGL 1
@@ -217,7 +205,6 @@ export const PremiumBackground = () => {
                 testCanvas.height = 0;
                 return () => {
                     mounted = false;
-                    window.removeEventListener('resize', checkMobile);
                 };
             }
 
@@ -230,7 +217,6 @@ export const PremiumBackground = () => {
 
             return () => {
                 mounted = false;
-                window.removeEventListener('resize', checkMobile);
             };
         } catch (error) {
             console.error('PremiumBackground: Error during initialization:', error);

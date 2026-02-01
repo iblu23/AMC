@@ -5,11 +5,14 @@ import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Hero from '../components/Hero';
 import News from '../components/News';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
+import { OptimizedImage } from '../components/OptimizedImage';
+
+const MotionOptimizedImage = motion(OptimizedImage);
 
 const Home = memo(() => {
     const { t } = useTranslation();
-    const [isMobile, setIsMobile] = useState(false);
-    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+    const { isMobile, prefersReducedMotion } = usePerformanceMode();
 
     // Gallery images from public folder - referenced directly by URL
     const featuredImages = useMemo(() => {
@@ -34,19 +37,6 @@ const Home = memo(() => {
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [direction, setDirection] = useState(0);
-
-    // Detect mobile and reduced motion
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        const checkReducedMotion = () =>
-            setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
-        checkMobile();
-        checkReducedMotion();
-
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
 
     const paginate = useCallback(
         (newDirection: number) => {
@@ -135,7 +125,7 @@ const Home = memo(() => {
                         >
                             <AnimatePresence initial={false} custom={direction} mode="popLayout">
                                 {currentFeatureImage && (
-                                    <motion.img
+                                    <MotionOptimizedImage
                                         key={currentImageIndex}
                                         src={currentFeatureImage}
                                         custom={direction}
@@ -368,12 +358,12 @@ const Home = memo(() => {
                                     className="group block bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 active:border-primary/30 sm:hover:border-primary/30 transition-all duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
                                 >
                                     <div className="relative h-48 sm:h-64 overflow-hidden">
-                                        <img
+                                        <OptimizedImage
                                             src={procedure.image}
                                             alt={t(
                                                 `home.recommended.procedures.${procedure.translationKey}.title`
                                             )}
-                                            loading={index < 2 ? 'eager' : 'lazy'}
+                                            priority={index < 2}
                                             decoding="async"
                                             width="800"
                                             height="600"

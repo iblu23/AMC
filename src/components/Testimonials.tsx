@@ -3,22 +3,19 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { testimonials } from '../data/testimonialsData';
 import { Star } from 'lucide-react';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 const Testimonials = () => {
     const { t } = useTranslation();
+    const { isMobile, prefersReducedMotion } = usePerformanceMode();
     const [currentIndex, setCurrentIndex] = useState(0);
     const carouselRef = useRef<HTMLDivElement>(null);
     const [itemsPerSlide, setItemsPerSlide] = useState(4);
-    const [isMobile, setIsMobile] = useState(false);
-    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
 
     useEffect(() => {
         const handleResize = () => {
-            const mobile = window.innerWidth < 768;
-            setIsMobile(mobile);
-
             if (window.innerWidth < 640) {
                 setItemsPerSlide(1);
             } else if (window.innerWidth < 1024) {
@@ -30,11 +27,7 @@ const Testimonials = () => {
             }
         };
 
-        const checkReducedMotion = () =>
-            setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
         handleResize();
-        checkReducedMotion();
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, []);

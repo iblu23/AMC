@@ -43,27 +43,3 @@ declare module '*.webm' {
     const src: string;
     export default src;
 }
-
-declare module 'coolshapes-react' {
-    import * as React from 'react';
-
-    interface CoolshapeProps {
-        type?: string;
-        index?: number;
-        size?: number;
-        noise?: boolean;
-        random?: boolean;
-    }
-
-    export const Coolshape: React.FC<CoolshapeProps>;
-    export const Star: React.FC<CoolshapeProps>;
-    export const Flower: React.FC<CoolshapeProps>;
-    export const Moon: React.FC<CoolshapeProps>;
-    export const Triangle: React.FC<CoolshapeProps>;
-    export const Misc: React.FC<CoolshapeProps>;
-    export const Wheel: React.FC<CoolshapeProps>;
-    export const Ellipse: React.FC<CoolshapeProps>;
-    export const Rectangle: React.FC<CoolshapeProps>;
-    export const Polygon: React.FC<CoolshapeProps>;
-    export default Coolshape;
-}

@@ -1,4 +1,4 @@
-import { useState, useEffect, ImgHTMLAttributes } from 'react';
+import { useState, useEffect, ImgHTMLAttributes, forwardRef } from 'react';
 
 interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'> {
     src: string;
@@ -14,90 +14,90 @@ interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 
  * Automatically generates WebP and AVIF sources when available
  * Includes responsive sizing and blur placeholder
  */
-export const OptimizedImage = ({
-    src,
-    alt,
-    priority = false,
-    className = '',
-    sizes = '100vw',
-    aspectRatio,
-    ...props
-}: OptimizedImageProps) => {
-    const [loaded, setLoaded] = useState(false);
-    const [error, setError] = useState(false);
-    const [imageSrc, setImageSrc] = useState(src);
+export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
+    (
+        { src, alt, priority = false, className = '', sizes = '100vw', aspectRatio, ...props },
+        ref
+    ) => {
+        const [loaded, setLoaded] = useState(false);
+        const [error, setError] = useState(false);
+        const [imageSrc, setImageSrc] = useState(src);
 
-    useEffect(() => {
-        // Preload priority images
-        if (priority) {
-            const img = new Image();
-            img.src = src;
-        }
-    }, [src, priority]);
+        useEffect(() => {
+            // Preload priority images
+            if (priority) {
+                const img = new Image();
+                img.src = src;
+            }
+        }, [src, priority]);
 
-    // Generate modern format URLs
-    const webpSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.webp');
-    const avifSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.avif');
+        // Generate modern format URLs
+        const webpSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.webp');
+        const avifSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.avif');
 
-    const handleError = () => {
-        setError(true);
-        // Fallback to original if modern formats fail
-        setImageSrc(src);
-    };
+        const handleError = () => {
+            setError(true);
+            // Fallback to original if modern formats fail
+            setImageSrc(src);
+        };
 
-    return (
-        <div
-            className={`relative overflow-hidden ${aspectRatio ? '' : ''}`}
-            style={aspectRatio ? { aspectRatio } : {}}
-        >
-            <picture>
-                {/* AVIF format - best compression */}
-                <source srcSet={avifSrc} type="image/avif" />
+        return (
+            <div
+                className={`relative overflow-hidden ${aspectRatio ? '' : ''}`}
+                style={aspectRatio ? { aspectRatio } : {}}
+            >
+                <picture>
+                    {/* AVIF format - best compression */}
+                    <source srcSet={avifSrc} type="image/avif" />
 
-                {/* WebP format - good compression, wide support */}
-                <source srcSet={webpSrc} type="image/webp" />
+                    {/* WebP format - good compression, wide support */}
+                    <source srcSet={webpSrc} type="image/webp" />
 
-                {/* Fallback to original format */}
-                <img
-                    src={imageSrc}
-                    alt={alt}
-                    className={`${className} ${loaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-500 ease-in-out`}
-                    loading={priority ? 'eager' : 'lazy'}
-                    decoding="async"
-                    sizes={sizes}
-                    onLoad={() => setLoaded(true)}
-                    onError={handleError}
-                    {...props}
-                />
-            </picture>
+                    {/* Fallback to original format */}
+                    <img
+                        ref={ref}
+                        src={imageSrc}
+                        alt={alt}
+                        className={`${className} ${loaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-500 ease-in-out`}
+                        loading={priority ? 'eager' : 'lazy'}
+                        decoding="async"
+                        sizes={sizes}
+                        onLoad={() => setLoaded(true)}
+                        onError={handleError}
+                        {...props}
+                    />
+                </picture>
 
-            {/* Loading placeholder with blur effect */}
-            {!loaded && !error && (
-                <div
-                    className={`absolute inset-0 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 animate-pulse`}
-                >
-                    <div className="absolute inset-0 backdrop-blur-sm" />
-                </div>
-            )}
-
-            {/* Error state */}
-            {error && (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-800">
-                    <svg
-                        className="w-12 h-12 text-slate-400"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
+                {/* Loading placeholder with blur effect */}
+                {!loaded && !error && (
+                    <div
+                        className={`absolute inset-0 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 animate-pulse`}
                     >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                        />
-                    </svg>
-                </div>
-            )}
-        </div>
-    );
-};
+                        <div className="absolute inset-0 backdrop-blur-sm" />
+                    </div>
+                )}
+
+                {/* Error state */}
+                {error && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-800">
+                        <svg
+                            className="w-12 h-12 text-slate-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={2}
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            />
+                        </svg>
+                    </div>
+                )}
+            </div>
+        );
+    }
+);
+
+OptimizedImage.displayName = 'OptimizedImage';
