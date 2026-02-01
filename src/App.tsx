@@ -1,11 +1,12 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect, lazy, Suspense } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
 import Partners from './components/Partners';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import PremiumBackground from './components/3d/PremiumBackground';
+import LoadingOverlay from './components/LoadingOverlay';
 
 // Lazy load all pages for better code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -67,11 +68,22 @@ const ScrollToTop = () => {
 ScrollToTop.displayName = 'ScrollToTop';
 
 function App() {
+    const [isInitialLoading, setIsInitialLoading] = useState(true);
+
+    useEffect(() => {
+        const timeout = window.setTimeout(() => {
+            setIsInitialLoading(false);
+        }, 900);
+
+        return () => window.clearTimeout(timeout);
+    }, []);
+
     return (
         <HelmetProvider>
             <ErrorBoundary>
                 <BrowserRouter>
                     <ScrollToTop />
+                    <LoadingOverlay isVisible={isInitialLoading} />
                     <a
                         href="#main-content"
                         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-6 focus:py-3 focus:bg-primary focus:text-white focus:rounded-full focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
@@ -98,7 +110,7 @@ function App() {
                                     console.error('App Error Boundary:', { error, errorInfo });
                                 }}
                             >
-                                <Suspense fallback={<PageLoader />}>
+                                <Suspense fallback={<LoadingOverlay />}>
                                     <Routes>
                                         <Route path="/" element={<Home />} />
                                         <Route path="/nasze-centrum" element={<OurCenter />} />
