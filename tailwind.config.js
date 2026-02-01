@@ -2,7 +2,6 @@
 export default {
     content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
     darkMode: 'class',
-    safelist: ['will-change-transform', 'will-change-opacity'],
     theme: {
         extend: {
             colors: {
@@ -31,26 +30,92 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['"Open Sans"', 'sans-serif'],
-                display: ['"PT Serif"', 'serif'],
-                serif: ['"PT Serif"', 'serif'],
-                script: ['"Playfair Display"', 'serif'],
-                'script-alt': ['"Cormorant"', 'serif'],
+                sans: ['Open Sans', 'Inter', 'sans-serif'],
+                serif: ['PT Serif', 'serif'],
+                display: ['PT Serif', 'serif'],
+                script: ['Playfair Display', 'serif'],
+                'script-alt': ['Cormorant', 'serif'],
+            },
+            fontSize: {
+                xs: ['0.75rem', { lineHeight: '1rem' }],
+                sm: ['0.875rem', { lineHeight: '1.25rem' }],
+                base: ['1rem', { lineHeight: '1.5rem' }],
+                lg: ['1.125rem', { lineHeight: '1.75rem' }],
+                xl: ['1.25rem', { lineHeight: '1.75rem' }],
+                '2xl': ['1.5rem', { lineHeight: '2rem' }],
+                '3xl': ['1.875rem', { lineHeight: '2.25rem' }],
+                '4xl': ['2.25rem', { lineHeight: '2.5rem' }],
+                '5xl': ['3rem', { lineHeight: '1.1' }],
+                '6xl': ['3.75rem', { lineHeight: '1.1' }],
+                '7xl': ['4.5rem', { lineHeight: '1.1' }],
+                '8xl': ['6rem', { lineHeight: '1.1' }],
+                '9xl': ['8rem', { lineHeight: '1.1' }],
+            },
+            spacing: {
+                18: '4.5rem',
+                88: '22rem',
+                128: '32rem',
+                144: '36rem',
             },
             animation: {
+                'fade-in': 'fadeIn 0.5s ease-in-out',
+                'slide-up': 'slideUp 0.6s ease-out',
+                'scale-in': 'scaleIn 0.4s ease-out',
                 float: 'float 6s ease-in-out infinite',
                 scroll: 'scroll 2s ease-in-out infinite',
                 gradient: 'gradient 8s linear infinite',
+                'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                'bounce-slow': 'bounce 3s infinite',
+                'spin-slow': 'spin 3s linear infinite',
             },
             keyframes: {
+                fadeIn: {
+                    from: {
+                        opacity: '0',
+                        transform: 'translateY(10px)',
+                    },
+                    to: {
+                        opacity: '1',
+                        transform: 'translateY(0)',
+                    },
+                },
+                slideUp: {
+                    from: {
+                        opacity: '0',
+                        transform: 'translateY(30px)',
+                    },
+                    to: {
+                        opacity: '1',
+                        transform: 'translateY(0)',
+                    },
+                },
+                scaleIn: {
+                    from: {
+                        opacity: '0',
+                        transform: 'scale(0.9)',
+                    },
+                    to: {
+                        opacity: '1',
+                        transform: 'scale(1)',
+                    },
+                },
                 float: {
-                    '0%, 100%': { transform: 'translateY(0)' },
+                    '0%, 100%': { transform: 'translateY(0px)' },
                     '50%': { transform: 'translateY(-20px)' },
                 },
                 scroll: {
-                    '0%': { transform: 'translateY(0)', opacity: 0 },
-                    '50%': { transform: 'translateY(12px)', opacity: 1 },
-                    '100%': { transform: 'translateY(24px)', opacity: 0 },
+                    '0%': {
+                        transform: 'translateY(0px)',
+                        opacity: '0',
+                    },
+                    '50%': {
+                        transform: 'translateY(12px)',
+                        opacity: '1',
+                    },
+                    '100%': {
+                        transform: 'translateY(24px)',
+                        opacity: '0',
+                    },
                 },
                 gradient: {
                     '0%, 100%': {
@@ -63,7 +128,117 @@ export default {
                     },
                 },
             },
+            backdropBlur: {
+                xs: '2px',
+            },
+            backdropBrightness: {
+                25: '.25',
+                175: '1.75',
+            },
+            borderRadius: {
+                '4xl': '2rem',
+                '5xl': '2.5rem',
+            },
+            boxShadow: {
+                '3xl': '0 35px 60px -15px rgba(0, 0, 0, 0.3)',
+                '4xl': '0 45px 100px -20px rgba(0, 0, 0, 0.25)',
+                'inner-lg': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
+                primary: '0 10px 40px -10px hsl(var(--primary) / 0.4)',
+                accent: '0 10px 40px -10px hsl(var(--accent) / 0.4)',
+            },
+            gradientColorStops: {
+                'primary-start': 'hsl(var(--primary))',
+                'primary-end': 'hsl(var(--primary) / 0.8)',
+                'accent-start': 'hsl(var(--accent))',
+                'accent-end': 'hsl(var(--accent) / 0.8)',
+            },
+            screens: {
+                xs: '475px',
+                '3xl': '1680px',
+                '4xl': '2048px',
+            },
+            zIndex: {
+                60: '60',
+                70: '70',
+                80: '80',
+                90: '90',
+                100: '100',
+            },
+            aspectRatio: {
+                video: '16 / 9',
+                portrait: '3 / 4',
+                square: '1 / 1',
+                golden: '1.618 / 1',
+            },
+            blur: {
+                xs: '2px',
+                '4xl': '72px',
+            },
+            brightness: {
+                25: '.25',
+                175: '1.75',
+            },
+            container: {
+                center: true,
+                padding: {
+                    DEFAULT: '1rem',
+                    sm: '2rem',
+                    lg: '4rem',
+                    xl: '5rem',
+                    '2xl': '6rem',
+                },
+            },
         },
     },
-    plugins: [],
+    plugins: [
+        // Add custom utilities
+        function ({ addUtilities, theme }) {
+            const newUtilities = {
+                '.text-shadow-sm': {
+                    textShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+                },
+                '.text-shadow': {
+                    textShadow: '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)',
+                },
+                '.text-shadow-md': {
+                    textShadow: '0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06)',
+                },
+                '.text-shadow-lg': {
+                    textShadow: '0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05)',
+                },
+                '.text-shadow-none': {
+                    textShadow: 'none',
+                },
+                '.gpu-accelerated': {
+                    transform: 'translateZ(0)',
+                    willChange: 'transform, opacity',
+                },
+                '.perspective-1000': {
+                    perspective: '1000px',
+                },
+                '.preserve-3d': {
+                    transformStyle: 'preserve-3d',
+                },
+                '.backface-hidden': {
+                    backfaceVisibility: 'hidden',
+                },
+            };
+            addUtilities(newUtilities);
+        },
+    ],
+    // Safelist important classes that might be used dynamically
+    safelist: [
+        'animate-fade-in',
+        'animate-slide-up',
+        'animate-scale-in',
+        'animate-float',
+        'animate-gradient',
+        'gpu-accelerated',
+        'text-shadow',
+        'text-shadow-lg',
+        'backdrop-blur-md',
+        'backdrop-blur-lg',
+        'will-change-transform',
+        'will-change-opacity',
+    ],
 };

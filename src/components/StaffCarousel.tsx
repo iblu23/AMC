@@ -73,7 +73,7 @@ const PortraitCard = ({
             transition: {
                 duration: prefersReducedMotion ? 0.3 : 0.8,
                 delay: waveDelay,
-                ease: [0.16, 1, 0.3, 1],
+                ease: [0.16, 1, 0.3, 1] as [number, number, number, number],
             },
         },
     };
@@ -281,12 +281,12 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                     initial-value: 0deg;
                     inherits: false;
                 }
-                
+
                 @keyframes staffBorderSpin {
                     0% { --staff-gradient-angle: 0deg; }
                     100% { --staff-gradient-angle: 360deg; }
                 }
-                
+
                 .staff-card-border {
                     background: conic-gradient(from var(--staff-gradient-angle),
                         rgba(147, 51, 234, 0.2) 0deg,
@@ -301,7 +301,7 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                         rgba(147, 51, 234, 0.2) 360deg);
                     animation: staffBorderSpin 6.2s linear infinite;
                 }
-                
+
                 .dark .staff-card-border {
                     background: conic-gradient(from var(--staff-gradient-angle),
                         rgba(179, 149, 202, 0.3) 0deg,
@@ -315,19 +315,19 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                         rgba(179, 149, 202, 0.3) 320deg,
                         rgba(179, 149, 202, 0.3) 360deg);
                 }
-                
+
                 .premium-staff-card {
                     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
                 }
-                
+
                 .premium-staff-card:hover {
                     transform: scale(1.02);
                 }
-                
+
                 .premium-staff-card:hover .staff-card-border {
                     animation: staffBorderSpin 3.1s linear infinite;
                 }
-                
+
                 @media (prefers-reduced-motion: reduce) {
                     .premium-staff-card,
                     .premium-staff-card *,
