@@ -1,44 +1,9 @@
-import { useState, useMemo, memo } from 'react';
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Eye } from 'lucide-react';
-import { GalleryModal } from './GalleryModal';
 
 const Gallery = memo(() => {
     const { t } = useTranslation();
-    const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
-
-    // Gallery images from public folder - referenced directly by URL
-    const images = useMemo(() => {
-        const allImages = [
-            '/Gallery/0fb9952b69426281e7a98.jpg',
-            '/Gallery/1920b85cf806417bdec25.jpg',
-            '/Gallery/1cefb993c068d640bfd95.jpg',
-            '/Gallery/206ff2747f59873cfdf66.jpg',
-            '/Gallery/2f88139868a6557fb4e19.jpg',
-            '/Gallery/49e973b87f94376dd3326.jpg',
-            '/Gallery/5fc29fb995c82c6a8bfe2.jpg',
-            '/Gallery/68e8f744c2234fe33b914.jpg',
-            '/Gallery/6d5dff9765f1543116c39.jpg',
-            '/Gallery/81785a16a576aea1883f4.jpg',
-            '/Gallery/ce577e5a96d1b4e36b5e2.jpg',
-            '/Gallery/ea806a71c525dc8c04e65.jpg',
-            '/Gallery/f443aa5400739abe91e85.jpg',
-            '/Gallery/fdf8f31f452adfaaa27e3.jpg',
-            '/Gallery/fe97df897999faefa0950.jpg',
-        ];
-
-        // Excluded images that shouldn't appear in the gallery
-        const excludedBasenames = new Set([
-            'd1229029d3f80f9d1d2d4.jpg',
-            '32c28dd760ae031247a48.jpg',
-        ]);
-
-        return allImages.filter((path) => {
-            const fileName = path.split('/').pop() ?? path;
-            return !excludedBasenames.has(fileName);
-        });
-    }, []);
 
     return (
         <section id="galeria" className="py-6 bg-background relative overflow-hidden">
@@ -136,48 +101,13 @@ const Gallery = memo(() => {
                     </div>
                 </section>
 
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
-                    {images.map((img, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: '50px' }}
-                            transition={{ duration: 0.5, delay: index * 0.05 }}
-                            onClick={() => setSelectedImageIndex(index)}
-                            className="relative aspect-square overflow-hidden rounded-3xl cursor-pointer group shadow-lg hover:shadow-2xl transition-all duration-500"
-                        >
-                            <img
-                                src={img}
-                                alt={`Gallery image ${index + 1}`}
-                                loading="lazy"
-                                decoding="async"
-                                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 will-change-transform"
-                            />
-                            <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex items-center justify-center">
-                                <motion.button
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.95 }}
-                                    className="bg-white/20 hover:bg-white/30 border border-white/40 text-white px-6 py-3 rounded-full flex items-center gap-3 backdrop-blur-md shadow-xl transition-all"
-                                    aria-label={`View image ${index + 1}`}
-                                >
-                                    <Eye className="w-5 h-5 drop-shadow-md" aria-hidden="true" />
-                                    <span className="font-normal uppercase tracking-wider text-sm drop-shadow-md">
-                                        {t('gallery.view') || 'View'}
-                                    </span>
-                                </motion.button>
-                            </div>
-                        </motion.div>
-                    ))}
+                {/* Gallery section - images removed */}
+                <div className="py-12 text-center">
+                    <p className="text-slate-600 dark:text-slate-300 text-lg">
+                        {t('gallery.comingSoon') || 'Gallery coming soon'}
+                    </p>
                 </div>
             </div>
-
-            <GalleryModal
-                images={images}
-                initialIndex={selectedImageIndex ?? 0}
-                isOpen={selectedImageIndex !== null}
-                onClose={() => setSelectedImageIndex(null)}
-            />
         </section>
     );
 });

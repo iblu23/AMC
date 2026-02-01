@@ -30,12 +30,10 @@ const PortraitCard = ({
     member,
     index,
     onSelectStaff,
-    _totalCards,
 }: {
     member: StaffMember;
     index: number;
     onSelectStaff: (member: StaffMember) => void;
-    _totalCards: number;
 }) => {
     const cardRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(cardRef, {
@@ -44,7 +42,6 @@ const PortraitCard = ({
         margin: '0px 0px -100px 0px',
     });
     const prefersReducedMotion = useReducedMotion();
-    const [imageHovered, setImageHovered] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
 
     // Calculate row and column for wave effect
@@ -231,22 +228,13 @@ const PortraitCard = ({
 
                 {/* Inner content container */}
                 <div className="absolute inset-[2px] rounded-[38px] overflow-hidden bg-black">
-                    {/* Portrait image with spectacular zoom on hover */}
-                    <div className="portrait-image-container w-full h-full relative overflow-hidden">
-                        <motion.img
-                            src={member.image}
-                            alt={member.name}
-                            className="w-full h-full object-cover"
-                            style={{
-                                objectPosition: imageHovered ? 'left center' : 'center',
-                            }}
-                            animate={{
-                                scale: imageHovered ? 2 : 1,
-                            }}
-                            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-                            onMouseEnter={() => setImageHovered(true)}
-                            onMouseLeave={() => setImageHovered(false)}
-                        />
+                    {/* Placeholder - no image */}
+                    <div className="portrait-image-container w-full h-full relative overflow-hidden bg-gradient-to-br from-primary/30 via-[#9b7fb2]/20 to-accent/30">
+                        {/* Decorative pattern */}
+                        <div className="absolute inset-0 opacity-20">
+                            <div className="absolute top-1/4 left-1/4 w-1/2 h-1/2 rounded-full bg-white/10" />
+                            <div className="absolute bottom-1/3 right-1/4 w-1/3 h-1/3 rounded-full bg-white/10" />
+                        </div>
 
                         {/* Dramatic light sweep on entry */}
                         <motion.div
@@ -381,7 +369,6 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                         member={member}
                         index={index}
                         onSelectStaff={onSelectStaff}
-                        _totalCards={specialists.length}
                     />
                 ))}
             </div>
