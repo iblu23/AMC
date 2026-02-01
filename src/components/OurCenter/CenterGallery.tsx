@@ -69,6 +69,7 @@ const CenterGallery = () => {
                                 <AnimatePresence mode="wait">
                                     <motion.img
                                         key={currentSet[0]}
+                                        initial={{ opacity: 0, scale: 0.95 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
                                         transition={{ duration: 1 }}
@@ -78,7 +79,7 @@ const CenterGallery = () => {
                                         }
                                         alt="Sala Operacyjna AMC"
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105"
-                                        loading="lazy"
+                                        loading="eager"
                                     />
                                 </AnimatePresence>
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
@@ -89,6 +90,7 @@ const CenterGallery = () => {
                                 <AnimatePresence mode="wait">
                                     <motion.img
                                         key={currentSet[1]}
+                                        initial={{ opacity: 0, x: -20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -20 }}
                                         transition={{ duration: 0.8 }}
@@ -98,7 +100,7 @@ const CenterGallery = () => {
                                         }
                                         alt="Sprzęt Medyczny"
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110"
-                                        loading="lazy"
+                                        loading="eager"
                                     />
                                 </AnimatePresence>
                             </div>
@@ -108,6 +110,7 @@ const CenterGallery = () => {
                                 <AnimatePresence mode="wait">
                                     <motion.img
                                         key={currentSet[2]}
+                                        initial={{ opacity: 0, x: 20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: 20 }}
                                         transition={{ duration: 0.8 }}
@@ -117,7 +120,7 @@ const CenterGallery = () => {
                                         }
                                         alt="Nowoczesny Sprzęt"
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110"
-                                        loading="lazy"
+                                        loading="eager"
                                     />
                                 </AnimatePresence>
                             </div>
@@ -127,6 +130,7 @@ const CenterGallery = () => {
                                 <AnimatePresence mode="wait">
                                     <motion.img
                                         key={currentSet[3]}
+                                        initial={{ opacity: 0, scale: 0.95 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.95 }}
                                         transition={{ duration: 1 }}
@@ -136,7 +140,7 @@ const CenterGallery = () => {
                                         }
                                         alt="Gabinet Zabiegowy"
                                         className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105"
-                                        loading="lazy"
+                                        loading="eager"
                                     />
                                 </AnimatePresence>
                             </div>

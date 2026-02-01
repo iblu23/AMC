@@ -2,9 +2,6 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
-import { OptimizedImage } from './OptimizedImage';
-
-const MotionOptimizedImage = motion(OptimizedImage);
 
 const FeaturedGallery = () => {
     const { isMobile, prefersReducedMotion } = usePerformanceMode();
@@ -87,7 +84,7 @@ const FeaturedGallery = () => {
         >
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
                 {currentFeatureImage && (
-                    <MotionOptimizedImage
+                    <motion.img
                         key={currentImageIndex}
                         src={currentFeatureImage}
                         custom={direction}
@@ -101,6 +98,7 @@ const FeaturedGallery = () => {
                         }}
                         alt={`AMC gallery slide ${currentImageIndex + 1}`}
                         className="w-full h-full object-cover object-top absolute inset-0"
+                        loading="eager"
                     />
                 )}
             </AnimatePresence>
