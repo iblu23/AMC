@@ -22,15 +22,21 @@ const StaffPage = () => {
         .map((segment) => segment.trim())
         .filter(Boolean);
 
+    // Team images from public folder - referenced directly by URL
     const teamImages = useMemo(() => {
-        const imports = import.meta.glob('/team/*.jpg', {
-            eager: true,
-            import: 'default',
-        }) as Record<string, string>;
-
-        return Object.keys(imports)
-            .sort()
-            .map((key) => imports[key]);
+        return [
+            '/team/artursliwinski.jpg',
+            '/team/1_1283.jpg',
+            '/team/2_6751.jpg',
+            '/team/2G9A1827-2_wjhbebsize-2781.jpg',
+            '/team/2G9A1827_2_websize_4111.jpg',
+            '/team/3_357.jpg',
+            '/team/4_5279.jpg',
+            '/team/5_2540.jpg',
+            '/team/t2-3936.jpg',
+            '/team/t3-8831.jpg',
+            '/team/t4-7361.jpg',
+        ];
     }, []);
 
     const specialists: StaffMember[] = teamImages

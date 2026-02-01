@@ -22,12 +22,26 @@ const OurCenterContent = () => {
         .map((segment) => segment.trim())
         .filter(Boolean);
 
-    const importedImages = import.meta.glob('/Gallery/*.jpg', {
-        eager: true,
-        import: 'default',
-    }) as Record<string, string>;
-
-    const galleryImages: string[] = Object.values(importedImages);
+    // Gallery images from public folder - referenced directly by URL
+    const galleryImages: string[] = useMemo(() => {
+        return [
+            '/Gallery/0fb9952b69426281e7a98.jpg',
+            '/Gallery/1920b85cf806417bdec25.jpg',
+            '/Gallery/1cefb993c068d640bfd95.jpg',
+            '/Gallery/206ff2747f59873cfdf66.jpg',
+            '/Gallery/2f88139868a6557fb4e19.jpg',
+            '/Gallery/49e973b87f94376dd3326.jpg',
+            '/Gallery/5fc29fb995c82c6a8bfe2.jpg',
+            '/Gallery/68e8f744c2234fe33b914.jpg',
+            '/Gallery/6d5dff9765f1543116c39.jpg',
+            '/Gallery/81785a16a576aea1883f4.jpg',
+            '/Gallery/ce577e5a96d1b4e36b5e2.jpg',
+            '/Gallery/ea806a71c525dc8c04e65.jpg',
+            '/Gallery/f443aa5400739abe91e85.jpg',
+            '/Gallery/fdf8f31f452adfaaa27e3.jpg',
+            '/Gallery/fe97df897999faefa0950.jpg',
+        ];
+    }, []);
 
     // State for cycling images
     const [currentSet, setCurrentSet] = useState([0, 1, 2, 3]);
