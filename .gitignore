@@ -45,3 +45,26 @@ coverage
 
 # Husky
 .husky/_
+
+# Large asset files - exclude from git
+*.zip
+*.psd
+*.ai
+*.sketch
+
+# Large asset directories
+3DMEDICALICONS/
+Gallery/
+team/
+news/
+portrait rotation images/
+procedures/
+icons/*.mp4
+icons/*.psd
+
+# Keep only optimized images in public
+!public/images/**
+
+# Build artifacts
+*.tsbuildinfo
+.vercel
