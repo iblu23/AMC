@@ -1,4 +1,5 @@
 import React from 'react';
+import PremiumBackground from './3d/PremiumBackground';
 
 type LoadingOverlayProps = {
     isVisible?: boolean;
@@ -13,12 +14,20 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
 
     return (
         <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-gradient-to-br from-white/70 via-white/60 to-white/80 backdrop-blur-xl"
+            className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden backdrop-blur-md"
             role="status"
             aria-live="polite"
             aria-label={label}
         >
-            <div className="flex flex-col items-center gap-6 text-center">
+            {/* Premium background */}
+            <div className="absolute inset-0 z-0">
+                <PremiumBackground />
+            </div>
+
+            {/* Semi-transparent overlay */}
+            <div className="absolute inset-0 z-10 bg-white/60"></div>
+
+            <div className="flex flex-col items-center gap-6 text-center z-20 relative">
                 <div className="relative h-20 w-20">
                     <span className="absolute inset-0 rounded-full border border-primary/20"></span>
                     <span className="absolute inset-2 rounded-full border border-primary/30"></span>
