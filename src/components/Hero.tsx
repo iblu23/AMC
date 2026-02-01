@@ -72,7 +72,7 @@ const Hero = memo(() => {
             className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent pt-32"
         >
             {/* Background Decorations */}
-            <div className="absolute top-0 left-0 w-full h-full pointer-events-none hidden md:block">
+            <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
                 <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
                 <div
                     className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
@@ -194,7 +194,7 @@ const Hero = memo(() => {
                                     style={{ borderRadius: '50%' }}
                                 >
                                     <div
-                                        className="group relative bg-white md:bg-white/90 dark:bg-[#201526] md:dark:bg-[#201526]/90 backdrop-blur-none md:backdrop-blur-md flex flex-col items-center justify-center gap-2 rounded-full px-2 py-4 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 shadow-lg border border-primary/5 overflow-hidden w-full h-full"
+                                        className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center justify-center gap-2 rounded-full px-2 py-4 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 shadow-lg border border-primary/5 overflow-hidden w-full h-full"
                                         style={{ borderRadius: 'inherit' }}
                                     >
                                         {/* Glow effect for icons */}
