@@ -18,7 +18,7 @@ const waveVertexShader = `
 
 // Fragment shader creating flowing contour wave lines
 const waveFragmentShader = `
-  precision highp float;
+  precision mediump float;
   varying vec2 vUv;
   varying vec3 vPosition;
   uniform float uTime;
@@ -204,16 +204,25 @@ export const PremiumBackground = () => {
 
             // Check for WebGL support
             const testCanvas = document.createElement('canvas');
+            // Try WebGL 2 first, then WebGL 1
             const gl =
-                testCanvas.getContext('webgl') || testCanvas.getContext('experimental-webgl');
+                testCanvas.getContext('webgl2') ||
+                testCanvas.getContext('webgl') ||
+                testCanvas.getContext('experimental-webgl');
 
             if (!gl) {
                 console.warn('PremiumBackground: WebGL not supported, using fallback');
                 if (mounted) setIsSupported(false);
                 testCanvas.width = 0;
                 testCanvas.height = 0;
-                return () => window.removeEventListener('resize', checkMobile);
+                return () => {
+                    mounted = false;
+                    window.removeEventListener('resize', checkMobile);
+                };
             }
+
+            // Test if we can actually create shaders (some browsers have basic gl but fail on shaders)
+            // Skip this for brevity unless we really suspect shader failure
 
             // Clean up test canvas
             testCanvas.width = 0;
@@ -325,55 +334,69 @@ export const PremiumBackground = () => {
             <Canvas
                 key={`premium-bg-${canvasKey}`}
                 camera={{ position: [0, 0, 20], fov: 50 }}
-                dpr={isMobile ? [1, 1.5] : [1, 2]}
-                gl={{ alpha: true, antialias: !isMobile }}
+                dpr={isMobile ? [1, 1.25] : [1, 2]}
+                gl={{
+                    alpha: true,
+                    antialias: !isMobile,
+                    powerPreference: 'high-performance',
+                    failIfMajorPerformanceCaveat: false,
+                    preserveDrawingBuffer: false,
+                }}
+                onCreated={({ gl }) => {
+                    // Log initialization for debugging purposes
+                    if (import.meta.env.DEV) {
+                        console.log('3D Canvas initialized with:', gl.getContextAttributes());
+                    }
+                }}
                 style={{ background: 'transparent' }}
             >
-                <Suspense fallback={null}>
-                    {/* Multiple flowing wave layers with different offsets and scales */}
+                <ErrorBoundary fallback={null}>
+                    <Suspense fallback={null}>
+                        {/* Multiple flowing wave layers with different offsets and scales */}
 
-                    {/* Main wave layer - center */}
-                    <FlowingWaves
-                        colorLight={colorLight}
-                        colorMid={colorMid}
-                        colorDark={colorDark}
-                        opacity={0.7}
-                        waveOffset={0}
-                        waveScale={4.0}
-                        lineThickness={0.4}
-                        position={[0, 0, -5]}
-                        rotation={[-0.2, 0, -0.15]}
-                        scale={[2, 2, 1]}
-                    />
+                        {/* Main wave layer - center */}
+                        <FlowingWaves
+                            colorLight={colorLight}
+                            colorMid={colorMid}
+                            colorDark={colorDark}
+                            opacity={0.7}
+                            waveOffset={0}
+                            waveScale={4.0}
+                            lineThickness={0.4}
+                            position={[0, 0, -5]}
+                            rotation={[-0.2, 0, -0.15]}
+                            scale={[2, 2, 1]}
+                        />
 
-                    {/* Secondary wave layer - offset */}
-                    <FlowingWaves
-                        colorLight={colorLight}
-                        colorMid="#ddd0e8"
-                        colorDark="#8a6a9e"
-                        opacity={0.5}
-                        waveOffset={2.5}
-                        waveScale={3.5}
-                        lineThickness={0.35}
-                        position={[5, -3, -10]}
-                        rotation={[-0.3, 0.1, -0.1]}
-                        scale={[2.5, 2.5, 1]}
-                    />
+                        {/* Secondary wave layer - offset */}
+                        <FlowingWaves
+                            colorLight={colorLight}
+                            colorMid="#ddd0e8"
+                            colorDark="#8a6a9e"
+                            opacity={0.5}
+                            waveOffset={2.5}
+                            waveScale={3.5}
+                            lineThickness={0.35}
+                            position={[5, -3, -10]}
+                            rotation={[-0.3, 0.1, -0.1]}
+                            scale={[2.5, 2.5, 1]}
+                        />
 
-                    {/* Tertiary wave layer - background */}
-                    <FlowingWaves
-                        colorLight="#f5f0fa"
-                        colorMid={colorMid}
-                        colorDark="#7a5a8e"
-                        opacity={0.35}
-                        waveOffset={5.0}
-                        waveScale={3.0}
-                        lineThickness={0.3}
-                        position={[-5, 5, -15]}
-                        rotation={[-0.25, -0.1, 0.1]}
-                        scale={[3, 3, 1]}
-                    />
-                </Suspense>
+                        {/* Tertiary wave layer - background */}
+                        <FlowingWaves
+                            colorLight="#f5f0fa"
+                            colorMid={colorMid}
+                            colorDark="#7a5a8e"
+                            opacity={0.35}
+                            waveOffset={5.0}
+                            waveScale={3.0}
+                            lineThickness={0.3}
+                            position={[-5, 5, -15]}
+                            rotation={[-0.25, -0.1, 0.1]}
+                            scale={[3, 3, 1]}
+                        />
+                    </Suspense>
+                </ErrorBoundary>
                 <ambientLight intensity={0.9} />
             </Canvas>
 

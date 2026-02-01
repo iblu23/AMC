@@ -18,18 +18,17 @@ export default defineConfig({
             compress: {
                 drop_console: true,
                 drop_debugger: true,
-                passes: 3,
+                passes: 2,
                 ecma: 2020,
                 dead_code: true,
                 unused: true,
                 pure_funcs: ['console.log', 'console.info', 'console.debug'],
                 pure_getters: true,
-                unsafe_arrows: true,
-                unsafe_methods: true,
+                unsafe_arrows: false,
+                unsafe_methods: false,
             },
             mangle: {
                 safari10: true,
-                toplevel: true,
             },
             format: {
                 comments: false,
