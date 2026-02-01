@@ -1,100 +1,597 @@
-const CACHE_NAME = 'amc-v1';
-const RUNTIME_CACHE = 'amc-runtime-v1';
+/**
+ * Enhanced Service Worker for AMC Website Vision
+ * Implements modern PWA features with advanced caching strategies
+ */
 
+const CACHE_VERSION = 'amc-v2.0.0';
+const STATIC_CACHE = `amc-static-${CACHE_VERSION}`;
+const DYNAMIC_CACHE = `amc-dynamic-${CACHE_VERSION}`;
+const RUNTIME_CACHE = `amc-runtime-${CACHE_VERSION}`;
+const IMAGE_CACHE = `amc-images-${CACHE_VERSION}`;
+const API_CACHE = `amc-api-${CACHE_VERSION}`;
+
+// Cache durations (in milliseconds)
+const CACHE_DURATIONS = {
+    static: 7 * 24 * 60 * 60 * 1000, // 7 days
+    dynamic: 24 * 60 * 60 * 1000, // 1 day
+    images: 30 * 24 * 60 * 60 * 1000, // 30 days
+    api: 5 * 60 * 1000, // 5 minutes
+    fonts: 365 * 24 * 60 * 60 * 1000, // 1 year
+};
+
+// Core static assets to cache
 const STATIC_ASSETS = [
     '/',
     '/index.html',
-    '/images/logo/logo.png',
     '/manifest.json',
+    '/images/logo/logo.png',
+    '/images/logo/logo-small.png',
+    '/offline.html',
 ];
 
+// Runtime cache strategies
 const CACHE_STRATEGIES = {
-    images: 'cache-first',
-    api: 'network-first',
     static: 'cache-first',
+    images: 'cache-first',
+    fonts: 'cache-first',
+    api: 'network-first',
+    pages: 'stale-while-revalidate',
     default: 'network-first',
 };
 
+// Network timeout settings
+const TIMEOUTS = {
+    network: 3000,
+    cache: 1000,
+};
+
+/**
+ * Install event - cache static assets
+ */
 self.addEventListener('install', (event) => {
+    console.log('SW: Installing service worker...');
+
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(STATIC_ASSETS);
-        })
+        Promise.all([
+            caches.open(STATIC_CACHE).then((cache) => {
+                return cache.addAll(STATIC_ASSETS);
+            }),
+            // Skip waiting to activate immediately
+            self.skipWaiting(),
+        ])
     );
-    self.skipWaiting();
 });
 
+/**
+ * Activate event - clean up old caches
+ */
 self.addEventListener('activate', (event) => {
+    console.log('SW: Activating service worker...');
+
     event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME && cacheName !== RUNTIME_CACHE) {
-                        return caches.delete(cacheName);
-                    }
-                })
-            );
-        })
+        Promise.all([
+            // Clean up old caches
+            caches.keys().then((cacheNames) => {
+                return Promise.all(
+                    cacheNames
+                        .filter((name) => name.startsWith('amc-') && !name.includes(CACHE_VERSION))
+                        .map((name) => {
+                            console.log('SW: Deleting old cache:', name);
+                            return caches.delete(name);
+                        })
+                );
+            }),
+            // Take control of all clients
+            self.clients.claim(),
+        ])
     );
-    self.clients.claim();
 });
 
+/**
+ * Fetch event - handle requests with appropriate caching strategy
+ */
 self.addEventListener('fetch', (event) => {
-    const { request } = event;
-    const url = new URL(request.url);
+    // Only handle GET requests
+    if (event.request.method !== 'GET') return;
 
-    if (request.method !== 'GET') return;
+    const url = new URL(event.request.url);
 
-    if (url.pathname.match(/\.(jpg|jpeg|png|gif|webp|svg|ico)$/)) {
-        event.respondWith(cacheFirst(request));
-    } else if (url.pathname.startsWith('/api/')) {
-        event.respondWith(networkFirst(request));
-    } else if (url.pathname.match(/\.(js|css|woff|woff2)$/)) {
-        event.respondWith(cacheFirst(request));
-    } else {
-        event.respondWith(networkFirst(request));
-    }
+    // Skip chrome-extension requests
+    if (url.protocol === 'chrome-extension:') return;
+
+    event.respondWith(handleFetch(event.request));
 });
 
-async function cacheFirst(request) {
-    const cache = await caches.open(RUNTIME_CACHE);
+/**
+ * Handle fetch requests with appropriate caching strategy
+ */
+async function handleFetch(request) {
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    try {
+        // Determine cache strategy based on request type
+        if (isStaticAsset(path)) {
+            return await cacheFirst(request, STATIC_CACHE);
+        }
+
+        if (isImage(path)) {
+            return await cacheFirst(request, IMAGE_CACHE);
+        }
+
+        if (isFont(path)) {
+            return await cacheFirst(request, STATIC_CACHE);
+        }
+
+        if (isAPI(url)) {
+            return await networkFirst(request, API_CACHE);
+        }
+
+        if (isPage(path)) {
+            return await staleWhileRevalidate(request, DYNAMIC_CACHE);
+        }
+
+        // Default strategy
+        return await networkFirst(request, RUNTIME_CACHE);
+    } catch (error) {
+        console.warn('SW: Fetch error:', error);
+        return handleFetchError(request, error);
+    }
+}
+
+/**
+ * Cache-first strategy
+ */
+async function cacheFirst(request, cacheName) {
+    const cache = await caches.open(cacheName);
     const cached = await cache.match(request);
 
     if (cached) {
+        // Check if cached response is still valid
+        if (isCacheValid(cached, cacheName)) {
+            return cached;
+        }
+    }
+
+    try {
+        const response = await fetchWithTimeout(request);
+
+        if (response.ok) {
+            await cache.put(request, response.clone());
+        }
+
+        return response;
+    } catch (error) {
+        if (cached) {
+            console.log('SW: Serving stale cache due to network error');
+            return cached;
+        }
+        throw error;
+    }
+}
+
+/**
+ * Network-first strategy
+ */
+async function networkFirst(request, cacheName) {
+    try {
+        const response = await fetchWithTimeout(request);
+
+        if (response.ok) {
+            const cache = await caches.open(cacheName);
+            await cache.put(request, response.clone());
+        }
+
+        return response;
+    } catch (error) {
+        const cache = await caches.open(cacheName);
+        const cached = await cache.match(request);
+
+        if (cached) {
+            console.log('SW: Serving from cache due to network error');
+            return cached;
+        }
+
+        throw error;
+    }
+}
+
+/**
+ * Stale-while-revalidate strategy
+ */
+async function staleWhileRevalidate(request, cacheName) {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request);
+
+    // Always try to fetch and update cache in background
+    const fetchPromise = fetchWithTimeout(request)
+        .then((response) => {
+            if (response.ok) {
+                cache.put(request, response.clone());
+            }
+            return response;
+        })
+        .catch((error) => {
+            console.warn('SW: Background fetch failed:', error);
+            return null;
+        });
+
+    // Return cached version if available, otherwise wait for network
+    if (cached && isCacheValid(cached, cacheName)) {
+        // Update in background
+        fetchPromise;
         return cached;
     }
 
+    return (await fetchPromise) || cached || handleOfflineRequest(request);
+}
+
+/**
+ * Fetch with timeout
+ */
+async function fetchWithTimeout(request) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), TIMEOUTS.network);
+
     try {
-        const response = await fetch(request);
-        if (response.ok) {
-            cache.put(request, response.clone());
-        }
+        const response = await fetch(request, {
+            signal: controller.signal,
+            headers: {
+                ...request.headers,
+                'Service-Worker': 'true',
+            },
+        });
+        clearTimeout(timeoutId);
         return response;
     } catch (error) {
-        return new Response('Network error', {
-            status: 408,
-            headers: { 'Content-Type': 'text/plain' },
-        });
+        clearTimeout(timeoutId);
+        throw error;
     }
 }
 
-async function networkFirst(request) {
+/**
+ * Check if cached response is still valid
+ */
+function isCacheValid(response, cacheName) {
+    const cacheDate = response.headers.get('sw-cache-date');
+    if (!cacheDate) return true; // If no date, assume valid
+
+    const age = Date.now() - new Date(cacheDate).getTime();
+    const maxAge = getCacheMaxAge(cacheName);
+
+    return age < maxAge;
+}
+
+/**
+ * Get cache max age based on cache name
+ */
+function getCacheMaxAge(cacheName) {
+    if (cacheName.includes('static') || cacheName.includes('fonts')) {
+        return CACHE_DURATIONS.static;
+    }
+    if (cacheName.includes('images')) {
+        return CACHE_DURATIONS.images;
+    }
+    if (cacheName.includes('api')) {
+        return CACHE_DURATIONS.api;
+    }
+    return CACHE_DURATIONS.dynamic;
+}
+
+/**
+ * Handle fetch errors and offline scenarios
+ */
+async function handleFetchError(request, error) {
+    const url = new URL(request.url);
+
+    // For pages, return offline page
+    if (isPage(url.pathname)) {
+        const cache = await caches.open(STATIC_CACHE);
+        const offlinePage = await cache.match('/offline.html');
+        if (offlinePage) {
+            return offlinePage;
+        }
+    }
+
+    // For images, return placeholder
+    if (isImage(url.pathname)) {
+        return new Response(
+            '<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="#f0f0f0"/><text x="50%" y="50%" text-anchor="middle" dy=".35em" font-family="Arial" font-size="14" fill="#999">Image Offline</text></svg>',
+            { headers: { 'Content-Type': 'image/svg+xml' } }
+        );
+    }
+
+    // For API requests, return empty response
+    if (isAPI(url)) {
+        return new Response('{"offline": true}', {
+            headers: { 'Content-Type': 'application/json' },
+            status: 503,
+        });
+    }
+
+    throw error;
+}
+
+/**
+ * Handle offline page requests
+ */
+async function handleOfflineRequest(request) {
+    const cache = await caches.open(STATIC_CACHE);
+
+    if (isPage(new URL(request.url).pathname)) {
+        return (await cache.match('/offline.html')) || createOfflineResponse();
+    }
+
+    return createOfflineResponse();
+}
+
+/**
+ * Create basic offline response
+ */
+function createOfflineResponse() {
+    return new Response(
+        '<!DOCTYPE html><html><head><title>Offline</title></head><body><h1>You are offline</h1><p>Please check your internet connection.</p></body></html>',
+        {
+            headers: { 'Content-Type': 'text/html' },
+            status: 503,
+        }
+    );
+}
+
+/**
+ * Type detection helpers
+ */
+function isStaticAsset(path) {
+    return /\.(js|css|html|json)$/i.test(path) || path === '/' || path === '';
+}
+
+function isImage(path) {
+    return /\.(png|jpg|jpeg|webp|avif|gif|svg|ico)$/i.test(path);
+}
+
+function isFont(path) {
+    return /\.(woff|woff2|eot|ttf|otf)$/i.test(path);
+}
+
+function isAPI(url) {
+    return (
+        url.pathname.startsWith('/api/') ||
+        url.hostname !== self.location.hostname ||
+        url.pathname.includes('/api')
+    );
+}
+
+function isPage(path) {
+    return !path.includes('.') || path.endsWith('.html');
+}
+
+/**
+ * Background sync for offline actions
+ */
+self.addEventListener('sync', (event) => {
+    console.log('SW: Background sync triggered:', event.tag);
+
+    if (event.tag === 'contact-form') {
+        event.waitUntil(syncContactForm());
+    }
+
+    if (event.tag === 'newsletter-signup') {
+        event.waitUntil(syncNewsletterSignup());
+    }
+});
+
+/**
+ * Sync contact form submissions
+ */
+async function syncContactForm() {
+    try {
+        // Get pending contact forms from IndexedDB
+        const pendingForms = await getPendingContactForms();
+
+        for (const form of pendingForms) {
+            try {
+                const response = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(form),
+                });
+
+                if (response.ok) {
+                    await removePendingContactForm(form.id);
+                    console.log('SW: Contact form synced successfully');
+                }
+            } catch (error) {
+                console.warn('SW: Failed to sync contact form:', error);
+            }
+        }
+    } catch (error) {
+        console.error('SW: Contact form sync failed:', error);
+    }
+}
+
+/**
+ * Sync newsletter signups
+ */
+async function syncNewsletterSignup() {
+    // Similar implementation for newsletter signups
+    console.log('SW: Newsletter signup sync not implemented yet');
+}
+
+/**
+ * Push notification handling
+ */
+self.addEventListener('push', (event) => {
+    if (!event.data) return;
+
+    try {
+        const data = event.data.json();
+
+        const options = {
+            body: data.body || 'New message from AMC',
+            icon: '/images/logo/logo-small.png',
+            badge: '/images/logo/logo-small.png',
+            tag: data.tag || 'general',
+            requireInteraction: data.requireInteraction || false,
+            actions: data.actions || [],
+            data: data.data || {},
+        };
+
+        event.waitUntil(
+            self.registration.showNotification(data.title || 'AMC Medical Center', options)
+        );
+    } catch (error) {
+        console.error('SW: Push notification error:', error);
+    }
+});
+
+/**
+ * Notification click handling
+ */
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const action = event.action;
+    const data = event.notification.data || {};
+
+    let url = '/';
+
+    if (action) {
+        // Handle specific actions
+        switch (action) {
+            case 'view':
+                url = data.url || '/';
+                break;
+            case 'contact':
+                url = '/contact';
+                break;
+            default:
+                url = '/';
+        }
+    } else if (data.url) {
+        url = data.url;
+    }
+
+    event.waitUntil(
+        clients.matchAll({ type: 'window' }).then((clientList) => {
+            // Focus existing window if available
+            for (const client of clientList) {
+                if (client.url.includes(url) && 'focus' in client) {
+                    return client.focus();
+                }
+            }
+
+            // Open new window
+            if (clients.openWindow) {
+                return clients.openWindow(url);
+            }
+        })
+    );
+});
+
+/**
+ * Message handling for communication with main thread
+ */
+self.addEventListener('message', (event) => {
+    const { type, payload } = event.data || {};
+
+    switch (type) {
+        case 'SKIP_WAITING':
+            self.skipWaiting();
+            break;
+
+        case 'CACHE_URLS':
+            event.waitUntil(cacheUrls(payload.urls));
+            break;
+
+        case 'CLEAR_CACHE':
+            event.waitUntil(clearCache(payload.cacheName));
+            break;
+
+        case 'GET_CACHE_SIZE':
+            event.waitUntil(
+                getCacheSize().then((size) => {
+                    event.ports[0].postMessage({ type: 'CACHE_SIZE', size });
+                })
+            );
+            break;
+
+        default:
+            console.warn('SW: Unknown message type:', type);
+    }
+});
+
+/**
+ * Cache specific URLs
+ */
+async function cacheUrls(urls) {
     const cache = await caches.open(RUNTIME_CACHE);
 
-    try {
-        const response = await fetch(request);
-        if (response.ok) {
-            cache.put(request, response.clone());
+    for (const url of urls) {
+        try {
+            const response = await fetch(url);
+            if (response.ok) {
+                await cache.put(url, response);
+            }
+        } catch (error) {
+            console.warn(`SW: Failed to cache ${url}:`, error);
         }
-        return response;
-    } catch (error) {
-        const cached = await cache.match(request);
-        if (cached) {
-            return cached;
-        }
-        return new Response('Network error', {
-            status: 408,
-            headers: { 'Content-Type': 'text/plain' },
-        });
     }
 }
+
+/**
+ * Clear specific cache
+ */
+async function clearCache(cacheName) {
+    if (cacheName) {
+        await caches.delete(cacheName);
+    } else {
+        const cacheNames = await caches.keys();
+        await Promise.all(
+            cacheNames.filter((name) => name.startsWith('amc-')).map((name) => caches.delete(name))
+        );
+    }
+}
+
+/**
+ * Get total cache size
+ */
+async function getCacheSize() {
+    const cacheNames = await caches.keys();
+    let totalSize = 0;
+
+    for (const cacheName of cacheNames) {
+        if (cacheName.startsWith('amc-')) {
+            const cache = await caches.open(cacheName);
+            const responses = await cache.keys();
+
+            for (const request of responses) {
+                const response = await cache.match(request);
+                if (response) {
+                    const blob = await response.blob();
+                    totalSize += blob.size;
+                }
+            }
+        }
+    }
+
+    return totalSize;
+}
+
+/**
+ * Placeholder functions for IndexedDB operations
+ * (These would need to be implemented with IndexedDB API)
+ */
+async function getPendingContactForms() {
+    // Implementation would use IndexedDB
+    return [];
+}
+
+async function removePendingContactForm(id) {
+    // Implementation would use IndexedDB
+    console.log('Remove pending contact form:', id);
+}
+
+// Performance monitoring
+console.log('SW: Service Worker loaded successfully');

@@ -113,7 +113,7 @@ const Home = memo(() => {
 
             {/* Section 1: About AMC Plastic Surgery Clinic */}
             <section className="py-4 bg-transparent relative z-10">
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                     {/* Two-column grid layout */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <motion.div
@@ -252,7 +252,7 @@ const Home = memo(() => {
 
             {/* Section 2: We Especially Recommend */}
             <section className="py-6 bg-transparent relative z-10">
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                     <div className="text-center mb-6 sm:mb-8 max-w-[1200px] mx-auto">
                         <motion.div
                             className="relative group w-full"

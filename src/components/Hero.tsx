@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { MagneticButton } from './MagneticButton';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 // Import 2D specialty icons
@@ -73,7 +72,7 @@ const Hero = memo(() => {
                 />
             </div>
 
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 py-6 relative z-10">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 py-6 relative z-10">
                 <div className="text-center">
                     <motion.div
                         className="relative group"
@@ -167,23 +166,21 @@ const Hero = memo(() => {
                                             }}
                                             className="relative flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-stretch sm:items-center px-4 max-w-lg sm:max-w-none mx-auto"
                                         >
-                                            <div className="cta-animated-border group w-full sm:w-auto transition-transform duration-300 hover:scale-105">
-                                                <MagneticButton
+                                            <div className="cta-animated-border w-full sm:w-auto">
+                                                <Link
                                                     to="/kontakt"
-                                                    variant="secondary"
-                                                    className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white/80 group-hover:text-white transition-colors duration-300 shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30"
+                                                    className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white w-full sm:w-auto min-w-[240px] text-center"
                                                 >
                                                     {t('hero.primaryCta')}
-                                                </MagneticButton>
+                                                </Link>
                                             </div>
-                                            <div className="cta-animated-border group w-full sm:w-auto transition-transform duration-300 hover:scale-105">
-                                                <MagneticButton
+                                            <div className="cta-animated-border w-full sm:w-auto">
+                                                <Link
                                                     to="/nasze-centrum"
-                                                    variant="secondary"
-                                                    className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white/80 group-hover:text-white transition-colors duration-300 shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30"
+                                                    className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white w-full sm:w-auto min-w-[240px] text-center"
                                                 >
                                                     {t('hero.secondaryCta')}
-                                                </MagneticButton>
+                                                </Link>
                                             </div>
                                         </motion.div>
 

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>You're Offline - AMC Medical Center</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #333;
+        }
+
+        .offline-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow:
+                0 25px 50px -12px rgba(0, 0, 0, 0.25),
+                0 0 0 1px rgba(255, 255, 255, 0.3);
+            padding: 3rem 2rem;
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .offline-icon {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        .offline-icon svg {
+            width: 60px;
+            height: 60px;
+            fill: white;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 20px rgba(102, 126, 234, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(102, 126, 234, 0);
+            }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .offline-features {
+            text-align: left;
+            margin: 2rem 0;
+            background: rgba(102, 126, 234, 0.05);
+            padding: 1.5rem;
+            border-radius: 12px;
+        }
+
+        .offline-features h3 {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .offline-features ul {
+            list-style: none;
+        }
+
+        .offline-features li {
+            padding: 0.5rem 0;
+            display: flex;
+            align-items: center;
+            color: #555;
+        }
+
+        .offline-features li::before {
+            content: "✓";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .retry-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 1rem 0.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .retry-btn:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn {
+            background: transparent;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .secondary-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .connection-status {
+            margin-top: 2rem;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .connection-status.online {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .connection-status.offline {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .offline-container {
+                padding: 2rem 1.5rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .retry-btn {
+                padding: 0.8rem 1.5rem;
+                font-size: 1rem;
+            }
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .retry-btn.loading .loading-spinner {
+            display: block;
+        }
+
+        .retry-btn.loading span {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="offline-icon">
+            <svg viewBox="0 0 24 24">
+                <path d="M23.64 7c-.45-.34-4.93-4-11.64-4-1.5 0-2.89.19-4.15.48L18.18 13.8 23.64 7zm-6.6 8.22L3.27 1.44 2 2.72l2.05 2.06C1.91 5.76.59 6.82.36 7l11.63 14.49L18.23 7.4l1.42 1.42 1.35-1.6z"/>
+            </svg>
+        </div>
+
+        <h1>You're Offline</h1>
+        <p class="subtitle">
+            Don't worry! You can still browse some content that's been saved for offline viewing.
+        </p>
+
+        <div class="offline-features">
+            <h3>What you can still do:</h3>
+            <ul>
+                <li>View previously visited pages</li>
+                <li>Browse cached medical procedures</li>
+                <li>Access contact information</li>
+                <li>Submit forms (they'll sync when you're back online)</li>
+            </ul>
+        </div>
+
+        <div>
+            <button class="retry-btn" onclick="retryConnection()">
+                <div class="loading-spinner"></div>
+                <span>Try Again</span>
+            </button>
+            <a href="/" class="retry-btn secondary-btn">Go to Homepage</a>
+        </div>
+
+        <div class="connection-status offline">
+            <strong>No Internet Connection</strong><br>
+            Please check your network settings and try again.
+        </div>
+
+        <div class="connection-status online">
+            <strong>Back Online!</strong><br>
+            Your connection has been restored.
+        </div>
+    </div>
+
+    <script>
+        // Monitor connection status
+        function updateConnectionStatus() {
+            const offlineStatus = document.querySelector('.connection-status.offline');
+            const onlineStatus = document.querySelector('.connection-status.online');
+
+            if (navigator.onLine) {
+                offlineStatus.style.display = 'none';
+                onlineStatus.style.display = 'block';
+
+                // Auto-redirect after 2 seconds when back online
+                setTimeout(() => {
+                    if (navigator.onLine) {
+                        window.location.href = '/';
+                    }
+                }, 2000);
+            } else {
+                offlineStatus.style.display = 'block';
+                onlineStatus.style.display = 'none';
+            }
+        }
+
+        // Retry connection function
+        async function retryConnection() {
+            const button = document.querySelector('.retry-btn');
+
+            // Show loading state
+            button.classList.add('loading');
+
+            try {
+                // Try to fetch the homepage
+                const response = await fetch('/', {
+                    cache: 'no-cache',
+                    method: 'HEAD'
+                });
+
+                if (response.ok) {
+                    // Connection restored, redirect to homepage
+                    window.location.href = '/';
+                } else {
+                    throw new Error('Connection failed');
+                }
+            } catch (error) {
+                // Still offline, show message
+                setTimeout(() => {
+                    button.classList.remove('loading');
+                    updateConnectionStatus();
+                }, 1000);
+            }
+        }
+
+        // Listen for online/offline events
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+
+        // Initialize connection status
+        updateConnectionStatus();
+
+        // Keyboard accessibility
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter' && event.target.classList.contains('retry-btn')) {
+                retryConnection();
+            }
+        });
+
+        // Service worker communication
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then((registration) => {
+                // Request cache size info
+                const channel = new MessageChannel();
+                channel.port1.onmessage = (event) => {
+                    if (event.data.type === 'CACHE_SIZE') {
+                        const size = (event.data.size / (1024 * 1024)).toFixed(2);
+                        console.log(`Offline cache size: ${size} MB`);
+                    }
+                };
+
+                registration.active?.postMessage(
+                    { type: 'GET_CACHE_SIZE' },
+                    [channel.port2]
+                );
+            });
+        }
+
+        // Auto-retry every 30 seconds
+        setInterval(() => {
+            if (navigator.onLine) {
+                updateConnectionStatus();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

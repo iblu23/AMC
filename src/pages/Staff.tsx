@@ -17,7 +17,7 @@ const StaffPage = () => {
     const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
 
     // Split title segments like in OurCenterContent
-    const introTitleSegments = 'Our Team'
+    const introTitleSegments = `Our Team`
         .split(' ')
         .map((segment) => segment.trim())
         .filter(Boolean);
