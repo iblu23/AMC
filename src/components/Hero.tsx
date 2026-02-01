@@ -72,10 +72,10 @@ const Hero = memo(() => {
             className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent pt-32"
         >
             {/* Background Decorations */}
-            <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-                <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[40%] md:w-[40%] md:h-[40%] bg-primary/20 md:bg-primary/10 blur-[120px] rounded-full animate-pulse" />
+            <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-0">
+                <div className="absolute top-[-10%] left-[-10%] w-[80%] h-[40%] md:w-[40%] md:h-[40%] bg-primary/40 md:bg-primary/10 blur-[80px] md:blur-[120px] rounded-full animate-pulse" />
                 <div
-                    className="absolute bottom-[-10%] right-[-10%] w-[80%] h-[40%] md:w-[40%] md:h-[40%] bg-[#d7c1e4]/30 md:bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
+                    className="absolute bottom-[-10%] right-[-10%] w-[80%] h-[40%] md:w-[40%] md:h-[40%] bg-[#d7c1e4]/50 md:bg-[#d7c1e4]/20 blur-[80px] md:blur-[120px] rounded-full animate-pulse"
                     style={{ animationDelay: '2s' }}
                 />
             </div>
