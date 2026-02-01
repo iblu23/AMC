@@ -52,7 +52,7 @@ const News = () => {
                                             transition={{ duration: 0.8, delay: 0.2 }}
                                         />
                                         <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                            <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                 {t('news.title')}
                                             </span>
                                         </h2>
@@ -113,10 +113,10 @@ const News = () => {
                                     {item.date}
                                 </div>
                             </div>
-                            <h3 className="px-6 text-xl font-normal mb-3 group-hover:text-primary transition-colors">
+                            <h3 className="px-6 text-xl font-normal mb-3 text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors">
                                 {t(`news.items.${item.key}.title`)}
                             </h3>
-                            <p className="px-6 text-[#5a4565] text-sm leading-relaxed mb-4">
+                            <p className="px-6 text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
                                 {t(`news.items.${item.key}.excerpt`)}
                             </p>
                             <span className="px-6 pb-6 text-sm font-medium text-primary flex items-center gap-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">

@@ -37,7 +37,7 @@ const AboutSection = () => {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ duration: 0.8, delay: 0.1 }}
-                                    className="text-xs font-normal text-black uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300"
+                                    className="text-xs font-normal text-slate-600 uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300"
                                 >
                                     {t('home.about.tag')}
                                 </motion.h2>
@@ -46,7 +46,7 @@ const AboutSection = () => {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ duration: 0.8, delay: 0.2 }}
-                                    className="text-3xl md:text-4xl font-black tracking-tight text-black group-hover:scale-105 transition-transform duration-300"
+                                    className="text-3xl md:text-4xl font-black tracking-tight text-slate-600 group-hover:scale-105 transition-transform duration-300"
                                 >
                                     {t('home.about.title')}
                                 </motion.h3>
@@ -56,12 +56,12 @@ const AboutSection = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.8, delay: 0.3 }}
-                                className="space-y-4 text-sm md:text-base leading-relaxed text-black"
+                                className="space-y-4 text-sm md:text-base leading-relaxed text-slate-600"
                             >
-                                <p className="group-hover:text-black transition-colors duration-300">
+                                <p className="group-hover:text-slate-600 transition-colors duration-300">
                                     {t('home.about.paragraph1')}
                                 </p>
-                                <p className="group-hover:text-black transition-colors duration-300">
+                                <p className="group-hover:text-slate-600 transition-colors duration-300">
                                     {t('home.about.paragraph2')}
                                 </p>
                             </motion.div>

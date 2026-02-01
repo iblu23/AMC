@@ -120,11 +120,11 @@ const Testimonials = () => {
                                             dangerouslySetInnerHTML={{
                                                 __html: t('testimonials.title'),
                                             }}
-                                            className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300 [&_.text-gradient]:text-transparent [&_.text-gradient]:bg-clip-text [&_.text-gradient]:bg-gradient-to-r [&_.text-gradient]:from-primary [&_.text-gradient]:via-[#9b7fb2] [&_.text-gradient]:to-accent dark:[&_.text-gradient]:from-[#e2d5ec] dark:[&_.text-gradient]:via-[#b395ca] dark:[&_.text-gradient]:to-accent"
+                                            className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300 [&_.text-slate-600 dark:text-slate-400]:text-transparent [&_.text-slate-600 dark:text-slate-400]:bg-clip-text [&_.text-slate-600 dark:text-slate-400]:bg-gradient-to-r [&_.text-slate-600 dark:text-slate-400]:from-primary [&_.text-slate-600 dark:text-slate-400]:via-[#9b7fb2] [&_.text-slate-600 dark:text-slate-400]:to-accent dark:[&_.text-slate-600 dark:text-slate-400]:from-[#e2d5ec] dark:[&_.text-slate-600 dark:text-slate-400]:via-[#b395ca] dark:[&_.text-slate-600 dark:text-slate-400]:to-accent"
                                         />
                                     </h3>
                                     <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
-                                        <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
+                                        <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
                                             {t('testimonials.description')}
                                         </span>
                                     </p>

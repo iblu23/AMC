@@ -81,7 +81,7 @@ const TechnologyFeatures = () => {
                                     {t('ourCenter.innovation.tag')}
                                 </h2>
                                 <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                    <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                    <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                         {t('ourCenter.innovation.title')
                                             .split('\n')
                                             .map((line, i) => (
@@ -161,7 +161,7 @@ const TechnologyFeatures = () => {
                             </motion.div>
                         </div>
                         <div>
-                            <h4 className="font-normal text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">
+                            <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">
                                 {t(`ourCenter.innovation.items.${tech.key}.title`)}
                             </h4>
                             <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">

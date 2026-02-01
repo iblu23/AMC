@@ -158,12 +158,12 @@ const Partners = () => {
                                         />
 
                                         <motion.h2
-                                            className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15] text-center group-hover:scale-[1.02] transition-transform duration-300"
+                                            className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-600 dark:text-slate-400 tracking-tight leading-[1.15] text-center group-hover:scale-[1.02] transition-transform duration-300"
                                             initial={{ opacity: 0, y: 20 }}
                                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                                             transition={{ duration: 0.6, delay: 0.1 }}
                                         >
-                                            <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                 Our Partners
                                             </span>
                                         </motion.h2>
@@ -174,7 +174,7 @@ const Partners = () => {
                                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                                             transition={{ duration: 0.6, delay: 0.2 }}
                                         >
-                                            <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
+                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
                                                 We collaborate with leading medical organizations
                                                 and institutions worldwide
                                             </span>

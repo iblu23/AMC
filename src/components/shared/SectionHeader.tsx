@@ -73,7 +73,7 @@ const SectionHeader = ({
 
                             {/* Title */}
                             <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                     {title}
                                 </span>
                             </h3>
@@ -81,7 +81,7 @@ const SectionHeader = ({
                             {/* Subtitle */}
                             {subtitle && (
                                 <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
-                                    <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
+                                    <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
                                         {subtitle}
                                     </span>
                                 </motion.p>

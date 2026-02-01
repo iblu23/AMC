@@ -58,10 +58,10 @@ const SafetyPillars = () => {
                         </motion.div>
                     </div>
                     <div>
-                        <h4 className="font-normal text-base text-slate-900 dark:text-white group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">
+                        <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 subpixel-antialiased uppercase tracking-wide">
                             {t(`ourCenter.safety.pillars.${pillar.key}.title`)}
                         </h4>
-                        <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">
+                        <p className="text-sm text-slate-600 dark:text-slate-400 leading-tight mt-1">
                             {t(`ourCenter.safety.pillars.${pillar.key}.desc`)}
                         </p>
                     </div>
