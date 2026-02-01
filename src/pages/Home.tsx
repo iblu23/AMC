@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useEffect } from 'react';
 import Hero from '../components/Hero';
 import News from '../components/News';
 import FeaturedGallery from '../components/FeaturedGallery';
@@ -6,6 +6,14 @@ import AboutSection from '../components/AboutSection';
 import FeaturedProcedures from '../components/FeaturedProcedures';
 
 const Home = memo(() => {
+    // Scroll to hero section on page reload
+    useEffect(() => {
+        const heroElement = document.getElementById('start');
+        if (heroElement) {
+            heroElement.scrollIntoView({ behavior: 'smooth' });
+        }
+    }, []);
+
     return (
         <div className="pt-0">
             {/* Hero Section */}
