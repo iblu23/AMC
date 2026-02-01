@@ -34,6 +34,8 @@ export default {
                 sans: ['"Open Sans"', 'sans-serif'],
                 display: ['"PT Serif"', 'serif'],
                 serif: ['"PT Serif"', 'serif'],
+                script: ['"Playfair Display"', 'serif'],
+                'script-alt': ['"Cormorant"', 'serif'],
             },
             animation: {
                 float: 'float 6s ease-in-out infinite',

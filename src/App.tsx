@@ -3,6 +3,7 @@ import { useEffect, lazy, Suspense, memo } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
+import Partners from './components/Partners';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import PremiumBackground from './components/3d/PremiumBackground';
 
@@ -34,9 +35,22 @@ PageLoader.displayName = 'PageLoader';
 
 const ScrollToTop = memo(() => {
     const { pathname } = useLocation();
+
+    // Scroll to top on route change
     useEffect(() => {
         window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
     }, [pathname]);
+
+    // Scroll to top on initial page load/reload
+    useEffect(() => {
+        // Disable browser's scroll restoration
+        if ('scrollRestoration' in window.history) {
+            window.history.scrollRestoration = 'manual';
+        }
+        // Force scroll to top
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }, []);
+
     return null;
 });
 
@@ -83,10 +97,11 @@ function App() {
                                         <Route path="/kontakt" element={<Contact />} />
                                         <Route path="*" element={<Home />} />
                                     </Routes>
+                                    <Partners />
+                                    <Footer />
                                 </Suspense>
                             </ErrorBoundary>
                         </main>
-                        <Footer />
                     </div>
                 </BrowserRouter>
             </ErrorBoundary>

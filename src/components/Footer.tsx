@@ -19,7 +19,7 @@ const Footer = memo(() => {
 
     return (
         <footer className="bg-transparent border-none pt-6 pb-4 mt-auto relative z-10">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                     {/* Brand */}
                     <div className="space-y-6">

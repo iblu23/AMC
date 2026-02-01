@@ -118,32 +118,42 @@ const OurCenterContent = () => {
             <section className="relative pb-12 overflow-visible">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center">
                     <motion.div
-                        className="relative group inline-block w-full"
+                        className="relative group inline-block w-full max-w-[1200px]"
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                         whileHover={{
                             scale: 1.01,
-                            y: -3,
+                            y: -2,
                             transition: { duration: 0.3, ease: 'easeOut' },
                         }}
                     >
-                        {/* Glow effect */}
-                        <div className="absolute -inset-2 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[3rem] blur-xl opacity-75 group-hover:opacity-100 group-hover:blur-2xl transition-all duration-300" />
+                        {/* Layer 1: Glow effect */}
+                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
-                        {/* Gradient border */}
-                        <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[3rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                        {/* Layer 2: Gradient border */}
+                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
-                        {/* Main panel */}
-                        <div className="relative overflow-hidden rounded-[3rem] bg-gradient-medical shadow-2xl border border-primary/10 group-hover:shadow-3xl transition-all duration-300">
-                            <div className="relative z-10 flex flex-col items-center justify-center p-8 sm:p-12 md:p-16">
-                                <div className="w-full rounded-[2.5rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-10 sm:p-14 backdrop-blur-2xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
-                                    {/* Subtle gradient overlay */}
-                                    <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+                        {/* Layer 3: Main panel */}
+                        <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                            <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
+                                {/* Layer 4: Interior Glass Panel */}
+                                <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                    <div className="relative z-10 space-y-3">
+                                        {/* Top decorative line */}
+                                        <motion.div
+                                            className="h-[2px] w-20 mx-auto"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                            }}
+                                            initial={{ width: 0, opacity: 0 }}
+                                            animate={{ width: 80, opacity: 1 }}
+                                            transition={{ duration: 0.8, delay: 0.2 }}
+                                        />
 
-                                    {/* Animated shimmer effect */}
-                                    <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-
-                                    <div className="relative z-10 space-y-8">
-                                        <motion.h1 className="text-4xl sm:text-6xl md:text-7xl font-black text-slate-900 dark:text-white tracking-tight sm:tracking-tighter leading-[1.15] sm:leading-[1.1] text-center overflow-visible py-2 group-hover:scale-[1.03] transition-transform duration-300">
-                                            <span className="text-slate-900 dark:text-white drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                        <motion.h1 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                            <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                 {introTitleSegments.map((segment, index) => (
                                                     <span key={segment + index}>
                                                         <span>{segment}</span>
@@ -160,12 +170,40 @@ const OurCenterContent = () => {
                                             </span>
                                         </motion.h1>
 
-                                        <motion.p className="text-lg sm:text-xl md:text-2xl mb-2 max-w-3xl mx-auto leading-relaxed subpixel-antialiased text-center px-4">
+                                        <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
                                             <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
                                                 {t('ourCenter.intro.mission')}
                                             </span>
                                         </motion.p>
+
+                                        {/* Bottom decorative line */}
+                                        <motion.div
+                                            className="h-[2px] w-20 mx-auto"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                            }}
+                                            initial={{ width: 0, opacity: 0 }}
+                                            animate={{ width: 80, opacity: 1 }}
+                                            transition={{ duration: 0.8, delay: 0.3 }}
+                                        />
                                     </div>
+
+                                    {/* Shimmer effect inside panel */}
+                                    <motion.div
+                                        className="absolute inset-0 pointer-events-none"
+                                        style={{
+                                            background:
+                                                'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
+                                        }}
+                                        initial={{ x: '-100%' }}
+                                        animate={{ x: '200%' }}
+                                        transition={{
+                                            duration: 1.5,
+                                            delay: 0.5,
+                                            ease: 'easeInOut',
+                                        }}
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -183,45 +221,75 @@ const OurCenterContent = () => {
                                 initial={{ opacity: 0, x: -40 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
-                                transition={{ duration: 0.8 }}
+                                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                                 className="relative group mb-1.5"
                                 whileHover={{
-                                    scale: 1.02,
-                                    y: -3,
+                                    scale: 1.01,
+                                    y: -2,
                                     transition: { duration: 0.3, ease: 'easeOut' },
                                 }}
                             >
-                                {/* Glow effect */}
-                                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2.5rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                                {/* Layer 1: Glow effect */}
+                                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
-                                {/* Gradient border */}
-                                <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[2.5rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                                {/* Layer 2: Gradient border */}
+                                <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
-                                {/* Main panel */}
-                                <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
-                                    <div className="relative z-10 flex items-center justify-start p-6 md:p-8">
-                                        <div className="w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-6 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
-                                            {/* Subtle gradient overlay */}
-                                            <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+                                {/* Layer 3: Main panel */}
+                                <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                                    <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
+                                        {/* Layer 4: Interior Glass Panel */}
+                                        <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                            <div className="relative z-10 space-y-3">
+                                                {/* Top decorative line */}
+                                                <motion.div
+                                                    className="h-[2px] w-20 mx-auto"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                                    }}
+                                                    initial={{ width: 0, opacity: 0 }}
+                                                    whileInView={{ width: 80, opacity: 1 }}
+                                                    viewport={{ once: true }}
+                                                    transition={{ duration: 0.8, delay: 0.2 }}
+                                                />
 
-                                            {/* Animated shimmer effect */}
-                                            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-
-                                            <div className="space-y-4 relative z-10">
-                                                <h2 className="text-xs font-normal text-primary uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300">
-                                                    {t('ourCenter.safety.subtitle')}
-                                                </h2>
-                                                <h3 className="text-2xl md:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent group-hover:scale-105 transition-transform duration-300 leading-tight">
-                                                    {t('ourCenter.safety.title')
-                                                        .split('\n')
-                                                        .map((line, i) => (
-                                                            <span key={i}>
-                                                                {line}
-                                                                {i === 0 && <br />}
-                                                            </span>
-                                                        ))}
+                                                <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                                    <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                        RIGOROUS PROCEDURES THAT PROTECT YOUR HEALTH
+                                                    </span>
                                                 </h3>
+
+                                                {/* Bottom decorative line */}
+                                                <motion.div
+                                                    className="h-[2px] w-20 mx-auto"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                                    }}
+                                                    initial={{ width: 0, opacity: 0 }}
+                                                    whileInView={{ width: 80, opacity: 1 }}
+                                                    viewport={{ once: true }}
+                                                    transition={{ duration: 0.8, delay: 0.3 }}
+                                                />
                                             </div>
+
+                                            {/* Shimmer effect inside panel */}
+                                            <motion.div
+                                                className="absolute inset-0 pointer-events-none"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
+                                                }}
+                                                initial={{ x: '-100%' }}
+                                                whileInView={{ x: '200%' }}
+                                                viewport={{ once: true }}
+                                                transition={{
+                                                    duration: 1.5,
+                                                    delay: 0.5,
+                                                    ease: 'easeInOut',
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -326,45 +394,85 @@ const OurCenterContent = () => {
                                 initial={{ opacity: 0, x: -40 }}
                                 whileInView={{ opacity: 1, x: 0 }}
                                 viewport={{ once: true }}
-                                transition={{ duration: 0.8 }}
+                                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                                 className="relative group mb-8"
                                 whileHover={{
-                                    scale: 1.02,
-                                    y: -3,
+                                    scale: 1.01,
+                                    y: -2,
                                     transition: { duration: 0.3, ease: 'easeOut' },
                                 }}
                             >
-                                {/* Glow effect */}
-                                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2.5rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                                {/* Layer 1: Glow effect */}
+                                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
-                                {/* Gradient border */}
-                                <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[2.5rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                                {/* Layer 2: Gradient border */}
+                                <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
-                                {/* Main panel */}
-                                <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
-                                    <div className="relative z-10 flex items-center justify-start p-6 md:p-8">
-                                        <div className="w-full rounded-[2rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-6 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
-                                            {/* Subtle gradient overlay */}
-                                            <div className="absolute inset-0 bg-gradient-to-tl from-primary/5 via-transparent to-accent/5 pointer-events-none" />
+                                {/* Layer 3: Main panel */}
+                                <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                                    <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
+                                        {/* Layer 4: Interior Glass Panel */}
+                                        <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                            <div className="relative z-10 space-y-3">
+                                                {/* Top decorative line */}
+                                                <motion.div
+                                                    className="h-[2px] w-20 mx-auto"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                                    }}
+                                                    initial={{ width: 0, opacity: 0 }}
+                                                    whileInView={{ width: 80, opacity: 1 }}
+                                                    viewport={{ once: true }}
+                                                    transition={{ duration: 0.8, delay: 0.2 }}
+                                                />
 
-                                            {/* Animated shimmer effect */}
-                                            <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 dark:via-white/5 to-transparent group-hover:translate-x-full transition-transform duration-1000 ease-out pointer-events-none" />
-
-                                            <div className="space-y-2 relative z-10">
-                                                <h1 className="text-xs font-normal text-primary uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300 mb-2">
+                                                <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
                                                     {t('ourCenter.innovation.tag')}
-                                                </h1>
-                                                <h3 className="text-3xl md:text-4xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent group-hover:scale-105 transition-transform duration-300 leading-tight">
-                                                    {t('ourCenter.innovation.title')
-                                                        .split('\n')
-                                                        .map((line, i) => (
-                                                            <span key={i}>
-                                                                {line}
-                                                                {i === 0 && <br />}
-                                                            </span>
-                                                        ))}
+                                                </h2>
+                                                <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                                    <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                        {t('ourCenter.innovation.title')
+                                                            .split('\n')
+                                                            .map((line, i) => (
+                                                                <span key={i}>
+                                                                    {line}
+                                                                    {i === 0 && <br />}
+                                                                </span>
+                                                            ))}
+                                                    </span>
                                                 </h3>
+
+                                                {/* Bottom decorative line */}
+                                                <motion.div
+                                                    className="h-[2px] w-20 mx-auto"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                                    }}
+                                                    initial={{ width: 0, opacity: 0 }}
+                                                    whileInView={{ width: 80, opacity: 1 }}
+                                                    viewport={{ once: true }}
+                                                    transition={{ duration: 0.8, delay: 0.3 }}
+                                                />
                                             </div>
+
+                                            {/* Shimmer effect inside panel */}
+                                            <motion.div
+                                                className="absolute inset-0 pointer-events-none"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
+                                                }}
+                                                initial={{ x: '-100%' }}
+                                                whileInView={{ x: '200%' }}
+                                                viewport={{ once: true }}
+                                                transition={{
+                                                    duration: 1.5,
+                                                    delay: 0.5,
+                                                    ease: 'easeInOut',
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -415,76 +523,103 @@ const OurCenterContent = () => {
                             </div>
                         </div>
                         <div className="relative">
-                            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-purple-500/20 blur-[100px] rounded-full" />
+                            <motion.div
+                                initial={{ opacity: 0, x: 40 }}
+                                whileInView={{ opacity: 1, x: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                                className="relative group"
+                                whileHover={{
+                                    scale: 1.01,
+                                    y: -2,
+                                    transition: { duration: 0.3, ease: 'easeOut' },
+                                }}
+                            >
+                                {/* Layer 1: Glow effect */}
+                                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
-                            {/* Gallery Grid for Innovation */}
-                            <div className="relative z-10 grid grid-cols-2 gap-4">
-                                <div className="col-span-2 overflow-hidden rounded-[2.5rem] h-80 relative group">
-                                    <AnimatePresence mode="wait">
-                                        <motion.img
-                                            key={currentSet[0]}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.95 }}
-                                            transition={{ duration: 1 }}
-                                            src={
-                                                galleryImages[currentSet[0]] ||
-                                                'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
-                                            }
-                                            alt="Sala Operacyjna AMC"
-                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                        />
-                                    </AnimatePresence>
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+                                {/* Layer 2: Gradient border */}
+                                <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+                                {/* Layer 3: Main panel */}
+                                <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                                    <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
+                                        {/* Layer 4: Interior Glass Panel */}
+                                        <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-purple-500/20 blur-[100px] rounded-full" />
+
+                                            {/* Gallery Grid for Innovation */}
+                                            <div className="relative z-10 grid grid-cols-2 gap-4">
+                                                <div className="col-span-2 overflow-hidden rounded-[2.5rem] h-80 relative group/img">
+                                                    <AnimatePresence mode="wait">
+                                                        <motion.img
+                                                            key={currentSet[0]}
+                                                            animate={{ opacity: 1, scale: 1 }}
+                                                            exit={{ opacity: 0, scale: 0.95 }}
+                                                            transition={{ duration: 1 }}
+                                                            src={
+                                                                galleryImages[currentSet[0]] ||
+                                                                'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80'
+                                                            }
+                                                            alt="Sala Operacyjna AMC"
+                                                            className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105"
+                                                        />
+                                                    </AnimatePresence>
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+                                                </div>
+                                                <div className="overflow-hidden rounded-[2rem] h-48 relative group/img">
+                                                    <AnimatePresence mode="wait">
+                                                        <motion.img
+                                                            key={currentSet[1]}
+                                                            animate={{ opacity: 1, x: 0 }}
+                                                            exit={{ opacity: 0, x: -20 }}
+                                                            transition={{ duration: 0.8 }}
+                                                            src={
+                                                                galleryImages[currentSet[1]] ||
+                                                                'https://images.unsplash.com/photo-1551076805-e1869033e561?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                                                            }
+                                                            alt="Sprzęt Medyczny"
+                                                            className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110"
+                                                        />
+                                                    </AnimatePresence>
+                                                </div>
+                                                <div className="overflow-hidden rounded-[2rem] h-48 relative group/img">
+                                                    <AnimatePresence mode="wait">
+                                                        <motion.img
+                                                            key={currentSet[2]}
+                                                            animate={{ opacity: 1, x: 0 }}
+                                                            exit={{ opacity: 0, x: 20 }}
+                                                            transition={{ duration: 0.8 }}
+                                                            src={
+                                                                galleryImages[currentSet[2]] ||
+                                                                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                                                            }
+                                                            alt="Nowoczesny Sprzęt"
+                                                            className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110"
+                                                        />
+                                                    </AnimatePresence>
+                                                </div>
+                                                <div className="col-span-2 overflow-hidden rounded-[2rem] h-64 relative group/img">
+                                                    <AnimatePresence mode="wait">
+                                                        <motion.img
+                                                            key={currentSet[3]}
+                                                            animate={{ opacity: 1, scale: 1 }}
+                                                            exit={{ opacity: 0, scale: 0.95 }}
+                                                            transition={{ duration: 1 }}
+                                                            src={
+                                                                galleryImages[currentSet[3]] ||
+                                                                'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
+                                                            }
+                                                            alt="Gabinet Zabiegowy"
+                                                            className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105"
+                                                        />
+                                                    </AnimatePresence>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="overflow-hidden rounded-[2rem] h-48 relative group">
-                                    <AnimatePresence mode="wait">
-                                        <motion.img
-                                            key={currentSet[1]}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            exit={{ opacity: 0, x: -20 }}
-                                            transition={{ duration: 0.8 }}
-                                            src={
-                                                galleryImages[currentSet[1]] ||
-                                                'https://images.unsplash.com/photo-1551076805-e1869033e561?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-                                            }
-                                            alt="Sprzęt Medyczny"
-                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                        />
-                                    </AnimatePresence>
-                                </div>
-                                <div className="overflow-hidden rounded-[2rem] h-48 relative group">
-                                    <AnimatePresence mode="wait">
-                                        <motion.img
-                                            key={currentSet[2]}
-                                            animate={{ opacity: 1, x: 0 }}
-                                            exit={{ opacity: 0, x: 20 }}
-                                            transition={{ duration: 0.8 }}
-                                            src={
-                                                galleryImages[currentSet[2]] ||
-                                                'https://images.unsplash.com/photo-1579684385127-1ef15d508118?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-                                            }
-                                            alt="Nowoczesny Sprzęt"
-                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                        />
-                                    </AnimatePresence>
-                                </div>
-                                <div className="col-span-2 overflow-hidden rounded-[2rem] h-64 relative group">
-                                    <AnimatePresence mode="wait">
-                                        <motion.img
-                                            key={currentSet[3]}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.95 }}
-                                            transition={{ duration: 1 }}
-                                            src={
-                                                galleryImages[currentSet[3]] ||
-                                                'https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80'
-                                            }
-                                            alt="Gabinet Zabiegowy"
-                                            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                        />
-                                    </AnimatePresence>
-                                </div>
-                            </div>
+                            </motion.div>
                         </div>
                     </div>
                 </div>

@@ -372,48 +372,103 @@ const Services = memo(() => {
     return (
         <section id="uslugi" className="py-12 overflow-hidden">
             <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{
-                    scale: 1.02,
-                    zIndex: 10,
+                    scale: 1.01,
+                    y: -2,
+                    transition: { duration: 0.3, ease: 'easeOut' },
                 }}
-                className="group relative max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 md:px-12 xl:px-16 pt-4 pb-3 px-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 transition-all duration-300 mb-1.5"
+                className="group relative max-w-[1200px] mx-auto mb-1.5"
             >
-                <div className="flex flex-col md:flex-row md:items-end justify-between mb-1 gap-4">
-                    <div className="max-w-2xl">
-                        <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-2 group-hover:text-primary-dark transition-colors duration-300">
-                            {t('services.section.tag')}
-                        </h2>
-                        <h3 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent leading-tight group-hover:text-primary transition-colors duration-300">
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                                {t('services.section.title')}
-                            </span>{' '}
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent">
-                                {t('services.section.titleHighlight')}
-                            </span>
-                        </h3>
-                    </div>
-                    <div className="flex flex-col gap-3">
-                        <Link
-                            to="/price-list"
-                            className="btn-premium inline-flex items-center gap-3 px-8 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-110"
-                        >
-                            {t('services.section.priceListButton')}
-                        </Link>
-                        <Link
-                            to="/gallery"
-                            className="btn-premium inline-flex items-center gap-3 px-8 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-110"
-                        >
-                            {t('services.section.galleryButton')}
-                        </Link>
-                        <Link
-                            to="/zabiegi"
-                            className="btn-premium inline-flex items-center gap-3 px-8 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-sm border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-110"
-                        >
-                            {t('services.section.allButton')}
-                        </Link>
+                {/* Layer 1: Glow effect */}
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+
+                {/* Layer 2: Gradient border */}
+                <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+                {/* Layer 3: Main panel */}
+                <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                    <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
+                        {/* Layer 4: Interior Glass Panel */}
+                        <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                            <div className="relative z-10 space-y-3">
+                                {/* Top decorative line */}
+                                <motion.div
+                                    className="h-[2px] w-20 mx-auto"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                    }}
+                                    initial={{ width: 0, opacity: 0 }}
+                                    whileInView={{ width: 80, opacity: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.8, delay: 0.2 }}
+                                />
+
+                                <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
+                                    {t('services.section.tag')}
+                                </h2>
+                                <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                    <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                        {t('services.section.title')}{' '}
+                                        {t('services.section.titleHighlight')}
+                                    </span>
+                                </h3>
+
+                                {/* Buttons */}
+                                <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                                    <Link
+                                        to="/price-list"
+                                        className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                    >
+                                        {t('services.section.priceListButton')}
+                                    </Link>
+                                    <Link
+                                        to="/gallery"
+                                        className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                    >
+                                        {t('services.section.galleryButton')}
+                                    </Link>
+                                    <Link
+                                        to="/zabiegi"
+                                        className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                    >
+                                        {t('services.section.allButton')}
+                                    </Link>
+                                </div>
+
+                                {/* Bottom decorative line */}
+                                <motion.div
+                                    className="h-[2px] w-20 mx-auto"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                    }}
+                                    initial={{ width: 0, opacity: 0 }}
+                                    whileInView={{ width: 80, opacity: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.8, delay: 0.3 }}
+                                />
+                            </div>
+
+                            {/* Shimmer effect inside panel */}
+                            <motion.div
+                                className="absolute inset-0 pointer-events-none"
+                                style={{
+                                    background:
+                                        'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
+                                }}
+                                initial={{ x: '-100%' }}
+                                whileInView={{ x: '200%' }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 1.5, delay: 0.5, ease: 'easeInOut' }}
+                            />
+                        </div>
                     </div>
                 </div>
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             </motion.div>
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 md:px-12 xl:px-16">
                 {/* Carousel Container */}

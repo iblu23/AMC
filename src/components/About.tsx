@@ -21,16 +21,61 @@ const About = () => {
             id="nasze-centrum"
             className="py-6 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800"
         >
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
                     <div>
-                        <h2 className="text-xs sm:text-sm font-medium text-primary uppercase tracking-[0.25em] sm:tracking-[0.3em] mb-3 sm:mb-4">
-                            Nasze Centrum
-                        </h2>
-                        <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white mb-6 sm:mb-8 leading-tight">
-                            Pasja do Piękna, <br />
-                            <span className="text-gradient">Oparta na Nauce</span>
-                        </h3>
+                        <div className="relative group mb-6 sm:mb-8">
+                            {/* Layer 1: Glow effect */}
+                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+
+                            {/* Layer 2: Gradient border */}
+                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+                            {/* Layer 3: Main panel */}
+                            <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                                <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
+                                    {/* Layer 4: Interior Glass Panel */}
+                                    <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                        <div className="relative z-10 space-y-3 text-center">
+                                            {/* Decorative line */}
+                                            <div
+                                                className="h-[2px] w-20 mx-auto"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                                }}
+                                            />
+
+                                            <h2 className="font-sans text-xs sm:text-sm font-medium text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]">
+                                                O Klinice
+                                            </h2>
+
+                                            <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
+                                                Art Medical Center
+                                            </h3>
+
+                                            {/* Bottom decorative line */}
+                                            <div
+                                                className="h-[2px] w-20 mx-auto"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                                }}
+                                            />
+                                        </div>
+
+                                        {/* Shimmer effect inside panel */}
+                                        <div
+                                            className="absolute inset-0 pointer-events-none"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <p className="text-slate-600 dark:text-slate-400 text-base sm:text-lg mb-6 sm:mb-8 leading-relaxed">
                             Art Medical Center to nowoczesna klinika w sercu Szczecina, która od lat
                             wyznacza standardy w dziedzinie chirurgii plastycznej. Naszym

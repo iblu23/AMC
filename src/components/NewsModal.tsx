@@ -43,7 +43,7 @@ export const NewsModal = ({ selectedItem, onClose }: NewsModalProps) => {
                                 <Calendar size={14} />
                                 {selectedItem.date}
                             </div>
-                            <h2 className="text-3xl font-black mb-6 leading-tight">
+                            <h2 className="font-script text-3xl font-semibold mb-6 leading-tight">
                                 {t(`news.items.${selectedItem.key}.title`)}
                             </h2>
                             <div className="prose prose-slate dark:prose-invert max-w-none">

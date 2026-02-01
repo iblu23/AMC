@@ -1,5 +1,5 @@
-/* Font imports for medical aesthetic - Open Sans (Body) & PT Serif (Display/Headings) */
-@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap');
+/* Font imports for medical aesthetic - Open Sans (Body), PT Serif (Display), Playfair Display & Cormorant (Elegant Script) */
+@import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cormorant:ital,wght@0,300..700;1,300..700&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -92,14 +92,14 @@
 
     /* Typography System - Futuristic Industrial with Purple Accents */
 
-    /* Headlines: Modern, industrial look with tight spacing */
+    /* Headlines: Elegant script for luxury medical aesthetic */
     h1,
     h2,
     h3,
     h4,
     h5,
     h6 {
-        font-family: 'PT Serif', serif;
+        font-family: 'Playfair Display', serif;
         @apply font-semibold tracking-tight;
         /* Prevent text inflation on mobile */
         text-size-adjust: 100%;
@@ -107,11 +107,11 @@
     }
 
     h1 {
-        @apply text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight;
+        @apply text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight;
     }
 
     h2 {
-        @apply text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight;
+        @apply text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight;
     }
 
     h3 {
@@ -119,15 +119,15 @@
     }
 
     h4 {
-        @apply text-xl md:text-2xl lg:text-3xl font-semibold tracking-tight;
+        @apply text-xl md:text-2xl lg:text-3xl font-medium tracking-tight;
     }
 
     h5 {
-        @apply text-lg md:text-xl lg:text-2xl font-semibold tracking-tight;
+        @apply text-lg md:text-xl lg:text-2xl font-medium tracking-tight;
     }
 
     h6 {
-        @apply text-base md:text-lg lg:text-xl font-semibold tracking-tight;
+        @apply text-base md:text-lg lg:text-xl font-medium tracking-tight;
     }
 
     /* Body Text: High readability with bold/medium weights for glassmorphism backgrounds */
@@ -528,23 +528,6 @@ button {
     animation: shine 1.5s ease-in-out infinite;
 }
 
-/* Particle effect layer */
-@keyframes particle {
-    0% {
-        transform: translateY(0) scale(1);
-        opacity: 0;
-    }
-
-    50% {
-        opacity: 1;
-    }
-
-    100% {
-        transform: translateY(-100px) scale(0);
-        opacity: 0;
-    }
-}
-
 /* Focus state for accessibility - enhanced */
 .btn-premium:focus-visible {
     outline: 3px solid hsl(var(--primary));
@@ -626,6 +609,57 @@ button {
     .btn-premium:active:not(:disabled) {
         transform: scale(0.98);
         -webkit-transform: scale(0.98);
+    }
+
+    /* Disable hover effects on touch devices for better performance */
+    .group:hover .group-hover\:scale-105,
+    .group:hover .group-hover\:scale-\[1\.02\],
+    .group:hover .group-hover\:opacity-100 {
+        transform: none;
+        opacity: initial;
+    }
+
+    /* Simplify transitions on touch */
+    * {
+        transition-duration: 0.15s !important;
+    }
+}
+
+/* Additional Mobile Optimizations */
+@media (max-width: 768px) {
+    /* Reduce motion for better battery life */
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.5s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.2s !important;
+    }
+
+    /* Disable backdrop blur on mobile for performance */
+    .backdrop-blur-xl,
+    .backdrop-blur-md {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    /* Simplify shadows on mobile */
+    .shadow-xl,
+    .shadow-2xl,
+    .shadow-3xl {
+        box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Optimize text rendering */
+    body {
+        text-rendering: optimizeSpeed;
+    }
+
+    /* Disable complex gradients on mobile */
+    .bg-gradient-medical {
+        background: linear-gradient(135deg, rgba(110, 97, 133, 0.1), rgba(179, 149, 202, 0.1));
     }
 }
 
@@ -1014,6 +1048,38 @@ button {
         @apply font-medium text-foreground;
     }
 
+    /* Elegant Script Font Utilities */
+    .font-script {
+        font-family: 'Playfair Display', serif;
+    }
+
+    .font-script-italic {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+    }
+
+    .font-script-alt {
+        font-family: 'Cormorant', serif;
+    }
+
+    .font-script-alt-italic {
+        font-family: 'Cormorant', serif;
+        font-style: italic;
+    }
+
+    .heading-elegant {
+        font-family: 'Playfair Display', serif;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+
+    .heading-elegant-italic {
+        font-family: 'Playfair Display', serif;
+        font-style: italic;
+        font-weight: 500;
+        letter-spacing: 0.02em;
+    }
+
     /* Purple accent variations for different contexts */
     .text-gradient-medical {
         @apply bg-gradient-to-r from-purple-600 via-violet-500 to-fuchsia-500 bg-clip-text text-transparent;
@@ -1214,5 +1280,285 @@ button {
     .cta-animated-border::before {
         animation: none;
         background: linear-gradient(135deg, rgba(147, 51, 234, 0.4), rgba(255, 255, 255, 0.6));
+    }
+}
+
+/* ========================================
+   SPECTACULAR Staff Portrait Entry Animations
+   ======================================== */
+
+/* Keyframes for spectacular effects - Project purple theme */
+@keyframes staffPortraitGlow {
+    0%,
+    100% {
+        box-shadow:
+            0 0 30px rgba(110, 97, 133, 0.3),
+            0 0 60px rgba(110, 97, 133, 0.15);
+    }
+
+    50% {
+        box-shadow:
+            0 0 50px rgba(110, 97, 133, 0.5),
+            0 0 100px rgba(155, 127, 178, 0.3),
+            0 0 150px rgba(179, 149, 202, 0.2);
+    }
+}
+
+@keyframes staffShimmer {
+    0% {
+        transform: translateX(-100%) rotate(15deg);
+    }
+
+    100% {
+        transform: translateX(200%) rotate(15deg);
+    }
+}
+
+@keyframes staffFloatIn {
+    0% {
+        opacity: 0;
+        transform: translateY(80px) scale(0.6) rotateX(45deg) rotateY(15deg);
+        filter: blur(20px);
+    }
+
+    60% {
+        opacity: 1;
+        filter: blur(0px);
+    }
+
+    80% {
+        transform: translateY(-10px) scale(1.02) rotateX(0deg) rotateY(0deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotateX(0deg) rotateY(0deg);
+        filter: blur(0px);
+    }
+}
+
+@keyframes staffSparkle {
+    0%,
+    100% {
+        opacity: 0;
+        transform: scale(0);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.5);
+    }
+}
+
+@keyframes staffBorderFlow {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@keyframes staffPulseRing {
+    0% {
+        transform: scale(0.95);
+        opacity: 0.5;
+    }
+
+    50% {
+        transform: scale(1.05);
+        opacity: 0.8;
+    }
+
+    100% {
+        transform: scale(0.95);
+        opacity: 0.5;
+    }
+}
+
+/* Base staff portrait card with 3D perspective */
+.staff-portrait-card {
+    perspective: 1000px;
+    -webkit-perspective: 1000px;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+}
+
+/* Animated glow border effect - Project purple theme */
+.staff-portrait-card::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 50px;
+    background: linear-gradient(135deg, #6e6185, #b395ca, #9b7fb2, #6e6185);
+    background-size: 300% 300%;
+    animation: staffBorderFlow 4s ease infinite;
+    opacity: 0;
+    z-index: -1;
+    transition: opacity 0.5s ease;
+}
+
+.staff-portrait-card.animate-in::before {
+    opacity: 0.8;
+}
+
+/* Pulsing glow ring - Project purple theme */
+.staff-portrait-card::after {
+    content: '';
+    position: absolute;
+    inset: -20px;
+    border-radius: 60px;
+    background: radial-gradient(ellipse at center, rgba(110, 97, 133, 0.25), transparent 70%);
+    animation: staffPulseRing 3s ease-in-out infinite;
+    opacity: 0;
+    z-index: -2;
+    transition: opacity 0.8s ease 0.5s;
+}
+
+.staff-portrait-card.animate-in::after {
+    opacity: 1;
+}
+
+/* Image container with shimmer effect */
+.staff-portrait-card .portrait-image-container {
+    position: relative;
+    overflow: hidden;
+}
+
+.staff-portrait-card .portrait-image-container::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        105deg,
+        transparent 40%,
+        rgba(255, 255, 255, 0.4) 50%,
+        transparent 60%
+    );
+    transform: translateX(-100%) rotate(15deg);
+    pointer-events: none;
+}
+
+.staff-portrait-card.animate-in .portrait-image-container::after {
+    animation: staffShimmer 1.5s ease-in-out forwards;
+    animation-delay: 0.8s;
+}
+
+/* Hover glow enhancement */
+.staff-portrait-card:hover {
+    animation: staffPortraitGlow 2s ease-in-out infinite;
+}
+
+/* Info panel spectacular entrance */
+.staff-portrait-card .portrait-info {
+    background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.95) 0%,
+        rgba(0, 0, 0, 0.8) 60%,
+        transparent 100%
+    );
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+/* Corner sparkle effects */
+.staff-portrait-card .sparkle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.9), transparent);
+    box-shadow: 0 0 10px rgba(147, 51, 234, 0.8);
+    opacity: 0;
+    transform: scale(0);
+}
+
+.staff-portrait-card.animate-in .sparkle {
+    animation: staffSparkle 0.8s ease-out forwards;
+}
+
+.staff-portrait-card .sparkle:nth-child(1) {
+    top: 10px;
+    left: 10px;
+    animation-delay: 0.6s;
+}
+
+.staff-portrait-card .sparkle:nth-child(2) {
+    top: 10px;
+    right: 10px;
+    animation-delay: 0.7s;
+}
+
+.staff-portrait-card .sparkle:nth-child(3) {
+    bottom: 10px;
+    left: 10px;
+    animation-delay: 0.8s;
+}
+
+.staff-portrait-card .sparkle:nth-child(4) {
+    bottom: 10px;
+    right: 10px;
+    animation-delay: 0.9s;
+}
+
+/* Accessibility: Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .staff-portrait-card {
+        perspective: none;
+        transform-style: flat;
+    }
+
+    .staff-portrait-card::before,
+    .staff-portrait-card::after {
+        animation: none;
+    }
+
+    .staff-portrait-card.animate-in .portrait-image-container::after {
+        animation: none;
+    }
+
+    .staff-portrait-card:hover {
+        animation: none;
+    }
+
+    .staff-portrait-card.animate-in .sparkle {
+        animation: none;
+        opacity: 0;
+    }
+}
+
+/* Mobile optimizations for performance */
+@media (max-width: 768px) {
+    .staff-portrait-card::before,
+    .staff-portrait-card::after {
+        /* Simplify effects on mobile */
+        opacity: 0.5;
+    }
+
+    .staff-portrait-card:hover {
+        animation: none;
+    }
+
+    .staff-portrait-card.animate-in .portrait-image-container::after {
+        animation: none;
+    }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .staff-portrait-card {
+        will-change: auto;
+    }
+
+    .staff-portrait-card:hover {
+        animation: none;
     }
 }

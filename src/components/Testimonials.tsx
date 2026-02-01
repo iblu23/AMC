@@ -83,43 +83,104 @@ const Testimonials = () => {
         <section className="py-12 bg-transparent overflow-hidden">
             <div className="container mx-auto px-4 md:px-6">
                 <motion.div
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                     whileHover={{
-                        scale: 1.02,
-                        zIndex: 10,
+                        scale: 1.01,
+                        y: -2,
+                        transition: { duration: 0.3, ease: 'easeOut' },
                     }}
-                    className="group relative max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 p-3 rounded-3xl bg-white dark:bg-[#201526]/50 border border-primary/10 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300 mb-1.5"
+                    className="group relative max-w-[1200px] mx-auto mb-1.5"
                 >
-                    <div className="max-w-2xl mx-auto text-center">
-                        <h2 className="text-sm font-normal text-primary uppercase tracking-widest mb-2 group-hover:text-primary-dark transition-colors duration-300">
-                            Testimonials
-                        </h2>
-                        <h3 className="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent leading-tight group-hover:text-primary transition-colors duration-300 mb-4">
-                            <span
-                                dangerouslySetInnerHTML={{ __html: t('testimonials.title') }}
-                                className="[&_.text-gradient]:text-transparent [&_.text-gradient]:bg-clip-text [&_.text-gradient]:bg-gradient-to-r [&_.text-gradient]:from-primary [&_.text-gradient]:via-[#9b7fb2] [&_.text-gradient]:to-accent dark:[&_.text-gradient]:from-[#e2d5ec] dark:[&_.text-gradient]:via-[#b395ca] dark:[&_.text-gradient]:to-accent"
-                            />
-                        </h3>
-                        <p className="text-lg text-slate-700 dark:text-slate-300 max-w-2xl mx-auto mb-4">
-                            {t('testimonials.description')}
-                        </p>
-                        <div className="flex items-center justify-center gap-2">
-                            <div className="flex gap-1">
-                                {[...Array(5)].map((_, i) => (
-                                    <Star
-                                        key={i}
-                                        className="w-5 h-5 fill-yellow-400 text-yellow-400"
+                    {/* Layer 1: Glow effect */}
+                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+
+                    {/* Layer 2: Gradient border */}
+                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+                    {/* Layer 3: Main panel */}
+                    <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                        <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
+                            {/* Layer 4: Interior Glass Panel */}
+                            <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                <div className="relative z-10 space-y-3">
+                                    {/* Top decorative line */}
+                                    <motion.div
+                                        className="h-[2px] w-20 mx-auto"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                        }}
+                                        initial={{ width: 0, opacity: 0 }}
+                                        whileInView={{ width: 80, opacity: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{ duration: 0.8, delay: 0.2 }}
                                     />
-                                ))}
+
+                                    <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
+                                        Testimonials
+                                    </h2>
+                                    <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                        <span
+                                            dangerouslySetInnerHTML={{
+                                                __html: t('testimonials.title'),
+                                            }}
+                                            className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300 [&_.text-gradient]:text-transparent [&_.text-gradient]:bg-clip-text [&_.text-gradient]:bg-gradient-to-r [&_.text-gradient]:from-primary [&_.text-gradient]:via-[#9b7fb2] [&_.text-gradient]:to-accent dark:[&_.text-gradient]:from-[#e2d5ec] dark:[&_.text-gradient]:via-[#b395ca] dark:[&_.text-gradient]:to-accent"
+                                        />
+                                    </h3>
+                                    <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
+                                        <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
+                                            {t('testimonials.description')}
+                                        </span>
+                                    </p>
+                                    <div className="flex items-center justify-center gap-2 pt-2">
+                                        <div className="flex gap-1">
+                                            {[...Array(5)].map((_, i) => (
+                                                <Star
+                                                    key={i}
+                                                    className="w-5 h-5 fill-yellow-400 text-yellow-400"
+                                                />
+                                            ))}
+                                        </div>
+                                        <span className="text-slate-700 dark:text-slate-300 font-normal group-hover:text-primary transition-colors duration-300">
+                                            {t('testimonials.ratingLabel')}
+                                        </span>
+                                        <span className="text-slate-500 dark:text-slate-400">
+                                            • {t('testimonials.reviewCount', { count: 182 })}
+                                        </span>
+                                    </div>
+
+                                    {/* Bottom decorative line */}
+                                    <motion.div
+                                        className="h-[2px] w-20 mx-auto"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                        }}
+                                        initial={{ width: 0, opacity: 0 }}
+                                        whileInView={{ width: 80, opacity: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{ duration: 0.8, delay: 0.3 }}
+                                    />
+                                </div>
+
+                                {/* Shimmer effect inside panel */}
+                                <motion.div
+                                    className="absolute inset-0 pointer-events-none"
+                                    style={{
+                                        background:
+                                            'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
+                                    }}
+                                    initial={{ x: '-100%' }}
+                                    whileInView={{ x: '200%' }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 1.5, delay: 0.5, ease: 'easeInOut' }}
+                                />
                             </div>
-                            <span className="text-slate-700 dark:text-slate-300 font-normal group-hover:text-primary transition-colors duration-300">
-                                {t('testimonials.ratingLabel')}
-                            </span>
-                            <span className="text-slate-500 dark:text-slate-400">
-                                • {t('testimonials.reviewCount', { count: 182 })}
-                            </span>
                         </div>
                     </div>
-                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                 </motion.div>
 
                 <div
