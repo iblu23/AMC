@@ -129,12 +129,14 @@ const Hero = memo(() => {
                                                 lineHeight: 1.625,
                                             }}
                                         >
-                                            <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            <span className="text-slate-600 dark:text-slate-400">
                                                 {t('hero.headline.line1Start')}{' '}
-                                                {t('hero.headline.highlight')}
+                                                <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                    {t('hero.headline.highlight')}
+                                                </span>
                                             </span>{' '}
                                             <br />
-                                            <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            <span className="text-slate-600 dark:text-slate-400">
                                                 {t('hero.headline.line2')}
                                             </span>
                                         </motion.h1>
@@ -149,7 +151,7 @@ const Hero = memo(() => {
                                             }}
                                             className="relative text-sm sm:text-base md:text-lg max-w-2xl mx-auto px-4 leading-relaxed subpixel-antialiased text-center"
                                         >
-                                            <span className="text-gradient drop-shadow-sm font-medium">
+                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
                                                 {t('hero.description')}
                                             </span>
                                         </motion.p>
