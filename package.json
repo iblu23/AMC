@@ -19,6 +19,7 @@
         "test:coverage": "vitest --coverage",
         "test:run": "vitest run",
         "optimize-images": "node scripts/optimize-images.js",
+        "optimize-all": "node scripts/optimize-all-images.js",
         "convert-ts": "node scripts/convert-ts-to-js.js",
         "prepare": "husky",
         "storybook": "storybook dev -p 6006",
