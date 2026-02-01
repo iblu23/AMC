@@ -14,7 +14,7 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
 
     return (
         <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden backdrop-blur-md"
+            className="fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden backdrop-blur-xl"
             role="status"
             aria-live="polite"
             aria-label={label}
@@ -25,7 +25,7 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
             </div>
 
             {/* Semi-transparent overlay */}
-            <div className="absolute inset-0 z-10 bg-white/60"></div>
+            <div className="absolute inset-0 z-10 bg-white/80"></div>
 
             <div className="flex flex-col items-center gap-6 text-center z-20 relative">
                 <div className="relative h-20 w-20">

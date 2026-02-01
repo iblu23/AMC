@@ -19,22 +19,6 @@ const Gallery = lazy(() => import('./pages/Gallery'));
 const Contact = lazy(() => import('./pages/Contact'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 
-// React 19 optimizes this automatically, no need for memo
-const PageLoader = () => (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-            <div
-                className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"
-                role="status"
-                aria-label="Loading..."
-            ></div>
-            <p className="text-slate-600 dark:text-slate-400">Loading...</p>
-        </div>
-    </div>
-);
-
-PageLoader.displayName = 'PageLoader';
-
 // React 19 optimizes this automatically
 const ScrollToTop = () => {
     const { pathname } = useLocation();
