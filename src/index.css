@@ -391,6 +391,347 @@ button {
     }
 }
 
+/* ========================================
+   Cross-Browser Compatibility Fixes
+   Optimized for Chrome, Brave, Edge, Opera, Safari, Firefox
+   ======================================== */
+
+/* Chromium-based browsers (Chrome, Brave, Edge, Opera, Samsung Internet, Vivaldi, Arc)
+   These browsers share the Blink rendering engine */
+
+/* Force GPU acceleration for smooth animations in Chromium browsers */
+@supports (-webkit-appearance: none) and (not (-moz-appearance: none)) {
+    .gpu-accelerate,
+    .panel-glass-hover,
+    .btn-premium,
+    .security-pillar-card {
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+    }
+}
+
+/* Chromium-specific text rendering optimization */
+@supports (-webkit-font-smoothing: antialiased) {
+    body {
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    /* Prevent text blurriness during transforms in Chromium */
+    .panel-glass-hover,
+    .btn-premium,
+    .security-pillar-card,
+    [class*='transform'],
+    [class*='scale'],
+    [class*='rotate'] {
+        -webkit-font-smoothing: subpixel-antialiased;
+    }
+}
+
+/* Safari/WebKit specific fixes */
+@supports (-webkit-touch-callout: none) {
+    /* Safari-specific backdrop-filter optimization */
+    .glass,
+    .bg-gradient-glass-purple-teal,
+    .panel-glass-hover {
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+    }
+
+    /* Fix for Safari's paint flashing during animations */
+    .panel-glass-hover:hover,
+    .btn-premium:hover,
+    .security-pillar-card:hover {
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+    }
+
+    /* Safari 100vh fix - use -webkit-fill-available */
+    .min-h-screen,
+    .h-screen {
+        min-height: 100vh;
+        min-height: -webkit-fill-available;
+    }
+
+    /* Safari sticky positioning fix */
+    .sticky {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+}
+
+/* iOS Safari specific fixes */
+@supports (-webkit-overflow-scrolling: touch) {
+    /* Prevent iOS rubber-band scrolling issues */
+    body {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: none;
+    }
+
+    /* Fix for iOS Safari's momentum scrolling */
+    .overflow-y-auto,
+    .overflow-y-scroll {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    /* iOS tap highlight removal */
+    a,
+    button,
+    input,
+    select,
+    textarea {
+        -webkit-tap-highlight-color: transparent;
+    }
+}
+
+/* Firefox-specific fixes */
+@-moz-document url-prefix() {
+    /* Firefox scrollbar styling */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(110, 97, 133, 0.4) transparent;
+    }
+
+    /* Firefox-specific backdrop filter fallback */
+    .glass,
+    .bg-gradient-glass-purple-teal {
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .dark .glass,
+    .dark .bg-gradient-glass-purple-teal {
+        background: rgba(30, 20, 40, 0.9);
+    }
+
+    /* Firefox text rendering */
+    body {
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Firefox focus outline fix */
+    :focus-visible {
+        outline: 2px solid hsl(var(--primary));
+        outline-offset: 2px;
+    }
+
+    /* Firefox flexbox gap fallback */
+    .flex-gap-fallback {
+        margin: calc(-0.5rem);
+    }
+
+    .flex-gap-fallback > * {
+        margin: 0.5rem;
+    }
+}
+
+/* Webkit scrollbar styling (Chrome, Brave, Safari, Edge, Opera) */
+@supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(110, 97, 133, 0.3);
+        border-radius: 4px;
+        transition: background 0.2s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(110, 97, 133, 0.5);
+    }
+
+    /* Hide scrollbar on touch devices */
+    @media (hover: none) and (pointer: coarse) {
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}
+
+/* Edge-specific fixes */
+@supports (-ms-ime-align: auto) {
+    /* Edge-specific smooth scroll fix */
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+/* Safari gradient text fix */
+@supports (-webkit-background-clip: text) {
+    .text-gradient,
+    .text-gradient-primary,
+    .text-gradient-electric,
+    .text-gradient-glow,
+    .text-gradient-deep,
+    .text-gradient-medical,
+    .text-gradient-elegant {
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+/* Fallback for browsers that don't support gradient text */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .text-gradient,
+    .text-gradient-primary {
+        color: hsl(var(--primary));
+        background: none;
+    }
+}
+
+/* Print styles - universal browser support */
+@media print {
+    .glass,
+    .bg-gradient-glass-purple-teal,
+    .panel-glass-hover {
+        background: white !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    .btn-premium {
+        background: hsl(var(--primary)) !important;
+        color: white !important;
+    }
+
+    /* Remove animations for print */
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* High contrast mode support (all browsers) */
+@media (prefers-contrast: more) {
+    .glass,
+    .panel-glass-hover {
+        background: white;
+        border: 2px solid black;
+    }
+
+    .dark .glass,
+    .dark .panel-glass-hover {
+        background: black;
+        border: 2px solid white;
+    }
+
+    .text-gradient,
+    .text-gradient-primary {
+        -webkit-text-fill-color: currentColor;
+        color: hsl(var(--primary));
+        background: none;
+    }
+}
+
+/* Reduced transparency support (macOS, Windows) */
+@media (prefers-reduced-transparency: reduce) {
+    .glass,
+    .bg-gradient-glass-purple-teal,
+    .panel-glass-hover {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .dark .glass,
+    .dark .bg-gradient-glass-purple-teal,
+    .dark .panel-glass-hover {
+        background: rgba(30, 20, 40, 0.95);
+    }
+}
+
+/* Forced colors mode (Windows High Contrast) */
+@media (forced-colors: active) {
+    .glass,
+    .panel-glass-hover,
+    .btn-premium {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+    }
+
+    .btn-premium {
+        background: Highlight;
+        color: HighlightText;
+    }
+}
+
+/* Cross-browser transform performance hints */
+.transform-gpu {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    will-change: transform;
+}
+
+/* Cross-browser perspective container */
+.perspective-container {
+    perspective: 1000px;
+    -webkit-perspective: 1000px;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+}
+
+/* Cross-browser smooth transitions */
+.smooth-transition {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Cross-browser flexbox centering fallback */
+.flex-center {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+}
+
+/* Cross-browser sticky positioning */
+.sticky-top {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+}
+
+/* Vendor-prefixed animations for broader support */
+@-webkit-keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.animate-fadeIn {
+    -webkit-animation: fadeIn 0.3s ease-out;
+    animation: fadeIn 0.3s ease-out;
+}
+
 /* Button Effects with Montserrat Font - ENHANCED */
 .btn-premium {
     display: inline-flex;

@@ -1,10 +1,17 @@
-export const isSafari = () => {
+// ===========================================
+// Browser Detection Utilities
+// Optimized for cross-browser compatibility
+// ===========================================
+
+// Safari Detection
+export const isSafari = (): boolean => {
     if (typeof window === 'undefined') return false;
     const ua = window.navigator.userAgent;
     return /^((?!chrome|android).)*safari/i.test(ua);
 };
 
-export const isIOS = () => {
+// iOS Detection (iPhone, iPad, iPod)
+export const isIOS = (): boolean => {
     if (typeof window === 'undefined') return false;
     return (
         /iPad|iPhone|iPod/.test(navigator.userAgent) ||
@@ -12,19 +19,99 @@ export const isIOS = () => {
     );
 };
 
-export const isFirefox = () => {
+// Firefox Detection
+export const isFirefox = (): boolean => {
     if (typeof window === 'undefined') return false;
     return /Firefox/i.test(navigator.userAgent);
 };
 
-export const isMobile = () => {
+// Brave Browser Detection
+// Brave has a special navigator.brave object
+export const isBrave = async (): Promise<boolean> => {
+    if (typeof window === 'undefined') return false;
+    try {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const nav = navigator as any;
+        if (nav.brave && typeof nav.brave.isBrave === 'function') {
+            return await nav.brave.isBrave();
+        }
+        return false;
+    } catch {
+        return false;
+    }
+};
+
+// Synchronous Brave detection (less reliable but faster)
+export const isBraveSync = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const nav = navigator as any;
+    return nav.brave !== undefined;
+};
+
+// Chrome/Chromium Detection (includes Chrome, Brave, Edge Chromium, Opera)
+export const isChromium = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    const ua = navigator.userAgent;
+    // Check for chrome in user agent but exclude Edge (old) and Safari
+    return /Chrome/i.test(ua) && !/Edge\/|Edg\//.test(ua.split('Chrome')[0]);
+};
+
+// Google Chrome specifically (not Brave, Edge, or Opera)
+export const isChrome = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    const ua = navigator.userAgent;
+    // Check for Chrome but exclude Brave, Edge, and Opera
+    const isChromeBased = /Chrome\/\d+/i.test(ua);
+    const isBraveUA = /Brave/i.test(ua) || isBraveSync();
+    const isEdge = /Edg\//i.test(ua);
+    const isOpera = /OPR\//i.test(ua);
+    return isChromeBased && !isBraveUA && !isEdge && !isOpera && !isSafari();
+};
+
+// Microsoft Edge Detection (Chromium-based)
+export const isEdge = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return /Edg\//i.test(navigator.userAgent);
+};
+
+// Opera Detection
+export const isOpera = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return /OPR\//i.test(navigator.userAgent) || /Opera/i.test(navigator.userAgent);
+};
+
+// Mobile Device Detection
+export const isMobile = (): boolean => {
     if (typeof window === 'undefined') return false;
     return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
         navigator.userAgent
     );
 };
 
-export const supportsBackdropFilter = () => {
+// Android Detection
+export const isAndroid = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return /Android/i.test(navigator.userAgent);
+};
+
+// Touch Device Detection
+export const isTouchDevice = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return (
+        'ontouchstart' in window ||
+        navigator.maxTouchPoints > 0 ||
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (navigator as any).msMaxTouchPoints > 0
+    );
+};
+
+// ===========================================
+// CSS Feature Support Detection
+// ===========================================
+
+// Backdrop Filter Support
+export const supportsBackdropFilter = (): boolean => {
     if (typeof window === 'undefined') return false;
     return (
         CSS.supports('backdrop-filter', 'blur(10px)') ||
@@ -32,7 +119,58 @@ export const supportsBackdropFilter = () => {
     );
 };
 
-export const supportsWebP = () => {
+// CSS Grid Support
+export const supportsGrid = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return CSS.supports('display', 'grid');
+};
+
+// CSS Flexbox Gap Support
+export const supportsFlexGap = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return CSS.supports('gap', '1px');
+};
+
+// CSS Container Queries Support
+export const supportsContainerQueries = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return CSS.supports('container-type', 'inline-size');
+};
+
+// CSS :has() Selector Support
+export const supportsHasSelector = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    try {
+        return CSS.supports('selector(:has(*))');
+    } catch {
+        return false;
+    }
+};
+
+// CSS @property Support (for CSS Houdini)
+export const supportsCSSProperty = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return typeof CSS !== 'undefined' && 'registerProperty' in CSS;
+};
+
+// CSS aspect-ratio Support
+export const supportsAspectRatio = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return CSS.supports('aspect-ratio', '1 / 1');
+};
+
+// CSS color-mix Support
+export const supportsColorMix = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return CSS.supports('color', 'color-mix(in srgb, red, blue)');
+};
+
+// ===========================================
+// Media/Format Support Detection
+// ===========================================
+
+// WebP Image Support
+export const supportsWebP = (): Promise<boolean> => {
     return new Promise((resolve) => {
         if (typeof window === 'undefined') {
             resolve(false);
@@ -46,12 +184,132 @@ export const supportsWebP = () => {
     });
 };
 
-export const getViewportHeight = () => {
+// AVIF Image Support
+export const supportsAVIF = (): Promise<boolean> => {
+    return new Promise((resolve) => {
+        if (typeof window === 'undefined') {
+            resolve(false);
+            return;
+        }
+        const img = new Image();
+        img.onload = () => resolve(img.width === 1);
+        img.onerror = () => resolve(false);
+        img.src =
+            'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADybWV0YQAAAAAAAAAoaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAGxpYmF2aWYAAAAADnBpdG0AAAAAAAEAAAAeaWxvYwAAAABEAAABAAEAAAABAAABGgAAABcAAAAoaWluZgAAAAAAAQAAABppbmZlAgAAAAABAABhdjAxQ29sb3IAAAAAamlwcnAAAABLaXBjbwAAABRpc3BlAAAAAAAAAAEAAAABAAAAEHBpeGkAAAAAAwgICAAAAAxhdjFDgQAMAAAAABNjb2xybmNseAACAAIABoAAAAAXaXBtYQAAAAAAAAABAAEEAQKDBAAAAB9tZGF0EgAKBzgADlAgIGkyCR/wAABAAACvcA==';
+    });
+};
+
+// ===========================================
+// Viewport & Display Utilities
+// ===========================================
+
+// Get Viewport Height (accounts for mobile browser chrome)
+export const getViewportHeight = (): number => {
     if (typeof window === 'undefined') return 0;
     return window.visualViewport?.height || window.innerHeight;
 };
 
-export const prefersReducedMotion = () => {
+// Get Viewport Width
+export const getViewportWidth = (): number => {
+    if (typeof window === 'undefined') return 0;
+    return window.visualViewport?.width || window.innerWidth;
+};
+
+// Check if device has high DPI display
+export const isHighDPI = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return window.devicePixelRatio > 1;
+};
+
+// Check if device is in dark mode
+export const prefersDarkMode = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches;
+};
+
+// ===========================================
+// Accessibility Preferences
+// ===========================================
+
+// Reduced Motion Preference
+export const prefersReducedMotion = (): boolean => {
     if (typeof window === 'undefined') return false;
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
+
+// High Contrast Preference
+export const prefersHighContrast = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return (
+        window.matchMedia('(prefers-contrast: more)').matches ||
+        window.matchMedia('(-ms-high-contrast: active)').matches
+    );
+};
+
+// Reduced Transparency Preference
+export const prefersReducedTransparency = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+};
+
+// ===========================================
+// Browser Info Object
+// ===========================================
+
+export interface BrowserInfo {
+    isMobile: boolean;
+    isTouchDevice: boolean;
+    isIOS: boolean;
+    isAndroid: boolean;
+    isSafari: boolean;
+    isFirefox: boolean;
+    isChrome: boolean;
+    isChromium: boolean;
+    isEdge: boolean;
+    isOpera: boolean;
+    isBrave: boolean;
+    supportsBackdropFilter: boolean;
+    supportsGrid: boolean;
+    supportsFlexGap: boolean;
+    prefersReducedMotion: boolean;
+    prefersDarkMode: boolean;
+    isHighDPI: boolean;
+}
+
+// Get comprehensive browser info synchronously
+export const getBrowserInfo = (): BrowserInfo => {
+    return {
+        isMobile: isMobile(),
+        isTouchDevice: isTouchDevice(),
+        isIOS: isIOS(),
+        isAndroid: isAndroid(),
+        isSafari: isSafari(),
+        isFirefox: isFirefox(),
+        isChrome: isChrome(),
+        isChromium: isChromium(),
+        isEdge: isEdge(),
+        isOpera: isOpera(),
+        isBrave: isBraveSync(),
+        supportsBackdropFilter: supportsBackdropFilter(),
+        supportsGrid: supportsGrid(),
+        supportsFlexGap: supportsFlexGap(),
+        prefersReducedMotion: prefersReducedMotion(),
+        prefersDarkMode: prefersDarkMode(),
+        isHighDPI: isHighDPI(),
+    };
+};
+
+// Get browser name as string
+export const getBrowserName = (): string => {
+    if (typeof window === 'undefined') return 'unknown';
+
+    if (isBraveSync()) return 'Brave';
+    if (isEdge()) return 'Edge';
+    if (isOpera()) return 'Opera';
+    if (isFirefox()) return 'Firefox';
+    if (isSafari()) return 'Safari';
+    if (isChrome()) return 'Chrome';
+    if (isChromium()) return 'Chromium';
+
+    return 'unknown';
 };
