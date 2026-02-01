@@ -2,27 +2,8 @@ import { memo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { GalleryModal } from './GalleryModal';
-
-// Gallery images
-const galleryImages = [
-    '/Gallery/0fb9952b69426281e7a98.jpg',
-    '/Gallery/1920b85cf806417bdec25.jpg',
-    '/Gallery/1cefb993c068d640bfd95.jpg',
-    '/Gallery/206ff2747f59873cfdf66.jpg',
-    '/Gallery/2f88139868a6557fb4e19.jpg',
-    '/Gallery/32c28dd760ae031247a48.jpg',
-    '/Gallery/49e973b87f94376dd3326.jpg',
-    '/Gallery/5fc29fb995c82c6a8bfe2.jpg',
-    '/Gallery/68e8f744c2234fe33b914.jpg',
-    '/Gallery/6d5dff9765f1543116c39.jpg',
-    '/Gallery/81785a16a576aea1883f4.jpg',
-    '/Gallery/ce577e5a96d1b4e36b5e2.jpg',
-    '/Gallery/d1229029d3f80f9d1d2d4.jpg',
-    '/Gallery/ea806a71c525dc8c04e65.jpg',
-    '/Gallery/f443aa5400739abe91e85.jpg',
-    '/Gallery/fdf8f31f452adfaaa27e3.jpg',
-    '/Gallery/fe97df897999faefa0950.jpg',
-];
+import { galleryImages } from '../data/galleryImages';
+import BackgroundDecoration from './shared/BackgroundDecoration';
 
 const Gallery = memo(() => {
     const { t } = useTranslation();
@@ -42,14 +23,7 @@ const Gallery = memo(() => {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible">
-                    {/* Background Decorations - Copied from Hero */}
-                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-                        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
-                        <div
-                            className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
-                            style={{ animationDelay: '2s' }}
-                        />
-                    </div>
+                    <BackgroundDecoration variant="section" />
 
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         <motion.div

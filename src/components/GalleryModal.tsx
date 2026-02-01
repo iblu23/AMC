@@ -1,7 +1,8 @@
-import { useEffect, useState, useRef, useCallback } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, PanInfo } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useGalleryNavigation } from '../hooks/useGalleryNavigation';
 
 interface GalleryModalProps {
     images: string[];
@@ -11,55 +12,33 @@ interface GalleryModalProps {
 }
 
 export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryModalProps) => {
-    const [currentIndex, setCurrentIndex] = useState(initialIndex);
     const [mounted, setMounted] = useState(false);
-    const [direction, setDirection] = useState(0);
     const modalRef = useRef<HTMLDivElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
     const closeButtonRef = useRef<HTMLButtonElement>(null);
 
+    const { currentIndex, direction, showNext, showPrev, handleDragEnd } = useGalleryNavigation({
+        totalImages: images.length,
+        initialIndex,
+        isOpen,
+        enableKeyboardNav: false,
+    });
+
     useEffect(() => {
         setMounted(true);
         if (isOpen) {
-            setCurrentIndex(initialIndex);
-            // Store the currently focused element
             previousFocusRef.current = document.activeElement;
-            // Focus the modal
             setTimeout(() => closeButtonRef.current?.focus(), 100);
-            // Prevent body scroll
             document.body.style.overflow = 'hidden';
         }
 
         return () => {
             if (isOpen) {
                 document.body.style.overflow = '';
-                // Restore focus to the previously focused element
                 (previousFocusRef.current as HTMLElement)?.focus();
             }
         };
-    }, [isOpen, initialIndex]);
-
-    const showNext = useCallback(() => {
-        setDirection(1);
-        setCurrentIndex((prev) => (prev + 1) % images.length);
-    }, [images.length]);
-
-    const showPrev = useCallback(() => {
-        setDirection(-1);
-        setCurrentIndex((prev) => (prev - 1 + images.length) % images.length);
-    }, [images.length]);
-
-    const handleDragEnd = useCallback(
-        (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
-            const swipeThreshold = 50;
-            if (info.offset.x > swipeThreshold) {
-                showPrev();
-            } else if (info.offset.x < -swipeThreshold) {
-                showNext();
-            }
-        },
-        [showNext, showPrev]
-    );
+    }, [isOpen]);
 
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
