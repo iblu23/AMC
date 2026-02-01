@@ -148,12 +148,14 @@ const LandingHeader = memo(() => {
                                 )}
                             </button>
 
-                            <Link
-                                to="/kontakt"
-                                className="hidden md:flex btn-premium inline-flex items-center gap-2.5 self-start rounded-full bg-primary/80 px-5 py-4 text-base font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 whitespace-nowrap"
-                            >
-                                {t('buttons.bookAppointment')}
-                            </Link>
+                            <div className="cta-animated-border group hidden md:inline-block transition-transform duration-300 hover:scale-105">
+                                <Link
+                                    to="/kontakt"
+                                    className="btn-premium inline-flex items-center justify-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white/80 group-hover:text-white transition-colors duration-300 shadow-lg shadow-primary/20 min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30"
+                                >
+                                    {t('buttons.bookAppointment')}
+                                </Link>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -220,12 +222,14 @@ const LandingHeader = memo(() => {
                                     </button>
                                 ))}
                             </div>
-                            <Link
-                                to="/kontakt"
-                                className="w-full py-4 bg-primary text-white rounded-2xl text-lg font-bold text-center"
-                            >
-                                {t('buttons.bookAppointment')}
-                            </Link>
+                            <div className="cta-animated-border w-full">
+                                <Link
+                                    to="/kontakt"
+                                    className="block w-full py-4 bg-primary text-white rounded-2xl text-lg font-bold text-center"
+                                >
+                                    {t('buttons.bookAppointment')}
+                                </Link>
+                            </div>
                         </nav>
                     </div>
                 </div>

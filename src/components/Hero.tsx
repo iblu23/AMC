@@ -11,6 +11,7 @@ import {
     AestheticMedicineIcon,
     OrthopedicsIcon,
     AestheticGynecologyIcon,
+    LaryngologyIcon,
 } from './icons';
 
 // Fallback images
@@ -22,9 +23,7 @@ import aestheticGynecologyImg from '../../icons/aesthetic gynecology.png';
 
 const Hero = memo(() => {
     const { t } = useTranslation();
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [isMobile, setIsMobile] = useState(false);
-    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
     const specialties = [
         {
@@ -52,31 +51,20 @@ const Hero = memo(() => {
             image: aestheticGynecologyImg,
             labelKey: 'home.specialties.aestheticGynecology',
         },
+        {
+            IconComponent: LaryngologyIcon,
+            image: aestheticMedicineImg, // Fallback reusing existing image
+            labelKey: 'home.specialties.laryngology',
+        },
     ];
 
-    // Detect mobile and reduced motion preference
+    // Detect mobile for layout adjustments
     useEffect(() => {
         const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        const checkReducedMotion = () =>
-            setPrefersReducedMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-
         checkMobile();
-        checkReducedMotion();
-
         window.addEventListener('resize', checkMobile);
         return () => window.removeEventListener('resize', checkMobile);
     }, []);
-
-    // Auto-scroll carousel effect - disabled on mobile and reduced motion for performance
-    useEffect(() => {
-        if (isMobile || prefersReducedMotion) return;
-
-        const interval = setInterval(() => {
-            setCurrentIndex((prev) => (prev + 1) % specialties.length);
-        }, 3000);
-
-        return () => clearInterval(interval);
-    }, [specialties.length, isMobile, prefersReducedMotion]);
 
     return (
         <section
@@ -84,7 +72,7 @@ const Hero = memo(() => {
             className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent pt-32"
         >
             {/* Background Decorations */}
-            <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
+            <div className="absolute top-0 left-0 w-full h-full pointer-events-none hidden md:block">
                 <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
                 <div
                     className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
@@ -168,20 +156,24 @@ const Hero = memo(() => {
                                         transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
                                         className="relative flex flex-col sm:flex-row gap-3 sm:gap-6 justify-center items-stretch sm:items-center px-4 max-w-lg sm:max-w-none mx-auto"
                                     >
-                                        <MagneticButton
-                                            to="/kontakt"
-                                            variant="secondary"
-                                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30 hover:scale-105 transform"
-                                        >
-                                            {t('hero.primaryCta')}
-                                        </MagneticButton>
-                                        <MagneticButton
-                                            to="/nasze-centrum"
-                                            variant="secondary"
-                                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30 hover:scale-105 transform"
-                                        >
-                                            {t('hero.secondaryCta')}
-                                        </MagneticButton>
+                                        <div className="cta-animated-border group w-full sm:w-auto transition-transform duration-300 hover:scale-105">
+                                            <MagneticButton
+                                                to="/kontakt"
+                                                variant="secondary"
+                                                className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white/80 group-hover:text-white transition-colors duration-300 shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30"
+                                            >
+                                                {t('hero.primaryCta')}
+                                            </MagneticButton>
+                                        </div>
+                                        <div className="cta-animated-border group w-full sm:w-auto transition-transform duration-300 hover:scale-105">
+                                            <MagneticButton
+                                                to="/nasze-centrum"
+                                                variant="secondary"
+                                                className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-5 text-sm font-normal uppercase tracking-widest text-white/80 group-hover:text-white transition-colors duration-300 shadow-lg shadow-primary/20 w-full sm:w-auto min-w-[240px] text-center hover:bg-primary/90 hover:shadow-primary/30"
+                                            >
+                                                {t('hero.secondaryCta')}
+                                            </MagneticButton>
+                                        </div>
                                     </motion.div>
                                 </div>
                             </div>
@@ -192,59 +184,36 @@ const Hero = memo(() => {
                         initial={{ opacity: 0, y: 50 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 1, delay: 0.8, ease: 'easeOut' }}
-                        className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-6 max-w-6xl mx-auto px-2"
+                        className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6 max-w-7xl mx-auto px-2"
                         style={{ perspective: '1000px' }}
                     >
-                        {specialties.map((item, index) => {
-                            const isActive = index === currentIndex;
-                            return (
-                                <Link key={item.labelKey} to="/zabiegi">
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 30, scale: 0.9 }}
-                                        animate={
-                                            !isMobile && !prefersReducedMotion
-                                                ? {
-                                                      opacity: 1,
-                                                      y: isActive ? -5 : 0,
-                                                      scale: isActive ? 1.08 : 1,
-                                                      rotateY: isActive ? [0, 8, -8, 0] : 0,
-                                                  }
-                                                : {
-                                                      opacity: 1,
-                                                      y: 0,
-                                                      scale: 1,
-                                                  }
-                                        }
-                                        transition={{
-                                            type: 'spring',
-                                            stiffness: 400,
-                                            damping: 25,
-                                            duration: 0.6,
-                                            delay: 0.8 + index * 0.1,
-                                            ease: 'easeOut',
-                                            rotateY: {
-                                                duration: 0.8,
-                                                ease: 'easeInOut',
-                                            },
-                                        }}
-                                        className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center gap-2 sm:gap-3 rounded-2xl sm:rounded-3xl px-2 sm:px-3 py-4 sm:py-5 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 min-h-[140px] sm:h-[169px] shadow-lg border border-primary/5 overflow-hidden"
+                        {specialties.map((item) => (
+                            <Link key={item.labelKey} to="/zabiegi" className="block h-full">
+                                <div
+                                    className="cta-animated-border w-full aspect-square"
+                                    style={{ borderRadius: '50%' }}
+                                >
+                                    <div
+                                        className="group relative bg-white md:bg-white/90 dark:bg-[#201526] md:dark:bg-[#201526]/90 backdrop-blur-none md:backdrop-blur-md flex flex-col items-center justify-center gap-2 rounded-full px-2 py-4 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 shadow-lg border border-primary/5 overflow-hidden w-full h-full"
+                                        style={{ borderRadius: 'inherit' }}
                                     >
                                         {/* Glow effect for icons */}
-                                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-[#9b7fb2]/15 to-accent/15 rounded-2xl sm:rounded-3xl blur-md opacity-50 transition-all duration-300" />
+                                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-[#9b7fb2]/15 to-accent/15 rounded-full blur-md opacity-50 transition-all duration-300" />
 
                                         {/* Gradient border for icons */}
-                                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-[#9b7fb2]/30 to-accent/30 dark:from-[#e2d5ec]/30 dark:via-[#b395ca]/30 dark:to-accent/30 rounded-2xl sm:rounded-3xl opacity-20 transition-all duration-300" />
+                                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-[#9b7fb2]/30 to-accent/30 dark:from-[#e2d5ec]/30 dark:via-[#b395ca]/30 dark:to-accent/30 rounded-full opacity-20 transition-all duration-300" />
 
                                         {/* Subtle gradient overlay */}
                                         <div className="absolute inset-0 bg-gradient-to-tl from-primary/3 via-transparent to-accent/3 pointer-events-none" />
 
-                                        <div className="relative w-16 h-16 sm:w-24 sm:h-24 rounded-xl sm:rounded-2xl overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 bg-white flex items-center justify-center">
-                                            {item.IconComponent !== undefined &&
-                                            !prefersReducedMotion ? (
-                                                <item.IconComponent
-                                                    isActive={isActive}
-                                                    isHovered={false}
-                                                />
+                                        <div className="relative w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 bg-white flex items-center justify-center">
+                                            {item.IconComponent !== undefined ? (
+                                                <div className="transform scale-75 sm:scale-90">
+                                                    <item.IconComponent
+                                                        isActive={false}
+                                                        isHovered={false}
+                                                    />
+                                                </div>
                                             ) : (
                                                 <img
                                                     src={item.image}
@@ -253,25 +222,14 @@ const Hero = memo(() => {
                                                 />
                                             )}
                                         </div>
-                                        <motion.p
-                                            className="text-center text-[10px] sm:text-xs font-medium tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors active:text-primary sm:group-hover:text-primary max-w-[200px] leading-tight min-h-[2.5rem] flex items-center justify-center px-1 sm:px-2"
-                                            initial={{ opacity: 0, y: 20, filter: 'blur(4px)' }}
-                                            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                                            transition={{
-                                                duration: 0.7,
-                                                delay: 1.4 + index * 0.1,
-                                                ease: 'easeOut',
-                                                type: 'spring',
-                                                stiffness: 350,
-                                            }}
-                                        >
+                                        <p className="text-center text-[9px] sm:text-[10px] font-medium tracking-tight uppercase text-[#5a4565] dark:text-slate-300 transition-colors active:text-primary sm:group-hover:text-primary max-w-[120px] leading-tight px-1">
                                             {t(item.labelKey)}
-                                        </motion.p>
-                                        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />
-                                    </motion.div>
-                                </Link>
-                            );
-                        })}
+                                        </p>
+                                        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />
+                                    </div>
+                                </div>
+                            </Link>
+                        ))}
                     </motion.div>
                 </div>
             </div>

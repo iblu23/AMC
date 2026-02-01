@@ -43,8 +43,14 @@ export const MagneticButton = memo(
 
         const handleMouseEnter = useCallback(() => {
             setIsHovered(true);
-            // Reduce particles on mobile: 2 instead of 4
-            const particleCount = isMobile ? 2 : 4;
+
+            // Disable particles on mobile for optimization
+            if (isMobile) {
+                setParticles([]);
+                return;
+            }
+
+            const particleCount = 4;
             const newParticles = Array.from({ length: particleCount }, (_, i) => ({
                 id: Date.now() + i,
                 x: Math.random() * 100 - 50,

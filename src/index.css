@@ -1023,3 +1023,196 @@ button {
         @apply bg-gradient-to-r from-indigo-600 to-purple-500 bg-clip-text text-transparent;
     }
 }
+
+/* ========================================
+   Hero Icon Panel Animated Border Effect
+   ======================================== */
+
+@property --gradient-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+}
+
+.hero-icon-panel {
+    position: relative;
+}
+
+.hero-icon-panel::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    background: conic-gradient(
+        from var(--gradient-angle),
+        rgba(147, 51, 234, 0.1) 0deg,
+        rgba(147, 51, 234, 0.1) 60deg,
+        rgba(255, 255, 255, 0.9) 120deg,
+        rgba(147, 51, 234, 0.1) 180deg,
+        rgba(147, 51, 234, 0.1) 240deg,
+        rgba(255, 255, 255, 0.9) 300deg,
+        rgba(147, 51, 234, 0.1) 360deg
+    );
+    border-radius: 1.5rem;
+    mask:
+        conic-gradient(#000 0 0) content-box exclude,
+        conic-gradient(#000 0 0);
+    -webkit-mask:
+        conic-gradient(#000 0 0) content-box exclude,
+        conic-gradient(#000 0 0);
+    animation: hero-border-spin 4s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* Responsive border-radius for mobile */
+@media (min-width: 640px) {
+    .hero-icon-panel::before {
+        border-radius: 1.875rem;
+    }
+}
+
+@keyframes hero-border-spin {
+    0% {
+        --gradient-angle: 0deg;
+    }
+
+    100% {
+        --gradient-angle: 360deg;
+    }
+}
+
+/* Dark mode variant with purple glow */
+.dark .hero-icon-panel::before {
+    background: conic-gradient(
+        from var(--gradient-angle),
+        rgba(226, 213, 236, 0.1) 0deg,
+        rgba(179, 149, 202, 0.1) 60deg,
+        rgba(255, 255, 255, 0.85) 120deg,
+        rgba(226, 213, 236, 0.1) 180deg,
+        rgba(179, 149, 202, 0.1) 240deg,
+        rgba(255, 255, 255, 0.85) 300deg,
+        rgba(226, 213, 236, 0.1) 360deg
+    );
+}
+
+/* Hover state: intensify the border */
+.hero-icon-panel:hover::before {
+    background: conic-gradient(
+        from var(--gradient-angle),
+        rgba(147, 51, 234, 0.2) 0deg,
+        rgba(147, 51, 234, 0.2) 60deg,
+        rgba(255, 255, 255, 1) 120deg,
+        rgba(147, 51, 234, 0.2) 180deg,
+        rgba(147, 51, 234, 0.2) 240deg,
+        rgba(255, 255, 255, 1) 300deg,
+        rgba(147, 51, 234, 0.2) 360deg
+    );
+    animation-duration: 2s;
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .hero-icon-panel::before {
+        animation: none;
+        background: linear-gradient(135deg, rgba(147, 51, 234, 0.3), rgba(255, 255, 255, 0.5));
+    }
+}
+
+/* CTA Button Animated Border Effect */
+.cta-animated-border {
+    position: relative;
+    display: inline-block;
+    border-radius: 9999px;
+}
+
+.cta-animated-border::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    background: conic-gradient(
+        from var(--gradient-angle),
+        rgba(255, 255, 255, 1) 0deg,
+        rgba(147, 51, 234, 0.15) 45deg,
+        rgba(255, 255, 255, 1) 90deg,
+        rgba(147, 51, 234, 0.15) 135deg,
+        rgba(255, 255, 255, 1) 180deg,
+        rgba(147, 51, 234, 0.15) 225deg,
+        rgba(255, 255, 255, 1) 270deg,
+        rgba(147, 51, 234, 0.15) 315deg,
+        rgba(255, 255, 255, 1) 360deg
+    );
+    border-radius: inherit;
+    mask:
+        conic-gradient(#000 0 0) content-box exclude,
+        conic-gradient(#000 0 0);
+    -webkit-mask:
+        conic-gradient(#000 0 0) content-box exclude,
+        conic-gradient(#000 0 0);
+    animation: hero-border-spin 4s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+    transform: translateZ(0);
+    /* Force GPU acceleration */
+    will-change: transform, --gradient-angle;
+}
+
+/* Mobile optimization: Disable expensive rotation animation */
+@media (max-width: 768px) {
+    .cta-animated-border::before {
+        animation: none;
+        background: conic-gradient(
+            from 45deg,
+            rgba(255, 255, 255, 1) 0deg,
+            rgba(147, 51, 234, 0.4) 45deg,
+            rgba(255, 255, 255, 1) 90deg,
+            rgba(147, 51, 234, 0.4) 135deg,
+            rgba(255, 255, 255, 1) 180deg,
+            rgba(147, 51, 234, 0.4) 225deg,
+            rgba(255, 255, 255, 1) 270deg,
+            rgba(147, 51, 234, 0.4) 315deg,
+            rgba(255, 255, 255, 1) 360deg
+        );
+    }
+}
+
+.cta-animated-border:hover::before {
+    background: conic-gradient(
+        from var(--gradient-angle),
+        rgba(255, 255, 255, 1) 0deg,
+        rgba(147, 51, 234, 0.3) 45deg,
+        rgba(255, 255, 255, 1) 90deg,
+        rgba(147, 51, 234, 0.3) 135deg,
+        rgba(255, 255, 255, 1) 180deg,
+        rgba(147, 51, 234, 0.3) 225deg,
+        rgba(255, 255, 255, 1) 270deg,
+        rgba(147, 51, 234, 0.3) 315deg,
+        rgba(255, 255, 255, 1) 360deg
+    );
+    animation-duration: 2s;
+}
+
+/* Dark mode variant for CTA buttons */
+.dark .cta-animated-border::before {
+    background: conic-gradient(
+        from var(--gradient-angle),
+        rgba(255, 255, 255, 0.9) 0deg,
+        rgba(179, 149, 202, 0.15) 45deg,
+        rgba(255, 255, 255, 0.9) 90deg,
+        rgba(179, 149, 202, 0.15) 135deg,
+        rgba(255, 255, 255, 0.9) 180deg,
+        rgba(179, 149, 202, 0.15) 225deg,
+        rgba(255, 255, 255, 0.9) 270deg,
+        rgba(179, 149, 202, 0.15) 315deg,
+        rgba(255, 255, 255, 0.9) 360deg
+    );
+}
+
+/* Reduced motion for CTA buttons */
+@media (prefers-reduced-motion: reduce) {
+    .cta-animated-border::before {
+        animation: none;
+        background: linear-gradient(135deg, rgba(147, 51, 234, 0.4), rgba(255, 255, 255, 0.6));
+    }
+}

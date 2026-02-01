@@ -64,3 +64,4 @@ export { GeneralSurgeryIcon } from './GeneralSurgeryIcon';
 export { AestheticMedicineIcon } from './AestheticMedicineIcon';
 export { OrthopedicsIcon } from './OrthopedicsIcon';
 export { AestheticGynecologyIcon } from './AestheticGynecologyIcon';
+export { LaryngologyIcon } from './LaryngologyIcon';
