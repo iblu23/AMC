@@ -1,0 +1,316 @@
+import js from '@eslint/js';
+import globals from 'globals';
+import reactHooks from 'eslint-plugin-react-hooks';
+import reactRefresh from 'eslint-plugin-react-refresh';
+import react from 'eslint-plugin-react';
+import tseslint from '@typescript-eslint/eslint-plugin';
+import tsparser from '@typescript-eslint/parser';
+
+export default [
+    // Global ignores
+    {
+        ignores: [
+            'dist/**',
+            'node_modules/**',
+            'build/**',
+            'coverage/**',
+            'storybook-static/**',
+            '.vercel/**',
+            '.vscode/**',
+            '.idea/**',
+            'venv/**',
+            'public/sw.js',
+            '**/*.d.ts',
+            '**/*.d.js',
+            'cursor-windsurf-ai-bypass/**',
+        ],
+    },
+
+    // Base configuration for all files
+    js.configs.recommended,
+
+    // TypeScript configuration
+    {
+        files: ['**/*.{ts,tsx}'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            parser: tsparser,
+            parserOptions: {
+                ecmaFeatures: {
+                    jsx: true,
+                },
+            },
+            globals: {
+                ...globals.browser,
+                ...globals.es2022,
+                ...globals.node,
+            },
+        },
+        plugins: {
+            '@typescript-eslint': tseslint,
+        },
+        rules: {
+            // Override base rules for TypeScript
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': [
+                'error',
+                {
+                    argsIgnorePattern: '^_',
+                    varsIgnorePattern: '^_',
+                },
+            ],
+            '@typescript-eslint/no-explicit-any': 'warn',
+            'no-undef': 'off', // TypeScript handles this
+        },
+    },
+
+    // React configuration
+    {
+        files: ['**/*.{jsx,tsx}'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            globals: {
+                ...globals.browser,
+                ...globals.es2022,
+            },
+            parserOptions: {
+                ecmaFeatures: {
+                    jsx: true,
+                },
+            },
+        },
+        plugins: {
+            react,
+            'react-hooks': reactHooks,
+            'react-refresh': reactRefresh,
+        },
+        settings: {
+            react: {
+                version: 'detect',
+            },
+        },
+        rules: {
+            // React rules
+            'react/react-in-jsx-scope': 'off',
+            'react/prop-types': 'off',
+            'react/display-name': 'warn',
+            'react/jsx-key': 'error',
+            'react/jsx-no-duplicate-props': 'error',
+            'react/jsx-no-undef': 'error',
+            'react/jsx-uses-vars': 'error',
+            'react/no-children-prop': 'error',
+            'react/no-danger-with-children': 'error',
+            'react/no-deprecated': 'warn',
+            'react/no-direct-mutation-state': 'error',
+            'react/no-find-dom-node': 'error',
+            'react/no-is-mounted': 'error',
+            'react/no-render-return-value': 'error',
+            'react/no-string-refs': 'error',
+            'react/no-unescaped-entities': 'warn',
+            'react/no-unknown-property': [
+                'error',
+                {
+                    ignore: [
+                        // Three.js properties
+                        'intensity',
+                        'position',
+                        'rotation',
+                        'castShadow',
+                        'receiveShadow',
+                        'shadow-mapSize-width',
+                        'shadow-mapSize-height',
+                        'shadow-mapSize',
+                        'angle',
+                        'penumbra',
+                        'decay',
+                        'distance',
+                        'args',
+                        'attach',
+                        'transparent',
+                        'opacity',
+                        'blending',
+                        'side',
+                        'roughness',
+                        'metalness',
+                        'emissive',
+                        'emissiveIntensity',
+                        'map',
+                        'normalMap',
+                        'displacementMap',
+                        'color',
+                        'transmission',
+                        'thickness',
+                        'geometry',
+                        'material',
+                        'vertexColors',
+                        'sizeAttenuation',
+                        'depthWrite',
+                        'count',
+                        'itemSize',
+                        'array',
+                        'object',
+                        'dispose',
+                        'fog',
+                        'wireframe',
+                        'flatShading',
+                        'visible',
+                        'frustumCulled',
+                    ],
+                },
+            ],
+            'react/require-render-return': 'error',
+
+            // React Hooks
+            ...reactHooks.configs.recommended.rules,
+
+            // React Refresh
+            'react-refresh/only-export-components': [
+                'warn',
+                {
+                    allowConstantExport: true,
+                },
+            ],
+        },
+    },
+
+    // Configuration files and scripts
+    {
+        files: [
+            'vite.config.{js,ts}',
+            'vitest.config.{js,ts}',
+            'tailwind.config.js',
+            'postcss.config.js',
+            'eslint.config.js',
+            '**/*.config.{js,ts,mjs,cjs}',
+            'scripts/**/*.{js,ts,mjs,cjs}',
+        ],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            globals: {
+                ...globals.node,
+                ...globals.es2022,
+            },
+        },
+        rules: {
+            'no-console': 'off',
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-explicit-any': 'off',
+        },
+    },
+
+    // Test files
+    {
+        files: [
+            '**/*.test.{js,jsx,ts,tsx}',
+            '**/*.spec.{js,jsx,ts,tsx}',
+            '**/__tests__/**/*.{js,jsx,ts,tsx}',
+        ],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            parser: tsparser,
+            parserOptions: {
+                ecmaFeatures: {
+                    jsx: true,
+                },
+                project: null,
+            },
+            globals: {
+                ...globals.browser,
+                ...globals.es2022,
+                ...globals.jest,
+                describe: 'readonly',
+                it: 'readonly',
+                test: 'readonly',
+                expect: 'readonly',
+                beforeEach: 'readonly',
+                afterEach: 'readonly',
+                beforeAll: 'readonly',
+                afterAll: 'readonly',
+                vi: 'readonly',
+            },
+        },
+        plugins: {
+            '@typescript-eslint': tseslint,
+        },
+        rules: {
+            'no-console': 'off',
+            '@typescript-eslint/no-explicit-any': 'off',
+            '@typescript-eslint/no-non-null-assertion': 'off',
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': 'off',
+        },
+    },
+
+    // Storybook files
+    {
+        files: ['**/*.stories.{js,jsx,ts,tsx}', '.storybook/**/*.{js,ts}'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            parser: tsparser,
+            parserOptions: {
+                ecmaFeatures: {
+                    jsx: true,
+                },
+                project: null,
+            },
+            globals: {
+                ...globals.browser,
+                ...globals.es2022,
+                ...globals.node,
+            },
+        },
+        plugins: {
+            '@typescript-eslint': tseslint,
+        },
+        rules: {
+            'no-console': 'off',
+            '@typescript-eslint/no-explicit-any': 'off',
+            'react-refresh/only-export-components': 'off',
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': 'off',
+        },
+    },
+
+    // General code quality rules
+    {
+        files: ['**/*.{js,jsx,ts,tsx}'],
+        rules: {
+            'no-console': 'off',
+            'no-debugger': 'error',
+            'no-alert': 'warn',
+            'no-var': 'error',
+            'prefer-const': 'error',
+            'no-duplicate-imports': 'error',
+            semi: ['error', 'always'],
+            quotes: ['warn', 'single', { avoidEscape: true }],
+            'jsx-quotes': ['warn', 'prefer-double'],
+            'comma-dangle': ['warn', 'only-multiline'],
+            'no-eval': 'error',
+            'no-implied-eval': 'error',
+            'no-new-func': 'error',
+            'no-script-url': 'error',
+        },
+    },
+
+    // Disable problematic rules for specific files
+    {
+        files: [
+            'src/utils/**/*.{ts,tsx}',
+            'src/components/ErrorBoundary.tsx',
+            'src/components/3d/**/*.{js,jsx,ts,tsx}',
+            'src/hooks/useReducedMotion.ts',
+        ],
+        rules: {
+            'no-alert': 'off',
+            'no-unused-vars': 'off',
+            '@typescript-eslint/no-unused-vars': 'off',
+            '@typescript-eslint/no-explicit-any': 'off',
+            'react-refresh/only-export-components': 'off',
+        },
+    },
+];

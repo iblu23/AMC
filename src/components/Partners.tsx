@@ -111,7 +111,8 @@ const Partners = () => {
                 <div
                     className="absolute top-1/2 right-1/4 w-96 h-96 rounded-full -translate-y-1/2"
                     style={{
-                        background: `radial-gradient(circle, rgba(179, 149, 202, 0.2), transparent 70%)`,
+                        background:
+                            'radial-gradient(circle, rgba(179, 149, 202, 0.2), transparent 70%)',
                         filter: 'blur(80px)',
                     }}
                 />

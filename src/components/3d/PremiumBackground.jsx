@@ -1,6 +1,6 @@
 /* eslint-disable react/no-unknown-property */
 import React, { useRef, useMemo, Suspense, useEffect, useState } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { usePerformanceMode } from '../../hooks/useReducedMotion';
@@ -9,7 +9,7 @@ import { usePerformanceMode } from '../../hooks/useReducedMotion';
 const waveVertexShader = `
   varying vec2 vUv;
   varying vec3 vPosition;
-  
+
   void main() {
     vUv = uv;
     vPosition = position;
@@ -30,12 +30,12 @@ const waveFragmentShader = `
   uniform float uWaveOffset;
   uniform float uWaveScale;
   uniform float uLineThickness;
-  
+
   // Smooth noise function
   vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec2 mod289(vec2 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
   vec3 permute(vec3 x) { return mod289(((x*34.0)+1.0)*x); }
-  
+
   float snoise(vec2 v) {
     const vec4 C = vec4(0.211324865405187, 0.366025403784439,
                        -0.577350269189626, 0.024390243902439);
@@ -59,63 +59,63 @@ const waveFragmentShader = `
     g.yz = a0.yz * x12.xz + h.yz * x12.yw;
     return 130.0 * dot(m, g);
   }
-  
+
   void main() {
     vec2 uv = vUv;
-    
+
     // Create flowing wave pattern with multiple layers
     float time = uTime * 0.15;
-    
+
     // Create curved wave distortion
     float distortX = snoise(vec2(uv.y * 2.0 + uWaveOffset, time * 0.3)) * 0.3;
     float distortY = snoise(vec2(uv.x * 1.5 + uWaveOffset * 2.0, time * 0.4)) * 0.2;
-    
+
     // Map UV to create flowing diagonal wave pattern
     vec2 waveUv = uv;
     waveUv.x += distortX + uv.y * 0.5;
     waveUv.y += distortY;
-    
+
     // Create multiple wave layers
     float wave1 = sin(waveUv.x * uWaveScale + waveUv.y * 3.0 + time * 0.5 + uWaveOffset) * 0.5 + 0.5;
     float wave2 = sin(waveUv.x * uWaveScale * 0.7 + waveUv.y * 2.5 - time * 0.3 + uWaveOffset * 1.5) * 0.5 + 0.5;
     float wave3 = sin(waveUv.x * uWaveScale * 1.3 + waveUv.y * 3.5 + time * 0.4 + uWaveOffset * 0.7) * 0.5 + 0.5;
-    
+
     // Create contour line effect from waves
     float lineFreq = 12.0;
     float line1 = abs(fract(wave1 * lineFreq) - 0.5) * 2.0;
     float line2 = abs(fract(wave2 * lineFreq * 0.8) - 0.5) * 2.0;
     float line3 = abs(fract(wave3 * lineFreq * 0.6) - 0.5) * 2.0;
-    
+
     // Smooth line thickness
     float thickness = uLineThickness;
     line1 = smoothstep(0.0, thickness, line1);
     line2 = smoothstep(0.0, thickness * 0.8, line2);
     line3 = smoothstep(0.0, thickness * 0.6, line3);
-    
+
     // Combine waves for color gradient zones
     float combinedWave = (wave1 + wave2 + wave3) / 3.0;
-    
+
     // Color based on wave position (inverted - light base, dark accents)
     vec3 color = uColorLight; // Start with light (white/cream)
-    
+
     // Add mid-tones in wave valleys
     color = mix(color, uColorMid, (1.0 - combinedWave) * 0.6);
-    
+
     // Add dark accents in the deepest parts
     color = mix(color, uColorDark, pow(1.0 - combinedWave, 3.0) * 0.4);
-    
+
     // Apply line overlay (subtle dark lines)
     float lineOverlay = (line1 * 0.3 + line2 * 0.25 + line3 * 0.2);
     color = mix(color, uColorDark, (1.0 - lineOverlay) * 0.15);
-    
+
     // Add subtle highlight on wave peaks
     float highlight = pow(combinedWave, 2.0) * 0.3;
     color = mix(color, uColorLight, highlight);
-    
+
     // Edge fade for smooth blending
     float edgeFade = smoothstep(0.0, 0.15, uv.x) * smoothstep(1.0, 0.85, uv.x);
     edgeFade *= smoothstep(0.0, 0.15, uv.y) * smoothstep(1.0, 0.85, uv.y);
-    
+
     gl_FragColor = vec4(color, uOpacity * edgeFade);
   }
 `;
@@ -180,7 +180,7 @@ export const PremiumBackground = () => {
     const [hasError, setHasError] = React.useState(false);
     const [isSupported, setIsSupported] = React.useState(true);
     const { isMobile } = usePerformanceMode();
-    const [canvasKey, setCanvasKey] = React.useState(0);
+    const [canvasKey, _setCanvasKey] = useState(0);
 
     useEffect(() => {
         setMounted(true);
@@ -390,7 +390,8 @@ export const PremiumBackground = () => {
             <div
                 className="absolute inset-0 opacity-[0.02] pointer-events-none mix-blend-overlay"
                 style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`,
+                    backgroundImage:
+                        "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E\")",
                 }}
             />
         </div>

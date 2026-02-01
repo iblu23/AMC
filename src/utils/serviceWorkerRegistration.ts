@@ -22,8 +22,10 @@ export const registerServiceWorker = async () => {
             return registration;
         } catch (error) {
             console.error('Service Worker registration failed:', error);
+            return undefined;
         }
     }
+    return undefined;
 };
 
 export const unregisterServiceWorker = async () => {

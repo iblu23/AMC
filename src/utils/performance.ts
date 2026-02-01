@@ -70,7 +70,7 @@ export class PerformanceMonitor {
             });
             paintObserver.observe({ entryTypes: ['paint'] });
             this.observers.push(paintObserver);
-        } catch (e) {
+        } catch (_e) {
             console.warn('Paint observer not supported');
         }
 
@@ -86,7 +86,7 @@ export class PerformanceMonitor {
             });
             lcpObserver.observe({ entryTypes: ['largest-contentful-paint'] });
             this.observers.push(lcpObserver);
-        } catch (e) {
+        } catch (_e) {
             console.warn('LCP observer not supported');
         }
 
@@ -106,7 +106,7 @@ export class PerformanceMonitor {
             });
             clsObserver.observe({ entryTypes: ['layout-shift'] });
             this.observers.push(clsObserver);
-        } catch (e) {
+        } catch (_e) {
             console.warn('CLS observer not supported');
         }
 
@@ -122,7 +122,7 @@ export class PerformanceMonitor {
             });
             fidObserver.observe({ entryTypes: ['first-input'] });
             this.observers.push(fidObserver);
-        } catch (e) {
+        } catch (_e) {
             console.warn('FID observer not supported');
         }
     }

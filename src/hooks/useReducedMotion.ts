@@ -78,6 +78,7 @@ export const useLowPowerMode = (): boolean => {
                 };
             } catch {
                 // Battery API not available
+                return undefined;
             }
         };
 

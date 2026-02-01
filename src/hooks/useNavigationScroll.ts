@@ -37,7 +37,7 @@ export const useNavigationScroll = ({
         clientHeight: 0,
     });
     const [isHovering, setIsHovering] = useState(false);
-    const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+    const scrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const touchStartY = useRef(0);
     const isDragging = useRef(false);
 

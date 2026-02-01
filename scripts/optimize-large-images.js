@@ -87,7 +87,7 @@ async function aggressiveOptimize(filePath) {
 
             if (pngSize < originalSize) {
                 await rename(tempPath, filePath);
-                console.log(`✅ Optimized PNG in place`);
+                console.log('✅ Optimized PNG in place');
                 return {
                     original: originalSize,
                     optimized: pngSize,

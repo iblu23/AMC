@@ -71,7 +71,9 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
                 {/* Loading placeholder with blur effect */}
                 {!loaded && !error && (
                     <div
-                        className={`absolute inset-0 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 animate-pulse`}
+                        className={
+                            'absolute inset-0 bg-gradient-to-br from-slate-200 to-slate-300 dark:from-slate-700 dark:to-slate-800 animate-pulse'
+                        }
                     >
                         <div className="absolute inset-0 backdrop-blur-sm" />
                     </div>

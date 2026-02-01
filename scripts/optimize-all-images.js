@@ -137,7 +137,7 @@ async function optimizeImage(filePath) {
         } else {
             // Keep original if optimized version is larger
             await rename(tempPath, filePath);
-            console.log(`⚠️  Kept original (optimization didn't reduce size)`);
+            console.log("⚠️  Kept original (optimization didn't reduce size)");
         }
     } catch (error) {
         console.error(`❌ Error optimizing ${path.basename(filePath)}:`, error.message);

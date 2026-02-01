@@ -61,5 +61,6 @@ export const useKeyboardNavigation = (options: UseKeyboardNavigationOptions): vo
             window.addEventListener('keydown', handleKeyDown);
             return () => window.removeEventListener('keydown', handleKeyDown);
         }
+        return undefined;
     }, [enabled, handleKeyDown]);
 };

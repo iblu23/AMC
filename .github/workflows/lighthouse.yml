@@ -1,43 +1,358 @@
-name: Lighthouse CI
+name: Lighthouse CI - Performance Monitoring
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    push:
+        branches: [main, develop]
+    pull_request:
+        branches: [main, develop]
+    schedule:
+        # Run performance audit daily at 6 AM UTC
+        - cron: '0 6 * * *'
+
+env:
+    NODE_VERSION: '22'
 
 jobs:
-  lighthouse:
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Build project
-        run: npm run build
-        
-      - name: Run Lighthouse CI
-        run: |
-          npm install -g @lhci/cli
-          lhci autorun --upload.target=temporary-public-storage
-        env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
-          
-      - name: Comment PR with Lighthouse results
+    lighthouse-audit:
+        runs-on: ubuntu-latest
+        strategy:
+            matrix:
+                device: [desktop, mobile]
+                page: [home, services, contact, about]
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ env.NODE_VERSION }}
+                  cache: 'npm'
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Build project
+              run: npm run build
+              env:
+                  NODE_ENV: production
+                  VITE_BUILD_TIMESTAMP: ${{ github.run_number }}
+
+            - name: Serve built application
+              run: |
+                  npx serve -s dist -p 3000 &
+                  SERVER_PID=$!
+                  echo "SERVER_PID=$SERVER_PID" >> $GITHUB_ENV
+                  sleep 5
+
+            - name: Install Lighthouse CI
+              run: npm install -g @lhci/cli@0.15.x
+
+            - name: Run Lighthouse CI
+              run: |
+                  lhci autorun \
+                    --config=lighthouserc.json \
+                    --upload.target=temporary-public-storage \
+                    --collect.settings.chromeFlags="--no-sandbox --headless" \
+                    --collect.settings.preset="${{ matrix.device }}" \
+                    --collect.url="http://localhost:3000"
+              env:
+                  LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+                  LHCI_BUILD_CONTEXT__CURRENT_HASH: ${{ github.sha }}
+                  LHCI_BUILD_CONTEXT__COMMIT_TIME: ${{ github.event.head_commit.timestamp }}
+                  LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.ref_name }}
+
+            - name: Stop server
+              if: always()
+              run: |
+                  if [ ! -z "$SERVER_PID" ]; then
+                    kill $SERVER_PID || true
+                  fi
+
+            - name: Parse Lighthouse results
+              if: always()
+              run: |
+                  if [ -f ".lighthouseci/manifest.json" ]; then
+                    # Extract key metrics
+                    node -e "
+                      const manifest = require('./.lighthouseci/manifest.json');
+                      const results = manifest[0];
+                      if (results && results.summary) {
+                        const metrics = {
+                          performance: results.summary.performance,
+                          accessibility: results.summary.accessibility,
+                          bestPractices: results.summary['best-practices'],
+                          seo: results.summary.seo,
+                          pwa: results.summary.pwa
+                        };
+                        console.log('LIGHTHOUSE_SCORES=' + JSON.stringify(metrics));
+                      }
+                    " >> $GITHUB_ENV
+                  fi
+
+            - name: Upload Lighthouse results
+              uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: lighthouse-results-${{ matrix.device }}-${{ matrix.page }}
+                  path: |
+                      .lighthouseci/
+                      lighthouse-*.html
+                      lighthouse-*.json
+                  retention-days: 30
+
+            - name: Comment PR with results
+              if: github.event_name == 'pull_request' && matrix.device == 'desktop' && matrix.page == 'home'
+              uses: actions/github-script@v7
+              with:
+                  script: |
+                      const fs = require('fs');
+
+                      // Check if manifest exists
+                      if (!fs.existsSync('.lighthouseci/manifest.json')) {
+                        console.log('No Lighthouse results found');
+                        return;
+                      }
+
+                      const manifest = JSON.parse(fs.readFileSync('.lighthouseci/manifest.json', 'utf8'));
+                      const results = manifest[0];
+
+                      if (!results || !results.summary) {
+                        console.log('No valid results in manifest');
+                        return;
+                      }
+
+                      const scores = results.summary;
+                      const formatScore = (score) => {
+                        const percentage = Math.round(score * 100);
+                        const emoji = percentage >= 90 ? '🟢' : percentage >= 50 ? '🟡' : '🔴';
+                        return `${emoji} ${percentage}`;
+                      };
+
+                      const comment = `## 🏃‍♂️ Lighthouse Performance Report
+
+                      | Metric | Score |
+                      |--------|-------|
+                      | Performance | ${formatScore(scores.performance)} |
+                      | Accessibility | ${formatScore(scores.accessibility)} |
+                      | Best Practices | ${formatScore(scores['best-practices'])} |
+                      | SEO | ${formatScore(scores.seo)} |
+                      | PWA | ${formatScore(scores.pwa)} |
+
+                      ### 📊 Core Web Vitals
+                      - **First Contentful Paint (FCP)**: Target < 1.8s
+                      - **Largest Contentful Paint (LCP)**: Target < 2.5s
+                      - **Cumulative Layout Shift (CLS)**: Target < 0.1
+                      - **First Input Delay (FID)**: Target < 100ms
+
+                      ### 🔗 Links
+                      - [Full Report](${results.url || 'Report generating...'})
+                      - [Build Details](https://github.com/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId})
+
+                      *Report generated for commit ${context.sha.substring(0, 7)} on ${new Date().toISOString()}*
+                      `;
+
+                      // Find existing comment
+                      const { data: comments } = await github.rest.issues.listComments({
+                        owner: context.repo.owner,
+                        repo: context.repo.repo,
+                        issue_number: context.issue.number
+                      });
+
+                      const existingComment = comments.find(c =>
+                        c.body.includes('🏃‍♂️ Lighthouse Performance Report')
+                      );
+
+                      if (existingComment) {
+                        // Update existing comment
+                        await github.rest.issues.updateComment({
+                          owner: context.repo.owner,
+                          repo: context.repo.repo,
+                          comment_id: existingComment.id,
+                          body: comment
+                        });
+                      } else {
+                        // Create new comment
+                        await github.rest.issues.createComment({
+                          owner: context.repo.owner,
+                          repo: context.repo.repo,
+                          issue_number: context.issue.number,
+                          body: comment
+                        });
+                      }
+
+    performance-regression-check:
+        runs-on: ubuntu-latest
+        needs: lighthouse-audit
         if: github.event_name == 'pull_request'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const results = JSON.parse(fs.readFileSync('.lighthouseci/manifest.json'));
-            // Add comment logic here
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Download Lighthouse results
+              uses: actions/download-artifact@v4
+              with:
+                  pattern: lighthouse-results-*
+                  merge-multiple: true
+
+            - name: Check for performance regressions
+              run: |
+                  node -e "
+                    const fs = require('fs');
+                    const path = require('path');
+
+                    // Performance thresholds
+                    const thresholds = {
+                      performance: 0.9,
+                      accessibility: 0.95,
+                      'best-practices': 0.9,
+                      seo: 0.95
+                    };
+
+                    let hasRegressions = false;
+
+                    // Check all manifest files
+                    const manifests = fs.readdirSync('.').filter(f => f.includes('manifest.json'));
+
+                    for (const manifestFile of manifests) {
+                      if (fs.existsSync(manifestFile)) {
+                        const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+                        const results = manifest[0];
+
+                        if (results && results.summary) {
+                          console.log('Checking scores for:', manifestFile);
+
+                          for (const [metric, threshold] of Object.entries(thresholds)) {
+                            const score = results.summary[metric];
+                            if (score < threshold) {
+                              console.error(\`❌ \${metric}: \${Math.round(score * 100)}% (threshold: \${Math.round(threshold * 100)}%)\`);
+                              hasRegressions = true;
+                            } else {
+                              console.log(\`✅ \${metric}: \${Math.round(score * 100)}%\`);
+                            }
+                          }
+                        }
+                      }
+                    }
+
+                    if (hasRegressions) {
+                      console.error('Performance regressions detected!');
+                      process.exit(1);
+                    } else {
+                      console.log('All performance checks passed! 🎉');
+                    }
+                  "
+
+    generate-performance-report:
+        runs-on: ubuntu-latest
+        needs: lighthouse-audit
+        if: github.ref == 'refs/heads/main'
+
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+
+            - name: Download all Lighthouse results
+              uses: actions/download-artifact@v4
+              with:
+                  pattern: lighthouse-results-*
+                  merge-multiple: true
+                  path: lighthouse-results/
+
+            - name: Generate performance dashboard
+              run: |
+                  mkdir -p performance-dashboard
+
+                  node -e "
+                    const fs = require('fs');
+                    const path = require('path');
+
+                    const results = [];
+                    const resultsDir = 'lighthouse-results';
+
+                    if (fs.existsSync(resultsDir)) {
+                      const files = fs.readdirSync(resultsDir);
+
+                      for (const file of files) {
+                        if (file.includes('manifest.json')) {
+                          const manifest = JSON.parse(fs.readFileSync(path.join(resultsDir, file), 'utf8'));
+                          if (manifest[0] && manifest[0].summary) {
+                            results.push({
+                              device: file.includes('mobile') ? 'mobile' : 'desktop',
+                              timestamp: new Date().toISOString(),
+                              scores: manifest[0].summary
+                            });
+                          }
+                        }
+                      }
+                    }
+
+                    // Generate HTML dashboard
+                    const html = \`
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                      <title>Performance Dashboard - AMC Website</title>
+                      <meta charset='utf-8'>
+                      <meta name='viewport' content='width=device-width, initial-scale=1'>
+                      <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .metric { margin: 10px 0; padding: 10px; border-radius: 5px; }
+                        .good { background-color: #d4edda; }
+                        .average { background-color: #fff3cd; }
+                        .poor { background-color: #f8d7da; }
+                        table { width: 100%; border-collapse: collapse; }
+                        th, td { padding: 10px; border: 1px solid #ddd; text-align: center; }
+                        th { background-color: #f8f9fa; }
+                      </style>
+                    </head>
+                    <body>
+                      <h1>🚀 AMC Website Performance Dashboard</h1>
+                      <p>Generated: \${new Date().toLocaleString()}</p>
+
+                      <h2>📊 Current Scores</h2>
+                      <table>
+                        <tr>
+                          <th>Device</th>
+                          <th>Performance</th>
+                          <th>Accessibility</th>
+                          <th>Best Practices</th>
+                          <th>SEO</th>
+                          <th>PWA</th>
+                        </tr>
+                        \${results.map(r => \`
+                        <tr>
+                          <td>\${r.device}</td>
+                          <td>\${Math.round(r.scores.performance * 100)}%</td>
+                          <td>\${Math.round(r.scores.accessibility * 100)}%</td>
+                          <td>\${Math.round(r.scores['best-practices'] * 100)}%</td>
+                          <td>\${Math.round(r.scores.seo * 100)}%</td>
+                          <td>\${Math.round(r.scores.pwa * 100)}%</td>
+                        </tr>
+                        \`).join('')}
+                      </table>
+
+                      <h2>🎯 Performance Targets</h2>
+                      <ul>
+                        <li>Performance: ≥ 90%</li>
+                        <li>Accessibility: ≥ 95%</li>
+                        <li>Best Practices: ≥ 90%</li>
+                        <li>SEO: ≥ 95%</li>
+                        <li>PWA: ≥ 80%</li>
+                      </ul>
+                    </body>
+                    </html>
+                    \`;
+
+                    fs.writeFileSync('performance-dashboard/index.html', html);
+                    console.log('Performance dashboard generated');
+                  "
+
+            - name: Upload performance dashboard
+              uses: actions/upload-artifact@v4
+              with:
+                  name: performance-dashboard
+                  path: performance-dashboard/
+                  retention-days: 90

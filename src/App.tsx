@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { useEffect, lazy, Suspense, memo } from 'react';
+import { useEffect, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import LandingHeader from './components/LandingHeader';
 import Footer from './components/Footer';
@@ -18,27 +18,35 @@ const Gallery = lazy(() => import('./pages/Gallery'));
 const Contact = lazy(() => import('./pages/Contact'));
 const NewsPage = lazy(() => import('./pages/NewsPage'));
 
-const PageLoader = memo(() => (
+// React 19 optimizes this automatically, no need for memo
+const PageLoader = () => (
     <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
             <div
                 className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-4"
                 role="status"
-                aria-label="Loading"
+                aria-label="Loading..."
             ></div>
             <p className="text-slate-600 dark:text-slate-400">Loading...</p>
         </div>
     </div>
-));
+);
 
 PageLoader.displayName = 'PageLoader';
 
-const ScrollToTop = memo(() => {
+// React 19 optimizes this automatically
+const ScrollToTop = () => {
     const { pathname } = useLocation();
 
-    // Scroll to top on route change
+    // Scroll to top on route change with improved timing
     useEffect(() => {
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        // Use requestAnimationFrame for better performance
+        const scrollToTop = () => {
+            requestAnimationFrame(() => {
+                window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            });
+        };
+        scrollToTop();
     }, [pathname]);
 
     // Scroll to top on initial page load/reload
@@ -48,11 +56,13 @@ const ScrollToTop = memo(() => {
             window.history.scrollRestoration = 'manual';
         }
         // Force scroll to top
-        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        requestAnimationFrame(() => {
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        });
     }, []);
 
     return null;
-});
+};
 
 ScrollToTop.displayName = 'ScrollToTop';
 
@@ -81,15 +91,19 @@ function App() {
                         </ErrorBoundary>
                         <LandingHeader />
                         <main id="main-content" tabIndex={-1} className="relative z-10">
-                            <ErrorBoundary>
+                            <ErrorBoundary
+                                resetOnPropsChange={true}
+                                onError={(error, errorInfo) => {
+                                    // Enhanced error reporting for production
+                                    console.error('App Error Boundary:', { error, errorInfo });
+                                }}
+                            >
                                 <Suspense fallback={<PageLoader />}>
                                     <Routes>
                                         <Route path="/" element={<Home />} />
                                         <Route path="/nasze-centrum" element={<OurCenter />} />
                                         <Route path="/zespol" element={<StaffPage />} />
-
                                         <Route path="/zabiegi" element={<Procedures />} />
-
                                         <Route path="/dla-pacjentow" element={<ForPatients />} />
                                         <Route path="/cennik" element={<PriceList />} />
                                         <Route path="/aktualnosci" element={<NewsPage />} />

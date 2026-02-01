@@ -297,6 +297,7 @@ const Services = memo(() => {
                 window.removeEventListener('mouseup', handleMouseUp);
             };
         }
+        return undefined;
     }, [isDragging, handleMouseMove, handleMouseUp]);
 
     // Touch drag listeners

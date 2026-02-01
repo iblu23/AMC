@@ -30,7 +30,6 @@ export const isFirefox = (): boolean => {
 export const isBrave = async (): Promise<boolean> => {
     if (typeof window === 'undefined') return false;
     try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const nav = navigator as any;
         if (nav.brave && typeof nav.brave.isBrave === 'function') {
             return await nav.brave.isBrave();
@@ -44,7 +43,7 @@ export const isBrave = async (): Promise<boolean> => {
 // Synchronous Brave detection (less reliable but faster)
 export const isBraveSync = (): boolean => {
     if (typeof window === 'undefined') return false;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
     const nav = navigator as any;
     return nav.brave !== undefined;
 };
@@ -101,7 +100,6 @@ export const isTouchDevice = (): boolean => {
     return (
         'ontouchstart' in window ||
         navigator.maxTouchPoints > 0 ||
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (navigator as any).msMaxTouchPoints > 0
     );
 };

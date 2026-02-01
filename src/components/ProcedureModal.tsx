@@ -59,6 +59,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
             window.addEventListener('keydown', handleEscapeKey);
             return () => window.removeEventListener('keydown', handleEscapeKey);
         }
+        return undefined;
     }, [selectedItem, handleEscapeKey]);
 
     if (!selectedItem || !mounted) return null;
