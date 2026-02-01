@@ -101,11 +101,44 @@ const Gallery = memo(() => {
                     </div>
                 </section>
 
-                {/* Gallery section - images removed */}
-                <div className="py-12 text-center">
-                    <p className="text-slate-600 dark:text-slate-300 text-lg">
-                        {t('gallery.comingSoon') || 'Gallery coming soon'}
-                    </p>
+                {/* Gallery Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 py-12">
+                    {[
+                        '/Gallery/0fb9952b69426281e7a98.jpg',
+                        '/Gallery/1920b85cf806417bdec25.jpg',
+                        '/Gallery/1cefb993c068d640bfd95.jpg',
+                        '/Gallery/206ff2747f59873cfdf66.jpg',
+                        '/Gallery/2f88139868a6557fb4e19.jpg',
+                        '/Gallery/32c28dd760ae031247a48.jpg',
+                        '/Gallery/49e973b87f94376dd3326.jpg',
+                        '/Gallery/5fc29fb995c82c6a8bfe2.jpg',
+                        '/Gallery/68e8f744c2234fe33b914.jpg',
+                        '/Gallery/6d5dff9765f1543116c39.jpg',
+                        '/Gallery/81785a16a576aea1883f4.jpg',
+                        '/Gallery/ce577e5a96d1b4e36b5e2.jpg',
+                        '/Gallery/d1229029d3f80f9d1d2d4.jpg',
+                        '/Gallery/ea806a71c525dc8c04e65.jpg',
+                        '/Gallery/f443aa5400739abe91e85.jpg',
+                        '/Gallery/fdf8f31f452adfaaa27e3.jpg',
+                        '/Gallery/fe97df897999faefa0950.jpg',
+                    ].map((src, index) => (
+                        <motion.div
+                            key={src}
+                            className="relative aspect-square rounded-xl overflow-hidden cursor-pointer group"
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.5, delay: index * 0.05 }}
+                            whileHover={{ scale: 1.02 }}
+                        >
+                            <img
+                                src={src}
+                                alt={`Gallery image ${index + 1}`}
+                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        </motion.div>
+                    ))}
                 </div>
             </div>
         </section>
