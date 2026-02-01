@@ -97,7 +97,7 @@ export default defineConfig({
                 },
             },
         },
-        chunkSizeWarningLimit: 500,
+        chunkSizeWarningLimit: 700,
         cssCodeSplit: true,
         sourcemap: false,
         assetsInlineLimit: 8192,
