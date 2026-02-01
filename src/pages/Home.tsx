@@ -12,7 +12,7 @@ const Home = memo(() => {
     const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
     const featuredImages = useMemo(() => {
-        const imports = import.meta.glob('../../Gallery/*.jpg', {
+        const imports = import.meta.glob('/Gallery/*.jpg', {
             eager: true,
             import: 'default',
         }) as Record<string, string>;

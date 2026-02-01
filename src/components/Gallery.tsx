@@ -9,7 +9,7 @@ const Gallery = memo(() => {
     const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
     const images = useMemo(() => {
-        const importedImages = import.meta.glob<string>('../../Gallery/*.jpg', {
+        const importedImages = import.meta.glob<string>('/Gallery/*.jpg', {
             eager: true,
             import: 'default',
         }) as Record<string, string>;

@@ -22,7 +22,7 @@ const OurCenterContent = () => {
         .map((segment) => segment.trim())
         .filter(Boolean);
 
-    const importedImages = import.meta.glob('../../Gallery/*.jpg', {
+    const importedImages = import.meta.glob('/Gallery/*.jpg', {
         eager: true,
         import: 'default',
     }) as Record<string, string>;

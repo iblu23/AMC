@@ -23,7 +23,7 @@ const StaffPage = () => {
         .filter(Boolean);
 
     const teamImages = useMemo(() => {
-        const imports = import.meta.glob('../../team/*.jpg', {
+        const imports = import.meta.glob('/team/*.jpg', {
             eager: true,
             import: 'default',
         }) as Record<string, string>;
