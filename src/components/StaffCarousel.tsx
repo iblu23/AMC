@@ -86,24 +86,6 @@ const PortraitCard = ({
         },
     };
 
-    // Glow ring animation
-    const glowVariants = {
-        hidden: {
-            opacity: 0,
-            scale: 0.8,
-        },
-        visible: {
-            opacity: [0, 1, 0.7],
-            scale: [0.8, 1.15, 1],
-            transition: {
-                duration: 1.5,
-                delay: waveDelay + 0.3,
-                ease: 'easeOut',
-                times: [0, 0.4, 1],
-            },
-        },
-    };
-
     // Info panel with dramatic slide-up
     const infoVariants = {
         hidden: {
@@ -125,23 +107,6 @@ const PortraitCard = ({
         },
     };
 
-    // Shimmer line animation
-    const shimmerVariants = {
-        hidden: {
-            x: '-100%',
-            opacity: 0,
-        },
-        visible: {
-            x: '200%',
-            opacity: [0, 1, 1, 0],
-            transition: {
-                duration: 1.2,
-                delay: waveDelay + 0.8,
-                ease: 'easeInOut',
-            },
-        },
-    };
-
     return (
         <motion.div
             ref={cardRef}
@@ -153,45 +118,13 @@ const PortraitCard = ({
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
-            {/* Outer glow ring - using project purple theme */}
-            <motion.div
-                className="absolute -inset-4 rounded-[50px] pointer-events-none"
-                style={{
-                    background: `linear-gradient(135deg, ${THEME.primary}, ${THEME.accent}, ${THEME.primaryLight})`,
-                    filter: 'blur(20px)',
-                }}
-                variants={glowVariants}
-            />
-
-            {/* Secondary pulsing glow */}
-            <motion.div
-                className="absolute -inset-2 rounded-[45px] pointer-events-none"
-                style={{
-                    background: `radial-gradient(ellipse at center, ${THEME.glow}, transparent 70%)`,
-                }}
-                animate={
-                    isInView
-                        ? {
-                              opacity: [0.3, 0.6, 0.3],
-                              scale: [1, 1.05, 1],
-                          }
-                        : {}
-                }
-                transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    delay: waveDelay + 1,
-                    ease: 'easeInOut',
-                }}
-            />
-
             <motion.div
                 className="h-[320px] sm:h-[379px] w-[260px] sm:w-[300px] rounded-[30px] sm:rounded-[40px] overflow-hidden relative cursor-pointer preserve-3d mx-auto"
                 style={{
                     transformStyle: 'preserve-3d',
                     boxShadow: isHovered
-                        ? `0 30px 60px -15px ${THEME.glow}, 0 0 80px ${THEME.glowLight}, inset 0 0 30px rgba(255,255,255,0.1)`
-                        : `0 20px 40px -10px rgba(0, 0, 0, 0.3), 0 0 40px ${THEME.glowLight}`,
+                        ? '0 30px 60px -15px rgba(0, 0, 0, 0.4)'
+                        : '0 20px 40px -10px rgba(0, 0, 0, 0.3)',
                     transition: 'box-shadow 0.5s ease, transform 0.5s ease',
                     transform: isHovered
                         ? 'translateY(-10px) scale(1.03)'
@@ -227,23 +160,13 @@ const PortraitCard = ({
                 />
 
                 {/* Inner content container */}
-                <div className="absolute inset-[2px] rounded-[38px] overflow-hidden bg-black">
-                    {/* Placeholder - no image */}
-                    <div className="portrait-image-container w-full h-full relative overflow-hidden bg-gradient-to-br from-primary/30 via-[#9b7fb2]/20 to-accent/30">
-                        {/* Decorative pattern */}
-                        <div className="absolute inset-0 opacity-20">
-                            <div className="absolute top-1/4 left-1/4 w-1/2 h-1/2 rounded-full bg-white/10" />
-                            <div className="absolute bottom-1/3 right-1/4 w-1/3 h-1/3 rounded-full bg-white/10" />
-                        </div>
-
-                        {/* Dramatic light sweep on entry */}
-                        <motion.div
-                            className="absolute inset-0 pointer-events-none"
-                            style={{
-                                background:
-                                    'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%)',
-                            }}
-                            variants={shimmerVariants}
+                <div className="absolute inset-[2px] rounded-[38px] overflow-hidden">
+                    {/* Portrait image */}
+                    <div className="portrait-image-container w-full h-full relative overflow-hidden">
+                        <img
+                            src={member.image}
+                            alt={member.name}
+                            className="w-full h-full object-cover"
                         />
 
                         {/* Vignette overlay with purple tint */}
@@ -255,36 +178,17 @@ const PortraitCard = ({
                         />
                     </div>
 
-                    {/* Name and title panel - spectacular slide-up */}
+                    {/* Name and title panel */}
                     <motion.div
                         className="absolute bottom-0 left-0 right-0 overflow-hidden portrait-info"
                         style={{
-                            background: `linear-gradient(to top, ${THEME.primaryDark}f5 0%, ${THEME.primaryDark}cc 60%, transparent 100%)`,
-                            backdropFilter: 'blur(10px)',
+                            background: `linear-gradient(to top, ${THEME.primaryDark}00 0%, ${THEME.primaryDark}00 100%)`,
+                            backdropFilter: 'blur(0px)',
                         }}
                         variants={infoVariants}
                     >
                         <div className="text-center p-4 pt-8">
-                            {/* Animated name with glow */}
-                            <motion.h3
-                                className="font-script text-lg font-semibold text-white relative"
-                                animate={
-                                    isInView
-                                        ? {
-                                              textShadow: [
-                                                  `0 0 20px ${THEME.glow}`,
-                                                  `0 0 30px ${THEME.accent}`,
-                                                  `0 0 15px ${THEME.glowLight}`,
-                                              ],
-                                          }
-                                        : {}
-                                }
-                                transition={{
-                                    duration: 2,
-                                    delay: waveDelay + 0.7,
-                                    times: [0, 0.3, 1],
-                                }}
-                            >
+                            <motion.h3 className="font-script text-lg font-semibold text-white relative">
                                 {member.name}
                             </motion.h3>
 
@@ -331,38 +235,9 @@ const PortraitCard = ({
 };
 
 export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const isInView = useInView(containerRef, { once: true, amount: 0.1 });
-
     return (
-        <div
-            ref={containerRef}
-            className="container min-h-[600px] sm:h-[150vh] sm:min-h-[900px] w-full max-h-[1200px] max-w-[1280px] flex justify-center items-center mx-auto p-4 sm:p-8 relative"
-        >
-            {/* Background ambient glow - project purple theme */}
-            <motion.div
-                className="absolute inset-0 pointer-events-none"
-                initial={{ opacity: 0 }}
-                animate={isInView ? { opacity: 1 } : {}}
-                transition={{ duration: 2 }}
-            >
-                <div
-                    className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full"
-                    style={{
-                        background: `radial-gradient(circle, ${THEME.glow}, transparent 70%)`,
-                        filter: 'blur(60px)',
-                    }}
-                />
-                <div
-                    className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full"
-                    style={{
-                        background: `radial-gradient(circle, ${THEME.glowLight}, transparent 70%)`,
-                        filter: 'blur(60px)',
-                    }}
-                />
-            </motion.div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-8 max-w-[1280px] mx-auto relative z-10">
+        <div className="container min-h-[600px] sm:h-[150vh] sm:min-h-[900px] w-full max-h-[1200px] max-w-[1280px] flex justify-center items-center mx-auto p-4 sm:p-8 relative">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-9 lg:gap-12 max-w-[1280px] mx-auto relative z-10">
                 {specialists.map((member, index) => (
                     <PortraitCard
                         key={`${member.name}-${index}`}
