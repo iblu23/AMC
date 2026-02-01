@@ -46,9 +46,12 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
             }
         }, [src, priority]);
 
-        // Generate modern format URLs
-        const webpSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.webp');
-        const avifSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.avif');
+        // Check if it's an external URL (don't generate modern formats for external images)
+        const isExternalUrl = src.startsWith('http://') || src.startsWith('https://');
+
+        // Generate modern format URLs only for local images
+        const webpSrc = isExternalUrl ? null : src.replace(/\.(jpg|jpeg|png)$/i, '.webp');
+        const avifSrc = isExternalUrl ? null : src.replace(/\.(jpg|jpeg|png)$/i, '.avif');
 
         const handleLoad = () => {
             if (!loadedRef.current) {
@@ -69,11 +72,11 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
                 style={aspectRatio ? { aspectRatio } : {}}
             >
                 <picture>
-                    {/* AVIF format - best compression */}
-                    <source srcSet={avifSrc} type="image/avif" />
+                    {/* AVIF format - best compression (only for local images) */}
+                    {avifSrc && <source srcSet={avifSrc} type="image/avif" />}
 
-                    {/* WebP format - good compression, wide support */}
-                    <source srcSet={webpSrc} type="image/webp" />
+                    {/* WebP format - good compression, wide support (only for local images) */}
+                    {webpSrc && <source srcSet={webpSrc} type="image/webp" />}
 
                     {/* Fallback to original format */}
                     <img
