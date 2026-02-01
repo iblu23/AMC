@@ -1,4 +1,4 @@
-import { useState, useEffect, ImgHTMLAttributes, forwardRef } from 'react';
+import { useState, useEffect, useRef, ImgHTMLAttributes, forwardRef } from 'react';
 
 interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'> {
     src: string;
@@ -22,18 +22,40 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
         const [loaded, setLoaded] = useState(false);
         const [error, setError] = useState(false);
         const [imageSrc, setImageSrc] = useState(src);
+        const loadedRef = useRef(false);
+
+        useEffect(() => {
+            // Reset loaded state when src changes
+            if (src !== imageSrc) {
+                setLoaded(false);
+                setError(false);
+                setImageSrc(src);
+                loadedRef.current = false;
+            }
+        }, [src, imageSrc]);
 
         useEffect(() => {
             // Preload priority images
             if (priority) {
                 const img = new Image();
                 img.src = src;
+                img.onload = () => {
+                    setLoaded(true);
+                    loadedRef.current = true;
+                };
             }
         }, [src, priority]);
 
         // Generate modern format URLs
         const webpSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.webp');
         const avifSrc = src.replace(/\.(jpg|jpeg|png)$/i, '.avif');
+
+        const handleLoad = () => {
+            if (!loadedRef.current) {
+                setLoaded(true);
+                loadedRef.current = true;
+            }
+        };
 
         const handleError = () => {
             setError(true);
@@ -58,11 +80,12 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
                         ref={ref}
                         src={imageSrc}
                         alt={alt}
-                        className={`${className} ${loaded ? 'opacity-100' : 'opacity-0'} transition-opacity duration-500 ease-in-out`}
+                        className={`${className} transition-opacity duration-300 ease-in-out`}
+                        style={{ opacity: loaded || loadedRef.current ? 1 : 0 }}
                         loading={priority ? 'eager' : 'lazy'}
                         decoding="async"
                         sizes={sizes}
-                        onLoad={() => setLoaded(true)}
+                        onLoad={handleLoad}
                         onError={handleError}
                         {...props}
                     />
