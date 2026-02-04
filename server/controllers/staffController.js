@@ -89,6 +89,7 @@ export const updateStaff = (req, res) => {
         }
 
         const { consultation_status } = req.body;
+        const newIsActive = is_active !== undefined ? (is_active === 'false' || is_active === false ? 0 : 1) : existing.is_active;
 
         db.prepare(`
       UPDATE staff SET 
@@ -105,7 +106,7 @@ export const updateStaff = (req, res) => {
             email !== undefined ? email : existing.email,
             phone !== undefined ? phone : existing.phone,
             order_index !== undefined ? order_index : existing.order_index,
-            is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active,
+            newIsActive,
             consultation_status !== undefined ? consultation_status : existing.consultation_status,
             req.params.id
         );

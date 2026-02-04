@@ -12,6 +12,9 @@ import bookingsRoutes from './bookings.js';
 import paymentsRoutes from './payments.js';
 import contactRoutes from './contact.js';
 import dataRoutes from './data.js';
+import proceduresRoutes from './procedures.js';
+import patientsRoutes from './patients.js';
+import dashboardRoutes from './dashboard.js';
 
 const router = express.Router();
 
@@ -30,6 +33,9 @@ router.use('/bookings', bookingsRoutes);
 router.use('/payments', paymentsRoutes);
 router.use('/contact', contactRoutes);
 router.use('/data', dataRoutes);
+router.use('/procedures', proceduresRoutes);
+router.use('/patients', patientsRoutes);
+router.use('/dashboard', dashboardRoutes);
 
 // API info endpoint
 router.get('/', authorizeGetApiInfo, enforceAuth, apiController.getApiInfo);

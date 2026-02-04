@@ -38,7 +38,7 @@ export default function NewsManager() {
       title: article.title,
       excerpt: article.excerpt || '',
       content: article.content,
-      is_published: article.is_published,
+      is_published: Boolean(article.is_published),
     });
     setImagePreview(article.image_url || null);
     setShowForm(true);
@@ -69,7 +69,7 @@ export default function NewsManager() {
       data.append('title', formData.title);
       data.append('excerpt', formData.excerpt);
       data.append('content', formData.content);
-      data.append('is_published', String(formData.is_published));
+      data.append('is_published', formData.is_published ? 'true' : 'false');
       if (imageFile) {
         data.append('image', imageFile);
       }

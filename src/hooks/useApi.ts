@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react';
-import { apiService, type ContactFormData, type DataItem, type ApiResponse } from '../services/api';
+import { useState, useCallback, useEffect } from 'react';
+import { apiService, type ContactFormData, type DataItem, type ApiResponse, type PriceCategory } from '../services/api';
 
 interface UseApiState<T> {
   data: T | null;
@@ -121,4 +121,40 @@ export function useHealthCheck() {
   }, []);
 
   return { healthy, checking, checkHealth };
+}
+
+export function usePriceList() {
+  const [state, setState] = useState<UseApiState<PriceCategory[]>>({
+    data: null,
+    loading: false,
+    error: null,
+  });
+
+  const fetchPriceList = useCallback(async () => {
+    setState(prev => ({ ...prev, loading: true, error: null }));
+    
+    try {
+      const response = await apiService.getPriceList();
+      setState({
+        data: response.data || null,
+        loading: false,
+        error: null,
+      });
+      return response;
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to fetch price list';
+      setState(prev => ({ ...prev, loading: false, error: errorMessage }));
+      throw error;
+    }
+  }, []);
+
+  // Auto-fetch on mount
+  useEffect(() => {
+    fetchPriceList();
+  }, [fetchPriceList]);
+
+  return {
+    ...state,
+    refetch: fetchPriceList,
+  };
 }

@@ -6,7 +6,7 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
   return (
-    <div className="min-h-screen bg-gray-100" style={{ paddingTop: '3cm' }}>
+    <div className="min-h-screen bg-gray-100">
       <ErrorBoundary>
         <main className="relative z-10">
           <ErrorBoundary

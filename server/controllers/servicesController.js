@@ -158,6 +158,9 @@ export const updateService = (req, res) => {
             image_url = getFileUrl(req.file.filename, 'services');
         }
 
+        const newIsActive = is_active !== undefined ? (is_active === 'false' || is_active === false ? 0 : 1) : existing.is_active;
+        const newRequiresConsultation = requires_consultation !== undefined ? (requires_consultation === 'false' || requires_consultation === false ? 0 : 1) : existing.requires_consultation;
+
         db.prepare(`
       UPDATE services SET 
         name = ?, description = ?, duration_minutes = ?, price = ?, 
@@ -171,8 +174,8 @@ export const updateService = (req, res) => {
             price !== undefined ? parseFloat(price) : existing.price,
             category !== undefined ? category : existing.category,
             image_url,
-            is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active,
-            requires_consultation !== undefined ? (requires_consultation ? 1 : 0) : existing.requires_consultation,
+            newIsActive,
+            newRequiresConsultation,
             req.params.id
         );
 

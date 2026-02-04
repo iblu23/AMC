@@ -57,6 +57,18 @@ const ScrollToTop = () => {
 
 ScrollToTop.displayName = 'ScrollToTop';
 
+// Component to conditionally render header
+function ConditionalHeader() {
+    const location = useLocation();
+    const isAdminRoute = location.pathname.startsWith('/admin');
+
+    if (isAdminRoute) {
+        return null;
+    }
+
+    return <LandingHeader />;
+}
+
 // Component to conditionally render Partners and Footer
 function PublicContent({ children }: { children: React.ReactNode }) {
     const location = useLocation();
@@ -131,7 +143,7 @@ function App() {
                         >
                             <PremiumBackground />
                         </ErrorBoundary>
-                        <LandingHeader />
+                        <ConditionalHeader />
                         <main id="main-content" tabIndex={-1} className="relative z-10">
                             <ErrorBoundary
                                 resetOnPropsChange={true}

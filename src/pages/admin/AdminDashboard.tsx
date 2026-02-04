@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { adminApi } from '../../services/adminApi';
-import { LayoutDashboard, Users, Newspaper, Image, Calendar, Settings, LogOut } from 'lucide-react';
+import { LayoutDashboard, Users, Newspaper, Image, Calendar, Settings, DollarSign, Stethoscope, UserCheck } from 'lucide-react';
 
 // Sub-components
 import AdminLayout from '../../components/AdminLayout';
@@ -10,31 +10,94 @@ import NewsManager from './NewsManager';
 import ImageManager from './ImageManager';
 import BookingManager from './BookingManager';
 import ServiceManager from './ServiceManager';
+import PriceManager from './PriceManager';
+import ProceduresManager from './ProceduresManager';
+import PatientsManager from './PatientsManager';
 
-type TabType = 'dashboard' | 'staff' | 'news' | 'images' | 'bookings' | 'services';
+type TabType = 'dashboard' | 'staff' | 'news' | 'images' | 'bookings' | 'services' | 'prices' | 'procedures' | 'patients';
 
 interface DashboardStats {
-  totalBookings: number;
-  pendingBookings: number;
-  totalStaff: number;
-  totalNews: number;
+  bookings: {
+    total: number;
+    pending: number;
+    confirmed: number;
+    completed: number;
+    today: number;
+  };
+  revenue: {
+    total: number;
+    last30Days: number;
+    last7Days: number;
+  };
+  counts: {
+    staff: number;
+    news: number;
+    services: number;
+    procedures: number;
+    patients: number;
+  };
+  patientBookings: {
+    total: number;
+    pending: number;
+    confirmed: number;
+  };
+  recentBookings: Array<{
+    id: number;
+    booking_reference: string;
+    customer_name: string;
+    booking_date: string;
+    booking_time: string;
+    status: string;
+    amount: number;
+    staff_name?: string;
+    service_name?: string;
+  }>;
+  upcomingToday: Array<{
+    id: number;
+    booking_reference: string;
+    customer_name: string;
+    booking_time: string;
+    status: string;
+    staff_name?: string;
+    service_name?: string;
+  }>;
+  bookingsByCategory: Array<{
+    category: string;
+    count: number;
+    revenue: number;
+  }>;
 }
 
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<TabType>('dashboard');
-  const [user, setUser] = useState<{ name: string; email: string; role: string } | null>(null);
-  const [stats, setStats] = useState<DashboardStats>({ totalBookings: 0, pendingBookings: 0, totalStaff: 0, totalNews: 0 });
+  const [user, setUser] = useState<{ id?: number; name: string; email: string; role: string } | null>(null);
+  const [stats, setStats] = useState<DashboardStats>({
+    bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
+    revenue: { total: 0, last30Days: 0, last7Days: 0 },
+    counts: { staff: 0, news: 0, services: 0, procedures: 0, patients: 0 },
+    patientBookings: { total: 0, pending: 0, confirmed: 0 },
+    recentBookings: [],
+    upcomingToday: [],
+    bookingsByCategory: [],
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     loadDashboard();
+    
+    // Timeout safeguard - force stop loading after 10 seconds
+    const timeoutId = setTimeout(() => {
+      setLoading(false);
+    }, 10000);
+    
+    return () => clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
     // Handle hash-based navigation
     const handleHashChange = () => {
       const hash = window.location.hash.slice(1);
-      if (hash && ['staff', 'news', 'images', 'bookings', 'services'].includes(hash)) {
+      if (hash && ['staff', 'news', 'images', 'bookings', 'services', 'prices', 'procedures', 'patients'].includes(hash)) {
         setActiveTab(hash as TabType);
       }
     };
@@ -50,10 +113,13 @@ export default function AdminDashboard() {
       setTimeout(() => {
         setUser({ id: 1, email: 'demo@amc.pl', name: 'Demo Admin', role: 'admin' });
         setStats({
-          totalStaff: 8,
-          totalNews: 15,
-          totalBookings: 42,
-          pendingBookings: 5,
+          bookings: { total: 42, pending: 5, confirmed: 30, completed: 7, today: 3 },
+          revenue: { total: 125000, last30Days: 45000, last7Days: 12000 },
+          counts: { staff: 8, news: 15, services: 25, procedures: 45, patients: 120 },
+          patientBookings: { total: 85, pending: 12, confirmed: 73 },
+          recentBookings: [],
+          upcomingToday: [],
+          bookingsByCategory: [],
         });
         setLoading(false);
       }, 500);
@@ -70,21 +136,24 @@ export default function AdminDashboard() {
         return;
       }
 
-      const [staffRes, newsRes, bookingsRes] = await Promise.all([
-        adminApi.getStaff().catch(() => ({ data: [] })),
-        adminApi.getNews(1, 100, false).catch(() => ({ data: [] })),
-        adminApi.getBookings({ limit: 100 }).catch(() => ({ data: [] })),
-      ]);
-
-      setStats({
-        totalStaff: staffRes.data?.length || 0,
-        totalNews: newsRes.data?.length || 0,
-        totalBookings: bookingsRes.data?.length || 0,
-        pendingBookings: bookingsRes.data?.filter((b: { status: string }) => b.status === 'pending').length || 0,
-      });
+      const dashboardStats = await adminApi.getDashboardStats();
+      if (dashboardStats.data) {
+        setStats(dashboardStats.data);
+      }
     } catch (error) {
       console.error('Failed to load dashboard:', error);
-      window.location.href = '/admin/login';
+      // Fallback to default stats instead of redirecting
+      setStats({
+        bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
+        revenue: { total: 0, last30Days: 0, last7Days: 0 },
+        counts: { staff: 0, news: 0, services: 0, procedures: 0, patients: 0 },
+        patientBookings: { total: 0, pending: 0, confirmed: 0 },
+        recentBookings: [],
+        upcomingToday: [],
+        bookingsByCategory: [],
+      });
+      // Don't redirect, allow user to see error and retry
+      alert('Failed to load dashboard data. Backend may be unavailable.');
     } finally {
       setLoading(false);
     }
@@ -98,10 +167,13 @@ export default function AdminDashboard() {
   const navItems = [
     { id: 'dashboard' as TabType, label: 'Dashboard', icon: LayoutDashboard },
     { id: 'bookings' as TabType, label: 'Rezerwacje', icon: Calendar },
+    { id: 'patients' as TabType, label: 'Pacjenci', icon: UserCheck },
     { id: 'staff' as TabType, label: 'Zespół', icon: Users },
+    { id: 'procedures' as TabType, label: 'Zabiegi', icon: Stethoscope },
+    { id: 'prices' as TabType, label: 'Cennik', icon: DollarSign },
+    { id: 'services' as TabType, label: 'Usługi', icon: Settings },
     { id: 'news' as TabType, label: 'Aktualności', icon: Newspaper },
     { id: 'images' as TabType, label: 'Galeria', icon: Image },
-    { id: 'services' as TabType, label: 'Usługi', icon: Settings },
   ];
 
   if (loading) {
@@ -170,6 +242,9 @@ export default function AdminDashboard() {
         {activeTab === 'images' && <ImageManager />}
         {activeTab === 'bookings' && <BookingManager />}
         {activeTab === 'services' && <ServiceManager />}
+        {activeTab === 'prices' && <PriceManager />}
+        {activeTab === 'procedures' && <ProceduresManager />}
+        {activeTab === 'patients' && <PatientsManager />}
       </main>
       </div>
     </AdminLayout>

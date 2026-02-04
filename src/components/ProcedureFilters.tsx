@@ -1,9 +1,28 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
-import { ProcedureCategory } from '../data/procedureData';
 import ProcedureCard from './ProcedureCard';
 import ProcedureIcon from './ProcedureIcon';
+
+interface ProcedureCategory {
+    key: string;
+    iconName: string;
+    iconColor: string;
+    subcategories?: ProcedureSubcategoryView[];
+    items?: ProcedureItemView[];
+}
+
+interface ProcedureSubcategoryView {
+    key: string;
+    items: ProcedureItemView[];
+}
+
+interface ProcedureItemView {
+    key: string;
+    image?: string;
+    name?: string;
+    description?: string;
+}
 
 interface ProcedureFiltersProps {
     categories: ProcedureCategory[];
@@ -15,8 +34,7 @@ interface ProcedureFiltersProps {
         e: React.MouseEvent,
         categoryKey: string,
         subCategoryKey: string | null,
-        itemKey: string,
-        t: (key: string, options?: { defaultValue?: string }) => string
+        itemKey: string
     ) => void;
 }
 
@@ -127,14 +145,14 @@ const ProcedureFilters = ({
                                                                                     sub.key
                                                                                 }
                                                                                 itemKey={item.key}
+                                                                                name={item.name}
                                                                                 image={item.image}
                                                                                 onClick={(e) =>
                                                                                     onProcedureClick(
                                                                                         e,
                                                                                         category.key,
                                                                                         sub.key,
-                                                                                        item.key,
-                                                                                        t
+                                                                                        item.key
                                                                                     )
                                                                                 }
                                                                             />
@@ -155,14 +173,14 @@ const ProcedureFilters = ({
                                                     categoryKey={category.key}
                                                     subCategoryKey={null}
                                                     itemKey={item.key}
+                                                    name={item.name}
                                                     image={item.image}
                                                     onClick={(e) =>
                                                         onProcedureClick(
                                                             e,
                                                             category.key,
                                                             null,
-                                                            item.key,
-                                                            t
+                                                            item.key
                                                         )
                                                     }
                                                 />

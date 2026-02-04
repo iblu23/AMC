@@ -1,35 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { usePriceList } from '../hooks/useApi';
 
 const Pricing = () => {
     const { t } = useTranslation();
-
-    const prices = [
-        {
-            category: t('pricing.categories.face'),
-            items: [
-                { name: t('pricing.items.deepPlane'), price: 'od 25 000 zł' },
-                { name: t('pricing.items.eyelids'), price: 'od 5 000 zł' },
-                { name: t('pricing.items.ears'), price: 'od 4 500 zł' },
-            ],
-        },
-        {
-            category: t('pricing.categories.breast'),
-            items: [
-                { name: t('pricing.items.implants'), price: 'od 18 000 zł' },
-                { name: t('pricing.items.lift'), price: 'od 15 000 zł' },
-                { name: t('pricing.items.reduction'), price: 'od 16 000 zł' },
-            ],
-        },
-        {
-            category: t('pricing.categories.body'),
-            items: [
-                { name: t('pricing.items.tummy'), price: 'od 18 000 zł' },
-                { name: t('pricing.items.lipo'), price: 'od 7 000 zł' },
-                { name: t('pricing.items.arms'), price: 'od 10 000 zł' },
-            ],
-        },
-    ];
+    const { data: prices, loading, error } = usePriceList();
 
     return (
         <section id="cennik" className="py-6 bg-background relative">
@@ -134,7 +109,17 @@ const Pricing = () => {
                 </section>
 
                 <div className="space-y-12">
-                    {prices.map((cat, idx) => (
+                    {loading && (
+                        <div className="text-center py-8">
+                            <div className="inline-block w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                        </div>
+                    )}
+                    {error && (
+                        <div className="text-center py-8 text-red-500">
+                            {error}
+                        </div>
+                    )}
+                    {prices && prices.map((cat, idx) => (
                         <div key={idx}>
                             <h3 className="text-2xl font-normal text-primary mb-6 border-b border-primary/10 pb-2">
                                 {cat.category}

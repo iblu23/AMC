@@ -42,7 +42,7 @@ export default function ServiceManager() {
       duration_minutes: service.duration_minutes,
       price: service.price,
       category: service.category || '',
-      requires_consultation: service.requires_consultation,
+      requires_consultation: Boolean(service.requires_consultation),
     });
     setImagePreview(service.image_url || null);
     setShowForm(true);
@@ -75,7 +75,7 @@ export default function ServiceManager() {
       data.append('duration_minutes', String(formData.duration_minutes));
       data.append('price', String(formData.price));
       data.append('category', formData.category);
-      data.append('requires_consultation', String(formData.requires_consultation));
+      data.append('requires_consultation', formData.requires_consultation ? 'true' : 'false');
       if (imageFile) {
         data.append('image', imageFile);
       }

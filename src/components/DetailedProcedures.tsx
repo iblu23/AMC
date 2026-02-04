@@ -1,42 +1,210 @@
-import { useEffect, memo } from 'react';
+import { useEffect, memo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ProcedureModal } from './ProcedureModal';
-import { procedureCategories } from '../data/procedureData';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
+import { adminApi, type Procedure } from '../services/adminApi';
+
+type ProcedureCategoryView = {
+  key: string;
+  iconName: string;
+  iconColor: string;
+  subcategories?: ProcedureSubcategoryView[];
+  items?: ProcedureItemView[];
+};
+
+type ProcedureSubcategoryView = {
+  key: string;
+  items: ProcedureItemView[];
+};
+
+type ProcedureItemView = {
+  key: string;
+  image?: string;
+  name?: string;
+  description?: string;
+};
 
 const DetailedProcedures = memo(() => {
-    const { t } = useTranslation();
-    const {
-        selectedProcedure,
-        setSelectedProcedure,
-        expandedCategory,
-        expandedSubcategory,
-        handleCategoryToggle,
-        handleSubcategoryToggle,
-        handleProcedureClick,
-    } = useProcedureFiltering();
+  const { t } = useTranslation();
+  const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-    const { hash } = useLocation();
+  const {
+    selectedProcedure,
+    setSelectedProcedure,
+    expandedCategory,
+    expandedSubcategory,
+    handleCategoryToggle,
+    handleSubcategoryToggle,
+  } = useProcedureFiltering();
 
-    useEffect(() => {
-        if (hash) {
-            setTimeout(() => {
-                const element = document.getElementById(hash.replace('#', ''));
-                if (element) {
-                    element.scrollIntoView({ behavior: 'smooth' });
-                }
-            }, 100);
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      setTimeout(() => {
+        const element = document.getElementById(hash.replace('#', ''));
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
         }
-    }, [hash]);
+      }, 100);
+    }
+  }, [hash]);
 
+  useEffect(() => {
+    loadProcedures();
+  }, []);
+
+  const loadProcedures = async () => {
+    try {
+      setLoading(true);
+      const response = await adminApi.getProcedures({ activeOnly: true });
+      
+      if (response.data) {
+        const formattedCategories = formatProceduresToCategories(response.data);
+        setCategories(formattedCategories);
+      }
+    } catch (err) {
+      console.error('Failed to load procedures:', err);
+      setError('Nie udało się załadować zabiegów. Spróbuj ponownie później.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatProceduresToCategories = (procedures: Procedure[]): ProcedureCategoryView[] => {
+    const categoryMap = new Map<string, ProcedureCategoryView>();
+    const iconMap: Record<string, { iconName: string; iconColor: string }> = {
+      'Chirurgia Plastyczna': { iconName: 'Sparkles', iconColor: 'text-purple-500' },
+      'Chirurgia Ogólna': { iconName: 'Shield', iconColor: 'text-blue-500' },
+      'Medycyna Estetyczna': { iconName: 'HeartPulse', iconColor: 'text-rose-500' },
+      'Laryngologia': { iconName: 'Stethoscope', iconColor: 'text-teal-500' },
+      'Ortopedia': { iconName: 'Bone', iconColor: 'text-amber-500' },
+      'Ginekologia Estetyczna': { iconName: 'Users', iconColor: 'text-pink-500' },
+    };
+
+    procedures.forEach((procedure) => {
+      const categoryKey = procedure.category || 'Inne';
+      const subcategoryKey = procedure.subcategory;
+
+      if (!categoryMap.has(categoryKey)) {
+        const iconConfig = iconMap[categoryKey] || { iconName: 'Sparkles', iconColor: 'text-gray-500' };
+        categoryMap.set(categoryKey, {
+          key: categoryKey.toLowerCase().replace(/\s+/g, '-'),
+          iconName: iconConfig.iconName,
+          iconColor: iconConfig.iconColor,
+          subcategories: [],
+          items: [],
+        });
+      }
+
+      const category = categoryMap.get(categoryKey)!;
+
+      if (subcategoryKey) {
+        let subcategory = category.subcategories?.find((s) => s.key === subcategoryKey.toLowerCase().replace(/\s+/g, '-'));
+        if (!subcategory) {
+          subcategory = {
+            key: subcategoryKey.toLowerCase().replace(/\s+/g, '-'),
+            items: [],
+          };
+          category.subcategories!.push(subcategory);
+        }
+        subcategory.items.push({
+          key: procedure.slug,
+          image: procedure.image_url || '/images/procedures/default.png',
+          name: procedure.name,
+          description: procedure.description,
+        });
+      } else {
+        category.items!.push({
+          key: procedure.slug,
+          image: procedure.image_url || '/images/procedures/default.png',
+          name: procedure.name,
+          description: procedure.description,
+        });
+      }
+    });
+
+    return Array.from(categoryMap.values());
+  };
+
+  const handleProcedureClickWithData = (
+    e: React.MouseEvent,
+    categoryKey: string,
+    subCategoryKey: string | null,
+    itemKey: string
+  ) => {
+    e.stopPropagation();
+
+    let procedure: ProcedureItemView | undefined;
+    const category = categories.find((c) => c.key === categoryKey);
+
+    if (category) {
+      if (subCategoryKey) {
+        const subcategory = category.subcategories?.find((s) => s.key === subCategoryKey);
+        procedure = subcategory?.items.find((i) => i.key === itemKey);
+      } else {
+        procedure = category.items?.find((i) => i.key === itemKey);
+      }
+    }
+
+    if (procedure?.name && procedure?.description) {
+      setSelectedProcedure({
+        title: procedure.name,
+        description: procedure.description,
+        longDescription: undefined,
+        image: procedure.image,
+      });
+    }
+  };
+
+  if (loading) {
     return (
-        <section className="py-6 overflow-hidden">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-                {/* Intro & Mission Section */}
-                <section className="relative pt-12 pb-16 overflow-visible">
+      <section className="py-6 overflow-hidden">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+          <div className="flex justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="py-6 overflow-hidden">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+          <div className="text-center py-12 text-red-500">
+            <p>{error}</p>
+            <button onClick={loadProcedures} className="mt-4 px-4 py-2 bg-primary text-white rounded-lg">
+              Spróbuj ponownie
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (categories.length === 0) {
+    return (
+      <section className="py-6 overflow-hidden">
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+          <div className="text-center py-12 text-gray-500">
+            <p>Brak dostępnych zabiegów.</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="py-6 overflow-hidden">
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
+        <section className="relative pt-12 pb-16 overflow-visible">
                     {/* Background Decorations - Copied from Hero */}
                     <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
                         <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
@@ -136,22 +304,22 @@ const DetailedProcedures = memo(() => {
                     </div>
                 </section>
 
-                <ProcedureFilters
-                    categories={procedureCategories}
-                    expandedCategory={expandedCategory}
-                    expandedSubcategory={expandedSubcategory}
-                    onCategoryToggle={handleCategoryToggle}
-                    onSubcategoryToggle={handleSubcategoryToggle}
-                    onProcedureClick={handleProcedureClick}
-                />
-            </div>
+        <ProcedureFilters
+          categories={categories}
+          expandedCategory={expandedCategory}
+          expandedSubcategory={expandedSubcategory}
+          onCategoryToggle={handleCategoryToggle}
+          onSubcategoryToggle={handleSubcategoryToggle}
+          onProcedureClick={handleProcedureClickWithData}
+        />
+      </div>
 
-            <ProcedureModal
-                selectedItem={selectedProcedure}
-                onClose={() => setSelectedProcedure(null)}
-            />
-        </section>
-    );
+      <ProcedureModal
+        selectedItem={selectedProcedure}
+        onClose={() => setSelectedProcedure(null)}
+      />
+    </section>
+  );
 });
 
 DetailedProcedures.displayName = 'DetailedProcedures';

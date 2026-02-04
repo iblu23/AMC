@@ -194,6 +194,113 @@ try {
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
 
+    -- Procedures table (extended from services for detailed procedure management)
+    CREATE TABLE IF NOT EXISTS procedures (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      slug TEXT UNIQUE NOT NULL,
+      category TEXT,
+      subcategory TEXT,
+      description TEXT,
+      requirements TEXT,
+      price REAL NOT NULL DEFAULT 0,
+      duration_minutes INTEGER DEFAULT 60,
+      image_url TEXT,
+      staff_ids TEXT,
+      service_id INTEGER,
+      is_active INTEGER DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (service_id) REFERENCES services(id) ON DELETE SET NULL
+    );
+
+    -- Price history tracking
+    CREATE TABLE IF NOT EXISTS price_history (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      procedure_id INTEGER NOT NULL,
+      old_price REAL NOT NULL,
+      new_price REAL NOT NULL,
+      changed_by INTEGER,
+      changed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (procedure_id) REFERENCES procedures(id) ON DELETE CASCADE,
+      FOREIGN KEY (changed_by) REFERENCES admin_users(id)
+    );
+
+    -- Staff-Procedure link table for many-to-many relationship
+    CREATE TABLE IF NOT EXISTS staff_procedures (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      staff_id INTEGER NOT NULL,
+      procedure_id INTEGER NOT NULL,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE CASCADE,
+      FOREIGN KEY (procedure_id) REFERENCES procedures(id) ON DELETE CASCADE,
+      UNIQUE(staff_id, procedure_id)
+    );
+
+    -- Procedure steps table (for detailed procedure editor)
+    CREATE TABLE IF NOT EXISTS procedure_steps (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      procedure_id INTEGER NOT NULL,
+      order_index INTEGER NOT NULL DEFAULT 0,
+      title TEXT,
+      instructions TEXT,
+      image_id INTEGER,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (procedure_id) REFERENCES procedures(id) ON DELETE CASCADE,
+      FOREIGN KEY (image_id) REFERENCES images(id) ON DELETE SET NULL
+    );
+
+    -- Indexes for procedure_steps
+    CREATE INDEX IF NOT EXISTS idx_procedure_steps_procedure ON procedure_steps(procedure_id);
+    CREATE INDEX IF NOT EXISTS idx_procedure_steps_order ON procedure_steps(procedure_id, order_index);
+
+    -- Patients table
+    CREATE TABLE IF NOT EXISTS patients (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      first_name TEXT NOT NULL,
+      last_name TEXT NOT NULL,
+      email TEXT UNIQUE,
+      phone TEXT,
+      date_of_birth DATE,
+      pesel TEXT,
+      address TEXT,
+      medical_history TEXT,
+      notes TEXT,
+      is_active INTEGER DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Patient bookings table (links patients to bookings)
+    CREATE TABLE IF NOT EXISTS patient_bookings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      patient_id INTEGER NOT NULL,
+      staff_id INTEGER,
+      procedure_id INTEGER,
+      booking_date DATETIME NOT NULL,
+      status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'confirmed', 'completed', 'cancelled', 'no-show')),
+      notes TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+      FOREIGN KEY (staff_id) REFERENCES staff(id),
+      FOREIGN KEY (procedure_id) REFERENCES procedures(id)
+    );
+
+    -- Patient communication log
+    CREATE TABLE IF NOT EXISTS patient_communications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      patient_id INTEGER NOT NULL,
+      type TEXT NOT NULL CHECK(type IN ('email', 'sms', 'call', 'note')),
+      subject TEXT,
+      content TEXT NOT NULL,
+      sent_by INTEGER,
+      sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (patient_id) REFERENCES patients(id) ON DELETE CASCADE,
+      FOREIGN KEY (sent_by) REFERENCES admin_users(id)
+    );
+
     -- Create indexes for better performance
     CREATE INDEX IF NOT EXISTS idx_news_slug ON news(slug);
     CREATE INDEX IF NOT EXISTS idx_news_published ON news(is_published, published_at);
@@ -202,6 +309,14 @@ try {
     CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status);
     CREATE INDEX IF NOT EXISTS idx_services_slug ON services(slug);
     CREATE INDEX IF NOT EXISTS idx_images_category ON images(category);
+    CREATE INDEX IF NOT EXISTS idx_procedures_slug ON procedures(slug);
+    CREATE INDEX IF NOT EXISTS idx_procedures_category ON procedures(category);
+    CREATE INDEX IF NOT EXISTS idx_price_history_procedure ON price_history(procedure_id);
+    CREATE INDEX IF NOT EXISTS idx_patients_email ON patients(email);
+    CREATE INDEX IF NOT EXISTS idx_patients_phone ON patients(phone);
+    CREATE INDEX IF NOT EXISTS idx_patient_bookings_patient ON patient_bookings(patient_id);
+    CREATE INDEX IF NOT EXISTS idx_patient_bookings_date ON patient_bookings(booking_date);
+    CREATE INDEX IF NOT EXISTS idx_patient_communications_patient ON patient_communications(patient_id);
   `);
   console.log('Database schema initialized');
 

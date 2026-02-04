@@ -5,6 +5,7 @@ interface ProcedureCardProps {
     categoryKey: string;
     subCategoryKey: string | null;
     itemKey: string;
+    name?: string;
     image?: string;
     onClick: (e: React.MouseEvent) => void;
 }
@@ -13,14 +14,18 @@ const ProcedureCard = ({
     categoryKey,
     subCategoryKey,
     itemKey,
+    name,
     image,
     onClick,
 }: ProcedureCardProps) => {
     const { t } = useTranslation();
 
-    const nameKey = subCategoryKey
-        ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}.name`
-        : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}.name`;
+    // Use the provided name from backend data, fallback to translation key
+    const displayName = name || t(
+        subCategoryKey
+            ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}.name`
+            : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}.name`
+    );
 
     return (
         <motion.div
@@ -35,12 +40,12 @@ const ProcedureCard = ({
         >
             <img
                 src={image || '/images/procedures/default.png'}
-                alt={t(nameKey)}
+                alt={displayName}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover/grid:scale-110"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-60 group-hover/grid:opacity-90 transition-opacity duration-300" />
             <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
-                <p className="text-sm font-normal line-clamp-2">{t(nameKey)}</p>
+                <p className="text-sm font-normal line-clamp-2">{displayName}</p>
             </div>
         </motion.div>
     );

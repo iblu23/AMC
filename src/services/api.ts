@@ -29,6 +29,16 @@ interface DataItem {
   updatedAt?: string;
 }
 
+interface PriceItem {
+  name: string;
+  price: string;
+}
+
+interface PriceCategory {
+  category: string;
+  items: PriceItem[];
+}
+
 class ApiService {
   private baseUrl: string;
 
@@ -132,7 +142,12 @@ class ApiService {
       throw new Error(`Invalid JSON response: ${errorMessage}`);
     }
   }
+
+  // Price list
+  async getPriceList(): Promise<ApiResponse<PriceCategory[]>> {
+    return this.request('/procedures/price-list');
+  }
 }
 
 export const apiService = new ApiService();
-export type { ContactFormData, DataItem, ApiResponse };
+export type { ContactFormData, DataItem, ApiResponse, PriceCategory, PriceItem };
