@@ -11,8 +11,22 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
+  
+  // Check if we're in production without backend API
+  const isProduction = import.meta.env.PROD;
+  const hasBackend = !import.meta.env.VITE_API_URL || import.meta.env.VITE_API_URL !== 'undefined';
+  const isDemoMode = isProduction && !hasBackend;
 
   useEffect(() => {
+    // Check if we're in production without backend API
+    const isProduction = import.meta.env.PROD;
+    const hasBackend = !import.meta.env.VITE_API_URL || import.meta.env.VITE_API_URL !== 'undefined';
+    
+    if (isProduction && !hasBackend) {
+      // Production without backend - don't try to authenticate
+      return;
+    }
+
     // Check if user is already authenticated
     const checkAuth = async () => {
       try {
@@ -32,6 +46,12 @@ export default function AdminLogin() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (isDemoMode) {
+      setError('Admin functionality is not available in demo mode');
+      return;
+    }
+    
     setError('');
     setLoading(true);
 
@@ -61,6 +81,12 @@ export default function AdminLogin() {
               </p>
             </div>
 
+          {isDemoMode && (
+            <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
+              <strong>Demo Mode:</strong> Admin functionality is not available in this demo. The backend API is not deployed.
+            </div>
+          )}
+          
           {error && (
             <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
               {error}
