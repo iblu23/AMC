@@ -120,7 +120,7 @@ export default function BookingManager() {
                   <div className="text-sm font-medium text-gray-900">{booking.customer_name}</div>
                   <div className="text-xs text-gray-500">{booking.customer_email}</div>
                 </td>
-                <td className="px-4 py-3 text-sm text-gray-700">{booking.service_name}</td>
+                <td className="px-4 py-3 text-sm text-gray-700">{booking.service_name || 'Bezpłatna konsultacja'}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2 text-sm">
                     <Calendar size={14} className="text-gray-400" />
@@ -175,7 +175,7 @@ export default function BookingManager() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 uppercase mb-1">Usługa</p>
-                  <p className="font-medium">{selectedBooking.service_name}</p>
+                  <p className="font-medium">{selectedBooking.service_name || 'Bezpłatna konsultacja'}</p>
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase mb-1">Kwota</p>

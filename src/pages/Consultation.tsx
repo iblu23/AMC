@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight, Clock, User, Mail, Phone, Check, ArrowRight } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
 
 type BookingStep = 'calendar' | 'form' | 'confirmation';
 
@@ -21,11 +20,9 @@ const TIME_SLOTS = Array.from({ length: 9 }, (_, i) => {
 });
 
 // Days of the week (Mon-Fri)
-const WEEKDAYS = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek'];
 const WEEKDAY_SHORT = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt'];
 
 export default function Consultation() {
-    const { t } = useTranslation();
     const [step, setStep] = useState<BookingStep>('calendar');
     const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() => {
         const today = new Date();
@@ -101,16 +98,18 @@ export default function Consultation() {
         setError('');
 
         try {
-            const response = await fetch('/api/contact', {
+            const response = await fetch('/api/bookings/consultation', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
-                    name: consultationData.name,
-                    email: consultationData.email,
-                    subject: `Rezerwacja konsultacji - ${formatFullDate(consultationData.date)} o ${consultationData.time}`,
-                    message: `Telefon: ${consultationData.phone}\n\nData konsultacji: ${formatFullDate(consultationData.date)}\nGodzina: ${consultationData.time}\n\n${consultationData.notes || 'Brak dodatkowych informacji.'}`,
+                    customer_name: consultationData.name,
+                    customer_email: consultationData.email,
+                    customer_phone: consultationData.phone,
+                    booking_date: consultationData.date,
+                    booking_time: consultationData.time,
+                    notes: consultationData.notes || 'Bezpłatna konsultacja',
                 }),
             });
 
