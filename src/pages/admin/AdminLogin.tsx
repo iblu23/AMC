@@ -18,25 +18,22 @@ export default function AdminLogin() {
   const isDemoMode = isProduction && !hasBackend;
 
   useEffect(() => {
-    // Check if we're in production without backend API
-    const isProduction = import.meta.env.PROD;
-    const hasBackend = !import.meta.env.VITE_API_URL || import.meta.env.VITE_API_URL !== 'undefined';
-    
-    if (isProduction && !hasBackend) {
-      // Production without backend - don't try to authenticate
+    // Demo mode - redirect to admin dashboard after a short delay
+    if (import.meta.env.PROD) {
+      setTimeout(() => {
+        window.location.href = '/admin';
+      }, 1000);
       return;
     }
 
-    // Check if user is already authenticated
+    // Development mode - check authentication
     const checkAuth = async () => {
       try {
         const response = await adminApi.getCurrentUser();
         if (response.data) {
-          // User is already logged in, redirect to admin dashboard
           window.location.href = '/admin';
         }
       } catch (error) {
-        // User is not authenticated, stay on login page
         console.log('User not authenticated, showing login form');
       }
     };
@@ -81,9 +78,9 @@ export default function AdminLogin() {
               </p>
             </div>
 
-          {isDemoMode && (
-            <div className="mb-6 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-yellow-800 text-sm">
-              <strong>Demo Mode:</strong> Admin functionality is not available in this demo. The backend API is not deployed.
+          {import.meta.env.PROD && (
+            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm">
+              <strong>Demo Mode:</strong> Redirecting to admin dashboard... This is a demonstration of the admin interface.
             </div>
           )}
           

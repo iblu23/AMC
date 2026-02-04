@@ -45,17 +45,31 @@ export default function AdminDashboard() {
   }, []);
 
   const loadDashboard = async () => {
+    // Demo mode - set mock data
+    if (import.meta.env.PROD) {
+      setTimeout(() => {
+        setUser({ id: 1, email: 'demo@amc.pl', name: 'Demo Admin', role: 'admin' });
+        setStats({
+          totalStaff: 8,
+          totalNews: 15,
+          totalBookings: 42,
+          pendingBookings: 5,
+        });
+        setLoading(false);
+      }, 500);
+      return;
+    }
+
+    // Development mode - load from API
     try {
       const userResponse = await adminApi.getCurrentUser();
       if (userResponse.data) {
         setUser(userResponse.data);
       } else {
-        // No user data, redirect to login
         window.location.href = '/admin/login';
         return;
       }
 
-      // Load stats
       const [staffRes, newsRes, bookingsRes] = await Promise.all([
         adminApi.getStaff().catch(() => ({ data: [] })),
         adminApi.getNews(1, 100, false).catch(() => ({ data: [] })),
@@ -70,7 +84,6 @@ export default function AdminDashboard() {
       });
     } catch (error) {
       console.error('Failed to load dashboard:', error);
-      // On authentication error, redirect to login
       window.location.href = '/admin/login';
     } finally {
       setLoading(false);
@@ -129,18 +142,23 @@ export default function AdminDashboard() {
 
         <div className="p-4 border-t">
           {user && (
-            <div className="mb-3 text-sm">
-              <p className="font-medium text-gray-900">{user.name}</p>
-              <p className="text-gray-500">{user.email}</p>
+            <div className="flex items-center space-x-4">
+              {import.meta.env.PROD && (
+                <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
+                  Demo Mode
+                </span>
+              )}
+              <span className="text-sm text-gray-600">
+                Welcome, {user.name || user.email}
+              </span>
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+              >
+                Logout
+              </button>
             </div>
           )}
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-          >
-            <LogOut size={20} />
-            <span>Wyloguj</span>
-          </button>
         </div>
       </aside>
 
