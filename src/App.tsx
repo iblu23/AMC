@@ -25,6 +25,7 @@ const ApiDemo = lazy(() => import('./components/ApiDemo'));
 const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const BookingPage = lazy(() => import('./pages/Booking'));
+const Consultation = lazy(() => import('./pages/Consultation'));
 
 // React 19 optimizes this automatically
 const ScrollToTop = () => {
@@ -136,7 +137,7 @@ function App() {
                                                 <AdminDashboard />
                                             </ProtectedRoute>
                                         } />
-                                        
+
                                         {/* Public routes - with header/footer */}
                                         <Route path="/" element={<Home />} />
                                         <Route path="/nasze-centrum" element={<OurCenter />} />
@@ -149,7 +150,8 @@ function App() {
                                         <Route path="/kontakt" element={<Contact />} />
                                         <Route path="/api-demo" element={<ApiDemo />} />
                                         <Route path="/rezerwacja" element={<BookingPage />} />
-                                        
+                                        <Route path="/konsultacja" element={<Consultation />} />
+
                                         {/* Fallback */}
                                         <Route path="*" element={<Home />} />
                                     </Routes>
