@@ -51,7 +51,7 @@ app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads
 
 // Request logging middleware
 app.use((req, res, next) => {
-  console.log(`${new Date().toISOString()} - ${req.method} ${req.path}`);
+  console.log(`${new Date().toISOString()} - [${process.env.VERCEL ? 'Vercel' : 'Local'}] ${req.method} ${req.path}`);
   next();
 });
 
@@ -66,21 +66,23 @@ app.use('/api/payments', paymentsRoutes);
 app.use('/api/contact', contactRoutes);
 
 // Root endpoint
+app.get('/api', (req, res) => {
+  res.json({
+    message: 'AMC Backend API Server (Function)',
+    path: req.path
+  });
+});
+
+// 404 handler for API
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ error: `API route not found: ${req.originalUrl}` });
+});
+
+// Root endpoint (for non-API requests if they reach here)
 app.get('/', (req, res) => {
   res.json({
     message: 'AMC Backend API Server',
-    version: '1.0.0',
-    endpoints: {
-      health: '/health',
-      auth: '/api/auth',
-      staff: '/api/staff',
-      news: '/api/news',
-      images: '/api/images',
-      services: '/api/services',
-      bookings: '/api/bookings',
-      payments: '/api/payments',
-      contact: '/api/contact'
-    }
+    version: '1.0.0'
   });
 });
 
@@ -96,10 +98,12 @@ app.use((req, res) => {
 
 // Error handling middleware
 app.use((err, req, res, next) => {
-  console.error('Error:', err.message);
+  console.error('SERVER ERROR:', err);
   res.status(err.status || 500).json({
-    error: process.env.NODE_ENV === 'production'
-      ? 'Internal server error'
+    success: false,
+    error: 'Internal server error',
+    message: process.env.NODE_ENV === 'production'
+      ? 'An unexpected error occurred.'
       : err.message
   });
 });
