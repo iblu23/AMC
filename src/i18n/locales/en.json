@@ -539,5 +539,46 @@
             "role": "Specialist in Plastic, Reconstructive and Aesthetic Surgery | Specialist in General Surgery",
             "bio": "Dr Artur Śliwiński is a board-certified plastic and reconstructive surgeon with over 30 years of professional experience in aesthetic and reconstructive surgery, aesthetic medicine, and general surgery. He is known for combining advanced surgical techniques with a strong focus on patient safety, natural results, and individualized care.\n\nHe is the Founder and Medical Director of AMC Art Medical Center and a consultant plastic and reconstructive surgeon at the Western Pomeranian Oncology Centre in Szczecin, where he specializes in breast reconstruction surgery. From 2010 to 2012, he served as Head of the Plastic and Reconstructive Surgery Department at the 109th Military Hospital in Szczecin.\n\nDr Śliwiński is an active member of leading national and international professional societies, including ISAPS, IPRAS, EACS, and the Polish Society of Plastic, Reconstructive and Aesthetic Surgery, and regularly participates in international conferences and advanced training programs."
         }
+    },
+    "consultation": {
+        "title": "Book a Consultation",
+        "subtitle": "Choose a convenient time for your consultation. Our specialists will help match the procedure to your needs.",
+        "steps": {
+            "date": "Date",
+            "data": "Details",
+            "confirmation": "Confirmation"
+        },
+        "calendar": {
+            "selectDate": "Select Date",
+            "time": "Time",
+            "loading": "Loading available times...",
+            "unavailable": "Unavailable",
+            "available": "Available",
+            "selectPrompt": "Select a time to continue",
+            "continue": "Continue",
+            "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"]
+        },
+        "form": {
+            "changeDate": "Change date",
+            "yourDetails": "Your Contact Details",
+            "name": "First and Last Name",
+            "namePlaceholder": "John Smith",
+            "email": "Email Address",
+            "emailPlaceholder": "john@example.com",
+            "phone": "Phone Number",
+            "phonePlaceholder": "+1 234 567 890",
+            "notes": "Additional Information (optional)",
+            "notesPlaceholder": "Describe what you're looking for or any questions you have...",
+            "confirmBooking": "Confirm Booking",
+            "at": "at"
+        },
+        "confirmation": {
+            "title": "Booking Confirmed!",
+            "message": "Thank you for booking a consultation. You will receive a confirmation email shortly.",
+            "date": "Date",
+            "time": "Time",
+            "contact": "Contact",
+            "backHome": "Return to Homepage"
+        }
     }
 }

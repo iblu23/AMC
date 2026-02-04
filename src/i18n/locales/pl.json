@@ -539,5 +539,46 @@
             "role": "Specjalista Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej | Specjalista Chirurgii Ogólnej",
             "bio": "Dr Artur Śliwiński jest certyfikowanym chirurgiem plastycznym i rekonstrukcyjnym z ponad 30-letnim doświadczeniem zawodowym w chirurgii estetycznej i rekonstrukcyjnej, medycynie estetycznej oraz chirurgii ogólnej. Jest znany z łączenia zaawansowanych technik chirurgicznych z silnym naciskiem na bezpieczeństwo pacjenta, naturalne wyniki i indywidualną opiekę.\n\nJest Założycielem i Dyrektorem Medycznym AMC Art Medical Center oraz konsultantem chirurgii plastycznej i rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologicznym w Szczecinie, gdzie specjalizuje się w chirurgii rekonstrukcji piersi. W latach 2010-2012 pełnił funkcję Kierownika Oddziału Chirurgii Plastycznej i Rekonstrukcyjnej w 109 Szpitalu Wojskowym w Szczecinie.\n\nDr Śliwiński jest aktywnym członkiem wiodących krajowych i międzynarodowych towarzystw zawodowych, w tym ISAPS, IPRAS, EACS i Polskiego Towarzystwa Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej, oraz regularnie uczestniczy w międzynarodowych konferencjach i zaawansowanych programach szkoleniowych."
         }
+    },
+    "consultation": {
+        "title": "Umów się na konsultację",
+        "subtitle": "Wybierz dogodny termin na konsultację. Nasi specjaliści pomogą dopasować zabieg do Twoich potrzeb.",
+        "steps": {
+            "date": "Termin",
+            "data": "Dane",
+            "confirmation": "Potwierdzenie"
+        },
+        "calendar": {
+            "selectDate": "Wybierz termin",
+            "time": "Godzina",
+            "loading": "Ładowanie dostępnych terminów...",
+            "unavailable": "Niedostępne",
+            "available": "Dostępne",
+            "selectPrompt": "Wybierz termin aby kontynuować",
+            "continue": "Kontynuuj",
+            "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt"]
+        },
+        "form": {
+            "changeDate": "Zmień termin",
+            "yourDetails": "Twoje dane kontaktowe",
+            "name": "Imię i nazwisko",
+            "namePlaceholder": "Jan Kowalski",
+            "email": "Adres email",
+            "emailPlaceholder": "jan@example.com",
+            "phone": "Numer telefonu",
+            "phonePlaceholder": "+48 123 456 789",
+            "notes": "Dodatkowe informacje (opcjonalnie)",
+            "notesPlaceholder": "Opisz czego szukasz lub jakie masz pytania...",
+            "confirmBooking": "Potwierdź rezerwację",
+            "at": "o"
+        },
+        "confirmation": {
+            "title": "Rezerwacja potwierdzona!",
+            "message": "Dziękujemy za umówienie się na konsultację. Wkrótce otrzymasz potwierdzenie na adres email.",
+            "date": "Data",
+            "time": "Godzina",
+            "contact": "Kontakt",
+            "backHome": "Wróć na stronę główną"
+        }
     }
 }
