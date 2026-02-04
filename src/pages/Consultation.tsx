@@ -101,8 +101,23 @@ export default function Consultation() {
         setError('');
 
         try {
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            const response = await fetch('/api/contact', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    name: consultationData.name,
+                    email: consultationData.email,
+                    subject: `Rezerwacja konsultacji - ${formatFullDate(consultationData.date)} o ${consultationData.time}`,
+                    message: `Telefon: ${consultationData.phone}\n\nData konsultacji: ${formatFullDate(consultationData.date)}\nGodzina: ${consultationData.time}\n\n${consultationData.notes || 'Brak dodatkowych informacji.'}`,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to submit');
+            }
+
             setStep('confirmation');
         } catch (err) {
             setError('Wystąpił błąd podczas wysyłania. Spróbuj ponownie.');
@@ -147,17 +162,17 @@ export default function Consultation() {
                     {['Termin', 'Dane', 'Potwierdzenie'].map((label, i) => (
                         <div key={label} className="flex items-center">
                             <div className={`flex items-center gap-2 ${i === 0 && step === 'calendar' ? 'text-purple-600' :
-                                    i === 1 && step === 'form' ? 'text-purple-600' :
-                                        i === 2 && step === 'confirmation' ? 'text-purple-600' :
-                                            ['calendar', 'form', 'confirmation'].indexOf(step) > i ? 'text-purple-400' : 'text-gray-400'
+                                i === 1 && step === 'form' ? 'text-purple-600' :
+                                    i === 2 && step === 'confirmation' ? 'text-purple-600' :
+                                        ['calendar', 'form', 'confirmation'].indexOf(step) > i ? 'text-purple-400' : 'text-gray-400'
                                 }`}>
                                 <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all duration-300 ${(i === 0 && step === 'calendar') ||
-                                        (i === 1 && step === 'form') ||
-                                        (i === 2 && step === 'confirmation')
-                                        ? 'bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-lg shadow-purple-300'
-                                        : ['calendar', 'form', 'confirmation'].indexOf(step) > i
-                                            ? 'bg-purple-200 text-purple-700'
-                                            : 'bg-gray-200 text-gray-500'
+                                    (i === 1 && step === 'form') ||
+                                    (i === 2 && step === 'confirmation')
+                                    ? 'bg-gradient-to-r from-purple-600 to-pink-500 text-white shadow-lg shadow-purple-300'
+                                    : ['calendar', 'form', 'confirmation'].indexOf(step) > i
+                                        ? 'bg-purple-200 text-purple-700'
+                                        : 'bg-gray-200 text-gray-500'
                                     }`}>
                                     {['calendar', 'form', 'confirmation'].indexOf(step) > i ? <Check size={18} /> : i + 1}
                                 </div>
@@ -219,8 +234,8 @@ export default function Consultation() {
                                             <div
                                                 key={date.toISOString()}
                                                 className={`text-center p-3 rounded-xl transition-all ${date.toDateString() === new Date().toDateString()
-                                                        ? 'bg-purple-100 text-purple-700'
-                                                        : 'bg-gray-50'
+                                                    ? 'bg-purple-100 text-purple-700'
+                                                    : 'bg-gray-50'
                                                     }`}
                                             >
                                                 <div className="font-semibold text-gray-900">{WEEKDAY_SHORT[i]}</div>
@@ -249,10 +264,10 @@ export default function Consultation() {
                                                             onClick={() => handleSlotSelect(date, time)}
                                                             disabled={disabled}
                                                             className={`p-3 rounded-xl border-2 transition-all duration-200 ${disabled
-                                                                    ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
-                                                                    : selected
-                                                                        ? 'bg-gradient-to-r from-purple-600 to-pink-500 border-transparent text-white shadow-lg shadow-purple-300 scale-105'
-                                                                        : 'bg-white border-gray-200 hover:border-purple-400 hover:bg-purple-50 hover:scale-102'
+                                                                ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+                                                                : selected
+                                                                    ? 'bg-gradient-to-r from-purple-600 to-pink-500 border-transparent text-white shadow-lg shadow-purple-300 scale-105'
+                                                                    : 'bg-white border-gray-200 hover:border-purple-400 hover:bg-purple-50 hover:scale-102'
                                                                 }`}
                                                         >
                                                             {disabled ? (

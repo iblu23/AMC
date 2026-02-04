@@ -9,7 +9,8 @@
         "gallery": "Gallery",
         "questions": "FAQ",
         "news": "News",
-        "contact": "Contact"
+        "contact": "Contact",
+        "consultation": "Consultation"
     },
     "buttons": {
         "bookAppointment": "Book Appointment",

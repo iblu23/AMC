@@ -9,7 +9,8 @@
         "gallery": "Galerie",
         "questions": "FAQ",
         "news": "Aktuelles",
-        "contact": "Kontakt"
+        "contact": "Kontakt",
+        "consultation": "Beratung"
     },
     "buttons": {
         "bookAppointment": "Termin buchen",
