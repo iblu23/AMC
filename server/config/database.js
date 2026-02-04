@@ -174,8 +174,38 @@ try {
     CREATE INDEX IF NOT EXISTS idx_images_category ON images(category);
   `);
   console.log('Database schema initialized');
+
+  // Seed default services if empty
+  const servicesCount = db.prepare('SELECT COUNT(*) as count FROM services').get().count;
+  if (servicesCount === 0) {
+    console.log('Seeding default services...');
+    const insertService = db.prepare(`
+      INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active)
+      VALUES (?, ?, ?, ?, ?, ?, 1)
+    `);
+
+    insertService.run(
+      'Konsultacja Chirurgiczna',
+      'konsultacja-chirurgiczna',
+      'Wstępna konsultacja z chirurgiem plastycznym.',
+      30,
+      200,
+      'Konsultacje'
+    );
+
+    insertService.run(
+      'Powiększanie Piersi',
+      'powiekszanie-piersi',
+      'Zabieg powiększania piersi z użyciem implantów.',
+      120,
+      15000,
+      'Chirurgia Plastyczna'
+    );
+
+    console.log('Default services seeded');
+  }
 } catch (error) {
-  console.error('Database initialization warning (might be read-only):', error.message);
+  console.error('Database initialization/seeding warning (might be read-only):', error.message);
 }
 
 export default db;

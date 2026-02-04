@@ -324,6 +324,20 @@ class AdminApiService {
     });
   }
 
+  async createConsultation(data: {
+    customer_name: string;
+    customer_email: string;
+    customer_phone: string;
+    booking_date: string;
+    booking_time: string;
+    notes?: string;
+  }) {
+    return this.request<Booking>('/bookings/consultation', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
   async updateBookingStatus(id: number, status: string) {
     return this.request<Booking>(`/bookings/${id}/status`, {
       method: 'PUT',

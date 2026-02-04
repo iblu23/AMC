@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight, Clock, User, Mail, Phone, Check, ArrowRight } from 'lucide-react';
+import { adminApi } from '../services/adminApi';
 
 type BookingStep = 'calendar' | 'form' | 'confirmation';
 
@@ -98,26 +99,20 @@ export default function Consultation() {
         setError('');
 
         try {
-            const response = await fetch('/api/bookings/consultation', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    customer_name: consultationData.name,
-                    customer_email: consultationData.email,
-                    customer_phone: consultationData.phone,
-                    booking_date: consultationData.date,
-                    booking_time: consultationData.time,
-                    notes: consultationData.notes || 'Bezpłatna konsultacja',
-                }),
+            const response = await adminApi.createConsultation({
+                customer_name: consultationData.name,
+                customer_email: consultationData.email,
+                customer_phone: consultationData.phone,
+                booking_date: consultationData.date,
+                booking_time: consultationData.time,
+                notes: consultationData.notes || 'Bezpłatna konsultacja',
             });
 
-            if (!response.ok) {
-                throw new Error('Failed to submit');
+            if (response.success) {
+                setStep('confirmation');
+            } else {
+                throw new Error(response.error || 'Failed to submit');
             }
-
-            setStep('confirmation');
         } catch (err) {
             setError('Wystąpił błąd podczas wysyłania. Spróbuj ponownie.');
         } finally {
