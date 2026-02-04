@@ -61,10 +61,10 @@ const LandingHeader = memo(() => {
             className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-medical/80 backdrop-blur-sm ${scrolled ? 'py-3.5 shadow-lg shadow-primary/10' : 'py-5'
                 }`}
         >
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20">
+            <div className="w-full mx-auto px-4 sm:px-8 lg:px-12">
                 <div className="relative px-5 py-2.5">
                     <div className="relative flex justify-between items-center">
-                        <div className="flex-shrink-0 ml-6 -mt-1">
+                        <div className="flex-shrink-0 -mt-1">
                             <Link to="/" className="flex items-center">
                                 <img src={logo} alt="Art Medical Center" className="h-10 w-auto" />
                             </Link>
@@ -74,7 +74,7 @@ const LandingHeader = memo(() => {
                         <nav
                             ref={desktopNavScroll.navRef}
                             aria-label="Main navigation"
-                            className={`hidden lg:flex items-center space-x-1 nav-scrollable nav-scrollable-desktop ${desktopNavScroll.isScrollable ? 'is-scrollable' : ''
+                            className={`hidden lg:flex items-center space-x-3 xl:space-x-5 nav-scrollable nav-scrollable-desktop ${desktopNavScroll.isScrollable ? 'is-scrollable' : ''
                                 } ${desktopNavScroll.scrollState.isScrolling ? 'is-scrolling' : ''}`}
                         >
                             {/* Scroll indicators for desktop */}
@@ -82,16 +82,16 @@ const LandingHeader = memo(() => {
                                 <>
                                     <div
                                         className={`nav-scroll-indicator nav-scroll-indicator-top ${desktopNavScroll.scrollState.scrollTop > 10
-                                                ? 'hidden'
-                                                : ''
+                                            ? 'hidden'
+                                            : ''
                                             }`}
                                     />
                                     <div
                                         className={`nav-scroll-indicator nav-scroll-indicator-bottom ${desktopNavScroll.scrollState.scrollTop +
-                                                desktopNavScroll.scrollState.clientHeight >=
-                                                desktopNavScroll.scrollState.scrollHeight - 10
-                                                ? 'hidden'
-                                                : ''
+                                            desktopNavScroll.scrollState.clientHeight >=
+                                            desktopNavScroll.scrollState.scrollHeight - 10
+                                            ? 'hidden'
+                                            : ''
                                             }`}
                                     />
                                 </>
@@ -101,8 +101,8 @@ const LandingHeader = memo(() => {
                                     key={item.href}
                                     to={item.href}
                                     className={`px-2.5 py-1.5 rounded-full text-lg font-bold whitespace-nowrap transition-all duration-200 ${location.pathname === item.href
-                                            ? 'bg-primary text-white'
-                                            : 'text-black hover:text-black transition-colors'
+                                        ? 'bg-primary text-white'
+                                        : 'text-black hover:text-black transition-colors'
                                         }`}
                                 >
                                     {t(item.labelKey)}
@@ -110,15 +110,15 @@ const LandingHeader = memo(() => {
                             ))}
                         </nav>
 
-                        <div className="flex items-center space-x-3.5">
+                        <div className="flex items-center space-x-4 xl:space-x-6">
                             <div className="hidden md:flex items-center gap-1 rounded-full bg-slate-100 dark:bg-slate-800 p-1">
                                 {availableLanguages.map((language) => (
                                     <button
                                         key={language.code}
                                         onClick={() => handleLanguageChange(language.code)}
                                         className={`px-3 py-1 text-base font-bold rounded-full transition-colors ${currentLanguage === language.code
-                                                ? 'bg-primary text-white'
-                                                : 'text-primary/70 hover:text-primary'
+                                            ? 'bg-primary text-white'
+                                            : 'text-primary/70 hover:text-primary'
                                             }`}
                                         aria-label={t('language.switcherLabel', {
                                             language: language.label,
@@ -169,10 +169,10 @@ const LandingHeader = memo(() => {
                                 />
                                 <div
                                     className={`nav-scroll-indicator nav-scroll-indicator-bottom ${mobileNavScroll.scrollState.scrollTop +
-                                            mobileNavScroll.scrollState.clientHeight >=
-                                            mobileNavScroll.scrollState.scrollHeight - 10
-                                            ? 'hidden'
-                                            : ''
+                                        mobileNavScroll.scrollState.clientHeight >=
+                                        mobileNavScroll.scrollState.scrollHeight - 10
+                                        ? 'hidden'
+                                        : ''
                                         }`}
                                 />
                             </>
@@ -188,8 +188,8 @@ const LandingHeader = memo(() => {
                                     key={item.href}
                                     to={item.href}
                                     className={`text-2xl font-bold py-2 ${location.pathname === item.href
-                                            ? 'text-primary'
-                                            : 'text-primary/80'
+                                        ? 'text-primary'
+                                        : 'text-primary/80'
                                         }`}
                                 >
                                     {t(item.labelKey)}
@@ -201,8 +201,8 @@ const LandingHeader = memo(() => {
                                         key={language.code}
                                         onClick={() => handleLanguageChange(language.code)}
                                         className={`flex-1 py-3 rounded-xl text-lg font-bold ${currentLanguage === language.code
-                                                ? 'bg-primary text-white'
-                                                : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                                            ? 'bg-primary text-white'
+                                            : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
                                             }`}
                                         aria-label={t('language.switcherLabel', {
                                             language: language.label,
