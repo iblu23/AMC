@@ -36,4 +36,7 @@ router.put('/:id/status', authorizeUpdateBookingStatus, enforceAuth, bookingsCon
 // DELETE /api/bookings/:id - Cancel booking
 router.delete('/:id', authorizeCancelBooking, enforceAuth, bookingsController.cancelBooking);
 
+// POST /api/bookings/bulk-delete - Bulk delete bookings
+router.post('/bulk-delete', [authMiddleware, grant(PERMISSIONS.BOOKINGS_EDIT)], enforceAuth, bookingsController.bulkDeleteBookings);
+
 export default router;

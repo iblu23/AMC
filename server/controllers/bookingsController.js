@@ -1,10 +1,11 @@
 import db from '../config/database.js';
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 
 // Generate unique booking reference
 const generateBookingReference = () => {
     const timestamp = Date.now().toString(36).toUpperCase();
-    const random = crypto.randomBytes(3).toString('hex').toUpperCase();
+    const random = crypto.randomBytes(4).toString('hex').toUpperCase(); // Increased to 4 bytes for more uniqueness
     return `AMC-${timestamp}-${random}`;
 };
 
@@ -66,7 +67,7 @@ export const getAvailableSlots = (req, res) => {
 
         // Generate available slots
         const availableSlots = [];
-        const slotInterval = 30; // 30-minute intervals
+        const slotInterval = duration; // Use service duration as interval to prevent overlaps (e.g., 60m for consultations)
 
         for (const slot of defaultSlots) {
             const [startHour, startMin] = slot.start_time.split(':').map(Number);
@@ -110,10 +111,26 @@ export const getAvailableSlots = (req, res) => {
 /**
  * Get all bookings (admin only)
  * GET /api/bookings
+ * Query params:
+ * - status: filter by status (pending, confirmed, completed, cancelled, no-show)
+ * - date_from: filter bookings from this date
+ * - date_to: filter bookings to this date
+ * - sort_by: date|specialist|status|payment_status|created (default: created)
+ * - sort_order: asc|desc (default: desc)
+ * - page: page number (default: 1)
+ * - limit: items per page (default: 20)
  */
 export const getAllBookings = (req, res) => {
     try {
-        const { status, date_from, date_to, page = 1, limit = 20 } = req.query;
+        const { 
+            status, 
+            date_from, 
+            date_to, 
+            sort_by = 'created', 
+            sort_order = 'desc',
+            page = 1, 
+            limit = 20 
+        } = req.query;
         const offset = (page - 1) * limit;
 
         const conditions = [];
@@ -134,6 +151,50 @@ export const getAllBookings = (req, res) => {
 
         const whereClause = conditions.length > 0 ? 'WHERE ' + conditions.join(' AND ') : '';
 
+        // Determine ORDER BY clause based on sort_by parameter
+        let orderByClause = '';
+        const validSortOrder = sort_order.toLowerCase() === 'asc' ? 'ASC' : 'DESC';
+        
+        switch (sort_by) {
+            case 'date':
+                // Sort by date and time together
+                orderByClause = `ORDER BY b.booking_date ${validSortOrder}, b.booking_time ${validSortOrder}`;
+                break;
+            case 'specialist':
+                // Sort by staff name, nulls last
+                orderByClause = `ORDER BY CASE WHEN st.name IS NULL THEN 1 ELSE 0 END, st.name ${validSortOrder}, b.booking_date ${validSortOrder}`;
+                break;
+            case 'status':
+                // Sort by status with custom order: pending, confirmed, completed, cancelled, no-show
+                orderByClause = `ORDER BY 
+                    CASE b.status 
+                        WHEN 'pending' THEN 1 
+                        WHEN 'confirmed' THEN 2 
+                        WHEN 'completed' THEN 3 
+                        WHEN 'cancelled' THEN 4 
+                        WHEN 'no-show' THEN 5 
+                        ELSE 6 
+                    END ${validSortOrder}, 
+                    b.booking_date ${validSortOrder}`;
+                break;
+            case 'payment_status':
+                // Sort by payment status: unpaid, paid, refunded
+                orderByClause = `ORDER BY 
+                    CASE b.payment_status 
+                        WHEN 'unpaid' THEN 1 
+                        WHEN 'paid' THEN 2 
+                        WHEN 'refunded' THEN 3 
+                        ELSE 4 
+                    END ${validSortOrder}, 
+                    b.booking_date ${validSortOrder}`;
+                break;
+            case 'created':
+            default:
+                // Default: sort by creation order (newest first by default)
+                orderByClause = `ORDER BY b.id ${validSortOrder}`;
+                break;
+        }
+
         const total = db.prepare(`SELECT COUNT(*) as count FROM bookings b ${whereClause}`).get(...params).count;
 
         const bookings = db.prepare(`
@@ -142,14 +203,21 @@ export const getAllBookings = (req, res) => {
       LEFT JOIN services s ON b.service_id = s.id
       LEFT JOIN staff st ON b.staff_id = st.id
       ${whereClause}
-      ORDER BY b.booking_date DESC, b.booking_time DESC
+      ${orderByClause}
       LIMIT ? OFFSET ?
     `).all(...params, parseInt(limit), offset);
 
         res.json({
             success: true,
             data: bookings,
-            pagination: { page: parseInt(page), limit: parseInt(limit), total, totalPages: Math.ceil(total / limit) }
+            pagination: { 
+                page: parseInt(page), 
+                limit: parseInt(limit), 
+                total, 
+                totalPages: Math.ceil(total / limit),
+                sort_by,
+                sort_order: validSortOrder.toLowerCase()
+            }
         });
     } catch (error) {
         console.error('Error fetching bookings:', error);
@@ -251,10 +319,18 @@ export const createBooking = (req, res) => {
  */
 export const createConsultation = (req, res) => {
     try {
-        const { customer_name, customer_email, customer_phone, booking_date, booking_time, notes } = req.body;
+        const { customer_name, customer_email, customer_phone, booking_date, booking_time, notes, staff_id } = req.body;
 
         if (!customer_name || !customer_email || !customer_phone || !booking_date || !booking_time) {
             return res.status(400).json({ success: false, error: 'Missing required fields' });
+        }
+
+        // Validate staff_id if provided
+        if (staff_id) {
+            const staff = db.prepare('SELECT * FROM staff WHERE id = ? AND is_active = 1 AND consultation_status = ?').get(staff_id, 'available');
+            if (!staff) {
+                return res.status(400).json({ success: false, error: 'Selected staff member is not available for consultation' });
+            }
         }
 
         // Validate email format
@@ -271,17 +347,39 @@ export const createConsultation = (req, res) => {
             return res.status(400).json({ success: false, error: 'Cannot book in the past' });
         }
 
-        // Check slot availability
-        const existingBooking = db.prepare(`
+        // Check slot availability (including staff_id if provided)
+        let existingBookingQuery = `
       SELECT * FROM bookings 
       WHERE booking_date = ? AND booking_time = ? AND status != 'cancelled'
-    `).get(booking_date, booking_time);
+    `;
+        const queryParams = [booking_date, booking_time];
+
+        if (staff_id) {
+            existingBookingQuery += ' AND staff_id = ?';
+            queryParams.push(staff_id);
+        }
+
+        const existingBooking = db.prepare(existingBookingQuery).get(...queryParams);
 
         if (existingBooking) {
             return res.status(400).json({ success: false, error: 'Time slot is no longer available' });
         }
 
         const booking_reference = generateBookingReference();
+        
+        // Ensure booking reference is unique
+        let attempts = 0;
+        let uniqueReference = booking_reference;
+        while (attempts < 10) {
+            const existing = db.prepare('SELECT id FROM bookings WHERE booking_reference = ?').get(uniqueReference);
+            if (!existing) break;
+            uniqueReference = generateBookingReference();
+            attempts++;
+        }
+        
+        if (attempts >= 10) {
+            return res.status(500).json({ success: false, error: 'Failed to generate unique booking reference' });
+        }
 
         // Find or create free consultation service
         let serviceId = null;
@@ -296,19 +394,31 @@ export const createConsultation = (req, res) => {
 
             if (!consultationService) {
                 // Create default free consultation service if none exists
-                const result = db.prepare(`
-          INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active)
-          VALUES (?, ?, ?, ?, ?, ?, 1)
-        `).run(
-                    'Bezpłatna Konsultacja',
-                    'bezplatna-konsultacja',
-                    'Bezpłatna konsultacja online lub telefoniczna.',
-                    60,
-                    0,
-                    'Konsultacje'
-                );
-                serviceId = result.lastInsertRowid;
-                console.log('Created default free consultation service with ID:', serviceId);
+                try {
+                    const result = db.prepare(`
+              INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active)
+              VALUES (?, ?, ?, ?, ?, ?, 1)
+            `).run(
+                        'Bezpłatna Konsultacja',
+                        `bezplatna-konsultacja-${Date.now()}`, // Make slug unique
+                        'Bezpłatna konsultacja online lub telefoniczna.',
+                        60,
+                        0,
+                        'Konsultacje'
+                    );
+                    serviceId = result.lastInsertRowid;
+                    console.log('Created default free consultation service with ID:', serviceId);
+                } catch (insertErr) {
+                    console.error('Failed to create consultation service:', insertErr);
+                    // Try to get any existing service as fallback
+                    const fallbackService = db.prepare('SELECT id FROM services LIMIT 1').get();
+                    if (fallbackService) {
+                        serviceId = fallbackService.id;
+                        console.log('Using fallback service with ID:', serviceId);
+                    } else {
+                        throw insertErr;
+                    }
+                }
             } else {
                 serviceId = consultationService.id;
             }
@@ -323,9 +433,9 @@ export const createConsultation = (req, res) => {
         customer_phone, booking_date, booking_time, duration_minutes, notes, amount, payment_status
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
-            booking_reference,
+            uniqueReference,
             serviceId,
-            null,
+            staff_id || null,
             customer_name,
             customer_email,
             customer_phone,
@@ -338,9 +448,10 @@ export const createConsultation = (req, res) => {
         );
 
         const newBooking = db.prepare(`
-      SELECT b.*, COALESCE(s.name, 'Bezpłatna konsultacja') as service_name
+      SELECT b.*, COALESCE(s.name, 'Bezpłatna konsultacja') as service_name, st.name as staff_name
       FROM bookings b
       LEFT JOIN services s ON b.service_id = s.id
+      LEFT JOIN staff st ON b.staff_id = st.id
       WHERE b.id = ?
     `).get(result.lastInsertRowid);
 
@@ -406,5 +517,54 @@ export const cancelBooking = (req, res) => {
     } catch (error) {
         console.error('Error cancelling booking:', error);
         res.status(500).json({ success: false, error: 'Failed to cancel booking' });
+    }
+};
+
+/**
+ * Bulk delete bookings (admin only, password required)
+ * POST /api/bookings/bulk-delete
+ */
+export const bulkDeleteBookings = async (req, res) => {
+    try {
+        const { ids, password } = req.body;
+        const adminId = req.user.id;
+
+        if (!ids || !Array.isArray(ids) || ids.length === 0) {
+            return res.status(400).json({ success: false, error: 'No bookings selected' });
+        }
+
+        if (!password) {
+            return res.status(401).json({ success: false, error: 'Admin password is required for deletion' });
+        }
+
+        // Verify password
+        const admin = db.prepare('SELECT password_hash FROM admin_users WHERE id = ?').get(adminId);
+        if (!admin) {
+            return res.status(404).json({ success: false, error: 'Admin user not found' });
+        }
+
+        const isValid = await bcrypt.compare(password, admin.password_hash);
+        if (!isValid) {
+            return res.status(403).json({ success: false, error: 'Invalid admin password' });
+        }
+
+        // Execute deletion in a transaction
+        const deleteStmt = db.prepare('DELETE FROM bookings WHERE id = ?');
+
+        const deleteMany = db.transaction((bookingIds) => {
+            for (const id of bookingIds) {
+                deleteStmt.run(id);
+            }
+        });
+
+        deleteMany(ids);
+
+        res.json({
+            success: true,
+            message: `Successfully deleted ${ids.length} booking records`
+        });
+    } catch (error) {
+        console.error('Bulk delete error:', error);
+        res.status(500).json({ success: false, error: 'Failed to delete bookings' });
     }
 };

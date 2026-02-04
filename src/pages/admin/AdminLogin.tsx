@@ -51,15 +51,20 @@ export default function AdminLogin() {
     
     setError('');
     setLoading(true);
+    
+    console.log('Login attempt:', { email, isRegister });
 
     try {
+      let response;
       if (isRegister) {
-        await adminApi.register(email, password, name);
+        response = await adminApi.register(email, password, name);
       } else {
-        await adminApi.login(email, password);
+        response = await adminApi.login(email, password);
       }
+      console.log('Login response:', response);
       window.location.href = '/admin';
     } catch (err) {
+      console.error('Login error:', err);
       setError(err instanceof Error ? err.message : 'Logowanie nie powiodło się');
     } finally {
       setLoading(false);

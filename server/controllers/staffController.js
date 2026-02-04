@@ -88,11 +88,13 @@ export const updateStaff = (req, res) => {
             image_url = getFileUrl(req.file.filename, 'staff');
         }
 
+        const { consultation_status } = req.body;
+
         db.prepare(`
       UPDATE staff SET 
         name = ?, title = ?, specialization = ?, bio = ?, 
         image_url = ?, email = ?, phone = ?, order_index = ?, 
-        is_active = ?, updated_at = CURRENT_TIMESTAMP
+        is_active = ?, consultation_status = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(
             name || existing.name,
@@ -104,6 +106,7 @@ export const updateStaff = (req, res) => {
             phone !== undefined ? phone : existing.phone,
             order_index !== undefined ? order_index : existing.order_index,
             is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active,
+            consultation_status !== undefined ? consultation_status : existing.consultation_status,
             req.params.id
         );
 
@@ -136,5 +139,507 @@ export const deleteStaff = (req, res) => {
     } catch (error) {
         console.error('Error deleting staff member:', error);
         res.status(500).json({ success: false, error: 'Failed to delete staff member' });
+    }
+};
+
+/**
+ * Get available staff for consultation
+ * GET /api/staff/available
+ */
+export const getAvailableStaff = (req, res) => {
+    try {
+        const staff = db.prepare(`
+            SELECT * FROM staff 
+            WHERE is_active = 1 AND consultation_status = 'available'
+            ORDER BY order_index ASC, name ASC
+        `).all();
+        res.json({ success: true, data: staff });
+    } catch (error) {
+        console.error('Error fetching available staff:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch available staff' });
+    }
+};
+
+/**
+ * Update staff consultation status (admin only)
+ * PATCH /api/staff/:id/consultation-status
+ */
+export const updateConsultationStatus = (req, res) => {
+    try {
+        const existing = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
+        if (!existing) {
+            return res.status(404).json({ success: false, error: 'Staff member not found' });
+        }
+
+        const { consultation_status } = req.body;
+        
+        if (!consultation_status || !['available', 'unavailable'].includes(consultation_status)) {
+            return res.status(400).json({ 
+                success: false, 
+                error: 'Invalid consultation_status. Must be "available" or "unavailable"' 
+            });
+        }
+
+        db.prepare(`
+            UPDATE staff SET 
+                consultation_status = ?,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+        `).run(consultation_status, req.params.id);
+
+        const updated = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
+        res.json({ success: true, data: updated });
+    } catch (error) {
+        console.error('Error updating consultation status:', error);
+        res.status(500).json({ success: false, error: 'Failed to update consultation status' });
+    }
+};
+
+/**
+ * Get staff calendar availability
+ * GET /api/staff/:id/calendar
+ */
+export const getStaffCalendar = (req, res) => {
+    try {
+        const { id } = req.params;
+        const { start_date, end_date } = req.query;
+
+        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        if (!staff) {
+            return res.status(404).json({ success: false, error: 'Staff member not found' });
+        }
+
+        // Get recurring weekly schedule
+        const weeklySchedule = db.prepare(`
+            SELECT * FROM staff_calendar 
+            WHERE staff_id = ? 
+            ORDER BY day_of_week, start_time
+        `).all(id);
+
+        // Get blocked times within date range
+        let blockedTimes = [];
+        if (start_date && end_date) {
+            blockedTimes = db.prepare(`
+                SELECT * FROM staff_blocked_times 
+                WHERE staff_id = ? 
+                AND (
+                    (start_datetime >= ? AND start_datetime <= ?) OR
+                    (end_datetime >= ? AND end_datetime <= ?) OR
+                    (start_datetime <= ? AND end_datetime >= ?)
+                )
+                ORDER BY start_datetime
+            `).all(id, start_date, end_date, start_date, end_date, start_date, end_date);
+        } else {
+            blockedTimes = db.prepare(`
+                SELECT * FROM staff_blocked_times 
+                WHERE staff_id = ? 
+                ORDER BY start_datetime
+            `).all(id);
+        }
+
+        res.json({
+            success: true,
+            data: {
+                staff_id: parseInt(id),
+                consultation_status: staff.consultation_status,
+                consultation_duration_minutes: staff.consultation_duration_minutes || 30,
+                weekly_schedule: weeklySchedule,
+                blocked_times: blockedTimes
+            }
+        });
+    } catch (error) {
+        console.error('Error fetching staff calendar:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch staff calendar' });
+    }
+};
+
+/**
+ * Update staff calendar availability (weekly schedule)
+ * PATCH /api/staff/:id/calendar-availability
+ */
+export const updateStaffCalendar = (req, res) => {
+    try {
+        const { id } = req.params;
+        const { weekly_schedule, consultation_duration_minutes } = req.body;
+
+        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        if (!staff) {
+            return res.status(404).json({ success: false, error: 'Staff member not found' });
+        }
+
+        // Update consultation duration if provided
+        if (consultation_duration_minutes !== undefined) {
+            if (![15, 30, 45, 60, 90, 120].includes(consultation_duration_minutes)) {
+                return res.status(400).json({ 
+                    success: false, 
+                    error: 'Invalid consultation duration. Must be 15, 30, 45, 60, 90, or 120 minutes' 
+                });
+            }
+            db.prepare(`
+                UPDATE staff SET 
+                    consultation_duration_minutes = ?,
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ?
+            `).run(consultation_duration_minutes, id);
+        }
+
+        // Update weekly schedule if provided
+        if (weekly_schedule && Array.isArray(weekly_schedule)) {
+            // Delete existing schedule
+            db.prepare('DELETE FROM staff_calendar WHERE staff_id = ?').run(id);
+
+            // Insert new schedule
+            const insertSchedule = db.prepare(`
+                INSERT INTO staff_calendar (staff_id, day_of_week, start_time, end_time, is_recurring)
+                VALUES (?, ?, ?, ?, ?)
+            `);
+
+            for (const slot of weekly_schedule) {
+                if (slot.day_of_week >= 1 && slot.day_of_week <= 7 && slot.start_time && slot.end_time) {
+                    insertSchedule.run(
+                        id,
+                        slot.day_of_week,
+                        slot.start_time,
+                        slot.end_time,
+                        slot.is_recurring !== undefined ? (slot.is_recurring ? 1 : 0) : 1
+                    );
+                }
+            }
+        }
+
+        // Return updated calendar
+        const updatedSchedule = db.prepare(`
+            SELECT * FROM staff_calendar 
+            WHERE staff_id = ? 
+            ORDER BY day_of_week, start_time
+        `).all(id);
+
+        const updatedStaff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+
+        res.json({
+            success: true,
+            data: {
+                staff_id: parseInt(id),
+                consultation_status: updatedStaff.consultation_status,
+                consultation_duration_minutes: updatedStaff.consultation_duration_minutes || 30,
+                weekly_schedule: updatedSchedule
+            }
+        });
+    } catch (error) {
+        console.error('Error updating staff calendar:', error);
+        res.status(500).json({ success: false, error: 'Failed to update staff calendar' });
+    }
+};
+
+/**
+ * Add blocked time period
+ * POST /api/staff/:id/blocked-times
+ */
+export const addBlockedTime = (req, res) => {
+    try {
+        const { id } = req.params;
+        const { start_datetime, end_datetime, reason } = req.body;
+
+        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        if (!staff) {
+            return res.status(404).json({ success: false, error: 'Staff member not found' });
+        }
+
+        if (!start_datetime || !end_datetime) {
+            return res.status(400).json({ success: false, error: 'Start and end datetime are required' });
+        }
+
+        if (new Date(end_datetime) <= new Date(start_datetime)) {
+            return res.status(400).json({ success: false, error: 'End datetime must be after start datetime' });
+        }
+
+        const result = db.prepare(`
+            INSERT INTO staff_blocked_times (staff_id, start_datetime, end_datetime, reason)
+            VALUES (?, ?, ?, ?)
+        `).run(id, start_datetime, end_datetime, reason || null);
+
+        const blockedTime = db.prepare('SELECT * FROM staff_blocked_times WHERE id = ?').get(result.lastInsertRowid);
+
+        res.status(201).json({ success: true, data: blockedTime });
+    } catch (error) {
+        console.error('Error adding blocked time:', error);
+        res.status(500).json({ success: false, error: 'Failed to add blocked time' });
+    }
+};
+
+/**
+ * Delete blocked time period
+ * DELETE /api/staff/:id/blocked-times/:blockedTimeId
+ */
+export const deleteBlockedTime = (req, res) => {
+    try {
+        const { id, blockedTimeId } = req.params;
+
+        const blockedTime = db.prepare(`
+            SELECT * FROM staff_blocked_times 
+            WHERE id = ? AND staff_id = ?
+        `).get(blockedTimeId, id);
+
+        if (!blockedTime) {
+            return res.status(404).json({ success: false, error: 'Blocked time not found' });
+        }
+
+        db.prepare('DELETE FROM staff_blocked_times WHERE id = ?').run(blockedTimeId);
+
+        res.json({ success: true, message: 'Blocked time deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting blocked time:', error);
+        res.status(500).json({ success: false, error: 'Failed to delete blocked time' });
+    }
+};
+
+/**
+ * Get available slots for a specific staff member on a date
+ * GET /api/staff/:id/available-slots
+ */
+export const getStaffAvailableSlots = (req, res) => {
+    try {
+        const { id } = req.params;
+        const { date } = req.query;
+
+        if (!date) {
+            return res.status(400).json({ success: false, error: 'Date is required' });
+        }
+
+        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        if (!staff) {
+            return res.status(404).json({ success: false, error: 'Staff member not found' });
+        }
+
+        // Check if staff is available for consultations
+        if (staff.consultation_status !== 'available') {
+            return res.json({ success: true, data: [], message: 'Staff member is not available for consultations' });
+        }
+
+        const requestedDate = new Date(date);
+        // JavaScript: 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+        // Our DB: 1 = Monday, 2 = Tuesday, ..., 7 = Sunday
+        const jsDay = requestedDate.getDay();
+        const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+
+        // Get calendar availability for this day
+        const calendarSlots = db.prepare(`
+            SELECT * FROM staff_calendar 
+            WHERE staff_id = ? AND day_of_week = ?
+            ORDER BY start_time
+        `).all(id, dayOfWeek);
+
+        if (calendarSlots.length === 0) {
+            return res.json({ success: true, data: [], message: 'No availability for this day' });
+        }
+
+        // Get blocked times for this date
+        const dateStart = `${date} 00:00:00`;
+        const dateEnd = `${date} 23:59:59`;
+        const blockedTimes = db.prepare(`
+            SELECT * FROM staff_blocked_times 
+            WHERE staff_id = ? 
+            AND start_datetime <= ? AND end_datetime >= ?
+        `).all(id, dateEnd, dateStart);
+
+        // Get existing bookings for this date
+        const existingBookings = db.prepare(`
+            SELECT booking_time, duration_minutes FROM bookings 
+            WHERE staff_id = ? AND booking_date = ? AND status != 'cancelled'
+        `).all(id, date);
+
+        // Generate time slots
+        const duration = staff.consultation_duration_minutes || 30;
+        const availableSlots = [];
+
+        for (const slot of calendarSlots) {
+            const [startHour, startMin] = slot.start_time.split(':').map(Number);
+            const [endHour, endMin] = slot.end_time.split(':').map(Number);
+
+            let currentTime = startHour * 60 + startMin;
+            const endTime = endHour * 60 + endMin;
+
+            while (currentTime + duration <= endTime) {
+                const slotStartTime = `${String(Math.floor(currentTime / 60)).padStart(2, '0')}:${String(currentTime % 60).padStart(2, '0')}`;
+                const slotEndTime = currentTime + duration;
+                const slotEndTimeStr = `${String(Math.floor(slotEndTime / 60)).padStart(2, '0')}:${String(slotEndTime % 60).padStart(2, '0')}`;
+
+                // Check if slot is blocked
+                const slotDateTime = `${date} ${slotStartTime}:00`;
+                const slotEndDateTime = `${date} ${slotEndTimeStr}:00`;
+                const isBlocked = blockedTimes.some(blocked => {
+                    return blocked.start_datetime <= slotEndDateTime && blocked.end_datetime >= slotDateTime;
+                });
+
+                // Check if slot conflicts with existing bookings
+                const hasConflict = existingBookings.some(booking => {
+                    const [bookingHour, bookingMin] = booking.booking_time.split(':').map(Number);
+                    const bookingStart = bookingHour * 60 + bookingMin;
+                    const bookingEnd = bookingStart + booking.duration_minutes;
+                    return (currentTime < bookingEnd && slotEndTime > bookingStart);
+                });
+
+                if (!isBlocked && !hasConflict) {
+                    availableSlots.push({
+                        time: slotStartTime,
+                        end_time: slotEndTimeStr,
+                        available: true
+                    });
+                }
+
+                currentTime += duration;
+            }
+        }
+
+        res.json({ success: true, data: availableSlots });
+    } catch (error) {
+        console.error('Error fetching staff available slots:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch available slots' });
+    }
+};
+
+/**
+ * Get available staff for a specific date and time
+ * GET /api/staff/available-at
+ */
+export const getAvailableStaffAt = (req, res) => {
+    try {
+        const { date, time } = req.query;
+
+        if (!date) {
+            return res.status(400).json({ success: false, error: 'Date is required' });
+        }
+
+        const requestedDate = new Date(date);
+        const jsDay = requestedDate.getDay();
+        const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+
+        // Get all active staff with available consultation status
+        const activeStaff = db.prepare(`
+            SELECT * FROM staff 
+            WHERE is_active = 1 AND consultation_status = 'available'
+            ORDER BY order_index ASC, name ASC
+        `).all();
+
+        const availableStaff = [];
+
+        for (const staff of activeStaff) {
+            // Check if staff has calendar availability for this day
+            let calendarQuery = `
+                SELECT * FROM staff_calendar 
+                WHERE staff_id = ? AND day_of_week = ?
+            `;
+            const queryParams = [staff.id, dayOfWeek];
+
+            if (time) {
+                calendarQuery += ` AND start_time <= ? AND end_time > ?`;
+                queryParams.push(time, time);
+            }
+
+            const calendarSlots = db.prepare(calendarQuery).all(...queryParams);
+
+            if (calendarSlots.length === 0) {
+                continue;
+            }
+
+            // Check if this date/time is blocked
+            if (time) {
+                const checkDateTime = `${date} ${time}:00`;
+                const blockedTime = db.prepare(`
+                    SELECT * FROM staff_blocked_times 
+                    WHERE staff_id = ? 
+                    AND start_datetime <= ? AND end_datetime > ?
+                `).get(staff.id, checkDateTime, checkDateTime);
+
+                if (blockedTime) {
+                    continue;
+                }
+
+                // Check for existing booking
+                const existingBooking = db.prepare(`
+                    SELECT * FROM bookings 
+                    WHERE staff_id = ? AND booking_date = ? AND booking_time = ? AND status != 'cancelled'
+                `).get(staff.id, date, time);
+
+                if (existingBooking) {
+                    continue;
+                }
+            }
+
+            availableStaff.push(staff);
+        }
+
+        res.json({ success: true, data: availableStaff });
+    } catch (error) {
+        console.error('Error fetching available staff at date/time:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch available staff' });
+    }
+};
+
+/**
+ * Get dates with availability for a staff member
+ * GET /api/staff/:id/available-dates
+ */
+export const getStaffAvailableDates = (req, res) => {
+    try {
+        const { id } = req.params;
+        const { start_date, end_date } = req.query;
+
+        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        if (!staff) {
+            return res.status(404).json({ success: false, error: 'Staff member not found' });
+        }
+
+        if (staff.consultation_status !== 'available') {
+            return res.json({ success: true, data: [], message: 'Staff member is not available for consultations' });
+        }
+
+        // Get the weekly schedule
+        const weeklySchedule = db.prepare(`
+            SELECT DISTINCT day_of_week FROM staff_calendar 
+            WHERE staff_id = ?
+        `).all(id);
+
+        if (weeklySchedule.length === 0) {
+            return res.json({ success: true, data: [], message: 'No weekly schedule configured' });
+        }
+
+        const availableDaysOfWeek = new Set(weeklySchedule.map(s => s.day_of_week));
+
+        // Generate dates for the range
+        const start = start_date ? new Date(start_date) : new Date();
+        const end = end_date ? new Date(end_date) : new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000); // Default 30 days
+
+        const availableDates = [];
+        const current = new Date(start);
+
+        while (current <= end) {
+            const jsDay = current.getDay();
+            const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+
+            if (availableDaysOfWeek.has(dayOfWeek)) {
+                const dateStr = current.toISOString().split('T')[0];
+
+                // Check if entire day is blocked
+                const dateStart = `${dateStr} 00:00:00`;
+                const dateEnd = `${dateStr} 23:59:59`;
+                const fullyBlocked = db.prepare(`
+                    SELECT * FROM staff_blocked_times 
+                    WHERE staff_id = ? 
+                    AND start_datetime <= ? AND end_datetime >= ?
+                `).get(id, dateStart, dateEnd);
+
+                if (!fullyBlocked) {
+                    availableDates.push(dateStr);
+                }
+            }
+
+            current.setDate(current.getDate() + 1);
+        }
+
+        res.json({ success: true, data: availableDates });
+    } catch (error) {
+        console.error('Error fetching available dates:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch available dates' });
     }
 };

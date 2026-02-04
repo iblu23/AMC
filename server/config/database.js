@@ -40,6 +40,7 @@ try {
       phone TEXT,
       order_index INTEGER DEFAULT 0,
       is_active INTEGER DEFAULT 1,
+      consultation_status TEXT DEFAULT 'available' CHECK(consultation_status IN ('available', 'unavailable')),
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );
@@ -132,7 +133,7 @@ try {
       FOREIGN KEY (booking_id) REFERENCES bookings(id)
     );
 
-    -- Available time slots table
+    -- Available time slots table (legacy - kept for compatibility)
     CREATE TABLE IF NOT EXISTS time_slots (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       staff_id INTEGER,
@@ -143,7 +144,7 @@ try {
       FOREIGN KEY (staff_id) REFERENCES staff(id)
     );
 
-    -- Blocked dates (holidays, vacations)
+    -- Blocked dates (holidays, vacations) - legacy
     CREATE TABLE IF NOT EXISTS blocked_dates (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       staff_id INTEGER,
@@ -151,6 +152,35 @@ try {
       reason TEXT,
       FOREIGN KEY (staff_id) REFERENCES staff(id)
     );
+
+    -- Staff calendar availability (recurring weekly schedule)
+    CREATE TABLE IF NOT EXISTS staff_calendar (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      staff_id INTEGER NOT NULL,
+      day_of_week INTEGER NOT NULL CHECK(day_of_week >= 1 AND day_of_week <= 7),
+      start_time TIME NOT NULL,
+      end_time TIME NOT NULL,
+      is_recurring INTEGER DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE CASCADE
+    );
+
+    -- Staff blocked time periods (vacations, conferences, etc.)
+    CREATE TABLE IF NOT EXISTS staff_blocked_times (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      staff_id INTEGER NOT NULL,
+      start_datetime DATETIME NOT NULL,
+      end_datetime DATETIME NOT NULL,
+      reason TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (staff_id) REFERENCES staff(id) ON DELETE CASCADE
+    );
+
+    -- Indexes for calendar tables
+    CREATE INDEX IF NOT EXISTS idx_staff_calendar_staff ON staff_calendar(staff_id);
+    CREATE INDEX IF NOT EXISTS idx_staff_calendar_day ON staff_calendar(day_of_week);
+    CREATE INDEX IF NOT EXISTS idx_staff_blocked_times_staff ON staff_blocked_times(staff_id);
+    CREATE INDEX IF NOT EXISTS idx_staff_blocked_times_dates ON staff_blocked_times(start_datetime, end_datetime);
 
     -- Admin users table
     CREATE TABLE IF NOT EXISTS admin_users (
@@ -212,6 +242,28 @@ try {
     );
 
     console.log('Default services seeded');
+  }
+
+  // Migration: Add consultation_status column if it doesn't exist
+  try {
+    const tableInfo = db.prepare("PRAGMA table_info(staff)").all();
+    const hasConsultationStatus = tableInfo.some(col => col.name === 'consultation_status');
+    
+    if (!hasConsultationStatus) {
+      console.log('Adding consultation_status column to staff table...');
+      db.prepare("ALTER TABLE staff ADD COLUMN consultation_status TEXT DEFAULT 'available' CHECK(consultation_status IN ('available', 'unavailable'))").run();
+      console.log('consultation_status column added successfully');
+    }
+
+    // Migration: Add consultation_duration_minutes column if it doesn't exist
+    const hasConsultationDuration = tableInfo.some(col => col.name === 'consultation_duration_minutes');
+    if (!hasConsultationDuration) {
+      console.log('Adding consultation_duration_minutes column to staff table...');
+      db.prepare("ALTER TABLE staff ADD COLUMN consultation_duration_minutes INTEGER DEFAULT 30").run();
+      console.log('consultation_duration_minutes column added successfully');
+    }
+  } catch (error) {
+    console.error('Migration warning (might be read-only or column already exists):', error.message);
   }
 } catch (error) {
   console.error('Database initialization/seeding warning (might be read-only):', error.message);

@@ -12,8 +12,36 @@ export interface Staff {
   phone?: string;
   order_index: number;
   is_active: boolean;
+  consultation_status: 'available' | 'unavailable';
+  consultation_duration_minutes?: number;
   created_at: string;
   updated_at: string;
+}
+
+export interface CalendarSlot {
+  id?: number;
+  staff_id?: number;
+  day_of_week: number; // 1=Monday, 7=Sunday
+  start_time: string;
+  end_time: string;
+  is_recurring?: boolean;
+}
+
+export interface BlockedTime {
+  id: number;
+  staff_id: number;
+  start_datetime: string;
+  end_datetime: string;
+  reason?: string;
+  created_at: string;
+}
+
+export interface StaffCalendar {
+  staff_id: number;
+  consultation_status: 'available' | 'unavailable';
+  consultation_duration_minutes: number;
+  weekly_schedule: CalendarSlot[];
+  blocked_times: BlockedTime[];
 }
 
 export interface NewsArticle {
@@ -205,6 +233,64 @@ class AdminApiService {
     return this.request<void>(`/staff/${id}`, { method: 'DELETE' });
   }
 
+  async getAvailableStaff() {
+    return this.request<Staff[]>('/staff/available');
+  }
+
+  async updateStaffConsultationStatus(id: number, status: 'available' | 'unavailable') {
+    return this.request<Staff>(`/staff/${id}/consultation-status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ consultation_status: status }),
+    });
+  }
+
+  // Staff Calendar Management
+  async getStaffCalendar(id: number, startDate?: string, endDate?: string) {
+    const params = new URLSearchParams();
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+    const queryString = params.toString();
+    return this.request<StaffCalendar>(`/staff/${id}/calendar${queryString ? '?' + queryString : ''}`);
+  }
+
+  async updateStaffCalendar(id: number, data: { weekly_schedule?: CalendarSlot[]; consultation_duration_minutes?: number }) {
+    return this.request<StaffCalendar>(`/staff/${id}/calendar-availability`, {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async addBlockedTime(staffId: number, data: { start_datetime: string; end_datetime: string; reason?: string }) {
+    return this.request<BlockedTime>(`/staff/${staffId}/blocked-times`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteBlockedTime(staffId: number, blockedTimeId: number) {
+    return this.request<void>(`/staff/${staffId}/blocked-times/${blockedTimeId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  async getStaffAvailableSlots(staffId: number, date: string) {
+    return this.request<TimeSlot[]>(`/staff/${staffId}/available-slots?date=${date}`);
+  }
+
+  async getStaffAvailableDates(staffId: number, startDate?: string, endDate?: string) {
+    const params = new URLSearchParams();
+    if (startDate) params.append('start_date', startDate);
+    if (endDate) params.append('end_date', endDate);
+    const queryString = params.toString();
+    return this.request<string[]>(`/staff/${staffId}/available-dates${queryString ? '?' + queryString : ''}`);
+  }
+
+  async getAvailableStaffAt(date: string, time?: string) {
+    const params = new URLSearchParams({ date });
+    if (time) params.append('time', time);
+    return this.request<Staff[]>(`/staff/available-at?${params}`);
+  }
+
   // News
   async getNews(page = 1, limit = 10, publishedOnly = false) {
     return this.request<NewsArticle[]>(`/news?page=${page}&limit=${limit}&published_only=${publishedOnly}`);
@@ -294,11 +380,21 @@ class AdminApiService {
     return this.request<TimeSlot[]>(`/bookings/available-slots?${params}`);
   }
 
-  async getBookings(params?: { status?: string; date_from?: string; date_to?: string; page?: number; limit?: number }) {
+  async getBookings(params?: { 
+    status?: string; 
+    date_from?: string; 
+    date_to?: string; 
+    sort_by?: 'date' | 'specialist' | 'status' | 'payment_status' | 'created';
+    sort_order?: 'asc' | 'desc';
+    page?: number; 
+    limit?: number;
+  }) {
     const searchParams = new URLSearchParams();
     if (params?.status) searchParams.append('status', params.status);
     if (params?.date_from) searchParams.append('date_from', params.date_from);
     if (params?.date_to) searchParams.append('date_to', params.date_to);
+    if (params?.sort_by) searchParams.append('sort_by', params.sort_by);
+    if (params?.sort_order) searchParams.append('sort_order', params.sort_order);
     if (params?.page) searchParams.append('page', params.page.toString());
     if (params?.limit) searchParams.append('limit', params.limit.toString());
     return this.request<Booking[]>(`/bookings?${searchParams}`);
@@ -331,6 +427,7 @@ class AdminApiService {
     booking_date: string;
     booking_time: string;
     notes?: string;
+    staff_id?: number;
   }) {
     return this.request<Booking>('/bookings/consultation', {
       method: 'POST',
@@ -342,6 +439,13 @@ class AdminApiService {
     return this.request<Booking>(`/bookings/${id}/status`, {
       method: 'PUT',
       body: JSON.stringify({ status }),
+    });
+  }
+
+  async bulkDeleteBookings(ids: number[], password: string) {
+    return this.request<void>('/bookings/bulk-delete', {
+      method: 'POST',
+      body: JSON.stringify({ ids, password }),
     });
   }
 

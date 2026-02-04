@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type Staff } from '../../services/adminApi';
-import { Plus, Edit2, Trash2, X, Save, Upload } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Save, Upload, Calendar } from 'lucide-react';
+import StaffCalendarModal from '../../components/admin/StaffCalendarModal';
 
 export default function StaffManager() {
   const [staff, setStaff] = useState<Staff[]>([]);
@@ -15,19 +16,32 @@ export default function StaffManager() {
     email: '',
     phone: '',
     order_index: 0,
+    consultation_status: 'available' as 'available' | 'unavailable',
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [hasChanges, setHasChanges] = useState(false);
+  const [originalStaff, setOriginalStaff] = useState<Staff[]>([]);
+  const [calendarStaff, setCalendarStaff] = useState<Staff | null>(null);
 
   useEffect(() => {
     loadStaff();
   }, []);
 
+  useEffect(() => {
+    const hasChanges = JSON.stringify(staff) !== JSON.stringify(originalStaff);
+    console.log('Checking changes:', { hasChanges, staffLength: staff.length, originalLength: originalStaff.length });
+    setHasChanges(hasChanges);
+  }, [staff, originalStaff]);
+
   const loadStaff = async () => {
     try {
       const response = await adminApi.getStaff(false);
-      setStaff(response.data || []);
+      const staffData = response.data || [];
+      setStaff(staffData);
+      setOriginalStaff(JSON.parse(JSON.stringify(staffData)));
+      setHasChanges(false);
     } catch (error) {
       console.error('Failed to load staff:', error);
     } finally {
@@ -45,14 +59,55 @@ export default function StaffManager() {
       email: member.email || '',
       phone: member.phone || '',
       order_index: member.order_index,
+      consultation_status: member.consultation_status || 'available',
     });
     setImagePreview(member.image_url || null);
     setShowForm(true);
   };
 
+  const handleInlineEdit = (id: number, field: keyof Staff, value: any) => {
+    console.log('Inline edit:', { id, field, value });
+    setStaff(prev => {
+      const updated = prev.map(member => 
+        member.id === id ? { ...member, [field]: value } : member
+      );
+      console.log('Updated staff:', updated);
+      return updated;
+    });
+  };
+
+  const handleSaveAllChanges = async () => {
+    setSaving(true);
+    try {
+      const updatedStaff = staff.filter(member => {
+        const original = originalStaff.find(orig => orig.id === member.id);
+        return original && JSON.stringify(original) !== JSON.stringify(member);
+      });
+
+      for (const member of updatedStaff) {
+        const data = new FormData();
+        Object.entries(member).forEach(([key, value]) => {
+          if (key !== 'id' && key !== 'created_at' && key !== 'updated_at') {
+            data.append(key, String(value));
+          }
+        });
+        await adminApi.updateStaff(member.id, data);
+      }
+
+      setOriginalStaff(JSON.parse(JSON.stringify(staff)));
+      setHasChanges(false);
+      alert('Zmiany zostały zapisane');
+    } catch (error) {
+      console.error('Failed to save changes:', error);
+      alert('Nie udało się zapisać zmian');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleNew = () => {
     setEditingStaff(null);
-    setFormData({ name: '', title: '', specialization: '', bio: '', email: '', phone: '', order_index: 0 });
+    setFormData({ name: '', title: '', specialization: '', bio: '', email: '', phone: '', order_index: 0, consultation_status: 'available' });
     setImageFile(null);
     setImagePreview(null);
     setShowForm(true);
@@ -115,9 +170,21 @@ export default function StaffManager() {
     <div>
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900">Zarządzanie zespołem</h2>
-        <button onClick={handleNew} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
-          <Plus size={20} /> Dodaj członka
-        </button>
+        <div className="flex gap-2">
+          {hasChanges && (
+            <button 
+              onClick={handleSaveAllChanges} 
+              disabled={saving}
+              className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+            >
+              <Save size={20} />
+              {saving ? 'Zapisywanie...' : 'Zapisz zmiany'}
+            </button>
+          )}
+          <button onClick={handleNew} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+            <Plus size={20} /> Dodaj członka
+          </button>
+        </div>
       </div>
 
       {/* Staff List */}
@@ -134,14 +201,55 @@ export default function StaffManager() {
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-gray-900">{member.name}</h3>
-              <p className="text-sm text-gray-500">{member.title}</p>
-              {member.specialization && <p className="text-xs text-purple-600">{member.specialization}</p>}
+              <input
+                type="text"
+                value={member.name}
+                onChange={(e) => handleInlineEdit(member.id, 'name', e.target.value)}
+                className="font-semibold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+              />
+              <input
+                type="text"
+                value={member.title}
+                onChange={(e) => handleInlineEdit(member.id, 'title', e.target.value)}
+                className="text-sm text-gray-600 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+              />
+              <input
+                type="text"
+                value={member.specialization || ''}
+                onChange={(e) => handleInlineEdit(member.id, 'specialization', e.target.value)}
+                placeholder="Specjalizacja"
+                className="text-xs text-purple-600 bg-white border border-gray-200 rounded px-2 py-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+              />
             </div>
             <div className="flex items-center gap-2">
-              <span className={`px-2 py-1 text-xs rounded-full ${member.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+              <button
+                onClick={() => handleInlineEdit(member.id, 'is_active', !member.is_active)}
+                className={`px-2 py-1 text-xs rounded-full transition-colors ${
+                  member.is_active 
+                    ? 'bg-green-100 text-green-700 hover:bg-green-200' 
+                    : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                }`}
+              >
                 {member.is_active ? 'Aktywny' : 'Nieaktywny'}
-              </span>
+              </button>
+              <button
+                onClick={() => handleInlineEdit(member.id, 'consultation_status', member.consultation_status === 'available' ? 'unavailable' : 'available')}
+                className={`px-2 py-1 text-xs rounded-full transition-colors ${
+                  member.consultation_status === 'available'
+                    ? 'bg-blue-100 text-blue-700 hover:bg-blue-200' 
+                    : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
+                }`}
+                title="Dostępność do konsultacji"
+              >
+                {member.consultation_status === 'available' ? '✓ Konsultacje' : '✗ Konsultacje'}
+              </button>
+              <button 
+                onClick={() => setCalendarStaff(member)} 
+                className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                title="Kalendarz dostępności"
+              >
+                <Calendar size={18} />
+              </button>
               <button onClick={() => handleEdit(member)} className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
                 <Edit2 size={18} />
               </button>
@@ -257,6 +365,34 @@ export default function StaffManager() {
                 </div>
               </div>
 
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Dostępność do konsultacji</label>
+                <div className="flex gap-4">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="consultation_status"
+                      value="available"
+                      checked={formData.consultation_status === 'available'}
+                      onChange={(e) => setFormData({ ...formData, consultation_status: e.target.value as 'available' | 'unavailable' })}
+                      className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                    />
+                    <span className="text-sm">Dostępny do konsultacji</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="consultation_status"
+                      value="unavailable"
+                      checked={formData.consultation_status === 'unavailable'}
+                      onChange={(e) => setFormData({ ...formData, consultation_status: e.target.value as 'available' | 'unavailable' })}
+                      className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                    />
+                    <span className="text-sm">Niedostępny do konsultacji</span>
+                  </label>
+                </div>
+              </div>
+
               <div className="flex justify-end gap-3 pt-4">
                 <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
                   Anuluj
@@ -269,6 +405,17 @@ export default function StaffManager() {
             </form>
           </div>
         </div>
+      )}
+
+      {/* Calendar Modal */}
+      {calendarStaff && (
+        <StaffCalendarModal
+          staff={calendarStaff}
+          onClose={() => setCalendarStaff(null)}
+          onSave={() => {
+            loadStaff();
+          }}
+        />
       )}
     </div>
   );

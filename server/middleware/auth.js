@@ -68,6 +68,7 @@ export const authMiddleware = (req, res, next) => {
   }
 
   req.user = decoded;
+  req._authorized = true;
   next();
 };
 

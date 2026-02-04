@@ -38,7 +38,7 @@ export default function BookingWidget() {
     customer_phone: '',
     notes: '',
   });
-  const [bookingId, setBookingId] = useState<number | null>(null);
+  // const [bookingId, setBookingId] = useState<number | null>(null); // Unused
   const [bookingReference, setBookingReference] = useState<string>('');
   const [clientSecret, setClientSecret] = useState<string>('');
   const [error, setError] = useState<string>('');
@@ -118,7 +118,7 @@ export default function BookingWidget() {
       });
 
       if (response.success && response.data) {
-        setBookingId(response.data.id);
+        // setBookingId(response.data.id); // Unused
         setBookingReference(response.data.booking_reference);
 
         // If service is free, skip payment step
@@ -181,25 +181,25 @@ export default function BookingWidget() {
   if (loading && step === 'service') {
     return (
       <div className="flex justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+    <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-border">
       {/* Progress Steps */}
-      <div className="bg-purple-50 px-6 py-4">
+      <div className="bg-secondary/30 px-6 py-4 border-b border-border">
         <div className="flex items-center justify-between">
           {['service', 'datetime', 'details', 'payment', 'confirmation'].map((s, i) => (
             <div key={s} className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step === s ? 'bg-purple-600 text-white' :
-                  ['service', 'datetime', 'details', 'payment', 'confirmation'].indexOf(step) > i
-                    ? 'bg-purple-200 text-purple-700' : 'bg-gray-200 text-gray-500'
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${step === s ? 'bg-primary text-primary-foreground' :
+                ['service', 'datetime', 'details', 'payment', 'confirmation'].indexOf(step) > i
+                  ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground'
                 }`}>
                 {i + 1}
               </div>
-              {i < 4 && <div className="w-8 h-0.5 bg-gray-200 mx-1" />}
+              {i < 4 && <div className="w-8 h-0.5 bg-border mx-1" />}
             </div>
           ))}
         </div>
@@ -215,19 +215,19 @@ export default function BookingWidget() {
         {/* Step 1: Select Service */}
         {step === 'service' && (
           <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Wybierz usługę</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">Wybierz usługę</h2>
             <div className="space-y-3">
               {services.map((service) => (
                 <button
                   key={service.id}
                   onClick={() => handleServiceSelect(service)}
-                  className="w-full p-4 border rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-colors text-left flex justify-between items-center"
+                  className="w-full p-4 border border-border rounded-xl hover:border-primary/50 hover:bg-secondary/30 transition-all text-left flex justify-between items-center group"
                 >
                   <div>
-                    <h3 className="font-medium text-gray-900">{service.name}</h3>
+                    <h3 className="font-medium text-gray-900 group-hover:text-primary transition-colors">{service.name}</h3>
                     <p className="text-sm text-gray-500">{service.duration_minutes} min</p>
                   </div>
-                  <span className="text-purple-600 font-semibold">{service.price.toFixed(2)} PLN</span>
+                  <span className="text-primary font-semibold">{service.price.toFixed(2)} PLN</span>
                 </button>
               ))}
             </div>
@@ -237,28 +237,39 @@ export default function BookingWidget() {
         {/* Step 2: Select Date & Time */}
         {step === 'datetime' && (
           <div>
-            <button onClick={() => setStep('service')} className="flex items-center gap-1 text-purple-600 mb-4 hover:underline">
+            <button onClick={() => setStep('service')} className="flex items-center gap-1 text-primary mb-4 hover:underline">
               <ChevronLeft size={16} /> Wróć
             </button>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Wybierz termin</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">Wybierz termin</h2>
 
-            {/* Calendar */}
-            <div className="mb-6">
+            {/* Calendar - 4 Layer Panel Style */}
+            <div className="relative group mb-6">
+              {/* Layer 1: Glow effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+
+              {/* Layer 2: Gradient border */}
+              <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+
+              {/* Layer 3: Main panel */}
+              <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                <div className="relative z-10 flex flex-col p-3 md:p-4">
+                  {/* Layer 4: Interior Glass Panel */}
+                  <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
               <div className="flex items-center justify-between mb-4">
-                <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))} className="p-2 hover:bg-gray-100 rounded-lg">
+                <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))} className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors">
                   <ChevronLeft size={20} />
                 </button>
-                <span className="font-medium">
+                <span className="font-medium font-display text-lg">
                   {currentMonth.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' })}
                 </span>
-                <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))} className="p-2 hover:bg-gray-100 rounded-lg">
+                <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))} className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors">
                   <ChevronRight size={20} />
                 </button>
               </div>
 
               <div className="grid grid-cols-7 gap-1 text-center text-sm">
                 {['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'].map((day) => (
-                  <div key={day} className="py-2 text-gray-500 font-medium">{day}</div>
+                  <div key={day} className="py-2 text-muted-foreground font-medium">{day}</div>
                 ))}
                 {getDaysInMonth(currentMonth).map((date, i) => (
                   <button
@@ -266,22 +277,24 @@ export default function BookingWidget() {
                     onClick={() => date && !isDateDisabled(date) && handleDateSelect(date)}
                     disabled={!date || isDateDisabled(date)}
                     className={`py-2 rounded-lg transition-colors ${!date ? '' :
-                        isDateDisabled(date) ? 'text-gray-300 cursor-not-allowed' :
-                          selectedDate.toDateString() === date.toDateString() ? 'bg-purple-600 text-white' :
-                            'hover:bg-purple-100'
+                      isDateDisabled(date) ? 'text-gray-300 cursor-not-allowed' :
+                        selectedDate.toDateString() === date.toDateString() ? 'bg-primary text-primary-foreground' :
+                          'hover:bg-primary/10 text-gray-700'
                       }`}
                   >
                     {date?.getDate()}
                   </button>
                 ))}
+                  </div>
+                </div>
               </div>
             </div>
 
             {/* Time Slots */}
             {bookingData.booking_date && (
               <div>
-                <h3 className="font-medium text-gray-900 mb-3">
-                  <Calendar className="inline mr-2" size={16} />
+                <h3 className="font-medium text-gray-900 mb-3 flex items-center">
+                  <Calendar className="inline mr-2 text-primary" size={16} />
                   {formatDate(selectedDate)}
                 </h3>
                 <div className="grid grid-cols-4 gap-2">
@@ -290,8 +303,8 @@ export default function BookingWidget() {
                       key={slot.time}
                       onClick={() => handleTimeSelect(slot.time)}
                       className={`py-2 px-3 rounded-lg border text-sm transition-colors ${bookingData.booking_time === slot.time
-                          ? 'bg-purple-600 text-white border-purple-600'
-                          : 'hover:border-purple-500 hover:bg-purple-50'
+                        ? 'bg-primary text-primary-foreground border-primary'
+                        : 'border-border hover:border-primary/50 hover:bg-secondary/50'
                         }`}
                     >
                       {slot.time}
@@ -309,56 +322,56 @@ export default function BookingWidget() {
         {/* Step 3: Customer Details */}
         {step === 'details' && (
           <div>
-            <button onClick={() => setStep('datetime')} className="flex items-center gap-1 text-purple-600 mb-4 hover:underline">
+            <button onClick={() => setStep('datetime')} className="flex items-center gap-1 text-primary mb-4 hover:underline">
               <ChevronLeft size={16} /> Wróć
             </button>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Twoje dane</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">Twoje dane</h2>
 
-            <div className="bg-purple-50 rounded-lg p-4 mb-6">
-              <p className="font-medium">{bookingData.service_name}</p>
+            <div className="bg-secondary/30 border border-border rounded-lg p-4 mb-6">
+              <p className="font-medium text-gray-900">{bookingData.service_name}</p>
               <p className="text-sm text-gray-600">
                 {formatDate(selectedDate)} o {bookingData.booking_time}
               </p>
-              <p className="text-purple-600 font-semibold mt-1">{bookingData.service_price.toFixed(2)} PLN</p>
+              <p className="text-primary font-bold mt-1">{bookingData.service_price.toFixed(2)} PLN</p>
             </div>
 
             <form onSubmit={handleDetailsSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  <User className="inline mr-1" size={14} /> Imię i nazwisko *
+                  <User className="inline mr-1 text-primary" size={14} /> Imię i nazwisko *
                 </label>
                 <input
                   type="text"
                   value={bookingData.customer_name}
                   onChange={(e) => setBookingData({ ...bookingData, customer_name: e.target.value })}
                   required
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  <Mail className="inline mr-1" size={14} /> Email *
+                  <Mail className="inline mr-1 text-primary" size={14} /> Email *
                 </label>
                 <input
                   type="email"
                   value={bookingData.customer_email}
                   onChange={(e) => setBookingData({ ...bookingData, customer_email: e.target.value })}
                   required
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                 />
               </div>
 
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  <Phone className="inline mr-1" size={14} /> Telefon *
+                  <Phone className="inline mr-1 text-primary" size={14} /> Telefon *
                 </label>
                 <input
                   type="tel"
                   value={bookingData.customer_phone}
                   onChange={(e) => setBookingData({ ...bookingData, customer_phone: e.target.value })}
                   required
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                 />
               </div>
 
@@ -368,14 +381,14 @@ export default function BookingWidget() {
                   value={bookingData.notes}
                   onChange={(e) => setBookingData({ ...bookingData, notes: e.target.value })}
                   rows={3}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                 />
               </div>
 
               <button
                 type="submit"
-                disabled={loading}
-                className="w-full py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                disabled={loading || !bookingData.customer_name || !bookingData.customer_email || !bookingData.customer_phone}
+                className="w-full py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
               >
                 {loading ? (
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -385,6 +398,11 @@ export default function BookingWidget() {
                   </>
                 )}
               </button>
+              {(!bookingData.customer_name || !bookingData.customer_email || !bookingData.customer_phone) && (
+                <p className="text-sm text-gray-500 text-center">
+                  Wypełnij wszystkie wymagane pola aby kontynuować
+                </p>
+              )}
             </form>
           </div>
         )}
@@ -392,14 +410,14 @@ export default function BookingWidget() {
         {/* Step 4: Payment */}
         {step === 'payment' && clientSecret && (
           <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Płatność</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">Płatność</h2>
 
-            <div className="bg-purple-50 rounded-lg p-4 mb-6">
-              <p className="font-medium">{bookingData.service_name}</p>
+            <div className="bg-secondary/30 border border-border rounded-lg p-4 mb-6">
+              <p className="font-medium text-gray-900">{bookingData.service_name}</p>
               <p className="text-sm text-gray-600">
                 {formatDate(selectedDate)} o {bookingData.booking_time}
               </p>
-              <p className="text-purple-600 font-semibold mt-1">{bookingData.service_price.toFixed(2)} PLN</p>
+              <p className="text-primary font-bold mt-1">{bookingData.service_price.toFixed(2)} PLN</p>
             </div>
 
             <Elements stripe={stripePromise} options={{ clientSecret }}>
@@ -417,14 +435,14 @@ export default function BookingWidget() {
             <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <Check className="text-green-600" size={32} />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2">Rezerwacja potwierdzona!</h2>
+            <h2 className="text-2xl font-bold text-gray-900 mb-2 font-display">Rezerwacja potwierdzona!</h2>
             <p className="text-gray-600 mb-4">Dziękujemy za rezerwację</p>
 
-            <div className="bg-gray-50 rounded-lg p-4 text-left max-w-sm mx-auto">
+            <div className="bg-secondary/20 border border-border rounded-lg p-4 text-left max-w-sm mx-auto">
               <p className="text-sm text-gray-500">Numer rezerwacji</p>
-              <p className="font-mono text-lg font-bold text-purple-600">{bookingReference}</p>
-              <hr className="my-3" />
-              <p className="font-medium">{bookingData.service_name}</p>
+              <p className="font-mono text-lg font-bold text-primary">{bookingReference}</p>
+              <hr className="my-3 border-border" />
+              <p className="font-medium text-gray-900">{bookingData.service_name}</p>
               <p className="text-sm text-gray-600">
                 {formatDate(selectedDate)} o {bookingData.booking_time}
               </p>
@@ -487,7 +505,7 @@ function PaymentForm({ amount, onSuccess }: { amount: number; onSuccess: () => v
       <button
         type="submit"
         disabled={!stripe || loading}
-        className="w-full py-3 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+        className="w-full py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
       >
         {loading ? (
           <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
