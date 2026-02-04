@@ -1,6 +1,6 @@
 import express from 'express';
 import * as apiController from '../controllers/apiController.js';
-import { publicRoute } from '../middleware/auth.js';
+import { publicRoute, enforceAuth } from '../middleware/auth.js';
 import contactRoutes from './contact.js';
 import dataRoutes from './data.js';
 
@@ -16,6 +16,6 @@ router.use('/contact', contactRoutes);
 router.use('/data', dataRoutes);
 
 // API info endpoint
-router.get('/', authorizeGetApiInfo, apiController.getApiInfo);
+router.get('/', authorizeGetApiInfo, enforceAuth, apiController.getApiInfo);
 
 export default router;

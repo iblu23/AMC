@@ -13,9 +13,44 @@ export const generateToken = (user) => {
 export const verifyToken = (token) => {
   try {
     return jwt.verify(token, JWT_SECRET);
-  } catch (error) {
+  } catch {
     return null;
   }
+};
+
+/**
+ * Permissions Map
+ * Format: resource:action
+ */
+export const PERMISSIONS = {
+  BOOKINGS_VIEW: 'bookings:view',
+  BOOKINGS_EDIT: 'bookings:edit',
+  SERVICES_MANAGE: 'services:manage',
+  STAFF_MANAGE: 'staff:manage',
+  NEWS_MANAGE: 'news:manage',
+  IMAGES_MANAGE: 'images:manage',
+  PAYMENTS_REFUND: 'payments:refund',
+  ADMIN_MANAGE: 'admin:manage'
+};
+
+/**
+ * Role to Permissions mapping
+ */
+const ROLE_PERMISSIONS = {
+  superadmin: ['*'],
+  admin: [
+    PERMISSIONS.BOOKINGS_VIEW,
+    PERMISSIONS.BOOKINGS_EDIT,
+    PERMISSIONS.SERVICES_MANAGE,
+    PERMISSIONS.STAFF_MANAGE,
+    PERMISSIONS.NEWS_MANAGE,
+    PERMISSIONS.IMAGES_MANAGE,
+    PERMISSIONS.PAYMENTS_REFUND
+  ],
+  staff: [
+    PERMISSIONS.BOOKINGS_VIEW,
+    PERMISSIONS.NEWS_MANAGE
+  ]
 };
 
 export const authMiddleware = (req, res, next) => {
@@ -36,7 +71,30 @@ export const authMiddleware = (req, res, next) => {
   next();
 };
 
+/**
+ * Check if the user has a specific permission.
+ */
+export const grant = (permission) => (req, res, next) => {
+  // Always mark a route that includes grant as authorized (even if check fails later)
+  req._authorized = true;
+
+  if (!req.user) {
+    return res.status(401).json({ success: false, error: 'Authentication required' });
+  }
+
+  const userPermissions = ROLE_PERMISSIONS[req.user.role] || [];
+
+  const hasPermission = userPermissions.includes('*') || userPermissions.includes(permission);
+
+  if (!hasPermission) {
+    return res.status(403).json({ success: false, error: `Forbidden: Missing permission ${permission}` });
+  }
+
+  next();
+};
+
 export const adminOnly = (req, res, next) => {
+  req._authorized = true;
   if (req.user?.role !== 'admin' && req.user?.role !== 'superadmin') {
     return res.status(403).json({ success: false, error: 'Admin access required' });
   }
@@ -45,9 +103,23 @@ export const adminOnly = (req, res, next) => {
 
 /**
  * Explicitly mark a route as public.
- * This middleware does nothing but pass control to the next handler,
- * serving as a declaration of intent.
  */
 export const publicRoute = (req, res, next) => {
+  req._authorized = true;
+  next();
+};
+
+/**
+ * Final guard middleware to ensure authorization was explicitly declared.
+ * Should be placed right before the route handler.
+ */
+export const enforceAuth = (req, res, next) => {
+  if (req._authorized !== true) {
+    console.error(`SECURITY ERROR: Route ${req.method} ${req.originalUrl} has no explicit authorization declaration!`);
+    return res.status(500).json({
+      success: false,
+      error: 'Internal Security Error: Route lacks explicit authorization'
+    });
+  }
   next();
 };

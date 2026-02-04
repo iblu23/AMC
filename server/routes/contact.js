@@ -1,7 +1,7 @@
 import express from 'express';
 import { body } from 'express-validator';
 import * as contactController from '../controllers/contactController.js';
-import { publicRoute } from '../middleware/auth.js';
+import { publicRoute, enforceAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -21,6 +21,6 @@ const contactValidation = [
 ];
 
 // POST /api/contact - Submit contact form
-router.post('/', authorizeSubmitContact, contactValidation, contactController.submitContactForm);
+router.post('/', authorizeSubmitContact, enforceAuth, contactValidation, contactController.submitContactForm);
 
 export default router;

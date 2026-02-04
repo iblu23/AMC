@@ -1,7 +1,7 @@
 import express from 'express';
 import * as staffController from '../controllers/staffController.js';
 import { upload } from '../middleware/upload.js';
-import { authMiddleware, adminOnly, publicRoute } from '../middleware/auth.js';
+import { authMiddleware, publicRoute, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -11,23 +11,23 @@ const router = express.Router();
  */
 const authorizeGetAllStaff = publicRoute;
 const authorizeGetStaffById = publicRoute;
-const authorizeCreateStaff = [authMiddleware, adminOnly];
-const authorizeUpdateStaff = [authMiddleware, adminOnly];
-const authorizeDeleteStaff = [authMiddleware, adminOnly];
+const authorizeCreateStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
+const authorizeUpdateStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
+const authorizeDeleteStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
 
 // GET /api/staff - Get all staff members
-router.get('/', authorizeGetAllStaff, staffController.getAllStaff);
+router.get('/', authorizeGetAllStaff, enforceAuth, staffController.getAllStaff);
 
 // GET /api/staff/:id - Get single staff member
-router.get('/:id', authorizeGetStaffById, staffController.getStaffById);
+router.get('/:id', authorizeGetStaffById, enforceAuth, staffController.getStaffById);
 
 // POST /api/staff - Create staff member (admin only)
-router.post('/', authorizeCreateStaff, upload.single('image'), staffController.createStaff);
+router.post('/', authorizeCreateStaff, enforceAuth, upload.single('image'), staffController.createStaff);
 
 // PUT /api/staff/:id - Update staff member (admin only)
-router.put('/:id', authorizeUpdateStaff, upload.single('image'), staffController.updateStaff);
+router.put('/:id', authorizeUpdateStaff, enforceAuth, upload.single('image'), staffController.updateStaff);
 
 // DELETE /api/staff/:id - Delete staff member (admin only)
-router.delete('/:id', authorizeDeleteStaff, staffController.deleteStaff);
+router.delete('/:id', authorizeDeleteStaff, enforceAuth, staffController.deleteStaff);
 
 export default router;

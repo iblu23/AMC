@@ -1,6 +1,6 @@
 import express from 'express';
 import * as paymentsController from '../controllers/paymentsController.js';
-import { authMiddleware, adminOnly, publicRoute } from '../middleware/auth.js';
+import { authMiddleware, publicRoute, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -10,23 +10,23 @@ const router = express.Router();
 const authorizeCreatePaymentIntent = publicRoute;
 const authorizeWebhook = publicRoute;
 const authorizeConfirmPayment = publicRoute;
-const authorizeRefundPayment = [authMiddleware, adminOnly];
+const authorizeRefundPayment = [authMiddleware, grant(PERMISSIONS.PAYMENTS_REFUND)];
 const authorizeGetPaymentStatus = publicRoute;
 
 // POST /api/payments/create-intent - Create payment intent for booking
-router.post('/create-intent', authorizeCreatePaymentIntent, paymentsController.createPaymentIntent);
+router.post('/create-intent', authorizeCreatePaymentIntent, enforceAuth, paymentsController.createPaymentIntent);
 
 // POST /api/payments/webhook - Stripe webhook handler
-// Note: ensure raw body is handled if needed, usually done in main app or via express.raw here
-router.post('/webhook', authorizeWebhook, express.raw({ type: 'application/json' }), paymentsController.handleWebhook);
+// Note: ensure raw body is handled if needed
+router.post('/webhook', authorizeWebhook, enforceAuth, express.raw({ type: 'application/json' }), paymentsController.handleWebhook);
 
 // POST /api/payments/confirm - Confirm payment (called after Stripe.js confirms)
-router.post('/confirm', authorizeConfirmPayment, paymentsController.confirmPayment);
+router.post('/confirm', authorizeConfirmPayment, enforceAuth, paymentsController.confirmPayment);
 
 // POST /api/payments/refund - Refund payment (admin only)
-router.post('/refund', authorizeRefundPayment, paymentsController.refundPayment);
+router.post('/refund', authorizeRefundPayment, enforceAuth, paymentsController.refundPayment);
 
 // GET /api/payments/:booking_id - Get payment status for booking
-router.get('/:booking_id', authorizeGetPaymentStatus, paymentsController.getPaymentStatus);
+router.get('/:booking_id', authorizeGetPaymentStatus, enforceAuth, paymentsController.getPaymentStatus);
 
 export default router;
