@@ -255,36 +255,37 @@ export default function BookingWidget() {
                 <div className="relative z-10 flex flex-col p-3 md:p-4">
                   {/* Layer 4: Interior Glass Panel */}
                   <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
-              <div className="flex items-center justify-between mb-4">
-                <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))} className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors">
-                  <ChevronLeft size={20} />
-                </button>
-                <span className="font-medium font-display text-lg">
-                  {currentMonth.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' })}
-                </span>
-                <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))} className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors">
-                  <ChevronRight size={20} />
-                </button>
-              </div>
+                    <div className="flex items-center justify-between mb-4">
+                      <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1))} className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors">
+                        <ChevronLeft size={20} />
+                      </button>
+                      <span className="font-medium font-display text-lg">
+                        {currentMonth.toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' })}
+                      </span>
+                      <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1))} className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors">
+                        <ChevronRight size={20} />
+                      </button>
+                    </div>
 
-              <div className="grid grid-cols-7 gap-1 text-center text-sm">
-                {['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'].map((day) => (
-                  <div key={day} className="py-2 text-muted-foreground font-medium">{day}</div>
-                ))}
-                {getDaysInMonth(currentMonth).map((date, i) => (
-                  <button
-                    key={i}
-                    onClick={() => date && !isDateDisabled(date) && handleDateSelect(date)}
-                    disabled={!date || isDateDisabled(date)}
-                    className={`py-2 rounded-lg transition-colors ${!date ? '' :
-                      isDateDisabled(date) ? 'text-gray-300 cursor-not-allowed' :
-                        selectedDate.toDateString() === date.toDateString() ? 'bg-primary text-primary-foreground' :
-                          'hover:bg-primary/10 text-gray-700'
-                      }`}
-                  >
-                    {date?.getDate()}
-                  </button>
-                ))}
+                    <div className="grid grid-cols-7 gap-1 text-center text-sm">
+                      {['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'].map((day) => (
+                        <div key={day} className="py-2 text-muted-foreground font-medium">{day}</div>
+                      ))}
+                      {getDaysInMonth(currentMonth).map((date, i) => (
+                        <button
+                          key={i}
+                          onClick={() => date && !isDateDisabled(date) && handleDateSelect(date)}
+                          disabled={!date || isDateDisabled(date)}
+                          className={`py-2 rounded-lg transition-colors ${!date ? '' :
+                            isDateDisabled(date) ? 'text-gray-300 cursor-not-allowed' :
+                              selectedDate.toDateString() === date.toDateString() ? 'bg-primary text-primary-foreground' :
+                                'hover:bg-primary/10 text-gray-700'
+                            }`}
+                        >
+                          {date?.getDate()}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
