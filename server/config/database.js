@@ -95,7 +95,7 @@ try {
     CREATE TABLE IF NOT EXISTS bookings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       booking_reference TEXT UNIQUE NOT NULL,
-      service_id INTEGER NOT NULL,
+      service_id INTEGER, -- Allowed NULL for consultations
       staff_id INTEGER,
       customer_name TEXT NOT NULL,
       customer_email TEXT NOT NULL,
@@ -183,6 +183,15 @@ try {
       INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active)
       VALUES (?, ?, ?, ?, ?, ?, 1)
     `);
+
+    insertService.run(
+      'Bezpłatna Konsultacja',
+      'bezplatna-konsultacja',
+      'Bezpłatna konsultacja online lub telefoniczna.',
+      60,
+      0,
+      'Konsultacje'
+    );
 
     insertService.run(
       'Konsultacja Chirurgiczna',

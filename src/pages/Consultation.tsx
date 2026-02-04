@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, ChevronLeft, ChevronRight, Clock, User, Mail, Phone, Check, ArrowRight } from 'lucide-react';
 import { adminApi } from '../services/adminApi';
@@ -14,14 +14,14 @@ interface ConsultationData {
     notes: string;
 }
 
-// Generate time slots from 10:00 to 18:00 (6 PM)
-const TIME_SLOTS = Array.from({ length: 9 }, (_, i) => {
-    const hour = 10 + i;
-    return `${hour.toString().padStart(2, '0')}:00`;
-});
-
 // Days of the week (Mon-Fri)
 const WEEKDAY_SHORT = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt'];
+
+interface TimeSlot {
+    time: string;
+    end_time: string;
+    available: boolean;
+}
 
 export default function Consultation() {
     const [step, setStep] = useState<BookingStep>('calendar');
@@ -46,6 +46,8 @@ export default function Consultation() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const [availableSlots, setAvailableSlots] = useState<Record<string, TimeSlot[]>>({});
+    const [loadingSlots, setLoadingSlots] = useState(false);
 
     // Get the dates for the current week (Mon-Fri)
     const weekDates = useMemo(() => {
@@ -64,12 +66,38 @@ export default function Consultation() {
         });
     };
 
+    // Fetch available slots for all dates in the current week
+    useEffect(() => {
+        const fetchSlotsForWeek = async () => {
+            setLoadingSlots(true);
+            const slotsMap: Record<string, TimeSlot[]> = {};
+
+            for (const date of weekDates) {
+                const dateStr = date.toISOString().split('T')[0];
+                try {
+                    const response = await adminApi.getAvailableSlots(dateStr);
+                    slotsMap[dateStr] = response.data || [];
+                } catch (err) {
+                    console.error(`Failed to load slots for ${dateStr}:`, err);
+                    slotsMap[dateStr] = [];
+                }
+            }
+
+            setAvailableSlots(slotsMap);
+            setLoadingSlots(false);
+        };
+
+        fetchSlotsForWeek();
+    }, [weekDates]);
+
+    const isSlotAvailable = (date: Date, time: string) => {
+        const dateStr = date.toISOString().split('T')[0];
+        const slots = availableSlots[dateStr] || [];
+        return slots.some(slot => slot.time === time);
+    };
+
     const isSlotDisabled = (date: Date, time: string) => {
-        const now = new Date();
-        const slotDateTime = new Date(date);
-        const [hours] = time.split(':').map(Number);
-        slotDateTime.setHours(hours, 0, 0, 0);
-        return slotDateTime < now;
+        return !isSlotAvailable(date, time);
     };
 
     const isSlotSelected = (date: Date, time: string) => {
@@ -85,6 +113,12 @@ export default function Consultation() {
             date: date.toISOString().split('T')[0],
             time,
         }));
+    };
+
+    const getTimeSlotsForDate = (date: Date): string[] => {
+        const dateStr = date.toISOString().split('T')[0];
+        const slots = availableSlots[dateStr] || [];
+        return slots.map(slot => slot.time);
     };
 
     const handleContinue = () => {
@@ -114,7 +148,9 @@ export default function Consultation() {
                 throw new Error(response.error || 'Failed to submit');
             }
         } catch (err) {
-            setError('Wystąpił błąd podczas wysyłania. Spróbuj ponownie.');
+            console.error('Consultation booking error:', err);
+            const errorMessage = err instanceof Error ? err.message : 'Wystąpił błąd podczas wysyłania. Spróbuj ponownie.';
+            setError(errorMessage);
         } finally {
             setLoading(false);
         }
@@ -243,39 +279,49 @@ export default function Consultation() {
 
                                     {/* Time Slots Grid */}
                                     <div className="space-y-2">
-                                        {TIME_SLOTS.map(time => (
-                                            <div key={time} className="grid grid-cols-6 gap-2">
-                                                <div className="flex items-center justify-center text-gray-600 font-medium bg-gray-50 rounded-xl p-2">
-                                                    {time}
-                                                </div>
-                                                {weekDates.map(date => {
-                                                    const disabled = isSlotDisabled(date, time);
-                                                    const selected = isSlotSelected(date, time);
-
-                                                    return (
-                                                        <button
-                                                            key={`${date.toISOString()}-${time}`}
-                                                            onClick={() => handleSlotSelect(date, time)}
-                                                            disabled={disabled}
-                                                            className={`p-3 rounded-xl border-2 transition-all duration-200 ${disabled
-                                                                ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
-                                                                : selected
-                                                                    ? 'bg-gradient-to-r from-purple-600 to-pink-500 border-transparent text-white shadow-lg shadow-purple-300 scale-105'
-                                                                    : 'bg-white border-gray-200 hover:border-purple-400 hover:bg-purple-50 hover:scale-102'
-                                                                }`}
-                                                        >
-                                                            {disabled ? (
-                                                                <span className="text-xs">Niedostępne</span>
-                                                            ) : selected ? (
-                                                                <Check size={18} className="mx-auto" />
-                                                            ) : (
-                                                                <span className="text-sm font-medium text-gray-700">Dostępne</span>
-                                                            )}
-                                                        </button>
-                                                    );
-                                                })}
+                                        {loadingSlots ? (
+                                            <div className="text-center py-8 text-gray-500">
+                                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-2"></div>
+                                                Ładowanie dostępnych terminów...
                                             </div>
-                                        ))}
+                                        ) : (
+                                            // Get all unique time slots across all days
+                                            Array.from(new Set(
+                                                weekDates.flatMap(date => getTimeSlotsForDate(date))
+                                            )).sort().map((time: string) => (
+                                                <div key={time} className="grid grid-cols-6 gap-2">
+                                                    <div className="flex items-center justify-center text-gray-600 font-medium bg-gray-50 rounded-xl p-2">
+                                                        {time}
+                                                    </div>
+                                                    {weekDates.map(date => {
+                                                        const disabled = isSlotDisabled(date, time);
+                                                        const selected = isSlotSelected(date, time);
+
+                                                        return (
+                                                            <button
+                                                                key={`${date.toISOString()}-${time}`}
+                                                                onClick={() => handleSlotSelect(date, time)}
+                                                                disabled={disabled}
+                                                                className={`p-3 rounded-xl border-2 transition-all duration-200 ${disabled
+                                                                    ? 'bg-gray-100 border-gray-200 text-gray-400 cursor-not-allowed'
+                                                                    : selected
+                                                                        ? 'bg-gradient-to-r from-purple-600 to-pink-500 border-transparent text-white shadow-lg shadow-purple-300 scale-105'
+                                                                        : 'bg-white border-gray-200 hover:border-purple-400 hover:bg-purple-50 hover:scale-102'
+                                                                    }`}
+                                                            >
+                                                                {disabled ? (
+                                                                    <span className="text-xs">Niedostępne</span>
+                                                                ) : selected ? (
+                                                                    <Check size={18} className="mx-auto" />
+                                                                ) : (
+                                                                    <span className="text-sm font-medium text-gray-700">Dostępne</span>
+                                                                )}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            ))
+                                        )}
                                     </div>
                                 </div>
                             </div>

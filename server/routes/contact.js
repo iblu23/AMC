@@ -1,8 +1,15 @@
 import express from 'express';
-import { body, validationResult } from 'express-validator';
-import nodemailer from 'nodemailer';
+import { body } from 'express-validator';
+import * as contactController from '../controllers/contactController.js';
+import { publicRoute } from '../middleware/auth.js';
 
 const router = express.Router();
+
+/**
+ * Authorization for submitting contact form.
+ * Declared as public.
+ */
+const authorizeSubmitContact = publicRoute;
 
 // Validation middleware
 const contactValidation = [
@@ -14,62 +21,6 @@ const contactValidation = [
 ];
 
 // POST /api/contact - Submit contact form
-router.post('/', contactValidation, async (req, res) => {
-  try {
-    // Check validation errors
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({ 
-        success: false, 
-        errors: errors.array() 
-      });
-    }
-
-    const { name, email, phone, message, subject } = req.body;
-
-    // Log the contact submission
-    console.log('Contact form submission:', { name, email, phone, subject });
-
-    // If email credentials are configured, send email
-    if (process.env.SMTP_HOST && process.env.SMTP_USER) {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT || 587,
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS
-        }
-      });
-
-      await transporter.sendMail({
-        from: process.env.SMTP_FROM || process.env.SMTP_USER,
-        to: process.env.CONTACT_EMAIL || process.env.SMTP_USER,
-        replyTo: email,
-        subject: subject || `Contact Form: Message from ${name}`,
-        html: `
-          <h2>New Contact Form Submission</h2>
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          ${phone ? `<p><strong>Phone:</strong> ${phone}</p>` : ''}
-          <p><strong>Message:</strong></p>
-          <p>${message.replace(/\n/g, '<br>')}</p>
-        `
-      });
-    }
-
-    res.json({ 
-      success: true, 
-      message: 'Thank you for your message. We will get back to you soon!' 
-    });
-
-  } catch (error) {
-    console.error('Contact form error:', error);
-    res.status(500).json({ 
-      success: false, 
-      error: 'Failed to send message. Please try again later.' 
-    });
-  }
-});
+router.post('/', authorizeSubmitContact, contactValidation, contactController.submitContactForm);
 
 export default router;

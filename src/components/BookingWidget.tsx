@@ -117,9 +117,15 @@ export default function BookingWidget() {
         notes: bookingData.notes,
       });
 
-      if (response.data) {
+      if (response.success && response.data) {
         setBookingId(response.data.id);
         setBookingReference(response.data.booking_reference);
+
+        // If service is free, skip payment step
+        if (bookingData.service_price <= 0) {
+          setStep('confirmation');
+          return;
+        }
 
         // Create payment intent
         const paymentResponse = await adminApi.createPaymentIntent(response.data.id);
@@ -127,6 +133,8 @@ export default function BookingWidget() {
           setClientSecret(paymentResponse.data.clientSecret);
           setStep('payment');
         }
+      } else {
+        throw new Error(response.error || 'Nie udało się utworzyć rezerwacji');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Nie udało się utworzyć rezerwacji');
@@ -185,11 +193,10 @@ export default function BookingWidget() {
         <div className="flex items-center justify-between">
           {['service', 'datetime', 'details', 'payment', 'confirmation'].map((s, i) => (
             <div key={s} className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                step === s ? 'bg-purple-600 text-white' :
-                ['service', 'datetime', 'details', 'payment', 'confirmation'].indexOf(step) > i
-                  ? 'bg-purple-200 text-purple-700' : 'bg-gray-200 text-gray-500'
-              }`}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${step === s ? 'bg-purple-600 text-white' :
+                  ['service', 'datetime', 'details', 'payment', 'confirmation'].indexOf(step) > i
+                    ? 'bg-purple-200 text-purple-700' : 'bg-gray-200 text-gray-500'
+                }`}>
                 {i + 1}
               </div>
               {i < 4 && <div className="w-8 h-0.5 bg-gray-200 mx-1" />}
@@ -258,12 +265,11 @@ export default function BookingWidget() {
                     key={i}
                     onClick={() => date && !isDateDisabled(date) && handleDateSelect(date)}
                     disabled={!date || isDateDisabled(date)}
-                    className={`py-2 rounded-lg transition-colors ${
-                      !date ? '' :
-                      isDateDisabled(date) ? 'text-gray-300 cursor-not-allowed' :
-                      selectedDate.toDateString() === date.toDateString() ? 'bg-purple-600 text-white' :
-                      'hover:bg-purple-100'
-                    }`}
+                    className={`py-2 rounded-lg transition-colors ${!date ? '' :
+                        isDateDisabled(date) ? 'text-gray-300 cursor-not-allowed' :
+                          selectedDate.toDateString() === date.toDateString() ? 'bg-purple-600 text-white' :
+                            'hover:bg-purple-100'
+                      }`}
                   >
                     {date?.getDate()}
                   </button>
@@ -283,11 +289,10 @@ export default function BookingWidget() {
                     <button
                       key={slot.time}
                       onClick={() => handleTimeSelect(slot.time)}
-                      className={`py-2 px-3 rounded-lg border text-sm transition-colors ${
-                        bookingData.booking_time === slot.time
+                      className={`py-2 px-3 rounded-lg border text-sm transition-colors ${bookingData.booking_time === slot.time
                           ? 'bg-purple-600 text-white border-purple-600'
                           : 'hover:border-purple-500 hover:bg-purple-50'
-                      }`}
+                        }`}
                     >
                       {slot.time}
                     </button>

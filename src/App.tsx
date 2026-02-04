@@ -7,8 +7,6 @@ import Partners from './components/Partners';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import PremiumBackground from './components/3d/PremiumBackground';
 import LoadingOverlay from './components/LoadingOverlay';
-import AdminLayout from './components/AdminLayout';
-import PublicLayout from './components/PublicLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 
 // Lazy load all pages for better code splitting
@@ -58,6 +56,20 @@ const ScrollToTop = () => {
 };
 
 ScrollToTop.displayName = 'ScrollToTop';
+
+// Component to conditionally render Partners and Footer
+function PublicContent({ children }: { children: React.ReactNode }) {
+    const location = useLocation();
+    const isAdminRoute = location.pathname.startsWith('/admin');
+
+    return (
+        <>
+            {children}
+            {!isAdminRoute && <Partners />}
+            {!isAdminRoute && <Footer />}
+        </>
+    );
+}
 
 function App() {
     const [isInitialLoading, setIsInitialLoading] = useState(true);
@@ -129,34 +141,35 @@ function App() {
                                 }}
                             >
                                 <Suspense fallback={<LoadingOverlay />}>
-                                    <Routes>
-                                        {/* Admin routes - clean layout without header/footer */}
-                                        <Route path="/admin/login" element={<AdminLogin />} />
-                                        <Route path="/admin" element={
-                                            <ProtectedRoute>
-                                                <AdminDashboard />
-                                            </ProtectedRoute>
-                                        } />
+                                    <PublicContent>
+                                        <Routes>
+                                            {/* Admin routes - clean layout without header/footer */}
+                                            <Route path="/admin/login" element={<AdminLogin />} />
+                                            <Route path="/admin" element={
+                                                <ProtectedRoute>
+                                                    <AdminDashboard />
+                                                </ProtectedRoute>
+                                            } />
 
-                                        {/* Public routes - with header/footer */}
-                                        <Route path="/" element={<Home />} />
-                                        <Route path="/nasze-centrum" element={<OurCenter />} />
-                                        <Route path="/zespol" element={<StaffPage />} />
-                                        <Route path="/zabiegi" element={<Procedures />} />
-                                        <Route path="/dla-pacjentow" element={<ForPatients />} />
-                                        <Route path="/cennik" element={<PriceList />} />
-                                        <Route path="/aktualnosci" element={<NewsPage />} />
-                                        <Route path="/galeria" element={<Gallery />} />
-                                        <Route path="/kontakt" element={<Contact />} />
-                                        <Route path="/api-demo" element={<ApiDemo />} />
-                                        <Route path="/rezerwacja" element={<BookingPage />} />
-                                        <Route path="/konsultacja" element={<Consultation />} />
+                                            {/* Public routes - with header/footer */}
+                                            <Route path="/" element={<Home />} />
+                                            <Route path="/nasze-centrum" element={<OurCenter />} />
+                                            <Route path="/zespol" element={<StaffPage />} />
+                                            <Route path="/zabiegi" element={<Procedures />} />
+                                            <Route path="/dla-pacjentow" element={<ForPatients />} />
+                                            <Route path="/cennik" element={<PriceList />} />
+                                            <Route path="/aktualnosci" element={<NewsPage />} />
+                                            <Route path="/galeria" element={<Gallery />} />
+                                            <Route path="/kontakt" element={<Contact />} />
+                                            <Route path="/api-demo" element={<ApiDemo />} />
+                                            <Route path="/rezerwacja" element={<BookingPage />} />
+                                            <Route path="/konsultacja" element={<Consultation />} />
+                                            <Route path="/konsultacje" element={<Consultation />} />
 
-                                        {/* Fallback */}
-                                        <Route path="*" element={<Home />} />
-                                    </Routes>
-                                    <Partners />
-                                    <Footer />
+                                            {/* Fallback */}
+                                            <Route path="*" element={<Home />} />
+                                        </Routes>
+                                    </PublicContent>
                                 </Suspense>
                             </ErrorBoundary>
                         </main>

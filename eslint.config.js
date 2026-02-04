@@ -201,6 +201,22 @@ export default [
         },
     },
 
+    // Server-side files
+    {
+        files: ['server/**/*.js'],
+        languageOptions: {
+            ecmaVersion: 2022,
+            sourceType: 'module',
+            globals: {
+                ...globals.node,
+                ...globals.es2022,
+            },
+        },
+        rules: {
+            'no-console': 'off',
+        },
+    },
+
     // Test files
     {
         files: [
