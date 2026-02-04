@@ -135,7 +135,17 @@ class AdminApiService {
       headers,
     });
 
-    const data = await response.json();
+    let data;
+    try {
+      const text = await response.text();
+      if (!text) {
+        throw new Error('Empty response from server');
+      }
+      data = JSON.parse(text);
+    } catch (parseError) {
+      const errorMessage = parseError instanceof Error ? parseError.message : 'Unknown parse error';
+      throw new Error(`Invalid JSON response: ${errorMessage}`);
+    }
 
     if (!response.ok) {
       if (response.status === 401) {
