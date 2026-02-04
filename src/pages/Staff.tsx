@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { StaffModal } from '../components/StaffModal';
 import { StaffCarousel } from '../components/StaffCarousel';
+import { adminApi, type Staff } from '../services/adminApi';
 
 interface StaffMember {
     name: string;
@@ -15,6 +16,20 @@ interface StaffMember {
 const StaffPage = () => {
     const { t } = useTranslation();
     const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
+    const [staffFromApi, setStaffFromApi] = useState<Staff[]>([]);
+
+    useEffect(() => {
+        loadStaff();
+    }, []);
+
+    const loadStaff = async () => {
+        try {
+            const response = await adminApi.getStaff(true);
+            setStaffFromApi(response.data || []);
+        } catch (error) {
+            console.error('Failed to load staff:', error);
+        }
+    };
 
     // Split title segments like in OurCenterContent
     const introTitleSegments = `Our Team`
@@ -22,44 +37,19 @@ const StaffPage = () => {
         .map((segment) => segment.trim())
         .filter(Boolean);
 
-    // Team images from public folder - referenced directly by URL
-    const teamImages = useMemo(() => {
-        return [
-            '/team/artursliwinski.jpg',
-            '/team/1_1283.jpg',
-            '/team/2_6751.jpg',
-            '/team/2G9A1827-2_wjhbebsize-2781.jpg',
-            '/team/2G9A1827_2_websize_4111.jpg',
-            '/team/3_357.jpg',
-            '/team/4_5279.jpg',
-            '/team/5_2540.jpg',
-            '/team/t2-3936.jpg',
-            '/team/t3-8831.jpg',
-            '/team/t4-7361.jpg',
-        ];
-    }, []);
-
-    const specialists: StaffMember[] = teamImages
-        .map((image, index) => {
-            // Check if this is Artur Śliwiński's image
-            const isArturSliwinski = image.includes('artursliwinski');
-
-            return {
-                name: isArturSliwinski
-                    ? t('staff.arturSliwinski.name')
-                    : `${t('staff.member.name')} ${index + 1}`,
-                role: isArturSliwinski ? t('staff.arturSliwinski.role') : t('staff.member.role'),
-                image,
-                bio: isArturSliwinski ? t('staff.arturSliwinski.bio') : t('staff.member.bio'),
-                isArturSliwinski,
-            };
-        })
-        .sort((a, b) => {
-            // Move Artur Śliwiński to the top
-            if (a.isArturSliwinski) return -1;
-            if (b.isArturSliwinski) return 1;
-            return 0;
-        });
+    // Use API staff data
+    const specialists: StaffMember[] = useMemo(() => {
+        return staffFromApi
+            .filter(member => member.is_active)
+            .sort((a, b) => a.order_index - b.order_index)
+            .map((member) => ({
+                name: member.name,
+                role: member.title + (member.specialization ? ` - ${member.specialization}` : ''),
+                image: member.image_url || '/team/artursliwinski.jpg',
+                bio: member.bio || t('staff.member.bio'),
+                isArturSliwinski: member.name.toLowerCase().includes('artur'),
+            }));
+    }, [staffFromApi, t]);
 
     return (
         <div className="pt-32 pb-20 min-h-screen bg-background relative overflow-hidden">

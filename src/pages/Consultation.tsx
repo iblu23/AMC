@@ -183,7 +183,7 @@ export default function Consultation() {
                         Umów się na konsultację
                     </h1>
                     <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-                        Wybierz dogodny termin na bezpłatną konsultację. Nasi specjaliści pomogą dopasować zabieg do Twoich potrzeb.
+                        Wybierz dogodny termin na konsultację. Nasi specjaliści pomogą dopasować zabieg do Twoich potrzeb.
                     </p>
                 </motion.div>
 
