@@ -1,0 +1,94 @@
+import { motion } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { OptimizedImage } from './OptimizedImage';
+import { featuredProceduresData } from '../data/featuredProcedures';
+import { GlassPanel } from './shared/GlassPanel';
+import { DecorativeLine } from './shared/DecorativeLine';
+
+const FeaturedProcedures = () => {
+    const { t } = useTranslation();
+
+    return (
+        <section className="py-6 bg-transparent relative z-10">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <div className="text-center mb-6 sm:mb-8 max-w-[1200px] mx-auto">
+                    <GlassPanel>
+                        <div className="space-y-3">
+                            <DecorativeLine variant="primary" delay={0.2} />
+
+                            <h2 className="text-xs sm:text-sm font-medium text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]">
+                                {t('home.recommended.tag')}
+                            </h2>
+
+                            <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-600 dark:text-slate-400 tracking-tight leading-[1.15] group-hover:scale-[1.02] transition-transform duration-300">
+                                {t('home.recommended.title.regular')}{' '}
+                                <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                    {t('home.recommended.title.highlight')}
+                                </span>
+                            </h3>
+
+                            <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
+                                <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
+                                    {t('home.recommended.subtitle')}
+                                </span>
+                            </p>
+
+                            <DecorativeLine variant="secondary" delay={0.3} />
+                        </div>
+                    </GlassPanel>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
+                    {featuredProceduresData.map((procedure, index) => (
+                        <motion.div
+                            key={procedure.translationKey}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: index * 0.1 }}
+                        >
+                            <Link
+                                to={procedure.link}
+                                className="group block bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 active:border-primary/30 sm:hover:border-primary/30 transition-all duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
+                            >
+                                <div className="relative h-48 sm:h-64 overflow-hidden">
+                                    <OptimizedImage
+                                        src={procedure.image}
+                                        alt={t(
+                                            `home.recommended.procedures.${procedure.translationKey}.title`
+                                        )}
+                                        priority={index < 2}
+                                        decoding="async"
+                                        width="800"
+                                        height="600"
+                                        className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
+                                    />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                                </div>
+                                <div className="p-4 sm:p-6">
+                                    <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-slate-600 dark:text-slate-400 mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
+                                        {t(
+                                            `home.recommended.procedures.${procedure.translationKey}.title`
+                                        )}
+                                    </h4>
+                                    <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
+                                        {t(
+                                            `home.recommended.procedures.${procedure.translationKey}.description`
+                                        )}
+                                    </p>
+                                    <div className="flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-4 transition-all">
+                                        {t('buttons.seeMore')} <ArrowRight size={16} />
+                                    </div>
+                                </div>
+                            </Link>
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+};
+
+export default FeaturedProcedures;

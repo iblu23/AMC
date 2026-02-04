@@ -1,0 +1,359 @@
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
+// Types
+export interface Staff {
+  id: number;
+  name: string;
+  title: string;
+  specialization?: string;
+  bio?: string;
+  image_url?: string;
+  email?: string;
+  phone?: string;
+  order_index: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface NewsArticle {
+  id: number;
+  title: string;
+  slug: string;
+  excerpt?: string;
+  content: string;
+  image_url?: string;
+  author_id?: number;
+  author_name?: string;
+  is_published: boolean;
+  published_at?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GalleryImage {
+  id: number;
+  filename: string;
+  original_name: string;
+  url: string;
+  alt_text?: string;
+  category?: string;
+  size: number;
+  mime_type: string;
+  width?: number;
+  height?: number;
+  created_at: string;
+}
+
+export interface Service {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string;
+  duration_minutes: number;
+  price: number;
+  category?: string;
+  image_url?: string;
+  is_active: boolean;
+  requires_consultation: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Booking {
+  id: number;
+  booking_reference: string;
+  service_id: number;
+  service_name?: string;
+  staff_id?: number;
+  staff_name?: string;
+  customer_name: string;
+  customer_email: string;
+  customer_phone: string;
+  booking_date: string;
+  booking_time: string;
+  duration_minutes: number;
+  notes?: string;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
+  payment_status: 'unpaid' | 'paid' | 'refunded';
+  amount: number;
+  created_at: string;
+}
+
+export interface TimeSlot {
+  time: string;
+  end_time: string;
+  available: boolean;
+}
+
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+class AdminApiService {
+  private token: string | null = null;
+
+  constructor() {
+    this.token = localStorage.getItem('admin_token');
+  }
+
+  setToken(token: string) {
+    this.token = token;
+    localStorage.setItem('admin_token', token);
+  }
+
+  clearToken() {
+    this.token = null;
+    localStorage.removeItem('admin_token');
+  }
+
+  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
+    const headers: Record<string, string> = {
+      ...(options.headers as Record<string, string>),
+    };
+
+    if (this.token) {
+      headers['Authorization'] = `Bearer ${this.token}`;
+    }
+
+    // Don't set Content-Type for FormData
+    if (!(options.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        this.clearToken();
+      }
+      throw new Error(data.error || 'Request failed');
+    }
+
+    return data;
+  }
+
+  // Auth
+  async login(email: string, password: string) {
+    const response = await this.request<{ token: string; user: { id: number; email: string; name: string; role: string } }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+    if (response.data?.token) {
+      this.setToken(response.data.token);
+    }
+    return response;
+  }
+
+  async register(email: string, password: string, name: string) {
+    const response = await this.request<{ token: string; user: { id: number; email: string; name: string; role: string } }>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify({ email, password, name }),
+    });
+    if (response.data?.token) {
+      this.setToken(response.data.token);
+    }
+    return response;
+  }
+
+  async getCurrentUser() {
+    return this.request<{ id: number; email: string; name: string; role: string }>('/auth/me');
+  }
+
+  // Staff
+  async getStaff(activeOnly = true) {
+    return this.request<Staff[]>(`/staff?active_only=${activeOnly}`);
+  }
+
+  async getStaffMember(id: number) {
+    return this.request<Staff>(`/staff/${id}`);
+  }
+
+  async createStaff(data: FormData) {
+    return this.request<Staff>('/staff', { method: 'POST', body: data });
+  }
+
+  async updateStaff(id: number, data: FormData) {
+    return this.request<Staff>(`/staff/${id}`, { method: 'PUT', body: data });
+  }
+
+  async deleteStaff(id: number) {
+    return this.request<void>(`/staff/${id}`, { method: 'DELETE' });
+  }
+
+  // News
+  async getNews(page = 1, limit = 10, publishedOnly = false) {
+    return this.request<NewsArticle[]>(`/news?page=${page}&limit=${limit}&published_only=${publishedOnly}`);
+  }
+
+  async getNewsArticle(slug: string) {
+    return this.request<NewsArticle>(`/news/${slug}`);
+  }
+
+  async createNews(data: FormData) {
+    return this.request<NewsArticle>('/news', { method: 'POST', body: data });
+  }
+
+  async updateNews(id: number, data: FormData) {
+    return this.request<NewsArticle>(`/news/${id}`, { method: 'PUT', body: data });
+  }
+
+  async deleteNews(id: number) {
+    return this.request<void>(`/news/${id}`, { method: 'DELETE' });
+  }
+
+  // Images
+  async getImages(category?: string, page = 1, limit = 20) {
+    const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
+    if (category) params.append('category', category);
+    return this.request<GalleryImage[]>(`/images?${params}`);
+  }
+
+  async getImageCategories() {
+    return this.request<{ category: string; count: number }[]>('/images/categories');
+  }
+
+  async uploadImage(file: File, category?: string, altText?: string) {
+    const formData = new FormData();
+    formData.append('image', file);
+    if (category) formData.append('category', category);
+    if (altText) formData.append('alt_text', altText);
+    return this.request<GalleryImage>('/images/upload', { method: 'POST', body: formData });
+  }
+
+  async uploadImages(files: File[], category?: string) {
+    const formData = new FormData();
+    files.forEach(file => formData.append('images', file));
+    if (category) formData.append('category', category);
+    return this.request<GalleryImage[]>('/images/upload-multiple', { method: 'POST', body: formData });
+  }
+
+  async updateImage(id: number, data: { alt_text?: string; category?: string }) {
+    return this.request<GalleryImage>(`/images/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteImage(id: number) {
+    return this.request<void>(`/images/${id}`, { method: 'DELETE' });
+  }
+
+  // Services
+  async getServices(category?: string, activeOnly = true) {
+    const params = new URLSearchParams({ active_only: activeOnly.toString() });
+    if (category) params.append('category', category);
+    return this.request<Service[]>(`/services?${params}`);
+  }
+
+  async getService(slug: string) {
+    return this.request<Service>(`/services/${slug}`);
+  }
+
+  async createService(data: FormData) {
+    return this.request<Service>('/services', { method: 'POST', body: data });
+  }
+
+  async updateService(id: number, data: FormData) {
+    return this.request<Service>(`/services/${id}`, { method: 'PUT', body: data });
+  }
+
+  async deleteService(id: number) {
+    return this.request<void>(`/services/${id}`, { method: 'DELETE' });
+  }
+
+  // Bookings
+  async getAvailableSlots(date: string, serviceId?: number, staffId?: number) {
+    const params = new URLSearchParams({ date });
+    if (serviceId) params.append('service_id', serviceId.toString());
+    if (staffId) params.append('staff_id', staffId.toString());
+    return this.request<TimeSlot[]>(`/bookings/available-slots?${params}`);
+  }
+
+  async getBookings(params?: { status?: string; date_from?: string; date_to?: string; page?: number; limit?: number }) {
+    const searchParams = new URLSearchParams();
+    if (params?.status) searchParams.append('status', params.status);
+    if (params?.date_from) searchParams.append('date_from', params.date_from);
+    if (params?.date_to) searchParams.append('date_to', params.date_to);
+    if (params?.page) searchParams.append('page', params.page.toString());
+    if (params?.limit) searchParams.append('limit', params.limit.toString());
+    return this.request<Booking[]>(`/bookings?${searchParams}`);
+  }
+
+  async getBooking(reference: string) {
+    return this.request<Booking>(`/bookings/${reference}`);
+  }
+
+  async createBooking(data: {
+    service_id: number;
+    staff_id?: number;
+    customer_name: string;
+    customer_email: string;
+    customer_phone: string;
+    booking_date: string;
+    booking_time: string;
+    notes?: string;
+  }) {
+    return this.request<Booking>('/bookings', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async updateBookingStatus(id: number, status: string) {
+    return this.request<Booking>(`/bookings/${id}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    });
+  }
+
+  async cancelBooking(reference: string, email: string) {
+    return this.request<void>(`/bookings/${reference}`, {
+      method: 'DELETE',
+      body: JSON.stringify({ email }),
+    });
+  }
+
+  // Payments
+  async createPaymentIntent(bookingId: number) {
+    return this.request<{ clientSecret: string; paymentIntentId: string; amount: number; currency: string }>('/payments/create-intent', {
+      method: 'POST',
+      body: JSON.stringify({ booking_id: bookingId }),
+    });
+  }
+
+  async confirmPayment(paymentIntentId: string) {
+    return this.request<Booking>('/payments/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ payment_intent_id: paymentIntentId }),
+    });
+  }
+
+  async getPaymentStatus(bookingId: number) {
+    return this.request<{ status: string; amount: number }>(`/payments/${bookingId}`);
+  }
+
+  // Contact
+  async submitContactForm(data: { name: string; email: string; phone?: string; message: string; subject?: string }) {
+    return this.request<void>('/contact', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+}
+
+export const adminApi = new AdminApiService();

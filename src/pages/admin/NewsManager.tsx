@@ -1,0 +1,254 @@
+import { useState, useEffect } from 'react';
+import { adminApi, type NewsArticle } from '../../services/adminApi';
+import { Plus, Edit2, Trash2, X, Save, Upload, Eye, EyeOff } from 'lucide-react';
+
+export default function NewsManager() {
+  const [news, setNews] = useState<NewsArticle[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [editingNews, setEditingNews] = useState<NewsArticle | null>(null);
+  const [formData, setFormData] = useState({
+    title: '',
+    excerpt: '',
+    content: '',
+    is_published: false,
+  });
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    loadNews();
+  }, []);
+
+  const loadNews = async () => {
+    try {
+      const response = await adminApi.getNews(1, 50, false);
+      setNews(response.data || []);
+    } catch (error) {
+      console.error('Failed to load news:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEdit = (article: NewsArticle) => {
+    setEditingNews(article);
+    setFormData({
+      title: article.title,
+      excerpt: article.excerpt || '',
+      content: article.content,
+      is_published: article.is_published,
+    });
+    setImagePreview(article.image_url || null);
+    setShowForm(true);
+  };
+
+  const handleNew = () => {
+    setEditingNews(null);
+    setFormData({ title: '', excerpt: '', content: '', is_published: false });
+    setImageFile(null);
+    setImagePreview(null);
+    setShowForm(true);
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      setImagePreview(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+
+    try {
+      const data = new FormData();
+      data.append('title', formData.title);
+      data.append('excerpt', formData.excerpt);
+      data.append('content', formData.content);
+      data.append('is_published', String(formData.is_published));
+      if (imageFile) {
+        data.append('image', imageFile);
+      }
+
+      if (editingNews) {
+        await adminApi.updateNews(editingNews.id, data);
+      } else {
+        await adminApi.createNews(data);
+      }
+
+      setShowForm(false);
+      loadNews();
+    } catch (error) {
+      console.error('Failed to save news:', error);
+      alert('Nie udało się zapisać');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('Czy na pewno chcesz usunąć ten artykuł?')) return;
+
+    try {
+      await adminApi.deleteNews(id);
+      loadNews();
+    } catch (error) {
+      console.error('Failed to delete news:', error);
+      alert('Nie udało się usunąć');
+    }
+  };
+
+  if (loading) {
+    return <div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div></div>;
+  }
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold text-gray-900">Zarządzanie aktualnościami</h2>
+        <button onClick={handleNew} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+          <Plus size={20} /> Nowy artykuł
+        </button>
+      </div>
+
+      {/* News List */}
+      <div className="grid gap-4">
+        {news.map((article) => (
+          <div key={article.id} className="bg-white rounded-xl shadow-sm p-4 flex items-start gap-4">
+            <div className="w-24 h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
+              {article.image_url ? (
+                <img src={article.image_url} alt={article.title} className="w-full h-full object-cover" />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">Brak zdjęcia</div>
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-gray-900 truncate">{article.title}</h3>
+              <p className="text-sm text-gray-500 line-clamp-2">{article.excerpt || article.content.substring(0, 100)}</p>
+              <p className="text-xs text-gray-400 mt-1">
+                {article.published_at ? new Date(article.published_at).toLocaleDateString('pl-PL') : 'Nie opublikowano'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 ${article.is_published ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                {article.is_published ? <Eye size={12} /> : <EyeOff size={12} />}
+                {article.is_published ? 'Opublikowany' : 'Szkic'}
+              </span>
+              <button onClick={() => handleEdit(article)} className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
+                <Edit2 size={18} />
+              </button>
+              <button onClick={() => handleDelete(article.id)} className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                <Trash2 size={18} />
+              </button>
+            </div>
+          </div>
+        ))}
+
+        {news.length === 0 && (
+          <div className="text-center py-12 text-gray-500">
+            Brak artykułów. Kliknij "Nowy artykuł" aby dodać pierwszy.
+          </div>
+        )}
+      </div>
+
+      {/* Form Modal */}
+      {showForm && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div className="p-6 border-b flex justify-between items-center">
+              <h3 className="text-xl font-bold">{editingNews ? 'Edytuj artykuł' : 'Nowy artykuł'}</h3>
+              <button onClick={() => setShowForm(false)} className="p-2 hover:bg-gray-100 rounded-lg">
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="p-6 space-y-4">
+              {/* Image Upload */}
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Zdjęcie główne</label>
+                <div className="flex items-center gap-4">
+                  <div className="w-40 h-24 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
+                    {imagePreview ? (
+                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-400">
+                        <Upload size={24} />
+                      </div>
+                    )}
+                  </div>
+                  <label className="block">
+                    <span className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer inline-block transition-colors">
+                      Wybierz zdjęcie
+                    </span>
+                    <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Tytuł *</label>
+                <input
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                  required
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Krótki opis</label>
+                <textarea
+                  value={formData.excerpt}
+                  onChange={(e) => setFormData({ ...formData, excerpt: e.target.value })}
+                  rows={2}
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  placeholder="Krótki opis wyświetlany na liście artykułów..."
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Treść *</label>
+                <textarea
+                  value={formData.content}
+                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                  required
+                  rows={10}
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent font-mono text-sm"
+                  placeholder="Treść artykułu..."
+                />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="is_published"
+                  checked={formData.is_published}
+                  onChange={(e) => setFormData({ ...formData, is_published: e.target.checked })}
+                  className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                />
+                <label htmlFor="is_published" className="text-sm font-medium text-gray-700">
+                  Opublikuj artykuł
+                </label>
+              </div>
+
+              <div className="flex justify-end gap-3 pt-4">
+                <button type="button" onClick={() => setShowForm(false)} className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
+                  Anuluj
+                </button>
+                <button type="submit" disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50">
+                  <Save size={18} />
+                  {saving ? 'Zapisywanie...' : 'Zapisz'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
