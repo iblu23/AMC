@@ -49,6 +49,10 @@ export default function AdminDashboard() {
       const userResponse = await adminApi.getCurrentUser();
       if (userResponse.data) {
         setUser(userResponse.data);
+      } else {
+        // No user data, redirect to login
+        window.location.href = '/admin/login';
+        return;
       }
 
       // Load stats
@@ -66,6 +70,8 @@ export default function AdminDashboard() {
       });
     } catch (error) {
       console.error('Failed to load dashboard:', error);
+      // On authentication error, redirect to login
+      window.location.href = '/admin/login';
     } finally {
       setLoading(false);
     }
@@ -91,6 +97,12 @@ export default function AdminDashboard() {
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
       </div>
     );
+  }
+
+  if (!user) {
+    // Redirect to login if no user is loaded
+    window.location.href = '/admin/login';
+    return null;
   }
 
   return (

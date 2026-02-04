@@ -9,6 +9,7 @@ import PremiumBackground from './components/3d/PremiumBackground';
 import LoadingOverlay from './components/LoadingOverlay';
 import AdminLayout from './components/AdminLayout';
 import PublicLayout from './components/PublicLayout';
+import ProtectedRoute from './components/ProtectedRoute';
 
 // Lazy load all pages for better code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -130,7 +131,11 @@ function App() {
                                     <Routes>
                                         {/* Admin routes - clean layout without header/footer */}
                                         <Route path="/admin/login" element={<AdminLogin />} />
-                                        <Route path="/admin" element={<AdminDashboard />} />
+                                        <Route path="/admin" element={
+                                            <ProtectedRoute>
+                                                <AdminDashboard />
+                                            </ProtectedRoute>
+                                        } />
                                         
                                         {/* Public routes - with header/footer */}
                                         <Route path="/" element={<Home />} />

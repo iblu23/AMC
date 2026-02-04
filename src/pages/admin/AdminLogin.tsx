@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { adminApi } from '../../services/adminApi';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
@@ -11,6 +11,24 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
   const [name, setName] = useState('');
+
+  useEffect(() => {
+    // Check if user is already authenticated
+    const checkAuth = async () => {
+      try {
+        const response = await adminApi.getCurrentUser();
+        if (response.data) {
+          // User is already logged in, redirect to admin dashboard
+          window.location.href = '/admin';
+        }
+      } catch (error) {
+        // User is not authenticated, stay on login page
+        console.log('User not authenticated, showing login form');
+      }
+    };
+    
+    checkAuth();
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
