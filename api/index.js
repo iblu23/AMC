@@ -1,4 +1,4 @@
-import index from '../server/index.js';
+import app from '../server/index.js';
 
-// Export for Vercel serverless deployment
-export default index;
+// Vercel serverless function handler
+export default app;

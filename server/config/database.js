@@ -12,15 +12,18 @@ const dbPath = isVercel
   ? path.join('/tmp', 'amc.db')
   : path.join(__dirname, '..', 'data', 'amc.db');
 
+console.log(`Database path: ${dbPath} (Vercel: ${isVercel})`);
+
 let db;
 try {
   db = new Database(dbPath);
   db.pragma('journal_mode = WAL');
+  console.log('Database opened successfully');
 } catch (error) {
-  console.warn('Failed to open database in write mode, attempting read-only:', error.message);
-  // Fallback to read-only mode if write access fails
-  db = new Database(dbPath, { readonly: true, fileMustExist: true });
+  console.error('Failed to open database:', error.message);
+  throw error;
 }
+
 
 // Initialize database schema
 db.exec(`
