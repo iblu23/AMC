@@ -5,10 +5,22 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const dbPath = path.join(__dirname, '..', 'data', 'amc.db');
+// Try to use /tmp for database in serverless environments (Vercel)
+// Otherwise use the local data directory
+const isVercel = process.env.VERCEL === '1';
+const dbPath = isVercel
+  ? path.join('/tmp', 'amc.db')
+  : path.join(__dirname, '..', 'data', 'amc.db');
 
-const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
+let db;
+try {
+  db = new Database(dbPath);
+  db.pragma('journal_mode = WAL');
+} catch (error) {
+  console.warn('Failed to open database in write mode, attempting read-only:', error.message);
+  // Fallback to read-only mode if write access fails
+  db = new Database(dbPath, { readonly: true, fileMustExist: true });
+}
 
 // Initialize database schema
 db.exec(`
