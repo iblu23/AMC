@@ -7,14 +7,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 // Route imports
-import authRoutes from './routes/auth.js';
-import staffRoutes from './routes/staff.js';
-import newsRoutes from './routes/news.js';
-import imagesRoutes from './routes/images.js';
-import servicesRoutes from './routes/services.js';
-import bookingsRoutes from './routes/bookings.js';
-import paymentsRoutes from './routes/payments.js';
-import contactRoutes from './routes/contact.js';
+import apiRoutes from './routes/api.js';
+import { publicRoute, enforceAuth } from './middleware/auth.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,49 +49,34 @@ app.use((req, res, next) => {
   next();
 });
 
-// API routes
-app.use('/api/auth', authRoutes);
-app.use('/api/staff', staffRoutes);
-app.use('/api/news', newsRoutes);
-app.use('/api/images', imagesRoutes);
-app.use('/api/services', servicesRoutes);
-app.use('/api/bookings', bookingsRoutes);
-app.use('/api/payments', paymentsRoutes);
-app.use('/api/contact', contactRoutes);
+// Primary API Router
+app.use('/api', apiRoutes);
 
-// Root endpoint
-app.get('/api', (req, res) => {
-  res.json({
-    message: 'AMC Backend API Server (Function)',
-    path: req.path
-  });
+// Health check endpoint (explicitly public)
+app.get('/health', publicRoute, enforceAuth, (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// 404 handler for API
-app.use('/api/*', (req, res) => {
-  res.status(404).json({ error: `API route not found: ${req.originalUrl}` });
-});
-
-// Root endpoint (for non-API requests if they reach here)
-app.get('/', (req, res) => {
+// Root endpoint (explicitly public)
+app.get('/', publicRoute, enforceAuth, (req, res) => {
   res.json({
     message: 'AMC Backend API Server',
     version: '1.0.0'
   });
 });
 
-// Health check endpoint
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+// 404 handler for API
+app.use('/api/*', publicRoute, enforceAuth, (req, res) => {
+  res.status(404).json({ error: `API route not found: ${req.originalUrl}` });
 });
 
-// 404 handler
-app.use((req, res) => {
+// 404 handler for other routes
+app.use(publicRoute, enforceAuth, (req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
 
 // Error handling middleware
-app.use((err, req, res, next) => {
+app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   console.error('SERVER ERROR:', err);
   res.status(err.status || 500).json({
     success: false,
