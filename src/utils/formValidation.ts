@@ -22,10 +22,7 @@ export const validateEmail = (email: string): boolean => {
     return emailRegex.test(email);
 };
 
-export const validateFormData = (
-    formData: FormData,
-    t: (key: string) => string
-): FormErrors => {
+export const validateFormData = (formData: FormData, t: (key: string) => string): FormErrors => {
     const newErrors: FormErrors = {};
 
     // Name validation

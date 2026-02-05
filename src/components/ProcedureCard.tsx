@@ -21,11 +21,13 @@ const ProcedureCard = ({
     const { t } = useTranslation();
 
     // Use the provided name from backend data, fallback to translation key
-    const displayName = name || t(
-        subCategoryKey
-            ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}.name`
-            : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}.name`
-    );
+    const displayName =
+        name ||
+        t(
+            subCategoryKey
+                ? `proceduresDetailed.categories.${categoryKey}.subcategories.${subCategoryKey}.items.${itemKey}.name`
+                : `proceduresDetailed.categories.${categoryKey}.items.${itemKey}.name`
+        );
 
     return (
         <motion.div

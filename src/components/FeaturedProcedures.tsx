@@ -1,14 +1,48 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OptimizedImage } from './OptimizedImage';
-import { featuredProceduresData } from '../data/featuredProcedures';
+import { adminApi, type Procedure } from '../services/adminApi';
 import { GlassPanel } from './shared/GlassPanel';
 import { DecorativeLine } from './shared/DecorativeLine';
 
 const FeaturedProcedures = () => {
     const { t } = useTranslation();
+    const [procedures, setProcedures] = useState<Procedure[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        loadFeaturedProcedures();
+    }, []);
+
+    const loadFeaturedProcedures = async () => {
+        try {
+            const response = await adminApi.getFeaturedProcedures(4);
+            setProcedures(response.data || []);
+        } catch (error) {
+            console.error('Failed to load featured procedures:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (loading) {
+        return (
+            <section className="py-6 bg-transparent relative z-10">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                    <div className="flex justify-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    if (procedures.length === 0) {
+        return null;
+    }
 
     return (
         <section className="py-6 bg-transparent relative z-10">
@@ -41,24 +75,24 @@ const FeaturedProcedures = () => {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
-                    {featuredProceduresData.map((procedure, index) => (
+                    {procedures.map((procedure, index) => (
                         <motion.div
-                            key={procedure.translationKey}
+                            key={procedure.id}
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
                         >
                             <Link
-                                to={procedure.link}
+                                to={`/zabiegi#${procedure.slug}`}
                                 className="group block bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 active:border-primary/30 sm:hover:border-primary/30 transition-all duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
                             >
                                 <div className="relative h-48 sm:h-64 overflow-hidden">
                                     <OptimizedImage
-                                        src={procedure.image}
-                                        alt={t(
-                                            `home.recommended.procedures.${procedure.translationKey}.title`
-                                        )}
+                                        src={
+                                            procedure.image_url || '/images/procedures/default.png'
+                                        }
+                                        alt={procedure.name}
                                         priority={index < 2}
                                         decoding="async"
                                         width="800"
@@ -69,14 +103,11 @@ const FeaturedProcedures = () => {
                                 </div>
                                 <div className="p-4 sm:p-6">
                                     <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-slate-600 dark:text-slate-400 mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
-                                        {t(
-                                            `home.recommended.procedures.${procedure.translationKey}.title`
-                                        )}
+                                        {procedure.name}
                                     </h4>
                                     <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
-                                        {t(
-                                            `home.recommended.procedures.${procedure.translationKey}.description`
-                                        )}
+                                        {procedure.description ||
+                                            t('home.recommended.defaultDescription')}
                                     </p>
                                     <div className="flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-4 transition-all">
                                         {t('buttons.seeMore')} <ArrowRight size={16} />

@@ -96,16 +96,8 @@ function LotusFlower({ isHovered }) {
                         <mesh
                             key={`outer-${i}`}
                             geometry={petalGeometry}
-                            position={[
-                                Math.cos(angle) * 0.15,
-                                -0.1,
-                                Math.sin(angle) * 0.15,
-                            ]}
-                            rotation={[
-                                Math.PI * 0.35,
-                                angle + Math.PI,
-                                0,
-                            ]}
+                            position={[Math.cos(angle) * 0.15, -0.1, Math.sin(angle) * 0.15]}
+                            rotation={[Math.PI * 0.35, angle + Math.PI, 0]}
                             scale={0.55}
                         >
                             <meshStandardMaterial
@@ -126,16 +118,8 @@ function LotusFlower({ isHovered }) {
                         <mesh
                             key={`inner-${i}`}
                             geometry={petalGeometry}
-                            position={[
-                                Math.cos(angle) * 0.08,
-                                0.05,
-                                Math.sin(angle) * 0.08,
-                            ]}
-                            rotation={[
-                                Math.PI * 0.25,
-                                angle + Math.PI,
-                                0,
-                            ]}
+                            position={[Math.cos(angle) * 0.08, 0.05, Math.sin(angle) * 0.08]}
+                            rotation={[Math.PI * 0.25, angle + Math.PI, 0]}
                             scale={0.4}
                         >
                             <meshStandardMaterial
@@ -195,12 +179,7 @@ function ElegantRing({ isHovered }) {
     return (
         <mesh ref={ringRef} position={[0, 0, -0.3]} rotation={[0, 0, 0]}>
             <ringGeometry args={[0.7, 0.75, 64]} />
-            <meshBasicMaterial
-                color="#c9a8d8"
-                transparent
-                opacity={0}
-                side={THREE.DoubleSide}
-            />
+            <meshBasicMaterial color="#c9a8d8" transparent opacity={0} side={THREE.DoubleSide} />
         </mesh>
     );
 }
@@ -231,25 +210,13 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
                 <ambientLight intensity={0.6} />
 
                 {/* Key light */}
-                <directionalLight
-                    position={[3, 3, 3]}
-                    intensity={0.8}
-                    color="#ffffff"
-                />
+                <directionalLight position={[3, 3, 3]} intensity={0.8} color="#ffffff" />
 
                 {/* Fill light with purple tint */}
-                <pointLight
-                    position={[-2, 1, 2]}
-                    intensity={0.4}
-                    color="#c9a8d8"
-                />
+                <pointLight position={[-2, 1, 2]} intensity={0.4} color="#c9a8d8" />
 
                 {/* Rim light */}
-                <pointLight
-                    position={[0, -2, -2]}
-                    intensity={0.3}
-                    color="#9b7fb2"
-                />
+                <pointLight position={[0, -2, -2]} intensity={0.3} color="#9b7fb2" />
 
                 {/* Enhanced lighting on hover */}
                 {(isHovered || isActive) && (
@@ -261,11 +228,7 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
                             angle={0.6}
                             penumbra={1}
                         />
-                        <pointLight
-                            position={[0, 0, 2]}
-                            intensity={0.3}
-                            color="#ffffff"
-                        />
+                        <pointLight position={[0, 0, 2]} intensity={0.3} color="#ffffff" />
                     </>
                 )}
 
@@ -278,10 +241,12 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
 
             {/* Subtle CSS glow on hover */}
             <div
-                className={`absolute inset-0 pointer-events-none transition-opacity duration-500 ${isHovered ? 'opacity-100' : 'opacity-0'
-                    }`}
+                className={`absolute inset-0 pointer-events-none transition-opacity duration-500 ${
+                    isHovered ? 'opacity-100' : 'opacity-0'
+                }`}
                 style={{
-                    background: 'radial-gradient(circle at 50% 50%, rgba(201, 168, 216, 0.15) 0%, transparent 60%)',
+                    background:
+                        'radial-gradient(circle at 50% 50%, rgba(201, 168, 216, 0.15) 0%, transparent 60%)',
                 }}
             />
         </motion.div>

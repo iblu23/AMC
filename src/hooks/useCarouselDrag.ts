@@ -75,7 +75,10 @@ export const useCarouselDrag = ({
     }, []);
 
     const handleDragMove = useCallback(
-        (clientX: number, setCurrentIndex: (value: number | ((prev: number) => number)) => void) => {
+        (
+            clientX: number,
+            setCurrentIndex: (value: number | ((prev: number) => number)) => void
+        ) => {
             if (!isDragging) return;
 
             const deltaX = clientX - lastDragX.current;

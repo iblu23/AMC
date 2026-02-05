@@ -1,15 +1,22 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, Clock, Banknote, ClipboardList, Users, Layers, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import type { Staff, ProcedureStep } from '../services/adminApi';
 
 export interface ProcedureItem {
     title: string;
     description: string;
     longDescription?: string;
     image?: string;
+    price?: number;
+    duration?: number;
+    requirements?: string;
+    subcategory?: string;
+    assignedStaff?: Staff[];
+    steps?: ProcedureStep[];
 }
 
 interface ProcedureModalProps {
@@ -91,17 +98,39 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                     </button>
 
                     <div className="p-6 sm:p-10">
-                        <h2
-                            id="procedure-modal-title"
-                            className="font-script text-2xl sm:text-3xl font-semibold mb-4 text-slate-900 dark:text-white leading-tight pr-12 subpixel-antialiased tracking-wide"
-                        >
-                            {selectedItem.title}
-                        </h2>
+                        <div className="mb-2">
+                            {selectedItem.subcategory && (
+                                <span className="text-primary/60 text-sm font-medium uppercase tracking-widest mb-1 block">
+                                    {selectedItem.subcategory}
+                                </span>
+                            )}
+                            <h2
+                                id="procedure-modal-title"
+                                className="font-script text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-tight pr-12 subpixel-antialiased tracking-wide"
+                            >
+                                {selectedItem.title}
+                            </h2>
+                        </div>
 
-                        <div className="h-1 w-20 bg-primary/40 rounded-full mb-6" />
+                        <div className="flex flex-wrap gap-4 mb-6 text-sm">
+                            {selectedItem.duration && (
+                                <div className="flex items-center gap-1.5 px-3 py-1 bg-purple-50 text-purple-700 rounded-full border border-purple-100 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800/30">
+                                    <Clock size={16} />
+                                    <span>{selectedItem.duration} min</span>
+                                </div>
+                            )}
+                            {selectedItem.price !== undefined && selectedItem.price > 0 && (
+                                <div className="flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 rounded-full border border-green-100 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800/30">
+                                    <Banknote size={16} />
+                                    <span>{selectedItem.price.toLocaleString('pl-PL')} PLN</span>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="h-1 w-20 bg-primary/40 rounded-full mb-8" />
 
                         {selectedItem.image && (
-                            <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 aspect-video md:aspect-[21/9]">
+                            <div className="mb-10 rounded-3xl overflow-hidden border border-primary/10 aspect-video md:aspect-[21/9]">
                                 <img
                                     src={selectedItem.image}
                                     alt={selectedItem.title}
@@ -110,27 +139,124 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             </div>
                         )}
 
-                        <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
-                            <p className="text-lg text-primary font-normal mb-4 leading-relaxed subpixel-antialiased">
-                                {selectedItem.description}
-                            </p>
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                            <div className="lg:col-span-2 space-y-10">
+                                <section>
+                                    <div className="flex items-center gap-2 mb-4 text-primary font-semibold text-lg">
+                                        <Info size={22} />
+                                        <h3>O zabiegu</h3>
+                                    </div>
+                                    <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
+                                        <p className="text-lg text-primary font-normal mb-4 leading-relaxed subpixel-antialiased">
+                                            {selectedItem.description}
+                                        </p>
 
-                            {selectedItem.longDescription ? (
-                                <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line text-base sm:text-lg subpixel-antialiased">
-                                    {selectedItem.longDescription}
-                                </div>
-                            ) : (
-                                <p className="text-slate-500 italic">
-                                    {t('proceduresDetailed.noDetailsAvailable') ||
-                                        'Szczegółowy opis wkrótce...'}
-                                </p>
-                            )}
+                                        {selectedItem.longDescription && (
+                                            <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line text-base sm:text-lg subpixel-antialiased">
+                                                {selectedItem.longDescription}
+                                            </div>
+                                        )}
+                                    </div>
+                                </section>
+
+                                {selectedItem.steps && selectedItem.steps.length > 0 && (
+                                    <section>
+                                        <div className="flex items-center gap-2 mb-6 text-primary font-semibold text-lg">
+                                            <Layers size={22} />
+                                            <h3>Przebieg zabiegu</h3>
+                                        </div>
+                                        <div className="space-y-6">
+                                            {selectedItem.steps.map((step, idx) => (
+                                                <div
+                                                    key={step.id || idx}
+                                                    className="bg-slate-50 dark:bg-white/5 rounded-3xl p-6 border border-slate-100 dark:border-white/10 flex flex-col md:flex-row gap-6"
+                                                >
+                                                    {step.image_url && (
+                                                        <div className="w-full md:w-1/3 aspect-square rounded-2xl overflow-hidden border border-primary/10 flex-shrink-0">
+                                                            <img
+                                                                src={step.image_url}
+                                                                alt={step.title || 'Step'}
+                                                                className="w-full h-full object-cover"
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    <div className="flex-1">
+                                                        <div className="flex items-start gap-4 mb-2">
+                                                            <div className="w-8 h-8 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-sm shrink-0">
+                                                                {idx + 1}
+                                                            </div>
+                                                            <h4 className="text-xl font-semibold text-slate-900 dark:text-white pt-0.5">
+                                                                {step.title}
+                                                            </h4>
+                                                        </div>
+                                                        <p className="text-slate-600 dark:text-slate-300 text-base leading-relaxed pl-12">
+                                                            {step.instructions}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </section>
+                                )}
+                            </div>
+
+                            {/* Sidebar Info */}
+                            <div className="space-y-8">
+                                {selectedItem.requirements && (
+                                    <div className="bg-primary/5 dark:bg-primary/10 rounded-2xl p-6 border border-primary/10">
+                                        <div className="flex items-center gap-2 mb-4 text-primary font-semibold">
+                                            <ClipboardList size={22} />
+                                            <h3>Wymagania i przygotowanie</h3>
+                                        </div>
+                                        <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed whitespace-pre-line">
+                                            {selectedItem.requirements}
+                                        </p>
+                                    </div>
+                                )}
+
+                                {selectedItem.assignedStaff &&
+                                    selectedItem.assignedStaff.length > 0 && (
+                                        <div className="rounded-2xl p-6 border border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/5">
+                                            <div className="flex items-center gap-2 mb-4 text-primary font-semibold">
+                                                <Users size={22} />
+                                                <h3>Specjaliści</h3>
+                                            </div>
+                                            <div className="space-y-4">
+                                                {selectedItem.assignedStaff.map((staff) => (
+                                                    <div
+                                                        key={staff.id}
+                                                        className="flex items-center gap-3 group"
+                                                    >
+                                                        <div className="w-12 h-12 rounded-full overflow-hidden border border-primary/20">
+                                                            <img
+                                                                src={
+                                                                    staff.image_url ||
+                                                                    '/images/staff/default.png'
+                                                                }
+                                                                alt={staff.name}
+                                                                className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"
+                                                            />
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                                                                {staff.name}
+                                                            </p>
+                                                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                                                {staff.title}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                            </div>
                         </div>
 
-                        <div className="mt-8 flex justify-end">
+                        <div className="mt-12 pt-8 border-t border-slate-100 dark:border-white/10 flex justify-end">
                             <button
                                 onClick={onClose}
-                                className="px-8 py-3 bg-primary/80 text-white rounded-full font-normal hover:bg-primary transition-all border border-primary/10"
+                                className="px-8 py-3 bg-primary/80 text-white rounded-full font-normal hover:bg-primary transition-all shadow-lg hover:shadow-primary/20"
                             >
                                 {t('buttons.close')}
                             </button>

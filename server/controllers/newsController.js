@@ -1,5 +1,5 @@
 import db from '../config/database.js';
-import { getFileUrl, deleteFile } from '../middleware/upload.js';
+import { getFileUrl, deleteFile, moveToCategory } from '../middleware/upload.js';
 
 // Generate slug from title
 const generateSlug = (title) => {
@@ -103,6 +103,9 @@ export const createNews = (req, res) => {
             slug = `${slug}-${Date.now()}`;
         }
 
+        if (req.file) {
+            moveToCategory(req.file.filename, 'news');
+        }
         const image_url = req.file ? getFileUrl(req.file.filename, 'news') : null;
         const published = is_published === 'true' || is_published === true;
         const published_at = published ? new Date().toISOString() : null;
@@ -138,6 +141,7 @@ export const updateNews = (req, res) => {
             if (existing.image_url) {
                 deleteFile(existing.image_url.replace('/uploads/', ''));
             }
+            moveToCategory(req.file.filename, 'news');
             image_url = getFileUrl(req.file.filename, 'news');
         }
 

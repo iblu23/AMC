@@ -1,6 +1,16 @@
 import { useState, useEffect } from 'react';
 import { adminApi } from '../../services/adminApi';
-import { LayoutDashboard, Users, Newspaper, Image, Calendar, Settings, DollarSign, Stethoscope, UserCheck } from 'lucide-react';
+import {
+    LayoutDashboard,
+    Users,
+    Newspaper,
+    Image,
+    Calendar,
+    Settings,
+    DollarSign,
+    Stethoscope,
+    UserCheck,
+} from 'lucide-react';
 
 // Sub-components
 import AdminLayout from '../../components/AdminLayout';
@@ -14,136 +24,78 @@ import PriceManager from './PriceManager';
 import ProceduresManager from './ProceduresManager';
 import PatientsManager from './PatientsManager';
 
-type TabType = 'dashboard' | 'staff' | 'news' | 'images' | 'bookings' | 'services' | 'prices' | 'procedures' | 'patients';
+type TabType =
+    | 'dashboard'
+    | 'staff'
+    | 'news'
+    | 'images'
+    | 'bookings'
+    | 'services'
+    | 'prices'
+    | 'procedures'
+    | 'patients';
 
 interface DashboardStats {
-  bookings: {
-    total: number;
-    pending: number;
-    confirmed: number;
-    completed: number;
-    today: number;
-  };
-  revenue: {
-    total: number;
-    last30Days: number;
-    last7Days: number;
-  };
-  counts: {
-    staff: number;
-    news: number;
-    services: number;
-    procedures: number;
-    patients: number;
-  };
-  patientBookings: {
-    total: number;
-    pending: number;
-    confirmed: number;
-  };
-  recentBookings: Array<{
-    id: number;
-    booking_reference: string;
-    customer_name: string;
-    booking_date: string;
-    booking_time: string;
-    status: string;
-    amount: number;
-    staff_name?: string;
-    service_name?: string;
-  }>;
-  upcomingToday: Array<{
-    id: number;
-    booking_reference: string;
-    customer_name: string;
-    booking_time: string;
-    status: string;
-    staff_name?: string;
-    service_name?: string;
-  }>;
-  bookingsByCategory: Array<{
-    category: string;
-    count: number;
-    revenue: number;
-  }>;
+    bookings: {
+        total: number;
+        pending: number;
+        confirmed: number;
+        completed: number;
+        today: number;
+    };
+    revenue: {
+        total: number;
+        last30Days: number;
+        last7Days: number;
+    };
+    counts: {
+        staff: number;
+        news: number;
+        services: number;
+        procedures: number;
+        patients: number;
+    };
+    patientBookings: {
+        total: number;
+        pending: number;
+        confirmed: number;
+    };
+    recentBookings: Array<{
+        id: number;
+        booking_reference: string;
+        customer_name: string;
+        booking_date: string;
+        booking_time: string;
+        status: string;
+        amount: number;
+        staff_name?: string;
+        service_name?: string;
+    }>;
+    upcomingToday: Array<{
+        id: number;
+        booking_reference: string;
+        customer_name: string;
+        booking_time: string;
+        status: string;
+        staff_name?: string;
+        service_name?: string;
+    }>;
+    bookingsByCategory: Array<{
+        category: string;
+        count: number;
+        revenue: number;
+    }>;
 }
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState<TabType>('dashboard');
-  const [user, setUser] = useState<{ id?: number; name: string; email: string; role: string } | null>(null);
-  const [stats, setStats] = useState<DashboardStats>({
-    bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
-    revenue: { total: 0, last30Days: 0, last7Days: 0 },
-    counts: { staff: 0, news: 0, services: 0, procedures: 0, patients: 0 },
-    patientBookings: { total: 0, pending: 0, confirmed: 0 },
-    recentBookings: [],
-    upcomingToday: [],
-    bookingsByCategory: [],
-  });
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    loadDashboard();
-    
-    // Timeout safeguard - force stop loading after 10 seconds
-    const timeoutId = setTimeout(() => {
-      setLoading(false);
-    }, 10000);
-    
-    return () => clearTimeout(timeoutId);
-  }, []);
-
-  useEffect(() => {
-    // Handle hash-based navigation
-    const handleHashChange = () => {
-      const hash = window.location.hash.slice(1);
-      if (hash && ['staff', 'news', 'images', 'bookings', 'services', 'prices', 'procedures', 'patients'].includes(hash)) {
-        setActiveTab(hash as TabType);
-      }
-    };
-
-    handleHashChange();
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
-  const loadDashboard = async () => {
-    // Demo mode - set mock data
-    if (import.meta.env.PROD) {
-      setTimeout(() => {
-        setUser({ id: 1, email: 'demo@amc.pl', name: 'Demo Admin', role: 'admin' });
-        setStats({
-          bookings: { total: 42, pending: 5, confirmed: 30, completed: 7, today: 3 },
-          revenue: { total: 125000, last30Days: 45000, last7Days: 12000 },
-          counts: { staff: 8, news: 15, services: 25, procedures: 45, patients: 120 },
-          patientBookings: { total: 85, pending: 12, confirmed: 73 },
-          recentBookings: [],
-          upcomingToday: [],
-          bookingsByCategory: [],
-        });
-        setLoading(false);
-      }, 500);
-      return;
-    }
-
-    // Development mode - load from API
-    try {
-      const userResponse = await adminApi.getCurrentUser();
-      if (userResponse.data) {
-        setUser(userResponse.data);
-      } else {
-        window.location.href = '/admin/login';
-        return;
-      }
-
-      const dashboardStats = await adminApi.getDashboardStats();
-      if (dashboardStats.data) {
-        setStats(dashboardStats.data);
-      }
-    } catch (error) {
-      console.error('Failed to load dashboard:', error);
-      // Fallback to default stats instead of redirecting
-      setStats({
+    const [activeTab, setActiveTab] = useState<TabType>('dashboard');
+    const [user, setUser] = useState<{
+        id?: number;
+        name: string;
+        email: string;
+        role: string;
+    } | null>(null);
+    const [stats, setStats] = useState<DashboardStats>({
         bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
         revenue: { total: 0, last30Days: 0, last7Days: 0 },
         counts: { staff: 0, news: 0, services: 0, procedures: 0, patients: 0 },
@@ -151,102 +103,186 @@ export default function AdminDashboard() {
         recentBookings: [],
         upcomingToday: [],
         bookingsByCategory: [],
-      });
-      // Don't redirect, allow user to see error and retry
-      alert('Failed to load dashboard data. Backend may be unavailable.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    });
+    const [loading, setLoading] = useState(true);
 
-  const handleLogout = () => {
-    adminApi.clearToken();
-    window.location.href = '/admin/login';
-  };
+    useEffect(() => {
+        loadDashboard();
 
-  const navItems = [
-    { id: 'dashboard' as TabType, label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'bookings' as TabType, label: 'Rezerwacje', icon: Calendar },
-    { id: 'patients' as TabType, label: 'Pacjenci', icon: UserCheck },
-    { id: 'staff' as TabType, label: 'Zespół', icon: Users },
-    { id: 'procedures' as TabType, label: 'Zabiegi', icon: Stethoscope },
-    { id: 'prices' as TabType, label: 'Cennik', icon: DollarSign },
-    { id: 'services' as TabType, label: 'Usługi', icon: Settings },
-    { id: 'news' as TabType, label: 'Aktualności', icon: Newspaper },
-    { id: 'images' as TabType, label: 'Galeria', icon: Image },
-  ];
+        // Timeout safeguard - force stop loading after 10 seconds
+        const timeoutId = setTimeout(() => {
+            setLoading(false);
+        }, 10000);
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
-      </div>
-    );
-  }
+        return () => clearTimeout(timeoutId);
+    }, []);
 
-  if (!user) {
-    // Redirect to login if no user is loaded
-    window.location.href = '/admin/login';
-    return null;
-  }
+    useEffect(() => {
+        // Handle hash-based navigation
+        const handleHashChange = () => {
+            const hash = window.location.hash.slice(1);
+            if (
+                hash &&
+                [
+                    'staff',
+                    'news',
+                    'images',
+                    'bookings',
+                    'services',
+                    'prices',
+                    'procedures',
+                    'patients',
+                ].includes(hash)
+            ) {
+                setActiveTab(hash as TabType);
+            }
+        };
 
-  return (
-    <AdminLayout>
-      <div className="min-h-screen bg-gray-100 flex">
-        {/* Sidebar */}
-        <aside className="w-64 bg-white shadow-lg flex flex-col">
-        <nav className="flex-1 p-4 space-y-2 pt-6">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                activeTab === item.id
-                  ? 'bg-purple-100 text-purple-700'
-                  : 'hover:bg-gray-100 text-gray-600'
-              }`}
-            >
-              <item.icon size={20} />
-              <span>{item.label}</span>
-            </button>
-          ))}
-        </nav>
+        handleHashChange();
+        window.addEventListener('hashchange', handleHashChange);
+        return () => window.removeEventListener('hashchange', handleHashChange);
+    }, []);
 
-        <div className="p-4 border-t">
-          {user && (
-            <div className="flex items-center space-x-4">
-              {import.meta.env.PROD && (
-                <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
-                  Demo Mode
-                </span>
-              )}
-              <span className="text-sm text-gray-600">
-                Welcome, {user.name || user.email}
-              </span>
-              <button
-                onClick={handleLogout}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
-              >
-                Logout
-              </button>
+    const loadDashboard = async () => {
+        // Demo mode - set mock data
+        if (import.meta.env.PROD) {
+            setTimeout(() => {
+                setUser({ id: 1, email: 'demo@amc.pl', name: 'Demo Admin', role: 'admin' });
+                setStats({
+                    bookings: { total: 42, pending: 5, confirmed: 30, completed: 7, today: 3 },
+                    revenue: { total: 125000, last30Days: 45000, last7Days: 12000 },
+                    counts: { staff: 8, news: 15, services: 25, procedures: 45, patients: 120 },
+                    patientBookings: { total: 85, pending: 12, confirmed: 73 },
+                    recentBookings: [],
+                    upcomingToday: [],
+                    bookingsByCategory: [],
+                });
+                setLoading(false);
+            }, 500);
+            return;
+        }
+
+        // Development mode - load from API
+        try {
+            const userResponse = await adminApi.getCurrentUser();
+            if (userResponse.data) {
+                setUser(userResponse.data);
+            } else {
+                window.location.href = '/admin/login';
+                return;
+            }
+
+            const dashboardStats = await adminApi.getDashboardStats();
+            if (dashboardStats.data) {
+                setStats(dashboardStats.data);
+            }
+        } catch (error) {
+            console.error('Failed to load dashboard:', error);
+            // Fallback to default stats instead of redirecting
+            setStats({
+                bookings: { total: 0, pending: 0, confirmed: 0, completed: 0, today: 0 },
+                revenue: { total: 0, last30Days: 0, last7Days: 0 },
+                counts: { staff: 0, news: 0, services: 0, procedures: 0, patients: 0 },
+                patientBookings: { total: 0, pending: 0, confirmed: 0 },
+                recentBookings: [],
+                upcomingToday: [],
+                bookingsByCategory: [],
+            });
+            // Don't redirect, allow user to see error and retry
+            alert('Failed to load dashboard data. Backend may be unavailable.');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleLogout = () => {
+        adminApi.clearToken();
+        window.location.href = '/admin/login';
+    };
+
+    const navItems = [
+        { id: 'dashboard' as TabType, label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'bookings' as TabType, label: 'Rezerwacje', icon: Calendar },
+        { id: 'patients' as TabType, label: 'Pacjenci', icon: UserCheck },
+        { id: 'staff' as TabType, label: 'Zespół', icon: Users },
+        { id: 'procedures' as TabType, label: 'Zabiegi', icon: Stethoscope },
+        { id: 'prices' as TabType, label: 'Cennik', icon: DollarSign },
+        { id: 'services' as TabType, label: 'Usługi', icon: Settings },
+        { id: 'news' as TabType, label: 'Aktualności', icon: Newspaper },
+        { id: 'images' as TabType, label: 'Galeria', icon: Image },
+    ];
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center bg-gray-100">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
             </div>
-          )}
-        </div>
-      </aside>
+        );
+    }
 
-      {/* Main Content */}
-      <main className="flex-1 p-8 overflow-auto">
-        {activeTab === 'dashboard' && <Dashboard stats={stats} />}
-        {activeTab === 'staff' && <StaffManager />}
-        {activeTab === 'news' && <NewsManager />}
-        {activeTab === 'images' && <ImageManager />}
-        {activeTab === 'bookings' && <BookingManager />}
-        {activeTab === 'services' && <ServiceManager />}
-        {activeTab === 'prices' && <PriceManager />}
-        {activeTab === 'procedures' && <ProceduresManager />}
-        {activeTab === 'patients' && <PatientsManager />}
-      </main>
-      </div>
-    </AdminLayout>
-  );
+    if (!user) {
+        // Redirect to login if no user is loaded
+        window.location.href = '/admin/login';
+        return null;
+    }
+
+    return (
+        <AdminLayout>
+            <div className="min-h-screen bg-gray-100 flex">
+                {/* Sidebar */}
+                <aside className="w-64 bg-white shadow-lg flex flex-col">
+                    <nav className="flex-1 p-4 space-y-2 pt-6">
+                        {navItems.map((item) => (
+                            <button
+                                key={item.id}
+                                onClick={() => setActiveTab(item.id)}
+                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                                    activeTab === item.id
+                                        ? 'bg-purple-100 text-purple-700'
+                                        : 'hover:bg-gray-100 text-gray-600'
+                                }`}
+                            >
+                                <item.icon size={20} />
+                                <span>{item.label}</span>
+                            </button>
+                        ))}
+                    </nav>
+
+                    <div className="p-4 border-t">
+                        {user && (
+                            <div className="flex items-center space-x-4">
+                                {import.meta.env.PROD && (
+                                    <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
+                                        Demo Mode
+                                    </span>
+                                )}
+                                <span className="text-sm text-gray-600">
+                                    Welcome, {user.name || user.email}
+                                </span>
+                                <button
+                                    onClick={handleLogout}
+                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                </aside>
+
+                {/* Main Content */}
+                <main className="flex-1 p-8 overflow-auto">
+                    {activeTab === 'dashboard' && <Dashboard stats={stats} />}
+                    {activeTab === 'staff' && <StaffManager />}
+                    {activeTab === 'news' && <NewsManager />}
+                    {activeTab === 'images' && <ImageManager />}
+                    {activeTab === 'bookings' && <BookingManager />}
+                    {activeTab === 'services' && <ServiceManager />}
+                    {activeTab === 'prices' && <PriceManager />}
+                    {activeTab === 'procedures' && <ProceduresManager />}
+                    {activeTab === 'patients' && <PatientsManager />}
+                </main>
+            </div>
+        </AdminLayout>
+    );
 }

@@ -1,11 +1,7 @@
 interface PublicLayoutProps {
-  children: React.ReactNode;
+    children: React.ReactNode;
 }
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
-  return (
-    <>
-      {children}
-    </>
-  );
+    return <>{children}</>;
 }

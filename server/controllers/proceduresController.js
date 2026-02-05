@@ -1,5 +1,5 @@
 import db from '../config/database.js';
-import { getFileUrl, deleteFile } from '../middleware/upload.js';
+import { getFileUrl, deleteFile, moveToCategory } from '../middleware/upload.js';
 
 const generateSlug = (name) => {
   return name
@@ -53,9 +53,11 @@ export const getAllProcedures = (req, res) => {
 
     const procedures = db.prepare(`
       SELECT p.*, 
-        GROUP_CONCAT(DISTINCT sp.staff_id) as assigned_staff_ids
+        GROUP_CONCAT(DISTINCT sp.staff_id) as assigned_staff_ids,
+        COUNT(DISTINCT ps.id) as step_count
       FROM procedures p
       LEFT JOIN staff_procedures sp ON p.id = sp.procedure_id
+      LEFT JOIN procedure_steps ps ON p.id = ps.procedure_id
       ${whereClause}
       GROUP BY p.id
       ORDER BY p.category, p.subcategory, p.name
@@ -72,6 +74,41 @@ export const getAllProcedures = (req, res) => {
   } catch (error) {
     console.error('Error fetching procedures:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch procedures' });
+  }
+};
+
+/**
+ * Get featured procedures for homepage
+ * GET /api/procedures/featured
+ */
+export const getFeaturedProcedures = (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 4;
+    
+    const procedures = db.prepare(`
+      SELECT id, name, slug, category, subcategory, description, image_url, price, duration_minutes
+      FROM procedures
+      WHERE is_active = 1 AND is_featured = 1
+      ORDER BY updated_at DESC
+      LIMIT ?
+    `).all(limit);
+
+    // If no featured procedures, fall back to latest active procedures with images
+    if (procedures.length === 0) {
+      const fallback = db.prepare(`
+        SELECT id, name, slug, category, subcategory, description, image_url, price, duration_minutes
+        FROM procedures
+        WHERE is_active = 1 AND image_url IS NOT NULL AND image_url != ''
+        ORDER BY updated_at DESC
+        LIMIT ?
+      `).all(limit);
+      return res.json({ success: true, data: fallback });
+    }
+
+    res.json({ success: true, data: procedures });
+  } catch (error) {
+    console.error('Error fetching featured procedures:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch featured procedures' });
   }
 };
 
@@ -122,13 +159,23 @@ export const getProcedure = (req, res) => {
       WHERE sp.procedure_id = ?
     `).all(procedure.id);
 
-    res.json({ 
-      success: true, 
+    // Get steps
+    const steps = db.prepare(`
+      SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
+      FROM procedure_steps ps
+      LEFT JOIN images i ON ps.image_id = i.id
+      WHERE ps.procedure_id = ?
+      ORDER BY ps.order_index ASC
+    `).all(procedure.id);
+
+    res.json({
+      success: true,
       data: {
         ...procedure,
         assigned_staff_ids: procedure.assigned_staff_ids ? procedure.assigned_staff_ids.split(',').map(Number) : [],
         staff_ids: procedure.staff_ids ? JSON.parse(procedure.staff_ids) : [],
-        assigned_staff: assignedStaff
+        assigned_staff: assignedStaff,
+        steps: steps
       }
     });
   } catch (error) {
@@ -165,7 +212,7 @@ export const getPriceHistory = (req, res) => {
  */
 export const createProcedure = (req, res) => {
   try {
-    const { name, category, subcategory, description, requirements, price, duration_minutes, staff_ids, service_id, is_active } = req.body;
+    const { name, category, subcategory, description, requirements, price, duration_minutes, staff_ids, service_id, is_active, is_featured } = req.body;
 
     if (!name) {
       return res.status(400).json({ success: false, error: 'Name is required' });
@@ -177,14 +224,18 @@ export const createProcedure = (req, res) => {
       slug = `${slug}-${Date.now()}`;
     }
 
+    if (req.file) {
+      moveToCategory(req.file.filename, 'procedures');
+    }
     const image_url = req.file ? getFileUrl(req.file.filename, 'procedures') : null;
     const parsedPrice = parseFloat(price) || 0;
     const parsedServiceId = service_id ? parseInt(service_id, 10) : null;
     const parsedIsActive = is_active === 'false' || is_active === false ? 0 : 1;
+    const parsedIsFeatured = is_featured === 'true' || is_featured === true ? 1 : 0;
 
     const result = db.prepare(`
-      INSERT INTO procedures (name, slug, category, subcategory, description, requirements, price, duration_minutes, image_url, staff_ids, service_id, is_active)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO procedures (name, slug, category, subcategory, description, requirements, price, duration_minutes, image_url, staff_ids, service_id, is_active, is_featured)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       name,
       slug,
@@ -197,7 +248,8 @@ export const createProcedure = (req, res) => {
       image_url,
       staff_ids ? JSON.stringify(Array.isArray(staff_ids) ? staff_ids : JSON.parse(staff_ids)) : null,
       parsedServiceId,
-      parsedIsActive
+      parsedIsActive,
+      parsedIsFeatured
     );
 
     // Link staff to procedure
@@ -228,19 +280,21 @@ export const updateProcedure = (req, res) => {
       return res.status(404).json({ success: false, error: 'Procedure not found' });
     }
 
-    const { name, category, subcategory, description, requirements, price, duration_minutes, is_active, staff_ids, service_id } = req.body;
+    const { name, category, subcategory, description, requirements, price, duration_minutes, is_active, is_featured, staff_ids, service_id } = req.body;
     let image_url = existing.image_url;
 
     if (req.file) {
       if (existing.image_url) {
         deleteFile(existing.image_url.replace('/uploads/', ''));
       }
+      moveToCategory(req.file.filename, 'procedures');
       image_url = getFileUrl(req.file.filename, 'procedures');
     }
 
     const newPrice = price !== undefined ? parseFloat(price) : existing.price;
     const newServiceId = service_id !== undefined ? (service_id ? parseInt(service_id, 10) : null) : existing.service_id;
     const newIsActive = is_active !== undefined ? (is_active === 'false' || is_active === false ? 0 : 1) : existing.is_active;
+    const newIsFeatured = is_featured !== undefined ? (is_featured === 'true' || is_featured === true ? 1 : 0) : (existing.is_featured || 0);
 
     // Track price change
     if (price !== undefined && newPrice !== existing.price) {
@@ -253,7 +307,7 @@ export const updateProcedure = (req, res) => {
     db.prepare(`
       UPDATE procedures SET 
         name = ?, category = ?, subcategory = ?, description = ?, requirements = ?,
-        price = ?, duration_minutes = ?, image_url = ?, is_active = ?, staff_ids = ?,
+        price = ?, duration_minutes = ?, image_url = ?, is_active = ?, is_featured = ?, staff_ids = ?,
         service_id = ?, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `).run(
@@ -266,6 +320,7 @@ export const updateProcedure = (req, res) => {
       duration_minutes || existing.duration_minutes,
       image_url,
       newIsActive,
+      newIsFeatured,
       staff_ids ? JSON.stringify(Array.isArray(staff_ids) ? staff_ids : JSON.parse(staff_ids)) : existing.staff_ids,
       newServiceId,
       req.params.id
@@ -347,7 +402,7 @@ export const assignStaff = (req, res) => {
 
     // Clear existing links and add new ones
     db.prepare('DELETE FROM staff_procedures WHERE procedure_id = ?').run(req.params.id);
-    
+
     const insertStaffLink = db.prepare('INSERT OR IGNORE INTO staff_procedures (staff_id, procedure_id) VALUES (?, ?)');
     staff_ids.forEach(staffId => {
       insertStaffLink.run(staffId, req.params.id);

@@ -5,9 +5,9 @@ import { getImageUrl } from '../../services/galleryApi';
 
 const CenterGallery = () => {
     const { images, loading } = useGallery();
-    
+
     const galleryImageUrls = useMemo(() => {
-        return images.map(img => getImageUrl(img.url));
+        return images.map((img) => getImageUrl(img.url));
     }, [images]);
 
     const [currentSet, setCurrentSet] = useState([0, 1, 2, 3]);

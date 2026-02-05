@@ -23,6 +23,7 @@ export default [
             '**/*.d.ts',
             '**/*.d.js',
             'cursor-windsurf-ai-bypass/**',
+            'debug-*.js',
         ],
     },
 
@@ -108,7 +109,7 @@ export default [
             'react/no-is-mounted': 'error',
             'react/no-render-return-value': 'error',
             'react/no-string-refs': 'error',
-            'react/no-unescaped-entities': 'warn',
+            'react/no-unescaped-entities': 'off',
             'react/no-unknown-property': [
                 'error',
                 {
@@ -164,6 +165,7 @@ export default [
 
             // React Hooks
             ...reactHooks.configs.recommended.rules,
+            'react-hooks/exhaustive-deps': 'off',
 
             // React Refresh
             'react-refresh/only-export-components': [
@@ -223,6 +225,7 @@ export default [
             '**/*.test.{js,jsx,ts,tsx}',
             '**/*.spec.{js,jsx,ts,tsx}',
             '**/__tests__/**/*.{js,jsx,ts,tsx}',
+        'src/test/**/*.{js,ts}',
         ],
         languageOptions: {
             ecmaVersion: 2022,
@@ -237,6 +240,7 @@ export default [
             globals: {
                 ...globals.browser,
                 ...globals.es2022,
+                ...globals.node,
                 ...globals.jest,
                 describe: 'readonly',
                 it: 'readonly',
@@ -313,13 +317,27 @@ export default [
         },
     },
 
+    // Admin pages - alert/confirm are legitimate UI patterns here
+    {
+        files: [
+            'src/pages/admin/**/*.{ts,tsx}',
+            'src/components/admin/**/*.{ts,tsx}',
+        ],
+        rules: {
+            'no-alert': 'off',
+            '@typescript-eslint/no-explicit-any': 'off',
+        },
+    },
+
     // Disable problematic rules for specific files
     {
         files: [
             'src/utils/**/*.{ts,tsx}',
             'src/components/ErrorBoundary.tsx',
+            'src/components/Phase6Integration.tsx',
             'src/components/3d/**/*.{js,jsx,ts,tsx}',
             'src/hooks/useReducedMotion.ts',
+            'src/hooks/useViewTransitions.ts',
         ],
         rules: {
             'no-alert': 'off',

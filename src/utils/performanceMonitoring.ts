@@ -451,7 +451,10 @@ export class WebVitalsMonitor {
         url: string;
         userAgent: string;
         metrics: PerformanceMetrics;
-        score: { overall: number; scores: Record<string, { value: number; score: number; rating: string }> };
+        score: {
+            overall: number;
+            scores: Record<string, { value: number; score: number; rating: string }>;
+        };
         budgetViolations: PerformanceAlert[];
     } {
         const alerts = JSON.parse(localStorage.getItem('performance_alerts') || '[]');

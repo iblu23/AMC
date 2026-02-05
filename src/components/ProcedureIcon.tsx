@@ -16,7 +16,7 @@ const iconMap: Record<string, LucideIcon> = {
 
 const ProcedureIcon = ({ iconName, iconColor }: ProcedureIconProps) => {
     const IconComponent = iconMap[iconName];
-    
+
     if (!IconComponent) {
         return null;
     }

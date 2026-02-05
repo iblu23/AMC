@@ -42,6 +42,7 @@ app.use(express.urlencoded({ extended: true }));
 
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads')));
+app.use('/media', express.static(path.join(__dirname, '..', 'public', 'media')));
 
 // Request logging middleware
 app.use((req, res, next) => {

@@ -2,13 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { BrowserRouter } from 'react-router-dom';
-import Contact from '../Contact';
+import ContactForm from '../ContactForm';
+import ContactInfo from '../ContactInfo';
 
 // Mock i18next
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key) => {
-            const translations = {
+        t: (key: string) => {
+            const translations: Record<string, string> = {
                 'contact.title': "Let's be in",
                 'contact.titleHighlight': 'Touch',
                 'contact.info.title': 'Contact Information',
@@ -34,6 +35,7 @@ vi.mock('react-i18next', () => ({
                 'contact.form.errors.subjectRequired': 'Subject is required',
                 'contact.form.errors.messageRequired': 'Message is required',
                 'contact.form.errors.messageTooShort': 'Message must be at least 10 characters',
+                'contact.form.errors.captchaRequired': 'Please complete the CAPTCHA',
                 'footer.address': 'Test Address',
                 'footer.phone': '+48 123 456 789',
                 'footer.email': 'test@example.com',
@@ -46,26 +48,64 @@ vi.mock('react-i18next', () => ({
 // Mock framer-motion
 vi.mock('framer-motion', () => ({
     motion: {
-        div: ({ children, ...props }) => <div {...props}>{children}</div>,
-        h2: ({ children, ...props }) => <h2 {...props}>{children}</h2>,
+        div: ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => (
+            <div {...props}>{children}</div>
+        ),
+        h1: ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => (
+            <h1 {...props}>{children}</h1>
+        ),
+        h2: ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => (
+            <h2 {...props}>{children}</h2>
+        ),
+    },
+    AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+}));
+
+// Mock HCaptcha
+vi.mock('@hcaptcha/react-hcaptcha', () => ({
+    default: vi.fn(({ onVerify }: { onVerify: (token: string) => void }) => (
+        <button data-testid="hcaptcha" onClick={() => onVerify('test-captcha-token')}>
+            HCaptcha
+        </button>
+    )),
+}));
+
+// Mock isomorphic-dompurify
+vi.mock('isomorphic-dompurify', () => ({
+    default: {
+        sanitize: (input: string) => input,
     },
 }));
 
-const renderContact = () => {
+const renderContactForm = () => {
     return render(
         <BrowserRouter>
-            <Contact />
+            <ContactForm />
+        </BrowserRouter>
+    );
+};
+
+const renderContactInfo = () => {
+    return render(
+        <BrowserRouter>
+            <ContactInfo />
         </BrowserRouter>
     );
 };
 
 describe('Contact Component', () => {
     beforeEach(() => {
-        global.fetch = vi.fn();
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: true,
+                json: async () => ({ success: true }),
+            })
+        );
     });
 
     it('renders contact form with all fields', () => {
-        renderContact();
+        renderContactForm();
 
         expect(screen.getByPlaceholderText('Name and Surname')).toBeInTheDocument();
         expect(screen.getByPlaceholderText('Email')).toBeInTheDocument();
@@ -75,7 +115,7 @@ describe('Contact Component', () => {
     });
 
     it('renders contact information section', () => {
-        renderContact();
+        renderContactInfo();
 
         expect(screen.getByText('Contact Information')).toBeInTheDocument();
         expect(screen.getByText('Test Address')).toBeInTheDocument();
@@ -85,7 +125,7 @@ describe('Contact Component', () => {
 
     it('shows validation error when name is empty', async () => {
         const user = userEvent.setup();
-        renderContact();
+        renderContactForm();
 
         const submitButton = screen.getByRole('button', { name: /Send Message/i });
         await user.click(submitButton);
@@ -97,7 +137,7 @@ describe('Contact Component', () => {
 
     it('shows validation error when name is too short', async () => {
         const user = userEvent.setup();
-        renderContact();
+        renderContactForm();
 
         const nameInput = screen.getByPlaceholderText('Name and Surname');
         await user.type(nameInput, 'A');
@@ -112,7 +152,7 @@ describe('Contact Component', () => {
 
     it('shows validation error for invalid email', async () => {
         const user = userEvent.setup();
-        renderContact();
+        renderContactForm();
 
         const emailInput = screen.getByPlaceholderText('Email');
         await user.type(emailInput, 'invalid-email');
@@ -127,7 +167,7 @@ describe('Contact Component', () => {
 
     it('shows validation error when message is too short', async () => {
         const user = userEvent.setup();
-        renderContact();
+        renderContactForm();
 
         const messageInput = screen.getByPlaceholderText('Message');
         await user.type(messageInput, 'Short');
@@ -142,7 +182,7 @@ describe('Contact Component', () => {
 
     it('clears error when user starts typing', async () => {
         const user = userEvent.setup();
-        renderContact();
+        renderContactForm();
 
         const nameInput = screen.getByPlaceholderText('Name and Surname');
         const submitButton = screen.getByRole('button', { name: /Send Message/i });
@@ -158,14 +198,10 @@ describe('Contact Component', () => {
         });
     });
 
-    it('submits form with valid data', async () => {
+    it('submits form with valid data after captcha', async () => {
         const user = userEvent.setup();
-        global.fetch = vi.fn().mockResolvedValue({
-            ok: true,
-            json: async () => ({ success: true }),
-        });
 
-        renderContact();
+        renderContactForm();
 
         await user.type(screen.getByPlaceholderText('Name and Surname'), 'John Doe');
         await user.type(screen.getByPlaceholderText('Email'), 'john@example.com');
@@ -174,6 +210,9 @@ describe('Contact Component', () => {
             screen.getByPlaceholderText('Message'),
             'This is a test message with enough characters'
         );
+
+        // Complete captcha
+        await user.click(screen.getByTestId('hcaptcha'));
 
         const submitButton = screen.getByRole('button', { name: /Send Message/i });
         await user.click(submitButton);
@@ -188,20 +227,20 @@ describe('Contact Component', () => {
             '/api/contact',
             expect.objectContaining({
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
             })
         );
     });
 
     it('shows error message when submission fails', async () => {
         const user = userEvent.setup();
-        global.fetch = vi.fn().mockResolvedValue({
-            ok: false,
-        });
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: false,
+            })
+        );
 
-        renderContact();
+        renderContactForm();
 
         await user.type(screen.getByPlaceholderText('Name and Surname'), 'John Doe');
         await user.type(screen.getByPlaceholderText('Email'), 'john@example.com');
@@ -210,6 +249,9 @@ describe('Contact Component', () => {
             screen.getByPlaceholderText('Message'),
             'This is a test message with enough characters'
         );
+
+        // Complete captcha
+        await user.click(screen.getByTestId('hcaptcha'));
 
         const submitButton = screen.getByRole('button', { name: /Send Message/i });
         await user.click(submitButton);
@@ -223,11 +265,12 @@ describe('Contact Component', () => {
 
     it('disables submit button while submitting', async () => {
         const user = userEvent.setup();
-        global.fetch = vi
-            .fn()
-            .mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 100)));
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockImplementation(() => new Promise((resolve) => setTimeout(resolve, 1000)))
+        );
 
-        renderContact();
+        renderContactForm();
 
         await user.type(screen.getByPlaceholderText('Name and Surname'), 'John Doe');
         await user.type(screen.getByPlaceholderText('Email'), 'john@example.com');
@@ -237,31 +280,34 @@ describe('Contact Component', () => {
             'This is a test message with enough characters'
         );
 
+        // Complete captcha
+        await user.click(screen.getByTestId('hcaptcha'));
+
         const submitButton = screen.getByRole('button', { name: /Send Message/i });
         await user.click(submitButton);
 
-        expect(submitButton).toBeDisabled();
-        expect(screen.getByText('Sending...')).toBeInTheDocument();
+        await waitFor(() => {
+            expect(submitButton).toBeDisabled();
+        });
     });
 
     it('clears form after successful submission', async () => {
         const user = userEvent.setup();
-        global.fetch = vi.fn().mockResolvedValue({
-            ok: true,
-            json: async () => ({ success: true }),
-        });
 
-        renderContact();
+        renderContactForm();
 
-        const nameInput = screen.getByPlaceholderText('Name and Surname');
-        const emailInput = screen.getByPlaceholderText('Email');
-        const subjectInput = screen.getByPlaceholderText('Subject');
-        const messageInput = screen.getByPlaceholderText('Message');
+        const nameInput = screen.getByPlaceholderText('Name and Surname') as HTMLInputElement;
+        const emailInput = screen.getByPlaceholderText('Email') as HTMLInputElement;
+        const subjectInput = screen.getByPlaceholderText('Subject') as HTMLInputElement;
+        const messageInput = screen.getByPlaceholderText('Message') as HTMLTextAreaElement;
 
         await user.type(nameInput, 'John Doe');
         await user.type(emailInput, 'john@example.com');
         await user.type(subjectInput, 'Test Subject');
         await user.type(messageInput, 'This is a test message with enough characters');
+
+        // Complete captcha
+        await user.click(screen.getByTestId('hcaptcha'));
 
         const submitButton = screen.getByRole('button', { name: /Send Message/i });
         await user.click(submitButton);

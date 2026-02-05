@@ -114,34 +114,31 @@ const Pricing = () => {
                             <div className="inline-block w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                         </div>
                     )}
-                    {error && (
-                        <div className="text-center py-8 text-red-500">
-                            {error}
-                        </div>
-                    )}
-                    {prices && prices.map((cat, idx) => (
-                        <div key={idx}>
-                            <h3 className="text-2xl font-normal text-primary mb-6 border-b border-primary/10 pb-2">
-                                {cat.category}
-                            </h3>
-                            <div className="space-y-4">
-                                {cat.items.map((item, i) => (
-                                    <div
-                                        key={i}
-                                        className="flex justify-between items-center group"
-                                    >
-                                        <span className="text-[#5a4565] group-hover:text-primary transition-colors">
-                                            {item.name}
-                                        </span>
-                                        <div className="flex-grow mx-4 border-b border-dotted border-primary/10" />
-                                        <span className="font-normal text-primary">
-                                            {item.price}
-                                        </span>
-                                    </div>
-                                ))}
+                    {error && <div className="text-center py-8 text-red-500">{error}</div>}
+                    {prices &&
+                        prices.map((cat, idx) => (
+                            <div key={idx}>
+                                <h3 className="text-2xl font-normal text-primary mb-6 border-b border-primary/10 pb-2">
+                                    {cat.category}
+                                </h3>
+                                <div className="space-y-4">
+                                    {cat.items.map((item, i) => (
+                                        <div
+                                            key={i}
+                                            className="flex justify-between items-center group"
+                                        >
+                                            <span className="text-[#5a4565] group-hover:text-primary transition-colors">
+                                                {item.name}
+                                            </span>
+                                            <div className="flex-grow mx-4 border-b border-dotted border-primary/10" />
+                                            <span className="font-normal text-primary">
+                                                {item.price}
+                                            </span>
+                                        </div>
+                                    ))}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ))}
                 </div>
 
                 <div className="mt-16 text-center">

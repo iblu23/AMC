@@ -11,10 +11,12 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
             meshRef.current.rotation.y += delta * 0.5;
             meshRef.current.rotation.x += delta * 0.2;
         }
-        
+
         if (hovered && meshRef.current) {
-            meshRef.current.scale.x = meshRef.current.scale.y = meshRef.current.scale.z = 
-                1 + Math.sin(state.clock.elapsedTime * 2) * 0.1;
+            meshRef.current.scale.x =
+                meshRef.current.scale.y =
+                meshRef.current.scale.z =
+                    1 + Math.sin(state.clock.elapsedTime * 2) * 0.1;
         }
     });
 
@@ -78,11 +80,7 @@ export function MedicalModel({ type = 'sphere', color = '#4f46e5', autoRotate = 
     };
 
     return (
-        <Float
-            speed={2}
-            rotationIntensity={0.5}
-            floatIntensity={0.5}
-        >
+        <Float speed={2} rotationIntensity={0.5} floatIntensity={0.5}>
             {renderModel()}
         </Float>
     );

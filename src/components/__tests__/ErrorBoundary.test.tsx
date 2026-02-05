@@ -38,8 +38,9 @@ describe('ErrorBoundary', () => {
             </ErrorBoundary>
         );
 
-        expect(screen.getByText('Coś poszło nie tak')).toBeInTheDocument();
-        expect(screen.getByText(/Przepraszamy za niedogodności/)).toBeInTheDocument();
+        // In dev mode, the heading is 'Wystąpił błąd aplikacji'
+        expect(screen.getByText('Wystąpił błąd aplikacji')).toBeInTheDocument();
+        expect(screen.getByText(/tryb deweloperski/)).toBeInTheDocument();
     });
 
     it('displays error details in development mode', () => {
@@ -49,11 +50,10 @@ describe('ErrorBoundary', () => {
             </ErrorBoundary>
         );
 
-        const detailsButton = screen.getByText(/Szczegóły błędu/);
-        expect(detailsButton).toBeInTheDocument();
+        expect(screen.getByText(/Szczegóły błędu/)).toBeInTheDocument();
     });
 
-    it('provides refresh and home page buttons', () => {
+    it('provides action buttons in dev mode', () => {
         render(
             <ErrorBoundary>
                 <ThrowError shouldThrow={true} />
@@ -62,6 +62,7 @@ describe('ErrorBoundary', () => {
 
         expect(screen.getByText('Odśwież stronę')).toBeInTheDocument();
         expect(screen.getByText('Strona główna')).toBeInTheDocument();
+        expect(screen.getByText('Spróbuj ponownie')).toBeInTheDocument();
     });
 
     it('renders custom fallback when provided', () => {

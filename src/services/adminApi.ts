@@ -2,781 +2,865 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 // Types
 export interface Staff {
-  id: number;
-  name: string;
-  title: string;
-  specialization?: string;
-  bio?: string;
-  image_url?: string;
-  email?: string;
-  phone?: string;
-  order_index: number;
-  is_active: boolean;
-  consultation_status: 'available' | 'unavailable';
-  consultation_duration_minutes?: number;
-  created_at: string;
-  updated_at: string;
+    id: number;
+    name: string;
+    title: string;
+    specialization?: string;
+    bio?: string;
+    image_url?: string;
+    email?: string;
+    phone?: string;
+    order_index: number;
+    is_active: boolean;
+    consultation_status: 'available' | 'unavailable';
+    consultation_duration_minutes?: number;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface CalendarSlot {
-  id?: number;
-  staff_id?: number;
-  day_of_week: number; // 1=Monday, 7=Sunday
-  start_time: string;
-  end_time: string;
-  is_recurring?: boolean;
+    id?: number;
+    staff_id?: number;
+    day_of_week: number; // 1=Monday, 7=Sunday
+    start_time: string;
+    end_time: string;
+    is_recurring?: boolean;
 }
 
 export interface BlockedTime {
-  id: number;
-  staff_id: number;
-  start_datetime: string;
-  end_datetime: string;
-  reason?: string;
-  created_at: string;
+    id: number;
+    staff_id: number;
+    start_datetime: string;
+    end_datetime: string;
+    reason?: string;
+    created_at: string;
 }
 
 export interface StaffCalendar {
-  staff_id: number;
-  consultation_status: 'available' | 'unavailable';
-  consultation_duration_minutes: number;
-  weekly_schedule: CalendarSlot[];
-  blocked_times: BlockedTime[];
+    staff_id: number;
+    consultation_status: 'available' | 'unavailable';
+    consultation_duration_minutes: number;
+    weekly_schedule: CalendarSlot[];
+    blocked_times: BlockedTime[];
 }
 
 export interface NewsArticle {
-  id: number;
-  title: string;
-  slug: string;
-  excerpt?: string;
-  content: string;
-  image_url?: string;
-  author_id?: number;
-  author_name?: string;
-  is_published: boolean;
-  published_at?: string;
-  created_at: string;
-  updated_at: string;
+    id: number;
+    title: string;
+    slug: string;
+    excerpt?: string;
+    content: string;
+    image_url?: string;
+    author_id?: number;
+    author_name?: string;
+    is_published: boolean;
+    published_at?: string;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface GalleryImage {
-  id: number;
-  filename: string;
-  original_name: string;
-  url: string;
-  alt_text?: string;
-  category?: string;
-  size: number;
-  mime_type: string;
-  width?: number;
-  height?: number;
-  created_at: string;
+    id: number;
+    filename: string;
+    original_name: string;
+    url: string;
+    alt_text?: string;
+    category?: string;
+    size: number;
+    mime_type: string;
+    width?: number;
+    height?: number;
+    created_at: string;
 }
 
 export interface Service {
-  id: number;
-  name: string;
-  slug: string;
-  description?: string;
-  duration_minutes: number;
-  price: number;
-  category?: string;
-  image_url?: string;
-  is_active: boolean;
-  requires_consultation: boolean;
-  created_at: string;
-  updated_at: string;
+    id: number;
+    name: string;
+    slug: string;
+    description?: string;
+    duration_minutes: number;
+    price: number;
+    category?: string;
+    image_url?: string;
+    is_active: boolean;
+    requires_consultation: boolean;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface ProcedureStep {
-  id?: number;
-  procedure_id?: number;
-  order_index: number;
-  title?: string;
-  instructions?: string;
-  image_id?: number;
-  image_url?: string;
-  image_filename?: string;
-  image_alt?: string;
-  created_at?: string;
-  updated_at?: string;
+    id?: number;
+    procedure_id?: number;
+    order_index: number;
+    title?: string;
+    instructions?: string;
+    image_id?: number;
+    image_url?: string;
+    image_filename?: string;
+    image_alt?: string;
+    created_at?: string;
+    updated_at?: string;
 }
 
 export interface Procedure {
-  id: number;
-  name: string;
-  slug: string;
-  category?: string;
-  subcategory?: string;
-  description?: string;
-  requirements?: string;
-  price: number;
-  duration_minutes: number;
-  image_url?: string;
-  staff_ids?: number[];
-  assigned_staff_ids?: number[];
-  assigned_staff?: Staff[];
-  service_id?: number;
-  service_name?: string;
-  steps?: ProcedureStep[];
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
+    id: number;
+    name: string;
+    slug: string;
+    category?: string;
+    subcategory?: string;
+    description?: string;
+    requirements?: string;
+    price: number;
+    duration_minutes: number;
+    image_url?: string;
+    staff_ids?: number[];
+    assigned_staff_ids?: number[];
+    assigned_staff?: Staff[];
+    service_id?: number;
+    service_name?: string;
+    step_count?: number;
+    steps?: ProcedureStep[];
+    is_active: boolean;
+    is_featured?: boolean;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface PriceHistory {
-  id: number;
-  procedure_id: number;
-  old_price: number;
-  new_price: number;
-  changed_by?: number;
-  changed_by_name?: string;
-  changed_at: string;
+    id: number;
+    procedure_id: number;
+    old_price: number;
+    new_price: number;
+    changed_by?: number;
+    changed_by_name?: string;
+    changed_at: string;
 }
 
 export interface Patient {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email?: string;
-  phone?: string;
-  date_of_birth?: string;
-  pesel?: string;
-  address?: string;
-  medical_history?: Record<string, unknown> | string;
-  notes?: string;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
+    id: number;
+    first_name: string;
+    last_name: string;
+    email?: string;
+    phone?: string;
+    date_of_birth?: string;
+    pesel?: string;
+    address?: string;
+    medical_history?: Record<string, unknown> | string;
+    notes?: string;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface PatientBooking {
-  id: number;
-  patient_id: number;
-  staff_id?: number;
-  staff_name?: string;
-  staff_title?: string;
-  procedure_id?: number;
-  procedure_name?: string;
-  procedure_category?: string;
-  booking_date: string;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
-  notes?: string;
-  created_at: string;
-  updated_at: string;
+    id: number;
+    patient_id: number;
+    staff_id?: number;
+    staff_name?: string;
+    staff_title?: string;
+    procedure_id?: number;
+    procedure_name?: string;
+    procedure_category?: string;
+    booking_date: string;
+    status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
+    notes?: string;
+    created_at: string;
+    updated_at: string;
 }
 
 export interface PatientCommunication {
-  id: number;
-  patient_id: number;
-  type: 'email' | 'sms' | 'call' | 'note';
-  subject?: string;
-  content: string;
-  sent_by?: number;
-  sent_by_name?: string;
-  sent_at: string;
+    id: number;
+    patient_id: number;
+    type: 'email' | 'sms' | 'call' | 'note';
+    subject?: string;
+    content: string;
+    sent_by?: number;
+    sent_by_name?: string;
+    sent_at: string;
 }
 
 export interface DashboardStats {
-  bookings: {
-    total: number;
-    pending: number;
-    confirmed: number;
-    completed: number;
-    today: number;
-  };
-  revenue: {
-    total: number;
-    last30Days: number;
-    last7Days: number;
-  };
-  counts: {
-    staff: number;
-    news: number;
-    services: number;
-    procedures: number;
-    patients: number;
-  };
-  patientBookings: {
-    total: number;
-    pending: number;
-    confirmed: number;
-  };
-  recentBookings: Booking[];
-  upcomingToday: Booking[];
-  bookingsByCategory: { category: string; count: number; revenue: number }[];
+    bookings: {
+        total: number;
+        pending: number;
+        confirmed: number;
+        completed: number;
+        today: number;
+    };
+    revenue: {
+        total: number;
+        last30Days: number;
+        last7Days: number;
+    };
+    counts: {
+        staff: number;
+        news: number;
+        services: number;
+        procedures: number;
+        patients: number;
+    };
+    patientBookings: {
+        total: number;
+        pending: number;
+        confirmed: number;
+    };
+    recentBookings: Booking[];
+    upcomingToday: Booking[];
+    bookingsByCategory: { category: string; count: number; revenue: number }[];
 }
 
 export interface Booking {
-  id: number;
-  booking_reference: string;
-  service_id: number;
-  service_name?: string;
-  staff_id?: number;
-  staff_name?: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  booking_date: string;
-  booking_time: string;
-  duration_minutes: number;
-  notes?: string;
-  status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
-  payment_status: 'unpaid' | 'paid' | 'refunded';
-  amount: number;
-  created_at: string;
+    id: number;
+    booking_reference: string;
+    service_id: number;
+    service_name?: string;
+    staff_id?: number;
+    staff_name?: string;
+    customer_name: string;
+    customer_email: string;
+    customer_phone: string;
+    booking_date: string;
+    booking_time: string;
+    duration_minutes: number;
+    notes?: string;
+    status: 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'no-show';
+    payment_status: 'unpaid' | 'paid' | 'refunded';
+    amount: number;
+    created_at: string;
 }
 
 export interface TimeSlot {
-  time: string;
-  end_time: string;
-  available: boolean;
+    time: string;
+    end_time: string;
+    available: boolean;
 }
 
 export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: string;
-  message?: string;
-  pagination?: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
+    success: boolean;
+    data?: T;
+    error?: string;
+    message?: string;
+    pagination?: {
+        page: number;
+        limit: number;
+        total: number;
+        totalPages: number;
+    };
 }
 
 class AdminApiService {
-  private token: string | null = null;
+    private token: string | null = null;
 
-  constructor() {
-    this.token = localStorage.getItem('admin_token');
-  }
-
-  setToken(token: string) {
-    this.token = token;
-    localStorage.setItem('admin_token', token);
-  }
-
-  clearToken() {
-    this.token = null;
-    localStorage.removeItem('admin_token');
-  }
-
-  private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
-    const headers: Record<string, string> = {
-      ...(options.headers as Record<string, string>),
-    };
-
-    if (this.token) {
-      headers['Authorization'] = `Bearer ${this.token}`;
+    constructor() {
+        this.token = localStorage.getItem('admin_token');
     }
 
-    // Don't set Content-Type for FormData
-    if (!(options.body instanceof FormData)) {
-      headers['Content-Type'] = 'application/json';
+    setToken(token: string) {
+        this.token = token;
+        localStorage.setItem('admin_token', token);
     }
 
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
-      ...options,
-      headers,
-    });
-
-    let data;
-    try {
-      const text = await response.text();
-      if (!text) {
-        throw new Error('Empty response from server');
-      }
-      data = JSON.parse(text);
-    } catch (parseError) {
-      const errorMessage = parseError instanceof Error ? parseError.message : 'Unknown parse error';
-      throw new Error(`Invalid JSON response: ${errorMessage}`);
+    clearToken() {
+        this.token = null;
+        localStorage.removeItem('admin_token');
     }
 
-    if (!response.ok) {
-      if (response.status === 401) {
-        this.clearToken();
-      }
-      throw new Error(data.error || 'Request failed');
+    private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
+        const headers: Record<string, string> = {
+            ...(options.headers as Record<string, string>),
+        };
+
+        if (this.token) {
+            headers['Authorization'] = `Bearer ${this.token}`;
+        }
+
+        // Don't set Content-Type for FormData
+        if (!(options.body instanceof FormData)) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+            ...options,
+            headers,
+        });
+
+        let data;
+        try {
+            const text = await response.text();
+            if (!text) {
+                throw new Error('Empty response from server');
+            }
+            data = JSON.parse(text);
+        } catch (parseError) {
+            const errorMessage =
+                parseError instanceof Error ? parseError.message : 'Unknown parse error';
+            throw new Error(`Invalid JSON response: ${errorMessage}`);
+        }
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                this.clearToken();
+            }
+            throw new Error(data.error || 'Request failed');
+        }
+
+        return data;
     }
 
-    return data;
-  }
-
-  // Auth
-  async login(email: string, password: string) {
-    const response = await this.request<{ token: string; user: { id: number; email: string; name: string; role: string } }>('/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email, password }),
-    });
-    if (response.data?.token) {
-      this.setToken(response.data.token);
+    // Auth
+    async login(email: string, password: string) {
+        const response = await this.request<{
+            token: string;
+            user: { id: number; email: string; name: string; role: string };
+        }>('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({ email, password }),
+        });
+        if (response.data?.token) {
+            this.setToken(response.data.token);
+        }
+        return response;
     }
-    return response;
-  }
 
-  async register(email: string, password: string, name: string) {
-    const response = await this.request<{ token: string; user: { id: number; email: string; name: string; role: string } }>('/auth/register', {
-      method: 'POST',
-      body: JSON.stringify({ email, password, name }),
-    });
-    if (response.data?.token) {
-      this.setToken(response.data.token);
+    async register(email: string, password: string, name: string) {
+        const response = await this.request<{
+            token: string;
+            user: { id: number; email: string; name: string; role: string };
+        }>('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({ email, password, name }),
+        });
+        if (response.data?.token) {
+            this.setToken(response.data.token);
+        }
+        return response;
     }
-    return response;
-  }
-
-  async getCurrentUser() {
-    return this.request<{ id: number; email: string; name: string; role: string }>('/auth/me');
-  }
-
-  // Staff
-  async getStaff(activeOnly = true) {
-    return this.request<Staff[]>(`/staff?active_only=${activeOnly}`);
-  }
-
-  async getStaffMember(id: number) {
-    return this.request<Staff>(`/staff/${id}`);
-  }
-
-  async createStaff(data: FormData) {
-    return this.request<Staff>('/staff', { method: 'POST', body: data });
-  }
-
-  async updateStaff(id: number, data: FormData) {
-    return this.request<Staff>(`/staff/${id}`, { method: 'PUT', body: data });
-  }
-
-  async deleteStaff(id: number) {
-    return this.request<void>(`/staff/${id}`, { method: 'DELETE' });
-  }
-
-  async getAvailableStaff() {
-    return this.request<Staff[]>('/staff/available');
-  }
-
-  async updateStaffConsultationStatus(id: number, status: 'available' | 'unavailable') {
-    return this.request<Staff>(`/staff/${id}/consultation-status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ consultation_status: status }),
-    });
-  }
-
-  // Staff Calendar Management
-  async getStaffCalendar(id: number, startDate?: string, endDate?: string) {
-    const params = new URLSearchParams();
-    if (startDate) params.append('start_date', startDate);
-    if (endDate) params.append('end_date', endDate);
-    const queryString = params.toString();
-    return this.request<StaffCalendar>(`/staff/${id}/calendar${queryString ? '?' + queryString : ''}`);
-  }
-
-  async updateStaffCalendar(id: number, data: { weekly_schedule?: CalendarSlot[]; consultation_duration_minutes?: number }) {
-    return this.request<StaffCalendar>(`/staff/${id}/calendar-availability`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async addBlockedTime(staffId: number, data: { start_datetime: string; end_datetime: string; reason?: string }) {
-    return this.request<BlockedTime>(`/staff/${staffId}/blocked-times`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async deleteBlockedTime(staffId: number, blockedTimeId: number) {
-    return this.request<void>(`/staff/${staffId}/blocked-times/${blockedTimeId}`, {
-      method: 'DELETE',
-    });
-  }
-
-  async getStaffAvailableSlots(staffId: number, date: string) {
-    return this.request<TimeSlot[]>(`/staff/${staffId}/available-slots?date=${date}`);
-  }
-
-  async getStaffAvailableDates(staffId: number, startDate?: string, endDate?: string) {
-    const params = new URLSearchParams();
-    if (startDate) params.append('start_date', startDate);
-    if (endDate) params.append('end_date', endDate);
-    const queryString = params.toString();
-    return this.request<string[]>(`/staff/${staffId}/available-dates${queryString ? '?' + queryString : ''}`);
-  }
-
-  async getAvailableStaffAt(date: string, time?: string) {
-    const params = new URLSearchParams({ date });
-    if (time) params.append('time', time);
-    return this.request<Staff[]>(`/staff/available-at?${params}`);
-  }
-
-  // News
-  async getNews(page = 1, limit = 10, publishedOnly = false) {
-    return this.request<NewsArticle[]>(`/news?page=${page}&limit=${limit}&published_only=${publishedOnly}`);
-  }
-
-  async getNewsArticle(slug: string) {
-    return this.request<NewsArticle>(`/news/${slug}`);
-  }
-
-  async createNews(data: FormData) {
-    return this.request<NewsArticle>('/news', { method: 'POST', body: data });
-  }
-
-  async updateNews(id: number, data: FormData) {
-    return this.request<NewsArticle>(`/news/${id}`, { method: 'PUT', body: data });
-  }
-
-  async deleteNews(id: number) {
-    return this.request<void>(`/news/${id}`, { method: 'DELETE' });
-  }
-
-  // Images
-  async getImages(category?: string, page = 1, limit = 20) {
-    const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
-    if (category) params.append('category', category);
-    return this.request<GalleryImage[]>(`/images?${params}`);
-  }
-
-  async getImageCategories() {
-    return this.request<{ category: string; count: number }[]>('/images/categories');
-  }
-
-  async uploadImage(file: File, category?: string, altText?: string) {
-    const formData = new FormData();
-    formData.append('image', file);
-    if (category) formData.append('category', category);
-    if (altText) formData.append('alt_text', altText);
-    return this.request<GalleryImage>('/images/upload', { method: 'POST', body: formData });
-  }
-
-  async uploadImages(files: File[], category?: string) {
-    const formData = new FormData();
-    files.forEach(file => formData.append('images', file));
-    if (category) formData.append('category', category);
-    return this.request<GalleryImage[]>('/images/upload-multiple', { method: 'POST', body: formData });
-  }
-
-  async updateImage(id: number, data: { alt_text?: string; category?: string }) {
-    return this.request<GalleryImage>(`/images/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async deleteImage(id: number) {
-    return this.request<void>(`/images/${id}`, { method: 'DELETE' });
-  }
-
-  // Services
-  async getServices(category?: string, activeOnly = true) {
-    const params = new URLSearchParams({ active_only: activeOnly.toString() });
-    if (category) params.append('category', category);
-    return this.request<Service[]>(`/services?${params}`);
-  }
-
-  async getService(slug: string) {
-    return this.request<Service>(`/services/${slug}`);
-  }
-
-  async createService(data: FormData) {
-    return this.request<Service>('/services', { method: 'POST', body: data });
-  }
-
-  async updateService(id: number, data: FormData) {
-    return this.request<Service>(`/services/${id}`, { method: 'PUT', body: data });
-  }
-
-  async deleteService(id: number) {
-    return this.request<void>(`/services/${id}`, { method: 'DELETE' });
-  }
-
-  // Bookings
-  async getAvailableSlots(date: string, serviceId?: number, staffId?: number) {
-    const params = new URLSearchParams({ date });
-    if (serviceId) params.append('service_id', serviceId.toString());
-    if (staffId) params.append('staff_id', staffId.toString());
-    return this.request<TimeSlot[]>(`/bookings/available-slots?${params}`);
-  }
-
-  async getBookings(params?: { 
-    status?: string; 
-    date_from?: string; 
-    date_to?: string; 
-    sort_by?: 'date' | 'specialist' | 'status' | 'payment_status' | 'created';
-    sort_order?: 'asc' | 'desc';
-    page?: number; 
-    limit?: number;
-  }) {
-    const searchParams = new URLSearchParams();
-    if (params?.status) searchParams.append('status', params.status);
-    if (params?.date_from) searchParams.append('date_from', params.date_from);
-    if (params?.date_to) searchParams.append('date_to', params.date_to);
-    if (params?.sort_by) searchParams.append('sort_by', params.sort_by);
-    if (params?.sort_order) searchParams.append('sort_order', params.sort_order);
-    if (params?.page) searchParams.append('page', params.page.toString());
-    if (params?.limit) searchParams.append('limit', params.limit.toString());
-    return this.request<Booking[]>(`/bookings?${searchParams}`);
-  }
-
-  async getBooking(reference: string) {
-    return this.request<Booking>(`/bookings/${reference}`);
-  }
-
-  async createBooking(data: {
-    service_id: number;
-    staff_id?: number;
-    customer_name: string;
-    customer_email: string;
-    customer_phone: string;
-    booking_date: string;
-    booking_time: string;
-    notes?: string;
-  }) {
-    return this.request<Booking>('/bookings', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async createConsultation(data: {
-    customer_name: string;
-    customer_email: string;
-    customer_phone: string;
-    booking_date: string;
-    booking_time: string;
-    notes?: string;
-    staff_id?: number;
-  }) {
-    return this.request<Booking>('/bookings/consultation', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updateBookingStatus(id: number, status: string) {
-    return this.request<Booking>(`/bookings/${id}/status`, {
-      method: 'PUT',
-      body: JSON.stringify({ status }),
-    });
-  }
-
-  async bulkDeleteBookings(ids: number[], password: string) {
-    return this.request<void>('/bookings/bulk-delete', {
-      method: 'POST',
-      body: JSON.stringify({ ids, password }),
-    });
-  }
-
-  async cancelBooking(reference: string, email: string) {
-    return this.request<void>(`/bookings/${reference}`, {
-      method: 'DELETE',
-      body: JSON.stringify({ email }),
-    });
-  }
-
-  // Payments
-  async createPaymentIntent(bookingId: number) {
-    return this.request<{ clientSecret: string; paymentIntentId: string; amount: number; currency: string }>('/payments/create-intent', {
-      method: 'POST',
-      body: JSON.stringify({ booking_id: bookingId }),
-    });
-  }
-
-  async confirmPayment(paymentIntentId: string) {
-    return this.request<Booking>('/payments/confirm', {
-      method: 'POST',
-      body: JSON.stringify({ payment_intent_id: paymentIntentId }),
-    });
-  }
-
-  async getPaymentStatus(bookingId: number) {
-    return this.request<{ status: string; amount: number }>(`/payments/${bookingId}`);
-  }
-
-  // Contact
-  async submitContactForm(data: { name: string; email: string; phone?: string; message: string; subject?: string }) {
-    return this.request<void>('/contact', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  // Procedures
-  async getProcedures(params?: { category?: string; subcategory?: string; search?: string; activeOnly?: boolean }) {
-    const searchParams = new URLSearchParams();
-    if (params?.category) searchParams.append('category', params.category);
-    if (params?.subcategory) searchParams.append('subcategory', params.subcategory);
-    if (params?.search) searchParams.append('search', params.search);
-    if (params?.activeOnly !== undefined) searchParams.append('active_only', params.activeOnly.toString());
-    return this.request<Procedure[]>(`/procedures?${searchParams}`);
-  }
-
-  async getProcedure(slugOrId: string | number) {
-    return this.request<Procedure>(`/procedures/${slugOrId}`);
-  }
-
-  async getProcedureCategories() {
-    return this.request<{ category: string; subcategory: string; count: number }[]>('/procedures/categories');
-  }
-
-  async getPriceHistory(procedureId: number) {
-    return this.request<PriceHistory[]>(`/procedures/${procedureId}/price-history`);
-  }
-
-  async createProcedure(data: FormData) {
-    return this.request<Procedure>('/procedures', { method: 'POST', body: data });
-  }
-
-  async updateProcedure(id: number, data: FormData) {
-    return this.request<Procedure>(`/procedures/${id}`, { method: 'PUT', body: data });
-  }
-
-  async bulkUpdatePrices(updates: { id: number; price: number }[]) {
-    return this.request<void>('/procedures/bulk-price-update', {
-      method: 'PATCH',
-      body: JSON.stringify({ updates }),
-    });
-  }
-
-  async assignStaffToProcedure(procedureId: number, staffIds: number[]) {
-    return this.request<void>(`/procedures/${procedureId}/assign-staff`, {
-      method: 'PATCH',
-      body: JSON.stringify({ staff_ids: staffIds }),
-    });
-  }
-
-  async deleteProcedure(id: number) {
-    return this.request<void>(`/procedures/${id}`, { method: 'DELETE' });
-  }
-
-  // Procedure Steps
-  async getProcedureSteps(procedureId: number) {
-    return this.request<ProcedureStep[]>(`/procedures/${procedureId}/steps`);
-  }
-
-  async createProcedureStep(procedureId: number, data: FormData) {
-    return this.request<ProcedureStep>(`/procedures/${procedureId}/steps`, {
-      method: 'POST',
-      body: data,
-    });
-  }
-
-  async updateProcedureStep(procedureId: number, stepId: number, data: FormData) {
-    return this.request<ProcedureStep>(`/procedures/${procedureId}/steps/${stepId}`, {
-      method: 'PUT',
-      body: data,
-    });
-  }
-
-  async deleteProcedureStep(procedureId: number, stepId: number, keepInGallery = false) {
-    return this.request<void>(`/procedures/${procedureId}/steps/${stepId}?keep_in_gallery=${keepInGallery}`, {
-      method: 'DELETE',
-    });
-  }
-
-  async reorderProcedureSteps(procedureId: number, stepIds: number[]) {
-    return this.request<ProcedureStep[]>(`/procedures/${procedureId}/steps/reorder`, {
-      method: 'PATCH',
-      body: JSON.stringify({ step_ids: stepIds }),
-    });
-  }
-
-  async bulkSaveProcedureSteps(procedureId: number, steps: Partial<ProcedureStep>[]) {
-    return this.request<ProcedureStep[]>(`/procedures/${procedureId}/steps/bulk`, {
-      method: 'PUT',
-      body: JSON.stringify({ steps }),
-    });
-  }
-
-  // Patients
-  async getPatients(params?: { search?: string; activeOnly?: boolean; page?: number; limit?: number }) {
-    const searchParams = new URLSearchParams();
-    if (params?.search) searchParams.append('search', params.search);
-    if (params?.activeOnly !== undefined) searchParams.append('active_only', params.activeOnly.toString());
-    if (params?.page) searchParams.append('page', params.page.toString());
-    if (params?.limit) searchParams.append('limit', params.limit.toString());
-    return this.request<Patient[]>(`/patients?${searchParams}`);
-  }
-
-  async getPatient(id: number) {
-    return this.request<Patient>(`/patients/${id}`);
-  }
-
-  async getPatientBookings(patientId: number) {
-    return this.request<PatientBooking[]>(`/patients/${patientId}/bookings`);
-  }
-
-  async getPatientCommunications(patientId: number) {
-    return this.request<PatientCommunication[]>(`/patients/${patientId}/communications`);
-  }
-
-  async createPatient(data: Omit<Patient, 'id' | 'is_active' | 'created_at' | 'updated_at'>) {
-    return this.request<Patient>('/patients', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updatePatient(id: number, data: Partial<Patient>) {
-    return this.request<Patient>(`/patients/${id}`, {
-      method: 'PUT',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async createPatientBooking(patientId: number, data: { staff_id?: number; procedure_id?: number; booking_date: string; notes?: string }) {
-    return this.request<PatientBooking>(`/patients/${patientId}/bookings`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async updatePatientBooking(patientId: number, bookingId: number, data: { status?: string; notes?: string }) {
-    return this.request<PatientBooking>(`/patients/${patientId}/bookings/${bookingId}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async addPatientCommunication(patientId: number, data: { type: string; subject?: string; content: string }) {
-    return this.request<PatientCommunication>(`/patients/${patientId}/communications`, {
-      method: 'POST',
-      body: JSON.stringify(data),
-    });
-  }
-
-  async sendPatientSms(patientId: number, message: string) {
-    return this.request<void>(`/patients/${patientId}/send-sms`, {
-      method: 'POST',
-      body: JSON.stringify({ message }),
-    });
-  }
-
-  async sendPatientEmail(patientId: number, subject: string, message: string) {
-    return this.request<void>(`/patients/${patientId}/send-email`, {
-      method: 'POST',
-      body: JSON.stringify({ subject, message }),
-    });
-  }
-
-  async deletePatient(id: number) {
-    return this.request<void>(`/patients/${id}`, { method: 'DELETE' });
-  }
-
-  // Dashboard
-  async getDashboardStats() {
-    return this.request<DashboardStats>('/dashboard/stats');
-  }
-
-  async getRevenueReport(period?: '7days' | '30days' | '90days' | 'year') {
-    const params = period ? `?period=${period}` : '';
-    return this.request<{
-      dailyRevenue: { date: string; bookings: number; revenue: number }[];
-      categoryRevenue: { category: string; bookings: number; revenue: number }[];
-      staffRevenue: { staff_name: string; bookings: number; revenue: number }[];
-    }>(`/dashboard/revenue${params}`);
-  }
+
+    async getCurrentUser() {
+        return this.request<{ id: number; email: string; name: string; role: string }>('/auth/me');
+    }
+
+    // Staff
+    async getStaff(activeOnly = true) {
+        return this.request<Staff[]>(`/staff?active_only=${activeOnly}`);
+    }
+
+    async getStaffMember(id: number) {
+        return this.request<Staff>(`/staff/${id}`);
+    }
+
+    async createStaff(data: FormData) {
+        return this.request<Staff>('/staff', { method: 'POST', body: data });
+    }
+
+    async updateStaff(id: number, data: FormData) {
+        return this.request<Staff>(`/staff/${id}`, { method: 'PUT', body: data });
+    }
+
+    async deleteStaff(id: number) {
+        return this.request<void>(`/staff/${id}`, { method: 'DELETE' });
+    }
+
+    async getAvailableStaff() {
+        return this.request<Staff[]>('/staff/available');
+    }
+
+    async updateStaffConsultationStatus(id: number, status: 'available' | 'unavailable') {
+        return this.request<Staff>(`/staff/${id}/consultation-status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ consultation_status: status }),
+        });
+    }
+
+    // Staff Calendar Management
+    async getStaffCalendar(id: number, startDate?: string, endDate?: string) {
+        const params = new URLSearchParams();
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
+        const queryString = params.toString();
+        return this.request<StaffCalendar>(
+            `/staff/${id}/calendar${queryString ? '?' + queryString : ''}`
+        );
+    }
+
+    async updateStaffCalendar(
+        id: number,
+        data: { weekly_schedule?: CalendarSlot[]; consultation_duration_minutes?: number }
+    ) {
+        return this.request<StaffCalendar>(`/staff/${id}/calendar-availability`, {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async addBlockedTime(
+        staffId: number,
+        data: { start_datetime: string; end_datetime: string; reason?: string }
+    ) {
+        return this.request<BlockedTime>(`/staff/${staffId}/blocked-times`, {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteBlockedTime(staffId: number, blockedTimeId: number) {
+        return this.request<void>(`/staff/${staffId}/blocked-times/${blockedTimeId}`, {
+            method: 'DELETE',
+        });
+    }
+
+    async getStaffAvailableSlots(staffId: number, date: string) {
+        return this.request<TimeSlot[]>(`/staff/${staffId}/available-slots?date=${date}`);
+    }
+
+    async getStaffAvailableDates(staffId: number, startDate?: string, endDate?: string) {
+        const params = new URLSearchParams();
+        if (startDate) params.append('start_date', startDate);
+        if (endDate) params.append('end_date', endDate);
+        const queryString = params.toString();
+        return this.request<string[]>(
+            `/staff/${staffId}/available-dates${queryString ? '?' + queryString : ''}`
+        );
+    }
+
+    async getAvailableStaffAt(date: string, time?: string) {
+        const params = new URLSearchParams({ date });
+        if (time) params.append('time', time);
+        return this.request<Staff[]>(`/staff/available-at?${params}`);
+    }
+
+    // News
+    async getNews(page = 1, limit = 10, publishedOnly = false) {
+        return this.request<NewsArticle[]>(
+            `/news?page=${page}&limit=${limit}&published_only=${publishedOnly}`
+        );
+    }
+
+    async getNewsArticle(slug: string) {
+        return this.request<NewsArticle>(`/news/${slug}`);
+    }
+
+    async createNews(data: FormData) {
+        return this.request<NewsArticle>('/news', { method: 'POST', body: data });
+    }
+
+    async updateNews(id: number, data: FormData) {
+        return this.request<NewsArticle>(`/news/${id}`, { method: 'PUT', body: data });
+    }
+
+    async deleteNews(id: number) {
+        return this.request<void>(`/news/${id}`, { method: 'DELETE' });
+    }
+
+    // Images
+    async getImages(category?: string, page = 1, limit = 20) {
+        const params = new URLSearchParams({ page: page.toString(), limit: limit.toString() });
+        if (category) params.append('category', category);
+        return this.request<GalleryImage[]>(`/images?${params}`);
+    }
+
+    async getImageCategories() {
+        return this.request<{ category: string; count: number }[]>('/images/categories');
+    }
+
+    async uploadImage(file: File, category?: string, altText?: string) {
+        const formData = new FormData();
+        formData.append('image', file);
+        if (category) formData.append('category', category);
+        if (altText) formData.append('alt_text', altText);
+        return this.request<GalleryImage>('/images/upload', { method: 'POST', body: formData });
+    }
+
+    async uploadImages(files: File[], category?: string) {
+        const formData = new FormData();
+        files.forEach((file) => formData.append('images', file));
+        if (category) formData.append('category', category);
+        return this.request<GalleryImage[]>('/images/upload-multiple', {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
+    async updateImage(id: number, data: { alt_text?: string; category?: string }) {
+        return this.request<GalleryImage>(`/images/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteImage(id: number) {
+        return this.request<void>(`/images/${id}`, { method: 'DELETE' });
+    }
+
+    // Services
+    async getServices(category?: string, activeOnly = true) {
+        const params = new URLSearchParams({ active_only: activeOnly.toString() });
+        if (category) params.append('category', category);
+        return this.request<Service[]>(`/services?${params}`);
+    }
+
+    async getService(slug: string) {
+        return this.request<Service>(`/services/${slug}`);
+    }
+
+    async createService(data: FormData) {
+        return this.request<Service>('/services', { method: 'POST', body: data });
+    }
+
+    async updateService(id: number, data: FormData) {
+        return this.request<Service>(`/services/${id}`, { method: 'PUT', body: data });
+    }
+
+    async deleteService(id: number) {
+        return this.request<void>(`/services/${id}`, { method: 'DELETE' });
+    }
+
+    // Bookings
+    async getAvailableSlots(date: string, serviceId?: number, staffId?: number) {
+        const params = new URLSearchParams({ date });
+        if (serviceId) params.append('service_id', serviceId.toString());
+        if (staffId) params.append('staff_id', staffId.toString());
+        return this.request<TimeSlot[]>(`/bookings/available-slots?${params}`);
+    }
+
+    async getBookings(params?: {
+        status?: string;
+        date_from?: string;
+        date_to?: string;
+        sort_by?: 'date' | 'specialist' | 'status' | 'payment_status' | 'created';
+        sort_order?: 'asc' | 'desc';
+        page?: number;
+        limit?: number;
+    }) {
+        const searchParams = new URLSearchParams();
+        if (params?.status) searchParams.append('status', params.status);
+        if (params?.date_from) searchParams.append('date_from', params.date_from);
+        if (params?.date_to) searchParams.append('date_to', params.date_to);
+        if (params?.sort_by) searchParams.append('sort_by', params.sort_by);
+        if (params?.sort_order) searchParams.append('sort_order', params.sort_order);
+        if (params?.page) searchParams.append('page', params.page.toString());
+        if (params?.limit) searchParams.append('limit', params.limit.toString());
+        return this.request<Booking[]>(`/bookings?${searchParams}`);
+    }
+
+    async getBooking(reference: string) {
+        return this.request<Booking>(`/bookings/${reference}`);
+    }
+
+    async createBooking(data: {
+        service_id: number;
+        staff_id?: number;
+        customer_name: string;
+        customer_email: string;
+        customer_phone: string;
+        booking_date: string;
+        booking_time: string;
+        notes?: string;
+    }) {
+        return this.request<Booking>('/bookings', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async createConsultation(data: {
+        customer_name: string;
+        customer_email: string;
+        customer_phone: string;
+        booking_date: string;
+        booking_time: string;
+        notes?: string;
+        staff_id?: number;
+    }) {
+        return this.request<Booking>('/bookings/consultation', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updateBookingStatus(id: number, status: string) {
+        return this.request<Booking>(`/bookings/${id}/status`, {
+            method: 'PUT',
+            body: JSON.stringify({ status }),
+        });
+    }
+
+    async bulkDeleteBookings(ids: number[], password: string) {
+        return this.request<void>('/bookings/bulk-delete', {
+            method: 'POST',
+            body: JSON.stringify({ ids, password }),
+        });
+    }
+
+    async cancelBooking(reference: string, email: string) {
+        return this.request<void>(`/bookings/${reference}`, {
+            method: 'DELETE',
+            body: JSON.stringify({ email }),
+        });
+    }
+
+    // Payments
+    async createPaymentIntent(bookingId: number) {
+        return this.request<{
+            clientSecret: string;
+            paymentIntentId: string;
+            amount: number;
+            currency: string;
+        }>('/payments/create-intent', {
+            method: 'POST',
+            body: JSON.stringify({ booking_id: bookingId }),
+        });
+    }
+
+    async confirmPayment(paymentIntentId: string) {
+        return this.request<Booking>('/payments/confirm', {
+            method: 'POST',
+            body: JSON.stringify({ payment_intent_id: paymentIntentId }),
+        });
+    }
+
+    async getPaymentStatus(bookingId: number) {
+        return this.request<{ status: string; amount: number }>(`/payments/${bookingId}`);
+    }
+
+    // Contact
+    async submitContactForm(data: {
+        name: string;
+        email: string;
+        phone?: string;
+        message: string;
+        subject?: string;
+    }) {
+        return this.request<void>('/contact', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    // Procedures
+    async getProcedures(params?: {
+        category?: string;
+        subcategory?: string;
+        search?: string;
+        activeOnly?: boolean;
+    }) {
+        const searchParams = new URLSearchParams();
+        if (params?.category) searchParams.append('category', params.category);
+        if (params?.subcategory) searchParams.append('subcategory', params.subcategory);
+        if (params?.search) searchParams.append('search', params.search);
+        if (params?.activeOnly !== undefined)
+            searchParams.append('active_only', params.activeOnly.toString());
+        return this.request<Procedure[]>(`/procedures?${searchParams}`);
+    }
+
+    async getFeaturedProcedures(limit = 4) {
+        return this.request<Procedure[]>(`/procedures/featured?limit=${limit}`);
+    }
+
+    async getProcedure(slugOrId: string | number) {
+        return this.request<Procedure>(`/procedures/${slugOrId}`);
+    }
+
+    async getProcedureCategories() {
+        return this.request<{ category: string; subcategory: string; count: number }[]>(
+            '/procedures/categories'
+        );
+    }
+
+    async getPriceHistory(procedureId: number) {
+        return this.request<PriceHistory[]>(`/procedures/${procedureId}/price-history`);
+    }
+
+    async createProcedure(data: FormData) {
+        return this.request<Procedure>('/procedures', { method: 'POST', body: data });
+    }
+
+    async updateProcedure(id: number, data: FormData) {
+        return this.request<Procedure>(`/procedures/${id}`, { method: 'PUT', body: data });
+    }
+
+    async bulkUpdatePrices(updates: { id: number; price: number }[]) {
+        return this.request<void>('/procedures/bulk-price-update', {
+            method: 'PATCH',
+            body: JSON.stringify({ updates }),
+        });
+    }
+
+    async assignStaffToProcedure(procedureId: number, staffIds: number[]) {
+        return this.request<void>(`/procedures/${procedureId}/assign-staff`, {
+            method: 'PATCH',
+            body: JSON.stringify({ staff_ids: staffIds }),
+        });
+    }
+
+    async deleteProcedure(id: number) {
+        return this.request<void>(`/procedures/${id}`, { method: 'DELETE' });
+    }
+
+    /*
+### 4. Full Procedure Editor (Admin)
+- **Drag-and-Drop**: Reorder steps easily.
+- **Image Upload**: Upload images for each step (saved to the isolated path).
+- **Styling**: Steps styling matches "Ostatnie rezerwacje".
+
+### 5. Dynamic Public Page (Refinement)
+- **Data Sync**: The public `DetailedProcedures` page now pulls categories and items directly from the backend.
+- **Translation Fallbacks**: If a category or subcategory name from the database hasn't been translated in `pl.json`, the system automatically falls back to the raw name from the database instead of showing a translation key.
+- **Richer Modal**: The procedure modal now displays **Price**, **Duration**, and **Preparation Requirements** if they are set in the admin panel.
+
+## Verification Results
+- **Backend Schema**: Verified `service_id` and `step_count` logic.
+- **Filesystem**: Verified isolated media paths.
+- **Translation Integrity**: Verified that `ProcedureFilters.tsx` handles backend-driven names gracefully.
+- **Types**: Fixed all TypeScript lints related to the new data structure.
+*/
+
+    // Procedure Steps
+    async getProcedureSteps(procedureId: number) {
+        return this.request<ProcedureStep[]>(`/procedures/${procedureId}/steps`);
+    }
+
+    async createProcedureStep(procedureId: number, data: FormData) {
+        return this.request<ProcedureStep>(`/procedures/${procedureId}/steps`, {
+            method: 'POST',
+            body: data,
+        });
+    }
+
+    async updateProcedureStep(procedureId: number, stepId: number, data: FormData) {
+        return this.request<ProcedureStep>(`/procedures/${procedureId}/steps/${stepId}`, {
+            method: 'PUT',
+            body: data,
+        });
+    }
+
+    async deleteProcedureStep(procedureId: number, stepId: number, keepInGallery = false) {
+        return this.request<void>(
+            `/procedures/${procedureId}/steps/${stepId}?keep_in_gallery=${keepInGallery}`,
+            {
+                method: 'DELETE',
+            }
+        );
+    }
+
+    async reorderProcedureSteps(procedureId: number, stepIds: number[]) {
+        return this.request<ProcedureStep[]>(`/procedures/${procedureId}/steps/reorder`, {
+            method: 'PATCH',
+            body: JSON.stringify({ step_ids: stepIds }),
+        });
+    }
+
+    async bulkSaveProcedureSteps(procedureId: number, steps: Partial<ProcedureStep>[]) {
+        return this.request<ProcedureStep[]>(`/procedures/${procedureId}/steps/bulk`, {
+            method: 'PUT',
+            body: JSON.stringify({ steps }),
+        });
+    }
+
+    // Patients
+    async getPatients(params?: {
+        search?: string;
+        activeOnly?: boolean;
+        page?: number;
+        limit?: number;
+    }) {
+        const searchParams = new URLSearchParams();
+        if (params?.search) searchParams.append('search', params.search);
+        if (params?.activeOnly !== undefined)
+            searchParams.append('active_only', params.activeOnly.toString());
+        if (params?.page) searchParams.append('page', params.page.toString());
+        if (params?.limit) searchParams.append('limit', params.limit.toString());
+        return this.request<Patient[]>(`/patients?${searchParams}`);
+    }
+
+    async getPatient(id: number) {
+        return this.request<Patient>(`/patients/${id}`);
+    }
+
+    async getPatientBookings(patientId: number) {
+        return this.request<PatientBooking[]>(`/patients/${patientId}/bookings`);
+    }
+
+    async getPatientCommunications(patientId: number) {
+        return this.request<PatientCommunication[]>(`/patients/${patientId}/communications`);
+    }
+
+    async createPatient(data: Omit<Patient, 'id' | 'is_active' | 'created_at' | 'updated_at'>) {
+        return this.request<Patient>('/patients', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updatePatient(id: number, data: Partial<Patient>) {
+        return this.request<Patient>(`/patients/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async createPatientBooking(
+        patientId: number,
+        data: { staff_id?: number; procedure_id?: number; booking_date: string; notes?: string }
+    ) {
+        return this.request<PatientBooking>(`/patients/${patientId}/bookings`, {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updatePatientBooking(
+        patientId: number,
+        bookingId: number,
+        data: { status?: string; notes?: string }
+    ) {
+        return this.request<PatientBooking>(`/patients/${patientId}/bookings/${bookingId}`, {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async addPatientCommunication(
+        patientId: number,
+        data: { type: string; subject?: string; content: string }
+    ) {
+        return this.request<PatientCommunication>(`/patients/${patientId}/communications`, {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async sendPatientSms(patientId: number, message: string) {
+        return this.request<void>(`/patients/${patientId}/send-sms`, {
+            method: 'POST',
+            body: JSON.stringify({ message }),
+        });
+    }
+
+    async sendPatientEmail(patientId: number, subject: string, message: string) {
+        return this.request<void>(`/patients/${patientId}/send-email`, {
+            method: 'POST',
+            body: JSON.stringify({ subject, message }),
+        });
+    }
+
+    async deletePatient(id: number) {
+        return this.request<void>(`/patients/${id}`, { method: 'DELETE' });
+    }
+
+    // Dashboard
+    async getDashboardStats() {
+        return this.request<DashboardStats>('/dashboard/stats');
+    }
+
+    async getRevenueReport(period?: '7days' | '30days' | '90days' | 'year') {
+        const params = period ? `?period=${period}` : '';
+        return this.request<{
+            dailyRevenue: { date: string; bookings: number; revenue: number }[];
+            categoryRevenue: { category: string; bookings: number; revenue: number }[];
+            staffRevenue: { staff_name: string; bookings: number; revenue: number }[];
+        }>(`/dashboard/revenue${params}`);
+    }
 }
 
 export const adminApi = new AdminApiService();

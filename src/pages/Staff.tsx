@@ -32,7 +32,7 @@ const StaffPage = () => {
     };
 
     // Split title segments like in OurCenterContent
-    const introTitleSegments = `Our Team`
+    const introTitleSegments = 'Our Team'
         .split(' ')
         .map((segment) => segment.trim())
         .filter(Boolean);
@@ -40,7 +40,7 @@ const StaffPage = () => {
     // Use API staff data
     const specialists: StaffMember[] = useMemo(() => {
         return staffFromApi
-            .filter(member => member.is_active)
+            .filter((member) => member.is_active)
             .sort((a, b) => a.order_index - b.order_index)
             .map((member) => ({
                 name: member.name,

@@ -10,7 +10,7 @@ const FeaturedGallery = () => {
     const { images, loading } = useGallery();
 
     const featuredImages = useMemo(() => {
-        return images.map(img => getImageUrl(img.url));
+        return images.map((img) => getImageUrl(img.url));
     }, [images]);
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);

@@ -63,6 +63,7 @@ const Modal = ({
                 document.removeEventListener('keydown', handleEscape);
             };
         }
+        return undefined;
     }, [isOpen, handleEscape]);
 
     // Get size classes
@@ -88,18 +89,18 @@ const Modal = ({
             {isOpen && (
                 <motion.div
                     className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
-                    initial={disableAnimation ? false : { opacity: 0 }}
-                    animate={disableAnimation ? false : { opacity: 1 }}
-                    exit={disableAnimation ? false : { opacity: 0 }}
+                    initial={disableAnimation ? undefined : { opacity: 0 }}
+                    animate={disableAnimation ? undefined : { opacity: 1 }}
+                    exit={disableAnimation ? undefined : { opacity: 0 }}
                     transition={{ duration: 0.3 }}
                 >
                     {/* Backdrop */}
                     <motion.div
                         className="absolute inset-0 bg-black/60 backdrop-blur-md"
                         onClick={handleBackdropClick}
-                        initial={disableAnimation ? false : { opacity: 0 }}
-                        animate={disableAnimation ? false : { opacity: 1 }}
-                        exit={disableAnimation ? false : { opacity: 0 }}
+                        initial={disableAnimation ? undefined : { opacity: 0 }}
+                        animate={disableAnimation ? undefined : { opacity: 1 }}
+                        exit={disableAnimation ? undefined : { opacity: 0 }}
                         transition={{ duration: 0.3 }}
                         aria-hidden="true"
                     />
@@ -107,9 +108,9 @@ const Modal = ({
                     {/* Modal Content */}
                     <motion.div
                         className={`relative w-full ${getSizeClasses()} ${className}`}
-                        initial={disableAnimation ? false : { scale: 0.9, opacity: 0, y: 20 }}
-                        animate={disableAnimation ? false : { scale: 1, opacity: 1, y: 0 }}
-                        exit={disableAnimation ? false : { scale: 0.9, opacity: 0, y: 20 }}
+                        initial={disableAnimation ? undefined : { scale: 0.9, opacity: 0, y: 20 }}
+                        animate={disableAnimation ? undefined : { scale: 1, opacity: 1, y: 0 }}
+                        exit={disableAnimation ? undefined : { scale: 0.9, opacity: 0, y: 20 }}
                         transition={{
                             type: 'spring',
                             damping: 25,

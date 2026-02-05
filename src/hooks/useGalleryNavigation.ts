@@ -35,11 +35,14 @@ export const useGalleryNavigation = ({
         setCurrentIndex((prev) => (prev - 1 + totalImages) % totalImages);
     }, [totalImages]);
 
-    const goToIndex = useCallback((index: number) => {
-        if (index < 0 || index >= totalImages) return;
-        setDirection(index > currentIndex ? 1 : -1);
-        setCurrentIndex(index);
-    }, [currentIndex, totalImages]);
+    const goToIndex = useCallback(
+        (index: number) => {
+            if (index < 0 || index >= totalImages) return;
+            setDirection(index > currentIndex ? 1 : -1);
+            setCurrentIndex(index);
+        },
+        [currentIndex, totalImages]
+    );
 
     const handleDragEnd = useCallback(
         (_event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {

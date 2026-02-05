@@ -16,7 +16,7 @@ export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls =
             <Canvas shadows>
                 <Suspense fallback={null}>
                     <PerspectiveCamera makeDefault position={cameraPosition} />
-                    
+
                     <ambientLight intensity={0.5} />
                     <directionalLight
                         position={[10, 10, 5]}

@@ -1,10 +1,18 @@
 import { useState, useRef, useCallback } from 'react';
 
+import type { Staff, ProcedureStep } from '../services/adminApi';
+
 export interface SelectedProcedure {
     title: string;
     description: string;
     longDescription?: string;
     image?: string;
+    price?: number;
+    duration?: number;
+    requirements?: string;
+    subcategory?: string;
+    assignedStaff?: Staff[];
+    steps?: ProcedureStep[];
 }
 
 export const useProcedureFiltering = () => {
@@ -79,5 +87,6 @@ export const useProcedureFiltering = () => {
         handleCategoryToggle,
         handleSubcategoryToggle,
         handleProcedureClick,
+        setExpandedCategory,
     };
 };

@@ -8,12 +8,7 @@ interface UseModalOptions {
 }
 
 export const useModal = (options: UseModalOptions = {}) => {
-    const {
-        onOpen,
-        onClose,
-        closeOnEscape = true,
-        restoreFocus = true,
-    } = options;
+    const { onOpen, onClose, closeOnEscape = true, restoreFocus = true } = options;
 
     const [isOpen, setIsOpen] = useState(false);
     const previousFocusRef = useRef<Element | null>(null);

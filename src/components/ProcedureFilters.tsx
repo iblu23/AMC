@@ -6,6 +6,7 @@ import ProcedureIcon from './ProcedureIcon';
 
 interface ProcedureCategory {
     key: string;
+    name: string;
     iconName: string;
     iconColor: string;
     subcategories?: ProcedureSubcategoryView[];
@@ -14,6 +15,7 @@ interface ProcedureCategory {
 
 interface ProcedureSubcategoryView {
     key: string;
+    name: string;
     items: ProcedureItemView[];
 }
 
@@ -60,10 +62,15 @@ const ProcedureFilters = ({
                         <div className="flex items-center justify-between p-6 bg-white dark:bg-[#201526] rounded-2xl border border-primary/10 hover:border-primary/30 transition-all duration-300 shadow-sm hover:shadow-md">
                             <div className="flex items-center gap-4">
                                 <div className="p-3 rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                                    <ProcedureIcon iconName={category.iconName} iconColor={category.iconColor} />
+                                    <ProcedureIcon
+                                        iconName={category.iconName}
+                                        iconColor={category.iconColor}
+                                    />
                                 </div>
                                 <h3 className="text-2xl md:text-3xl font-normal text-slate-900 dark:text-white uppercase tracking-wide">
-                                    {t(`proceduresDetailed.categories.${category.key}.title`)}
+                                    {t(`proceduresDetailed.categories.${category.key}.title`, {
+                                        defaultValue: category.name,
+                                    })}
                                 </h3>
                             </div>
                             <motion.div
@@ -88,7 +95,8 @@ const ProcedureFilters = ({
                                 <div className="pt-6 pb-2">
                                     <p className="text-lg text-slate-700 dark:text-slate-300 mb-6 px-2">
                                         {t(
-                                            `proceduresDetailed.categories.${category.key}.description`
+                                            `proceduresDetailed.categories.${category.key}.description`,
+                                            { defaultValue: '' }
                                         )}
                                     </p>
 
@@ -103,7 +111,8 @@ const ProcedureFilters = ({
                                                         <div className="flex items-center justify-between p-4 bg-gradient-to-l from-primary/5 to-transparent rounded-xl hover:from-primary/10 transition-all duration-300">
                                                             <h4 className="text-xl font-normal text-primary uppercase tracking-widest">
                                                                 {t(
-                                                                    `proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`
+                                                                    `proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`,
+                                                                    { defaultValue: sub.name }
                                                                 )}
                                                             </h4>
                                                             <motion.div
@@ -125,7 +134,10 @@ const ProcedureFilters = ({
                                                         {expandedSubcategory.includes(sub.key) && (
                                                             <motion.div
                                                                 initial={{ height: 0, opacity: 0 }}
-                                                                animate={{ height: 'auto', opacity: 1 }}
+                                                                animate={{
+                                                                    height: 'auto',
+                                                                    opacity: 1,
+                                                                }}
                                                                 exit={{ height: 0, opacity: 0 }}
                                                                 transition={{
                                                                     duration: 0.4,

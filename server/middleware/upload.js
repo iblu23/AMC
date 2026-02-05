@@ -18,6 +18,16 @@ directories.forEach(dir => {
   }
 });
 
+// Create media directory for isolated procedure content
+const mediaDir = path.join(__dirname, '..', '..', 'public', 'media');
+if (!fs.existsSync(mediaDir)) {
+  fs.mkdirSync(mediaDir, { recursive: true });
+}
+const proceduresMediaDir = path.join(mediaDir, 'procedures');
+if (!fs.existsSync(proceduresMediaDir)) {
+  fs.mkdirSync(proceduresMediaDir, { recursive: true });
+}
+
 // Storage configuration
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
@@ -48,7 +58,7 @@ const fileFilter = (req, file, cb) => {
     'image/webp',
     'image/svg+xml'
   ];
-  
+
   if (allowedTypes.includes(file.mimetype)) {
     cb(null, true);
   } else {
@@ -68,20 +78,34 @@ export const upload = multer({
 
 // Helper to get public URL for uploaded file
 export const getFileUrl = (filename, category = 'images') => {
+  if (category.startsWith('procedures')) {
+    // Check if it's in a subdirectory (e.g. procedures/face-lift)
+    const procPath = category === 'procedures' ? '' : category.replace('procedures/', '') + '/';
+    return `/media/procedures/${procPath}${filename}`;
+  }
   return `/uploads/${category}/${filename}`;
 };
 
 // Helper to move file from temp to category folder
 export const moveToCategory = (filename, category) => {
   const tempPath = path.join(uploadDir, 'temp', filename);
-  const categoryPath = path.join(uploadDir, category);
-  
+  let categoryPath;
+
+  if (category.startsWith('procedures')) {
+    // Handle isolated media path
+    const mediaDir = path.join(__dirname, '..', '..', 'public', 'media');
+    categoryPath = path.join(mediaDir, category);
+  } else {
+    // Standard uploads path
+    categoryPath = path.join(uploadDir, category);
+  }
+
   if (!fs.existsSync(categoryPath)) {
     fs.mkdirSync(categoryPath, { recursive: true });
   }
-  
+
   const destPath = path.join(categoryPath, filename);
-  
+
   if (fs.existsSync(tempPath)) {
     fs.renameSync(tempPath, destPath);
     return true;
@@ -91,7 +115,16 @@ export const moveToCategory = (filename, category) => {
 
 // Helper to delete file
 export const deleteFile = (filePath) => {
-  const fullPath = path.join(uploadDir, filePath);
+  let fullPath;
+  if (filePath.startsWith('/media/')) {
+    fullPath = path.join(__dirname, '..', '..', 'public', filePath.replace('/media/', 'media/'));
+  } else {
+    fullPath = path.join(uploadDir, filePath.replace('/uploads/', ''));
+  }
+
+  // Clean up URL parameters if present
+  fullPath = fullPath.split('?')[0];
+
   if (fs.existsSync(fullPath)) {
     fs.unlinkSync(fullPath);
     return true;

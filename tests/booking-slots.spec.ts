@@ -158,9 +158,9 @@ test.describe('Booking Slot Availability', () => {
     const bookingId = bookingData.data.id;
     
     // Verify slot is unavailable
-    let slotsResponse = await request.get(`http://localhost:3001/api/bookings/available-slots?date=${testDate}`);
-    let slotsData = await slotsResponse.json();
-    let availableTimes = slotsData.data.map((slot: any) => slot.time);
+    const slotsResponse = await request.get(`http://localhost:3001/api/bookings/available-slots?date=${testDate}`);
+    const slotsData = await slotsResponse.json();
+    const availableTimes = slotsData.data.map((slot: any) => slot.time);
     expect(availableTimes).not.toContain(testTime);
     
     // Cancel the booking (would need admin auth in real scenario)

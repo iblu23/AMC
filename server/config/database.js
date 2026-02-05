@@ -255,6 +255,9 @@ try {
     CREATE INDEX IF NOT EXISTS idx_procedure_steps_procedure ON procedure_steps(procedure_id);
     CREATE INDEX IF NOT EXISTS idx_procedure_steps_order ON procedure_steps(procedure_id, order_index);
 
+    -- Index for featured procedures
+    CREATE INDEX IF NOT EXISTS idx_procedures_featured ON procedures(is_featured);
+
     -- Patients table
     CREATE TABLE IF NOT EXISTS patients (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -361,7 +364,7 @@ try {
 
   // Migration: Add consultation_status column if it doesn't exist
   try {
-    const tableInfo = db.prepare("PRAGMA table_info(staff)").all();
+    const tableInfo = db.prepare('PRAGMA table_info(staff)').all();
     const hasConsultationStatus = tableInfo.some(col => col.name === 'consultation_status');
     
     if (!hasConsultationStatus) {
@@ -374,11 +377,25 @@ try {
     const hasConsultationDuration = tableInfo.some(col => col.name === 'consultation_duration_minutes');
     if (!hasConsultationDuration) {
       console.log('Adding consultation_duration_minutes column to staff table...');
-      db.prepare("ALTER TABLE staff ADD COLUMN consultation_duration_minutes INTEGER DEFAULT 30").run();
+      db.prepare('ALTER TABLE staff ADD COLUMN consultation_duration_minutes INTEGER DEFAULT 30').run();
       console.log('consultation_duration_minutes column added successfully');
     }
   } catch (error) {
     console.error('Migration warning (might be read-only or column already exists):', error.message);
+  }
+
+  // Migration: Add is_featured column to procedures if it doesn't exist
+  try {
+    const proceduresTableInfo = db.prepare('PRAGMA table_info(procedures)').all();
+    const hasIsFeatured = proceduresTableInfo.some(col => col.name === 'is_featured');
+    
+    if (!hasIsFeatured) {
+      console.log('Adding is_featured column to procedures table...');
+      db.prepare('ALTER TABLE procedures ADD COLUMN is_featured INTEGER DEFAULT 0').run();
+      console.log('is_featured column added successfully');
+    }
+  } catch (error) {
+    console.error('Migration warning for is_featured (might be read-only):', error.message);
   }
 } catch (error) {
   console.error('Database initialization/seeding warning (might be read-only):', error.message);

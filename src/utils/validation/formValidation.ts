@@ -1,4 +1,4 @@
-  import DOMPurify from 'isomorphic-dompurify';
+import DOMPurify from 'isomorphic-dompurify';
 
 export interface FormData {
     name: string;
@@ -28,13 +28,14 @@ export interface ValidationRules {
 }
 
 // RFC 5322 compliant email regex
-const EMAIL_REGEX = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
+const EMAIL_REGEX =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
 // Phone number regex (international format)
-const PHONE_REGEX = /^[\+]?[(]?[0-9]{1,4}[)]?[-\s\.]?[(]?[0-9]{1,4}[)]?[-\s\.]?[0-9]{1,9}$/;
+const PHONE_REGEX = /^[+]?[(]?[0-9]{1,4}[)]?[-\s.]?[(]?[0-9]{1,4}[)]?[-\s.]?[0-9]{1,9}$/;
 
 // URL regex
-const URL_REGEX = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+const URL_REGEX = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/;
 
 /**
  * Default validation rules for contact form
@@ -274,7 +275,7 @@ export const isSpamContent = (content: string): boolean => {
     }
 
     // Check for spam patterns
-    return spamPatterns.some(pattern => pattern.test(content));
+    return spamPatterns.some((pattern) => pattern.test(content));
 };
 
 /**
@@ -291,7 +292,7 @@ export const normalizePhoneNumber = (phone: string): string => {
 export const formatErrorMessage = (
     fieldName: string,
     errorType: 'required' | 'invalid' | 'tooShort' | 'tooLong',
-    t: (key: string) => string,
+    t: (key: string, params?: Record<string, any>) => string,
     params?: { [key: string]: any }
 ): string => {
     const key = `contact.form.errors.${fieldName}${errorType.charAt(0).toUpperCase() + errorType.slice(1)}`;
@@ -308,7 +309,10 @@ export const validateFileUpload = (
         allowedTypes?: string[];
     } = {}
 ): { valid: boolean; error?: string } => {
-    const { maxSize = 5 * 1024 * 1024, allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'] } = options;
+    const {
+        maxSize = 5 * 1024 * 1024,
+        allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'],
+    } = options;
 
     if (file.size > maxSize) {
         return {

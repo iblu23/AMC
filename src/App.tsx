@@ -157,18 +157,24 @@ function App() {
                                         <Routes>
                                             {/* Admin routes - clean layout without header/footer */}
                                             <Route path="/admin/login" element={<AdminLogin />} />
-                                            <Route path="/admin" element={
-                                                <ProtectedRoute>
-                                                    <AdminDashboard />
-                                                </ProtectedRoute>
-                                            } />
+                                            <Route
+                                                path="/admin"
+                                                element={
+                                                    <ProtectedRoute>
+                                                        <AdminDashboard />
+                                                    </ProtectedRoute>
+                                                }
+                                            />
 
                                             {/* Public routes - with header/footer */}
                                             <Route path="/" element={<Home />} />
                                             <Route path="/nasze-centrum" element={<OurCenter />} />
                                             <Route path="/zespol" element={<StaffPage />} />
                                             <Route path="/zabiegi" element={<Procedures />} />
-                                            <Route path="/dla-pacjentow" element={<ForPatients />} />
+                                            <Route
+                                                path="/dla-pacjentow"
+                                                element={<ForPatients />}
+                                            />
                                             <Route path="/cennik" element={<PriceList />} />
                                             <Route path="/aktualnosci" element={<NewsPage />} />
                                             <Route path="/galeria" element={<Gallery />} />

@@ -1,5 +1,5 @@
 import db from '../config/database.js';
-import { getFileUrl, deleteFile } from '../middleware/upload.js';
+import { getFileUrl, deleteFile, moveToCategory } from '../middleware/upload.js';
 
 // Generate slug from name
 const generateSlug = (name) => {
@@ -113,6 +113,9 @@ export const createService = (req, res) => {
             slug = `${slug}-${Date.now()}`;
         }
 
+        if (req.file) {
+            moveToCategory(req.file.filename, 'services');
+        }
         const image_url = req.file ? getFileUrl(req.file.filename, 'services') : null;
 
         const result = db.prepare(`
@@ -155,6 +158,7 @@ export const updateService = (req, res) => {
             if (existing.image_url) {
                 deleteFile(existing.image_url.replace('/uploads/', ''));
             }
+            moveToCategory(req.file.filename, 'services');
             image_url = getFileUrl(req.file.filename, 'services');
         }
 

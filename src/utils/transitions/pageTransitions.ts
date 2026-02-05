@@ -5,159 +5,163 @@
 
 // Check if View Transitions API is supported
 export const supportsViewTransitions = (): boolean => {
-  return typeof document !== 'undefined' && 'startViewTransition' in document;
+    return typeof document !== 'undefined' && 'startViewTransition' in document;
 };
 
 // Page transition configurations
 export const pageTransitions = {
-  default: {
-    name: 'page-transition',
-    duration: 300,
-    easing: 'ease-in-out'
-  },
-  slide: {
-    name: 'slide-transition',
-    duration: 400,
-    easing: 'cubic-bezier(0.4, 0.0, 0.2, 1)'
-  },
-  fade: {
-    name: 'fade-transition',
-    duration: 250,
-    easing: 'ease-out'
-  },
-  scale: {
-    name: 'scale-transition',
-    duration: 350,
-    easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)'
-  }
+    default: {
+        name: 'page-transition',
+        duration: 300,
+        easing: 'ease-in-out',
+    },
+    slide: {
+        name: 'slide-transition',
+        duration: 400,
+        easing: 'cubic-bezier(0.4, 0.0, 0.2, 1)',
+    },
+    fade: {
+        name: 'fade-transition',
+        duration: 250,
+        easing: 'ease-out',
+    },
+    scale: {
+        name: 'scale-transition',
+        duration: 350,
+        easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+    },
 } as const;
 
 export type TransitionType = keyof typeof pageTransitions;
 
 // View transition wrapper function
 export const startViewTransition = async (
-  callback: () => void | Promise<void>,
-  transitionType: TransitionType = 'default'
+    callback: () => void | Promise<void>,
+    transitionType: TransitionType = 'default'
 ): Promise<void> => {
-  if (!supportsViewTransitions()) {
-    // Fallback for browsers without View Transitions API
-    await callback();
-    return;
-  }
-
-  const transition = pageTransitions[transitionType];
-
-  try {
-    const viewTransition = (document as any).startViewTransition(async () => {
-      await callback();
-    });
-
-    // Set custom properties for CSS transitions
-    if (viewTransition) {
-      document.documentElement.style.setProperty('--transition-duration', `${transition.duration}ms`);
-      document.documentElement.style.setProperty('--transition-easing', transition.easing);
-      document.documentElement.setAttribute('data-transition', transition.name);
-
-      await viewTransition.finished;
-
-      // Clean up
-      document.documentElement.removeAttribute('data-transition');
+    if (!supportsViewTransitions()) {
+        // Fallback for browsers without View Transitions API
+        await callback();
+        return;
     }
-  } catch (error) {
-    console.warn('View transition failed, falling back to instant navigation:', error);
-    await callback();
-  }
+
+    const transition = pageTransitions[transitionType];
+
+    try {
+        const viewTransition = (document as any).startViewTransition(async () => {
+            await callback();
+        });
+
+        // Set custom properties for CSS transitions
+        if (viewTransition) {
+            document.documentElement.style.setProperty(
+                '--transition-duration',
+                `${transition.duration}ms`
+            );
+            document.documentElement.style.setProperty('--transition-easing', transition.easing);
+            document.documentElement.setAttribute('data-transition', transition.name);
+
+            await viewTransition.finished;
+
+            // Clean up
+            document.documentElement.removeAttribute('data-transition');
+        }
+    } catch (error) {
+        console.warn('View transition failed, falling back to instant navigation:', error);
+        await callback();
+    }
 };
 
 // Enhanced loading states for transitions
 export const createTransitionLoader = (text: string = 'Loading...') => {
-  const loader = document.createElement('div');
-  loader.className = 'fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm';
-  loader.innerHTML = `
+    const loader = document.createElement('div');
+    loader.className =
+        'fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm';
+    loader.innerHTML = `
     <div class="text-center space-y-4">
       <div class="w-12 h-12 border-3 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
       <p class="text-foreground font-medium">${text}</p>
     </div>
   `;
 
-  document.body.appendChild(loader);
+    document.body.appendChild(loader);
 
-  return {
-    remove: () => {
-      if (loader.parentNode) {
-        loader.parentNode.removeChild(loader);
-      }
-    }
-  };
+    return {
+        remove: () => {
+            if (loader.parentNode) {
+                loader.parentNode.removeChild(loader);
+            }
+        },
+    };
 };
 
 // Cross-browser compatibility helpers
 export const prefersReducedMotion = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (typeof window === 'undefined') return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 
 // Performance-optimized transition helper
 export const optimizedTransition = async (
-  callback: () => void | Promise<void>,
-  options: {
-    type?: TransitionType;
-    showLoader?: boolean;
-    loaderText?: string;
-  } = {}
+    callback: () => void | Promise<void>,
+    options: {
+        type?: TransitionType;
+        showLoader?: boolean;
+        loaderText?: string;
+    } = {}
 ): Promise<void> => {
-  const { type = 'default', showLoader = false, loaderText } = options;
+    const { type = 'default', showLoader = false, loaderText } = options;
 
-  // Skip transitions for users who prefer reduced motion
-  if (prefersReducedMotion()) {
-    await callback();
-    return;
-  }
-
-  let loader: { remove: () => void } | null = null;
-
-  try {
-    if (showLoader) {
-      loader = createTransitionLoader(loaderText);
+    // Skip transitions for users who prefer reduced motion
+    if (prefersReducedMotion()) {
+        await callback();
+        return;
     }
 
-    await startViewTransition(callback, type);
-  } finally {
-    if (loader) {
-      // Small delay to prevent flash
-      setTimeout(() => loader?.remove(), 50);
+    let loader: { remove: () => void } | null = null;
+
+    try {
+        if (showLoader) {
+            loader = createTransitionLoader(loaderText);
+        }
+
+        await startViewTransition(callback, type);
+    } finally {
+        if (loader) {
+            // Small delay to prevent flash
+            setTimeout(() => loader?.remove(), 50);
+        }
     }
-  }
 };
 
 // Route-specific transition configurations
 export const getRouteTransition = (from: string, to: string): TransitionType => {
-  // Gallery to any page - use scale transition
-  if (from.includes('/gallery')) {
-    return 'scale';
-  }
+    // Gallery to any page - use scale transition
+    if (from.includes('/gallery')) {
+        return 'scale';
+    }
 
-  // Home to any page - use slide transition
-  if (from === '/' && to !== '/') {
-    return 'slide';
-  }
+    // Home to any page - use slide transition
+    if (from === '/' && to !== '/') {
+        return 'slide';
+    }
 
-  // Any page to home - use fade transition
-  if (from !== '/' && to === '/') {
-    return 'fade';
-  }
+    // Any page to home - use fade transition
+    if (from !== '/' && to === '/') {
+        return 'fade';
+    }
 
-  // Default transition for all other cases
-  return 'default';
+    // Default transition for all other cases
+    return 'default';
 };
 
 // Initialize View Transitions CSS
 export const initializeViewTransitionsCSS = (): void => {
-  if (!supportsViewTransitions()) return;
+    if (!supportsViewTransitions()) return;
 
-  const style = document.createElement('style');
-  style.id = 'view-transitions-styles';
-  style.textContent = `
+    const style = document.createElement('style');
+    style.id = 'view-transitions-styles';
+    style.textContent = `
     /* View Transitions CSS */
     ::view-transition-old(root),
     ::view-transition-new(root) {
@@ -251,13 +255,13 @@ export const initializeViewTransitionsCSS = (): void => {
     }
   `;
 
-  document.head.appendChild(style);
+    document.head.appendChild(style);
 };
 
 // Clean up function
 export const cleanupViewTransitions = (): void => {
-  const existingStyle = document.getElementById('view-transitions-styles');
-  if (existingStyle) {
-    existingStyle.remove();
-  }
+    const existingStyle = document.getElementById('view-transitions-styles');
+    if (existingStyle) {
+        existingStyle.remove();
+    }
 };

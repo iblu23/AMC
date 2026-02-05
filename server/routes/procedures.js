@@ -15,6 +15,7 @@ const authorizeGetCategories = publicRoute;
 const authorizeGetOne = publicRoute;
 const authorizeGetPriceHistory = publicRoute;
 const authorizeGetPriceList = publicRoute;
+const authorizeGetFeatured = publicRoute;
 const authorizeCreate = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 const authorizeUpdate = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 const authorizeBulkPrice = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
@@ -29,6 +30,9 @@ router.get('/categories', authorizeGetCategories, enforceAuth, proceduresControl
 
 // GET /api/procedures/price-list - Get price list for frontend
 router.get('/price-list', authorizeGetPriceList, enforceAuth, proceduresController.getPriceList);
+
+// GET /api/procedures/featured - Get featured procedures for homepage
+router.get('/featured', authorizeGetFeatured, enforceAuth, proceduresController.getFeaturedProcedures);
 
 // ---- Procedure Steps Routes ----
 

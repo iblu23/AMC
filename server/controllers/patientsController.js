@@ -65,7 +65,7 @@ export const getPatient = (req, res) => {
     if (patient.medical_history) {
       try {
         patient.medical_history = JSON.parse(patient.medical_history);
-      } catch (e) {
+      } catch {
         // Keep as string if not valid JSON
       }
     }

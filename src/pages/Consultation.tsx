@@ -1,6 +1,16 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, ChevronLeft, ChevronRight, Clock, User, Mail, Phone, Check, ArrowRight } from 'lucide-react';
+import {
+    Calendar,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
+    User,
+    Mail,
+    Phone,
+    Check,
+    ArrowRight,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '../services/adminApi';
 
@@ -15,7 +25,6 @@ interface ConsultationData {
     notes: string;
     staff_id: string;
 }
-
 
 interface TimeSlot {
     time: string;
@@ -40,7 +49,15 @@ export default function Consultation() {
     const [error, setError] = useState('');
     const [availableSlots, setAvailableSlots] = useState<TimeSlot[]>([]);
     const [loadingSlots, setLoadingSlots] = useState(false);
-    const [availableStaff, setAvailableStaff] = useState<Array<{ id: number; name: string; title: string; specialization?: string; consultation_duration_minutes?: number }>>([]);
+    const [availableStaff, setAvailableStaff] = useState<
+        Array<{
+            id: number;
+            name: string;
+            title: string;
+            specialization?: string;
+            consultation_duration_minutes?: number;
+        }>
+    >([]);
     const [loadingStaff, setLoadingStaff] = useState(true);
     const [availableDates, setAvailableDates] = useState<string[]>([]);
     const [loadingDates, setLoadingDates] = useState(false);
@@ -120,7 +137,7 @@ export default function Consultation() {
     }, [consultationData.staff_id, consultationData.date]);
 
     const handleSpecialistSelect = (staffId: string) => {
-        setConsultationData(prev => ({
+        setConsultationData((prev) => ({
             ...prev,
             staff_id: staffId,
             date: '',
@@ -129,7 +146,7 @@ export default function Consultation() {
     };
 
     const handleDateSelect = (dateStr: string) => {
-        setConsultationData(prev => ({
+        setConsultationData((prev) => ({
             ...prev,
             date: dateStr,
             time: '',
@@ -137,7 +154,7 @@ export default function Consultation() {
     };
 
     const handleTimeSelect = (time: string) => {
-        setConsultationData(prev => ({
+        setConsultationData((prev) => ({
             ...prev,
             time,
         }));
@@ -192,7 +209,7 @@ export default function Consultation() {
     };
 
     const getSelectedStaff = () => {
-        return availableStaff.find(s => s.id === parseInt(consultationData.staff_id));
+        return availableStaff.find((s) => s.id === parseInt(consultationData.staff_id));
     };
 
     const formatFullDate = (dateStr: string) => {
@@ -201,7 +218,7 @@ export default function Consultation() {
             weekday: 'long',
             day: 'numeric',
             month: 'long',
-            year: 'numeric'
+            year: 'numeric',
         });
     };
 
@@ -228,7 +245,8 @@ export default function Consultation() {
             }
         } catch (err) {
             console.error('Consultation booking error:', err);
-            const errorMessage = err instanceof Error ? err.message : t('contact.form.errorMessage');
+            const errorMessage =
+                err instanceof Error ? err.message : t('contact.form.errorMessage');
             setError(errorMessage);
         } finally {
             setLoading(false);
@@ -324,13 +342,25 @@ export default function Consultation() {
                 {/* Progress Steps */}
                 <div className="flex items-center justify-center mb-12 flex-wrap gap-y-2">
                     {[
-                        { key: 'specialist', label: t('consultation.steps.specialist', 'Specjalista') },
+                        {
+                            key: 'specialist',
+                            label: t('consultation.steps.specialist', 'Specjalista'),
+                        },
                         { key: 'calendar', label: t('consultation.steps.date', 'Data') },
                         { key: 'time', label: t('consultation.steps.time', 'Godzina') },
                         { key: 'form', label: t('consultation.steps.data', 'Dane') },
-                        { key: 'confirmation', label: t('consultation.steps.confirmation', 'Potwierdzenie') },
+                        {
+                            key: 'confirmation',
+                            label: t('consultation.steps.confirmation', 'Potwierdzenie'),
+                        },
                     ].map((stepItem, i, arr) => {
-                        const stepOrder = ['specialist', 'calendar', 'time', 'form', 'confirmation'];
+                        const stepOrder = [
+                            'specialist',
+                            'calendar',
+                            'time',
+                            'form',
+                            'confirmation',
+                        ];
                         const currentIdx = stepOrder.indexOf(step);
                         const itemIdx = stepOrder.indexOf(stepItem.key);
                         const isActive = step === stepItem.key;
@@ -338,20 +368,28 @@ export default function Consultation() {
 
                         return (
                             <div key={stepItem.key} className="flex items-center">
-                                <div className={`flex items-center gap-2 ${isActive ? 'text-primary' : isCompleted ? 'text-primary/60' : 'text-gray-400'}`}>
-                                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all duration-300 ${
-                                        isActive
-                                            ? 'bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-primary/30'
-                                            : isCompleted
-                                                ? 'bg-primary/20 text-primary'
-                                                : 'bg-muted text-gray-500'
-                                    }`}>
+                                <div
+                                    className={`flex items-center gap-2 ${isActive ? 'text-primary' : isCompleted ? 'text-primary/60' : 'text-gray-400'}`}
+                                >
+                                    <div
+                                        className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                                            isActive
+                                                ? 'bg-gradient-to-r from-primary to-accent text-white shadow-lg shadow-primary/30'
+                                                : isCompleted
+                                                  ? 'bg-primary/20 text-primary'
+                                                  : 'bg-muted text-gray-500'
+                                        }`}
+                                    >
                                         {isCompleted ? <Check size={16} /> : i + 1}
                                     </div>
-                                    <span className="hidden md:inline font-medium text-sm">{stepItem.label}</span>
+                                    <span className="hidden md:inline font-medium text-sm">
+                                        {stepItem.label}
+                                    </span>
                                 </div>
                                 {i < arr.length - 1 && (
-                                    <div className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 transition-colors duration-300 ${isCompleted ? 'bg-primary/60' : 'bg-gray-200'}`} />
+                                    <div
+                                        className={`w-6 sm:w-12 h-0.5 mx-1 sm:mx-2 transition-colors duration-300 ${isCompleted ? 'bg-primary/60' : 'bg-gray-200'}`}
+                                    />
                                 )}
                             </div>
                         );
@@ -374,7 +412,10 @@ export default function Consultation() {
                                     {t('consultation.specialist.title', 'Wybierz specjalistę AMC')}
                                 </h2>
                                 <p className="text-purple-100 mt-1 text-center">
-                                    {t('consultation.specialist.subtitle', 'Wybierz lekarza, z którym chcesz się skonsultować')}
+                                    {t(
+                                        'consultation.specialist.subtitle',
+                                        'Wybierz lekarza, z którym chcesz się skonsultować'
+                                    )}
                                 </p>
                             </div>
 
@@ -382,20 +423,31 @@ export default function Consultation() {
                                 {loadingStaff ? (
                                     <div className="text-center py-12 text-gray-500">
                                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-                                        {t('consultation.specialist.loading', 'Ładowanie specjalistów...')}
+                                        {t(
+                                            'consultation.specialist.loading',
+                                            'Ładowanie specjalistów...'
+                                        )}
                                     </div>
                                 ) : availableStaff.length === 0 ? (
                                     <div className="text-center py-12">
-                                        <p className="text-red-600">{t('consultation.specialist.noAvailable', 'Brak dostępnych specjalistów. Prosimy spróbować później.')}</p>
+                                        <p className="text-red-600">
+                                            {t(
+                                                'consultation.specialist.noAvailable',
+                                                'Brak dostępnych specjalistów. Prosimy spróbować później.'
+                                            )}
+                                        </p>
                                     </div>
                                 ) : (
                                     <div className="grid gap-4">
                                         {availableStaff.map((staffMember) => (
                                             <button
                                                 key={staffMember.id}
-                                                onClick={() => handleSpecialistSelect(String(staffMember.id))}
+                                                onClick={() =>
+                                                    handleSpecialistSelect(String(staffMember.id))
+                                                }
                                                 className={`w-full p-4 rounded-xl border-2 transition-all duration-200 text-left flex items-center gap-4 ${
-                                                    consultationData.staff_id === String(staffMember.id)
+                                                    consultationData.staff_id ===
+                                                    String(staffMember.id)
                                                         ? 'bg-gradient-to-r from-primary/10 to-accent/10 border-primary shadow-lg'
                                                         : 'bg-white border-gray-200 hover:border-primary/50 hover:bg-secondary/30'
                                                 }`}
@@ -404,13 +456,20 @@ export default function Consultation() {
                                                     {staffMember.name.charAt(0)}
                                                 </div>
                                                 <div className="flex-1">
-                                                    <h3 className="font-semibold text-gray-900">{staffMember.name}</h3>
-                                                    <p className="text-sm text-gray-600">{staffMember.title}</p>
+                                                    <h3 className="font-semibold text-gray-900">
+                                                        {staffMember.name}
+                                                    </h3>
+                                                    <p className="text-sm text-gray-600">
+                                                        {staffMember.title}
+                                                    </p>
                                                     {staffMember.specialization && (
-                                                        <p className="text-xs text-primary mt-1">{staffMember.specialization}</p>
+                                                        <p className="text-xs text-primary mt-1">
+                                                            {staffMember.specialization}
+                                                        </p>
                                                     )}
                                                 </div>
-                                                {consultationData.staff_id === String(staffMember.id) && (
+                                                {consultationData.staff_id ===
+                                                    String(staffMember.id) && (
                                                     <Check className="text-primary" size={24} />
                                                 )}
                                             </button>
@@ -429,11 +488,17 @@ export default function Consultation() {
                                 >
                                     {consultationData.staff_id ? (
                                         <>
-                                            {t('consultation.specialist.continue', 'Dalej - Wybierz datę')}
+                                            {t(
+                                                'consultation.specialist.continue',
+                                                'Dalej - Wybierz datę'
+                                            )}
                                             <ArrowRight size={20} />
                                         </>
                                     ) : (
-                                        t('consultation.specialist.selectPrompt', 'Wybierz specjalistę aby kontynuować')
+                                        t(
+                                            'consultation.specialist.selectPrompt',
+                                            'Wybierz specjalistę aby kontynuować'
+                                        )
                                     )}
                                 </button>
                             </div>
@@ -454,7 +519,11 @@ export default function Consultation() {
                                     onClick={() => setStep('specialist')}
                                     className="flex items-center gap-1 text-purple-100 hover:text-white mb-3 transition-colors"
                                 >
-                                    <ChevronLeft size={18} /> {t('consultation.calendar.changeSpecialist', 'Zmień specjalistę')}
+                                    <ChevronLeft size={18} />{' '}
+                                    {t(
+                                        'consultation.calendar.changeSpecialist',
+                                        'Zmień specjalistę'
+                                    )}
                                 </button>
                                 <h2 className="text-xl font-bold flex items-center gap-2 font-display">
                                     <Calendar size={24} />
@@ -469,16 +538,37 @@ export default function Consultation() {
                                 {/* Month Navigation */}
                                 <div className="flex items-center justify-between mb-6">
                                     <button
-                                        onClick={() => setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
+                                        onClick={() =>
+                                            setCurrentMonth(
+                                                (prev) =>
+                                                    new Date(
+                                                        prev.getFullYear(),
+                                                        prev.getMonth() - 1,
+                                                        1
+                                                    )
+                                            )
+                                        }
                                         className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
                                     >
                                         <ChevronLeft size={24} />
                                     </button>
                                     <h3 className="text-lg font-semibold text-gray-900">
-                                        {currentMonth.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' })}
+                                        {currentMonth.toLocaleDateString(i18n.language, {
+                                            month: 'long',
+                                            year: 'numeric',
+                                        })}
                                     </h3>
                                     <button
-                                        onClick={() => setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
+                                        onClick={() =>
+                                            setCurrentMonth(
+                                                (prev) =>
+                                                    new Date(
+                                                        prev.getFullYear(),
+                                                        prev.getMonth() + 1,
+                                                        1
+                                                    )
+                                            )
+                                        }
                                         className="p-2 hover:bg-gray-100 rounded-xl transition-colors"
                                     >
                                         <ChevronRight size={24} />
@@ -488,45 +578,62 @@ export default function Consultation() {
                                 {loadingDates ? (
                                     <div className="text-center py-12 text-gray-500">
                                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-                                        {t('consultation.calendar.loading', 'Ładowanie dostępnych dat...')}
+                                        {t(
+                                            'consultation.calendar.loading',
+                                            'Ładowanie dostępnych dat...'
+                                        )}
                                     </div>
                                 ) : (
                                     <>
                                         {/* Weekday Headers */}
                                         <div className="grid grid-cols-7 gap-1 mb-2">
-                                            {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'].map(day => (
-                                                <div key={day} className="text-center text-sm font-medium text-gray-500 py-2">
-                                                    {day}
-                                                </div>
-                                            ))}
+                                            {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'].map(
+                                                (day) => (
+                                                    <div
+                                                        key={day}
+                                                        className="text-center text-sm font-medium text-gray-500 py-2"
+                                                    >
+                                                        {day}
+                                                    </div>
+                                                )
+                                            )}
                                         </div>
 
                                         {/* Calendar Grid */}
                                         <div className="grid grid-cols-7 gap-1">
                                             {getMonthDays().map((date, i) => {
                                                 if (!date) {
-                                                    return <div key={`empty-${i}`} className="p-3" />;
+                                                    return (
+                                                        <div key={`empty-${i}`} className="p-3" />
+                                                    );
                                                 }
 
                                                 const dateStr = date.toISOString().split('T')[0];
                                                 const isAvailable = isDateAvailable(date);
-                                                const isSelected = consultationData.date === dateStr;
-                                                const isToday = date.toDateString() === new Date().toDateString();
+                                                const isSelected =
+                                                    consultationData.date === dateStr;
+                                                const isToday =
+                                                    date.toDateString() ===
+                                                    new Date().toDateString();
 
                                                 return (
                                                     <button
                                                         key={dateStr}
-                                                        onClick={() => isAvailable && handleDateSelect(dateStr)}
+                                                        onClick={() =>
+                                                            isAvailable && handleDateSelect(dateStr)
+                                                        }
                                                         disabled={!isAvailable}
                                                         className={`p-3 rounded-xl text-center transition-all duration-200 ${
                                                             isSelected
                                                                 ? 'bg-gradient-to-r from-primary to-accent text-white shadow-lg'
                                                                 : isAvailable
-                                                                    ? 'bg-green-50 text-green-700 hover:bg-green-100 border border-green-200'
-                                                                    : 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                                                                  ? 'bg-green-50 text-green-700 hover:bg-green-100 border border-green-200'
+                                                                  : 'bg-gray-50 text-gray-300 cursor-not-allowed'
                                                         } ${isToday && !isSelected ? 'ring-2 ring-primary/30' : ''}`}
                                                     >
-                                                        <span className="text-sm font-semibold">{date.getDate()}</span>
+                                                        <span className="text-sm font-semibold">
+                                                            {date.getDate()}
+                                                        </span>
                                                     </button>
                                                 );
                                             })}
@@ -534,7 +641,10 @@ export default function Consultation() {
 
                                         {availableDates.length === 0 && (
                                             <p className="text-center text-gray-500 mt-4">
-                                                {t('consultation.calendar.noAvailableDates', 'Brak dostępnych terminów. Specjalista nie ma ustawionego harmonogramu.')}
+                                                {t(
+                                                    'consultation.calendar.noAvailableDates',
+                                                    'Brak dostępnych terminów. Specjalista nie ma ustawionego harmonogramu.'
+                                                )}
                                             </p>
                                         )}
                                     </>
@@ -551,11 +661,15 @@ export default function Consultation() {
                                 >
                                     {consultationData.date ? (
                                         <>
-                                            {t('consultation.calendar.continue', 'Dalej')} - {formatFullDate(consultationData.date)}
+                                            {t('consultation.calendar.continue', 'Dalej')} -{' '}
+                                            {formatFullDate(consultationData.date)}
                                             <ArrowRight size={20} />
                                         </>
                                     ) : (
-                                        t('consultation.calendar.selectPrompt', 'Wybierz datę aby kontynuować')
+                                        t(
+                                            'consultation.calendar.selectPrompt',
+                                            'Wybierz datę aby kontynuować'
+                                        )
                                     )}
                                 </button>
                             </div>
@@ -576,14 +690,16 @@ export default function Consultation() {
                                     onClick={() => setStep('calendar')}
                                     className="flex items-center gap-1 text-purple-100 hover:text-white mb-3 transition-colors"
                                 >
-                                    <ChevronLeft size={18} /> {t('consultation.time.changeDate', 'Zmień datę')}
+                                    <ChevronLeft size={18} />{' '}
+                                    {t('consultation.time.changeDate', 'Zmień datę')}
                                 </button>
                                 <h2 className="text-xl font-bold flex items-center gap-2 font-display">
                                     <Clock size={24} />
                                     {t('consultation.time.selectTime', 'Wybierz godzinę')}
                                 </h2>
                                 <p className="text-purple-100 mt-1">
-                                    {getSelectedStaff()?.name} • {formatFullDate(consultationData.date)}
+                                    {getSelectedStaff()?.name} •{' '}
+                                    {formatFullDate(consultationData.date)}
                                 </p>
                             </div>
 
@@ -591,11 +707,19 @@ export default function Consultation() {
                                 {loadingSlots ? (
                                     <div className="text-center py-12 text-gray-500">
                                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-                                        {t('consultation.time.loading', 'Ładowanie dostępnych godzin...')}
+                                        {t(
+                                            'consultation.time.loading',
+                                            'Ładowanie dostępnych godzin...'
+                                        )}
                                     </div>
                                 ) : availableSlots.length === 0 ? (
                                     <div className="text-center py-12">
-                                        <p className="text-gray-500">{t('consultation.time.noSlots', 'Brak dostępnych godzin w tym dniu.')}</p>
+                                        <p className="text-gray-500">
+                                            {t(
+                                                'consultation.time.noSlots',
+                                                'Brak dostępnych godzin w tym dniu.'
+                                            )}
+                                        </p>
                                     </div>
                                 ) : (
                                     <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
@@ -611,8 +735,12 @@ export default function Consultation() {
                                                             : 'bg-white border-2 border-gray-200 hover:border-primary/50 hover:bg-secondary/30'
                                                     }`}
                                                 >
-                                                    <span className="text-lg font-semibold">{slot.time}</span>
-                                                    <span className="block text-xs mt-1 opacity-70">- {slot.end_time}</span>
+                                                    <span className="text-lg font-semibold">
+                                                        {slot.time}
+                                                    </span>
+                                                    <span className="block text-xs mt-1 opacity-70">
+                                                        - {slot.end_time}
+                                                    </span>
                                                 </button>
                                             );
                                         })}
@@ -630,11 +758,17 @@ export default function Consultation() {
                                 >
                                     {consultationData.time ? (
                                         <>
-                                            {t('consultation.time.continue', 'Dalej - Podaj swoje dane')}
+                                            {t(
+                                                'consultation.time.continue',
+                                                'Dalej - Podaj swoje dane'
+                                            )}
                                             <ArrowRight size={20} />
                                         </>
                                     ) : (
-                                        t('consultation.time.selectPrompt', 'Wybierz godzinę aby kontynuować')
+                                        t(
+                                            'consultation.time.selectPrompt',
+                                            'Wybierz godzinę aby kontynuować'
+                                        )
                                     )}
                                 </button>
                             </div>
@@ -655,11 +789,16 @@ export default function Consultation() {
                                     onClick={() => setStep('time')}
                                     className="flex items-center gap-1 text-purple-100 hover:text-white mb-3 transition-colors"
                                 >
-                                    <ChevronLeft size={18} /> {t('consultation.form.changeTime', 'Zmień godzinę')}
+                                    <ChevronLeft size={18} />{' '}
+                                    {t('consultation.form.changeTime', 'Zmień godzinę')}
                                 </button>
-                                <h2 className="text-xl font-bold font-display">{t('consultation.form.yourDetails')}</h2>
+                                <h2 className="text-xl font-bold font-display">
+                                    {t('consultation.form.yourDetails')}
+                                </h2>
                                 <p className="text-purple-100 mt-1">
-                                    {getSelectedStaff()?.name} • {formatFullDate(consultationData.date)} {t('consultation.form.at')} {consultationData.time}
+                                    {getSelectedStaff()?.name} •{' '}
+                                    {formatFullDate(consultationData.date)}{' '}
+                                    {t('consultation.form.at')} {consultationData.time}
                                 </p>
                             </div>
 
@@ -678,7 +817,12 @@ export default function Consultation() {
                                     <input
                                         type="text"
                                         value={consultationData.name}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, name: e.target.value }))}
+                                        onChange={(e) =>
+                                            setConsultationData((prev) => ({
+                                                ...prev,
+                                                name: e.target.value,
+                                            }))
+                                        }
                                         required
                                         placeholder={t('consultation.form.namePlaceholder')}
                                         className="w-full px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
@@ -693,7 +837,12 @@ export default function Consultation() {
                                     <input
                                         type="email"
                                         value={consultationData.email}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, email: e.target.value }))}
+                                        onChange={(e) =>
+                                            setConsultationData((prev) => ({
+                                                ...prev,
+                                                email: e.target.value,
+                                            }))
+                                        }
                                         required
                                         placeholder={t('consultation.form.emailPlaceholder')}
                                         className="w-full px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
@@ -708,7 +857,12 @@ export default function Consultation() {
                                     <input
                                         type="tel"
                                         value={consultationData.phone}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, phone: e.target.value }))}
+                                        onChange={(e) =>
+                                            setConsultationData((prev) => ({
+                                                ...prev,
+                                                phone: e.target.value,
+                                            }))
+                                        }
                                         required
                                         placeholder={t('consultation.form.phonePlaceholder')}
                                         className="w-full px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
@@ -721,7 +875,12 @@ export default function Consultation() {
                                     </label>
                                     <textarea
                                         value={consultationData.notes}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, notes: e.target.value }))}
+                                        onChange={(e) =>
+                                            setConsultationData((prev) => ({
+                                                ...prev,
+                                                notes: e.target.value,
+                                            }))
+                                        }
                                         rows={3}
                                         placeholder={t('consultation.form.notesPlaceholder')}
                                         className="w-full px-4 py-3 border-2 border-border rounded-xl focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all resize-none"
@@ -730,7 +889,12 @@ export default function Consultation() {
 
                                 <button
                                     type="submit"
-                                    disabled={loading || !consultationData.name || !consultationData.email || !consultationData.phone}
+                                    disabled={
+                                        loading ||
+                                        !consultationData.name ||
+                                        !consultationData.email ||
+                                        !consultationData.phone
+                                    }
                                     className="w-full py-4 bg-gradient-to-r from-primary to-accent text-white font-semibold rounded-xl 
                     hover:shadow-lg hover:shadow-primary/30 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed
                     flex items-center justify-center gap-2"
@@ -744,9 +908,14 @@ export default function Consultation() {
                                         </>
                                     )}
                                 </button>
-                                {(!consultationData.name || !consultationData.email || !consultationData.phone) && (
+                                {(!consultationData.name ||
+                                    !consultationData.email ||
+                                    !consultationData.phone) && (
                                     <p className="text-sm text-gray-500 text-center">
-                                        {t('consultation.form.fillRequired', 'Wypełnij wszystkie wymagane pola aby kontynuować')}
+                                        {t(
+                                            'consultation.form.fillRequired',
+                                            'Wypełnij wszystkie wymagane pola aby kontynuować'
+                                        )}
                                     </p>
                                 )}
                             </form>
@@ -780,24 +949,44 @@ export default function Consultation() {
                             <div className="bg-gradient-to-r from-secondary/50 to-primary/5 rounded-2xl p-6 mb-8">
                                 <div className="grid grid-cols-2 gap-4 text-left">
                                     <div>
-                                        <p className="text-sm text-gray-500">{t('consultation.confirmation.date')}</p>
-                                        <p className="font-semibold text-gray-900">{formatFullDate(consultationData.date)}</p>
+                                        <p className="text-sm text-gray-500">
+                                            {t('consultation.confirmation.date')}
+                                        </p>
+                                        <p className="font-semibold text-gray-900">
+                                            {formatFullDate(consultationData.date)}
+                                        </p>
                                     </div>
                                     <div>
-                                        <p className="text-sm text-gray-500">{t('consultation.confirmation.time')}</p>
-                                        <p className="font-semibold text-gray-900">{consultationData.time}</p>
+                                        <p className="text-sm text-gray-500">
+                                            {t('consultation.confirmation.time')}
+                                        </p>
+                                        <p className="font-semibold text-gray-900">
+                                            {consultationData.time}
+                                        </p>
                                     </div>
                                     {consultationData.staff_id && availableStaff.length > 0 && (
                                         <div className="col-span-2">
-                                            <p className="text-sm text-gray-500">{t('consultation.confirmation.specialist', 'Specjalista')}</p>
+                                            <p className="text-sm text-gray-500">
+                                                {t(
+                                                    'consultation.confirmation.specialist',
+                                                    'Specjalista'
+                                                )}
+                                            </p>
                                             <p className="font-semibold text-gray-900">
-                                                {availableStaff.find(s => s.id === parseInt(consultationData.staff_id))?.name || 'N/A'}
+                                                {availableStaff.find(
+                                                    (s) =>
+                                                        s.id === parseInt(consultationData.staff_id)
+                                                )?.name || 'N/A'}
                                             </p>
                                         </div>
                                     )}
                                     <div className="col-span-2">
-                                        <p className="text-sm text-gray-500">{t('consultation.confirmation.contact')}</p>
-                                        <p className="font-semibold text-gray-900">{consultationData.email}</p>
+                                        <p className="text-sm text-gray-500">
+                                            {t('consultation.confirmation.contact')}
+                                        </p>
+                                        <p className="font-semibold text-gray-900">
+                                            {consultationData.email}
+                                        </p>
                                     </div>
                                 </div>
                             </div>

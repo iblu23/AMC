@@ -1163,7 +1163,7 @@ button {
         padding-left: 1rem;
         padding-right: 1rem;
     }
-    
+
     /* Prevent content from touching screen edges */
     section {
         padding-left: max(1rem, env(safe-area-inset-left));

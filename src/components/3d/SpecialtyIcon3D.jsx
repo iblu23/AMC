@@ -39,9 +39,7 @@ function IconPlane({ imageUrl, isHovered }) {
 
         // Glow effect
         if (glowRef.current) {
-            glowRef.current.material.opacity = isHovered
-                ? 0.3 + Math.sin(time * 4) * 0.1
-                : 0.1;
+            glowRef.current.material.opacity = isHovered ? 0.3 + Math.sin(time * 4) * 0.1 : 0.1;
             glowRef.current.scale.lerp(
                 new THREE.Vector3(isHovered ? 1.3 : 1.1, isHovered ? 1.3 : 1.1, 1),
                 0.1
@@ -109,13 +107,7 @@ function ParticleRing() {
 
 // Fallback for loading
 function IconFallback({ imageUrl, alt }) {
-    return (
-        <img
-            src={imageUrl}
-            alt={alt}
-            className="w-full h-full object-cover"
-        />
-    );
+    return <img src={imageUrl} alt={alt} className="w-full h-full object-cover" />;
 }
 
 // Main exported component
@@ -152,16 +144,8 @@ export function SpecialtyIcon3D({ imageUrl, alt, isActive }) {
                 >
                     {/* Lighting */}
                     <ambientLight intensity={0.8} />
-                    <directionalLight
-                        position={[2, 2, 2]}
-                        intensity={0.6}
-                        castShadow
-                    />
-                    <pointLight
-                        position={[-2, -2, 2]}
-                        intensity={0.3}
-                        color="#9b7fb2"
-                    />
+                    <directionalLight position={[2, 2, 2]} intensity={0.6} castShadow />
+                    <pointLight position={[-2, -2, 2]} intensity={0.3} color="#9b7fb2" />
 
                     {/* Hover spotlight effect */}
                     {isHovered && (
@@ -181,10 +165,12 @@ export function SpecialtyIcon3D({ imageUrl, alt, isActive }) {
 
             {/* CSS shine overlay for extra polish */}
             <div
-                className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-0'
-                    }`}
+                className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
+                    isHovered ? 'opacity-100' : 'opacity-0'
+                }`}
                 style={{
-                    background: 'radial-gradient(circle at 30% 30%, rgba(201, 168, 216, 0.2) 0%, transparent 50%)',
+                    background:
+                        'radial-gradient(circle at 30% 30%, rgba(201, 168, 216, 0.2) 0%, transparent 50%)',
                 }}
             />
         </motion.div>

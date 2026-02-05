@@ -6,7 +6,11 @@ interface DecorativeLineProps {
     className?: string;
 }
 
-export const DecorativeLine = ({ variant = 'primary', delay = 0.2, className = '' }: DecorativeLineProps) => {
+export const DecorativeLine = ({
+    variant = 'primary',
+    delay = 0.2,
+    className = '',
+}: DecorativeLineProps) => {
     const gradient =
         variant === 'primary'
             ? 'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)'

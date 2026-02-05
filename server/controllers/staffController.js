@@ -1,5 +1,5 @@
 import db from '../config/database.js';
-import { getFileUrl, deleteFile } from '../middleware/upload.js';
+import { getFileUrl, deleteFile, moveToCategory } from '../middleware/upload.js';
 
 /**
  * Get all staff members
@@ -51,6 +51,9 @@ export const createStaff = (req, res) => {
             return res.status(400).json({ success: false, error: 'Name and title are required' });
         }
 
+        if (req.file) {
+            moveToCategory(req.file.filename, 'staff');
+        }
         const image_url = req.file ? getFileUrl(req.file.filename, 'staff') : null;
 
         const result = db.prepare(`
@@ -85,6 +88,7 @@ export const updateStaff = (req, res) => {
             if (existing.image_url) {
                 deleteFile(existing.image_url.replace('/uploads/', ''));
             }
+            moveToCategory(req.file.filename, 'staff');
             image_url = getFileUrl(req.file.filename, 'staff');
         }
 
@@ -173,11 +177,11 @@ export const updateConsultationStatus = (req, res) => {
         }
 
         const { consultation_status } = req.body;
-        
+
         if (!consultation_status || !['available', 'unavailable'].includes(consultation_status)) {
-            return res.status(400).json({ 
-                success: false, 
-                error: 'Invalid consultation_status. Must be "available" or "unavailable"' 
+            return res.status(400).json({
+                success: false,
+                error: 'Invalid consultation_status. Must be "available" or "unavailable"'
             });
         }
 
@@ -271,9 +275,9 @@ export const updateStaffCalendar = (req, res) => {
         // Update consultation duration if provided
         if (consultation_duration_minutes !== undefined) {
             if (![15, 30, 45, 60, 90, 120].includes(consultation_duration_minutes)) {
-                return res.status(400).json({ 
-                    success: false, 
-                    error: 'Invalid consultation duration. Must be 15, 30, 45, 60, 90, or 120 minutes' 
+                return res.status(400).json({
+                    success: false,
+                    error: 'Invalid consultation duration. Must be 15, 30, 45, 60, 90, or 120 minutes'
                 });
             }
             db.prepare(`
@@ -533,7 +537,7 @@ export const getAvailableStaffAt = (req, res) => {
             const queryParams = [staff.id, dayOfWeek];
 
             if (time) {
-                calendarQuery += ` AND start_time <= ? AND end_time > ?`;
+                calendarQuery += ' AND start_time <= ? AND end_time > ?';
                 queryParams.push(time, time);
             }
 

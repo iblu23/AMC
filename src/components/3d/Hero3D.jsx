@@ -9,7 +9,7 @@ export function Hero3D() {
                 <ParticleField count={500} color="#4f46e5" />
                 <MedicalModel type="sphere" color="#6366f1" autoRotate={true} />
             </Scene3D>
-            
+
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                 <div className="text-center text-white z-10">
                     <h1 className="text-5xl font-bold mb-4">Art Medical Center</h1>
