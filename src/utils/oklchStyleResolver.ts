@@ -510,12 +510,34 @@ export function broadcastSectionFocus(channel: BroadcastChannel | null, pageId: 
   channel.postMessage(message);
 }
 
-export function broadcastObjectHighlight(channel: BroadcastChannel | null, objectId: string, cssTargets: string[]): void {
+export interface ObjectHighlightMeta {
+  objectName: string;
+  objectDescription: string;
+  sectionName: string;
+  pageName: string;
+  hasFont: boolean;
+  hasTransform: boolean;
+  hasEditableText: boolean;
+  editableTextDefault?: string;
+  fontRole?: string;
+  colorCount: number;
+  typoCount: number;
+  spacingCount: number;
+  effectCount: number;
+  totalTokens: number;
+}
+
+export function broadcastObjectHighlight(
+  channel: BroadcastChannel | null,
+  objectId: string,
+  cssTargets: string[],
+  meta?: ObjectHighlightMeta,
+): void {
   if (!channel) return;
   
   const message: ThemeOrchestratorMessage = {
     type: 'OBJECT_HIGHLIGHT',
-    payload: { objectId, cssTargets },
+    payload: { objectId, cssTargets, meta },
     timestamp: Date.now(),
     source: 'editor',
   };

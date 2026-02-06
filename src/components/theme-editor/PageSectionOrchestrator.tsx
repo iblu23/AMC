@@ -27,6 +27,7 @@ import {
   applyLuxuryTone,
   generateCSSVariablesString,
   exportSiteManifestJSON,
+  type ObjectHighlightMeta,
 } from '@/utils/oklchStyleResolver';
 import ContextualObjectEditor from './ContextualObjectEditor';
 import {
@@ -194,8 +195,30 @@ export default function PageSectionOrchestrator() {
       selectedObjectId: object.id,
     }));
     
-    // Broadcast object highlight
-    broadcastObjectHighlight(broadcastChannel, object.id, object.cssTargets);
+    // Build metadata for iframe tooltip
+    const page = getPageById(pageId);
+    const section = page?.sections.find(s => s.id === sectionId);
+    const props = object.tokenMappings.map(m => m.property);
+    const fontMapping = object.tokenMappings.find(m => m.property === 'font-family');
+    const meta: ObjectHighlightMeta = {
+      objectName: object.name,
+      objectDescription: object.description,
+      sectionName: section?.name || sectionId,
+      pageName: page?.name || pageId,
+      hasFont: props.includes('font-family'),
+      hasTransform: props.includes('text-transform'),
+      hasEditableText: !!object.editableText,
+      editableTextDefault: object.editableText?.defaultValue,
+      fontRole: fontMapping?.defaultValue,
+      colorCount: props.filter(p => p.includes('color') || p === 'background' || p === 'border-color' || p === 'fill' || p.includes('gradient')).length,
+      typoCount: props.filter(p => p.includes('font') || p.includes('text-shadow') || p === 'line-height' || p === 'letter-spacing').length,
+      spacingCount: props.filter(p => p.includes('padding') || p.includes('radius') || p.includes('size') || p.includes('height') || p.includes('gap')).length,
+      effectCount: props.filter(p => p.includes('blur') || p.includes('filter') || p.includes('shadow') || p === 'opacity').length,
+      totalTokens: object.tokenMappings.length,
+    };
+
+    // Broadcast object highlight with metadata
+    broadcastObjectHighlight(broadcastChannel, object.id, object.cssTargets, meta);
   }, [broadcastChannel]);
   
   // Apply luxury tone

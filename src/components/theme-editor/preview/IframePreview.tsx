@@ -14,6 +14,7 @@ import {
   injectCSSVariables,
   createThemeBroadcastChannel,
   type ThemeOrchestratorMessage,
+  type ObjectHighlightMeta,
 } from '@/utils/oklchStyleResolver';
 import {
   Wifi,
@@ -89,7 +90,7 @@ export default function IframePreview() {
               highlightSectionInPreview(message.payload.dataBp);
               break;
             case 'OBJECT_HIGHLIGHT':
-              highlightObjectsInPreview(message.payload.cssTargets);
+              highlightObjectsInPreview(message.payload.cssTargets, message.payload.meta);
               break;
           }
         }
@@ -225,8 +226,8 @@ export default function IframePreview() {
     }
   }, []);
 
-  // Highlight specific objects in the preview
-  const highlightObjectsInPreview = useCallback((cssTargets: string[]) => {
+  // Highlight specific objects in the preview and show tooltip
+  const highlightObjectsInPreview = useCallback((cssTargets: string[], meta?: ObjectHighlightMeta) => {
     if (!iframeRef.current?.contentDocument) return;
     
     const doc = iframeRef.current.contentDocument;
@@ -235,7 +236,12 @@ export default function IframePreview() {
     doc.querySelectorAll('.orchestrator-object-highlight').forEach(el => {
       el.classList.remove('orchestrator-object-highlight');
     });
+
+    // Remove existing tooltip
+    doc.getElementById('orchestrator-tooltip')?.remove();
     
+    let firstMatch: Element | null = null;
+
     // Add highlight to matching objects
     cssTargets.forEach(selector => {
       try {
@@ -243,14 +249,177 @@ export default function IframePreview() {
         elements.forEach(el => {
           el.classList.add('orchestrator-object-highlight');
         });
-        // Scroll to first match
-        if (elements.length > 0) {
-          elements[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+        if (!firstMatch && elements.length > 0) firstMatch = elements[0];
       } catch (e) {
         console.warn(`[IframePreview] Invalid selector: ${selector}`);
       }
     });
+
+    // Scroll to first match
+    if (firstMatch) {
+      (firstMatch as Element).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Inject tooltip if we have metadata and a matched element
+    if (meta && firstMatch) {
+      // Ensure tooltip styles exist in iframe
+      if (!doc.getElementById('orchestrator-tooltip-styles')) {
+        const style = doc.createElement('style');
+        style.id = 'orchestrator-tooltip-styles';
+        style.textContent = `
+          #orchestrator-tooltip {
+            position: absolute;
+            z-index: 99999;
+            pointer-events: none;
+            font-family: system-ui, -apple-system, sans-serif;
+            animation: orch-tooltip-in 0.25s ease-out;
+          }
+          @keyframes orch-tooltip-in {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+          #orchestrator-tooltip .orch-tip-inner {
+            background: rgba(17,17,27,0.95);
+            border: 1px solid rgba(251,191,36,0.4);
+            border-radius: 12px;
+            padding: 10px 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            max-width: 280px;
+            backdrop-filter: blur(12px);
+          }
+          #orchestrator-tooltip .orch-tip-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 9px;
+            color: #9ca3af;
+            margin-bottom: 4px;
+          }
+          #orchestrator-tooltip .orch-tip-breadcrumb .page { color: #60a5fa; font-weight: 600; }
+          #orchestrator-tooltip .orch-tip-breadcrumb .section { color: #c084fc; font-weight: 600; }
+          #orchestrator-tooltip .orch-tip-breadcrumb .object { color: #fbbf24; font-weight: 600; }
+          #orchestrator-tooltip .orch-tip-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: #f3f4f6;
+            margin-bottom: 2px;
+          }
+          #orchestrator-tooltip .orch-tip-desc {
+            font-size: 10px;
+            color: #9ca3af;
+            margin-bottom: 6px;
+            line-height: 1.4;
+          }
+          #orchestrator-tooltip .orch-tip-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            margin-bottom: 6px;
+          }
+          #orchestrator-tooltip .orch-badge {
+            font-size: 8px;
+            font-weight: 500;
+            padding: 2px 6px;
+            border-radius: 4px;
+          }
+          #orchestrator-tooltip .orch-badge-color { background: rgba(236,72,153,0.15); color: #f9a8d4; }
+          #orchestrator-tooltip .orch-badge-typo { background: rgba(34,211,238,0.15); color: #67e8f9; }
+          #orchestrator-tooltip .orch-badge-spacing { background: rgba(34,197,94,0.15); color: #86efac; }
+          #orchestrator-tooltip .orch-badge-effect { background: rgba(139,92,246,0.15); color: #c4b5fd; }
+          #orchestrator-tooltip .orch-badge-font { background: rgba(245,158,11,0.15); color: #fcd34d; }
+          #orchestrator-tooltip .orch-badge-transform { background: rgba(249,115,22,0.15); color: #fdba74; }
+          #orchestrator-tooltip .orch-badge-text { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+          #orchestrator-tooltip .orch-tip-text-preview {
+            font-size: 10px;
+            color: #d1d5db;
+            padding: 4px 8px;
+            background: rgba(16,185,129,0.05);
+            border: 1px solid rgba(16,185,129,0.2);
+            border-radius: 6px;
+            margin-bottom: 6px;
+          }
+          #orchestrator-tooltip .orch-tip-font-role {
+            font-size: 10px;
+            padding: 4px 8px;
+            background: rgba(245,158,11,0.05);
+            border: 1px solid rgba(245,158,11,0.2);
+            border-radius: 6px;
+            margin-bottom: 6px;
+          }
+          #orchestrator-tooltip .orch-tip-font-label { font-size: 8px; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+          #orchestrator-tooltip .orch-tip-font-value { font-size: 9px; color: #fde68a; background: rgba(245,158,11,0.1); padding: 1px 6px; border-radius: 3px; margin-top: 2px; display: inline-block; }
+          #orchestrator-tooltip .orch-tip-footer {
+            font-size: 9px;
+            color: rgba(251,191,36,0.6);
+            text-align: center;
+            padding-top: 4px;
+            border-top: 1px solid rgba(107,114,128,0.3);
+          }
+        `;
+        doc.head.appendChild(style);
+      }
+
+      const tooltip = doc.createElement('div');
+      tooltip.id = 'orchestrator-tooltip';
+
+      // Build badges HTML
+      const badges: string[] = [];
+      if (meta.colorCount > 0) badges.push(`<span class="orch-badge orch-badge-color">${meta.colorCount} Colors</span>`);
+      if (meta.typoCount > 0) badges.push(`<span class="orch-badge orch-badge-typo">${meta.typoCount} Typography</span>`);
+      if (meta.spacingCount > 0) badges.push(`<span class="orch-badge orch-badge-spacing">${meta.spacingCount} Spacing</span>`);
+      if (meta.effectCount > 0) badges.push(`<span class="orch-badge orch-badge-effect">${meta.effectCount} Effects</span>`);
+      if (meta.hasFont) badges.push('<span class="orch-badge orch-badge-font">Font Family</span>');
+      if (meta.hasTransform) badges.push('<span class="orch-badge orch-badge-transform">Text Transform</span>');
+      if (meta.hasEditableText) badges.push('<span class="orch-badge orch-badge-text">Editable Text</span>');
+
+      let extraHTML = '';
+      if (meta.hasEditableText && meta.editableTextDefault) {
+        const escaped = meta.editableTextDefault.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        extraHTML += `<div class="orch-tip-text-preview">"${escaped}"</div>`;
+      }
+      if (meta.hasFont && meta.fontRole) {
+        extraHTML += `<div class="orch-tip-font-role"><span class="orch-tip-font-label">Font Role</span><br/><span class="orch-tip-font-value">${meta.fontRole}</span></div>`;
+      }
+
+      tooltip.innerHTML = `
+        <div class="orch-tip-inner">
+          <div class="orch-tip-breadcrumb">
+            <span class="page">${meta.pageName}</span>
+            <span>›</span>
+            <span class="section">${meta.sectionName}</span>
+            <span>›</span>
+            <span class="object">${meta.objectName}</span>
+          </div>
+          <div class="orch-tip-title">${meta.objectName}</div>
+          <div class="orch-tip-desc">${meta.objectDescription}</div>
+          <div class="orch-tip-badges">${badges.join('')}</div>
+          ${extraHTML}
+          <div class="orch-tip-footer">${meta.totalTokens} editable properties</div>
+        </div>
+      `;
+
+      // Position near the first matched element
+      const rect = (firstMatch as Element).getBoundingClientRect();
+      const scrollY = doc.documentElement.scrollTop || doc.body.scrollTop;
+      const scrollX = doc.documentElement.scrollLeft || doc.body.scrollLeft;
+
+      // Place above element if room, otherwise below
+      const tooltipTop = rect.top + scrollY - 8;
+      const tooltipLeft = Math.max(8, rect.left + scrollX);
+
+      tooltip.style.left = `${tooltipLeft}px`;
+      tooltip.style.top = `${tooltipTop}px`;
+      tooltip.style.transform = 'translateY(-100%)';
+
+      doc.body.appendChild(tooltip);
+
+      // Auto-remove after 6 seconds
+      setTimeout(() => {
+        tooltip.style.transition = 'opacity 0.3s ease-out';
+        tooltip.style.opacity = '0';
+        setTimeout(() => tooltip.remove(), 300);
+      }, 6000);
+    }
   }, []);
 
   // Listen for messages from iframe
