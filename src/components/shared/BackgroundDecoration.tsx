@@ -24,9 +24,9 @@ const BackgroundDecoration = ({
     customColors,
 }: BackgroundDecorationProps) => {
     const colors = {
-        primary: customColors?.primary || '#B29B89',
-        secondary: customColors?.secondary || '#d5c8bc',
-        warm: '#B29B89',
+        primary: customColors?.primary || 'var(--primary-hex)',
+        secondary: customColors?.secondary || 'var(--accent-hex)',
+        warm: 'var(--warm-hex)',
     };
 
     const getVariantStyles = () => {
@@ -181,9 +181,9 @@ const BackgroundDecoration = ({
             />
 
             {/* Additional gradient overlays for depth */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(178,155,137,0.15)_0%,transparent_50%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_80%,rgba(196,173,157,0.15)_0%,transparent_50%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(178,155,137,0.1)_0%,transparent_50%)]" />
+            <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 30% 20%, rgba(var(--primary-rgb),0.15) 0%, transparent 50%)' }} />
+            <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 70% 80%, rgba(var(--accent-rgb),0.15) 0%, transparent 50%)' }} />
+            <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(var(--primary-rgb),0.1) 0%, transparent 50%)' }} />
 
             {/* Content */}
             {children}

@@ -1,7 +1,8 @@
 import { useThemeConfig } from '@/contexts/ThemeConfigContext';
-import ColorPickerField from './ColorPickerField';
+import OKLCHColorPicker from './precision/OKLCHColorPicker';
 import EditorSection from './EditorSection';
 import { Palette, Sparkles, AlertCircle } from 'lucide-react';
+import { hslToOKLCH, oklchToHSL } from '@/utils/designTokenSync';
 import type { HSLColor, ColorPalette, SemanticColors } from '@/types/theme';
 
 export default function ColorPalettePanel() {
@@ -25,144 +26,151 @@ export default function ColorPalettePanel() {
     <>
       <EditorSection title="Core Palette" icon={<Palette className="w-4 h-4" />} defaultOpen>
         <div className="grid grid-cols-2 gap-4 pt-3">
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Primary"
-            value={theme.colors.primary}
-            onChange={(c) => updateColor('primary', c)}
-            contrastAgainst={theme.colors.primaryForeground}
+            value={hslToOKLCH(theme.colors.primary)}
+            onChange={(c) => updateColor('primary', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.primaryForeground)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Primary Text"
-            value={theme.colors.primaryForeground}
-            onChange={(c) => updateColor('primaryForeground', c)}
-            contrastAgainst={theme.colors.primary}
+            value={hslToOKLCH(theme.colors.primaryForeground)}
+            onChange={(c) => updateColor('primaryForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.primary)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Secondary"
-            value={theme.colors.secondary}
-            onChange={(c) => updateColor('secondary', c)}
-            contrastAgainst={theme.colors.secondaryForeground}
+            value={hslToOKLCH(theme.colors.secondary)}
+            onChange={(c) => updateColor('secondary', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.secondaryForeground)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Secondary Text"
-            value={theme.colors.secondaryForeground}
-            onChange={(c) => updateColor('secondaryForeground', c)}
-            contrastAgainst={theme.colors.secondary}
+            value={hslToOKLCH(theme.colors.secondaryForeground)}
+            onChange={(c) => updateColor('secondaryForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.secondary)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Accent"
-            value={theme.colors.accent}
-            onChange={(c) => updateColor('accent', c)}
-            contrastAgainst={theme.colors.accentForeground}
+            value={hslToOKLCH(theme.colors.accent)}
+            onChange={(c) => updateColor('accent', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.accentForeground)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Accent Text"
-            value={theme.colors.accentForeground}
-            onChange={(c) => updateColor('accentForeground', c)}
-            contrastAgainst={theme.colors.accent}
+            value={hslToOKLCH(theme.colors.accentForeground)}
+            onChange={(c) => updateColor('accentForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.accent)}
           />
         </div>
       </EditorSection>
 
       <EditorSection title="Surface Colors" icon={<Sparkles className="w-4 h-4" />}>
         <div className="grid grid-cols-2 gap-4 pt-3">
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Background"
-            value={theme.colors.background}
-            onChange={(c) => updateColor('background', c)}
+            value={hslToOKLCH(theme.colors.background)}
+            onChange={(c) => updateColor('background', oklchToHSL(c))}
             showAlpha
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Foreground"
-            value={theme.colors.foreground}
-            onChange={(c) => updateColor('foreground', c)}
-            contrastAgainst={theme.colors.background}
+            value={hslToOKLCH(theme.colors.foreground)}
+            onChange={(c) => updateColor('foreground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.background)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Card"
-            value={theme.colors.card}
-            onChange={(c) => updateColor('card', c)}
+            value={hslToOKLCH(theme.colors.card)}
+            onChange={(c) => updateColor('card', oklchToHSL(c))}
             showAlpha
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Card Text"
-            value={theme.colors.cardForeground}
-            onChange={(c) => updateColor('cardForeground', c)}
-            contrastAgainst={theme.colors.card}
+            value={hslToOKLCH(theme.colors.cardForeground)}
+            onChange={(c) => updateColor('cardForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.card)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Muted"
-            value={theme.colors.muted}
-            onChange={(c) => updateColor('muted', c)}
+            value={hslToOKLCH(theme.colors.muted)}
+            onChange={(c) => updateColor('muted', oklchToHSL(c))}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Muted Text"
-            value={theme.colors.mutedForeground}
-            onChange={(c) => updateColor('mutedForeground', c)}
-            contrastAgainst={theme.colors.muted}
+            value={hslToOKLCH(theme.colors.mutedForeground)}
+            onChange={(c) => updateColor('mutedForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.muted)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Border"
-            value={theme.colors.border}
-            onChange={(c) => updateColor('border', c)}
+            value={hslToOKLCH(theme.colors.border)}
+            onChange={(c) => updateColor('border', oklchToHSL(c))}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Warm"
-            value={theme.colors.warm}
-            onChange={(c) => updateColor('warm', c)}
+            value={hslToOKLCH(theme.colors.warm)}
+            onChange={(c) => updateColor('warm', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.warmForeground)}
+          />
+          <OKLCHColorPicker
+            label="Warm Text"
+            value={hslToOKLCH(theme.colors.warmForeground)}
+            onChange={(c) => updateColor('warmForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.colors.warm)}
           />
         </div>
       </EditorSection>
 
       <EditorSection title="Semantic Colors" icon={<AlertCircle className="w-4 h-4" />}>
         <div className="grid grid-cols-2 gap-4 pt-3">
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Success"
-            value={theme.semantic.success}
-            onChange={(c) => updateSemantic('success', c)}
-            contrastAgainst={theme.semantic.successForeground}
+            value={hslToOKLCH(theme.semantic.success)}
+            onChange={(c) => updateSemantic('success', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.successForeground)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Success Text"
-            value={theme.semantic.successForeground}
-            onChange={(c) => updateSemantic('successForeground', c)}
-            contrastAgainst={theme.semantic.success}
+            value={hslToOKLCH(theme.semantic.successForeground)}
+            onChange={(c) => updateSemantic('successForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.success)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Warning"
-            value={theme.semantic.warning}
-            onChange={(c) => updateSemantic('warning', c)}
-            contrastAgainst={theme.semantic.warningForeground}
+            value={hslToOKLCH(theme.semantic.warning)}
+            onChange={(c) => updateSemantic('warning', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.warningForeground)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Warning Text"
-            value={theme.semantic.warningForeground}
-            onChange={(c) => updateSemantic('warningForeground', c)}
-            contrastAgainst={theme.semantic.warning}
+            value={hslToOKLCH(theme.semantic.warningForeground)}
+            onChange={(c) => updateSemantic('warningForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.warning)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Error"
-            value={theme.semantic.error}
-            onChange={(c) => updateSemantic('error', c)}
-            contrastAgainst={theme.semantic.errorForeground}
+            value={hslToOKLCH(theme.semantic.error)}
+            onChange={(c) => updateSemantic('error', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.errorForeground)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Error Text"
-            value={theme.semantic.errorForeground}
-            onChange={(c) => updateSemantic('errorForeground', c)}
-            contrastAgainst={theme.semantic.error}
+            value={hslToOKLCH(theme.semantic.errorForeground)}
+            onChange={(c) => updateSemantic('errorForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.error)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Info"
-            value={theme.semantic.info}
-            onChange={(c) => updateSemantic('info', c)}
-            contrastAgainst={theme.semantic.infoForeground}
+            value={hslToOKLCH(theme.semantic.info)}
+            onChange={(c) => updateSemantic('info', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.infoForeground)}
           />
-          <ColorPickerField
+          <OKLCHColorPicker
             label="Info Text"
-            value={theme.semantic.infoForeground}
-            onChange={(c) => updateSemantic('infoForeground', c)}
-            contrastAgainst={theme.semantic.info}
+            value={hslToOKLCH(theme.semantic.infoForeground)}
+            onChange={(c) => updateSemantic('infoForeground', oklchToHSL(c))}
+            contrastAgainst={hslToOKLCH(theme.semantic.info)}
           />
         </div>
       </EditorSection>

@@ -88,23 +88,23 @@ const Testimonials = () => {
                     className="group relative max-w-[1200px] mx-auto mb-1.5"
                 >
                     {/* Layer 1: Glow effect */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                     {/* Layer 2: Gradient border */}
-                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                     {/* Layer 3: Main panel */}
-                    <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                    <div className="relative overflow-hidden rounded-[1.25rem] surface-elevated shadow-xl group-hover:shadow-2xl transition-all duration-300">
                         <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
                             {/* Layer 4: Interior Glass Panel */}
-                            <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                            <div className="w-full rounded-[1rem] surface-glass p-4 sm:p-5 shadow-xl group-hover:shadow-2xl transition-all duration-300 overflow-hidden">
                                 <div className="relative z-10 space-y-3">
                                     {/* Top decorative line */}
                                     <motion.div
                                         className="h-[2px] w-20 mx-auto"
                                         style={{
                                             background:
-                                                'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
+                                                'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
                                         }}
                                         initial={{ width: 0, opacity: 0 }}
                                         whileInView={{ width: 80, opacity: 1 }}
@@ -120,7 +120,7 @@ const Testimonials = () => {
                                             dangerouslySetInnerHTML={{
                                                 __html: t('testimonials.title'),
                                             }}
-                                            className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300 [&_.text-slate-600 dark:text-slate-400]:text-transparent [&_.text-slate-600 dark:text-slate-400]:bg-clip-text [&_.text-slate-600 dark:text-slate-400]:bg-gradient-to-r [&_.text-slate-600 dark:text-slate-400]:from-primary [&_.text-slate-600 dark:text-slate-400]:via-[#B29B89] [&_.text-slate-600 dark:text-slate-400]:to-accent dark:[&_.text-slate-600 dark:text-slate-400]:from-[#c4ad9d] dark:[&_.text-slate-600 dark:text-slate-400]:via-[#B29B89] dark:[&_.text-slate-600 dark:text-slate-400]:to-accent"
+                                            className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300"
                                         />
                                     </h3>
                                     <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
@@ -150,7 +150,7 @@ const Testimonials = () => {
                                         className="h-[2px] w-20 mx-auto"
                                         style={{
                                             background:
-                                                'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
+                                                'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
                                         }}
                                         initial={{ width: 0, opacity: 0 }}
                                         whileInView={{ width: 80, opacity: 1 }}
@@ -224,7 +224,7 @@ const Testimonials = () => {
                                             <p className="font-normal text-gray-900 mb-1">
                                                 {testimonial.author}
                                             </p>
-                                            <p className="text-sm text-[#B29B89] font-medium mb-1">
+                                            <p className="text-sm text-primary font-medium mb-1">
                                                 {testimonial.procedure}
                                             </p>
                                             <p className="text-xs text-gray-500">
@@ -243,7 +243,7 @@ const Testimonials = () => {
                         href="https://www.znanylekarz.pl/placowki/amc-art-medical-center"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-2 text-[#B29B89] hover:text-[#a08a78] font-medium transition-colors"
+                        className="inline-flex items-center gap-2 text-primary hover:text-warm font-medium transition-colors"
                     >
                         {t('testimonials.cta')}
                         <svg

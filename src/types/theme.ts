@@ -209,6 +209,8 @@ export interface ThemeConfig {
   components: ComponentColors;
   stateful: StatefulColors;
   premiumBackground: PremiumBackgroundConfig;
+  visualStyles?: VisualStylesConfig;
+  extendedPalette?: ExtendedColorPalette;
 }
 
 // Contrast check result
@@ -219,6 +221,67 @@ export interface ContrastResult {
   aaa: boolean;
   aaaLarge: boolean;
   level: 'fail' | 'AA Large' | 'AA' | 'AAA';
+}
+
+// Visual Styles Engine - Advanced Gradient & Effect System
+export interface GradientStop {
+  color: HSLColor;
+  position: number;
+}
+
+export interface LinearGradientConfig {
+  angle: number;
+  stops: GradientStop[];
+}
+
+export interface RadialGradientConfig {
+  shape: 'circle' | 'ellipse';
+  position: { x: number; y: number };
+  stops: GradientStop[];
+}
+
+export interface GlowEffect {
+  enabled: boolean;
+  color: HSLColor;
+  intensity: number;
+  blur: number;
+  spread: number;
+}
+
+export interface ElevationEffect {
+  enabled: boolean;
+  level: number;
+  color: HSLColor;
+  intensity: number;
+}
+
+export interface ObjectStyleConfig {
+  fill: {
+    type: 'solid' | 'linear-gradient' | 'radial-gradient';
+    solidColor?: HSLColor;
+    linearGradient?: LinearGradientConfig;
+    radialGradient?: RadialGradientConfig;
+  };
+  glow: GlowEffect;
+  elevation: ElevationEffect;
+  borderRadius: number;
+  backdropBlur: number;
+}
+
+export interface VisualStylesConfig {
+  containers: ObjectStyleConfig;
+  panels: ObjectStyleConfig;
+}
+
+// Extended Color Palette for Medical Aesthetics
+export interface ExtendedColorPalette {
+  medicalTaupe: HSLColor;
+  medicalParchment: HSLColor;
+  deepEbonyTaupe: HSLColor;
+  royalPlum: HSLColor;
+  clinicalCalm: HSLColor;
+  warmBeige: HSLColor;
+  glassWhite: HSLColor;
 }
 
 // Theme preset identifier

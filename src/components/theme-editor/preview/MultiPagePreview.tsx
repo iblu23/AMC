@@ -227,7 +227,8 @@ function PreviewFooter({ theme, focusTarget }: { theme: ThemeConfig; focusTarget
 }
 
 export default function MultiPagePreview() {
-  const { theme } = useThemeConfig();
+  const { theme, draftTheme, isEditMode } = useThemeConfig();
+  const previewTheme = isEditMode ? draftTheme : theme;
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const [previewState, setPreviewState] = useState<PreviewState>({
@@ -242,9 +243,9 @@ export default function MultiPagePreview() {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [previewState.activePage]);
 
-  const bgStyle = useMemo(() => buildBackgroundCSS(theme), [theme]);
-  const svgPatternStyle = useMemo(() => buildSvgPatternStyle(theme), [theme]);
-  const noiseStyle = useMemo(() => buildNoiseStyle(theme), [theme]);
+  const bgStyle = useMemo(() => buildBackgroundCSS(previewTheme), [previewTheme]);
+  const svgPatternStyle = useMemo(() => buildSvgPatternStyle(previewTheme), [previewTheme]);
+  const noiseStyle = useMemo(() => buildNoiseStyle(previewTheme), [previewTheme]);
 
   const viewportWidth = VIEWPORT_WIDTHS[previewState.viewport];
   const isFocused = previewState.focusTarget !== 'none';
@@ -321,17 +322,17 @@ export default function MultiPagePreview() {
             )}
 
             {/* Navbar */}
-            {showNavbar && <PreviewNavbar theme={theme} focusTarget={previewState.focusTarget} />}
+            {showNavbar && <PreviewNavbar theme={previewTheme} focusTarget={previewState.focusTarget} />}
 
             {/* Page Content */}
             {showContent && (
               <div className={isFocused ? 'preview-focus-dim' : ''}>
-                <PageContent theme={theme} page={previewState.activePage} />
+                <PageContent theme={previewTheme} page={previewState.activePage} />
               </div>
             )}
 
             {/* Footer */}
-            {showFooter && <PreviewFooter theme={theme} focusTarget={previewState.focusTarget} />}
+            {showFooter && <PreviewFooter theme={previewTheme} focusTarget={previewState.focusTarget} />}
           </div>
         </div>
       </div>

@@ -263,6 +263,34 @@ export interface FontConfig {
     googleFontsUrl: string;
 }
 
+export interface GallerySection {
+    id: number;
+    section_key: string;
+    title: string;
+    description?: string;
+    order_index: number;
+    is_active: boolean;
+    photo_count?: number;
+    photos?: GallerySectionPhoto[];
+    created_at: string;
+    updated_at: string;
+}
+
+export interface GallerySectionPhoto {
+    id: number;
+    section_key: string;
+    filename: string;
+    original_name: string;
+    url: string;
+    alt_text?: string;
+    order_index: number;
+    size: number;
+    mime_type: string;
+    width?: number;
+    height?: number;
+    created_at: string;
+}
+
 export interface ThemePresetRecord {
     id: number;
     presetId: string;
@@ -274,6 +302,20 @@ export interface ThemePresetRecord {
     orderIndex: number;
     createdAt: string;
     updatedAt: string;
+}
+
+export interface SectionBackground {
+    id: number;
+    page_key: string;
+    filename: string;
+    original_name: string;
+    url: string;
+    size: number;
+    mime_type: string;
+    width?: number;
+    height?: number;
+    created_at: string;
+    updated_at: string;
 }
 
 class AdminApiService {
@@ -934,6 +976,56 @@ class AdminApiService {
         });
     }
 
+    // Gallery Sections
+    async getGallerySections() {
+        return this.request<GallerySection[]>('/gallery-sections');
+    }
+
+    async getGallerySection(sectionKey: string) {
+        return this.request<GallerySection>(`/gallery-sections/${sectionKey}`);
+    }
+
+    async getSectionPhotos(sectionKey: string) {
+        return this.request<GallerySectionPhoto[]>(`/gallery-sections/${sectionKey}/photos`);
+    }
+
+    async uploadSectionPhotos(sectionKey: string, files: File[], altText?: string) {
+        const formData = new FormData();
+        files.forEach((file) => formData.append('images', file));
+        if (altText) formData.append('alt_text', altText);
+        return this.request<GallerySectionPhoto[]>(`/gallery-sections/${sectionKey}/photos`, {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
+    async updateSectionPhoto(sectionKey: string, photoId: number, data: { alt_text?: string; order_index?: number }) {
+        return this.request<GallerySectionPhoto>(`/gallery-sections/${sectionKey}/photos/${photoId}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteSectionPhoto(sectionKey: string, photoId: number) {
+        return this.request<void>(`/gallery-sections/${sectionKey}/photos/${photoId}`, {
+            method: 'DELETE',
+        });
+    }
+
+    async reorderSectionPhotos(sectionKey: string, photoIds: number[]) {
+        return this.request<GallerySectionPhoto[]>(`/gallery-sections/${sectionKey}/photos/reorder`, {
+            method: 'PATCH',
+            body: JSON.stringify({ photo_ids: photoIds }),
+        });
+    }
+
+    async updateGallerySection(sectionKey: string, data: { title?: string; description?: string; is_active?: boolean }) {
+        return this.request<GallerySection>(`/gallery-sections/${sectionKey}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
     // Dashboard
     async getDashboardStats() {
         return this.request<DashboardStats>('/dashboard/stats');
@@ -946,6 +1038,30 @@ class AdminApiService {
             categoryRevenue: { category: string; bookings: number; revenue: number }[];
             staffRevenue: { staff_name: string; bookings: number; revenue: number }[];
         }>(`/dashboard/revenue${params}`);
+    }
+
+    // Section Backgrounds
+    async getSectionBackgrounds() {
+        return this.request<SectionBackground[]>('/section-backgrounds');
+    }
+
+    async getSectionBackground(pageKey: string) {
+        return this.request<SectionBackground | null>(`/section-backgrounds/${pageKey}`);
+    }
+
+    async uploadSectionBackground(pageKey: string, file: File) {
+        const formData = new FormData();
+        formData.append('image', file);
+        return this.request<SectionBackground>(`/section-backgrounds/${pageKey}`, {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
+    async deleteSectionBackground(pageKey: string) {
+        return this.request<void>(`/section-backgrounds/${pageKey}`, {
+            method: 'DELETE',
+        });
     }
 }
 

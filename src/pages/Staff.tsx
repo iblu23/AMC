@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StaffModal } from '../components/StaffModal';
 import { StaffCarousel } from '../components/StaffCarousel';
 import { adminApi, type Staff } from '../services/adminApi';
+import SectionIntroBackground from '../components/SectionIntroBackground';
 
 interface StaffMember {
     name: string;
@@ -52,21 +53,17 @@ const StaffPage = () => {
     }, [staffFromApi, t]);
 
     return (
-        <div className="pt-32 pb-20 min-h-screen bg-background relative overflow-hidden">
-            {/* Background Decorations - Copied from Hero */}
-            <div className="absolute top-0 left-0 w-full h-full pointer-events-none z-0">
-                <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
-                <div
-                    className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
-                    style={{ animationDelay: '2s' }}
-                />
-            </div>
-
-            <div className="max-w-[1280px] mx-auto px-4 sm:px-8 relative z-10">
+        <div className="pt-32 pb-20 min-h-screen bg-transparent relative overflow-hidden">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
                 {/* Intro Section */}
-                <section className="relative pt-6 pb-4 overflow-visible">
+                <section className="relative pt-6 pb-4 overflow-visible bg-transparent">
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="w-full max-w-2xl aspect-square max-h-[300px]">
+                            <SectionIntroBackground pageKey="staff" />
+                        </div>
+                    </div>
                     <motion.div
-                        className="relative group w-full"
+                        className="relative group w-full max-w-2xl mx-auto aspect-square max-h-[300px] flex items-center justify-center"
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -77,10 +74,7 @@ const StaffPage = () => {
                         }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
-
-                        {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                         {/* Layer 3: Main panel */}
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -93,7 +87,7 @@ const StaffPage = () => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
+                                                    'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}
@@ -124,7 +118,7 @@ const StaffPage = () => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
+                                                    'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}

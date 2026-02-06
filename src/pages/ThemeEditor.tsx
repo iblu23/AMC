@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useThemeConfig } from '@/contexts/ThemeConfigContext';
 import ColorPalettePanel from '@/components/theme-editor/ColorPalettePanel';
 import SurfacePanelEditor from '@/components/theme-editor/SurfacePanelEditor';
@@ -6,8 +6,19 @@ import TypographyPanel from '@/components/theme-editor/TypographyPanel';
 import ComponentScopingPanel from '@/components/theme-editor/ComponentScopingPanel';
 import StatefulColorsPanel from '@/components/theme-editor/StatefulColorsPanel';
 import PremiumBackgroundPanel from '@/components/theme-editor/PremiumBackgroundPanel';
+import BackgroundEffectsPanel from '@/components/theme-editor/BackgroundEffectsPanel';
+import EnvironmentEngine from '@/components/theme-editor/EnvironmentEngine';
 import FontSettingsPanel from '@/components/theme-editor/FontSettingsPanel';
-import MultiPagePreview from '@/components/theme-editor/preview/MultiPagePreview';
+import GlobalPaletteManager from '@/components/theme-editor/GlobalPaletteManager';
+import EffectEnginePanel from '@/components/theme-editor/EffectEnginePanel';
+import IframePreview from '@/components/theme-editor/preview/IframePreview';
+import LayoutShufflerPanel from '@/components/theme-editor/LayoutShufflerPanel';
+import TypographyScaleEngine from '@/components/theme-editor/TypographyScaleEngine';
+import AnimationSuitePanel from '@/components/theme-editor/AnimationSuitePanel';
+import ContentAndFiltersPanel from '@/components/theme-editor/ContentAndFiltersPanel';
+import DeveloperEscapeHatch from '@/components/theme-editor/DeveloperEscapeHatch';
+import PrecisionDesignPanel from '@/components/theme-editor/PrecisionDesignPanel';
+import PageSectionOrchestrator from '@/components/theme-editor/PageSectionOrchestrator';
 import type { ExportFormat } from '@/types/theme';
 import {
   Download,
@@ -28,32 +39,69 @@ import {
   Save,
   Trash2,
   Plus,
+  Paintbrush,
+  Dice5,
+  Layers,
+  Zap,
+  MessageSquare,
+  Code2,
+  Globe,
+  Layers3,
+  Rocket,
+  Undo2,
 } from 'lucide-react';
 
-type EditorTab = 'colors' | 'surfaces' | 'typography' | 'fonts' | 'components' | 'states' | '3d';
+type EditorTab = 'colors' | 'surfaces' | 'backgrounds' | 'typography' | 'fonts' | 'components' | 'states' | '3d' | 'palette' | 'effects' | 'layout' | 'typo-scale' | 'animation' | 'content' | 'devtools' | 'precision' | 'environment' | 'orchestrator';
 
-const TABS: Array<{ id: EditorTab; label: string; icon: React.ReactNode }> = [
-  { id: 'colors', label: 'Colors', icon: <Palette className="w-3.5 h-3.5" /> },
-  { id: 'surfaces', label: 'Surfaces', icon: <Settings className="w-3.5 h-3.5" /> },
-  { id: 'typography', label: 'Type', icon: <FileCode className="w-3.5 h-3.5" /> },
-  { id: 'fonts', label: 'Fonts', icon: <Type className="w-3.5 h-3.5" /> },
-  { id: 'components', label: 'Scope', icon: <Eye className="w-3.5 h-3.5" /> },
-  { id: 'states', label: 'States', icon: <Settings className="w-3.5 h-3.5" /> },
-  { id: '3d', label: '3D BG', icon: <Sparkles className="w-3.5 h-3.5" /> },
+const TABS: Array<{ id: EditorTab; label: string; icon: React.ReactNode; group?: string }> = [
+  { id: 'orchestrator', label: 'Pages', icon: <Layers3 className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'precision', label: 'Precision', icon: <Rocket className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'palette', label: 'Palette', icon: <Sparkles className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'effects', label: 'Effects', icon: <Paintbrush className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'colors', label: 'Colors', icon: <Palette className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'surfaces', label: 'Surfaces', icon: <Settings className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'environment', label: 'Environ', icon: <Globe className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'backgrounds', label: 'BG FX', icon: <Dice5 className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'typography', label: 'Type', icon: <FileCode className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'fonts', label: 'Fonts', icon: <Type className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'components', label: 'Scope', icon: <Eye className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'states', label: 'States', icon: <Settings className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: '3d', label: '3D BG', icon: <Sparkles className="w-3.5 h-3.5" />, group: 'theme' },
+  { id: 'layout', label: 'Layout', icon: <Layers className="w-3.5 h-3.5" />, group: 'visual' },
+  { id: 'typo-scale', label: 'Scale', icon: <Type className="w-3.5 h-3.5" />, group: 'visual' },
+  { id: 'animation', label: 'Motion', icon: <Zap className="w-3.5 h-3.5" />, group: 'visual' },
+  { id: 'content', label: 'Content', icon: <MessageSquare className="w-3.5 h-3.5" />, group: 'visual' },
+  { id: 'devtools', label: 'Dev', icon: <Code2 className="w-3.5 h-3.5" />, group: 'visual' },
 ];
 
 export default function ThemeEditor() {
   const {
-    theme, activePresetId, presets, presetsLoading,
+    theme, isDraftDirty, isEditMode,
+    activePresetId, presets, presetsLoading,
     applyPreset, resetToDefault, exportTheme, importTheme,
     saveCurrentAsPreset, updatePresetOnBackend, deletePreset,
+    randomizeTheme, enterEditMode, exitEditMode, commitDraftToSite,
   } = useThemeConfig();
+
+  // Enter edit mode on mount, exit on unmount
+  useEffect(() => {
+    if (!isEditMode) {
+      enterEditMode();
+    }
+    return () => {
+      // On unmount, discard draft changes (user must explicitly Apply)
+      exitEditMode(true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [savePresetId, setSavePresetId] = useState('');
   const [savePresetName, setSavePresetName] = useState('');
   const [savePresetDesc, setSavePresetDesc] = useState('');
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<EditorTab>('colors');
+  const [applying, setApplying] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const [activeTab, setActiveTab] = useState<EditorTab>('orchestrator');
   const [showExport, setShowExport] = useState(false);
   const [exportFormat, setExportFormat] = useState<ExportFormat>('json');
   const [copied, setCopied] = useState(false);
@@ -73,6 +121,23 @@ export default function ThemeEditor() {
     a.click();
     URL.revokeObjectURL(url);
   }, [exportTheme, exportFormat, theme.name]);
+
+  const handleApplyToSite = useCallback(async () => {
+    setApplying(true);
+    try {
+      await commitDraftToSite();
+      setApplied(true);
+      setTimeout(() => setApplied(false), 3000);
+    } finally {
+      setApplying(false);
+    }
+  }, [commitDraftToSite]);
+
+  const handleDiscardChanges = useCallback(() => {
+    exitEditMode(true);
+    // Re-enter edit mode with fresh snapshot
+    setTimeout(() => enterEditMode(), 0);
+  }, [exitEditMode, enterEditMode]);
 
   const handleCopy = useCallback(() => {
     const content = exportTheme(exportFormat);
@@ -142,6 +207,13 @@ export default function ThemeEditor() {
 
         {/* Actions */}
         <button
+          onClick={randomizeTheme}
+          className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-600/80 text-white hover:bg-amber-500 transition-colors"
+          title="Randomize all colors"
+        >
+          <Dice5 className="w-3.5 h-3.5" /> Randomize
+        </button>
+        <button
           onClick={resetToDefault}
           className="p-1.5 text-gray-400 hover:text-gray-200 hover:bg-gray-800 rounded-lg transition-colors"
           title="Reset to default"
@@ -210,6 +282,49 @@ export default function ThemeEditor() {
         >
           <Plus className="w-3.5 h-3.5" /> New Preset
         </button>
+
+        <div className="w-px h-6 bg-gray-700" />
+
+        {/* Apply to Site / Discard / Dirty Indicator */}
+        {isDraftDirty && (
+          <button
+            onClick={handleDiscardChanges}
+            className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200 transition-colors"
+            title="Discard all unsaved changes"
+          >
+            <Undo2 className="w-3.5 h-3.5" /> Discard
+          </button>
+        )}
+        <button
+          onClick={handleApplyToSite}
+          disabled={applying || !isDraftDirty}
+          className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-bold rounded-lg transition-all ${
+            applied
+              ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
+              : isDraftDirty
+              ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-600/30 hover:shadow-blue-500/40 hover:scale-[1.02]'
+              : 'bg-gray-800 text-gray-500 cursor-not-allowed'
+          } disabled:opacity-60`}
+          title={isDraftDirty ? 'Apply changes to the live site' : 'No changes to apply'}
+        >
+          {applying ? (
+            <>
+              <Rocket className="w-3.5 h-3.5 animate-pulse" /> Applying...
+            </>
+          ) : applied ? (
+            <>
+              <Check className="w-3.5 h-3.5" /> Applied!
+            </>
+          ) : (
+            <>
+              <Rocket className="w-3.5 h-3.5" /> Apply to Site
+            </>
+          )}
+        </button>
+
+        {isDraftDirty && (
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" title="Unsaved changes" />
+        )}
 
         <div className="w-px h-6 bg-gray-700" />
 
@@ -357,40 +472,73 @@ export default function ThemeEditor() {
         {!editorCollapsed && (
           <div className="w-[480px] shrink-0 flex flex-col bg-gray-950 border-r border-gray-800">
             {/* Tab Bar */}
-            <div className="flex items-center gap-0.5 px-2 py-1.5 bg-gray-900/50 border-b border-gray-800 shrink-0 overflow-x-auto">
-              {TABS.map((tab) => (
+            <div className="flex flex-col bg-gray-900/50 border-b border-gray-800 shrink-0">
+              {/* Theme Group */}
+              <div className="flex items-center gap-0.5 px-2 py-1 overflow-x-auto border-b border-gray-800/50">
+                <span className="text-[9px] uppercase tracking-wider text-gray-600 mr-1">Theme</span>
+                {TABS.filter(t => t.group === 'theme').map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md whitespace-nowrap transition-all ${
+                      activeTab === tab.id
+                        ? 'bg-blue-600/20 text-blue-400 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
+                    }`}
+                  >
+                    {tab.icon}
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+              {/* Visual Styles Group */}
+              <div className="flex items-center gap-0.5 px-2 py-1 overflow-x-auto">
+                <span className="text-[9px] uppercase tracking-wider text-purple-500 mr-1">Visual</span>
+                {TABS.filter(t => t.group === 'visual').map((tab) => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md whitespace-nowrap transition-all ${
+                      activeTab === tab.id
+                        ? 'bg-purple-600/20 text-purple-400 shadow-sm'
+                        : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
+                    }`}
+                  >
+                    {tab.icon}
+                    {tab.label}
+                  </button>
+                ))}
+                <div className="flex-1" />
                 <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition-all ${
-                    activeTab === tab.id
-                      ? 'bg-blue-600/20 text-blue-400 shadow-sm'
-                      : 'text-gray-500 hover:text-gray-300 hover:bg-gray-800'
-                  }`}
+                  onClick={() => setEditorCollapsed(true)}
+                  className="p-1 text-gray-500 hover:text-gray-300 rounded"
+                  title="Collapse editor"
                 >
-                  {tab.icon}
-                  {tab.label}
+                  <PanelLeftClose className="w-4 h-4" />
                 </button>
-              ))}
-              <div className="flex-1" />
-              <button
-                onClick={() => setEditorCollapsed(true)}
-                className="p-1 text-gray-500 hover:text-gray-300 rounded"
-                title="Collapse editor"
-              >
-                <PanelLeftClose className="w-4 h-4" />
-              </button>
+              </div>
             </div>
 
             {/* Panel Content */}
             <div className="flex-1 overflow-y-auto p-3 space-y-3 scrollbar-thin">
+              {activeTab === 'orchestrator' && <PageSectionOrchestrator />}
+              {activeTab === 'precision' && <PrecisionDesignPanel />}
+              {activeTab === 'palette' && <GlobalPaletteManager />}
+              {activeTab === 'effects' && <EffectEnginePanel />}
               {activeTab === 'colors' && <ColorPalettePanel />}
               {activeTab === 'surfaces' && <SurfacePanelEditor />}
+              {activeTab === 'environment' && <EnvironmentEngine />}
+              {activeTab === 'backgrounds' && <BackgroundEffectsPanel />}
               {activeTab === 'typography' && <TypographyPanel />}
               {activeTab === 'fonts' && <FontSettingsPanel />}
               {activeTab === 'components' && <ComponentScopingPanel />}
               {activeTab === 'states' && <StatefulColorsPanel />}
               {activeTab === '3d' && <PremiumBackgroundPanel />}
+              {activeTab === 'layout' && <LayoutShufflerPanel />}
+              {activeTab === 'typo-scale' && <TypographyScaleEngine />}
+              {activeTab === 'animation' && <AnimationSuitePanel />}
+              {activeTab === 'content' && <ContentAndFiltersPanel />}
+              {activeTab === 'devtools' && <DeveloperEscapeHatch />}
             </div>
 
             {/* Theme Info */}
@@ -419,7 +567,7 @@ export default function ThemeEditor() {
         {/* Right: Live Preview */}
         <div className="flex-1 flex flex-col min-w-0">
           <div className="flex-1 p-3 overflow-hidden">
-            <MultiPagePreview />
+            <IframePreview />
           </div>
         </div>
       </div>

@@ -1,5 +1,4 @@
 import React from 'react';
-import PremiumBackground from './3d/PremiumBackground';
 
 type LoadingOverlayProps = {
     isVisible?: boolean;
@@ -19,9 +18,16 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
             aria-live="polite"
             aria-label={label}
         >
-            {/* Premium background */}
-            <div className="absolute inset-0 z-0">
-                <PremiumBackground />
+            {/* CSS-only premium gradient background (avoids loading three.js on critical path) */}
+            <div
+                className="absolute inset-0 z-0"
+                style={{
+                    background:
+                        'linear-gradient(135deg, hsl(var(--background)) 0%, hsl(var(--muted)) 30%, hsl(var(--accent)) 55%, hsl(var(--muted)) 80%, hsl(var(--background)) 100%)',
+                }}
+            >
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(255,255,255,0.8)_0%,transparent_50%)]" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_80%,rgba(178,155,137,0.15)_0%,transparent_50%)]" />
             </div>
 
             {/* Semi-transparent overlay */}

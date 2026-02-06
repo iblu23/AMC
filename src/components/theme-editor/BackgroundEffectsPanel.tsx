@@ -237,35 +237,124 @@ export default function BackgroundEffectsPanel() {
               unit="%"
             />
             {fx.radialGradient.stops.map((stop, idx) => (
-              <ColorPickerField
-                key={idx}
-                label={`Stop ${idx + 1}`}
-                value={stop.color}
-                onChange={(c) => {
-                  const stops = [...fx.radialGradient!.stops];
-                  stops[idx] = { ...stops[idx], color: c };
-                  updateFx({ radialGradient: { ...fx.radialGradient!, stops } });
-                }}
-              />
+              <div key={idx} className="flex items-start gap-2">
+                <div className="flex-1">
+                  <ColorPickerField
+                    label={`Stop ${idx + 1}`}
+                    value={stop.color}
+                    onChange={(c) => {
+                      const stops = [...fx.radialGradient!.stops];
+                      stops[idx] = { ...stops[idx], color: c };
+                      updateFx({ radialGradient: { ...fx.radialGradient!, stops } });
+                    }}
+                  />
+                  <SliderField
+                    label="Position"
+                    value={stop.position}
+                    onChange={(v) => {
+                      const stops = [...fx.radialGradient!.stops];
+                      stops[idx] = { ...stops[idx], position: v };
+                      updateFx({ radialGradient: { ...fx.radialGradient!, stops } });
+                    }}
+                    min={0}
+                    max={100}
+                    unit="%"
+                  />
+                </div>
+                {fx.radialGradient!.stops.length > 2 && (
+                  <button
+                    onClick={() => {
+                      const stops = fx.radialGradient!.stops.filter((_, i) => i !== idx);
+                      updateFx({ radialGradient: { ...fx.radialGradient!, stops } });
+                    }}
+                    className="mt-6 p-1.5 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
             ))}
+            <button
+              onClick={() => {
+                const stops = [
+                  ...fx.radialGradient!.stops,
+                  { color: { h: 0, s: 0, l: 50 }, position: 100 },
+                ];
+                updateFx({ radialGradient: { ...fx.radialGradient!, stops } });
+              }}
+              className="flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Stop
+            </button>
           </div>
         )}
 
         {fx.type === 'mesh-gradient' && fx.meshGradient && (
           <div className="space-y-3">
             {fx.meshGradient.stops.map((stop, idx) => (
-              <div key={idx}>
-                <ColorPickerField
-                  label={`Point ${idx + 1} (${stop.position.x}%, ${stop.position.y}%)`}
-                  value={stop.color}
-                  onChange={(c) => {
+              <div key={idx} className="space-y-2 pb-3 border-b border-gray-700/30 last:border-0">
+                <div className="flex items-start gap-2">
+                  <div className="flex-1">
+                    <ColorPickerField
+                      label={`Point ${idx + 1}`}
+                      value={stop.color}
+                      onChange={(c) => {
+                        const stops = [...fx.meshGradient!.stops];
+                        stops[idx] = { ...stops[idx], color: c };
+                        updateFx({ meshGradient: { ...fx.meshGradient!, stops } });
+                      }}
+                    />
+                  </div>
+                  {fx.meshGradient!.stops.length > 2 && (
+                    <button
+                      onClick={() => {
+                        const stops = fx.meshGradient!.stops.filter((_, i) => i !== idx);
+                        updateFx({ meshGradient: { ...fx.meshGradient!, stops } });
+                      }}
+                      className="mt-6 p-1.5 text-red-400 hover:bg-red-500/20 rounded-lg transition-colors"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                <SliderField
+                  label="Position X"
+                  value={stop.position.x}
+                  onChange={(v) => {
                     const stops = [...fx.meshGradient!.stops];
-                    stops[idx] = { ...stops[idx], color: c };
+                    stops[idx] = { ...stops[idx], position: { ...stops[idx].position, x: v } };
                     updateFx({ meshGradient: { ...fx.meshGradient!, stops } });
                   }}
+                  min={0}
+                  max={100}
+                  unit="%"
+                />
+                <SliderField
+                  label="Position Y"
+                  value={stop.position.y}
+                  onChange={(v) => {
+                    const stops = [...fx.meshGradient!.stops];
+                    stops[idx] = { ...stops[idx], position: { ...stops[idx].position, y: v } };
+                    updateFx({ meshGradient: { ...fx.meshGradient!, stops } });
+                  }}
+                  min={0}
+                  max={100}
+                  unit="%"
                 />
               </div>
             ))}
+            <button
+              onClick={() => {
+                const stops = [
+                  ...fx.meshGradient!.stops,
+                  { color: { h: 60, s: 30, l: 80 }, position: { x: 50, y: 50 } },
+                ];
+                updateFx({ meshGradient: { ...fx.meshGradient!, stops } });
+              }}
+              className="flex items-center gap-1.5 text-xs text-blue-400 hover:text-blue-300 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Point
+            </button>
             <label className="flex items-center gap-2 text-xs text-gray-400">
               <input
                 type="checkbox"

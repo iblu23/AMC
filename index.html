@@ -10,9 +10,12 @@
   <!-- DNS Prefetch and Preconnect for performance -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://plausible.io" crossorigin>
   
-  <!-- Preload critical assets -->
-  <link rel="preload" href="/images/logo/logo.png" as="image" type="image/png">
+  <!-- Preload critical assets with LCP priority -->
+  <link rel="preload" href="/images/logo/logo.png" as="image" type="image/png" fetchpriority="high">
+  <link rel="preload" href="/fonts/Inter-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="dns-prefetch" href="https://plausible.io">
   
   <!-- Google Fonts are loaded dynamically by FontSettingsContext from backend config -->
 

@@ -6,6 +6,7 @@ import SafetyPillars from './OurCenter/SafetyPillars';
 import TechnologyFeatures from './OurCenter/TechnologyFeatures';
 import CenterGallery from './OurCenter/CenterGallery';
 import SectionHeader from './shared/SectionHeader';
+import SectionIntroBackground from './SectionIntroBackground';
 
 const OurCenterContent = () => {
     const { t } = useTranslation();
@@ -32,8 +33,9 @@ const OurCenterContent = () => {
     return (
         <div className="space-y-8">
             {/* 1. Intro & Mission */}
-            <section className="relative pb-12 overflow-visible">
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center">
+            <section className="relative pb-12 overflow-visible bg-transparent">
+                <SectionIntroBackground pageKey="our-center" />
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center relative z-10">
                     <SectionHeader
                         title={formattedTitle}
                         subtitle={t('ourCenter.intro.mission')}
@@ -43,7 +45,7 @@ const OurCenterContent = () => {
             </section>
 
             {/* 2 & 3. Combined Video & Safety Section */}
-            <section className="py-12 overflow-hidden">
+            <section className="py-12 overflow-hidden bg-transparent">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                         {/* Video Side */}
@@ -80,7 +82,7 @@ const OurCenterContent = () => {
             <FacilityStats />
 
             {/* 5. Technology Grid */}
-            <section className="relative overflow-hidden">
+            <section className="relative overflow-hidden bg-transparent">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
                         <TechnologyFeatures />

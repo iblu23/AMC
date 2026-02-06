@@ -1,5 +1,17 @@
 import type { ThemeConfig, HSLColor } from '@/types/theme';
 import { hslToHex, hslToRgb } from '@/utils/themeContrast';
+import {
+  resolveGlassStyle,
+  resolveElevatedStyle,
+  resolveNavStyle,
+  resolveCardStyle,
+  resolveFooterStyle,
+  DEFAULT_SPACING,
+  type SpacingTokens,
+} from '@/utils/designTokenSync';
+import {
+  generateCSSVariablesString as generateOKLCHTokensCSS,
+} from '@/utils/oklchStyleResolver';
 
 export function hslStr(c: HSLColor): string {
   if (c.a !== undefined && c.a < 1) {
@@ -114,58 +126,36 @@ export function getCardShadow(theme: ThemeConfig): string {
   return `0 10px ${cs.blur}px ${cs.spread}px rgba(${rgb.r},${rgb.g},${rgb.b},0.4)`;
 }
 
+// ─── Dynamic Style Resolver delegates ──────────────────────────────────────────
+// These thin wrappers delegate to the Unified Design Token System's Style Resolver
+// in designTokenSync.ts, replacing the previous hardcoded logic.
+
 export function getGlassStyle(theme: ThemeConfig): React.CSSProperties {
-  return {
-    backgroundColor: hslStrAlpha(theme.surfaces.glassmorphism.color, theme.surfaces.glassmorphism.opacity),
-    backdropFilter: `blur(${theme.surfaces.glassmorphism.blur}px) saturate(${theme.surfaces.glassmorphism.saturation})`,
-    WebkitBackdropFilter: `blur(${theme.surfaces.glassmorphism.blur}px) saturate(${theme.surfaces.glassmorphism.saturation})`,
-    borderColor: `rgba(255,255,255,${theme.surfaces.glassmorphism.borderOpacity})`,
-  };
+  return resolveGlassStyle(theme);
 }
 
 export function getElevatedStyle(theme: ThemeConfig): React.CSSProperties {
-  return {
-    backgroundColor: hslStrAlpha(theme.surfaces.elevatedPanel.color, theme.surfaces.elevatedPanel.opacity),
-    backdropFilter: `blur(${theme.surfaces.elevatedPanel.blur}px)`,
-    WebkitBackdropFilter: `blur(${theme.surfaces.elevatedPanel.blur}px)`,
-    boxShadow: `0 ${theme.surfaces.elevatedPanel.elevation * 4}px ${theme.surfaces.elevatedPanel.elevation * 12}px rgba(0,0,0,${0.05 + theme.surfaces.elevatedPanel.elevation * 0.03})`,
-  };
+  return resolveElevatedStyle(theme);
 }
 
 export function getNavStyle(theme: ThemeConfig): React.CSSProperties {
-  const navBorderGlow = theme.components.navbar.borderGlow
-    ? `0 1px 12px ${hslStrAlpha(theme.components.navbar.borderGlowColor, 0.5)}`
-    : undefined;
-  return {
-    backgroundColor: hslStrAlpha(theme.components.navbar.background, theme.components.navbar.backgroundOpacity),
-    backdropFilter: `blur(${theme.components.navbar.blur}px)`,
-    WebkitBackdropFilter: `blur(${theme.components.navbar.blur}px)`,
-    color: hslStr(theme.components.navbar.text),
-    borderColor: hslStr(theme.components.navbar.borderColor),
-    boxShadow: navBorderGlow,
-  };
+  return resolveNavStyle(theme);
 }
 
-export function getCardStyle(theme: ThemeConfig): React.CSSProperties {
-  const cardBorderGlow = theme.components.cards.borderGlow
-    ? `0 0 12px ${hslStrAlpha(theme.components.cards.borderGlowColor, 0.4)}`
-    : undefined;
-  return {
-    backgroundColor: hslStrAlpha(theme.components.cards.background, theme.components.cards.backgroundOpacity),
-    color: hslStr(theme.components.cards.text),
-    borderColor: hslStr(theme.components.cards.borderColor),
-    boxShadow: [getCardShadow(theme), cardBorderGlow].filter(Boolean).join(', '),
-    backdropFilter: `blur(${theme.surfaces.glassmorphism.blur}px) saturate(${theme.surfaces.glassmorphism.saturation})`,
-    WebkitBackdropFilter: `blur(${theme.surfaces.glassmorphism.blur}px) saturate(${theme.surfaces.glassmorphism.saturation})`,
-  };
+export function getCardStyle(theme: ThemeConfig, spacing?: SpacingTokens): React.CSSProperties {
+  return resolveCardStyle(theme, spacing ?? DEFAULT_SPACING);
 }
 
 export function getFooterStyle(theme: ThemeConfig): React.CSSProperties {
-  return {
-    backgroundColor: hslStrAlpha(theme.components.footer.background, theme.components.footer.backgroundOpacity),
-    color: hslStr(theme.components.footer.text),
-    borderColor: hslStr(theme.components.footer.borderColor),
-  };
+  return resolveFooterStyle(theme);
+}
+
+// ─── OKLCH Design Token Bridge ──────────────────────────────────────────────
+// Generates the full OKLCH CSS Custom Properties stylesheet from theme config.
+// This replaces legacy HSL hardcoded logic with dynamic token-based resolution.
+
+export function getOKLCHTokensStylesheet(theme: ThemeConfig): string {
+  return generateOKLCHTokensCSS(theme);
 }
 
 export const BLUEPRINT_CSS = `

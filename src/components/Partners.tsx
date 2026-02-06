@@ -29,15 +29,6 @@ const partnerLogos = [
     { name: 'Orthosport', src: '/partners/orthosport-logo-poziom.png', alt: 'Orthosport' },
 ];
 
-// Theme colors matching project
-const THEME = {
-    primary: '#B29B89',
-    primaryLight: '#c4ad9d',
-    accent: '#d5c8bc',
-    warm: '#B29B89',
-    glow: 'rgba(178, 155, 137, 0.3)',
-    glowWarm: 'rgba(178, 155, 137, 0.4)',
-};
 
 const PartnerLogo = ({ partner, index }: { partner: (typeof partnerLogos)[0]; index: number }) => {
     const logoRef = useRef<HTMLDivElement>(null);
@@ -72,7 +63,7 @@ const PartnerLogo = ({ partner, index }: { partner: (typeof partnerLogos)[0]; in
             whileHover={{
                 scale: 1.05,
                 y: -5,
-                boxShadow: `0 20px 40px -10px ${THEME.glow}`,
+                boxShadow: '0 20px 40px -10px rgba(var(--primary-rgb), 0.3)',
             }}
             style={{
                 minHeight: '100px',
@@ -106,7 +97,7 @@ const Partners = () => {
                 <div
                     className="absolute top-1/2 left-1/4 w-96 h-96 rounded-full -translate-y-1/2"
                     style={{
-                        background: `radial-gradient(circle, ${THEME.glow}, transparent 70%)`,
+                        background: 'radial-gradient(circle, rgba(var(--primary-rgb), 0.3), transparent 70%)',
                         filter: 'blur(80px)',
                     }}
                 />
@@ -114,7 +105,7 @@ const Partners = () => {
                     className="absolute top-1/2 right-1/4 w-96 h-96 rounded-full -translate-y-1/2"
                     style={{
                         background:
-                            'radial-gradient(circle, rgba(178, 155, 137, 0.2), transparent 70%)',
+                            'radial-gradient(circle, rgba(var(--primary-rgb), 0.2), transparent 70%)',
                         filter: 'blur(80px)',
                     }}
                 />
@@ -137,10 +128,10 @@ const Partners = () => {
                         }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                         {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                         {/* Layer 3: Main panel */}
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -152,7 +143,7 @@ const Partners = () => {
                                         <motion.div
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
-                                                background: `linear-gradient(90deg, transparent, ${THEME.primary}, ${THEME.accent}, ${THEME.primary}, transparent)`,
+                                                background: 'linear-gradient(90deg, transparent, var(--primary-hex), var(--accent-hex), var(--primary-hex), transparent)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={isInView ? { width: 80, opacity: 1 } : {}}
@@ -186,7 +177,7 @@ const Partners = () => {
                                         <motion.div
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
-                                                background: `linear-gradient(90deg, transparent, ${THEME.accent}, ${THEME.primary}, ${THEME.accent}, transparent)`,
+                                                background: 'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--accent-hex), transparent)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={isInView ? { width: 80, opacity: 1 } : {}}
@@ -232,7 +223,7 @@ const Partners = () => {
                     <div
                         className="h-[1px] w-full"
                         style={{
-                            background: `linear-gradient(90deg, transparent, ${THEME.primary}40, ${THEME.accent}60, ${THEME.primary}40, transparent)`,
+                            background: 'linear-gradient(90deg, transparent, rgba(var(--primary-rgb), 0.25), rgba(var(--accent-rgb), 0.38), rgba(var(--primary-rgb), 0.25), transparent)',
                         }}
                     />
 
@@ -240,7 +231,7 @@ const Partners = () => {
                     <motion.div
                         className="absolute top-0 h-[1px] w-32"
                         style={{
-                            background: `linear-gradient(90deg, transparent, ${THEME.accent}, transparent)`,
+                            background: 'linear-gradient(90deg, transparent, hsl(var(--accent)), transparent)',
                         }}
                         animate={{
                             x: ['-100%', '100%'],

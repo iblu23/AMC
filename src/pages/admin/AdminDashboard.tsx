@@ -26,6 +26,7 @@ import PriceManager from './PriceManager';
 import ProceduresManager from './ProceduresManager';
 import PatientsManager from './PatientsManager';
 import FontManager from './FontManager';
+import GallerySectionsManager from './GallerySectionsManager';
 
 type TabType =
     | 'dashboard'
@@ -37,7 +38,8 @@ type TabType =
     | 'prices'
     | 'procedures'
     | 'patients'
-    | 'fonts';
+    | 'fonts'
+    | 'gallery-sections';
 
 interface DashboardStats {
     bookings: {
@@ -137,6 +139,7 @@ export default function AdminDashboard() {
                     'procedures',
                     'patients',
                     'fonts',
+                    'gallery-sections',
                 ].includes(hash)
             ) {
                 setActiveTab(hash as TabType);
@@ -215,6 +218,7 @@ export default function AdminDashboard() {
         { id: 'services' as TabType, label: 'Usługi', icon: Settings },
         { id: 'news' as TabType, label: 'Aktualności', icon: Newspaper },
         { id: 'images' as TabType, label: 'Galeria', icon: Image },
+        { id: 'gallery-sections' as TabType, label: 'Sekcje Galerii', icon: Image },
         { id: 'fonts' as TabType, label: 'Czcionki', icon: Type },
     ];
 
@@ -298,6 +302,7 @@ export default function AdminDashboard() {
                     {activeTab === 'procedures' && <ProceduresManager />}
                     {activeTab === 'patients' && <PatientsManager />}
                     {activeTab === 'fonts' && <FontManager />}
+                    {activeTab === 'gallery-sections' && <GallerySectionsManager />}
                 </main>
             </div>
         </AdminLayout>

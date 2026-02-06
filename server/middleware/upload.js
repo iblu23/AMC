@@ -10,7 +10,7 @@ const __dirname = path.dirname(__filename);
 const uploadDir = path.join(__dirname, '..', '..', 'public', 'uploads');
 
 // Ensure upload directories exist
-const directories = ['images', 'staff', 'news', 'gallery'];
+const directories = ['images', 'staff', 'news', 'gallery', 'gallery-sections', 'gallery-sections/team', 'gallery-sections/academy', 'gallery-sections/interiors', 'section-backgrounds'];
 directories.forEach(dir => {
   const dirPath = path.join(uploadDir, dir);
   if (!fs.existsSync(dirPath)) {

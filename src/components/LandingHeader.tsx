@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useOptimizedScroll } from '../hooks/useOptimizedScroll';
 import { useNavigationScroll } from '../hooks/useNavigationScroll';
+import PrefetchLink from './PrefetchLink';
 import logo from '../../icons/logo.png';
 
 const LandingHeader = memo(() => {
@@ -58,7 +59,7 @@ const LandingHeader = memo(() => {
 
     return (
         <header
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-gradient-medical/80 backdrop-blur-sm ${
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 surface-elevated theme-navbar ${
                 scrolled ? 'py-3.5 shadow-lg shadow-primary/10' : 'py-5'
             }`}
         >
@@ -101,7 +102,7 @@ const LandingHeader = memo(() => {
                                 </>
                             )}
                             {navItems.map((item) => (
-                                <Link
+                                <PrefetchLink
                                     key={item.href}
                                     to={item.href}
                                     className={`px-2.5 py-1.5 rounded-full text-lg font-bold whitespace-nowrap transition-all duration-200 ${
@@ -111,7 +112,7 @@ const LandingHeader = memo(() => {
                                     }`}
                                 >
                                     {t(item.labelKey)}
-                                </Link>
+                                </PrefetchLink>
                             ))}
                         </nav>
 
@@ -164,7 +165,7 @@ const LandingHeader = memo(() => {
 
             {/* Mobile Navigation */}
             {isMenuOpen && (
-                <div id="mobile-menu" className="lg:hidden mx-4 mt-2 p-6 rounded-3xl glass">
+                <div id="mobile-menu" className="lg:hidden mx-4 mt-2 p-6 rounded-3xl surface-glass">
                     <div className="relative">
                         {/* Scroll indicators for mobile */}
                         {mobileNavScroll.isScrollable && (
@@ -193,7 +194,7 @@ const LandingHeader = memo(() => {
                             } ${mobileNavScroll.scrollState.isScrolling ? 'is-scrolling' : ''}`}
                         >
                             {navItems.map((item) => (
-                                <Link
+                                <PrefetchLink
                                     key={item.href}
                                     to={item.href}
                                     className={`text-2xl font-bold py-2 ${
@@ -203,7 +204,7 @@ const LandingHeader = memo(() => {
                                     }`}
                                 >
                                     {t(item.labelKey)}
-                                </Link>
+                                </PrefetchLink>
                             ))}
                             <div className="flex items-center justify-between gap-2">
                                 {availableLanguages.map((language) => (

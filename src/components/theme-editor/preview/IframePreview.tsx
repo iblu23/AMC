@@ -1,0 +1,619 @@
+/**
+ * IframePreview - Live preview component using postMessage bridge
+ * 
+ * Displays the app in an iframe and communicates theme updates via postMessage.
+ * Shows connection status and provides test utilities for verifying the bridge.
+ */
+
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { useThemeConfig } from '@/contexts/ThemeConfigContext';
+import { useThemeEditorStore } from '@/store/themeEditorStore';
+import type { ThemeBridgeMessage } from '@/hooks/useThemeBridge';
+import { NAVIGATION_ITEMS, buildCSSTargetLookup, type CSSTargetLookupEntry } from '@/data/siteMapHierarchy';
+import {
+  injectCSSVariables,
+  createThemeBroadcastChannel,
+  type ThemeOrchestratorMessage,
+} from '@/utils/oklchStyleResolver';
+import {
+  Wifi,
+  WifiOff,
+  RefreshCw,
+  Monitor,
+  Smartphone,
+  Tablet,
+  TestTube2,
+  CheckCircle2,
+  XCircle,
+  Loader2,
+  Rocket,
+  Check,
+  Undo2,
+  Navigation,
+  ChevronDown,
+  Target,
+  Eye,
+  Crosshair,
+} from 'lucide-react';
+
+type Viewport = 'desktop' | 'tablet' | 'mobile';
+
+const VIEWPORT_WIDTHS: Record<Viewport, number | null> = {
+  desktop: null,
+  tablet: 768,
+  mobile: 375,
+};
+
+interface BridgeStatus {
+  connected: boolean;
+  lastUpdate: number | null;
+  lastAck: number | null;
+  updateCount: number;
+  ackCount: number;
+}
+
+export default function IframePreview() {
+  const { theme, draftTheme, isEditMode, isDraftDirty, commitDraftToSite, exitEditMode, enterEditMode } = useThemeConfig();
+  const { showBlueprint } = useThemeEditorStore();
+  const previewTheme = isEditMode ? draftTheme : theme;
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
+  const [applying, setApplying] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const [viewport, setViewport] = useState<Viewport>('desktop');
+  const [currentRoute, setCurrentRoute] = useState('/');
+  const [showNavDropdown, setShowNavDropdown] = useState(false);
+  const [bridgeStatus, setBridgeStatus] = useState<BridgeStatus>({
+    connected: false,
+    lastUpdate: null,
+    lastAck: null,
+    updateCount: 0,
+    ackCount: 0,
+  });
+  const [testResult, setTestResult] = useState<'idle' | 'testing' | 'success' | 'failed'>('idle');
+
+  // Initialize BroadcastChannel for orchestrator sync
+  useEffect(() => {
+    const channel = createThemeBroadcastChannel();
+    broadcastChannelRef.current = channel;
+    
+    if (channel) {
+      channel.onmessage = (event: MessageEvent<ThemeOrchestratorMessage>) => {
+        const message = event.data;
+        if (message.source === 'editor') {
+          switch (message.type) {
+            case 'PAGE_NAVIGATE':
+              navigateToRoute(message.payload.route);
+              break;
+            case 'SECTION_FOCUS':
+              highlightSectionInPreview(message.payload.dataBp);
+              break;
+            case 'OBJECT_HIGHLIGHT':
+              highlightObjectsInPreview(message.payload.cssTargets);
+              break;
+          }
+        }
+      };
+    }
+    
+    return () => channel?.close();
+  }, []);
+
+  // Inject CSS variables into iframe when theme changes
+  useEffect(() => {
+    if (iframeRef.current && bridgeStatus.connected) {
+      injectCSSVariables(previewTheme, iframeRef.current);
+    }
+  }, [previewTheme, bridgeStatus.connected]);
+
+  // ─── Pick Mode (uses contentDocument directly — proven to work) ─────────
+  const [pickMode, setPickMode] = useState(false);
+  const pickLookupRef = useRef(buildCSSTargetLookup());
+
+  const findMatchInDoc = useCallback((el: Element, doc: Document): CSSTargetLookupEntry | null => {
+    const lookup = pickLookupRef.current;
+    let current: Element | null = el;
+    while (current && current !== doc.documentElement) {
+      for (const entry of lookup) {
+        try { if (current.matches(entry.cssTarget)) return entry; } catch {}
+      }
+      current = current.parentElement;
+    }
+    for (const entry of lookup) {
+      try { if (el.closest(entry.cssTarget)) return entry; } catch {}
+    }
+    return null;
+  }, []);
+
+  useEffect(() => {
+    if (!pickMode) return;
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    let doc: Document | null = null;
+    let attached = false;
+    let retryTimer: ReturnType<typeof setTimeout>;
+
+    const tryAttach = () => {
+      try { doc = iframe.contentDocument; } catch { return; }
+      if (!doc?.body) { retryTimer = setTimeout(tryAttach, 300); return; }
+      attached = true;
+      doc.body.style.cursor = 'crosshair';
+
+      doc.addEventListener('mousemove', onMove, true);
+      doc.addEventListener('click', onClick, true);
+    };
+
+    const onMove = (e: MouseEvent) => {
+      if (!doc) return;
+      const match = findMatchInDoc(e.target as Element, doc);
+
+      // Remove old highlights
+      doc.querySelectorAll('.pick-highlight').forEach(el => {
+        (el as HTMLElement).style.outline = '';
+        el.classList.remove('pick-highlight');
+      });
+      // Add highlight to matched element
+      if (match) {
+        let h: Element | null = e.target as Element;
+        while (h && h !== doc.documentElement) {
+          try {
+            if (h.matches(match.cssTarget)) {
+              (h as HTMLElement).style.outline = '2px solid rgba(251,191,36,0.8)';
+              h.classList.add('pick-highlight');
+              break;
+            }
+          } catch {}
+          h = h.parentElement;
+        }
+      }
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if (!doc) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const match = findMatchInDoc(e.target as Element, doc);
+      if (match) {
+        // Select in orchestrator tree — opens the working tooltip + editor
+        window.dispatchEvent(new CustomEvent('orchestrator-pick', {
+          detail: { pageId: match.pageId, sectionId: match.sectionId, objectId: match.objectId },
+        }));
+      }
+    };
+
+    tryAttach();
+
+    return () => {
+      clearTimeout(retryTimer);
+      if (doc && attached) {
+        doc.removeEventListener('mousemove', onMove, true);
+        doc.removeEventListener('click', onClick, true);
+        doc.querySelectorAll('.pick-highlight').forEach(el => {
+          (el as HTMLElement).style.outline = '';
+          el.classList.remove('pick-highlight');
+        });
+        doc.body.style.cursor = '';
+      }
+    };
+  }, [pickMode, bridgeStatus.connected, findMatchInDoc]);
+
+  // Navigate iframe to a specific route
+  const navigateToRoute = useCallback((route: string) => {
+    if (iframeRef.current) {
+      setCurrentRoute(route);
+      iframeRef.current.src = route;
+    }
+  }, []);
+
+  // Highlight a section in the preview using data-bp attribute
+  const highlightSectionInPreview = useCallback((dataBp: string) => {
+    if (!iframeRef.current?.contentDocument) return;
+    
+    const doc = iframeRef.current.contentDocument;
+    
+    // Remove existing highlights
+    doc.querySelectorAll('.orchestrator-highlight').forEach(el => {
+      el.classList.remove('orchestrator-highlight');
+    });
+    
+    // Add highlight to matching section
+    const section = doc.querySelector(`[data-bp="${dataBp}"]`);
+    if (section) {
+      section.classList.add('orchestrator-highlight');
+      section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, []);
+
+  // Highlight specific objects in the preview
+  const highlightObjectsInPreview = useCallback((cssTargets: string[]) => {
+    if (!iframeRef.current?.contentDocument) return;
+    
+    const doc = iframeRef.current.contentDocument;
+    
+    // Remove existing object highlights
+    doc.querySelectorAll('.orchestrator-object-highlight').forEach(el => {
+      el.classList.remove('orchestrator-object-highlight');
+    });
+    
+    // Add highlight to matching objects
+    cssTargets.forEach(selector => {
+      try {
+        const elements = doc.querySelectorAll(selector);
+        elements.forEach(el => {
+          el.classList.add('orchestrator-object-highlight');
+        });
+        // Scroll to first match
+        if (elements.length > 0) {
+          elements[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } catch (e) {
+        console.warn(`[IframePreview] Invalid selector: ${selector}`);
+      }
+    });
+  }, []);
+
+  // Listen for messages from iframe
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Validate origin
+      if (event.origin !== window.location.origin) return;
+
+      const message = event.data as ThemeBridgeMessage;
+      if (!message?.type || message.source !== 'theme-preview') return;
+
+      switch (message.type) {
+        case 'APP_READY':
+          console.log('[IframePreview] Preview app ready');
+          setBridgeStatus((prev) => ({ ...prev, connected: true }));
+          break;
+
+        case 'UPDATE_ACKNOWLEDGED':
+          console.log('[IframePreview] Update acknowledged:', message.timestamp);
+          setBridgeStatus((prev) => ({
+            ...prev,
+            lastAck: message.timestamp,
+            ackCount: prev.ackCount + 1,
+          }));
+          if (testResult === 'testing') {
+            setTestResult('success');
+          }
+          break;
+
+        case 'CURRENT_STATE_RESPONSE':
+          console.log('[IframePreview] Received current state from preview');
+          break;
+
+
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
+  }, [testResult]);
+
+  // Send theme updates to iframe when preview theme changes
+  useEffect(() => {
+    if (!iframeRef.current?.contentWindow) return;
+
+    const message: ThemeBridgeMessage = {
+      type: 'THEME_UPDATE',
+      payload: previewTheme,
+      timestamp: Date.now(),
+      source: 'theme-editor',
+    };
+
+    try {
+      iframeRef.current.contentWindow.postMessage(message, window.location.origin);
+      setBridgeStatus((prev) => ({
+        ...prev,
+        lastUpdate: message.timestamp,
+        updateCount: prev.updateCount + 1,
+      }));
+    } catch (err) {
+      console.error('[IframePreview] Failed to send theme update:', err);
+    }
+  }, [previewTheme]);
+
+  // Test bridge with unique color
+  const runBridgeTest = useCallback(() => {
+    if (!iframeRef.current?.contentWindow) {
+      setTestResult('failed');
+      return;
+    }
+
+    setTestResult('testing');
+
+    // Create test theme with unique purple color (hsl(280, 50%, 50%))
+    const testMessage: ThemeBridgeMessage = {
+      type: 'THEME_UPDATE',
+      payload: {
+        ...previewTheme,
+        name: 'Bridge Test Theme',
+        colors: {
+          ...previewTheme.colors,
+          primary: { h: 280, s: 50, l: 50 }, // Test color: hsl(280, 50%, 50%)
+        },
+      },
+      timestamp: Date.now(),
+      source: 'theme-editor',
+    };
+
+    console.log('[IframePreview] Sending test THEME_UPDATE with hsl(280, 50%, 50%)');
+
+    try {
+      iframeRef.current.contentWindow.postMessage(testMessage, window.location.origin);
+      setBridgeStatus((prev) => ({
+        ...prev,
+        lastUpdate: testMessage.timestamp,
+        updateCount: prev.updateCount + 1,
+      }));
+
+      // Timeout for test result
+      setTimeout(() => {
+        setTestResult((current) => (current === 'testing' ? 'failed' : current));
+      }, 3000);
+    } catch (err) {
+      console.error('[IframePreview] Test failed:', err);
+      setTestResult('failed');
+    }
+  }, [previewTheme]);
+
+  // Reload iframe
+  const reloadPreview = useCallback(() => {
+    if (iframeRef.current) {
+      setBridgeStatus({
+        connected: false,
+        lastUpdate: null,
+        lastAck: null,
+        updateCount: 0,
+        ackCount: 0,
+      });
+      iframeRef.current.src = iframeRef.current.src;
+    }
+  }, []);
+
+  const viewportWidth = VIEWPORT_WIDTHS[viewport];
+
+  return (
+    <div className="h-full flex flex-col overflow-hidden rounded-xl border border-gray-700/50 bg-gray-900">
+      {/* Toolbar */}
+      <div className="flex items-center gap-3 px-3 py-2 bg-gray-900/80 border-b border-gray-800 shrink-0">
+        {/* Connection Status */}
+        <div className="flex items-center gap-1.5">
+          {bridgeStatus.connected ? (
+            <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+          ) : (
+            <WifiOff className="w-3.5 h-3.5 text-red-400" />
+          )}
+          <span className={`text-[10px] font-medium ${bridgeStatus.connected ? 'text-emerald-400' : 'text-red-400'}`}>
+            {bridgeStatus.connected ? 'Connected' : 'Disconnected'}
+          </span>
+        </div>
+
+        {/* Stats */}
+        <div className="flex items-center gap-2 text-[9px] text-gray-500">
+          <span>Updates: {bridgeStatus.updateCount}</span>
+          <span>Acks: {bridgeStatus.ackCount}</span>
+        </div>
+
+        <div className="w-px h-4 bg-gray-700" />
+
+        {/* Page Navigation Dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => setShowNavDropdown(!showNavDropdown)}
+            className="flex items-center gap-1.5 px-2 py-1 text-[10px] font-medium bg-gray-800 text-gray-300 rounded-md hover:bg-gray-700 transition-colors"
+          >
+            <Navigation className="w-3 h-3 text-blue-400" />
+            <span className="max-w-[100px] truncate">
+              {NAVIGATION_ITEMS.find(item => item.route === currentRoute)?.name || 'Home'}
+            </span>
+            <ChevronDown className={`w-3 h-3 transition-transform ${showNavDropdown ? 'rotate-180' : ''}`} />
+          </button>
+          
+          {showNavDropdown && (
+            <div className="absolute top-full left-0 mt-1 w-40 bg-gray-900 border border-gray-700 rounded-lg shadow-xl z-50 py-1">
+              {NAVIGATION_ITEMS.map(item => (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    navigateToRoute(item.route);
+                    setShowNavDropdown(false);
+                  }}
+                  className={`w-full flex items-center gap-2 px-3 py-1.5 text-[10px] text-left transition-colors ${
+                    currentRoute === item.route
+                      ? 'bg-blue-500/20 text-blue-300'
+                      : 'text-gray-400 hover:bg-gray-800 hover:text-gray-200'
+                  }`}
+                >
+                  <Target className="w-3 h-3" />
+                  {item.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Element Pick Mode */}
+        <button
+          onClick={() => setPickMode(p => !p)}
+          className={`flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-all ${
+            pickMode
+              ? 'bg-amber-500/30 text-amber-300 ring-1 ring-amber-500/50'
+              : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200'
+          }`}
+          title={pickMode ? 'Exit pick mode' : 'Hover over elements to inspect, click to edit'}
+        >
+          <Crosshair className="w-3 h-3" />
+          {pickMode ? 'Picking...' : 'Pick'}
+        </button>
+
+        {/* Blueprint Toggle */}
+        <button
+          className={`p-1.5 rounded transition-colors ${
+            showBlueprint ? 'bg-blue-500/20 text-blue-400' : 'text-gray-500 hover:text-gray-300'
+          }`}
+          title={showBlueprint ? 'Blueprint mode active' : 'Blueprint mode inactive'}
+        >
+          <Eye className="w-3.5 h-3.5" />
+        </button>
+
+        <div className="flex-1" />
+
+        {/* Apply to Site / Discard */}
+        {isDraftDirty && (
+          <button
+            onClick={() => {
+              exitEditMode(true);
+              setTimeout(() => enterEditMode(), 0);
+            }}
+            className="flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200 transition-colors"
+            title="Discard all unsaved changes"
+          >
+            <Undo2 className="w-3 h-3" /> Discard
+          </button>
+        )}
+        <button
+          onClick={async () => {
+            setApplying(true);
+            try {
+              await commitDraftToSite();
+              setApplied(true);
+              setTimeout(() => setApplied(false), 3000);
+            } finally {
+              setApplying(false);
+            }
+          }}
+          disabled={applying || !isDraftDirty}
+          className={`flex items-center gap-1 px-3 py-1 text-[10px] font-bold rounded-md transition-all ${
+            applied
+              ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30'
+              : isDraftDirty
+              ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-600/30 hover:shadow-blue-500/40'
+              : 'bg-gray-800 text-gray-500 cursor-not-allowed'
+          } disabled:opacity-60`}
+          title={isDraftDirty ? 'Apply changes to the live site' : 'No changes to apply'}
+        >
+          {applying ? (
+            <><Rocket className="w-3 h-3 animate-pulse" /> Applying...</>
+          ) : applied ? (
+            <><Check className="w-3 h-3" /> Applied!</>
+          ) : (
+            <><Rocket className="w-3 h-3" /> Apply to Site</>
+          )}
+        </button>
+        {isDraftDirty && (
+          <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" title="Unsaved changes" />
+        )}
+
+        <div className="w-px h-4 bg-gray-700" />
+
+        {/* Test Button */}
+        <button
+          onClick={runBridgeTest}
+          disabled={testResult === 'testing'}
+          className={`flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-colors ${
+            testResult === 'testing'
+              ? 'bg-amber-500/20 text-amber-400'
+              : testResult === 'success'
+              ? 'bg-emerald-500/20 text-emerald-400'
+              : testResult === 'failed'
+              ? 'bg-red-500/20 text-red-400'
+              : 'bg-purple-500/20 text-purple-400 hover:bg-purple-500/30'
+          }`}
+          title="Test bridge with hsl(280, 50%, 50%)"
+        >
+          {testResult === 'testing' ? (
+            <Loader2 className="w-3 h-3 animate-spin" />
+          ) : testResult === 'success' ? (
+            <CheckCircle2 className="w-3 h-3" />
+          ) : testResult === 'failed' ? (
+            <XCircle className="w-3 h-3" />
+          ) : (
+            <TestTube2 className="w-3 h-3" />
+          )}
+          {testResult === 'testing' ? 'Testing...' : testResult === 'success' ? 'Pass' : testResult === 'failed' ? 'Failed' : 'Test Bridge'}
+        </button>
+
+        {/* Viewport Selector */}
+        <div className="flex gap-0.5 bg-gray-800 rounded-md p-0.5">
+          <button
+            onClick={() => setViewport('desktop')}
+            className={`p-1.5 rounded ${viewport === 'desktop' ? 'bg-gray-700 text-gray-200' : 'text-gray-500 hover:text-gray-300'}`}
+            title="Desktop"
+          >
+            <Monitor className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => setViewport('tablet')}
+            className={`p-1.5 rounded ${viewport === 'tablet' ? 'bg-gray-700 text-gray-200' : 'text-gray-500 hover:text-gray-300'}`}
+            title="Tablet"
+          >
+            <Tablet className="w-3.5 h-3.5" />
+          </button>
+          <button
+            onClick={() => setViewport('mobile')}
+            className={`p-1.5 rounded ${viewport === 'mobile' ? 'bg-gray-700 text-gray-200' : 'text-gray-500 hover:text-gray-300'}`}
+            title="Mobile"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Reload */}
+        <button
+          onClick={reloadPreview}
+          className="p-1.5 text-gray-500 hover:text-gray-300 rounded hover:bg-gray-800"
+          title="Reload preview"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
+      {/* Iframe Container */}
+      <div className="flex-1 flex items-start justify-center overflow-hidden bg-gray-950/50 p-2">
+        <div
+          className="h-full flex flex-col transition-all duration-300 ease-out bg-white"
+          style={{
+            width: viewportWidth ? `${viewportWidth}px` : '100%',
+            maxWidth: '100%',
+            borderRadius: viewport === 'mobile' ? '20px' : viewport === 'tablet' ? '12px' : '0',
+            overflow: 'hidden',
+            border: viewportWidth ? '1px solid rgba(107, 114, 128, 0.3)' : 'none',
+          }}
+        >
+          {/* Viewport label */}
+          {viewportWidth && (
+            <div className="text-center py-1 bg-gray-900 text-[9px] text-gray-500 font-mono shrink-0">
+              {viewportWidth}px — {viewport}
+            </div>
+          )}
+
+          {/* Iframe */}
+          <iframe
+            ref={iframeRef}
+            src="/"
+            className="flex-1 w-full border-0"
+            title="Theme Preview"
+            sandbox="allow-scripts allow-same-origin"
+          />
+        </div>
+      </div>
+
+      {/* Debug Info */}
+      <div className="px-3 py-1.5 bg-gray-900/80 border-t border-gray-800 shrink-0">
+        <div className="flex items-center justify-between text-[9px] text-gray-500 font-mono">
+          <span>
+            Bridge: postMessage + BroadcastChannel | Origin: {window.location.origin}
+          </span>
+          {bridgeStatus.lastAck && (
+            <span className="text-emerald-500">
+              Last ACK: {new Date(bridgeStatus.lastAck).toLocaleTimeString()}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

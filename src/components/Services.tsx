@@ -33,7 +33,7 @@ const Services = memo(() => {
 
     const services = [
         {
-            icon: <Sparkles className="text-[#B29B89]" size={32} />,
+            icon: <Sparkles className="text-primary" size={32} />,
             key: 'plasticSurgery',
             color: 'plum',
         },
@@ -369,7 +369,7 @@ const Services = memo(() => {
     const visibleIndices = getVisibleIndices();
 
     return (
-        <section id="uslugi" className="py-12 overflow-hidden">
+        <section id="uslugi" className="py-12 overflow-hidden bg-transparent">
             <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -383,10 +383,10 @@ const Services = memo(() => {
                 className="group relative max-w-[1200px] mx-auto mb-1.5"
             >
                 {/* Layer 1: Glow effect */}
-                <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                 {/* Layer 2: Gradient border */}
-                <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                 {/* Layer 3: Main panel */}
                 <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -399,7 +399,7 @@ const Services = memo(() => {
                                     className="h-[2px] w-20 mx-auto"
                                     style={{
                                         background:
-                                            'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
+                                            'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
                                     }}
                                     initial={{ width: 0, opacity: 0 }}
                                     whileInView={{ width: 80, opacity: 1 }}
@@ -444,7 +444,7 @@ const Services = memo(() => {
                                     className="h-[2px] w-20 mx-auto"
                                     style={{
                                         background:
-                                            'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
+                                            'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
                                     }}
                                     initial={{ width: 0, opacity: 0 }}
                                     whileInView={{ width: 80, opacity: 1 }}

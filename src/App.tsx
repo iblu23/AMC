@@ -1,13 +1,17 @@
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
+import { AnimatePresence, motion } from 'framer-motion';
 import LandingHeader from './components/LandingHeader';
-import Footer from './components/Footer';
-import Partners from './components/Partners';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import PremiumBackground from './components/3d/PremiumBackground';
 import LoadingOverlay from './components/LoadingOverlay';
 import ProtectedRoute from './components/ProtectedRoute';
+import { PageSkeleton, HomeSkeleton, GallerySkeleton, AdminSkeleton } from './components/SkeletonLoader';
+
+// Lazy load heavy shell components to keep initial bundle lean
+const PremiumBackground = lazy(() => import('./components/3d/PremiumBackground'));
+const Partners = lazy(() => import('./components/Partners'));
+const Footer = lazy(() => import('./components/Footer'));
 
 // Lazy load all pages for better code splitting
 const Home = lazy(() => import('./pages/Home'));
@@ -25,6 +29,30 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const BookingPage = lazy(() => import('./pages/Booking'));
 const Consultation = lazy(() => import('./pages/Consultation'));
 const ThemeEditor = lazy(() => import('./pages/ThemeEditor'));
+
+// Hardware-accelerated page transition variants (transform + opacity only, zero reflow)
+const pageVariants = {
+    initial: {
+        opacity: 0,
+        y: 8,
+    },
+    animate: {
+        opacity: 1,
+        y: 0,
+        transition: {
+            duration: 0.3,
+            ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
+        },
+    },
+    exit: {
+        opacity: 0,
+        y: -8,
+        transition: {
+            duration: 0.2,
+            ease: [0.4, 0, 1, 1] as [number, number, number, number],
+        },
+    },
+};
 
 // React 19 optimizes this automatically
 const ScrollToTop = () => {
@@ -71,7 +99,7 @@ function ConditionalHeader() {
     return <LandingHeader />;
 }
 
-// Component to conditionally render Partners and Footer
+// Component to conditionally render Partners and Footer (lazy-loaded, non-blocking)
 function PublicContent({ children }: { children: React.ReactNode }) {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
@@ -80,9 +108,106 @@ function PublicContent({ children }: { children: React.ReactNode }) {
     return (
         <>
             {children}
-            {!isAdminRoute && !isThemeEditor && <Partners />}
-            {!isAdminRoute && !isThemeEditor && <Footer />}
+            {!isAdminRoute && !isThemeEditor && (
+                <Suspense fallback={null}>
+                    <Partners />
+                </Suspense>
+            )}
+            {!isAdminRoute && !isThemeEditor && (
+                <Suspense fallback={null}>
+                    <Footer />
+                </Suspense>
+            )}
         </>
+    );
+}
+
+// Route-specific skeleton fallback selector
+function getRouteSkeleton(pathname: string) {
+    if (pathname === '/') return <HomeSkeleton />;
+    if (pathname === '/galeria') return <GallerySkeleton />;
+    if (pathname.startsWith('/admin')) return <AdminSkeleton />;
+    return <PageSkeleton />;
+}
+
+// Animated routes wrapper using AnimatePresence for seamless page transitions
+function AnimatedRoutes() {
+    const location = useLocation();
+    const isThemeEditor = location.pathname === '/theme-editor';
+
+    // ThemeEditor uses position:fixed and must render outside motion.div
+    // because transform on a parent creates a new containing block for fixed children
+    if (isThemeEditor) {
+        return (
+            <ErrorBoundary
+                resetOnPropsChange={true}
+                onError={(error, errorInfo) => {
+                    console.error('Route Error Boundary:', { error, errorInfo });
+                }}
+            >
+                <Suspense fallback={getRouteSkeleton(location.pathname)}>
+                    <ThemeEditor />
+                </Suspense>
+            </ErrorBoundary>
+        );
+    }
+
+    return (
+        <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+                key={location.pathname}
+                variants={pageVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                style={{ willChange: 'opacity, transform', backfaceVisibility: 'hidden' }}
+            >
+                <ErrorBoundary
+                    resetOnPropsChange={true}
+                    onError={(error, errorInfo) => {
+                        console.error('Route Error Boundary:', { error, errorInfo });
+                    }}
+                >
+                    <Suspense fallback={getRouteSkeleton(location.pathname)}>
+                        <PublicContent>
+                            <Routes location={location}>
+                                {/* Admin routes - clean layout without header/footer */}
+                                <Route path="/admin/login" element={<AdminLogin />} />
+                                <Route
+                                    path="/admin"
+                                    element={
+                                        <ProtectedRoute>
+                                            <AdminDashboard />
+                                        </ProtectedRoute>
+                                    }
+                                />
+
+                                {/* Public routes - with header/footer */}
+                                <Route path="/" element={<Home />} />
+                                <Route path="/nasze-centrum" element={<OurCenter />} />
+                                <Route path="/zespol" element={<StaffPage />} />
+                                <Route path="/zabiegi" element={<Procedures />} />
+                                <Route
+                                    path="/dla-pacjentow"
+                                    element={<ForPatients />}
+                                />
+                                <Route path="/cennik" element={<PriceList />} />
+                                <Route path="/aktualnosci" element={<NewsPage />} />
+                                <Route path="/galeria" element={<Gallery />} />
+                                <Route path="/kontakt" element={<Contact />} />
+                                <Route path="/api-demo" element={<ApiDemo />} />
+                                <Route path="/rezerwacja" element={<BookingPage />} />
+                                <Route path="/konsultacja" element={<Consultation />} />
+                                <Route path="/konsultacje" element={<Consultation />} />
+
+                                {/* Fallback */}
+                                <Route path="*" element={<Home />} />
+                            </Routes>
+                        </PublicContent>
+                    </Suspense>
+                </ErrorBoundary>
+            </motion.div>
+        </AnimatePresence>
     );
 }
 
@@ -138,62 +263,26 @@ function App() {
                     <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
                         <ErrorBoundary
                             fallback={
-                                <div className="fixed inset-0 -z-10 bg-gradient-to-br from-[#d5c8bc] via-[#e0d5cc] to-[#ffffff] overflow-hidden">
-                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#B29B89_0%,transparent_50%)] opacity-30"></div>
+                                <div className="fixed inset-0 -z-10 bg-gradient-to-br from-accent via-muted to-background overflow-hidden">
+                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary))_0%,transparent_50%)] opacity-30"></div>
                                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40"></div>
                                 </div>
                             }
                         >
-                            <PremiumBackground />
+                            <Suspense
+                                fallback={
+                                    <div className="fixed inset-0 -z-10 bg-gradient-to-br from-accent via-muted to-background overflow-hidden">
+                                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary))_0%,transparent_50%)] opacity-30"></div>
+                                        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40"></div>
+                                    </div>
+                                }
+                            >
+                                <PremiumBackground />
+                            </Suspense>
                         </ErrorBoundary>
                         <ConditionalHeader />
                         <main id="main-content" tabIndex={-1} className="relative z-10">
-                            <ErrorBoundary
-                                resetOnPropsChange={true}
-                                onError={(error, errorInfo) => {
-                                    // Enhanced error reporting for production
-                                    console.error('App Error Boundary:', { error, errorInfo });
-                                }}
-                            >
-                                <Suspense fallback={<LoadingOverlay />}>
-                                    <PublicContent>
-                                        <Routes>
-                                            {/* Admin routes - clean layout without header/footer */}
-                                            <Route path="/admin/login" element={<AdminLogin />} />
-                                            <Route
-                                                path="/admin"
-                                                element={
-                                                    <ProtectedRoute>
-                                                        <AdminDashboard />
-                                                    </ProtectedRoute>
-                                                }
-                                            />
-
-                                            {/* Public routes - with header/footer */}
-                                            <Route path="/" element={<Home />} />
-                                            <Route path="/nasze-centrum" element={<OurCenter />} />
-                                            <Route path="/zespol" element={<StaffPage />} />
-                                            <Route path="/zabiegi" element={<Procedures />} />
-                                            <Route
-                                                path="/dla-pacjentow"
-                                                element={<ForPatients />}
-                                            />
-                                            <Route path="/cennik" element={<PriceList />} />
-                                            <Route path="/aktualnosci" element={<NewsPage />} />
-                                            <Route path="/galeria" element={<Gallery />} />
-                                            <Route path="/kontakt" element={<Contact />} />
-                                            <Route path="/api-demo" element={<ApiDemo />} />
-                                            <Route path="/rezerwacja" element={<BookingPage />} />
-                                            <Route path="/konsultacja" element={<Consultation />} />
-                                            <Route path="/konsultacje" element={<Consultation />} />
-                                            <Route path="/theme-editor" element={<ThemeEditor />} />
-
-                                            {/* Fallback */}
-                                            <Route path="*" element={<Home />} />
-                                        </Routes>
-                                    </PublicContent>
-                                </Suspense>
-                            </ErrorBoundary>
+                            <AnimatedRoutes />
                         </main>
                     </div>
                 </BrowserRouter>

@@ -1,25 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { usePriceList } from '../hooks/useApi';
+import SectionIntroBackground from './SectionIntroBackground';
 
 const Pricing = () => {
     const { t } = useTranslation();
     const { data: prices, loading, error } = usePriceList();
 
     return (
-        <section id="cennik" className="py-6 bg-background relative">
+        <section id="cennik" className="py-6 bg-transparent relative">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 {/* Intro & Mission Section */}
-                <section className="relative pt-12 pb-16 overflow-visible">
-                    {/* Background Decorations - Copied from Hero */}
-                    <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-                        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full animate-pulse" />
-                        <div
-                            className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-[#d7c1e4]/20 blur-[120px] rounded-full animate-pulse"
-                            style={{ animationDelay: '2s' }}
-                        />
-                    </div>
-
+                <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
+                    <SectionIntroBackground pageKey="price-list" />
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         <motion.div
                             className="relative group w-full"
@@ -34,10 +27,10 @@ const Pricing = () => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                             {/* Layer 2: Gradient border */}
-                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                             {/* Layer 3: Main panel */}
                             <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -50,7 +43,7 @@ const Pricing = () => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
+                                                        'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}
@@ -76,7 +69,7 @@ const Pricing = () => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
+                                                        'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}

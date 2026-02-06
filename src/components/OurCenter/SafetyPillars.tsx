@@ -15,9 +15,9 @@ const SafetyPillars = () => {
     const safetyPillars = useMemo<SafetyPillar[]>(
         () => [
             { icon: <Droplets className="text-emerald-500" size={32} />, key: 'sanitary' },
-            { icon: <UserCheck className="text-[#B29B89]" size={32} />, key: 'verification' },
+            { icon: <UserCheck className="text-primary" size={32} />, key: 'verification' },
             { icon: <BedDouble className="text-rose-500" size={32} />, key: 'isolation' },
-            { icon: <Stethoscope className="text-[#B29B89]" size={32} />, key: 'staff' },
+            { icon: <Stethoscope className="text-primary" size={32} />, key: 'staff' },
             { icon: <Microscope className="text-amber-500" size={32} />, key: 'diagnostics' },
         ],
         []

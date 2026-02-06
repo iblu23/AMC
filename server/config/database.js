@@ -337,6 +337,55 @@ try {
 
     CREATE INDEX IF NOT EXISTS idx_site_settings_key ON site_settings(setting_key);
 
+    -- Gallery sections table (Zespół, Akademia chirurgii plastycznej, Wnętrza AMC)
+    CREATE TABLE IF NOT EXISTS gallery_sections (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      section_key TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      description TEXT,
+      order_index INTEGER DEFAULT 0,
+      is_active INTEGER DEFAULT 1,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- Gallery section photos table
+    CREATE TABLE IF NOT EXISTS gallery_section_photos (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      section_key TEXT NOT NULL,
+      filename TEXT NOT NULL,
+      original_name TEXT NOT NULL,
+      url TEXT NOT NULL,
+      alt_text TEXT,
+      order_index INTEGER DEFAULT 0,
+      size INTEGER,
+      mime_type TEXT,
+      width INTEGER,
+      height INTEGER,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (section_key) REFERENCES gallery_sections(section_key) ON DELETE CASCADE
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_section ON gallery_section_photos(section_key);
+    CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_order ON gallery_section_photos(section_key, order_index);
+
+    -- Section background images (one per page intro section)
+    CREATE TABLE IF NOT EXISTS section_backgrounds (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      page_key TEXT UNIQUE NOT NULL,
+      filename TEXT NOT NULL,
+      original_name TEXT NOT NULL,
+      url TEXT NOT NULL,
+      size INTEGER,
+      mime_type TEXT,
+      width INTEGER,
+      height INTEGER,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_section_backgrounds_page ON section_backgrounds(page_key);
+
     -- Create indexes for better performance
     CREATE INDEX IF NOT EXISTS idx_news_slug ON news(slug);
     CREATE INDEX IF NOT EXISTS idx_news_published ON news(is_published, published_at);
@@ -393,6 +442,21 @@ try {
     );
 
     console.log('Default services seeded');
+  }
+
+  // Seed default gallery sections if empty
+  const gallerySectionsCount = db.prepare('SELECT COUNT(*) as count FROM gallery_sections').get().count;
+  if (gallerySectionsCount === 0) {
+    console.log('Seeding default gallery sections...');
+    const insertSection = db.prepare(`
+      INSERT INTO gallery_sections (section_key, title, description, order_index, is_active)
+      VALUES (?, ?, ?, ?, 1)
+    `);
+    insertSection.run('home_team', 'Zespół (Strona główna)', 'Zdjęcia zespołu na stronie głównej', 0);
+    insertSection.run('team', 'Zespół (Galeria)', 'Nasz zespół specjalistów w galerii', 1);
+    insertSection.run('academy', 'Akademia chirurgii plastycznej', 'Akademia chirurgii plastycznej AMC', 2);
+    insertSection.run('interiors', 'Wnętrza AMC', 'Wnętrza Art Medical Center', 3);
+    console.log('Default gallery sections seeded');
   }
 
   // Migration: Add consultation_status column if it doesn't exist

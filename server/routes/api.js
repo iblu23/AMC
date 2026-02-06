@@ -16,6 +16,8 @@ import proceduresRoutes from './procedures.js';
 import patientsRoutes from './patients.js';
 import dashboardRoutes from './dashboard.js';
 import settingsRoutes from './settings.js';
+import gallerySectionsRoutes from './gallerySections.js';
+import sectionBackgroundsRoutes from './sectionBackgrounds.js';
 
 const router = express.Router();
 
@@ -38,6 +40,8 @@ router.use('/procedures', proceduresRoutes);
 router.use('/patients', patientsRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/settings', settingsRoutes);
+router.use('/gallery-sections', gallerySectionsRoutes);
+router.use('/section-backgrounds', sectionBackgroundsRoutes);
 
 // API info endpoint
 router.get('/', authorizeGetApiInfo, enforceAuth, apiController.getApiInfo);

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '../services/adminApi';
+import SectionIntroBackground from '../components/SectionIntroBackground';
 
 type BookingStep = 'specialist' | 'calendar' | 'time' | 'form' | 'confirmation';
 
@@ -254,11 +255,13 @@ export default function Consultation() {
     };
 
     return (
-        <div className="min-h-screen pt-32 pb-20 px-4">
+        <div className="min-h-screen pt-32 pb-20 px-4 bg-transparent">
             <div className="max-w-6xl mx-auto">
                 {/* Header - 4 Layer Panel Style */}
+                <section className="relative mb-12">
+                <SectionIntroBackground pageKey="consultation" />
                 <motion.div
-                    className="relative group mb-12"
+                    className="relative group z-10"
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -269,10 +272,10 @@ export default function Consultation() {
                     }}
                 >
                     {/* Layer 1: Glow effect */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                     {/* Layer 2: Gradient border */}
-                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                     {/* Layer 3: Main panel */}
                     <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -285,7 +288,7 @@ export default function Consultation() {
                                         className="h-[2px] w-20 mx-auto"
                                         style={{
                                             background:
-                                                'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
+                                                'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
                                         }}
                                         initial={{ width: 0, opacity: 0 }}
                                         animate={{ width: 80, opacity: 1 }}
@@ -311,7 +314,7 @@ export default function Consultation() {
                                         className="h-[2px] w-20 mx-auto"
                                         style={{
                                             background:
-                                                'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
+                                                'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
                                         }}
                                         initial={{ width: 0, opacity: 0 }}
                                         animate={{ width: 80, opacity: 1 }}
@@ -338,6 +341,7 @@ export default function Consultation() {
                         </div>
                     </div>
                 </motion.div>
+                </section>
 
                 {/* Progress Steps */}
                 <div className="flex items-center justify-center mb-12 flex-wrap gap-y-2">
@@ -406,7 +410,7 @@ export default function Consultation() {
                             exit={{ opacity: 0, x: -20 }}
                             className="max-w-3xl mx-auto bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
                         >
-                            <div className="bg-gradient-to-r from-primary via-[#B29B89] to-accent text-white px-6 py-5">
+                            <div className="bg-gradient-to-r from-primary via-warm to-accent text-white px-6 py-5">
                                 <h2 className="text-xl font-bold flex items-center gap-2 justify-center font-display">
                                     <User size={24} />
                                     {t('consultation.specialist.title', 'Wybierz specjalistę AMC')}
@@ -514,7 +518,7 @@ export default function Consultation() {
                             exit={{ opacity: 0, x: -20 }}
                             className="max-w-3xl mx-auto bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
                         >
-                            <div className="bg-gradient-to-r from-primary via-[#B29B89] to-accent text-white px-6 py-5">
+                            <div className="bg-gradient-to-r from-primary via-warm to-accent text-white px-6 py-5">
                                 <button
                                     onClick={() => setStep('specialist')}
                                     className="flex items-center gap-1 text-white/80 hover:text-white mb-3 transition-colors"
@@ -685,7 +689,7 @@ export default function Consultation() {
                             exit={{ opacity: 0, x: -20 }}
                             className="max-w-3xl mx-auto bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
                         >
-                            <div className="bg-gradient-to-r from-primary via-[#B29B89] to-accent text-white px-6 py-5">
+                            <div className="bg-gradient-to-r from-primary via-warm to-accent text-white px-6 py-5">
                                 <button
                                     onClick={() => setStep('calendar')}
                                     className="flex items-center gap-1 text-white/80 hover:text-white mb-3 transition-colors"
@@ -784,7 +788,7 @@ export default function Consultation() {
                             exit={{ opacity: 0, x: -20 }}
                             className="max-w-xl mx-auto bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden"
                         >
-                            <div className="bg-gradient-to-r from-primary via-[#B29B89] to-accent text-white px-6 py-5">
+                            <div className="bg-gradient-to-r from-primary via-warm to-accent text-white px-6 py-5">
                                 <button
                                     onClick={() => setStep('time')}
                                     className="flex items-center gap-1 text-white/80 hover:text-white mb-3 transition-colors"

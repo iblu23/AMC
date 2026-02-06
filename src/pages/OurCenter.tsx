@@ -5,7 +5,7 @@ import News from '../components/News';
 
 const OurCenter = () => {
     return (
-        <div className="pt-32 pb-24 bg-background min-h-screen">
+        <div className="pt-32 pb-24 bg-transparent min-h-screen">
             <div className="mb-10">
                 <OurCenterContent />
             </div>

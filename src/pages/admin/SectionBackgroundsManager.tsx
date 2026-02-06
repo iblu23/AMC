@@ -1,0 +1,187 @@
+import { useState, useEffect, useRef } from 'react';
+import { adminApi } from '../../services/adminApi';
+import type { SectionBackground } from '../../services/adminApi';
+import { Upload, Trash2, Image as ImageIcon } from 'lucide-react';
+
+const PAGE_KEYS = [
+    { key: 'contact', label: 'Kontakt', description: 'Tło sekcji intro na stronie kontaktowej' },
+    { key: 'gallery', label: 'Galeria', description: 'Tło sekcji intro na stronie galerii' },
+    { key: 'booking', label: 'Rezerwacja', description: 'Tło sekcji intro na stronie rezerwacji' },
+    { key: 'consultation', label: 'Konsultacja', description: 'Tło sekcji intro na stronie konsultacji' },
+    { key: 'for-patients', label: 'Dla Pacjentów', description: 'Tło sekcji intro na stronie dla pacjentów' },
+    { key: 'news', label: 'Aktualności', description: 'Tło sekcji intro na stronie aktualności' },
+    { key: 'our-center', label: 'Nasze Centrum', description: 'Tło sekcji intro na stronie naszego centrum' },
+    { key: 'price-list', label: 'Cennik', description: 'Tło sekcji intro na stronie cennika' },
+    { key: 'procedures', label: 'Zabiegi', description: 'Tło sekcji intro na stronie zabiegów' },
+    { key: 'staff', label: 'Zespół', description: 'Tło sekcji intro na stronie zespołu' },
+];
+
+function getBackgroundUrl(url: string): string {
+    if (url.startsWith('http')) return url;
+    return url.startsWith('/') ? url : `/${url}`;
+}
+
+interface BackgroundCardProps {
+    pageKey: string;
+    label: string;
+    description: string;
+    background: SectionBackground | null;
+    onRefresh: () => void;
+}
+
+function BackgroundCard({ pageKey, label, description, background, onRefresh }: BackgroundCardProps) {
+    const [uploading, setUploading] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setUploading(true);
+        try {
+            await adminApi.uploadSectionBackground(pageKey, file);
+            onRefresh();
+        } catch (error) {
+            console.error('Upload failed:', error);
+            alert('Nie udało się przesłać zdjęcia');
+        } finally {
+            setUploading(false);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!confirm('Czy na pewno chcesz usunąć to zdjęcie tła?')) return;
+
+        try {
+            await adminApi.deleteSectionBackground(pageKey);
+            onRefresh();
+        } catch (error) {
+            console.error('Delete failed:', error);
+            alert('Nie udało się usunąć zdjęcia');
+        }
+    };
+
+    return (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="p-4 flex items-start gap-4">
+                {/* Preview */}
+                <div className="w-32 h-20 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0">
+                    {background ? (
+                        <img
+                            src={getBackgroundUrl(background.url)}
+                            alt={`Tło ${label}`}
+                            className="w-full h-full object-cover"
+                        />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center">
+                            <ImageIcon size={24} className="text-gray-300" />
+                        </div>
+                    )}
+                </div>
+
+                {/* Info */}
+                <div className="flex-1 min-w-0">
+                    <h4 className="text-sm font-semibold text-gray-900">{label}</h4>
+                    <p className="text-xs text-gray-500 mt-0.5">{description}</p>
+                    {background && (
+                        <p className="text-xs text-gray-400 mt-1 truncate">
+                            {background.original_name} · {Math.round((background.size || 0) / 1024)} KB
+                        </p>
+                    )}
+                </div>
+
+                {/* Actions */}
+                <div className="flex items-center gap-2 flex-shrink-0">
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*"
+                        onChange={handleUpload}
+                        className="hidden"
+                    />
+                    <button
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={uploading}
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 text-white text-xs rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                    >
+                        <Upload size={14} />
+                        {uploading ? 'Przesyłanie...' : background ? 'Zmień' : 'Dodaj'}
+                    </button>
+                    {background && (
+                        <button
+                            onClick={handleDelete}
+                            className="p-1.5 bg-red-500/90 text-white rounded-lg hover:bg-red-600 transition-colors"
+                            title="Usuń tło"
+                        >
+                            <Trash2 size={14} />
+                        </button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default function SectionBackgroundsManager() {
+    const [backgrounds, setBackgrounds] = useState<SectionBackground[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    const loadBackgrounds = async () => {
+        try {
+            setLoading(true);
+            const response = await adminApi.getSectionBackgrounds();
+            if (response.data) {
+                setBackgrounds(response.data);
+            }
+        } catch (error) {
+            console.error('Failed to load section backgrounds:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        loadBackgrounds();
+    }, []);
+
+    const getBackground = (pageKey: string): SectionBackground | null => {
+        return backgrounds.find(b => b.page_key === pageKey) || null;
+    };
+
+    if (loading) {
+        return (
+            <div className="flex justify-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+            </div>
+        );
+    }
+
+    return (
+        <div className="space-y-4">
+            <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                <h3 className="text-lg font-semibold text-indigo-900 mb-1">
+                    Zdjęcia Tła Sekcji Intro
+                </h3>
+                <p className="text-sm text-indigo-700">
+                    Zarządzaj zdjęciami tła wyświetlanymi za nagłówkiem na każdej podstronie (oprócz strony głównej)
+                </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {PAGE_KEYS.map(({ key, label, description }) => (
+                    <BackgroundCard
+                        key={key}
+                        pageKey={key}
+                        label={label}
+                        description={description}
+                        background={getBackground(key)}
+                        onRefresh={loadBackgrounds}
+                    />
+                ))}
+            </div>
+        </div>
+    );
+}

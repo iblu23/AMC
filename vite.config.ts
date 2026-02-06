@@ -107,15 +107,10 @@ export default defineConfig({
                         return 'vendor';
                     }
 
-                    // App chunks
-                    if (id.includes('/src/components/3D/')) {
+                    // App chunks - only group 3D components (heavy, shared)
+                    // Do NOT group pages or general components — let lazy() create per-route chunks
+                    if (id.includes('/src/components/3d/') || id.includes('/src/components/3D/')) {
                         return '3d-components';
-                    }
-                    if (id.includes('/src/components/')) {
-                        return 'components';
-                    }
-                    if (id.includes('/src/pages/')) {
-                        return 'pages';
                     }
 
                     return undefined;

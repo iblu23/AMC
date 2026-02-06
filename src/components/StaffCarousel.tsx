@@ -14,24 +14,6 @@ interface StaffCarouselProps {
     onSelectStaff: (member: StaffMember) => void;
 }
 
-// Project theme colors - warm medical aesthetic
-const THEME = {
-    primary: '#B29B89', // Primary warm
-    primaryLight: '#c4ad9d', // Light warm accent
-    primaryDark: '#8a7568', // Dark warm
-    accent: '#d5c8bc', // Soft warm accent
-    warm: '#B29B89', // Warm taupe accent
-    teal: '#7fb2a8', // Teal accent
-    glow: 'rgba(178, 155, 137, 0.5)', // Primary glow
-    glowWarm: 'rgba(178, 155, 137, 0.4)', // Warm accent glow
-    glowLight: 'rgba(196, 173, 157, 0.4)', // Light accent glow
-    border: 'rgba(178, 155, 137, 0.6)', // Border color
-    bg: '#faf8f6', // Light background
-    bgDark: '#1a1815', // Dark background
-    textLight: '#fff',
-    textDark: '#2d2a26',
-    textMuted: '#8b8578',
-};
 
 // Premium portrait card with aspect ratio change effect
 const PortraitCard = ({
@@ -99,7 +81,7 @@ const PortraitCard = ({
                     height: '27rem',
                     borderRadius: '1.5rem',
                     padding: '0.4rem',
-                    background: THEME.bg,
+                    background: 'hsl(var(--background))',
                     overflow: 'hidden',
                     position: 'relative',
                 }}
@@ -115,7 +97,7 @@ const PortraitCard = ({
                 {/* Card inner content */}
                 <div
                     className="relative rounded-[1.25rem] overflow-hidden h-full z-10"
-                    style={{ background: THEME.bg }}
+                    style={{ background: 'hsl(var(--background))' }}
                 >
                     {/* Backdrop blur panel at bottom */}
                     <div
@@ -154,7 +136,7 @@ const PortraitCard = ({
                         <h2
                             className="font-script text-xl font-semibold m-0 mb-2 transition-all duration-300"
                             style={{
-                                color: isHovered ? THEME.textDark : THEME.textLight,
+                                color: isHovered ? 'hsl(var(--foreground))' : '#fff',
                                 opacity: isHovered ? 1 : 0,
                                 transform: isHovered ? 'translateY(0)' : 'translateY(-200%)',
                                 marginBottom: isHovered ? '0.5rem' : '1rem',
@@ -167,7 +149,7 @@ const PortraitCard = ({
                         <p
                             className="text-sm leading-snug m-0 transition-all duration-300"
                             style={{
-                                color: THEME.textMuted,
+                                color: 'hsl(var(--muted-foreground))',
                                 opacity: isHovered ? 1 : 0,
                                 transform: isHovered ? 'translateY(0)' : 'translateY(100%)',
                                 transitionDelay: isHovered ? '0.1s' : '0s',
@@ -186,7 +168,7 @@ const PortraitCard = ({
                             }}
                         >
                             {/* Tag/specialty indicator */}
-                            <span className="text-xs font-medium" style={{ color: THEME.primary }}>
+                            <span className="text-xs font-medium" style={{ color: 'hsl(var(--primary))' }}>
                                 {member.isArturSliwinski ? 'Dyrektor' : 'Specjalista'}
                             </span>
 
@@ -194,16 +176,16 @@ const PortraitCard = ({
                             <button
                                 className="relative px-4 py-2 rounded-full text-sm font-medium transition-colors duration-200"
                                 style={{
-                                    background: THEME.accent,
-                                    color: THEME.textDark,
+                                    background: 'hsl(var(--accent))',
+                                    color: 'hsl(var(--foreground))',
                                     border: 'none',
                                     cursor: 'pointer',
                                 }}
                                 onMouseEnter={(e) => {
-                                    e.currentTarget.style.background = THEME.primaryLight;
+                                    e.currentTarget.style.background = 'hsl(var(--accent))';
                                 }}
                                 onMouseLeave={(e) => {
-                                    e.currentTarget.style.background = THEME.accent;
+                                    e.currentTarget.style.background = 'hsl(var(--accent))';
                                 }}
                             >
                                 <span className="flex items-center gap-1">
@@ -226,7 +208,7 @@ const PortraitCard = ({
                     <div
                         className="absolute inset-0 pointer-events-none rounded-[1.1rem] transition-opacity duration-300"
                         style={{
-                            background: `radial-gradient(ellipse at center, transparent 40%, ${THEME.primaryDark}60 100%)`,
+                            background: 'radial-gradient(ellipse at center, transparent 40%, rgba(var(--muted-foreground-rgb), 0.38) 100%)',
                             opacity: isHovered ? 0 : 1,
                         }}
                     />
@@ -235,20 +217,20 @@ const PortraitCard = ({
                     <div
                         className="absolute bottom-0 left-0 right-0 p-4 text-center transition-opacity duration-300 pointer-events-none"
                         style={{
-                            background: `linear-gradient(to top, ${THEME.primaryDark}cc 0%, transparent 100%)`,
+                            background: 'linear-gradient(to top, rgba(var(--muted-foreground-rgb), 0.8) 0%, transparent 100%)',
                             opacity: isHovered ? 0 : 1,
                         }}
                     >
                         <h3
                             className="font-script text-lg font-semibold"
-                            style={{ color: THEME.textLight }}
+                            style={{ color: '#fff' }}
                         >
                             {member.name}
                         </h3>
                         <p
                             className="text-sm mt-1"
                             style={{
-                                background: `linear-gradient(90deg, ${THEME.primaryLight}, ${THEME.accent})`,
+                                background: 'linear-gradient(90deg, hsl(var(--accent)), hsl(var(--primary)))',
                                 WebkitBackgroundClip: 'text',
                                 WebkitTextFillColor: 'transparent',
                                 backgroundClip: 'text',
@@ -264,7 +246,7 @@ const PortraitCard = ({
                     className="absolute inset-0 rounded-[1.5rem] -z-10 transition-all duration-500"
                     style={{
                         boxShadow: isHovered
-                            ? `0 25px 50px -12px ${THEME.glow}, 0 15px 30px -8px ${THEME.glowLight}`
+                            ? '0 25px 50px -12px rgba(var(--primary-rgb), 0.5), 0 15px 30px -8px rgba(var(--accent-rgb), 0.4)'
                             : '0 10px 30px -10px rgba(0, 0, 0, 0.2)',
                     }}
                 />
@@ -275,7 +257,7 @@ const PortraitCard = ({
 
 export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps) => {
     return (
-        <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12">
+        <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12 bg-transparent">
             {/* CSS for conic gradient border animation - matching hero icons */}
             <style>{`
                 @property --staff-gradient-angle {
@@ -291,31 +273,31 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                 
                 .staff-card-border {
                     background: conic-gradient(from var(--staff-gradient-angle),
-                        rgba(178, 155, 137, 0.2) 0deg,
+                        rgba(var(--primary-rgb), 0.2) 0deg,
                         rgba(255, 255, 255, 0.95) 40deg,
-                        rgba(178, 155, 137, 0.3) 80deg,
-                        rgba(178, 155, 137, 0.2) 120deg,
+                        rgba(var(--primary-rgb), 0.3) 80deg,
+                        rgba(var(--primary-rgb), 0.2) 120deg,
                         rgba(255, 255, 255, 0.95) 160deg,
-                        rgba(178, 155, 137, 0.3) 200deg,
-                        rgba(178, 155, 137, 0.2) 240deg,
+                        rgba(var(--primary-rgb), 0.3) 200deg,
+                        rgba(var(--primary-rgb), 0.2) 240deg,
                         rgba(255, 255, 255, 0.95) 280deg,
-                        rgba(178, 155, 137, 0.3) 320deg,
-                        rgba(178, 155, 137, 0.2) 360deg);
+                        rgba(var(--primary-rgb), 0.3) 320deg,
+                        rgba(var(--primary-rgb), 0.2) 360deg);
                     animation: staffBorderSpin 6.2s linear infinite;
                 }
                 
                 .dark .staff-card-border {
                     background: conic-gradient(from var(--staff-gradient-angle),
-                        rgba(196, 173, 157, 0.3) 0deg,
+                        rgba(var(--accent-rgb), 0.3) 0deg,
                         rgba(255, 255, 255, 0.8) 40deg,
-                        rgba(178, 155, 137, 0.4) 80deg,
-                        rgba(196, 173, 157, 0.3) 120deg,
+                        rgba(var(--primary-rgb), 0.4) 80deg,
+                        rgba(var(--accent-rgb), 0.3) 120deg,
                         rgba(255, 255, 255, 0.8) 160deg,
-                        rgba(178, 155, 137, 0.4) 200deg,
-                        rgba(196, 173, 157, 0.3) 240deg,
+                        rgba(var(--primary-rgb), 0.4) 200deg,
+                        rgba(var(--accent-rgb), 0.3) 240deg,
                         rgba(255, 255, 255, 0.8) 280deg,
-                        rgba(178, 155, 137, 0.4) 320deg,
-                        rgba(196, 173, 157, 0.3) 360deg);
+                        rgba(var(--primary-rgb), 0.4) 320deg,
+                        rgba(var(--accent-rgb), 0.3) 360deg);
                 }
                 
                 .premium-staff-card {
