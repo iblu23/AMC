@@ -748,6 +748,393 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     read: (t) => t.colors.mutedForeground,
     write: (p, v) => ({ ...p, colors: { ...p.colors, mutedForeground: v } }),
   },
+  // ── Our Center: Intro & Mission ──────────────────────────────────────────
+  '--center-intro-glow-bg': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--center-intro-border-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--center-intro-panel-bg': {
+    read: (t) => t.surfaces.glassmorphism.tintColor,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
+  },
+  '--center-intro-line-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-center-intro-title': {
+    read: (t) => t.typography?.headingColor || t.colors.foreground,
+    write: (p, v) => ({ ...p, typography: { ...p.typography, headingColor: v } }),
+  },
+  '--text-center-intro-subtitle': {
+    read: (t) => t.typography?.bodyColor || t.colors.mutedForeground,
+    write: (p, v) => ({ ...p, typography: { ...p.typography, bodyColor: v } }),
+  },
+  '--center-intro-line-bottom-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--center-intro-shimmer-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  // ── Our Center: Video & Safety Pillars ───────────────────────────────────
+  '--video-header-panel-bg': {
+    read: (t) => t.surfaces.glassmorphism.tintColor,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
+  },
+  '--video-glow-bg': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--video-border': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--video-shadow': {
+    read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
+    write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
+  },
+  '--pillar-card-bg': {
+    read: (t) => t.colors.card,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, card: v } }),
+  },
+  '--pillar-card-ring': {
+    read: (t) => t.colors.border,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, border: v } }),
+  },
+  '--pillar-icon-bg': {
+    read: (t) => t.colors.muted,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, muted: v } }),
+  },
+  '--pillar-icon-ring': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--pillar-icon-glow': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-pillar-title': {
+    read: (t) => t.colors.foreground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
+  },
+  '--text-pillar-desc': {
+    read: (t) => t.colors.mutedForeground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, mutedForeground: v } }),
+  },
+  '--pillar-overlay-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  // ── Our Center: Facility Stats ───────────────────────────────────────────
+  '--stat-card-bg': {
+    read: (t) => t.colors.card,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, card: v } }),
+  },
+  '--stat-card-border': {
+    read: (t) => t.colors.border,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, border: v } }),
+  },
+  '--stat-card-shadow': {
+    read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
+    write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
+  },
+  '--stat-value-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-stat-label': {
+    read: (t) => t.colors.mutedForeground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, mutedForeground: v } }),
+  },
+  '--stat-overlay-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  // ── Our Center: Technology Features ──────────────────────────────────────
+  '--tech-header-glow-bg': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--tech-header-border-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--tech-header-panel-bg': {
+    read: (t) => t.surfaces.glassmorphism.tintColor,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
+  },
+  '--tech-line-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-tech-tag': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-tech-title': {
+    read: (t) => t.typography?.headingColor || t.colors.foreground,
+    write: (p, v) => ({ ...p, typography: { ...p.typography, headingColor: v } }),
+  },
+  '--tech-line-bottom-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--tech-shimmer-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--tech-card-bg': {
+    read: (t) => t.colors.card,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, card: v } }),
+  },
+  '--tech-card-border': {
+    read: (t) => t.colors.border,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, border: v } }),
+  },
+  '--tech-card-shadow': {
+    read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
+    write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
+  },
+  '--tech-icon-bg': {
+    read: (t) => t.colors.muted,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, muted: v } }),
+  },
+  '--tech-icon-ring': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--tech-icon-glow': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-tech-feature-title': {
+    read: (t) => t.colors.foreground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
+  },
+  '--text-tech-feature-desc': {
+    read: (t) => t.colors.mutedForeground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, mutedForeground: v } }),
+  },
+  '--tech-overlay-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  // ── Our Center: Gallery ──────────────────────────────────────────────────
+  '--cgallery-glow-bg': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--cgallery-border-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--cgallery-panel-bg': {
+    read: (t) => t.surfaces.glassmorphism.tintColor,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
+  },
+  '--cgallery-bg-blur-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--cgallery-image-shadow': {
+    read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
+    write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
+  },
+  '--cgallery-vignette-gradient': {
+    read: (t) => t.colors.warm,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, warm: v } }),
+  },
+  '--cgallery-inner-glow': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  // ── Our Center: Services (3D Carousel) ───────────────────────────────────
+  '--services-glow-bg': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--services-border-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--services-panel-bg': {
+    read: (t) => t.surfaces.glassmorphism.tintColor,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
+  },
+  '--services-line-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-services-tag': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-services-title': {
+    read: (t) => t.typography?.headingColor || t.colors.foreground,
+    write: (p, v) => ({ ...p, typography: { ...p.typography, headingColor: v } }),
+  },
+  '--services-title-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--btn-services-bg': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--btn-services-text': {
+    read: (t) => t.colors.primaryForeground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primaryForeground: v } }),
+  },
+  '--btn-services-shadow': {
+    read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
+    write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
+  },
+  '--services-line-bottom-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--services-shimmer-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--carousel-arrow-color': {
+    read: (t) => t.colors.foreground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
+  },
+  '--carousel-arrow-hover-bg': {
+    read: (t) => t.colors.muted,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, muted: v } }),
+  },
+  '--service-card-bg': {
+    read: (t) => t.colors.card,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, card: v } }),
+  },
+  '--service-card-ring': {
+    read: (t) => t.colors.border,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, border: v } }),
+  },
+  '--service-card-shadow': {
+    read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
+    write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
+  },
+  '--service-icon-bg': {
+    read: (t) => t.colors.muted,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, muted: v } }),
+  },
+  '--service-icon-ring': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--service-icon-glow': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-service-title': {
+    read: (t) => t.colors.foreground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
+  },
+  '--text-service-desc': {
+    read: (t) => t.colors.mutedForeground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, mutedForeground: v } }),
+  },
+  '--text-service-link': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--service-overlay-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  // ── Our Center: Testimonials ─────────────────────────────────────────────
+  '--testimonials-glow-bg': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--testimonials-border-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--testimonials-panel-bg': {
+    read: (t) => t.surfaces.glassmorphism.tintColor,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
+  },
+  '--testimonials-line-gradient': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-testimonials-tag': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-testimonials-title': {
+    read: (t) => t.typography?.headingColor || t.colors.foreground,
+    write: (p, v) => ({ ...p, typography: { ...p.typography, headingColor: v } }),
+  },
+  '--text-testimonials-desc': {
+    read: (t) => t.typography?.bodyColor || t.colors.mutedForeground,
+    write: (p, v) => ({ ...p, typography: { ...p.typography, bodyColor: v } }),
+  },
+  '--star-fill-color': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--star-fill': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--text-testimonials-rating': {
+    read: (t) => t.colors.foreground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
+  },
+  '--testimonials-line-bottom-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--testimonials-shimmer-gradient': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--testimonial-card-bg': {
+    read: (t) => t.colors.card,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, card: v } }),
+  },
+  '--testimonial-card-shadow': {
+    read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
+    write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
+  },
+  '--testimonial-card-border': {
+    read: (t) => t.colors.border,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, border: v } }),
+  },
+  '--testimonial-star-fill': {
+    read: (t) => t.colors.accent,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+  },
+  '--text-testimonial-quote': {
+    read: (t) => t.colors.foreground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
+  },
+  '--text-testimonial-author': {
+    read: (t) => t.colors.foreground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
+  },
+  '--text-testimonial-procedure': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  '--text-testimonial-date': {
+    read: (t) => t.colors.mutedForeground,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, mutedForeground: v } }),
+  },
+  '--text-testimonials-cta': {
+    read: (t) => t.colors.primary,
+    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
 };
 
 // Token → slider mapping
@@ -1243,6 +1630,293 @@ const SLIDER_TOKEN_MAP: Record<string, SliderPath> = {
     read: () => 0.8,
     write: (p) => p,
     min: 0, max: 8, step: 0.1, unit: 'px',
+  },
+  // ── Our Center: Intro & Mission ──────────────────────────────────────────
+  '--intro-bg-opacity': {
+    read: () => 0.95,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--intro-bg-radius': {
+    read: () => 20,
+    write: (p) => p,
+    min: 0, max: 48, unit: 'px',
+  },
+  '--center-intro-glow-opacity': {
+    read: () => 0.75,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--center-intro-border-opacity': {
+    read: () => 0.3,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--center-intro-panel-blur': {
+    read: (t) => t.surfaces.glassmorphism.blur,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, blur: v } } }),
+    min: 0, max: 60, unit: 'px',
+  },
+  '--typo-center-intro-title-size': {
+    read: () => 28,
+    write: (p) => p,
+    min: 16, max: 72, unit: 'px',
+  },
+  '--typo-center-intro-title-weight': {
+    read: () => 600,
+    write: (p) => p,
+    min: 300, max: 900, step: 100,
+  },
+  '--typo-center-intro-subtitle-size': {
+    read: () => 16,
+    write: (p) => p,
+    min: 12, max: 28, unit: 'px',
+  },
+  // ── Our Center: Video & Safety Pillars ───────────────────────────────────
+  '--video-header-panel-blur': {
+    read: (t) => t.surfaces.glassmorphism.blur,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, blur: v } } }),
+    min: 0, max: 60, unit: 'px',
+  },
+  '--video-radius': {
+    read: () => 32,
+    write: (p) => p,
+    min: 0, max: 64, unit: 'px',
+  },
+  '--pillar-card-radius': {
+    read: () => 16,
+    write: (p) => p,
+    min: 0, max: 48, unit: 'px',
+  },
+  '--pillar-icon-glow-opacity': {
+    read: () => 0,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--typo-pillar-title-size': {
+    read: () => 14,
+    write: (p) => p,
+    min: 10, max: 24, unit: 'px',
+  },
+  '--typo-pillar-title-tracking': {
+    read: () => 1.6,
+    write: (p) => p,
+    min: 0, max: 8, step: 0.1, unit: 'px',
+  },
+  '--typo-pillar-desc-size': {
+    read: () => 14,
+    write: (p) => p,
+    min: 10, max: 24, unit: 'px',
+  },
+  // ── Our Center: Facility Stats ───────────────────────────────────────────
+  '--stat-card-radius': {
+    read: () => 24,
+    write: (p) => p,
+    min: 0, max: 48, unit: 'px',
+  },
+  '--typo-stat-value-size': {
+    read: () => 48,
+    write: (p) => p,
+    min: 24, max: 96, unit: 'px',
+  },
+  '--typo-stat-value-weight': {
+    read: () => 900,
+    write: (p) => p,
+    min: 300, max: 900, step: 100,
+  },
+  '--typo-stat-unit-size': {
+    read: () => 24,
+    write: (p) => p,
+    min: 12, max: 48, unit: 'px',
+  },
+  '--typo-stat-label-size': {
+    read: () => 14,
+    write: (p) => p,
+    min: 10, max: 24, unit: 'px',
+  },
+  '--typo-stat-label-tracking': {
+    read: () => 1.6,
+    write: (p) => p,
+    min: 0, max: 8, step: 0.1, unit: 'px',
+  },
+  // ── Our Center: Technology Features ──────────────────────────────────────
+  '--tech-header-glow-opacity': {
+    read: () => 0.75,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--tech-header-border-opacity': {
+    read: () => 0.3,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--tech-header-panel-blur': {
+    read: (t) => t.surfaces.glassmorphism.blur,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, blur: v } } }),
+    min: 0, max: 60, unit: 'px',
+  },
+  '--typo-tech-tag-size': {
+    read: () => 12,
+    write: (p) => p,
+    min: 8, max: 20, unit: 'px',
+  },
+  '--typo-tech-tag-tracking': {
+    read: () => 4.8,
+    write: (p) => p,
+    min: 0, max: 12, step: 0.1, unit: 'px',
+  },
+  '--typo-tech-title-size': {
+    read: () => 28,
+    write: (p) => p,
+    min: 16, max: 72, unit: 'px',
+  },
+  '--typo-tech-title-weight': {
+    read: () => 600,
+    write: (p) => p,
+    min: 300, max: 900, step: 100,
+  },
+  '--tech-card-radius': {
+    read: () => 16,
+    write: (p) => p,
+    min: 0, max: 48, unit: 'px',
+  },
+  '--typo-tech-feature-title-size': {
+    read: () => 14,
+    write: (p) => p,
+    min: 10, max: 24, unit: 'px',
+  },
+  '--typo-tech-feature-desc-size': {
+    read: () => 14,
+    write: (p) => p,
+    min: 10, max: 24, unit: 'px',
+  },
+  // ── Our Center: Gallery ──────────────────────────────────────────────────
+  '--cgallery-glow-opacity': {
+    read: () => 0.75,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--cgallery-border-opacity': {
+    read: () => 0.3,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--cgallery-panel-blur': {
+    read: (t) => t.surfaces.glassmorphism.blur,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, blur: v } } }),
+    min: 0, max: 60, unit: 'px',
+  },
+  '--cgallery-large-radius': {
+    read: () => 40,
+    write: (p) => p,
+    min: 0, max: 64, unit: 'px',
+  },
+  '--cgallery-small-radius': {
+    read: () => 32,
+    write: (p) => p,
+    min: 0, max: 64, unit: 'px',
+  },
+  '--cgallery-small-right-radius': {
+    read: () => 32,
+    write: (p) => p,
+    min: 0, max: 64, unit: 'px',
+  },
+  '--cgallery-bottom-radius': {
+    read: () => 32,
+    write: (p) => p,
+    min: 0, max: 64, unit: 'px',
+  },
+  // ── Our Center: Services (3D Carousel) ───────────────────────────────────
+  '--services-glow-opacity': {
+    read: () => 0.75,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--services-border-opacity': {
+    read: () => 0.3,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--services-panel-blur': {
+    read: (t) => t.surfaces.glassmorphism.blur,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, blur: v } } }),
+    min: 0, max: 60, unit: 'px',
+  },
+  '--typo-services-tag-size': {
+    read: () => 12,
+    write: (p) => p,
+    min: 8, max: 20, unit: 'px',
+  },
+  '--typo-services-title-size': {
+    read: () => 28,
+    write: (p) => p,
+    min: 16, max: 72, unit: 'px',
+  },
+  '--btn-services-radius': {
+    read: () => 9999,
+    write: (p) => p,
+    min: 0, max: 9999, unit: 'px',
+  },
+  '--carousel-3d-perspective': {
+    read: () => 3000,
+    write: (p) => p,
+    min: 500, max: 6000, unit: 'px',
+  },
+  '--carousel-3d-height': {
+    read: () => 390,
+    write: (p) => p,
+    min: 200, max: 600, unit: 'px',
+  },
+  '--service-card-radius': {
+    read: () => 40,
+    write: (p) => p,
+    min: 0, max: 64, unit: 'px',
+  },
+  '--typo-service-title-size': {
+    read: () => 24,
+    write: (p) => p,
+    min: 14, max: 48, unit: 'px',
+  },
+  '--typo-service-desc-size': {
+    read: () => 14,
+    write: (p) => p,
+    min: 10, max: 24, unit: 'px',
+  },
+  // ── Our Center: Testimonials ─────────────────────────────────────────────
+  '--testimonials-glow-opacity': {
+    read: () => 0.75,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--testimonials-border-opacity': {
+    read: () => 0.3,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--testimonials-panel-blur': {
+    read: (t) => t.surfaces.glassmorphism.blur,
+    write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, blur: v } } }),
+    min: 0, max: 60, unit: 'px',
+  },
+  '--typo-testimonials-title-size': {
+    read: () => 28,
+    write: (p) => p,
+    min: 16, max: 72, unit: 'px',
+  },
+  '--typo-testimonials-desc-size': {
+    read: () => 16,
+    write: (p) => p,
+    min: 12, max: 28, unit: 'px',
+  },
+  '--testimonial-card-radius': {
+    read: () => 12,
+    write: (p) => p,
+    min: 0, max: 48, unit: 'px',
+  },
+  '--typo-testimonial-quote-size': {
+    read: () => 14,
+    write: (p) => p,
+    min: 10, max: 24, unit: 'px',
   },
 };
 

@@ -1171,7 +1171,10 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'color', token: '--text-center-intro-title' },
               { property: 'font-size', token: '--typo-center-intro-title-size' },
               { property: 'font-weight', token: '--typo-center-intro-title-weight', defaultValue: '600' },
+              { property: 'font-family', token: '--typo-center-intro-title-family', defaultValue: 'heading' },
+              { property: 'text-transform', token: '--typo-center-intro-title-transform', defaultValue: 'none' },
             ],
+            editableText: { key: 'center-intro-title', defaultValue: 'Nasze Centrum', multiline: false },
           },
           {
             id: 'center-intro-subtitle',
@@ -1181,7 +1184,9 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-center-intro-subtitle' },
               { property: 'font-size', token: '--typo-center-intro-subtitle-size' },
+              { property: 'font-family', token: '--typo-center-intro-subtitle-family', defaultValue: 'body' },
             ],
+            editableText: { key: 'center-intro-subtitle', defaultValue: 'Nowoczesna medycyna estetyczna i chirurgia plastyczna', multiline: true },
           },
           {
             id: 'center-intro-decorative-line-bottom',
@@ -1282,6 +1287,8 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'color', token: '--text-pillar-title' },
               { property: 'font-size', token: '--typo-pillar-title-size' },
               { property: 'letter-spacing', token: '--typo-pillar-title-tracking' },
+              { property: 'font-family', token: '--typo-pillar-title-family', defaultValue: 'body' },
+              { property: 'text-transform', token: '--typo-pillar-title-transform', defaultValue: 'uppercase' },
             ],
           },
           {
@@ -1292,6 +1299,7 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-pillar-desc' },
               { property: 'font-size', token: '--typo-pillar-desc-size', defaultValue: '0.875rem' },
+              { property: 'font-family', token: '--typo-pillar-desc-family', defaultValue: 'body' },
             ],
           },
           {
@@ -1333,6 +1341,7 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'background-image', token: '--stat-value-gradient' },
               { property: 'font-size', token: '--typo-stat-value-size' },
               { property: 'font-weight', token: '--typo-stat-value-weight', defaultValue: '900' },
+              { property: 'font-family', token: '--typo-stat-value-family', defaultValue: 'heading' },
             ],
           },
           {
@@ -1353,6 +1362,8 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'color', token: '--text-stat-label' },
               { property: 'font-size', token: '--typo-stat-label-size', defaultValue: '0.875rem' },
               { property: 'letter-spacing', token: '--typo-stat-label-tracking' },
+              { property: 'font-family', token: '--typo-stat-label-family', defaultValue: 'body' },
+              { property: 'text-transform', token: '--typo-stat-label-transform', defaultValue: 'uppercase' },
             ],
           },
           {
@@ -1422,7 +1433,10 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'color', token: '--text-tech-tag' },
               { property: 'font-size', token: '--typo-tech-tag-size', defaultValue: '0.75rem' },
               { property: 'letter-spacing', token: '--typo-tech-tag-tracking', defaultValue: '0.3em' },
+              { property: 'font-family', token: '--typo-tech-tag-family', defaultValue: 'body' },
+              { property: 'text-transform', token: '--typo-tech-tag-transform', defaultValue: 'uppercase' },
             ],
+            editableText: { key: 'tech-tag', defaultValue: 'Innowacje', multiline: false },
           },
           {
             id: 'tech-header-title',
@@ -1433,7 +1447,10 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'color', token: '--text-tech-title' },
               { property: 'font-size', token: '--typo-tech-title-size' },
               { property: 'font-weight', token: '--typo-tech-title-weight', defaultValue: '600' },
+              { property: 'font-family', token: '--typo-tech-title-family', defaultValue: 'heading' },
+              { property: 'text-transform', token: '--typo-tech-title-transform', defaultValue: 'none' },
             ],
+            editableText: { key: 'tech-title', defaultValue: 'Technologia i innowacje', multiline: false },
           },
           {
             id: 'tech-header-decorative-bottom',
@@ -1492,6 +1509,8 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-tech-feature-title' },
               { property: 'font-size', token: '--typo-tech-feature-title-size' },
+              { property: 'font-family', token: '--typo-tech-feature-title-family', defaultValue: 'body' },
+              { property: 'text-transform', token: '--typo-tech-feature-title-transform', defaultValue: 'uppercase' },
             ],
           },
           {
@@ -1502,6 +1521,7 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-tech-feature-desc' },
               { property: 'font-size', token: '--typo-tech-feature-desc-size', defaultValue: '0.875rem' },
+              { property: 'font-family', token: '--typo-tech-feature-desc-family', defaultValue: 'body' },
             ],
           },
           {
@@ -1675,7 +1695,10 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-services-tag' },
               { property: 'font-size', token: '--typo-services-tag-size', defaultValue: '0.75rem' },
+              { property: 'font-family', token: '--typo-services-tag-family', defaultValue: 'body' },
+              { property: 'text-transform', token: '--typo-services-tag-transform', defaultValue: 'uppercase' },
             ],
+            editableText: { key: 'services-tag', defaultValue: 'Usługi', multiline: false },
           },
           {
             id: 'services-title',
@@ -1686,7 +1709,10 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'color', token: '--text-services-title' },
               { property: 'font-size', token: '--typo-services-title-size' },
               { property: 'background-image', token: '--services-title-gradient' },
+              { property: 'font-family', token: '--typo-services-title-family', defaultValue: 'heading' },
+              { property: 'text-transform', token: '--typo-services-title-transform', defaultValue: 'none' },
             ],
+            editableText: { key: 'services-title', defaultValue: 'Nasze specjalizacje', multiline: false },
           },
           {
             id: 'services-cta-buttons',
@@ -1698,6 +1724,8 @@ export const SITE_PAGES: SitePage[] = [
               { property: 'color', token: '--btn-services-text', defaultValue: '#fff' },
               { property: 'border-radius', token: '--btn-services-radius', defaultValue: '9999px' },
               { property: 'box-shadow', token: '--btn-services-shadow' },
+              { property: 'font-family', token: '--typo-services-btn-family', defaultValue: 'body' },
+              { property: 'text-transform', token: '--typo-services-btn-transform', defaultValue: 'none' },
             ],
           },
           {
@@ -1787,6 +1815,7 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-service-title' },
               { property: 'font-size', token: '--typo-service-title-size', defaultValue: '1.5rem' },
+              { property: 'font-family', token: '--typo-service-title-family', defaultValue: 'heading' },
             ],
           },
           {
@@ -1797,6 +1826,7 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-service-desc' },
               { property: 'font-size', token: '--typo-service-desc-size' },
+              { property: 'font-family', token: '--typo-service-desc-family', defaultValue: 'body' },
             ],
           },
           {
@@ -1806,6 +1836,7 @@ export const SITE_PAGES: SitePage[] = [
             cssTargets: ['#uslugi .rounded-\\[2\\.5rem\\] a.text-primary'],
             tokenMappings: [
               { property: 'color', token: '--text-service-link' },
+              { property: 'font-family', token: '--typo-service-link-family', defaultValue: 'body' },
             ],
           },
           {
@@ -1873,7 +1904,10 @@ export const SITE_PAGES: SitePage[] = [
             cssTargets: ['[data-bp="testimonials"] h2'],
             tokenMappings: [
               { property: 'color', token: '--text-testimonials-tag' },
+              { property: 'font-family', token: '--typo-testimonials-tag-family', defaultValue: 'body' },
+              { property: 'text-transform', token: '--typo-testimonials-tag-transform', defaultValue: 'uppercase' },
             ],
+            editableText: { key: 'testimonials-tag', defaultValue: 'Opinie', multiline: false },
           },
           {
             id: 'testimonials-title',
@@ -1883,7 +1917,10 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-testimonials-title' },
               { property: 'font-size', token: '--typo-testimonials-title-size' },
+              { property: 'font-family', token: '--typo-testimonials-title-family', defaultValue: 'heading' },
+              { property: 'text-transform', token: '--typo-testimonials-title-transform', defaultValue: 'none' },
             ],
+            editableText: { key: 'testimonials-title', defaultValue: 'Co mówią nasi pacjenci', multiline: false },
           },
           {
             id: 'testimonials-description',
@@ -1893,7 +1930,9 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-testimonials-desc' },
               { property: 'font-size', token: '--typo-testimonials-desc-size' },
+              { property: 'font-family', token: '--typo-testimonials-desc-family', defaultValue: 'body' },
             ],
+            editableText: { key: 'testimonials-desc', defaultValue: 'Poznaj opinie naszych zadowolonych pacjentów', multiline: true },
           },
           {
             id: 'testimonials-star-rating',
@@ -1912,6 +1951,7 @@ export const SITE_PAGES: SitePage[] = [
             cssTargets: ['[data-bp="testimonials"] .flex.items-center.justify-center span'],
             tokenMappings: [
               { property: 'color', token: '--text-testimonials-rating' },
+              { property: 'font-family', token: '--typo-testimonials-rating-family', defaultValue: 'body' },
             ],
           },
           {
@@ -1961,6 +2001,7 @@ export const SITE_PAGES: SitePage[] = [
             tokenMappings: [
               { property: 'color', token: '--text-testimonial-quote' },
               { property: 'font-size', token: '--typo-testimonial-quote-size' },
+              { property: 'font-family', token: '--typo-testimonial-quote-family', defaultValue: 'body' },
             ],
           },
           {
@@ -1970,6 +2011,7 @@ export const SITE_PAGES: SitePage[] = [
             cssTargets: ['[data-bp="testimonials"] .border-t .font-normal'],
             tokenMappings: [
               { property: 'color', token: '--text-testimonial-author' },
+              { property: 'font-family', token: '--typo-testimonial-author-family', defaultValue: 'body' },
             ],
           },
           {
@@ -1997,7 +2039,9 @@ export const SITE_PAGES: SitePage[] = [
             cssTargets: ['[data-bp="testimonials"] a[target="_blank"]'],
             tokenMappings: [
               { property: 'color', token: '--text-testimonials-cta' },
+              { property: 'font-family', token: '--typo-testimonials-cta-family', defaultValue: 'body' },
             ],
+            editableText: { key: 'testimonials-cta', defaultValue: 'Zobacz wszystkie opinie', multiline: false },
           },
         ],
       },
