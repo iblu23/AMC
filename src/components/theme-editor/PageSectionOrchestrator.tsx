@@ -434,11 +434,11 @@ export default function PageSectionOrchestrator() {
         <div
           className="fixed z-[9999] pointer-events-none"
           style={{
-            left: Math.min(tooltipPos.x, window.innerWidth - 300),
-            top: Math.min(tooltipPos.y, window.innerHeight - 280),
+            left: Math.min(tooltipPos.x, window.innerWidth - 320),
+            top: Math.min(tooltipPos.y, window.innerHeight - 360),
           }}
         >
-          <div className="w-[280px] bg-gray-900 border border-amber-500/40 rounded-xl shadow-2xl shadow-black/60 p-3">
+          <div className="w-[300px] bg-gray-900 border border-amber-500/40 rounded-xl shadow-2xl shadow-black/60 p-3">
             <div className="flex items-center gap-1 text-[9px] text-gray-500 mb-1.5">
               <span className="text-blue-400 font-semibold">{hoveredObj.page.name}</span>
               <span>›</span>
@@ -448,6 +448,54 @@ export default function PageSectionOrchestrator() {
             </div>
             <div className="text-xs font-bold text-gray-100 mb-1">{hoveredObj.obj.name}</div>
             <p className="text-[10px] text-gray-400 mb-2">{hoveredObj.obj.description}</p>
+
+            {/* Capability badges */}
+            <div className="flex flex-wrap gap-1 mb-2">
+              {(() => {
+                const props = hoveredObj.obj.tokenMappings.map(m => m.property);
+                const colorCount = props.filter(p => p.includes('color') || p === 'background' || p === 'border-color' || p === 'fill' || p.includes('gradient')).length;
+                const typoCount = props.filter(p => p.includes('font') || p.includes('text-shadow') || p === 'line-height' || p === 'letter-spacing').length;
+                const spacingCount = props.filter(p => p.includes('padding') || p.includes('radius') || p.includes('size') || p.includes('height') || p.includes('gap')).length;
+                const effectCount = props.filter(p => p.includes('blur') || p.includes('filter') || p.includes('shadow') || p === 'opacity').length;
+                const hasFont = props.includes('font-family');
+                const hasTransform = props.includes('text-transform');
+                const hasText = !!hoveredObj.obj.editableText;
+                return (
+                  <>
+                    {colorCount > 0 && <span className="text-[8px] px-1.5 py-0.5 rounded bg-pink-500/15 text-pink-300 font-medium">{colorCount} Colors</span>}
+                    {typoCount > 0 && <span className="text-[8px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-medium">{typoCount} Typography</span>}
+                    {spacingCount > 0 && <span className="text-[8px] px-1.5 py-0.5 rounded bg-green-500/15 text-green-300 font-medium">{spacingCount} Spacing</span>}
+                    {effectCount > 0 && <span className="text-[8px] px-1.5 py-0.5 rounded bg-violet-500/15 text-violet-300 font-medium">{effectCount} Effects</span>}
+                    {hasFont && <span className="text-[8px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-medium">Font Family</span>}
+                    {hasTransform && <span className="text-[8px] px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 font-medium">Text Transform</span>}
+                    {hasText && <span className="text-[8px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">Editable Text</span>}
+                  </>
+                );
+              })()}
+            </div>
+
+            {/* Editable Text preview */}
+            {hoveredObj.obj.editableText && (
+              <div className="mb-2 px-2 py-1.5 bg-emerald-500/5 border border-emerald-500/20 rounded-lg">
+                <span className="text-[8px] text-emerald-400 uppercase tracking-wider font-semibold">Text Content</span>
+                <p className="text-[10px] text-gray-300 mt-0.5 line-clamp-2">"{hoveredObj.obj.editableText.defaultValue}"</p>
+              </div>
+            )}
+
+            {/* Font-family info */}
+            {hoveredObj.obj.tokenMappings.some(m => m.property === 'font-family') && (
+              <div className="mb-2 px-2 py-1.5 bg-amber-500/5 border border-amber-500/20 rounded-lg">
+                <span className="text-[8px] text-amber-400 uppercase tracking-wider font-semibold">Font Role</span>
+                <div className="flex flex-wrap gap-1 mt-0.5">
+                  {hoveredObj.obj.tokenMappings.filter(m => m.property === 'font-family').map((m, i) => (
+                    <span key={i} className="text-[9px] text-amber-200 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                      {m.defaultValue || 'body'}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="mb-2">
               <span className="text-[8px] text-gray-500 uppercase tracking-wider">CSS Targets</span>
               <div className="flex flex-wrap gap-1 mt-0.5">
