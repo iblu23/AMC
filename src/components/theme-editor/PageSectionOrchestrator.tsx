@@ -99,6 +99,7 @@ export default function PageSectionOrchestrator() {
   const [hoveredObj, setHoveredObj] = useState<{ obj: StyleableObject; page: SitePage; section: PageSection } | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastNavigatedPageRef = useRef<string | null>(null);
   
   // Initialize BroadcastChannel
   useEffect(() => {
@@ -162,6 +163,7 @@ export default function PageSectionOrchestrator() {
         expandedPages: newExpandedPages,
       };
     });
+    lastNavigatedPageRef.current = page.id;
     broadcastPageNavigate(broadcastChannel, page.id, page.route);
   }, [broadcastChannel]);
   
@@ -182,10 +184,24 @@ export default function PageSectionOrchestrator() {
         expandedSections: newExpandedSections,
       };
     });
-    broadcastSectionFocus(broadcastChannel, pageId, section.id, section.dataBp);
+
+    // Auto-navigate iframe if on a different page
+    const needsNavigation = lastNavigatedPageRef.current !== pageId;
+    if (needsNavigation) {
+      const page = getPageById(pageId);
+      if (page) {
+        lastNavigatedPageRef.current = pageId;
+        broadcastPageNavigate(broadcastChannel, pageId, page.route);
+        setTimeout(() => {
+          broadcastSectionFocus(broadcastChannel, pageId, section.id, section.dataBp);
+        }, 800);
+      }
+    } else {
+      broadcastSectionFocus(broadcastChannel, pageId, section.id, section.dataBp);
+    }
     setBlueprintHighlight(section.dataBp);
   }, [broadcastChannel, setBlueprintHighlight]);
-  
+
   // Select object and highlight targets
   const selectObject = useCallback((pageId: string, sectionId: string, object: StyleableObject) => {
     setState(prev => ({
@@ -217,8 +233,23 @@ export default function PageSectionOrchestrator() {
       totalTokens: object.tokenMappings.length,
     };
 
-    // Broadcast object highlight with metadata
-    broadcastObjectHighlight(broadcastChannel, object.id, object.cssTargets, meta);
+    // If the iframe is on a different page, navigate first then highlight after load
+    const needsNavigation = page && lastNavigatedPageRef.current !== pageId;
+    if (needsNavigation && page) {
+      lastNavigatedPageRef.current = pageId;
+      broadcastPageNavigate(broadcastChannel, pageId, page.route);
+      // Wait for iframe to navigate and render, then focus section + highlight object
+      setTimeout(() => {
+        if (section) broadcastSectionFocus(broadcastChannel, pageId, sectionId, section.dataBp);
+        setTimeout(() => {
+          broadcastObjectHighlight(broadcastChannel, object.id, object.cssTargets, meta);
+        }, 300);
+      }, 800);
+    } else {
+      // Same page — highlight immediately, focus section first
+      if (section) broadcastSectionFocus(broadcastChannel, pageId, sectionId, section.dataBp);
+      broadcastObjectHighlight(broadcastChannel, object.id, object.cssTargets, meta);
+    }
   }, [broadcastChannel]);
   
   // Apply luxury tone

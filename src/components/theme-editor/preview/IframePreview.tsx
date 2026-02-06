@@ -232,6 +232,39 @@ export default function IframePreview() {
     
     const doc = iframeRef.current.contentDocument;
     
+    // Ensure highlight styles exist in iframe (fallback if app CSS not loaded yet)
+    if (!doc.getElementById('orchestrator-highlight-styles')) {
+      const hlStyle = doc.createElement('style');
+      hlStyle.id = 'orchestrator-highlight-styles';
+      hlStyle.textContent = `
+        .orchestrator-object-highlight {
+          outline: 2px dashed rgba(251,191,36,0.8) !important;
+          outline-offset: 2px !important;
+          background-color: rgba(251,191,36,0.08) !important;
+          transition: all 0.2s ease !important;
+          position: relative;
+        }
+        .orchestrator-object-highlight::after {
+          content: '';
+          position: absolute;
+          inset: -4px;
+          border-radius: inherit;
+          pointer-events: none;
+          box-shadow: 0 0 12px 2px rgba(251,191,36,0.25);
+          animation: orch-highlight-pulse 1.5s ease-in-out infinite;
+        }
+        @keyframes orch-highlight-pulse {
+          0%, 100% { opacity: 0.6; }
+          50% { opacity: 1; }
+        }
+        .orchestrator-highlight {
+          outline: 2px solid rgba(139,92,246,0.5) !important;
+          outline-offset: 4px !important;
+        }
+      `;
+      doc.head.appendChild(hlStyle);
+    }
+
     // Remove existing object highlights
     doc.querySelectorAll('.orchestrator-object-highlight').forEach(el => {
       el.classList.remove('orchestrator-object-highlight');
