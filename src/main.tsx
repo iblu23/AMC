@@ -6,6 +6,8 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from './App';
 import { queryClient } from './lib/queryClient';
+import { ThemeConfigProvider } from './contexts/ThemeConfigContext';
+import { FontSettingsProvider } from './contexts/FontSettingsContext';
 import './index.css';
 import './i18n';
 
@@ -39,7 +41,11 @@ if (!rootElement) throw new Error('Root element not found');
 ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
         <QueryClientProvider client={queryClient}>
-            <App />
+            <ThemeConfigProvider>
+                <FontSettingsProvider>
+                    <App />
+                </FontSettingsProvider>
+            </ThemeConfigProvider>
             <Analytics />
             <SpeedInsights />
             {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}

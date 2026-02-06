@@ -28,7 +28,7 @@ export const proceduresData: ProcedureCategory[] = [
     {
         key: 'plasticSurgery',
         nameKey: 'proceduresDetailed.categories.plasticSurgery.name',
-        icon: <Sparkles className="text-purple-500" size={28} />,
+        icon: <Sparkles className="text-[#B29B89]" size={28} />,
         color: 'purple',
         subcategories: [
             {

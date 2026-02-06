@@ -4,11 +4,13 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 // Route imports
 import apiRoutes from './routes/api.js';
 import { publicRoute, enforceAuth } from './middleware/auth.js';
+import { seedBuiltinPresets } from './controllers/themePresetsController.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -87,6 +89,17 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
       : err.message
   });
 });
+
+// Seed built-in theme presets from JSON
+try {
+  const seedPath = path.join(__dirname, 'data', 'theme-presets-seed.json');
+  if (fs.existsSync(seedPath)) {
+    const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf-8'));
+    seedBuiltinPresets(seedData.map(p => p.config));
+  }
+} catch (error) {
+  console.error('Theme preset seeding warning:', error.message);
+}
 
 // Only start server if not in serverless environment (Vercel)
 if (!process.env.VERCEL) {

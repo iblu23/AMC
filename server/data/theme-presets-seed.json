@@ -1,0 +1,6385 @@
+[
+  {
+    "id": "light",
+    "name": "Light",
+    "description": "Warm, elegant light theme matching the AMC brand",
+    "version": "1.0.0",
+    "config": {
+      "id": "light",
+      "name": "Light",
+      "description": "Warm, elegant light theme matching the AMC brand",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 30,
+          "s": 22,
+          "l": 63
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 30,
+          "s": 15,
+          "l": 88
+        },
+        "secondaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "accent": {
+          "h": 25,
+          "s": 18,
+          "l": 72
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "warm": {
+          "h": 30,
+          "s": 22,
+          "l": 63
+        },
+        "warmForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "muted": {
+          "h": 30,
+          "s": 10,
+          "l": 85
+        },
+        "mutedForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "background": {
+          "h": 30,
+          "s": 15,
+          "l": 95,
+          "a": 0
+        },
+        "foreground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "border": {
+          "h": 30,
+          "s": 18,
+          "l": 75
+        },
+        "card": {
+          "h": 0,
+          "s": 0,
+          "l": 100,
+          "a": 0.5
+        },
+        "cardForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 142,
+          "s": 71,
+          "l": 45
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 38,
+          "s": 92,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 84,
+          "l": 60
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 217,
+          "s": 91,
+          "l": 60
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 30,
+            "s": 15,
+            "l": 95
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.8,
+          "blur": 12,
+          "elevation": 2
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.2,
+          "blur": 24,
+          "borderOpacity": 0.2,
+          "saturation": 1.2
+        }
+      },
+      "backgroundEffects": {
+        "type": "linear-gradient",
+        "linearGradient": {
+          "angle": 135,
+          "stops": [
+            {
+              "color": {
+                "h": 30,
+                "s": 20,
+                "l": 90
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 25,
+                "s": 15,
+                "l": 93
+              },
+              "position": 50
+            },
+            {
+              "color": {
+                "h": 0,
+                "s": 0,
+                "l": 100
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 0,
+          "s": 0,
+          "l": 10
+        },
+        "bodyColor": {
+          "h": 0,
+          "s": 0,
+          "l": 15
+        },
+        "linkColor": {
+          "h": 30,
+          "s": 22,
+          "l": 50
+        },
+        "linkHoverColor": {
+          "h": 30,
+          "s": 30,
+          "l": 40
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 0
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": false,
+          "type": "shadow",
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 0
+          },
+          "intensity": 0.1
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.8,
+          "blur": 24,
+          "text": {
+            "h": 0,
+            "s": 0,
+            "l": 10
+          },
+          "borderColor": {
+            "h": 30,
+            "s": 18,
+            "l": 85
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 30,
+            "s": 10,
+            "l": 15
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 0,
+            "s": 0,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 30,
+            "s": 18,
+            "l": 30
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 30,
+            "s": 10,
+            "l": 97
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 0,
+            "s": 0,
+            "l": 15
+          },
+          "activeItem": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.5,
+          "text": {
+            "h": 0,
+            "s": 0,
+            "l": 10
+          },
+          "borderColor": {
+            "h": 30,
+            "s": 18,
+            "l": 85
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 30,
+              "s": 22,
+              "l": 63
+            },
+            "spread": 0,
+            "blur": 40
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "colorMid": {
+          "h": 28,
+          "s": 18,
+          "l": 86
+        },
+        "colorDark": {
+          "h": 28,
+          "s": 16,
+          "l": 56
+        },
+        "colorWarm": {
+          "h": 25,
+          "s": 22,
+          "l": 62
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 28,
+            "s": 18,
+            "l": 84
+          },
+          "via": {
+            "h": 25,
+            "s": 15,
+            "l": 88
+          },
+          "to": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          }
+        },
+        "opacity": 0.7
+      }
+    },
+    "orderIndex": 0
+  },
+  {
+    "id": "dark",
+    "name": "Dark",
+    "description": "Sophisticated dark theme with warm accents",
+    "version": "1.0.0",
+    "config": {
+      "id": "dark",
+      "name": "Dark",
+      "description": "Sophisticated dark theme with warm accents",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 30,
+          "s": 22,
+          "l": 63
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 30,
+          "s": 18,
+          "l": 25
+        },
+        "secondaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 95
+        },
+        "accent": {
+          "h": 25,
+          "s": 22,
+          "l": 55
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 30,
+          "s": 22,
+          "l": 63
+        },
+        "warmForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "muted": {
+          "h": 30,
+          "s": 10,
+          "l": 25
+        },
+        "mutedForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 80
+        },
+        "background": {
+          "h": 20,
+          "s": 14,
+          "l": 8,
+          "a": 1
+        },
+        "foreground": {
+          "h": 30,
+          "s": 10,
+          "l": 90
+        },
+        "border": {
+          "h": 30,
+          "s": 15,
+          "l": 25
+        },
+        "card": {
+          "h": 20,
+          "s": 12,
+          "l": 12,
+          "a": 0.8
+        },
+        "cardForeground": {
+          "h": 30,
+          "s": 10,
+          "l": 90
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 142,
+          "s": 60,
+          "l": 50
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 38,
+          "s": 80,
+          "l": 55
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 72,
+          "l": 55
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 217,
+          "s": 80,
+          "l": 65
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 20,
+            "s": 14,
+            "l": 8
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 20,
+            "s": 12,
+            "l": 14
+          },
+          "opacity": 0.9,
+          "blur": 16,
+          "elevation": 3
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 20,
+            "s": 10,
+            "l": 10
+          },
+          "opacity": 0.3,
+          "blur": 24,
+          "borderOpacity": 0.1,
+          "saturation": 1.4
+        }
+      },
+      "backgroundEffects": {
+        "type": "radial-gradient",
+        "radialGradient": {
+          "shape": "ellipse",
+          "position": {
+            "x": 30,
+            "y": 20
+          },
+          "stops": [
+            {
+              "color": {
+                "h": 30,
+                "s": 20,
+                "l": 15
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 20,
+                "s": 14,
+                "l": 8
+              },
+              "position": 70
+            },
+            {
+              "color": {
+                "h": 15,
+                "s": 10,
+                "l": 5
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 30,
+          "s": 15,
+          "l": 92
+        },
+        "bodyColor": {
+          "h": 30,
+          "s": 10,
+          "l": 80
+        },
+        "linkColor": {
+          "h": 30,
+          "s": 30,
+          "l": 70
+        },
+        "linkHoverColor": {
+          "h": 30,
+          "s": 40,
+          "l": 80
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 0
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 3
+        },
+        "barrierEffect": {
+          "enabled": false,
+          "type": "glow",
+          "color": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          },
+          "intensity": 0.15
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 20,
+            "s": 12,
+            "l": 10
+          },
+          "backgroundOpacity": 0.85,
+          "blur": 24,
+          "text": {
+            "h": 30,
+            "s": 10,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 30,
+            "s": 15,
+            "l": 20
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 20,
+            "s": 14,
+            "l": 5
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 30,
+            "s": 10,
+            "l": 80
+          },
+          "borderColor": {
+            "h": 30,
+            "s": 15,
+            "l": 20
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 20,
+            "s": 12,
+            "l": 10
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 30,
+            "s": 10,
+            "l": 85
+          },
+          "activeItem": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 20,
+            "s": 12,
+            "l": 14
+          },
+          "backgroundOpacity": 0.8,
+          "text": {
+            "h": 30,
+            "s": 10,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 30,
+            "s": 15,
+            "l": 22
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 30,
+            "s": 22,
+            "l": 63
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 0,
+              "s": 0,
+              "l": 0
+            },
+            "spread": 0,
+            "blur": 40
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 30,
+            "s": 30,
+            "l": 70
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 20,
+          "s": 12,
+          "l": 18
+        },
+        "colorMid": {
+          "h": 25,
+          "s": 18,
+          "l": 12
+        },
+        "colorDark": {
+          "h": 20,
+          "s": 14,
+          "l": 6
+        },
+        "colorWarm": {
+          "h": 30,
+          "s": 22,
+          "l": 20
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 20,
+            "s": 14,
+            "l": 12
+          },
+          "via": {
+            "h": 25,
+            "s": 12,
+            "l": 10
+          },
+          "to": {
+            "h": 20,
+            "s": 14,
+            "l": 6
+          }
+        },
+        "opacity": 0.6
+      }
+    },
+    "orderIndex": 1
+  },
+  {
+    "id": "midnight",
+    "name": "Midnight",
+    "description": "Deep blue-black theme with cool undertones",
+    "version": "1.0.0",
+    "config": {
+      "id": "midnight",
+      "name": "Midnight",
+      "description": "Deep blue-black theme with cool undertones",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 220,
+          "s": 60,
+          "l": 55
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 230,
+          "s": 25,
+          "l": 20
+        },
+        "secondaryForeground": {
+          "h": 220,
+          "s": 20,
+          "l": 90
+        },
+        "accent": {
+          "h": 200,
+          "s": 70,
+          "l": 50
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 220,
+          "s": 60,
+          "l": 55
+        },
+        "warmForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "muted": {
+          "h": 230,
+          "s": 15,
+          "l": 22
+        },
+        "mutedForeground": {
+          "h": 220,
+          "s": 15,
+          "l": 70
+        },
+        "background": {
+          "h": 230,
+          "s": 25,
+          "l": 7,
+          "a": 1
+        },
+        "foreground": {
+          "h": 220,
+          "s": 15,
+          "l": 90
+        },
+        "border": {
+          "h": 230,
+          "s": 20,
+          "l": 20
+        },
+        "card": {
+          "h": 230,
+          "s": 22,
+          "l": 12,
+          "a": 0.8
+        },
+        "cardForeground": {
+          "h": 220,
+          "s": 15,
+          "l": 90
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 160,
+          "s": 60,
+          "l": 50
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 45,
+          "s": 80,
+          "l": 55
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 350,
+          "s": 70,
+          "l": 55
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 200,
+          "s": 80,
+          "l": 60
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 230,
+            "s": 25,
+            "l": 7
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 230,
+            "s": 22,
+            "l": 12
+          },
+          "opacity": 0.9,
+          "blur": 20,
+          "elevation": 3
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 230,
+            "s": 20,
+            "l": 10
+          },
+          "opacity": 0.25,
+          "blur": 28,
+          "borderOpacity": 0.12,
+          "saturation": 1.5
+        }
+      },
+      "backgroundEffects": {
+        "type": "mesh-gradient",
+        "meshGradient": {
+          "stops": [
+            {
+              "color": {
+                "h": 230,
+                "s": 40,
+                "l": 12
+              },
+              "position": {
+                "x": 20,
+                "y": 20
+              }
+            },
+            {
+              "color": {
+                "h": 220,
+                "s": 50,
+                "l": 15
+              },
+              "position": {
+                "x": 80,
+                "y": 30
+              }
+            },
+            {
+              "color": {
+                "h": 240,
+                "s": 30,
+                "l": 8
+              },
+              "position": {
+                "x": 50,
+                "y": 80
+              }
+            },
+            {
+              "color": {
+                "h": 200,
+                "s": 40,
+                "l": 10
+              },
+              "position": {
+                "x": 10,
+                "y": 70
+              }
+            }
+          ],
+          "animated": true,
+          "speed": 0.5
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 220,
+          "s": 20,
+          "l": 95
+        },
+        "bodyColor": {
+          "h": 220,
+          "s": 15,
+          "l": 80
+        },
+        "linkColor": {
+          "h": 200,
+          "s": 70,
+          "l": 60
+        },
+        "linkHoverColor": {
+          "h": 200,
+          "s": 80,
+          "l": 70
+        },
+        "textShadow": {
+          "enabled": true,
+          "color": {
+            "h": 220,
+            "s": 60,
+            "l": 55
+          },
+          "x": 0,
+          "y": 0,
+          "blur": 8
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "glow",
+          "color": {
+            "h": 220,
+            "s": 60,
+            "l": 55
+          },
+          "intensity": 0.2
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 230,
+            "s": 22,
+            "l": 10
+          },
+          "backgroundOpacity": 0.9,
+          "blur": 28,
+          "text": {
+            "h": 220,
+            "s": 15,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 220,
+            "s": 30,
+            "l": 25
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 220,
+            "s": 60,
+            "l": 55
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 230,
+            "s": 25,
+            "l": 5
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 220,
+            "s": 15,
+            "l": 75
+          },
+          "borderColor": {
+            "h": 220,
+            "s": 25,
+            "l": 18
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 230,
+            "s": 22,
+            "l": 10
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 220,
+            "s": 15,
+            "l": 85
+          },
+          "activeItem": {
+            "h": 200,
+            "s": 70,
+            "l": 50
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 230,
+            "s": 22,
+            "l": 12
+          },
+          "backgroundOpacity": 0.8,
+          "text": {
+            "h": 220,
+            "s": 15,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 220,
+            "s": 25,
+            "l": 22
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 220,
+            "s": 60,
+            "l": 40
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 220,
+              "s": 60,
+              "l": 30
+            },
+            "spread": 2,
+            "blur": 30
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 200,
+            "s": 70,
+            "l": 50
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 230,
+          "s": 20,
+          "l": 16
+        },
+        "colorMid": {
+          "h": 220,
+          "s": 30,
+          "l": 10
+        },
+        "colorDark": {
+          "h": 230,
+          "s": 25,
+          "l": 5
+        },
+        "colorWarm": {
+          "h": 200,
+          "s": 35,
+          "l": 14
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 230,
+            "s": 25,
+            "l": 12
+          },
+          "via": {
+            "h": 220,
+            "s": 20,
+            "l": 8
+          },
+          "to": {
+            "h": 230,
+            "s": 25,
+            "l": 5
+          }
+        },
+        "opacity": 0.5
+      }
+    },
+    "orderIndex": 2
+  },
+  {
+    "id": "cyberpunk",
+    "name": "Cyberpunk",
+    "description": "Neon-infused dark theme with electric accents",
+    "version": "1.0.0",
+    "config": {
+      "id": "cyberpunk",
+      "name": "Cyberpunk",
+      "description": "Neon-infused dark theme with electric accents",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 320,
+          "s": 80,
+          "l": 55
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 270,
+          "s": 30,
+          "l": 15
+        },
+        "secondaryForeground": {
+          "h": 320,
+          "s": 30,
+          "l": 90
+        },
+        "accent": {
+          "h": 170,
+          "s": 90,
+          "l": 50
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "warm": {
+          "h": 320,
+          "s": 80,
+          "l": 55
+        },
+        "warmForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "muted": {
+          "h": 270,
+          "s": 15,
+          "l": 20
+        },
+        "mutedForeground": {
+          "h": 320,
+          "s": 15,
+          "l": 65
+        },
+        "background": {
+          "h": 270,
+          "s": 30,
+          "l": 5,
+          "a": 1
+        },
+        "foreground": {
+          "h": 320,
+          "s": 10,
+          "l": 92
+        },
+        "border": {
+          "h": 320,
+          "s": 40,
+          "l": 25
+        },
+        "card": {
+          "h": 270,
+          "s": 25,
+          "l": 10,
+          "a": 0.85
+        },
+        "cardForeground": {
+          "h": 320,
+          "s": 10,
+          "l": 92
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 170,
+          "s": 90,
+          "l": 50
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "warning": {
+          "h": 50,
+          "s": 95,
+          "l": 55
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 90,
+          "l": 55
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 200,
+          "s": 90,
+          "l": 55
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 270,
+            "s": 30,
+            "l": 5
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 270,
+            "s": 25,
+            "l": 10
+          },
+          "opacity": 0.9,
+          "blur": 20,
+          "elevation": 4
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 270,
+            "s": 30,
+            "l": 8
+          },
+          "opacity": 0.3,
+          "blur": 30,
+          "borderOpacity": 0.15,
+          "saturation": 1.8
+        }
+      },
+      "backgroundEffects": {
+        "type": "mesh-gradient",
+        "meshGradient": {
+          "stops": [
+            {
+              "color": {
+                "h": 320,
+                "s": 60,
+                "l": 10
+              },
+              "position": {
+                "x": 10,
+                "y": 10
+              }
+            },
+            {
+              "color": {
+                "h": 170,
+                "s": 50,
+                "l": 8
+              },
+              "position": {
+                "x": 90,
+                "y": 20
+              }
+            },
+            {
+              "color": {
+                "h": 270,
+                "s": 40,
+                "l": 6
+              },
+              "position": {
+                "x": 50,
+                "y": 90
+              }
+            },
+            {
+              "color": {
+                "h": 200,
+                "s": 50,
+                "l": 8
+              },
+              "position": {
+                "x": 80,
+                "y": 70
+              }
+            }
+          ],
+          "animated": true,
+          "speed": 0.8
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 320,
+          "s": 20,
+          "l": 95
+        },
+        "bodyColor": {
+          "h": 320,
+          "s": 10,
+          "l": 82
+        },
+        "linkColor": {
+          "h": 170,
+          "s": 90,
+          "l": 55
+        },
+        "linkHoverColor": {
+          "h": 170,
+          "s": 95,
+          "l": 65
+        },
+        "textShadow": {
+          "enabled": true,
+          "color": {
+            "h": 320,
+            "s": 80,
+            "l": 55
+          },
+          "x": 0,
+          "y": 0,
+          "blur": 12
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "glow",
+          "color": {
+            "h": 320,
+            "s": 80,
+            "l": 55
+          },
+          "intensity": 0.3
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 270,
+            "s": 25,
+            "l": 8
+          },
+          "backgroundOpacity": 0.9,
+          "blur": 30,
+          "text": {
+            "h": 320,
+            "s": 10,
+            "l": 92
+          },
+          "borderColor": {
+            "h": 320,
+            "s": 60,
+            "l": 30
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 320,
+            "s": 80,
+            "l": 55
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 270,
+            "s": 30,
+            "l": 3
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 320,
+            "s": 10,
+            "l": 75
+          },
+          "borderColor": {
+            "h": 320,
+            "s": 50,
+            "l": 25
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 270,
+            "s": 25,
+            "l": 8
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 320,
+            "s": 10,
+            "l": 88
+          },
+          "activeItem": {
+            "h": 170,
+            "s": 90,
+            "l": 50
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 270,
+            "s": 25,
+            "l": 10
+          },
+          "backgroundOpacity": 0.85,
+          "text": {
+            "h": 320,
+            "s": 10,
+            "l": 92
+          },
+          "borderColor": {
+            "h": 320,
+            "s": 50,
+            "l": 30
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 320,
+            "s": 80,
+            "l": 45
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 320,
+              "s": 80,
+              "l": 35
+            },
+            "spread": 4,
+            "blur": 35
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 170,
+            "s": 90,
+            "l": 50
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 270,
+          "s": 20,
+          "l": 14
+        },
+        "colorMid": {
+          "h": 320,
+          "s": 40,
+          "l": 8
+        },
+        "colorDark": {
+          "h": 270,
+          "s": 30,
+          "l": 4
+        },
+        "colorWarm": {
+          "h": 170,
+          "s": 45,
+          "l": 10
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 270,
+            "s": 25,
+            "l": 10
+          },
+          "via": {
+            "h": 320,
+            "s": 30,
+            "l": 7
+          },
+          "to": {
+            "h": 270,
+            "s": 30,
+            "l": 4
+          }
+        },
+        "opacity": 0.55
+      }
+    },
+    "orderIndex": 3
+  },
+  {
+    "id": "royal-wellness",
+    "name": "Royal Wellness",
+    "description": "Premium aesthetic with deep plum and warm champagne — elegant and authoritative",
+    "version": "1.0.0",
+    "config": {
+      "id": "royal-wellness",
+      "name": "Royal Wellness",
+      "description": "Premium aesthetic with deep plum and warm champagne — elegant and authoritative",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 280,
+          "s": 45,
+          "l": 30
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 38,
+          "s": 40,
+          "l": 85
+        },
+        "secondaryForeground": {
+          "h": 280,
+          "s": 30,
+          "l": 15
+        },
+        "accent": {
+          "h": 280,
+          "s": 35,
+          "l": 60
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 40,
+          "s": 50,
+          "l": 65
+        },
+        "warmForeground": {
+          "h": 280,
+          "s": 40,
+          "l": 15
+        },
+        "muted": {
+          "h": 38,
+          "s": 15,
+          "l": 88
+        },
+        "mutedForeground": {
+          "h": 280,
+          "s": 20,
+          "l": 30
+        },
+        "background": {
+          "h": 38,
+          "s": 30,
+          "l": 93,
+          "a": 0
+        },
+        "foreground": {
+          "h": 280,
+          "s": 40,
+          "l": 15
+        },
+        "border": {
+          "h": 40,
+          "s": 35,
+          "l": 72
+        },
+        "card": {
+          "h": 0,
+          "s": 0,
+          "l": 100,
+          "a": 0.6
+        },
+        "cardForeground": {
+          "h": 280,
+          "s": 40,
+          "l": 15
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 142,
+          "s": 55,
+          "l": 42
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 40,
+          "s": 85,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 70,
+          "l": 55
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 260,
+          "s": 60,
+          "l": 55
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 38,
+            "s": 30,
+            "l": 93
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.75,
+          "blur": 16,
+          "elevation": 2
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 40,
+            "s": 20,
+            "l": 95
+          },
+          "opacity": 0.25,
+          "blur": 28,
+          "borderOpacity": 0.25,
+          "saturation": 1.3
+        }
+      },
+      "backgroundEffects": {
+        "type": "linear-gradient",
+        "linearGradient": {
+          "angle": 145,
+          "stops": [
+            {
+              "color": {
+                "h": 38,
+                "s": 28,
+                "l": 92
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 35,
+                "s": 22,
+                "l": 90
+              },
+              "position": 45
+            },
+            {
+              "color": {
+                "h": 40,
+                "s": 18,
+                "l": 95
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 280,
+          "s": 35,
+          "l": 20
+        },
+        "bodyColor": {
+          "h": 280,
+          "s": 20,
+          "l": 25
+        },
+        "linkColor": {
+          "h": 280,
+          "s": 45,
+          "l": 35
+        },
+        "linkHoverColor": {
+          "h": 280,
+          "s": 55,
+          "l": 28
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 280,
+            "s": 30,
+            "l": 20
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "shadow",
+          "color": {
+            "h": 280,
+            "s": 30,
+            "l": 20
+          },
+          "intensity": 0.08
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.85,
+          "blur": 24,
+          "text": {
+            "h": 280,
+            "s": 35,
+            "l": 20
+          },
+          "borderColor": {
+            "h": 40,
+            "s": 40,
+            "l": 75
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 40,
+            "s": 50,
+            "l": 60
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 280,
+            "s": 40,
+            "l": 15
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 38,
+            "s": 30,
+            "l": 88
+          },
+          "borderColor": {
+            "h": 40,
+            "s": 35,
+            "l": 30
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 38,
+            "s": 20,
+            "l": 96
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 280,
+            "s": 30,
+            "l": 20
+          },
+          "activeItem": {
+            "h": 280,
+            "s": 45,
+            "l": 30
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.6,
+          "text": {
+            "h": 280,
+            "s": 35,
+            "l": 18
+          },
+          "borderColor": {
+            "h": 40,
+            "s": 40,
+            "l": 75
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 40,
+            "s": 50,
+            "l": 60
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 280,
+              "s": 25,
+              "l": 40
+            },
+            "spread": 0,
+            "blur": 35
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 280,
+            "s": 45,
+            "l": 35
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "colorMid": {
+          "h": 38,
+          "s": 30,
+          "l": 88
+        },
+        "colorDark": {
+          "h": 280,
+          "s": 25,
+          "l": 45
+        },
+        "colorWarm": {
+          "h": 40,
+          "s": 40,
+          "l": 72
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 38,
+            "s": 28,
+            "l": 90
+          },
+          "via": {
+            "h": 35,
+            "s": 22,
+            "l": 92
+          },
+          "to": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          }
+        },
+        "opacity": 0.65
+      }
+    },
+    "orderIndex": 4
+  },
+  {
+    "id": "clinical-calm",
+    "name": "Clinical Calm",
+    "description": "Approachable and clean with soft lavender and pale parchment — low-stress for patients",
+    "version": "1.0.0",
+    "config": {
+      "id": "clinical-calm",
+      "name": "Clinical Calm",
+      "description": "Approachable and clean with soft lavender and pale parchment — low-stress for patients",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 270,
+          "s": 30,
+          "l": 70
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 40,
+          "s": 25,
+          "l": 92
+        },
+        "secondaryForeground": {
+          "h": 270,
+          "s": 20,
+          "l": 25
+        },
+        "accent": {
+          "h": 270,
+          "s": 25,
+          "l": 60
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 270,
+          "s": 25,
+          "l": 75
+        },
+        "warmForeground": {
+          "h": 270,
+          "s": 30,
+          "l": 20
+        },
+        "muted": {
+          "h": 40,
+          "s": 12,
+          "l": 90
+        },
+        "mutedForeground": {
+          "h": 270,
+          "s": 15,
+          "l": 40
+        },
+        "background": {
+          "h": 40,
+          "s": 20,
+          "l": 95,
+          "a": 0
+        },
+        "foreground": {
+          "h": 270,
+          "s": 15,
+          "l": 18
+        },
+        "border": {
+          "h": 270,
+          "s": 15,
+          "l": 85
+        },
+        "card": {
+          "h": 0,
+          "s": 0,
+          "l": 100,
+          "a": 0.7
+        },
+        "cardForeground": {
+          "h": 270,
+          "s": 15,
+          "l": 18
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 150,
+          "s": 50,
+          "l": 45
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 42,
+          "s": 75,
+          "l": 52
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 60,
+          "l": 55
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 210,
+          "s": 55,
+          "l": 55
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 40,
+            "s": 20,
+            "l": 95
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.85,
+          "blur": 10,
+          "elevation": 1
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.3,
+          "blur": 16,
+          "borderOpacity": 0.1,
+          "saturation": 1.1
+        }
+      },
+      "backgroundEffects": {
+        "type": "noise",
+        "noise": {
+          "opacity": 0.04,
+          "scale": 1.5,
+          "animated": false
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 270,
+          "s": 20,
+          "l": 22
+        },
+        "bodyColor": {
+          "h": 270,
+          "s": 10,
+          "l": 28
+        },
+        "linkColor": {
+          "h": 270,
+          "s": 35,
+          "l": 50
+        },
+        "linkHoverColor": {
+          "h": 270,
+          "s": 45,
+          "l": 40
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 270,
+            "s": 15,
+            "l": 50
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": false,
+          "type": "shadow",
+          "color": {
+            "h": 270,
+            "s": 15,
+            "l": 50
+          },
+          "intensity": 0.05
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.9,
+          "blur": 20,
+          "text": {
+            "h": 270,
+            "s": 20,
+            "l": 22
+          },
+          "borderColor": {
+            "h": 270,
+            "s": 15,
+            "l": 90
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 270,
+            "s": 30,
+            "l": 70
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 270,
+            "s": 15,
+            "l": 25
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 40,
+            "s": 20,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 270,
+            "s": 15,
+            "l": 35
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 40,
+            "s": 15,
+            "l": 97
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 270,
+            "s": 15,
+            "l": 25
+          },
+          "activeItem": {
+            "h": 270,
+            "s": 30,
+            "l": 65
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.7,
+          "text": {
+            "h": 270,
+            "s": 15,
+            "l": 18
+          },
+          "borderColor": {
+            "h": 270,
+            "s": 12,
+            "l": 90
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 270,
+            "s": 25,
+            "l": 70
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 270,
+              "s": 30,
+              "l": 50
+            },
+            "spread": 0,
+            "blur": 30
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 270,
+            "s": 30,
+            "l": 65
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "colorMid": {
+          "h": 40,
+          "s": 18,
+          "l": 92
+        },
+        "colorDark": {
+          "h": 270,
+          "s": 20,
+          "l": 60
+        },
+        "colorWarm": {
+          "h": 270,
+          "s": 18,
+          "l": 78
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 40,
+            "s": 20,
+            "l": 94
+          },
+          "via": {
+            "h": 270,
+            "s": 10,
+            "l": 96
+          },
+          "to": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          }
+        },
+        "opacity": 0.6
+      }
+    },
+    "orderIndex": 5
+  },
+  {
+    "id": "digital-health",
+    "name": "Digital Health",
+    "description": "Tech-forward with electric violet and cool greige — precision and innovation",
+    "version": "1.0.0",
+    "config": {
+      "id": "digital-health",
+      "name": "Digital Health",
+      "description": "Tech-forward with electric violet and cool greige — precision and innovation",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 270,
+          "s": 85,
+          "l": 55
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 30,
+          "s": 10,
+          "l": 78
+        },
+        "secondaryForeground": {
+          "h": 270,
+          "s": 30,
+          "l": 15
+        },
+        "accent": {
+          "h": 270,
+          "s": 70,
+          "l": 65
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 270,
+          "s": 75,
+          "l": 55
+        },
+        "warmForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "muted": {
+          "h": 30,
+          "s": 8,
+          "l": 82
+        },
+        "mutedForeground": {
+          "h": 270,
+          "s": 15,
+          "l": 35
+        },
+        "background": {
+          "h": 30,
+          "s": 8,
+          "l": 90,
+          "a": 0
+        },
+        "foreground": {
+          "h": 270,
+          "s": 20,
+          "l": 12
+        },
+        "border": {
+          "h": 270,
+          "s": 25,
+          "l": 75
+        },
+        "card": {
+          "h": 0,
+          "s": 0,
+          "l": 100,
+          "a": 0.55
+        },
+        "cardForeground": {
+          "h": 270,
+          "s": 20,
+          "l": 12
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 155,
+          "s": 70,
+          "l": 45
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 45,
+          "s": 90,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 80,
+          "l": 55
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 200,
+          "s": 85,
+          "l": 55
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 30,
+            "s": 8,
+            "l": 90
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.7,
+          "blur": 18,
+          "elevation": 2
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 270,
+            "s": 15,
+            "l": 95
+          },
+          "opacity": 0.2,
+          "blur": 24,
+          "borderOpacity": 0.2,
+          "saturation": 1.4
+        }
+      },
+      "backgroundEffects": {
+        "type": "mesh-gradient",
+        "meshGradient": {
+          "stops": [
+            {
+              "color": {
+                "h": 270,
+                "s": 30,
+                "l": 88
+              },
+              "position": {
+                "x": 15,
+                "y": 15
+              }
+            },
+            {
+              "color": {
+                "h": 280,
+                "s": 20,
+                "l": 85
+              },
+              "position": {
+                "x": 85,
+                "y": 25
+              }
+            },
+            {
+              "color": {
+                "h": 35,
+                "s": 12,
+                "l": 90
+              },
+              "position": {
+                "x": 50,
+                "y": 85
+              }
+            },
+            {
+              "color": {
+                "h": 265,
+                "s": 25,
+                "l": 87
+              },
+              "position": {
+                "x": 20,
+                "y": 70
+              }
+            }
+          ],
+          "animated": true,
+          "speed": 0.4
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 270,
+          "s": 30,
+          "l": 15
+        },
+        "bodyColor": {
+          "h": 270,
+          "s": 12,
+          "l": 22
+        },
+        "linkColor": {
+          "h": 270,
+          "s": 80,
+          "l": 50
+        },
+        "linkHoverColor": {
+          "h": 270,
+          "s": 90,
+          "l": 60
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 270,
+            "s": 60,
+            "l": 50
+          },
+          "x": 0,
+          "y": 0,
+          "blur": 6
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "glow",
+          "color": {
+            "h": 270,
+            "s": 70,
+            "l": 55
+          },
+          "intensity": 0.12
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.8,
+          "blur": 24,
+          "text": {
+            "h": 270,
+            "s": 25,
+            "l": 15
+          },
+          "borderColor": {
+            "h": 270,
+            "s": 50,
+            "l": 70
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 270,
+            "s": 85,
+            "l": 55
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 270,
+            "s": 25,
+            "l": 12
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 30,
+            "s": 10,
+            "l": 85
+          },
+          "borderColor": {
+            "h": 270,
+            "s": 40,
+            "l": 25
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 30,
+            "s": 8,
+            "l": 95
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 270,
+            "s": 20,
+            "l": 18
+          },
+          "activeItem": {
+            "h": 270,
+            "s": 85,
+            "l": 55
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.55,
+          "text": {
+            "h": 270,
+            "s": 20,
+            "l": 12
+          },
+          "borderColor": {
+            "h": 270,
+            "s": 40,
+            "l": 75
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 270,
+            "s": 80,
+            "l": 55
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 270,
+              "s": 40,
+              "l": 45
+            },
+            "spread": 0,
+            "blur": 30
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 270,
+            "s": 85,
+            "l": 55
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 0,
+          "s": 0,
+          "l": 98
+        },
+        "colorMid": {
+          "h": 30,
+          "s": 8,
+          "l": 85
+        },
+        "colorDark": {
+          "h": 270,
+          "s": 50,
+          "l": 45
+        },
+        "colorWarm": {
+          "h": 270,
+          "s": 35,
+          "l": 70
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 30,
+            "s": 8,
+            "l": 88
+          },
+          "via": {
+            "h": 270,
+            "s": 15,
+            "l": 90
+          },
+          "to": {
+            "h": 0,
+            "s": 0,
+            "l": 98
+          }
+        },
+        "opacity": 0.6
+      }
+    },
+    "orderIndex": 6
+  },
+  {
+    "id": "holistic-earth",
+    "name": "Holistic Earth",
+    "description": "Grounded and earthy with eggplant and desert sand — organic and restorative",
+    "version": "1.0.0",
+    "config": {
+      "id": "holistic-earth",
+      "name": "Holistic Earth",
+      "description": "Grounded and earthy with eggplant and desert sand — organic and restorative",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 290,
+          "s": 35,
+          "l": 25
+        },
+        "primaryForeground": {
+          "h": 35,
+          "s": 30,
+          "l": 90
+        },
+        "secondary": {
+          "h": 25,
+          "s": 45,
+          "l": 75
+        },
+        "secondaryForeground": {
+          "h": 290,
+          "s": 30,
+          "l": 18
+        },
+        "accent": {
+          "h": 290,
+          "s": 25,
+          "l": 50
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 25,
+          "s": 40,
+          "l": 60
+        },
+        "warmForeground": {
+          "h": 290,
+          "s": 35,
+          "l": 15
+        },
+        "muted": {
+          "h": 25,
+          "s": 18,
+          "l": 82
+        },
+        "mutedForeground": {
+          "h": 290,
+          "s": 18,
+          "l": 35
+        },
+        "background": {
+          "h": 30,
+          "s": 25,
+          "l": 90,
+          "a": 0
+        },
+        "foreground": {
+          "h": 290,
+          "s": 35,
+          "l": 15
+        },
+        "border": {
+          "h": 25,
+          "s": 25,
+          "l": 70
+        },
+        "card": {
+          "h": 35,
+          "s": 20,
+          "l": 96,
+          "a": 0.7
+        },
+        "cardForeground": {
+          "h": 290,
+          "s": 35,
+          "l": 15
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 140,
+          "s": 45,
+          "l": 40
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 35,
+          "s": 80,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 5,
+          "s": 65,
+          "l": 50
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 220,
+          "s": 50,
+          "l": 50
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 30,
+            "s": 25,
+            "l": 90
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 35,
+            "s": 20,
+            "l": 96
+          },
+          "opacity": 0.9,
+          "blur": 8,
+          "elevation": 1
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 30,
+            "s": 15,
+            "l": 92
+          },
+          "opacity": 0.25,
+          "blur": 16,
+          "borderOpacity": 0.15,
+          "saturation": 1.1
+        }
+      },
+      "backgroundEffects": {
+        "type": "linear-gradient",
+        "linearGradient": {
+          "angle": 180,
+          "stops": [
+            {
+              "color": {
+                "h": 30,
+                "s": 22,
+                "l": 88
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 28,
+                "s": 25,
+                "l": 91
+              },
+              "position": 50
+            },
+            {
+              "color": {
+                "h": 32,
+                "s": 20,
+                "l": 89
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 290,
+          "s": 35,
+          "l": 18
+        },
+        "bodyColor": {
+          "h": 290,
+          "s": 20,
+          "l": 22
+        },
+        "linkColor": {
+          "h": 290,
+          "s": 30,
+          "l": 35
+        },
+        "linkHoverColor": {
+          "h": 25,
+          "s": 45,
+          "l": 45
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 290,
+            "s": 25,
+            "l": 20
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "shadow",
+          "color": {
+            "h": 290,
+            "s": 25,
+            "l": 20
+          },
+          "intensity": 0.1
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 290,
+            "s": 35,
+            "l": 15
+          },
+          "backgroundOpacity": 1,
+          "blur": 0,
+          "text": {
+            "h": 35,
+            "s": 30,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 290,
+            "s": 25,
+            "l": 25
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 290,
+            "s": 30,
+            "l": 40
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 290,
+            "s": 35,
+            "l": 13
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 35,
+            "s": 30,
+            "l": 88
+          },
+          "borderColor": {
+            "h": 290,
+            "s": 25,
+            "l": 22
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 30,
+            "s": 20,
+            "l": 93
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 290,
+            "s": 30,
+            "l": 18
+          },
+          "activeItem": {
+            "h": 290,
+            "s": 35,
+            "l": 25
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 35,
+            "s": 20,
+            "l": 96
+          },
+          "backgroundOpacity": 0.7,
+          "text": {
+            "h": 290,
+            "s": 35,
+            "l": 15
+          },
+          "borderColor": {
+            "h": 25,
+            "s": 22,
+            "l": 72
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 290,
+            "s": 25,
+            "l": 40
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 290,
+              "s": 20,
+              "l": 30
+            },
+            "spread": 0,
+            "blur": 25
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 290,
+            "s": 35,
+            "l": 30
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 30,
+          "s": 22,
+          "l": 95
+        },
+        "colorMid": {
+          "h": 25,
+          "s": 35,
+          "l": 78
+        },
+        "colorDark": {
+          "h": 290,
+          "s": 25,
+          "l": 35
+        },
+        "colorWarm": {
+          "h": 25,
+          "s": 40,
+          "l": 60
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 30,
+            "s": 22,
+            "l": 88
+          },
+          "via": {
+            "h": 28,
+            "s": 25,
+            "l": 90
+          },
+          "to": {
+            "h": 32,
+            "s": 20,
+            "l": 86
+          }
+        },
+        "opacity": 0.65
+      }
+    },
+    "orderIndex": 7
+  },
+  {
+    "id": "velvet-suite",
+    "name": "The Velvet Suite",
+    "description": "Ultra-premium concierge — midnight fig and silk chiffon for VIP environments",
+    "version": "1.0.0",
+    "config": {
+      "id": "velvet-suite",
+      "name": "The Velvet Suite",
+      "description": "Ultra-premium concierge — midnight fig and silk chiffon for VIP environments",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 280,
+          "s": 30,
+          "l": 15
+        },
+        "primaryForeground": {
+          "h": 38,
+          "s": 40,
+          "l": 82
+        },
+        "secondary": {
+          "h": 35,
+          "s": 38,
+          "l": 80
+        },
+        "secondaryForeground": {
+          "h": 280,
+          "s": 30,
+          "l": 15
+        },
+        "accent": {
+          "h": 42,
+          "s": 55,
+          "l": 55
+        },
+        "accentForeground": {
+          "h": 280,
+          "s": 30,
+          "l": 10
+        },
+        "warm": {
+          "h": 42,
+          "s": 50,
+          "l": 58
+        },
+        "warmForeground": {
+          "h": 280,
+          "s": 30,
+          "l": 10
+        },
+        "muted": {
+          "h": 280,
+          "s": 12,
+          "l": 22
+        },
+        "mutedForeground": {
+          "h": 35,
+          "s": 25,
+          "l": 65
+        },
+        "background": {
+          "h": 280,
+          "s": 25,
+          "l": 10,
+          "a": 1
+        },
+        "foreground": {
+          "h": 35,
+          "s": 35,
+          "l": 85
+        },
+        "border": {
+          "h": 42,
+          "s": 45,
+          "l": 40
+        },
+        "card": {
+          "h": 280,
+          "s": 22,
+          "l": 14,
+          "a": 0.9
+        },
+        "cardForeground": {
+          "h": 35,
+          "s": 35,
+          "l": 85
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 150,
+          "s": 50,
+          "l": 45
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 42,
+          "s": 80,
+          "l": 55
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 60,
+          "l": 50
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 220,
+          "s": 50,
+          "l": 55
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 280,
+            "s": 25,
+            "l": 10
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 280,
+            "s": 20,
+            "l": 16
+          },
+          "opacity": 0.95,
+          "blur": 12,
+          "elevation": 4
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 280,
+            "s": 18,
+            "l": 12
+          },
+          "opacity": 0.35,
+          "blur": 20,
+          "borderOpacity": 0.15,
+          "saturation": 1.2
+        }
+      },
+      "backgroundEffects": {
+        "type": "radial-gradient",
+        "radialGradient": {
+          "shape": "ellipse",
+          "position": {
+            "x": 50,
+            "y": 30
+          },
+          "stops": [
+            {
+              "color": {
+                "h": 280,
+                "s": 22,
+                "l": 14
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 280,
+                "s": 25,
+                "l": 10
+              },
+              "position": 50
+            },
+            {
+              "color": {
+                "h": 280,
+                "s": 28,
+                "l": 6
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 35,
+          "s": 40,
+          "l": 88
+        },
+        "bodyColor": {
+          "h": 35,
+          "s": 30,
+          "l": 78
+        },
+        "linkColor": {
+          "h": 42,
+          "s": 55,
+          "l": 60
+        },
+        "linkHoverColor": {
+          "h": 42,
+          "s": 65,
+          "l": 70
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 0
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 3
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "glow",
+          "color": {
+            "h": 42,
+            "s": 40,
+            "l": 45
+          },
+          "intensity": 0.1
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 280,
+            "s": 30,
+            "l": 12
+          },
+          "backgroundOpacity": 1,
+          "blur": 0,
+          "text": {
+            "h": 35,
+            "s": 38,
+            "l": 85
+          },
+          "borderColor": {
+            "h": 42,
+            "s": 50,
+            "l": 45
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 42,
+            "s": 55,
+            "l": 50
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 280,
+            "s": 28,
+            "l": 7
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 35,
+            "s": 30,
+            "l": 72
+          },
+          "borderColor": {
+            "h": 42,
+            "s": 45,
+            "l": 35
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 280,
+            "s": 22,
+            "l": 12
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 35,
+            "s": 30,
+            "l": 80
+          },
+          "activeItem": {
+            "h": 42,
+            "s": 55,
+            "l": 55
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 280,
+            "s": 22,
+            "l": 14
+          },
+          "backgroundOpacity": 0.9,
+          "text": {
+            "h": 35,
+            "s": 35,
+            "l": 85
+          },
+          "borderColor": {
+            "h": 42,
+            "s": 45,
+            "l": 40
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 42,
+            "s": 50,
+            "l": 45
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 280,
+              "s": 30,
+              "l": 5
+            },
+            "spread": 0,
+            "blur": 50
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.15,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.92,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 42,
+            "s": 55,
+            "l": 55
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 280,
+          "s": 18,
+          "l": 18
+        },
+        "colorMid": {
+          "h": 280,
+          "s": 22,
+          "l": 10
+        },
+        "colorDark": {
+          "h": 280,
+          "s": 28,
+          "l": 4
+        },
+        "colorWarm": {
+          "h": 42,
+          "s": 35,
+          "l": 15
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 280,
+            "s": 22,
+            "l": 14
+          },
+          "via": {
+            "h": 280,
+            "s": 25,
+            "l": 10
+          },
+          "to": {
+            "h": 280,
+            "s": 28,
+            "l": 6
+          }
+        },
+        "opacity": 0.5
+      }
+    },
+    "orderIndex": 8
+  },
+  {
+    "id": "amethyst-alabaster",
+    "name": "Amethyst & Alabaster",
+    "description": "Boutique spa-med with dusty amethyst and polished alabaster — ethereal translucency",
+    "version": "1.0.0",
+    "config": {
+      "id": "amethyst-alabaster",
+      "name": "Amethyst & Alabaster",
+      "description": "Boutique spa-med with dusty amethyst and polished alabaster — ethereal translucency",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 262,
+          "s": 30,
+          "l": 60
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 40,
+          "s": 35,
+          "l": 95
+        },
+        "secondaryForeground": {
+          "h": 262,
+          "s": 25,
+          "l": 25
+        },
+        "accent": {
+          "h": 262,
+          "s": 35,
+          "l": 68
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 262,
+          "s": 25,
+          "l": 65
+        },
+        "warmForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "muted": {
+          "h": 40,
+          "s": 15,
+          "l": 92
+        },
+        "mutedForeground": {
+          "h": 262,
+          "s": 15,
+          "l": 40
+        },
+        "background": {
+          "h": 40,
+          "s": 30,
+          "l": 96,
+          "a": 0
+        },
+        "foreground": {
+          "h": 262,
+          "s": 20,
+          "l": 18
+        },
+        "border": {
+          "h": 262,
+          "s": 15,
+          "l": 88
+        },
+        "card": {
+          "h": 0,
+          "s": 0,
+          "l": 100,
+          "a": 0.5
+        },
+        "cardForeground": {
+          "h": 262,
+          "s": 20,
+          "l": 18
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 155,
+          "s": 45,
+          "l": 48
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 40,
+          "s": 75,
+          "l": 52
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 355,
+          "s": 55,
+          "l": 52
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 215,
+          "s": 55,
+          "l": 58
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 40,
+            "s": 30,
+            "l": 96
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.6,
+          "blur": 20,
+          "elevation": 1
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.25,
+          "blur": 20,
+          "borderOpacity": 0.1,
+          "saturation": 1.3
+        }
+      },
+      "backgroundEffects": {
+        "type": "mesh-gradient",
+        "meshGradient": {
+          "stops": [
+            {
+              "color": {
+                "h": 262,
+                "s": 20,
+                "l": 92
+              },
+              "position": {
+                "x": 20,
+                "y": 15
+              }
+            },
+            {
+              "color": {
+                "h": 40,
+                "s": 25,
+                "l": 95
+              },
+              "position": {
+                "x": 80,
+                "y": 20
+              }
+            },
+            {
+              "color": {
+                "h": 270,
+                "s": 15,
+                "l": 94
+              },
+              "position": {
+                "x": 50,
+                "y": 80
+              }
+            },
+            {
+              "color": {
+                "h": 35,
+                "s": 30,
+                "l": 93
+              },
+              "position": {
+                "x": 15,
+                "y": 65
+              }
+            }
+          ],
+          "animated": true,
+          "speed": 0.3
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 262,
+          "s": 22,
+          "l": 22
+        },
+        "bodyColor": {
+          "h": 262,
+          "s": 12,
+          "l": 28
+        },
+        "linkColor": {
+          "h": 262,
+          "s": 30,
+          "l": 50
+        },
+        "linkHoverColor": {
+          "h": 262,
+          "s": 40,
+          "l": 42
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 262,
+            "s": 20,
+            "l": 50
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": false,
+          "type": "shadow",
+          "color": {
+            "h": 262,
+            "s": 15,
+            "l": 60
+          },
+          "intensity": 0.06
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.5,
+          "blur": 20,
+          "text": {
+            "h": 262,
+            "s": 22,
+            "l": 22
+          },
+          "borderColor": {
+            "h": 262,
+            "s": 12,
+            "l": 92
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 262,
+            "s": 25,
+            "l": 70
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 262,
+            "s": 18,
+            "l": 22
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 40,
+            "s": 25,
+            "l": 90
+          },
+          "borderColor": {
+            "h": 262,
+            "s": 12,
+            "l": 32
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.5,
+          "text": {
+            "h": 262,
+            "s": 18,
+            "l": 25
+          },
+          "activeItem": {
+            "h": 262,
+            "s": 30,
+            "l": 60
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.5,
+          "text": {
+            "h": 262,
+            "s": 20,
+            "l": 18
+          },
+          "borderColor": {
+            "h": 262,
+            "s": 10,
+            "l": 92
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 262,
+            "s": 20,
+            "l": 75
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 262,
+              "s": 15,
+              "l": 55
+            },
+            "spread": 0,
+            "blur": 25
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 262,
+            "s": 30,
+            "l": 60
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "colorMid": {
+          "h": 262,
+          "s": 15,
+          "l": 92
+        },
+        "colorDark": {
+          "h": 262,
+          "s": 22,
+          "l": 55
+        },
+        "colorWarm": {
+          "h": 262,
+          "s": 18,
+          "l": 80
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 40,
+            "s": 25,
+            "l": 95
+          },
+          "via": {
+            "h": 262,
+            "s": 12,
+            "l": 94
+          },
+          "to": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          }
+        },
+        "opacity": 0.55
+      }
+    },
+    "orderIndex": 9
+  },
+  {
+    "id": "obsidian-orchid",
+    "name": "The Obsidian Orchid",
+    "description": "Modern tech-luxury with Royal Tyrian and Sahara Dust — surgical precision",
+    "version": "1.0.0",
+    "config": {
+      "id": "obsidian-orchid",
+      "name": "The Obsidian Orchid",
+      "description": "Modern tech-luxury with Royal Tyrian and Sahara Dust — surgical precision",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 330,
+          "s": 95,
+          "l": 20
+        },
+        "primaryForeground": {
+          "h": 35,
+          "s": 25,
+          "l": 90
+        },
+        "secondary": {
+          "h": 35,
+          "s": 28,
+          "l": 73
+        },
+        "secondaryForeground": {
+          "h": 330,
+          "s": 60,
+          "l": 15
+        },
+        "accent": {
+          "h": 35,
+          "s": 35,
+          "l": 55
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 35,
+          "s": 30,
+          "l": 60
+        },
+        "warmForeground": {
+          "h": 330,
+          "s": 70,
+          "l": 12
+        },
+        "muted": {
+          "h": 35,
+          "s": 15,
+          "l": 82
+        },
+        "mutedForeground": {
+          "h": 330,
+          "s": 25,
+          "l": 35
+        },
+        "background": {
+          "h": 35,
+          "s": 18,
+          "l": 90,
+          "a": 0
+        },
+        "foreground": {
+          "h": 330,
+          "s": 50,
+          "l": 12
+        },
+        "border": {
+          "h": 330,
+          "s": 70,
+          "l": 28
+        },
+        "card": {
+          "h": 35,
+          "s": 15,
+          "l": 95,
+          "a": 0.7
+        },
+        "cardForeground": {
+          "h": 330,
+          "s": 50,
+          "l": 12
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 145,
+          "s": 55,
+          "l": 40
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 38,
+          "s": 85,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 75,
+          "l": 50
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 210,
+          "s": 60,
+          "l": 50
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 35,
+            "s": 18,
+            "l": 90
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 35,
+            "s": 15,
+            "l": 95
+          },
+          "opacity": 0.85,
+          "blur": 10,
+          "elevation": 2
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 35,
+            "s": 12,
+            "l": 92
+          },
+          "opacity": 0.3,
+          "blur": 16,
+          "borderOpacity": 0.2,
+          "saturation": 1.2
+        }
+      },
+      "backgroundEffects": {
+        "type": "linear-gradient",
+        "linearGradient": {
+          "angle": 160,
+          "stops": [
+            {
+              "color": {
+                "h": 35,
+                "s": 16,
+                "l": 89
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 33,
+                "s": 20,
+                "l": 91
+              },
+              "position": 50
+            },
+            {
+              "color": {
+                "h": 37,
+                "s": 14,
+                "l": 88
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 330,
+          "s": 55,
+          "l": 15
+        },
+        "bodyColor": {
+          "h": 330,
+          "s": 25,
+          "l": 20
+        },
+        "linkColor": {
+          "h": 330,
+          "s": 80,
+          "l": 25
+        },
+        "linkHoverColor": {
+          "h": 330,
+          "s": 90,
+          "l": 32
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 330,
+            "s": 40,
+            "l": 15
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "shadow",
+          "color": {
+            "h": 330,
+            "s": 50,
+            "l": 15
+          },
+          "intensity": 0.12
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 35,
+            "s": 15,
+            "l": 95
+          },
+          "backgroundOpacity": 0.95,
+          "blur": 12,
+          "text": {
+            "h": 330,
+            "s": 55,
+            "l": 15
+          },
+          "borderColor": {
+            "h": 330,
+            "s": 80,
+            "l": 25
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 330,
+            "s": 70,
+            "l": 30
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 330,
+            "s": 60,
+            "l": 12
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 35,
+            "s": 25,
+            "l": 82
+          },
+          "borderColor": {
+            "h": 330,
+            "s": 70,
+            "l": 22
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 35,
+            "s": 15,
+            "l": 93
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 330,
+            "s": 40,
+            "l": 18
+          },
+          "activeItem": {
+            "h": 330,
+            "s": 80,
+            "l": 25
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 35,
+            "s": 15,
+            "l": 95
+          },
+          "backgroundOpacity": 0.7,
+          "text": {
+            "h": 330,
+            "s": 50,
+            "l": 12
+          },
+          "borderColor": {
+            "h": 330,
+            "s": 60,
+            "l": 30
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 330,
+            "s": 70,
+            "l": 28
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 330,
+              "s": 30,
+              "l": 18
+            },
+            "spread": 0,
+            "blur": 30
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.12,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.93,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 330,
+            "s": 80,
+            "l": 25
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 35,
+          "s": 18,
+          "l": 95
+        },
+        "colorMid": {
+          "h": 35,
+          "s": 22,
+          "l": 80
+        },
+        "colorDark": {
+          "h": 330,
+          "s": 55,
+          "l": 22
+        },
+        "colorWarm": {
+          "h": 35,
+          "s": 30,
+          "l": 65
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 35,
+            "s": 16,
+            "l": 89
+          },
+          "via": {
+            "h": 33,
+            "s": 20,
+            "l": 91
+          },
+          "to": {
+            "h": 37,
+            "s": 14,
+            "l": 88
+          }
+        },
+        "opacity": 0.65
+      }
+    },
+    "orderIndex": 10
+  },
+  {
+    "id": "imperial-wellness",
+    "name": "Imperial Wellness",
+    "description": "Heritage trust with Dark Byzantium and antique parchment — prestigious and timeless",
+    "version": "1.0.0",
+    "config": {
+      "id": "imperial-wellness",
+      "name": "Imperial Wellness",
+      "description": "Heritage trust with Dark Byzantium and antique parchment — prestigious and timeless",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 310,
+          "s": 28,
+          "l": 28
+        },
+        "primaryForeground": {
+          "h": 42,
+          "s": 45,
+          "l": 88
+        },
+        "secondary": {
+          "h": 42,
+          "s": 50,
+          "l": 83
+        },
+        "secondaryForeground": {
+          "h": 310,
+          "s": 28,
+          "l": 20
+        },
+        "accent": {
+          "h": 310,
+          "s": 22,
+          "l": 45
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 42,
+          "s": 45,
+          "l": 70
+        },
+        "warmForeground": {
+          "h": 310,
+          "s": 28,
+          "l": 18
+        },
+        "muted": {
+          "h": 42,
+          "s": 20,
+          "l": 88
+        },
+        "mutedForeground": {
+          "h": 310,
+          "s": 15,
+          "l": 38
+        },
+        "background": {
+          "h": 42,
+          "s": 40,
+          "l": 92,
+          "a": 0
+        },
+        "foreground": {
+          "h": 310,
+          "s": 28,
+          "l": 18
+        },
+        "border": {
+          "h": 310,
+          "s": 20,
+          "l": 55
+        },
+        "card": {
+          "h": 42,
+          "s": 35,
+          "l": 95,
+          "a": 0.8
+        },
+        "cardForeground": {
+          "h": 310,
+          "s": 28,
+          "l": 18
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 145,
+          "s": 45,
+          "l": 42
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 40,
+          "s": 75,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 60,
+          "l": 48
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 215,
+          "s": 50,
+          "l": 52
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 42,
+            "s": 40,
+            "l": 92
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 42,
+            "s": 35,
+            "l": 95
+          },
+          "opacity": 0.9,
+          "blur": 6,
+          "elevation": 1
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 42,
+            "s": 25,
+            "l": 94
+          },
+          "opacity": 0.3,
+          "blur": 12,
+          "borderOpacity": 0.15,
+          "saturation": 1.1
+        }
+      },
+      "backgroundEffects": {
+        "type": "solid",
+        "solidColor": {
+          "h": 42,
+          "s": 40,
+          "l": 92
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 310,
+          "s": 28,
+          "l": 20
+        },
+        "bodyColor": {
+          "h": 310,
+          "s": 15,
+          "l": 25
+        },
+        "linkColor": {
+          "h": 310,
+          "s": 25,
+          "l": 32
+        },
+        "linkHoverColor": {
+          "h": 310,
+          "s": 35,
+          "l": 25
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 310,
+            "s": 20,
+            "l": 25
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "shadow",
+          "color": {
+            "h": 310,
+            "s": 20,
+            "l": 25
+          },
+          "intensity": 0.08
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 42,
+            "s": 35,
+            "l": 94
+          },
+          "backgroundOpacity": 0.95,
+          "blur": 8,
+          "text": {
+            "h": 310,
+            "s": 28,
+            "l": 20
+          },
+          "borderColor": {
+            "h": 310,
+            "s": 22,
+            "l": 50
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 310,
+            "s": 22,
+            "l": 45
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 310,
+            "s": 25,
+            "l": 18
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 42,
+            "s": 40,
+            "l": 85
+          },
+          "borderColor": {
+            "h": 310,
+            "s": 20,
+            "l": 30
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 42,
+            "s": 30,
+            "l": 94
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 310,
+            "s": 22,
+            "l": 22
+          },
+          "activeItem": {
+            "h": 310,
+            "s": 28,
+            "l": 28
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 42,
+            "s": 35,
+            "l": 95
+          },
+          "backgroundOpacity": 0.8,
+          "text": {
+            "h": 310,
+            "s": 28,
+            "l": 18
+          },
+          "borderColor": {
+            "h": 310,
+            "s": 20,
+            "l": 55
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 42,
+            "s": 40,
+            "l": 78
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 310,
+              "s": 18,
+              "l": 25
+            },
+            "spread": 0,
+            "blur": 20
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.08,
+          "scale": 1.01
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.99
+        },
+        "focus": {
+          "ringColor": {
+            "h": 310,
+            "s": 28,
+            "l": 35
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 42,
+          "s": 35,
+          "l": 95
+        },
+        "colorMid": {
+          "h": 42,
+          "s": 40,
+          "l": 85
+        },
+        "colorDark": {
+          "h": 310,
+          "s": 22,
+          "l": 28
+        },
+        "colorWarm": {
+          "h": 42,
+          "s": 38,
+          "l": 72
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 42,
+            "s": 38,
+            "l": 90
+          },
+          "via": {
+            "h": 42,
+            "s": 35,
+            "l": 92
+          },
+          "to": {
+            "h": 42,
+            "s": 40,
+            "l": 88
+          }
+        },
+        "opacity": 0.6
+      }
+    },
+    "orderIndex": 11
+  },
+  {
+    "id": "gilded-orchid",
+    "name": "The Gilded Orchid",
+    "description": "High-fashion medical — Royal Tyrian violet with champagne dust and gold hairline dividers",
+    "version": "1.0.0",
+    "config": {
+      "id": "gilded-orchid",
+      "name": "The Gilded Orchid",
+      "description": "High-fashion medical — Royal Tyrian violet with champagne dust and gold hairline dividers",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 275,
+          "s": 100,
+          "l": 25
+        },
+        "primaryForeground": {
+          "h": 45,
+          "s": 60,
+          "l": 88
+        },
+        "secondary": {
+          "h": 47,
+          "s": 62,
+          "l": 81
+        },
+        "secondaryForeground": {
+          "h": 275,
+          "s": 60,
+          "l": 15
+        },
+        "accent": {
+          "h": 43,
+          "s": 65,
+          "l": 53
+        },
+        "accentForeground": {
+          "h": 275,
+          "s": 80,
+          "l": 10
+        },
+        "warm": {
+          "h": 43,
+          "s": 60,
+          "l": 55
+        },
+        "warmForeground": {
+          "h": 275,
+          "s": 70,
+          "l": 12
+        },
+        "muted": {
+          "h": 47,
+          "s": 25,
+          "l": 88
+        },
+        "mutedForeground": {
+          "h": 275,
+          "s": 30,
+          "l": 35
+        },
+        "background": {
+          "h": 47,
+          "s": 50,
+          "l": 90,
+          "a": 0
+        },
+        "foreground": {
+          "h": 275,
+          "s": 60,
+          "l": 12
+        },
+        "border": {
+          "h": 43,
+          "s": 65,
+          "l": 53
+        },
+        "card": {
+          "h": 0,
+          "s": 0,
+          "l": 100,
+          "a": 0.65
+        },
+        "cardForeground": {
+          "h": 275,
+          "s": 60,
+          "l": 12
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 145,
+          "s": 50,
+          "l": 40
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 43,
+          "s": 80,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 355,
+          "s": 65,
+          "l": 50
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 260,
+          "s": 55,
+          "l": 55
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 47,
+            "s": 50,
+            "l": 90
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.7,
+          "blur": 14,
+          "elevation": 2
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 47,
+            "s": 30,
+            "l": 95
+          },
+          "opacity": 0.25,
+          "blur": 24,
+          "borderOpacity": 0.2,
+          "saturation": 1.3
+        }
+      },
+      "backgroundEffects": {
+        "type": "linear-gradient",
+        "linearGradient": {
+          "angle": 135,
+          "stops": [
+            {
+              "color": {
+                "h": 47,
+                "s": 48,
+                "l": 89
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 47,
+                "s": 55,
+                "l": 86
+              },
+              "position": 40
+            },
+            {
+              "color": {
+                "h": 47,
+                "s": 40,
+                "l": 92
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 275,
+          "s": 55,
+          "l": 15
+        },
+        "bodyColor": {
+          "h": 275,
+          "s": 25,
+          "l": 20
+        },
+        "linkColor": {
+          "h": 43,
+          "s": 65,
+          "l": 42
+        },
+        "linkHoverColor": {
+          "h": 43,
+          "s": 75,
+          "l": 50
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 275,
+            "s": 40,
+            "l": 15
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "shadow",
+          "color": {
+            "h": 275,
+            "s": 40,
+            "l": 15
+          },
+          "intensity": 0.08
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.88,
+          "blur": 20,
+          "text": {
+            "h": 275,
+            "s": 55,
+            "l": 15
+          },
+          "borderColor": {
+            "h": 43,
+            "s": 65,
+            "l": 53
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 43,
+            "s": 60,
+            "l": 55
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 275,
+            "s": 70,
+            "l": 10
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 47,
+            "s": 50,
+            "l": 85
+          },
+          "borderColor": {
+            "h": 43,
+            "s": 55,
+            "l": 40
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 47,
+            "s": 40,
+            "l": 94
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 275,
+            "s": 40,
+            "l": 18
+          },
+          "activeItem": {
+            "h": 275,
+            "s": 80,
+            "l": 30
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.65,
+          "text": {
+            "h": 275,
+            "s": 55,
+            "l": 12
+          },
+          "borderColor": {
+            "h": 43,
+            "s": 65,
+            "l": 53
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 43,
+            "s": 60,
+            "l": 55
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 275,
+              "s": 35,
+              "l": 20
+            },
+            "spread": 0,
+            "blur": 40
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.1,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.94,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 43,
+            "s": 65,
+            "l": 53
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 47,
+          "s": 45,
+          "l": 92
+        },
+        "colorMid": {
+          "h": 47,
+          "s": 55,
+          "l": 82
+        },
+        "colorDark": {
+          "h": 275,
+          "s": 60,
+          "l": 22
+        },
+        "colorWarm": {
+          "h": 43,
+          "s": 55,
+          "l": 60
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 47,
+            "s": 48,
+            "l": 89
+          },
+          "via": {
+            "h": 47,
+            "s": 55,
+            "l": 86
+          },
+          "to": {
+            "h": 47,
+            "s": 40,
+            "l": 92
+          }
+        },
+        "opacity": 0.6
+      }
+    },
+    "orderIndex": 12
+  },
+  {
+    "id": "ethereal-sanctuary",
+    "name": "Ethereal Sanctuary",
+    "description": "Silent luxury — haze lavender with raw linen, frosted glass diffusion and shadow play",
+    "version": "1.0.0",
+    "config": {
+      "id": "ethereal-sanctuary",
+      "name": "Ethereal Sanctuary",
+      "description": "Silent luxury — haze lavender with raw linen, frosted glass diffusion and shadow play",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 268,
+          "s": 28,
+          "l": 60
+        },
+        "primaryForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "secondary": {
+          "h": 43,
+          "s": 28,
+          "l": 92
+        },
+        "secondaryForeground": {
+          "h": 268,
+          "s": 20,
+          "l": 22
+        },
+        "accent": {
+          "h": 268,
+          "s": 22,
+          "l": 70
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 268,
+          "s": 20,
+          "l": 68
+        },
+        "warmForeground": {
+          "h": 268,
+          "s": 25,
+          "l": 18
+        },
+        "muted": {
+          "h": 43,
+          "s": 12,
+          "l": 90
+        },
+        "mutedForeground": {
+          "h": 268,
+          "s": 12,
+          "l": 42
+        },
+        "background": {
+          "h": 43,
+          "s": 25,
+          "l": 94,
+          "a": 0
+        },
+        "foreground": {
+          "h": 268,
+          "s": 18,
+          "l": 18
+        },
+        "border": {
+          "h": 268,
+          "s": 12,
+          "l": 88
+        },
+        "card": {
+          "h": 0,
+          "s": 0,
+          "l": 100,
+          "a": 0.45
+        },
+        "cardForeground": {
+          "h": 268,
+          "s": 18,
+          "l": 18
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 155,
+          "s": 40,
+          "l": 48
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 42,
+          "s": 65,
+          "l": 52
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 355,
+          "s": 50,
+          "l": 55
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 215,
+          "s": 45,
+          "l": 58
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 43,
+            "s": 25,
+            "l": 94
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.5,
+          "blur": 40,
+          "elevation": 1
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "opacity": 0.2,
+          "blur": 40,
+          "borderOpacity": 0.06,
+          "saturation": 1.4
+        }
+      },
+      "backgroundEffects": {
+        "type": "mesh-gradient",
+        "meshGradient": {
+          "stops": [
+            {
+              "color": {
+                "h": 268,
+                "s": 18,
+                "l": 90
+              },
+              "position": {
+                "x": 25,
+                "y": 20
+              }
+            },
+            {
+              "color": {
+                "h": 43,
+                "s": 22,
+                "l": 93
+              },
+              "position": {
+                "x": 75,
+                "y": 15
+              }
+            },
+            {
+              "color": {
+                "h": 275,
+                "s": 15,
+                "l": 88
+              },
+              "position": {
+                "x": 50,
+                "y": 75
+              }
+            },
+            {
+              "color": {
+                "h": 260,
+                "s": 20,
+                "l": 91
+              },
+              "position": {
+                "x": 15,
+                "y": 60
+              }
+            }
+          ],
+          "animated": true,
+          "speed": 0.1
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 268,
+          "s": 18,
+          "l": 22
+        },
+        "bodyColor": {
+          "h": 268,
+          "s": 10,
+          "l": 28
+        },
+        "linkColor": {
+          "h": 268,
+          "s": 28,
+          "l": 50
+        },
+        "linkHoverColor": {
+          "h": 268,
+          "s": 35,
+          "l": 42
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 268,
+            "s": 20,
+            "l": 50
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": false,
+          "type": "shadow",
+          "color": {
+            "h": 268,
+            "s": 15,
+            "l": 55
+          },
+          "intensity": 0.04
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.4,
+          "blur": 40,
+          "text": {
+            "h": 268,
+            "s": 18,
+            "l": 22
+          },
+          "borderColor": {
+            "h": 268,
+            "s": 10,
+            "l": 92
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 268,
+            "s": 20,
+            "l": 70
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 268,
+            "s": 15,
+            "l": 22
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 43,
+            "s": 22,
+            "l": 88
+          },
+          "borderColor": {
+            "h": 268,
+            "s": 10,
+            "l": 32
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.4,
+          "text": {
+            "h": 268,
+            "s": 15,
+            "l": 25
+          },
+          "activeItem": {
+            "h": 268,
+            "s": 28,
+            "l": 60
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 0,
+            "s": 0,
+            "l": 100
+          },
+          "backgroundOpacity": 0.45,
+          "text": {
+            "h": 268,
+            "s": 18,
+            "l": 18
+          },
+          "borderColor": {
+            "h": 268,
+            "s": 8,
+            "l": 92
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 268,
+            "s": 15,
+            "l": 75
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 268,
+              "s": 25,
+              "l": 50
+            },
+            "spread": 0,
+            "blur": 100
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.06,
+          "scale": 1.01
+        },
+        "active": {
+          "brightness": 0.96,
+          "scale": 0.99
+        },
+        "focus": {
+          "ringColor": {
+            "h": 268,
+            "s": 28,
+            "l": 60
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 43,
+          "s": 22,
+          "l": 96
+        },
+        "colorMid": {
+          "h": 268,
+          "s": 15,
+          "l": 90
+        },
+        "colorDark": {
+          "h": 268,
+          "s": 22,
+          "l": 55
+        },
+        "colorWarm": {
+          "h": 268,
+          "s": 15,
+          "l": 80
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 43,
+            "s": 22,
+            "l": 93
+          },
+          "via": {
+            "h": 268,
+            "s": 12,
+            "l": 92
+          },
+          "to": {
+            "h": 0,
+            "s": 0,
+            "l": 98
+          }
+        },
+        "opacity": 0.5
+      }
+    },
+    "orderIndex": 13
+  },
+  {
+    "id": "night-clinic",
+    "name": "The Night Clinic",
+    "description": "Modern noir — blackened currant with desert bone, matte/gloss contrast and rim lighting",
+    "version": "1.0.0",
+    "config": {
+      "id": "night-clinic",
+      "name": "The Night Clinic",
+      "description": "Modern noir — blackened currant with desert bone, matte/gloss contrast and rim lighting",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 290,
+          "s": 32,
+          "l": 9
+        },
+        "primaryForeground": {
+          "h": 33,
+          "s": 35,
+          "l": 78
+        },
+        "secondary": {
+          "h": 33,
+          "s": 38,
+          "l": 68
+        },
+        "secondaryForeground": {
+          "h": 290,
+          "s": 30,
+          "l": 8
+        },
+        "accent": {
+          "h": 280,
+          "s": 55,
+          "l": 78
+        },
+        "accentForeground": {
+          "h": 290,
+          "s": 32,
+          "l": 8
+        },
+        "warm": {
+          "h": 33,
+          "s": 35,
+          "l": 62
+        },
+        "warmForeground": {
+          "h": 290,
+          "s": 30,
+          "l": 6
+        },
+        "muted": {
+          "h": 290,
+          "s": 12,
+          "l": 16
+        },
+        "mutedForeground": {
+          "h": 33,
+          "s": 20,
+          "l": 58
+        },
+        "background": {
+          "h": 290,
+          "s": 28,
+          "l": 7,
+          "a": 1
+        },
+        "foreground": {
+          "h": 33,
+          "s": 30,
+          "l": 82
+        },
+        "border": {
+          "h": 280,
+          "s": 55,
+          "l": 78,
+          "a": 0.4
+        },
+        "card": {
+          "h": 290,
+          "s": 25,
+          "l": 11,
+          "a": 0.92
+        },
+        "cardForeground": {
+          "h": 33,
+          "s": 30,
+          "l": 82
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 155,
+          "s": 50,
+          "l": 48
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 42,
+          "s": 75,
+          "l": 55
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 65,
+          "l": 52
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 210,
+          "s": 55,
+          "l": 58
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 290,
+            "s": 28,
+            "l": 7
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 290,
+            "s": 22,
+            "l": 12
+          },
+          "opacity": 0.95,
+          "blur": 8,
+          "elevation": 4
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 290,
+            "s": 20,
+            "l": 15
+          },
+          "opacity": 0.4,
+          "blur": 20,
+          "borderOpacity": 0.15,
+          "saturation": 1.6
+        }
+      },
+      "backgroundEffects": {
+        "type": "radial-gradient",
+        "radialGradient": {
+          "shape": "ellipse",
+          "position": {
+            "x": 40,
+            "y": 25
+          },
+          "stops": [
+            {
+              "color": {
+                "h": 290,
+                "s": 25,
+                "l": 12
+              },
+              "position": 0
+            },
+            {
+              "color": {
+                "h": 290,
+                "s": 28,
+                "l": 7
+              },
+              "position": 55
+            },
+            {
+              "color": {
+                "h": 290,
+                "s": 30,
+                "l": 4
+              },
+              "position": 100
+            }
+          ]
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 33,
+          "s": 35,
+          "l": 85
+        },
+        "bodyColor": {
+          "h": 33,
+          "s": 25,
+          "l": 72
+        },
+        "linkColor": {
+          "h": 280,
+          "s": 55,
+          "l": 75
+        },
+        "linkHoverColor": {
+          "h": 280,
+          "s": 65,
+          "l": 82
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 0,
+            "s": 0,
+            "l": 0
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 3
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "glow",
+          "color": {
+            "h": 280,
+            "s": 40,
+            "l": 60
+          },
+          "intensity": 0.1
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 290,
+            "s": 28,
+            "l": 9
+          },
+          "backgroundOpacity": 1,
+          "blur": 0,
+          "text": {
+            "h": 33,
+            "s": 30,
+            "l": 80
+          },
+          "borderColor": {
+            "h": 280,
+            "s": 55,
+            "l": 78
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 280,
+            "s": 55,
+            "l": 78
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 290,
+            "s": 30,
+            "l": 5
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 33,
+            "s": 25,
+            "l": 68
+          },
+          "borderColor": {
+            "h": 280,
+            "s": 40,
+            "l": 60,
+            "a": 0.4
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 290,
+            "s": 22,
+            "l": 10
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 33,
+            "s": 25,
+            "l": 75
+          },
+          "activeItem": {
+            "h": 280,
+            "s": 55,
+            "l": 70
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 290,
+            "s": 25,
+            "l": 11
+          },
+          "backgroundOpacity": 0.92,
+          "text": {
+            "h": 33,
+            "s": 30,
+            "l": 82
+          },
+          "borderColor": {
+            "h": 280,
+            "s": 55,
+            "l": 78
+          },
+          "borderGlow": true,
+          "borderGlowColor": {
+            "h": 280,
+            "s": 50,
+            "l": 72
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 290,
+              "s": 30,
+              "l": 3
+            },
+            "spread": 0,
+            "blur": 45
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.18,
+          "scale": 1.02
+        },
+        "active": {
+          "brightness": 0.9,
+          "scale": 0.98
+        },
+        "focus": {
+          "ringColor": {
+            "h": 280,
+            "s": 55,
+            "l": 70
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 290,
+          "s": 18,
+          "l": 16
+        },
+        "colorMid": {
+          "h": 290,
+          "s": 25,
+          "l": 9
+        },
+        "colorDark": {
+          "h": 290,
+          "s": 30,
+          "l": 3
+        },
+        "colorWarm": {
+          "h": 33,
+          "s": 20,
+          "l": 12
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 290,
+            "s": 25,
+            "l": 12
+          },
+          "via": {
+            "h": 290,
+            "s": 28,
+            "l": 7
+          },
+          "to": {
+            "h": 290,
+            "s": 30,
+            "l": 4
+          }
+        },
+        "opacity": 0.55
+      }
+    },
+    "orderIndex": 14
+  },
+  {
+    "id": "imperial-silk",
+    "name": "Imperial Silk",
+    "description": "Heritage elite — Byzantine plum with antique lace, double-stroke borders and monogram textures",
+    "version": "1.0.0",
+    "config": {
+      "id": "imperial-silk",
+      "name": "Imperial Silk",
+      "description": "Heritage elite — Byzantine plum with antique lace, double-stroke borders and monogram textures",
+      "version": "1.0.0",
+      "colors": {
+        "primary": {
+          "h": 310,
+          "s": 28,
+          "l": 28
+        },
+        "primaryForeground": {
+          "h": 42,
+          "s": 50,
+          "l": 90
+        },
+        "secondary": {
+          "h": 42,
+          "s": 100,
+          "l": 94
+        },
+        "secondaryForeground": {
+          "h": 310,
+          "s": 28,
+          "l": 20
+        },
+        "accent": {
+          "h": 310,
+          "s": 22,
+          "l": 45
+        },
+        "accentForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warm": {
+          "h": 42,
+          "s": 50,
+          "l": 72
+        },
+        "warmForeground": {
+          "h": 310,
+          "s": 28,
+          "l": 16
+        },
+        "muted": {
+          "h": 42,
+          "s": 30,
+          "l": 90
+        },
+        "mutedForeground": {
+          "h": 310,
+          "s": 15,
+          "l": 38
+        },
+        "background": {
+          "h": 42,
+          "s": 80,
+          "l": 95,
+          "a": 0
+        },
+        "foreground": {
+          "h": 310,
+          "s": 28,
+          "l": 16
+        },
+        "border": {
+          "h": 310,
+          "s": 20,
+          "l": 55
+        },
+        "card": {
+          "h": 42,
+          "s": 60,
+          "l": 97,
+          "a": 0.85
+        },
+        "cardForeground": {
+          "h": 310,
+          "s": 28,
+          "l": 16
+        }
+      },
+      "semantic": {
+        "success": {
+          "h": 145,
+          "s": 42,
+          "l": 42
+        },
+        "successForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "warning": {
+          "h": 40,
+          "s": 72,
+          "l": 50
+        },
+        "warningForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 0
+        },
+        "error": {
+          "h": 0,
+          "s": 58,
+          "l": 48
+        },
+        "errorForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        },
+        "info": {
+          "h": 215,
+          "s": 48,
+          "l": 52
+        },
+        "infoForeground": {
+          "h": 0,
+          "s": 0,
+          "l": 100
+        }
+      },
+      "surfaces": {
+        "baseLayer": {
+          "color": {
+            "h": 42,
+            "s": 80,
+            "l": 95
+          },
+          "opacity": 1
+        },
+        "elevatedPanel": {
+          "color": {
+            "h": 42,
+            "s": 60,
+            "l": 97
+          },
+          "opacity": 0.92,
+          "blur": 6,
+          "elevation": 1
+        },
+        "glassmorphism": {
+          "color": {
+            "h": 42,
+            "s": 40,
+            "l": 96
+          },
+          "opacity": 0.3,
+          "blur": 12,
+          "borderOpacity": 0.15,
+          "saturation": 1.1
+        }
+      },
+      "backgroundEffects": {
+        "type": "solid",
+        "solidColor": {
+          "h": 42,
+          "s": 80,
+          "l": 95
+        }
+      },
+      "typography": {
+        "headingColor": {
+          "h": 310,
+          "s": 28,
+          "l": 20
+        },
+        "bodyColor": {
+          "h": 310,
+          "s": 15,
+          "l": 25
+        },
+        "linkColor": {
+          "h": 310,
+          "s": 25,
+          "l": 32
+        },
+        "linkHoverColor": {
+          "h": 310,
+          "s": 35,
+          "l": 25
+        },
+        "textShadow": {
+          "enabled": false,
+          "color": {
+            "h": 310,
+            "s": 20,
+            "l": 25
+          },
+          "x": 0,
+          "y": 1,
+          "blur": 2
+        },
+        "barrierEffect": {
+          "enabled": true,
+          "type": "shadow",
+          "color": {
+            "h": 310,
+            "s": 20,
+            "l": 25
+          },
+          "intensity": 0.06
+        }
+      },
+      "components": {
+        "navbar": {
+          "background": {
+            "h": 42,
+            "s": 55,
+            "l": 96
+          },
+          "backgroundOpacity": 0.96,
+          "blur": 8,
+          "text": {
+            "h": 310,
+            "s": 28,
+            "l": 20
+          },
+          "borderColor": {
+            "h": 310,
+            "s": 22,
+            "l": 50
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 310,
+            "s": 22,
+            "l": 45
+          }
+        },
+        "footer": {
+          "background": {
+            "h": 310,
+            "s": 25,
+            "l": 18
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 42,
+            "s": 45,
+            "l": 88
+          },
+          "borderColor": {
+            "h": 310,
+            "s": 20,
+            "l": 30
+          }
+        },
+        "sidebar": {
+          "background": {
+            "h": 42,
+            "s": 45,
+            "l": 96
+          },
+          "backgroundOpacity": 1,
+          "text": {
+            "h": 310,
+            "s": 22,
+            "l": 22
+          },
+          "activeItem": {
+            "h": 310,
+            "s": 28,
+            "l": 28
+          }
+        },
+        "cards": {
+          "background": {
+            "h": 42,
+            "s": 60,
+            "l": 97
+          },
+          "backgroundOpacity": 0.85,
+          "text": {
+            "h": 310,
+            "s": 28,
+            "l": 16
+          },
+          "borderColor": {
+            "h": 310,
+            "s": 20,
+            "l": 55
+          },
+          "borderGlow": false,
+          "borderGlowColor": {
+            "h": 42,
+            "s": 50,
+            "l": 80
+          },
+          "barrierShadow": {
+            "enabled": true,
+            "color": {
+              "h": 310,
+              "s": 18,
+              "l": 25
+            },
+            "spread": 0,
+            "blur": 22
+          }
+        }
+      },
+      "stateful": {
+        "hover": {
+          "brightness": 1.06,
+          "scale": 1.01
+        },
+        "active": {
+          "brightness": 0.95,
+          "scale": 0.99
+        },
+        "focus": {
+          "ringColor": {
+            "h": 310,
+            "s": 28,
+            "l": 35
+          },
+          "ringWidth": 2,
+          "ringOffset": 2
+        }
+      },
+      "premiumBackground": {
+        "colorLight": {
+          "h": 42,
+          "s": 60,
+          "l": 97
+        },
+        "colorMid": {
+          "h": 42,
+          "s": 50,
+          "l": 88
+        },
+        "colorDark": {
+          "h": 310,
+          "s": 22,
+          "l": 28
+        },
+        "colorWarm": {
+          "h": 42,
+          "s": 42,
+          "l": 75
+        },
+        "fallbackGradient": {
+          "from": {
+            "h": 42,
+            "s": 70,
+            "l": 93
+          },
+          "via": {
+            "h": 42,
+            "s": 55,
+            "l": 95
+          },
+          "to": {
+            "h": 42,
+            "s": 80,
+            "l": 91
+          }
+        },
+        "opacity": 0.6
+      }
+    },
+    "orderIndex": 15
+  }
+]

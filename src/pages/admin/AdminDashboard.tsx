@@ -10,6 +10,8 @@ import {
     DollarSign,
     Stethoscope,
     UserCheck,
+    Palette,
+    Type,
 } from 'lucide-react';
 
 // Sub-components
@@ -23,6 +25,7 @@ import ServiceManager from './ServiceManager';
 import PriceManager from './PriceManager';
 import ProceduresManager from './ProceduresManager';
 import PatientsManager from './PatientsManager';
+import FontManager from './FontManager';
 
 type TabType =
     | 'dashboard'
@@ -33,7 +36,8 @@ type TabType =
     | 'services'
     | 'prices'
     | 'procedures'
-    | 'patients';
+    | 'patients'
+    | 'fonts';
 
 interface DashboardStats {
     bookings: {
@@ -132,6 +136,7 @@ export default function AdminDashboard() {
                     'prices',
                     'procedures',
                     'patients',
+                    'fonts',
                 ].includes(hash)
             ) {
                 setActiveTab(hash as TabType);
@@ -210,6 +215,7 @@ export default function AdminDashboard() {
         { id: 'services' as TabType, label: 'Usługi', icon: Settings },
         { id: 'news' as TabType, label: 'Aktualności', icon: Newspaper },
         { id: 'images' as TabType, label: 'Galeria', icon: Image },
+        { id: 'fonts' as TabType, label: 'Czcionki', icon: Type },
     ];
 
     if (loading) {
@@ -248,6 +254,16 @@ export default function AdminDashboard() {
                         ))}
                     </nav>
 
+                    <div className="px-4 pb-2 pt-4 border-t">
+                        <a
+                            href="/theme-editor"
+                            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover:bg-purple-50 text-purple-600 no-underline"
+                        >
+                            <Palette size={20} />
+                            <span>Theme Editor</span>
+                        </a>
+                    </div>
+
                     <div className="p-4 border-t">
                         {user && (
                             <div className="flex items-center space-x-4">
@@ -281,6 +297,7 @@ export default function AdminDashboard() {
                     {activeTab === 'prices' && <PriceManager />}
                     {activeTab === 'procedures' && <ProceduresManager />}
                     {activeTab === 'patients' && <PatientsManager />}
+                    {activeTab === 'fonts' && <FontManager />}
                 </main>
             </div>
         </AdminLayout>

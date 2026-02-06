@@ -8,7 +8,7 @@ export interface ServiceItem {
 
 export const servicesData: ServiceItem[] = [
     {
-        icon: <Sparkles className="text-purple-500" size={32} />,
+        icon: <Sparkles className="text-[#B29B89]" size={32} />,
         key: 'plasticSurgery',
         color: 'plum',
     },

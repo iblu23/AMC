@@ -304,6 +304,39 @@ try {
       FOREIGN KEY (sent_by) REFERENCES admin_users(id)
     );
 
+    -- Theme presets table (stores all theme configurations)
+    CREATE TABLE IF NOT EXISTS theme_presets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      preset_id TEXT UNIQUE NOT NULL,
+      name TEXT NOT NULL,
+      description TEXT,
+      version TEXT DEFAULT '1.0.0',
+      config_json TEXT NOT NULL,
+      is_builtin INTEGER DEFAULT 0,
+      is_active INTEGER DEFAULT 1,
+      order_index INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_theme_presets_preset_id ON theme_presets(preset_id);
+    CREATE INDEX IF NOT EXISTS idx_theme_presets_active ON theme_presets(is_active);
+
+    -- Active theme setting (which preset is currently applied)
+    -- Stored in site_settings with key 'active_theme_preset_id'
+
+    -- Site settings table (key-value store for font config, etc.)
+    CREATE TABLE IF NOT EXISTS site_settings (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      setting_key TEXT UNIQUE NOT NULL,
+      setting_value TEXT NOT NULL,
+      updated_by INTEGER,
+      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (updated_by) REFERENCES admin_users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_site_settings_key ON site_settings(setting_key);
+
     -- Create indexes for better performance
     CREATE INDEX IF NOT EXISTS idx_news_slug ON news(slug);
     CREATE INDEX IF NOT EXISTS idx_news_published ON news(is_published, published_at);

@@ -14,21 +14,23 @@ interface StaffCarouselProps {
     onSelectStaff: (member: StaffMember) => void;
 }
 
-// Project theme colors - purple medical aesthetic
+// Project theme colors - warm medical aesthetic
 const THEME = {
-    primary: '#6e6185', // Primary purple
-    primaryLight: '#9b7fb2', // Light purple accent
-    primaryDark: '#583d63', // Dark purple
-    accent: '#b395ca', // Soft lavender accent
+    primary: '#B29B89', // Primary warm
+    primaryLight: '#c4ad9d', // Light warm accent
+    primaryDark: '#8a7568', // Dark warm
+    accent: '#d5c8bc', // Soft warm accent
+    warm: '#B29B89', // Warm taupe accent
     teal: '#7fb2a8', // Teal accent
-    glow: 'rgba(110, 97, 133, 0.5)', // Primary glow
-    glowLight: 'rgba(179, 149, 202, 0.4)', // Light accent glow
-    border: 'rgba(155, 127, 178, 0.6)', // Border color
-    bg: '#faf9fc', // Light background
-    bgDark: '#1a1625', // Dark background
+    glow: 'rgba(178, 155, 137, 0.5)', // Primary glow
+    glowWarm: 'rgba(178, 155, 137, 0.4)', // Warm accent glow
+    glowLight: 'rgba(196, 173, 157, 0.4)', // Light accent glow
+    border: 'rgba(178, 155, 137, 0.6)', // Border color
+    bg: '#faf8f6', // Light background
+    bgDark: '#1a1815', // Dark background
     textLight: '#fff',
-    textDark: '#2d2640',
-    textMuted: '#8b7fa0',
+    textDark: '#2d2a26',
+    textMuted: '#8b8578',
 };
 
 // Premium portrait card with aspect ratio change effect
@@ -289,31 +291,31 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                 
                 .staff-card-border {
                     background: conic-gradient(from var(--staff-gradient-angle),
-                        rgba(147, 51, 234, 0.2) 0deg,
+                        rgba(178, 155, 137, 0.2) 0deg,
                         rgba(255, 255, 255, 0.95) 40deg,
-                        rgba(147, 51, 234, 0.2) 80deg,
-                        rgba(147, 51, 234, 0.2) 120deg,
+                        rgba(178, 155, 137, 0.3) 80deg,
+                        rgba(178, 155, 137, 0.2) 120deg,
                         rgba(255, 255, 255, 0.95) 160deg,
-                        rgba(147, 51, 234, 0.2) 200deg,
-                        rgba(147, 51, 234, 0.2) 240deg,
+                        rgba(178, 155, 137, 0.3) 200deg,
+                        rgba(178, 155, 137, 0.2) 240deg,
                         rgba(255, 255, 255, 0.95) 280deg,
-                        rgba(147, 51, 234, 0.2) 320deg,
-                        rgba(147, 51, 234, 0.2) 360deg);
+                        rgba(178, 155, 137, 0.3) 320deg,
+                        rgba(178, 155, 137, 0.2) 360deg);
                     animation: staffBorderSpin 6.2s linear infinite;
                 }
                 
                 .dark .staff-card-border {
                     background: conic-gradient(from var(--staff-gradient-angle),
-                        rgba(179, 149, 202, 0.3) 0deg,
+                        rgba(196, 173, 157, 0.3) 0deg,
                         rgba(255, 255, 255, 0.8) 40deg,
-                        rgba(179, 149, 202, 0.3) 80deg,
-                        rgba(179, 149, 202, 0.3) 120deg,
+                        rgba(178, 155, 137, 0.4) 80deg,
+                        rgba(196, 173, 157, 0.3) 120deg,
                         rgba(255, 255, 255, 0.8) 160deg,
-                        rgba(179, 149, 202, 0.3) 200deg,
-                        rgba(179, 149, 202, 0.3) 240deg,
+                        rgba(178, 155, 137, 0.4) 200deg,
+                        rgba(196, 173, 157, 0.3) 240deg,
                         rgba(255, 255, 255, 0.8) 280deg,
-                        rgba(179, 149, 202, 0.3) 320deg,
-                        rgba(179, 149, 202, 0.3) 360deg);
+                        rgba(178, 155, 137, 0.4) 320deg,
+                        rgba(196, 173, 157, 0.3) 360deg);
                 }
                 
                 .premium-staff-card {

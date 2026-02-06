@@ -114,7 +114,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
 
                         <div className="flex flex-wrap gap-4 mb-6 text-sm">
                             {selectedItem.duration && (
-                                <div className="flex items-center gap-1.5 px-3 py-1 bg-purple-50 text-purple-700 rounded-full border border-purple-100 dark:bg-purple-900/20 dark:text-purple-300 dark:border-purple-800/30">
+                                <div className="flex items-center gap-1.5 px-3 py-1 bg-[#B29B89]/10 text-[#8a7568] rounded-full border border-[#B29B89]/20 dark:bg-[#B29B89]/20 dark:text-[#c4ad9d] dark:border-[#B29B89]/30">
                                     <Clock size={16} />
                                     <span>{selectedItem.duration} min</span>
                                 </div>

@@ -65,10 +65,10 @@ function LotusFlower({ isHovered }) {
 
     // Purple/plum color palette
     const colors = {
-        outer: '#9b7fb2',
-        inner: '#c9a8d8',
-        core: '#7c5a91',
-        glow: '#d4c1e0',
+        outer: '#B29B89',
+        inner: '#c4ad9d',
+        core: '#8a7568',
+        glow: '#d5c8bc',
     };
 
     return (
@@ -179,7 +179,7 @@ function ElegantRing({ isHovered }) {
     return (
         <mesh ref={ringRef} position={[0, 0, -0.3]} rotation={[0, 0, 0]}>
             <ringGeometry args={[0.7, 0.75, 64]} />
-            <meshBasicMaterial color="#c9a8d8" transparent opacity={0} side={THREE.DoubleSide} />
+            <meshBasicMaterial color="#c4ad9d" transparent opacity={0} side={THREE.DoubleSide} />
         </mesh>
     );
 }
@@ -213,10 +213,10 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
                 <directionalLight position={[3, 3, 3]} intensity={0.8} color="#ffffff" />
 
                 {/* Fill light with purple tint */}
-                <pointLight position={[-2, 1, 2]} intensity={0.4} color="#c9a8d8" />
+                <pointLight position={[-2, 1, 2]} intensity={0.4} color="#c4ad9d" />
 
                 {/* Rim light */}
-                <pointLight position={[0, -2, -2]} intensity={0.3} color="#9b7fb2" />
+                <pointLight position={[0, -2, -2]} intensity={0.3} color="#B29B89" />
 
                 {/* Enhanced lighting on hover */}
                 {(isHovered || isActive) && (
@@ -224,7 +224,7 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
                         <spotLight
                             position={[0, 3, 2]}
                             intensity={0.5}
-                            color="#d4c1e0"
+                            color="#d5c8bc"
                             angle={0.6}
                             penumbra={1}
                         />

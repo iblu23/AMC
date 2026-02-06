@@ -31,10 +31,12 @@ const partnerLogos = [
 
 // Theme colors matching project
 const THEME = {
-    primary: '#6e6185',
-    primaryLight: '#9b7fb2',
-    accent: '#b395ca',
-    glow: 'rgba(110, 97, 133, 0.3)',
+    primary: '#B29B89',
+    primaryLight: '#c4ad9d',
+    accent: '#d5c8bc',
+    warm: '#B29B89',
+    glow: 'rgba(178, 155, 137, 0.3)',
+    glowWarm: 'rgba(178, 155, 137, 0.4)',
 };
 
 const PartnerLogo = ({ partner, index }: { partner: (typeof partnerLogos)[0]; index: number }) => {
@@ -112,7 +114,7 @@ const Partners = () => {
                     className="absolute top-1/2 right-1/4 w-96 h-96 rounded-full -translate-y-1/2"
                     style={{
                         background:
-                            'radial-gradient(circle, rgba(179, 149, 202, 0.2), transparent 70%)',
+                            'radial-gradient(circle, rgba(178, 155, 137, 0.2), transparent 70%)',
                         filter: 'blur(80px)',
                     }}
                 />
@@ -135,10 +137,10 @@ const Partners = () => {
                         }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                        <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                         {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                         {/* Layer 3: Main panel */}
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">

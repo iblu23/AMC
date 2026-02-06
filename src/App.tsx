@@ -24,6 +24,7 @@ const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const BookingPage = lazy(() => import('./pages/Booking'));
 const Consultation = lazy(() => import('./pages/Consultation'));
+const ThemeEditor = lazy(() => import('./pages/ThemeEditor'));
 
 // React 19 optimizes this automatically
 const ScrollToTop = () => {
@@ -61,8 +62,9 @@ ScrollToTop.displayName = 'ScrollToTop';
 function ConditionalHeader() {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
+    const isThemeEditor = location.pathname === '/theme-editor';
 
-    if (isAdminRoute) {
+    if (isAdminRoute || isThemeEditor) {
         return null;
     }
 
@@ -73,12 +75,13 @@ function ConditionalHeader() {
 function PublicContent({ children }: { children: React.ReactNode }) {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
+    const isThemeEditor = location.pathname === '/theme-editor';
 
     return (
         <>
             {children}
-            {!isAdminRoute && <Partners />}
-            {!isAdminRoute && <Footer />}
+            {!isAdminRoute && !isThemeEditor && <Partners />}
+            {!isAdminRoute && !isThemeEditor && <Footer />}
         </>
     );
 }
@@ -135,8 +138,8 @@ function App() {
                     <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
                         <ErrorBoundary
                             fallback={
-                                <div className="fixed inset-0 -z-10 bg-gradient-to-br from-[#d2c3dd] via-[#e2d5ec] to-[#ffffff] overflow-hidden">
-                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#b395ca_0%,transparent_50%)] opacity-30"></div>
+                                <div className="fixed inset-0 -z-10 bg-gradient-to-br from-[#d5c8bc] via-[#e0d5cc] to-[#ffffff] overflow-hidden">
+                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,#B29B89_0%,transparent_50%)] opacity-30"></div>
                                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40"></div>
                                 </div>
                             }
@@ -183,6 +186,7 @@ function App() {
                                             <Route path="/rezerwacja" element={<BookingPage />} />
                                             <Route path="/konsultacja" element={<Consultation />} />
                                             <Route path="/konsultacje" element={<Consultation />} />
+                                            <Route path="/theme-editor" element={<ThemeEditor />} />
 
                                             {/* Fallback */}
                                             <Route path="*" element={<Home />} />

@@ -91,10 +91,10 @@ const Hero = memo(() => {
                         style={{ willChange: 'transform' }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                        <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                         {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                         {/* Layer 3: Main panel with gradient background */}
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -107,7 +107,7 @@ const Hero = memo(() => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                                    'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}
@@ -189,7 +189,7 @@ const Hero = memo(() => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                                    'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}
@@ -245,10 +245,10 @@ const Hero = memo(() => {
                                             style={{ borderRadius: 'inherit' }}
                                         >
                                             {/* Glow effect for icons */}
-                                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-[#9b7fb2]/15 to-accent/15 rounded-full blur-md opacity-50 transition-all duration-300" />
+                                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-[#B29B89]/15 to-accent/15 rounded-full blur-md opacity-50 transition-all duration-300" />
 
                                             {/* Gradient border for icons */}
-                                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-[#9b7fb2]/30 to-accent/30 dark:from-[#e2d5ec]/30 dark:via-[#b395ca]/30 dark:to-accent/30 rounded-full opacity-20 transition-all duration-300" />
+                                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-[#B29B89]/30 to-accent/30 dark:from-[#c4ad9d]/30 dark:via-[#B29B89]/30 dark:to-[#a08a78]/30 rounded-full opacity-20 transition-all duration-300" />
 
                                             {/* Subtle gradient overlay */}
                                             <div className="absolute inset-0 bg-gradient-to-tl from-primary/3 via-transparent to-accent/3 pointer-events-none" />

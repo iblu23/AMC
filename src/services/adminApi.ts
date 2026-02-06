@@ -248,6 +248,34 @@ export interface ApiResponse<T> {
     };
 }
 
+export interface FontConfig {
+    headingFont: string;
+    bodyFont: string;
+    accentFont: string;
+    headingWeight: string;
+    bodyWeight: string;
+    headingLetterSpacing: string;
+    bodyLetterSpacing: string;
+    headingLineHeight: string;
+    bodyLineHeight: string;
+    baseFontSize: string;
+    scaleRatio: string;
+    googleFontsUrl: string;
+}
+
+export interface ThemePresetRecord {
+    id: number;
+    presetId: string;
+    name: string;
+    description: string;
+    version: string;
+    config: Record<string, unknown>;
+    isBuiltin: boolean;
+    orderIndex: number;
+    createdAt: string;
+    updatedAt: string;
+}
+
 class AdminApiService {
     private token: string | null = null;
 
@@ -846,6 +874,64 @@ class AdminApiService {
 
     async deletePatient(id: number) {
         return this.request<void>(`/patients/${id}`, { method: 'DELETE' });
+    }
+
+    // Font Settings
+    async getFontSettings() {
+        return this.request<FontConfig>('/settings/fonts');
+    }
+
+    async updateFontSettings(config: Partial<FontConfig>) {
+        return this.request<FontConfig>('/settings/fonts', {
+            method: 'PUT',
+            body: JSON.stringify(config),
+        });
+    }
+
+    async resetFontSettings() {
+        return this.request<FontConfig>('/settings/fonts/reset', {
+            method: 'POST',
+        });
+    }
+
+    // Theme Presets
+    async getThemePresets() {
+        return this.request<ThemePresetRecord[]>('/settings/theme-presets');
+    }
+
+    async getThemePreset(presetId: string) {
+        return this.request<ThemePresetRecord>(`/settings/theme-presets/${presetId}`);
+    }
+
+    async createThemePreset(data: { presetId: string; name: string; description?: string; config: Record<string, unknown> }) {
+        return this.request<ThemePresetRecord>('/settings/theme-presets', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updateThemePreset(presetId: string, data: { name?: string; description?: string; config?: Record<string, unknown> }) {
+        return this.request<ThemePresetRecord>(`/settings/theme-presets/${presetId}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteThemePreset(presetId: string) {
+        return this.request<void>(`/settings/theme-presets/${presetId}`, {
+            method: 'DELETE',
+        });
+    }
+
+    async getActiveThemePreset() {
+        return this.request<{ activePresetId: string }>('/settings/theme-presets/active');
+    }
+
+    async setActiveThemePreset(presetId: string) {
+        return this.request<{ activePresetId: string }>('/settings/theme-presets/active', {
+            method: 'PUT',
+            body: JSON.stringify({ presetId }),
+        });
     }
 
     // Dashboard

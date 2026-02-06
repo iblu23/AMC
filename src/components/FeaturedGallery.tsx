@@ -64,7 +64,7 @@ const FeaturedGallery = () => {
     if (loading) {
         return (
             <div className="relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px] flex items-center justify-center bg-gray-100">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#B29B89]"></div>
             </div>
         );
     }

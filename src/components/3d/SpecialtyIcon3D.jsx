@@ -57,7 +57,7 @@ function IconPlane({ imageUrl, isHovered }) {
             <mesh ref={glowRef} position={[0, 0, -0.05]}>
                 <planeGeometry args={[1.8, 1.8]} />
                 <meshBasicMaterial
-                    color="#9b7fb2"
+                    color="#B29B89"
                     transparent
                     opacity={0.1}
                     blending={THREE.AdditiveBlending}
@@ -96,7 +96,7 @@ function ParticleRing() {
         <mesh ref={ringRef} position={[0, 0, -0.02]}>
             <ringGeometry args={[0.85, 0.9, 32]} />
             <meshBasicMaterial
-                color="#c9a8d8"
+                color="#c4ad9d"
                 transparent
                 opacity={0.4}
                 blending={THREE.AdditiveBlending}
@@ -145,14 +145,14 @@ export function SpecialtyIcon3D({ imageUrl, alt, isActive }) {
                     {/* Lighting */}
                     <ambientLight intensity={0.8} />
                     <directionalLight position={[2, 2, 2]} intensity={0.6} castShadow />
-                    <pointLight position={[-2, -2, 2]} intensity={0.3} color="#9b7fb2" />
+                    <pointLight position={[-2, -2, 2]} intensity={0.3} color="#B29B89" />
 
                     {/* Hover spotlight effect */}
                     {isHovered && (
                         <spotLight
                             position={[0, 0, 3]}
                             intensity={0.5}
-                            color="#c9a8d8"
+                            color="#c4ad9d"
                             angle={0.5}
                             penumbra={1}
                         />

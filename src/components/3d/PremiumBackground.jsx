@@ -234,11 +234,16 @@ export const PremiumBackground = () => {
 
     if (!mounted) return null;
 
-    // Inverted color scheme - light dominant
-    // Light (white/cream), mid (soft lavender), dark (deep purple accents)
-    const colorLight = '#ffffff';
-    const colorMid = '#e8dff0';
-    const colorDark = '#9b7bb0';
+    // Read 3D background colors from theme CSS variables (set by ThemeConfigContext)
+    const root = getComputedStyle(document.documentElement);
+    const colorLight = root.getPropertyValue('--premium-bg-light').trim() || '#ffffff';
+    const colorMid = root.getPropertyValue('--premium-bg-mid').trim() || '#e0d5cc';
+    const colorDark = root.getPropertyValue('--premium-bg-dark').trim() || '#a08a78';
+    const colorWarm = root.getPropertyValue('--premium-bg-warm').trim() || '#B29B89';
+    const bgOpacity = parseFloat(root.getPropertyValue('--premium-bg-opacity').trim()) || 0.7;
+    const fallbackFrom = root.getPropertyValue('--premium-bg-fallback-from').trim() || '#d5c8bc';
+    const fallbackVia = root.getPropertyValue('--premium-bg-fallback-via').trim() || '#e0d5cc';
+    const fallbackTo = root.getPropertyValue('--premium-bg-fallback-to').trim() || '#ffffff';
 
     if (hasError || !isSupported) {
         // CSS Fallback with flowing wave pattern using CSS
@@ -247,7 +252,7 @@ export const PremiumBackground = () => {
                 className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
                 style={{
                     background:
-                        'linear-gradient(135deg, #ffffff 0%, #f8f4fc 30%, #ede4f5 60%, #e2d5ec 100%)',
+                        `linear-gradient(135deg, ${fallbackTo} 0%, ${fallbackVia} 40%, ${fallbackFrom} 70%, ${fallbackVia} 85%, ${fallbackTo} 100%)`,
                 }}
             >
                 {/* Animated wave layers using CSS */}
@@ -314,7 +319,7 @@ export const PremiumBackground = () => {
             className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
             style={{
                 background:
-                    'linear-gradient(135deg, #ffffff 0%, #f8f4fc 40%, #ede4f5 70%, #e2d5ec 100%)',
+                    `linear-gradient(135deg, ${fallbackTo} 0%, ${fallbackVia} 30%, ${fallbackFrom} 55%, ${fallbackVia} 80%, ${fallbackTo} 100%)`,
             }}
         >
             <Canvas
@@ -345,7 +350,7 @@ export const PremiumBackground = () => {
                             colorLight={colorLight}
                             colorMid={colorMid}
                             colorDark={colorDark}
-                            opacity={0.7}
+                            opacity={bgOpacity}
                             waveOffset={0}
                             waveScale={4.0}
                             lineThickness={0.4}
@@ -354,12 +359,12 @@ export const PremiumBackground = () => {
                             scale={[2, 2, 1]}
                         />
 
-                        {/* Secondary wave layer - offset */}
+                        {/* Secondary wave layer - warm tones */}
                         <FlowingWaves
                             colorLight={colorLight}
-                            colorMid="#ddd0e8"
-                            colorDark="#8a6a9e"
-                            opacity={0.5}
+                            colorMid={colorWarm}
+                            colorDark={colorDark}
+                            opacity={bgOpacity * 0.7}
                             waveOffset={2.5}
                             waveScale={3.5}
                             lineThickness={0.35}
@@ -368,12 +373,12 @@ export const PremiumBackground = () => {
                             scale={[2.5, 2.5, 1]}
                         />
 
-                        {/* Tertiary wave layer - background */}
+                        {/* Tertiary wave layer - warm background */}
                         <FlowingWaves
-                            colorLight="#f5f0fa"
-                            colorMid={colorMid}
-                            colorDark="#7a5a8e"
-                            opacity={0.35}
+                            colorLight={fallbackVia}
+                            colorMid={colorWarm}
+                            colorDark={colorDark}
+                            opacity={bgOpacity * 0.5}
                             waveOffset={5.0}
                             waveScale={3.0}
                             lineThickness={0.3}

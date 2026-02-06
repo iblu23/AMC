@@ -44,10 +44,10 @@ const Gallery = memo(() => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                            <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                             {/* Layer 2: Gradient border */}
-                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                             {/* Layer 3: Main panel */}
                             <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -60,7 +60,7 @@ const Gallery = memo(() => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                                        'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}
@@ -80,7 +80,7 @@ const Gallery = memo(() => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                                        'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}
@@ -120,7 +120,7 @@ const Gallery = memo(() => {
                                 onClick={() => setSelectedCategory('')}
                                 className={`px-4 py-2 rounded-lg transition-colors ${
                                     selectedCategory === ''
-                                        ? 'bg-purple-600 text-white'
+                                        ? 'bg-[#B29B89] text-white'
                                         : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                                 }`}
                             >
@@ -132,7 +132,7 @@ const Gallery = memo(() => {
                                     onClick={() => setSelectedCategory(cat.category)}
                                     className={`px-4 py-2 rounded-lg transition-colors capitalize ${
                                         selectedCategory === cat.category
-                                            ? 'bg-purple-600 text-white'
+                                            ? 'bg-[#B29B89] text-white'
                                             : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                                     }`}
                                 >
@@ -153,7 +153,7 @@ const Gallery = memo(() => {
                 >
                     {loading && (
                         <div className="col-span-full text-center py-12">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto mb-4"></div>
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#B29B89] mx-auto mb-4"></div>
                             <p className="text-gray-500">Loading gallery...</p>
                         </div>
                     )}
@@ -163,7 +163,7 @@ const Gallery = memo(() => {
                             <p className="text-red-500 mb-4">{error}</p>
                             <button
                                 onClick={refresh}
-                                className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                                className="px-4 py-2 bg-[#B29B89] text-white rounded-lg hover:bg-[#a08a78] transition-colors"
                             >
                                 Try Again
                             </button>
@@ -197,7 +197,7 @@ const Gallery = memo(() => {
                                     className="absolute -inset-[2px] rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-500 z-10 pointer-events-none"
                                     style={{
                                         background:
-                                            'linear-gradient(135deg, #9b7fb2 0%, #6e6185 25%, #b395ca 50%, #7fb2a8 75%, #9b7fb2 100%)',
+                                            'linear-gradient(135deg, #B29B89 0%, #a08a78 20%, #c4ad9d 40%, #B29B89 50%, #7fb2a8 80%, #B29B89 100%)',
                                         backgroundSize: '300% 300%',
                                         animation: 'gradientShift 3s ease infinite',
                                     }}
@@ -225,7 +225,7 @@ const Gallery = memo(() => {
                                         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
                                         style={{
                                             background:
-                                                'radial-gradient(ellipse at center, transparent 40%, rgba(110, 97, 133, 0.15) 100%)',
+                                                'radial-gradient(ellipse at center, transparent 40%, rgba(178, 155, 137, 0.15) 100%)',
                                         }}
                                     />
 
@@ -245,7 +245,7 @@ const Gallery = memo(() => {
                                         className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
                                         style={{
                                             boxShadow:
-                                                'inset 0 0 30px rgba(179, 149, 202, 0.2), inset 0 0 60px rgba(127, 178, 168, 0.1)',
+                                                'inset 0 0 30px rgba(178, 155, 137, 0.2), inset 0 0 60px rgba(127, 178, 168, 0.1)',
                                         }}
                                     />
 
@@ -254,7 +254,7 @@ const Gallery = memo(() => {
                                         className="absolute bottom-0 left-0 right-0 h-1/3 opacity-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none"
                                         style={{
                                             background:
-                                                'linear-gradient(to top, rgba(110, 97, 133, 0.3) 0%, transparent 100%)',
+                                                'linear-gradient(to top, rgba(178, 155, 137, 0.3) 0%, transparent 100%)',
                                         }}
                                     />
                                 </div>
@@ -264,7 +264,7 @@ const Gallery = memo(() => {
                                     className="absolute inset-0 rounded-xl -z-10 opacity-0 group-hover:opacity-100 transition-all duration-500"
                                     style={{
                                         boxShadow:
-                                            '0 20px 40px -10px rgba(110, 97, 133, 0.4), 0 10px 20px -5px rgba(127, 178, 168, 0.2)',
+                                            '0 20px 40px -10px rgba(178, 155, 137, 0.4), 0 10px 20px -5px rgba(127, 178, 168, 0.2)',
                                         transform: 'translateY(4px)',
                                     }}
                                 />

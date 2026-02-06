@@ -24,8 +24,9 @@ const BackgroundDecoration = ({
     customColors,
 }: BackgroundDecorationProps) => {
     const colors = {
-        primary: customColors?.primary || '#6e6185',
-        secondary: customColors?.secondary || '#d7c1e4',
+        primary: customColors?.primary || '#B29B89',
+        secondary: customColors?.secondary || '#d5c8bc',
+        warm: '#B29B89',
     };
 
     const getVariantStyles = () => {
@@ -161,9 +162,28 @@ const BackgroundDecoration = ({
                 transition={animate ? { duration: 1.5, ease: 'easeOut', delay: 0.3 } : undefined}
             />
 
+            {/* Warm accent blob */}
+            <motion.div
+                style={{
+                    position: 'absolute',
+                    top: '40%',
+                    left: '50%',
+                    width: '35%',
+                    height: '35%',
+                    background: `${colors.warm}40`,
+                    filter: 'blur(80px)',
+                    borderRadius: '50%',
+                    animationDelay: '4s',
+                }}
+                initial={animate ? { opacity: 0, scale: 0.8 } : undefined}
+                animate={animate ? { opacity: 1, scale: 1 } : undefined}
+                transition={animate ? { duration: 1.5, ease: 'easeOut', delay: 0.6 } : undefined}
+            />
+
             {/* Additional gradient overlays for depth */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(110,97,133,0.15)_0%,transparent_50%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_80%,rgba(211,193,228,0.15)_0%,transparent_50%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(178,155,137,0.15)_0%,transparent_50%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_80%,rgba(196,173,157,0.15)_0%,transparent_50%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_50%,rgba(178,155,137,0.1)_0%,transparent_50%)]" />
 
             {/* Content */}
             {children}

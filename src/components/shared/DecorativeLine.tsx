@@ -13,8 +13,8 @@ export const DecorativeLine = ({
 }: DecorativeLineProps) => {
     const gradient =
         variant === 'primary'
-            ? 'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)'
-            : 'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)';
+            ? 'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)'
+            : 'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)';
 
     return (
         <motion.div

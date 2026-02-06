@@ -89,7 +89,7 @@ const DetailedProcedures = memo(() => {
     const formatProceduresToCategories = (procedures: Procedure[]): ProcedureCategoryView[] => {
         const categoryMap = new Map<string, ProcedureCategoryView>();
         const iconMap: Record<string, { iconName: string; iconColor: string }> = {
-            'Chirurgia Plastyczna': { iconName: 'Sparkles', iconColor: 'text-purple-500' },
+            'Chirurgia Plastyczna': { iconName: 'Sparkles', iconColor: 'text-[#B29B89]' },
             'Chirurgia Ogólna': { iconName: 'Shield', iconColor: 'text-blue-500' },
             'Medycyna Estetyczna': { iconName: 'HeartPulse', iconColor: 'text-rose-500' },
             Laryngologia: { iconName: 'Stethoscope', iconColor: 'text-teal-500' },
@@ -270,10 +270,10 @@ const DetailedProcedures = memo(() => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                            <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
 
                             {/* Layer 2: Gradient border */}
-                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#9b7fb2] to-accent dark:from-[#e2d5ec] dark:via-[#b395ca] dark:to-accent rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-[#B29B89] to-accent dark:from-[#c4ad9d] dark:via-[#B29B89] dark:to-[#a08a78] rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                             {/* Layer 3: Main panel */}
                             <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -286,7 +286,7 @@ const DetailedProcedures = memo(() => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, #6e6185, #b395ca, #6e6185, transparent)',
+                                                        'linear-gradient(90deg, transparent, #B29B89, #a08a78, #c4ad9d, #B29B89, transparent)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}
@@ -314,7 +314,7 @@ const DetailedProcedures = memo(() => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, #b395ca, #6e6185, #b395ca, transparent)',
+                                                        'linear-gradient(90deg, transparent, #c4ad9d, #B29B89, #a08a78, #c4ad9d, transparent)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}

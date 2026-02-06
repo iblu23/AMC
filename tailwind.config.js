@@ -28,13 +28,17 @@ export default {
                     DEFAULT: 'hsl(var(--card))',
                     foreground: 'hsl(var(--card-foreground))',
                 },
+                warm: {
+                    DEFAULT: 'hsl(var(--warm))',
+                    foreground: 'hsl(var(--warm-foreground))',
+                },
             },
             fontFamily: {
-                sans: ['Open Sans', 'Inter', 'sans-serif'],
-                serif: ['PT Serif', 'serif'],
-                display: ['PT Serif', 'serif'],
-                script: ['Playfair Display', 'serif'],
-                'script-alt': ['Cormorant', 'serif'],
+                sans: ['var(--font-body-name)', 'sans-serif'],
+                serif: ['var(--font-heading-name)', 'serif'],
+                display: ['var(--font-heading-name)', 'serif'],
+                script: ['var(--font-heading-name)', 'serif'],
+                'script-alt': ['var(--font-accent-name)', 'serif'],
             },
             fontSize: {
                 xs: ['0.75rem', { lineHeight: '1rem' }],
@@ -145,12 +149,15 @@ export default {
                 'inner-lg': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
                 primary: '0 10px 40px -10px hsl(var(--primary) / 0.4)',
                 accent: '0 10px 40px -10px hsl(var(--accent) / 0.4)',
+                warm: '0 10px 40px -10px hsl(var(--warm) / 0.4)',
             },
             gradientColorStops: {
                 'primary-start': 'hsl(var(--primary))',
                 'primary-end': 'hsl(var(--primary) / 0.8)',
                 'accent-start': 'hsl(var(--accent))',
                 'accent-end': 'hsl(var(--accent) / 0.8)',
+                'warm-start': 'hsl(var(--warm))',
+                'warm-end': 'hsl(var(--warm) / 0.8)',
             },
             screens: {
                 xs: '475px',

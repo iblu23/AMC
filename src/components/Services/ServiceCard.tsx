@@ -93,7 +93,7 @@ const ServiceCard = ({
                     className="relative overflow-hidden rounded-[2.5rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300"
                 >
                     {/* Glow effect */}
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-[#9b7fb2]/20 to-accent/20 rounded-[2.5rem] blur-lg opacity-0 group-hover:opacity-75 transition-opacity duration-300" />
+                    <div className="absolute -inset-1 bg-gradient-to-r from-[#B29B89]/20 via-[#c4ad9d]/20 to-[#a08a78]/20 rounded-[2.5rem] blur-lg opacity-0 group-hover:opacity-75 transition-opacity duration-300" />
 
                     <div className="relative z-10 p-8 md:p-10">
                         {/* Interior Glass Panel */}

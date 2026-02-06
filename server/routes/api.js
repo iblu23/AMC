@@ -15,6 +15,7 @@ import dataRoutes from './data.js';
 import proceduresRoutes from './procedures.js';
 import patientsRoutes from './patients.js';
 import dashboardRoutes from './dashboard.js';
+import settingsRoutes from './settings.js';
 
 const router = express.Router();
 
@@ -36,6 +37,7 @@ router.use('/data', dataRoutes);
 router.use('/procedures', proceduresRoutes);
 router.use('/patients', patientsRoutes);
 router.use('/dashboard', dashboardRoutes);
+router.use('/settings', settingsRoutes);
 
 // API info endpoint
 router.get('/', authorizeGetApiInfo, enforceAuth, apiController.getApiInfo);

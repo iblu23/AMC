@@ -30,7 +30,7 @@ const ContactInfo = () => {
                 </div>
                 <div className="flex items-start gap-4">
                     <div className="w-12 h-12 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm text-primary rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
-                        <Mail className="text-purple-500" size={32} />
+                        <Mail className="text-[#B29B89]" size={32} />
                     </div>
                     <div>
                         <p className="font-normal text-primary">{t('contact.info.labels.email')}</p>
