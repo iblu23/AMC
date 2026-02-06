@@ -149,19 +149,27 @@ export default function IframePreview() {
       if (!doc) return;
       const match = findMatchInDoc(e.target as Element, doc);
 
-      // Remove old highlights
+      // Remove old highlights and labels
       doc.querySelectorAll('.pick-highlight').forEach(el => {
         (el as HTMLElement).style.outline = '';
+        (el as HTMLElement).style.outlineOffset = '';
+        el.removeAttribute('data-orch-label');
         el.classList.remove('pick-highlight');
+        el.classList.remove('orchestrator-object-highlight');
       });
-      // Add highlight to matched element
+      // Add highlight to matched element with label
       if (match) {
+        // Ensure highlight styles are injected
+        if (!doc.getElementById('orchestrator-highlight-styles')) {
+          highlightObjectsInPreview([], undefined);
+        }
         let h: Element | null = e.target as Element;
         while (h && h !== doc.documentElement) {
           try {
             if (h.matches(match.cssTarget)) {
-              (h as HTMLElement).style.outline = '2px solid rgba(251,191,36,0.8)';
               h.classList.add('pick-highlight');
+              h.classList.add('orchestrator-object-highlight');
+              h.setAttribute('data-orch-label', match.objectName);
               break;
             }
           } catch {}
@@ -192,7 +200,10 @@ export default function IframePreview() {
         doc.removeEventListener('click', onClick, true);
         doc.querySelectorAll('.pick-highlight').forEach(el => {
           (el as HTMLElement).style.outline = '';
+          (el as HTMLElement).style.outlineOffset = '';
+          el.removeAttribute('data-orch-label');
           el.classList.remove('pick-highlight');
+          el.classList.remove('orchestrator-object-highlight');
         });
         doc.body.style.cursor = '';
       }
@@ -238,24 +249,42 @@ export default function IframePreview() {
       hlStyle.id = 'orchestrator-highlight-styles';
       hlStyle.textContent = `
         .orchestrator-object-highlight {
-          outline: 2px dashed rgba(251,191,36,0.8) !important;
-          outline-offset: 2px !important;
-          background-color: rgba(251,191,36,0.08) !important;
-          transition: all 0.2s ease !important;
-          position: relative;
+          outline: 2px dashed rgba(251,191,36,0.85) !important;
+          outline-offset: 3px !important;
+          background-color: rgba(251,191,36,0.06) !important;
+          transition: outline 0.2s ease, background-color 0.2s ease !important;
+          position: relative !important;
+        }
+        .orchestrator-object-highlight::before {
+          content: attr(data-orch-label);
+          position: absolute;
+          top: -22px;
+          left: 0;
+          z-index: 99998;
+          font-family: system-ui, -apple-system, sans-serif;
+          font-size: 10px;
+          font-weight: 600;
+          color: #111;
+          background: rgba(251,191,36,0.92);
+          padding: 2px 8px;
+          border-radius: 4px 4px 0 0;
+          white-space: nowrap;
+          pointer-events: none;
+          line-height: 16px;
+          letter-spacing: 0.02em;
         }
         .orchestrator-object-highlight::after {
           content: '';
           position: absolute;
-          inset: -4px;
+          inset: -5px;
+          border: 1px dotted rgba(251,191,36,0.5);
           border-radius: inherit;
           pointer-events: none;
-          box-shadow: 0 0 12px 2px rgba(251,191,36,0.25);
-          animation: orch-highlight-pulse 1.5s ease-in-out infinite;
+          animation: orch-highlight-pulse 2s ease-in-out infinite;
         }
         @keyframes orch-highlight-pulse {
-          0%, 100% { opacity: 0.6; }
-          50% { opacity: 1; }
+          0%, 100% { border-color: rgba(251,191,36,0.3); }
+          50% { border-color: rgba(251,191,36,0.7); }
         }
         .orchestrator-highlight {
           outline: 2px solid rgba(139,92,246,0.5) !important;
@@ -265,15 +294,17 @@ export default function IframePreview() {
       doc.head.appendChild(hlStyle);
     }
 
-    // Remove existing object highlights
+    // Remove existing object highlights and labels
     doc.querySelectorAll('.orchestrator-object-highlight').forEach(el => {
       el.classList.remove('orchestrator-object-highlight');
+      el.removeAttribute('data-orch-label');
     });
 
     // Remove existing tooltip
     doc.getElementById('orchestrator-tooltip')?.remove();
     
     let firstMatch: Element | null = null;
+    const label = meta?.objectName || '';
 
     // Add highlight to matching objects
     cssTargets.forEach(selector => {
@@ -281,6 +312,7 @@ export default function IframePreview() {
         const elements = doc.querySelectorAll(selector);
         elements.forEach(el => {
           el.classList.add('orchestrator-object-highlight');
+          if (label) el.setAttribute('data-orch-label', label);
         });
         if (!firstMatch && elements.length > 0) firstMatch = elements[0];
       } catch (e) {
