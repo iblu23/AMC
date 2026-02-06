@@ -5,26 +5,12 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
+import { useSpecialties } from '../hooks/useSpecialties';
 import InfiniteGridHero from './InfiniteGridHero';
-
-// Import 2D specialty icons
-import {
-    PlasticSurgeryIcon,
-    GeneralSurgeryIcon,
-    AestheticMedicineIcon,
-    OrthopedicsIcon,
-    AestheticGynecologyIcon,
-    LaryngologyIcon,
-} from './icons';
-
-// Fallback images
-import aestheticMedicineImg from '../../icons/aesthetic medicine.png';
-import cosmeticSurgeryImg from '../../icons/cosmetic surgery.png';
-import generalSurgeryImg from '../../icons/general surgery.png';
-import orthopedicsImg from '../../icons/orthopedics.png';
-import aestheticGynecologyImg from '../../icons/aesthetic gynecology.png';
+import LiquidClinicalIcon from './LiquidClinicalIcon';
 
 const TeamPhotosCarousel = memo(() => {
+    const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_team');
     const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -55,14 +41,14 @@ const TeamPhotosCarousel = memo(() => {
             className="mt-8 sm:mt-10 max-w-4xl mx-auto"
         >
             <p className="text-center text-xs uppercase tracking-[0.2em] text-primary font-medium mb-3">
-                Nasz Zespół
+                {t('home.team.label')}
             </p>
             <div className="relative rounded-2xl overflow-hidden shadow-xl group" style={{ aspectRatio: '16/7' }}>
                 <AnimatePresence mode="wait">
                     <motion.img
                         key={currentIndex}
                         src={getPhotoUrl(photos[currentIndex].url)}
-                        alt={photos[currentIndex].alt_text || 'Zespół AMC'}
+                        alt={photos[currentIndex].alt_text || t('home.team.altText')}
                         className="w-full h-full object-cover absolute inset-0"
                         initial={{ opacity: 0, scale: 1.05 }}
                         animate={{ opacity: 1, scale: 1 }}
@@ -124,48 +110,17 @@ TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 const Hero = memo(() => {
     const { t } = useTranslation();
     const { isMobile } = usePerformanceMode();
-
-    const specialties = [
-        {
-            IconComponent: AestheticMedicineIcon,
-            image: aestheticMedicineImg,
-            labelKey: 'home.specialties.aestheticMedicine',
-        },
-        {
-            IconComponent: PlasticSurgeryIcon,
-            image: cosmeticSurgeryImg,
-            labelKey: 'home.specialties.cosmeticSurgery',
-        },
-        {
-            IconComponent: GeneralSurgeryIcon,
-            image: generalSurgeryImg,
-            labelKey: 'home.specialties.generalSurgery',
-        },
-        {
-            IconComponent: OrthopedicsIcon,
-            image: orthopedicsImg,
-            labelKey: 'home.specialties.orthopedics',
-        },
-        {
-            IconComponent: AestheticGynecologyIcon,
-            image: aestheticGynecologyImg,
-            labelKey: 'home.specialties.aestheticGynecology',
-        },
-        {
-            IconComponent: LaryngologyIcon,
-            image: aestheticMedicineImg, // Fallback reusing existing image
-            labelKey: 'home.specialties.laryngology',
-        },
-    ];
+    const { specialties: specialtiesData, loading: specialtiesLoading } = useSpecialties();
 
     return (
         <section
             id="start"
+            data-bp="hero"
             className="relative min-h-screen flex items-center justify-center bg-transparent pt-32"
         >
             {/* 3D Infinite Grid Hero */}
             <div className="absolute inset-0 z-[1]">
-                <InfiniteGridHero density={5} speed={200} distance={0} />
+                <InfiniteGridHero density={5} speed={50} />
             </div>
 
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 py-6 relative z-20">
@@ -187,7 +142,7 @@ const Hero = memo(() => {
                         style={{ willChange: 'transform' }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                        <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
                         {/* Layer 2: Gradient border */}
                         <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -203,7 +158,7 @@ const Hero = memo(() => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
+                                                    'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}
@@ -225,14 +180,14 @@ const Hero = memo(() => {
                                                 lineHeight: 1.625,
                                             }}
                                         >
-                                            <span className="text-slate-600 dark:text-slate-400">
+                                            <span className="text-foreground">
                                                 {t('hero.headline.line1Start')}{' '}
-                                                <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                     {t('hero.headline.highlight')}
                                                 </span>
                                             </span>{' '}
                                             <br />
-                                            <span className="text-slate-600 dark:text-slate-400">
+                                            <span className="text-foreground">
                                                 {t('hero.headline.line2')}
                                             </span>
                                         </motion.h1>
@@ -247,7 +202,7 @@ const Hero = memo(() => {
                                             }}
                                             className="relative text-sm sm:text-base md:text-lg max-w-2xl mx-auto px-4 leading-relaxed subpixel-antialiased text-center"
                                         >
-                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
+                                            <span className="text-muted-foreground drop-shadow-sm font-medium">
                                                 {t('hero.description')}
                                             </span>
                                         </motion.p>
@@ -285,7 +240,7 @@ const Hero = memo(() => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
+                                                    'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}
@@ -314,70 +269,62 @@ const Hero = memo(() => {
                     </motion.div>
 
                     {/* Team Photos Carousel */}
-                    <TeamPhotosCarousel />
+                    <div data-bp="hero-team-carousel">
+                        <TeamPhotosCarousel />
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 50 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 1, delay: 0.8, ease: 'easeOut' }}
-                        className="mt-10 sm:mt-14 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-6 max-w-7xl mx-auto px-2"
-                        style={{ perspective: '1000px' }}
-                    >
-                        {specialties.map((item, index) => (
-                            <motion.div
-                                key={item.labelKey}
-                                initial={{ opacity: 0, scale: 0, y: 20 }}
-                                animate={{ opacity: 1, scale: 1, y: 0 }}
-                                transition={{
-                                    duration: 0.5,
-                                    delay: 1.0 + index * 0.1,
-                                    ease: [0.25, 0.46, 0.45, 0.94],
-                                }}
-                            >
-                                <Link to="/zabiegi" className="block h-full">
-                                    <div
-                                        className="cta-animated-border w-full aspect-square"
-                                        style={{ borderRadius: '50%' }}
-                                    >
-                                        <div
-                                            className="group relative bg-white/90 dark:bg-[#201526]/90 backdrop-blur-md flex flex-col items-center justify-center gap-2 rounded-full px-2 py-4 cursor-pointer ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 shadow-lg border border-primary/5 overflow-hidden w-full h-full"
-                                            style={{ borderRadius: 'inherit' }}
-                                        >
-                                            {/* Glow effect for icons */}
-                                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/15 via-warm/15 to-accent/15 rounded-full blur-md opacity-50 transition-all duration-300" />
+                    {/* SVG Liquid Morph Filter — mercury-like organic edge treatment */}
+                    <svg className="liquid-clinical-svg-filters" aria-hidden="true">
+                        <defs>
+                            <filter id="liquid-morph-filter">
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
+                                <feColorMatrix
+                                    in="blur"
+                                    type="matrix"
+                                    values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9"
+                                    result="morph"
+                                />
+                                <feComposite in="SourceGraphic" in2="morph" operator="atop" />
+                            </filter>
+                        </defs>
+                    </svg>
 
-                                            {/* Gradient border for icons */}
-                                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary/30 via-warm/30 to-accent/30 dark:from-accent/30 dark:via-primary/30 dark:to-warm/30 rounded-full opacity-20 transition-all duration-300" />
+                    {/* Liquid Clinical Specialty Icons */}
+                    <div data-bp="hero-liquid-clinical" className="mt-10 sm:mt-14 relative max-w-5xl mx-auto">
+                        {/* Layer 1: Panel Glow */}
+                        <div className="absolute -inset-1 rounded-[1.25rem] blur-lg transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
-                                            {/* Subtle gradient overlay */}
-                                            <div className="absolute inset-0 bg-gradient-to-tl from-primary/3 via-transparent to-accent/3 pointer-events-none" />
+                        {/* Layer 2: Panel Gradient border */}
+                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 transition-all duration-300" />
 
-                                            <div className="relative w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden ring-2 ring-primary/10 active:ring-primary/40 transition-all duration-300 bg-white flex items-center justify-center">
-                                                {item.IconComponent !== undefined ? (
-                                                    <div className="transform scale-75 sm:scale-90">
-                                                        <item.IconComponent
-                                                            isActive={false}
-                                                            isHovered={false}
-                                                        />
-                                                    </div>
-                                                ) : (
-                                                    <img
-                                                        src={item.image}
-                                                        alt={t(item.labelKey)}
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                )}
+                        {/* Layer 3: Panel surface */}
+                        <div className="relative rounded-[1.25rem] surface-elevated shadow-xl transition-all duration-300">
+                            <div className="relative z-10 p-3 md:p-4">
+                                {/* Layer 4: Interior Glass Panel */}
+                                <div className="w-full rounded-[1rem] surface-glass p-6 sm:p-8 shadow-xl transition-all duration-300">
+                                    <div className="relative z-10">
+                                        {specialtiesLoading ? (
+                                            <div className="flex justify-center py-8">
+                                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
                                             </div>
-                                            <p className="text-center text-[9px] sm:text-[10px] font-medium tracking-tight uppercase text-muted-foreground dark:text-slate-300 transition-colors active:text-primary sm:group-hover:text-primary max-w-[120px] leading-tight px-1">
-                                                {t(item.labelKey)}
-                                            </p>
-                                            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition duration-300 pointer-events-none" />
-                                        </div>
+                                        ) : specialtiesData.length === 0 ? null : (
+                                            <div className="grid grid-cols-3 sm:grid-cols-6 gap-6 sm:gap-8 justify-items-center">
+                                                {specialtiesData.map((specialty, index) => (
+                                                    <LiquidClinicalIcon
+                                                        key={specialty.id}
+                                                        image={specialty.image_url}
+                                                        labelKey={specialty.label_key}
+                                                        index={index}
+                                                        totalCount={specialtiesData.length}
+                                                    />
+                                                ))}
+                                            </div>
+                                        )}
                                     </div>
-                                </Link>
-                            </motion.div>
-                        ))}
-                    </motion.div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>

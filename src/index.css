@@ -711,6 +711,366 @@ button {
     }
 }
 
+@keyframes tooltipShimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    50% {
+        transform: translateX(200%);
+    }
+    100% {
+        transform: translateX(200%);
+    }
+}
+
+/* ========================================
+   Liquid Clinical Icon System
+   ======================================== */
+
+/* SVG filter for liquid mercury edges — injected once, referenced by class */
+.liquid-clinical-svg-filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* Wrapper — perspective origin for 3D tilt */
+.liquid-clinical-wrapper {
+    position: relative;
+    cursor: pointer;
+    will-change: transform;
+    z-index: 1;
+}
+
+.liquid-clinical-wrapper:hover {
+    z-index: 10;
+}
+
+/* Layer 3: Aura — hidden mesh gradient, appears on hover */
+.liquid-clinical-aura {
+    position: absolute;
+    inset: -30%;
+    border-radius: 50%;
+    background: radial-gradient(
+        ellipse at 30% 40%,
+        hsl(var(--primary) / 0.25) 0%,
+        hsl(var(--accent) / 0.15) 40%,
+        hsl(var(--warm) / 0.2) 70%,
+        transparent 100%
+    );
+    filter: blur(18px);
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+}
+
+/* Conic gradient glow — follows cursor position */
+.liquid-clinical-conic-glow {
+    position: absolute;
+    inset: -4px;
+    border-radius: 1.25rem;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+    z-index: 1;
+    mask-image: radial-gradient(ellipse 70% 70% at center, black 30%, transparent 70%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 70% at center, black 30%, transparent 70%);
+}
+
+.liquid-clinical-wrapper:hover .liquid-clinical-conic-glow {
+    opacity: 0.5;
+}
+
+/* Layer 2: Shell — frosted glass container with 3D transform */
+.liquid-clinical-shell {
+    position: relative;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 1.15rem;
+    overflow: hidden;
+    will-change: transform;
+    z-index: 2;
+    box-shadow:
+        0 4px 16px -2px hsl(var(--primary) / 0.12),
+        0 1px 3px hsl(var(--primary) / 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: box-shadow 0.4s ease;
+}
+
+@media (min-width: 640px) {
+    .liquid-clinical-shell {
+        width: 5.5rem;
+        height: 5.5rem;
+    }
+}
+
+.liquid-clinical-wrapper:hover .liquid-clinical-shell {
+    box-shadow:
+        0 8px 32px -4px hsl(var(--primary) / 0.25),
+        0 4px 12px hsl(var(--accent) / 0.15),
+        0 0 0 1px hsl(var(--primary) / 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* Frosted glass layer inside shell */
+.liquid-clinical-frost {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px) saturate(1.4);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: inherit;
+    z-index: 0;
+    transition: background 0.4s ease, border-color 0.4s ease;
+}
+
+.dark .liquid-clinical-frost {
+    background: rgba(26, 16, 32, 0.85);
+    border-color: hsl(var(--primary) / 0.2);
+}
+
+.liquid-clinical-wrapper:hover .liquid-clinical-frost {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: hsl(var(--primary) / 0.3);
+}
+
+.dark .liquid-clinical-wrapper:hover .liquid-clinical-frost {
+    background: rgba(26, 16, 32, 0.9);
+    border-color: hsl(var(--primary) / 0.4);
+}
+
+/* Inner soft shadow — 3D metallic depth */
+.liquid-clinical-inner-shadow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.06), inset 0 -1px 4px rgba(0, 0, 0, 0.03);
+    z-index: 1;
+    pointer-events: none;
+    transition: box-shadow 0.4s ease;
+}
+
+.liquid-clinical-wrapper:hover .liquid-clinical-inner-shadow {
+    box-shadow:
+        inset 0 3px 12px rgba(0, 0, 0, 0.08),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* Layer 1: Core icon image */
+.liquid-clinical-core {
+    position: relative;
+    width: 60%;
+    height: 60%;
+    margin: 20%;
+    object-fit: contain;
+    z-index: 2;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.08));
+    transition: filter 0.4s ease, transform 0.4s ease;
+    will-change: transform, filter;
+}
+
+.liquid-clinical-wrapper:hover .liquid-clinical-core {
+    filter:
+        drop-shadow(0 2px 6px hsl(var(--primary) / 0.2))
+        drop-shadow(0 0 12px hsl(var(--warm) / 0.1));
+}
+
+/* Liquid morph overlay — mercury-like organic edges via SVG filter */
+.liquid-clinical-morph-overlay {
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    background: linear-gradient(
+        135deg,
+        hsl(var(--primary) / 0.08) 0%,
+        transparent 40%,
+        hsl(var(--warm) / 0.06) 70%,
+        hsl(var(--accent) / 0.1) 100%
+    );
+    filter: url(#liquid-morph-filter);
+    transition: opacity 0.5s ease;
+}
+
+.liquid-clinical-wrapper:hover .liquid-clinical-morph-overlay {
+    opacity: 1;
+}
+
+/* Ghost ripple rings on click */
+.liquid-clinical-ghost {
+    position: absolute;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 1.15rem;
+    border: 2px solid hsl(var(--primary) / 0.3);
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+@media (min-width: 640px) {
+    .liquid-clinical-ghost {
+        width: 5.5rem;
+        height: 5.5rem;
+    }
+}
+
+/* ---- Liquid Clinical Tooltip ---- */
+
+.liquid-clinical-tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    pointer-events: none;
+    z-index: 50;
+    will-change: transform, opacity;
+}
+
+.lc-tooltip-left {
+    left: 0;
+}
+
+.lc-tooltip-right {
+    right: 0;
+}
+
+.lc-tooltip-inner {
+    position: relative;
+}
+
+.lc-tooltip-glow {
+    position: absolute;
+    inset: -3px;
+    background: linear-gradient(135deg, hsl(var(--primary) / 0.35), hsl(var(--accent) / 0.25), hsl(var(--warm) / 0.35));
+    border-radius: 0.85rem;
+    filter: blur(10px);
+    opacity: 0.85;
+}
+
+.lc-tooltip-arrow {
+    position: absolute;
+    bottom: -6px;
+    width: 12px;
+    height: 12px;
+    transform: rotate(45deg);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid hsl(var(--primary) / 0.2);
+    border-bottom: 1px solid hsl(var(--primary) / 0.2);
+    z-index: 1;
+}
+
+.dark .lc-tooltip-arrow {
+    background: rgba(26, 16, 32, 0.92);
+}
+
+.lc-arrow-left {
+    left: 16px;
+}
+
+.lc-arrow-right {
+    right: 16px;
+}
+
+.lc-tooltip-body {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(20px) saturate(1.5);
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid hsl(var(--primary) / 0.2);
+    box-shadow:
+        0 12px 40px -8px rgba(0, 0, 0, 0.15),
+        0 4px 16px -4px hsl(var(--primary) / 0.1);
+    padding: 0.75rem 1.25rem;
+    min-width: max-content;
+}
+
+.dark .lc-tooltip-body {
+    background: rgba(26, 16, 32, 0.92);
+}
+
+.lc-tooltip-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.2) 50%, transparent 65%);
+    animation: tooltipShimmer 2.5s ease-in-out infinite;
+}
+
+.lc-tooltip-accent-line {
+    position: absolute;
+    bottom: 0;
+    left: 8px;
+    right: 8px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, hsl(var(--primary) / 0.5), hsl(var(--accent) / 0.4), hsl(var(--warm) / 0.5), transparent);
+}
+
+.lc-tooltip-text {
+    position: relative;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--warm)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+@media (min-width: 640px) {
+    .lc-tooltip-text {
+        font-size: 0.875rem;
+    }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+    .liquid-clinical-shell {
+        transition: none !important;
+    }
+    .liquid-clinical-aura,
+    .liquid-clinical-conic-glow,
+    .liquid-clinical-morph-overlay {
+        display: none !important;
+    }
+    .liquid-clinical-wrapper:hover .liquid-clinical-shell {
+        box-shadow:
+            0 0 0 2px hsl(var(--warm) / 0.5),
+            0 4px 16px -2px hsl(var(--primary) / 0.12);
+    }
+    .lc-tooltip-shimmer {
+        animation: none !important;
+    }
+}
+
+/* ---- Section Spacing Engine ---- */
+
+/* Apply spacing multiplier to all data-bp sections on the page */
+[data-bp] + [data-bp] {
+    margin-top: var(--section-spacing-sections, 4rem);
+}
+
+/* Hero sub-section spacing */
+[data-bp="hero-team-carousel"] {
+    margin-top: var(--section-spacing-hero-team, 2.5rem);
+}
+
+[data-bp="hero-liquid-clinical"] {
+    margin-top: var(--section-spacing-team-lc, 2.5rem);
+}
+
+/* bp-padding utility for iframe preview pages */
+.bp-padding {
+    padding-top: var(--section-padding, 4rem);
+    padding-bottom: var(--section-gap, 2rem);
+}
+
 .animate-fadeIn {
     -webkit-animation: fadeIn 0.3s ease-out;
     animation: fadeIn 0.3s ease-out;
@@ -3026,6 +3386,32 @@ button {
     --glow-color: oklch(70% 0.15 280);
     filter: drop-shadow(0 0 calc(var(--glow-intensity, 0.5) * 16px) var(--glow-color));
     transition: filter 0.3s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════════
+   Gradient Glow Effect — applied to home page section cards/objects
+   Uses --glow-color-1-hex, --glow-color-2-hex, --glow-opacity, --glow-blur, --glow-spread
+═══════════════════════════════════════════════════════════════════════════════ */
+
+.gradient-glow {
+    position: relative;
+}
+
+.gradient-glow::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--glow-spread, 8px));
+    background: linear-gradient(135deg, var(--glow-color-1-hex, #7c3aed) 0%, var(--glow-color-2-hex, #c084fc) 100%);
+    opacity: var(--glow-opacity, 0.35);
+    filter: blur(var(--glow-blur, 32px));
+    border-radius: inherit;
+    z-index: -1;
+    pointer-events: none;
+    transition: opacity 0.4s ease, filter 0.4s ease;
+}
+
+.gradient-glow:hover::before {
+    opacity: calc(var(--glow-opacity, 0.35) * 1.4);
 }
 
 /* Live spec HUD theme highlight */

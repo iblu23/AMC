@@ -203,6 +203,24 @@ function injectCSSVariables(theme: ThemeConfig) {
   s.setProperty('--muted-foreground-hex', hslToHex(theme.colors.mutedForeground));
   s.setProperty('--secondary-hex', hslToHex(theme.colors.secondary));
 
+  // Decorative line colors (independent from CTA / primary palette)
+  const lineColor1 = theme.decorativeLines?.color1 || theme.colors.primary;
+  const lineColor2 = theme.decorativeLines?.color2 || theme.colors.accent;
+  s.setProperty('--line-color-1-hex', hslToHex(lineColor1));
+  s.setProperty('--line-color-2-hex', hslToHex(lineColor2));
+
+  // Gradient glow effect for home page objects
+  const glowColor1 = theme.gradientGlow?.color1 || theme.colors.primary;
+  const glowColor2 = theme.gradientGlow?.color2 || theme.colors.accent;
+  const glowOpacity = theme.gradientGlow?.opacity ?? 0.35;
+  const glowBlur = theme.gradientGlow?.blur ?? 32;
+  const glowSpread = theme.gradientGlow?.spread ?? 8;
+  s.setProperty('--glow-color-1-hex', hslToHex(glowColor1));
+  s.setProperty('--glow-color-2-hex', hslToHex(glowColor2));
+  s.setProperty('--glow-opacity', String(glowOpacity));
+  s.setProperty('--glow-blur', `${glowBlur}px`);
+  s.setProperty('--glow-spread', `${glowSpread}px`);
+
   // Surface elevation
   s.setProperty('--surface-elevated-elevation', String(theme.surfaces.elevatedPanel.elevation));
 

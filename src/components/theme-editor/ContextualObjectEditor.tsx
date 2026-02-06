@@ -13,6 +13,7 @@ import EditorSection from './EditorSection';
 import type { StyleableObject } from '@/data/siteMapHierarchy';
 import type { HSLColor } from '@/types/theme';
 import { Paintbrush, Layers, Type, Sparkles, Square, MousePointer, FileText } from 'lucide-react';
+import { createThemeBroadcastChannel, broadcastTextUpdate } from '@/utils/oklchStyleResolver';
 
 // ── Font & Text Constants ──────────────────────────────────────────────────────
 
@@ -355,8 +356,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
   },
   '--hero-line-gradient': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-hero-description': {
     read: (t) => t.typography?.bodyColor || t.colors.mutedForeground,
@@ -383,8 +384,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
   },
   '--hero-line-bottom-gradient': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--hero-shimmer-gradient': {
     read: (t) => t.colors.primary,
@@ -542,8 +543,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
   },
   // ── Featured Procedures ───────────────────────────────────────────────────
   '--decorative-line-primary': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-featured-tag': {
     read: (t) => t.colors.primary,
@@ -558,8 +559,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, typography: { ...p.typography, bodyColor: v } }),
   },
   '--decorative-line-secondary': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--card-shadow': {
     read: (t) => t.components.cards.barrierShadow?.color || t.colors.primary,
@@ -595,8 +596,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
   },
   '--news-line-gradient': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-news-heading': {
     read: (t) => t.typography?.headingColor || t.colors.foreground,
@@ -607,8 +608,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, typography: { ...p.typography, textShadow: { ...p.typography?.textShadow, color: v } } }),
   },
   '--news-line-bottom-gradient': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--btn-news-bg': {
     read: (t) => t.colors.primary,
@@ -664,8 +665,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
   },
   '--partners-line-gradient': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-partners-title': {
     read: (t) => t.typography?.headingColor || t.colors.foreground,
@@ -676,8 +677,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, typography: { ...p.typography, bodyColor: v } }),
   },
   '--partners-line-bottom-gradient': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--partners-shimmer-gradient': {
     read: (t) => t.colors.primary,
@@ -762,8 +763,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
   },
   '--center-intro-line-gradient': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-center-intro-title': {
     read: (t) => t.typography?.headingColor || t.colors.foreground,
@@ -774,8 +775,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, typography: { ...p.typography, bodyColor: v } }),
   },
   '--center-intro-line-bottom-gradient': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--center-intro-shimmer-gradient': {
     read: (t) => t.colors.accent,
@@ -869,8 +870,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
   },
   '--tech-line-gradient': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-tech-tag': {
     read: (t) => t.colors.primary,
@@ -881,8 +882,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, typography: { ...p.typography, headingColor: v } }),
   },
   '--tech-line-bottom-gradient': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--tech-shimmer-gradient': {
     read: (t) => t.colors.accent,
@@ -967,8 +968,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
   },
   '--services-line-gradient': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-services-tag': {
     read: (t) => t.colors.primary,
@@ -995,8 +996,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, components: { ...p.components, cards: { ...p.components.cards, barrierShadow: { ...p.components.cards.barrierShadow, color: v } } } }),
   },
   '--services-line-bottom-gradient': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--services-shimmer-gradient': {
     read: (t) => t.colors.accent,
@@ -1064,8 +1065,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, surfaces: { ...p.surfaces, glassmorphism: { ...p.surfaces.glassmorphism, tintColor: v } } }),
   },
   '--testimonials-line-gradient': {
-    read: (t) => t.colors.primary,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
   },
   '--text-testimonials-tag': {
     read: (t) => t.colors.primary,
@@ -1092,8 +1093,8 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
     write: (p, v) => ({ ...p, colors: { ...p.colors, foreground: v } }),
   },
   '--testimonials-line-bottom-gradient': {
-    read: (t) => t.colors.accent,
-    write: (p, v) => ({ ...p, colors: { ...p.colors, accent: v } }),
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
   },
   '--testimonials-shimmer-gradient': {
     read: (t) => t.colors.accent,
@@ -1134,6 +1135,24 @@ const COLOR_TOKEN_MAP: Record<string, ThemePath> = {
   '--text-testimonials-cta': {
     read: (t) => t.colors.primary,
     write: (p, v) => ({ ...p, colors: { ...p.colors, primary: v } }),
+  },
+  // ── Global Decorative Line Colors ─────────────────────────────────────────
+  '--line-color-1-hex': {
+    read: (t) => t.decorativeLines?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: v, color2: p.decorativeLines?.color2 || p.colors.accent } }),
+  },
+  '--line-color-2-hex': {
+    read: (t) => t.decorativeLines?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, decorativeLines: { ...p.decorativeLines, color1: p.decorativeLines?.color1 || p.colors.primary, color2: v } }),
+  },
+  // ── Global Gradient Glow Colors ────────────────────────────────────────────
+  '--glow-color-1-hex': {
+    read: (t) => t.gradientGlow?.color1 || t.colors.primary,
+    write: (p, v) => ({ ...p, gradientGlow: { ...p.gradientGlow, color1: v, color2: p.gradientGlow?.color2 || p.colors.accent, opacity: p.gradientGlow?.opacity ?? 0.35, blur: p.gradientGlow?.blur ?? 32, spread: p.gradientGlow?.spread ?? 8 } }),
+  },
+  '--glow-color-2-hex': {
+    read: (t) => t.gradientGlow?.color2 || t.colors.accent,
+    write: (p, v) => ({ ...p, gradientGlow: { ...p.gradientGlow, color1: p.gradientGlow?.color1 || p.colors.primary, color2: v, opacity: p.gradientGlow?.opacity ?? 0.35, blur: p.gradientGlow?.blur ?? 32, spread: p.gradientGlow?.spread ?? 8 } }),
   },
 };
 
@@ -1189,6 +1208,22 @@ const SLIDER_TOKEN_MAP: Record<string, SliderPath> = {
     write: (p) => p,
     min: 0, max: 24, unit: 'px',
   },
+  // ── Gradient Glow Sliders ─────────────────────────────────────────────────
+  '--glow-opacity': {
+    read: (t) => t.gradientGlow?.opacity ?? 0.35,
+    write: (p, v) => ({ ...p, gradientGlow: { ...p.gradientGlow, color1: p.gradientGlow?.color1 || p.colors.primary, color2: p.gradientGlow?.color2 || p.colors.accent, opacity: v, blur: p.gradientGlow?.blur ?? 32, spread: p.gradientGlow?.spread ?? 8 } }),
+    min: 0, max: 1, step: 0.01,
+  },
+  '--glow-blur': {
+    read: (t) => t.gradientGlow?.blur ?? 32,
+    write: (p, v) => ({ ...p, gradientGlow: { ...p.gradientGlow, color1: p.gradientGlow?.color1 || p.colors.primary, color2: p.gradientGlow?.color2 || p.colors.accent, opacity: p.gradientGlow?.opacity ?? 0.35, blur: v, spread: p.gradientGlow?.spread ?? 8 } }),
+    min: 0, max: 80, unit: 'px',
+  },
+  '--glow-spread': {
+    read: (t) => t.gradientGlow?.spread ?? 8,
+    write: (p, v) => ({ ...p, gradientGlow: { ...p.gradientGlow, color1: p.gradientGlow?.color1 || p.colors.primary, color2: p.gradientGlow?.color2 || p.colors.accent, opacity: p.gradientGlow?.opacity ?? 0.35, blur: p.gradientGlow?.blur ?? 32, spread: v } }),
+    min: 0, max: 40, unit: 'px',
+  },
   '--typo-hero-headline-size': {
     read: () => 48,
     write: (p) => p,
@@ -1225,10 +1260,50 @@ const SLIDER_TOKEN_MAP: Record<string, SliderPath> = {
     write: (p) => p,
     min: 0, max: 1, step: 0.01,
   },
+  '--hero-grid-gap': {
+    read: () => 4,
+    write: (p) => p,
+    min: 0, max: 24, unit: 'px',
+  },
+  '--hero-grid-density': {
+    read: () => 5,
+    write: (p) => p,
+    min: 2, max: 10, step: 1,
+  },
+  '--hero-grid-cell-opacity': {
+    read: () => 0.6,
+    write: (p) => p,
+    min: 0, max: 1, step: 0.01,
+  },
+  '--hero-grid-cell-radius': {
+    read: () => 0,
+    write: (p) => p,
+    min: 0, max: 24, unit: 'px',
+  },
+  '--hero-grid-anim-speed': {
+    read: () => 0.6,
+    write: (p) => p,
+    min: 0.1, max: 3, step: 0.1, unit: 's',
+  },
   '--glass-radius': {
     read: () => 20,
     write: (p) => p,
     min: 0, max: 48, unit: 'px',
+  },
+  '--glass-panel-max-width': {
+    read: () => 1600,
+    write: (p) => p,
+    min: 600, max: 2400, step: 50, unit: 'px',
+  },
+  '--glass-panel-min-height': {
+    read: () => 0,
+    write: (p) => p,
+    min: 0, max: 800, step: 10, unit: 'px',
+  },
+  '--glass-panel-padding': {
+    read: () => 24,
+    write: (p) => p,
+    min: 0, max: 96, unit: 'px',
   },
   '--hero-glow-blur': {
     read: () => 16,
@@ -1949,6 +2024,14 @@ const CATEGORY_LABELS: Record<string, string> = {
 export default function ContextualObjectEditor({ object }: ContextualObjectEditorProps) {
   const { theme, updateTheme } = useThemeConfig();
 
+  // BroadcastChannel for live text updates to iframe
+  const [broadcastChannel, setBroadcastChannel] = useState<BroadcastChannel | null>(null);
+  useEffect(() => {
+    const ch = createThemeBroadcastChannel();
+    setBroadcastChannel(ch);
+    return () => ch?.close();
+  }, []);
+
   // Local state for font tokens, text-transform tokens, and editable text
   const [fontValues, setFontValues] = useState<Record<string, string>>({});
   const [transformValues, setTransformValues] = useState<Record<string, string>>({});
@@ -2030,7 +2113,11 @@ export default function ContextualObjectEditor({ object }: ContextualObjectEdito
   const handleTextChange = useCallback((key: string, value: string) => {
     writeTextContent(key, value);
     setTextContent(value);
-  }, []);
+    // Broadcast to iframe for live preview
+    if (broadcastChannel && object.cssTargets) {
+      broadcastTextUpdate(broadcastChannel, object.cssTargets, value);
+    }
+  }, [broadcastChannel, object.cssTargets]);
 
   return (
     <div className="space-y-2">

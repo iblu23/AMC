@@ -56,7 +56,7 @@ const StaffPage = () => {
         <div className="pt-32 pb-20 min-h-screen bg-transparent relative overflow-hidden">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
                 {/* Intro Section */}
-                <section className="relative pt-6 pb-4 overflow-visible bg-transparent">
+                <section data-bp="team-intro" className="relative pt-6 pb-4 overflow-visible bg-transparent">
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                         <div className="w-full max-w-2xl aspect-square max-h-[300px]">
                             <SectionIntroBackground pageKey="staff" />
@@ -74,7 +74,7 @@ const StaffPage = () => {
                         }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                        <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
                         {/* Layer 3: Main panel */}
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -87,7 +87,7 @@ const StaffPage = () => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
+                                                    'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}
@@ -118,7 +118,7 @@ const StaffPage = () => {
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
+                                                    'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={{ width: 80, opacity: 1 }}

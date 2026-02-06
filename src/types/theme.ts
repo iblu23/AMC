@@ -195,6 +195,21 @@ export interface StatefulColors {
   };
 }
 
+// Decorative line colors (independent from CTA / primary palette)
+export interface DecorativeLineColors {
+  color1: HSLColor;  // left band  — defaults to primary
+  color2: HSLColor;  // right band — defaults to accent
+}
+
+// Gradient glow effect for section objects on the home page
+export interface GradientGlowConfig {
+  color1: HSLColor;   // start color — defaults to primary
+  color2: HSLColor;   // end color  — defaults to accent
+  opacity: number;    // 0–1, defaults to 0.35
+  blur: number;       // px, defaults to 32
+  spread: number;     // px, defaults to 8
+}
+
 // Complete theme configuration
 export interface ThemeConfig {
   id: string;
@@ -211,6 +226,8 @@ export interface ThemeConfig {
   premiumBackground: PremiumBackgroundConfig;
   visualStyles?: VisualStylesConfig;
   extendedPalette?: ExtendedColorPalette;
+  decorativeLines?: DecorativeLineColors;
+  gradientGlow?: GradientGlowConfig;
 }
 
 // Contrast check result

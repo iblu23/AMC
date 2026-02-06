@@ -123,7 +123,7 @@ const Modal = ({
                         {/* Glass panel with layers */}
                         <div className="relative group">
                             {/* Glow effect */}
-                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.5rem] blur-lg opacity-75 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
                             {/* Main panel */}
                             <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-medical shadow-2xl border border-primary/10">

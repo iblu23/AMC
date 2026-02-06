@@ -146,7 +146,7 @@ export interface GlobalTokens {
   [key: string]: string;
 }
 
-export function generateGlobalTokens(theme: ThemeConfig): GlobalTokens {
+export function generateGlobalTokens(theme: ThemeConfig, spacingMultiplier = 1.0): GlobalTokens {
   const primary = theme.colors.primary;
   const bg = theme.colors.background;
   const fg = theme.colors.foreground;
@@ -215,9 +215,10 @@ export function generateGlobalTokens(theme: ThemeConfig): GlobalTokens {
     '--focus-ring': hslToOKLCHCSSAlpha(theme.stateful.focus.ringColor, 0.5),
     '--focus-ring-offset': '2px',
     
-    // Spacing
-    '--section-padding': '4rem',
-    '--section-gap': '2rem',
+    // Spacing (multiplied by spacing control)
+    '--section-padding': `${4 * spacingMultiplier}rem`,
+    '--section-gap': `${2 * spacingMultiplier}rem`,
+    '--section-spacing-multiplier': String(spacingMultiplier),
     
     // Glow effects
     '--glow-primary': glowShadow,
@@ -227,10 +228,11 @@ export function generateGlobalTokens(theme: ThemeConfig): GlobalTokens {
 
 // ─── Extended Token Generation (Page/Section Specific) ─────────────────────────
 
-export function generateExtendedTokens(theme: ThemeConfig): Record<string, string> {
+export function generateExtendedTokens(theme: ThemeConfig, spacingMultiplier = 1.0): Record<string, string> {
   const primary = theme.colors.primary;
   const accent = theme.colors.accent;
   const semantic = theme.semantic;
+  const glass = theme.surfaces.glassmorphism;
   
   return {
     // Icon tokens
@@ -346,14 +348,76 @@ export function generateExtendedTokens(theme: ThemeConfig): Record<string, strin
     '--typo-card-title-weight': '600',
     '--typo-hero-headline-size': '3.5rem',
     '--typo-section-headline-size': '2.5rem',
+    
+    // Liquid Clinical tokens
+    '--lc-panel-bg': hslToOKLCHCSSAlpha(theme.colors.card, 0.95),
+    '--lc-panel-shadow': generateShadowStackCSS(SHADOW_PRESETS.elevated),
+    '--lc-panel-radius': '1.25rem',
+    '--lc-panel-padding': '1.5rem 2rem',
+    '--lc-grid-gap': '2rem',
+    '--lc-shell-size': '5.5rem',
+    '--lc-shell-radius': '1.15rem',
+    '--lc-shell-shadow': `0 4px 16px -2px ${hslToOKLCHCSSAlpha(primary, 0.12)}, 0 1px 3px ${hslToOKLCHCSSAlpha(primary, 0.08)}`,
+    '--lc-shell-shadow-hover': `0 8px 32px -4px ${hslToOKLCHCSSAlpha(primary, 0.25)}, 0 4px 12px ${hslToOKLCHCSSAlpha(accent, 0.15)}`,
+    '--lc-frost-bg': 'rgba(255, 255, 255, 0.88)',
+    '--lc-frost-blur': `blur(${glass.blur}px) saturate(${glass.saturation})`,
+    '--lc-frost-border': `rgba(255, 255, 255, ${glass.borderOpacity})`,
+    '--lc-core-shadow': `drop-shadow(0 1px 2px ${hslToOKLCHCSSAlpha({ h: 0, s: 0, l: 0 }, 0.08)})`,
+    '--lc-core-shadow-hover': `drop-shadow(0 2px 6px ${hslToOKLCHCSSAlpha(primary, 0.2)}) drop-shadow(0 0 12px ${hslToOKLCHCSSAlpha(theme.colors.warm, 0.1)})`,
+    '--lc-core-size': '60%',
+    '--lc-aura-gradient': `radial-gradient(ellipse at 30% 40%, ${hslToOKLCHCSSAlpha(primary, 0.25)} 0%, ${hslToOKLCHCSSAlpha(accent, 0.15)} 40%, ${hslToOKLCHCSSAlpha(theme.colors.warm, 0.2)} 70%, transparent 100%)`,
+    '--lc-aura-blur': 'blur(18px)',
+    '--lc-aura-opacity-hover': '1',
+    '--lc-conic-opacity': '0.5',
+    '--lc-morph-gradient': `linear-gradient(135deg, ${hslToOKLCHCSSAlpha(primary, 0.08)} 0%, transparent 40%, ${hslToOKLCHCSSAlpha(theme.colors.warm, 0.06)} 70%, ${hslToOKLCHCSSAlpha(accent, 0.1)} 100%)`,
+    '--lc-morph-opacity-hover': '1',
+    '--lc-tooltip-bg': 'rgba(255, 255, 255, 0.92)',
+    '--lc-tooltip-blur': `blur(${Math.round(glass.blur * 1.5)}px) saturate(1.5)`,
+    '--lc-tooltip-border': hslToOKLCHCSSAlpha(primary, 0.2),
+    '--lc-tooltip-shadow': `0 12px 40px -8px ${hslToOKLCHCSSAlpha({ h: 0, s: 0, l: 0 }, 0.15)}`,
+    '--lc-tooltip-text': hslToOKLCHCSS(primary),
+    '--lc-tooltip-size': '0.875rem',
+    '--lc-ghost-border': hslToOKLCHCSSAlpha(primary, 0.3),
+    
+    // Decorative line colors (independent from CTA buttons)
+    '--line-color-1-hex': hslToOKLCHCSS(theme.decorativeLines?.color1 || primary),
+    '--line-color-2-hex': hslToOKLCHCSS(theme.decorativeLines?.color2 || accent),
+
+    // Gradient glow effect for home page objects
+    '--glow-color-1-hex': hslToOKLCHCSS(theme.gradientGlow?.color1 || primary),
+    '--glow-color-2-hex': hslToOKLCHCSS(theme.gradientGlow?.color2 || accent),
+    '--glow-opacity': String(theme.gradientGlow?.opacity ?? 0.35),
+    '--glow-blur': `${theme.gradientGlow?.blur ?? 32}px`,
+    '--glow-spread': `${theme.gradientGlow?.spread ?? 8}px`,
+
+    // InfiniteGridHero defaults (overridable via orchestrator)
+    '--hero-grid-gap': '4px',
+    '--hero-grid-cell-bg': 'rgba(148, 164, 194, 0.04)',
+    '--hero-grid-cell-opacity': '0.6',
+    '--hero-grid-cell-radius': '0px',
+    '--hero-grid-anim-speed': '0.6s',
+
+    // Panel size defaults
+    '--glass-panel-max-width': '1600px',
+    '--glass-panel-min-height': '0px',
+    '--glass-panel-padding': '24px',
+
+    // Section spacing tokens (scaled by multiplier)
+    '--section-spacing-hero-team': `${2.5 * spacingMultiplier}rem`,
+    '--section-spacing-team-lc': `${2.5 * spacingMultiplier}rem`,
+    '--section-spacing-sections': `${4 * spacingMultiplier}rem`,
+    '--section-gap-hero-gallery': `${1 * spacingMultiplier}rem`,
+    '--section-gap-gallery-procedures': `${0 * spacingMultiplier}rem`,
+    '--section-gap-procedures-news': `${0 * spacingMultiplier}rem`,
+    '--section-gap-news-partners': `${4 * spacingMultiplier}rem`,
   };
 }
 
 // ─── CSS Custom Properties Injection ───────────────────────────────────────────
 
-export function generateCSSVariablesString(theme: ThemeConfig): string {
-  const globalTokens = generateGlobalTokens(theme);
-  const extendedTokens = generateExtendedTokens(theme);
+export function generateCSSVariablesString(theme: ThemeConfig, spacingMultiplier = 1.0): string {
+  const globalTokens = generateGlobalTokens(theme, spacingMultiplier);
+  const extendedTokens = generateExtendedTokens(theme, spacingMultiplier);
   const allTokens = { ...globalTokens, ...extendedTokens };
   
   const cssLines = Object.entries(allTokens)
@@ -363,7 +427,7 @@ export function generateCSSVariablesString(theme: ThemeConfig): string {
   return `:root {\n${cssLines}\n}`;
 }
 
-export function injectCSSVariables(theme: ThemeConfig, target: Document | HTMLIFrameElement): void {
+export function injectCSSVariables(theme: ThemeConfig, target: Document | HTMLIFrameElement, spacingMultiplier = 1.0): void {
   const doc = target instanceof HTMLIFrameElement 
     ? target.contentDocument 
     : target;
@@ -379,7 +443,7 @@ export function injectCSSVariables(theme: ThemeConfig, target: Document | HTMLIF
     doc.head.appendChild(styleEl);
   }
   
-  styleEl.textContent = generateCSSVariablesString(theme);
+  styleEl.textContent = generateCSSVariablesString(theme, spacingMultiplier);
 }
 
 // ─── Luxury Tone Application ───────────────────────────────────────────────────
@@ -457,7 +521,7 @@ export function exportSiteManifestJSON(
 export const THEME_CHANNEL_NAME = 'amc-theme-orchestrator';
 
 export interface ThemeOrchestratorMessage {
-  type: 'TOKENS_UPDATE' | 'PAGE_NAVIGATE' | 'SECTION_FOCUS' | 'OBJECT_HIGHLIGHT' | 'HUD_UPDATE' | 'ELEMENT_CLICKED';
+  type: 'TOKENS_UPDATE' | 'PAGE_NAVIGATE' | 'SECTION_FOCUS' | 'OBJECT_HIGHLIGHT' | 'HUD_UPDATE' | 'ELEMENT_CLICKED' | 'TEXT_UPDATE';
   payload: any;
   timestamp: number;
   source: 'editor' | 'preview';
@@ -538,6 +602,19 @@ export function broadcastObjectHighlight(
   const message: ThemeOrchestratorMessage = {
     type: 'OBJECT_HIGHLIGHT',
     payload: { objectId, cssTargets, meta },
+    timestamp: Date.now(),
+    source: 'editor',
+  };
+  
+  channel.postMessage(message);
+}
+
+export function broadcastTextUpdate(channel: BroadcastChannel | null, cssTargets: string[], textContent: string): void {
+  if (!channel) return;
+  
+  const message: ThemeOrchestratorMessage = {
+    type: 'TEXT_UPDATE',
+    payload: { cssTargets, textContent },
     timestamp: Date.now(),
     source: 'editor',
   };

@@ -86,7 +86,7 @@ const Partners = () => {
     const prefersReducedMotion = useReducedMotion();
 
     return (
-        <section ref={sectionRef} className="py-16 md:py-24 relative overflow-hidden">
+        <section ref={sectionRef} data-bp="partners" className="py-16 md:py-24 relative overflow-hidden">
             {/* Background glow effects */}
             <motion.div
                 className="absolute inset-0 pointer-events-none"
@@ -128,7 +128,7 @@ const Partners = () => {
                         }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                        <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
                         {/* Layer 2: Gradient border */}
                         <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -143,7 +143,7 @@ const Partners = () => {
                                         <motion.div
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
-                                                background: 'linear-gradient(90deg, transparent, var(--primary-hex), var(--accent-hex), var(--primary-hex), transparent)',
+                                                background: 'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={isInView ? { width: 80, opacity: 1 } : {}}
@@ -177,7 +177,7 @@ const Partners = () => {
                                         <motion.div
                                             className="h-[2px] w-20 mx-auto"
                                             style={{
-                                                background: 'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--accent-hex), transparent)',
+                                                background: 'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
                                             }}
                                             initial={{ width: 0, opacity: 0 }}
                                             animate={isInView ? { width: 80, opacity: 1 } : {}}

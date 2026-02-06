@@ -8,6 +8,7 @@ const AboutSection = () => {
 
     return (
         <motion.div
+            data-bp="about"
             initial={{ opacity: 0, x: 40 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -19,7 +20,7 @@ const AboutSection = () => {
                 transition: { duration: 0.3, ease: 'easeOut' },
             }}
         >
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[2.5rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+            <div className="absolute -inset-1 rounded-[2.5rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
             <div className="absolute -inset-[2px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[2.5rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
@@ -37,7 +38,7 @@ const AboutSection = () => {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ duration: 0.8, delay: 0.1 }}
-                                    className="text-xs font-normal text-slate-600 uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300"
+                                    className="text-xs font-normal text-muted-foreground uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300"
                                 >
                                     {t('home.about.tag')}
                                 </motion.h2>
@@ -46,7 +47,7 @@ const AboutSection = () => {
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true }}
                                     transition={{ duration: 0.8, delay: 0.2 }}
-                                    className="text-3xl md:text-4xl font-black tracking-tight text-slate-600 group-hover:scale-105 transition-transform duration-300"
+                                    className="text-3xl md:text-4xl font-black tracking-tight text-foreground group-hover:scale-105 transition-transform duration-300"
                                 >
                                     {t('home.about.title')}
                                 </motion.h3>
@@ -56,12 +57,12 @@ const AboutSection = () => {
                                 whileInView={{ opacity: 1, y: 0 }}
                                 viewport={{ once: true }}
                                 transition={{ duration: 0.8, delay: 0.3 }}
-                                className="space-y-4 text-sm md:text-base leading-relaxed text-slate-600"
+                                className="space-y-4 text-sm md:text-base leading-relaxed text-muted-foreground"
                             >
-                                <p className="group-hover:text-slate-600 transition-colors duration-300">
+                                <p className="group-hover:text-muted-foreground transition-colors duration-300">
                                     {t('home.about.paragraph1')}
                                 </p>
-                                <p className="group-hover:text-slate-600 transition-colors duration-300">
+                                <p className="group-hover:text-muted-foreground transition-colors duration-300">
                                     {t('home.about.paragraph2')}
                                 </p>
                             </motion.div>

@@ -1,26 +1,18 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { newsItems, sortNewsByDate, NewsItem } from '../data/newsData';
+import { useNews, type NewsArticlePublic } from '../hooks/useNews';
 import { NewsModal } from '../components/NewsModal';
 import SectionIntroBackground from '../components/SectionIntroBackground';
 
 const NewsPage = () => {
     const { t } = useTranslation();
-    const [selectedItem, setSelectedItem] = useState<NewsItem | null>(null);
+    const [selectedItem, setSelectedItem] = useState<NewsArticlePublic | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const articlesPerPage = 6;
 
-    const sortedNews = useMemo(() => sortNewsByDate(newsItems), []);
-
-    // Pagination Logic
-    const totalPages = Math.ceil(sortedNews.length / articlesPerPage);
-    const currentArticles = useMemo(() => {
-        const indexOfLastArticle = currentPage * articlesPerPage;
-        const indexOfFirstArticle = indexOfLastArticle - articlesPerPage;
-        return sortedNews.slice(indexOfFirstArticle, indexOfLastArticle);
-    }, [currentPage, sortedNews]);
+    const { articles, loading, totalPages } = useNews(currentPage, articlesPerPage);
 
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber);
@@ -46,7 +38,7 @@ const NewsPage = () => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
                             {/* Layer 2: Gradient border */}
                             <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -62,7 +54,7 @@ const NewsPage = () => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 animate={{ width: 80, opacity: 1 }}
@@ -89,7 +81,7 @@ const NewsPage = () => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 animate={{ width: 80, opacity: 1 }}
@@ -120,47 +112,63 @@ const NewsPage = () => {
                 </section>
 
                 {/* News Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <AnimatePresence mode="wait">
-                        {currentArticles.map((item, index) => (
-                            <motion.article
-                                key={`${currentPage}-${index}`}
-                                onClick={() => setSelectedItem(item)}
-                                initial={{ opacity: 0, y: 30 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -30 }}
-                                transition={{ delay: index * 0.1 }}
-                                className="bg-white dark:bg-slate-900 rounded-[2rem] shadow-xl overflow-hidden group hover:shadow-2xl hover:shadow-primary/20 transition-all duration-300 border border-slate-100 dark:border-slate-800 cursor-pointer flex flex-col h-full"
-                            >
-                                <div className="relative aspect-[4/3] overflow-hidden">
-                                    <img
-                                        src={item.image}
-                                        alt={t(`news.items.${item.key}.title`)}
-                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
-                                    <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-normal text-primary flex items-center gap-2 shadow-sm border border-white/20">
-                                        <Calendar size={14} />
-                                        {item.date}
-                                    </div>
-                                </div>
-                                <div className="p-8 flex flex-col flex-grow">
-                                    <h3 className="text-xl font-normal text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-primary transition-colors">
-                                        {t(`news.items.${item.key}.title`)}
-                                    </h3>
-                                    <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3 leading-relaxed flex-grow">
-                                        {t(`news.items.${item.key}.excerpt`)}
-                                    </p>
-                                    <button className="flex items-center gap-2 text-sm font-normal text-primary hover:gap-3 transition-all uppercase tracking-wider mt-auto">
-                                        {t('news.readMore')} <ArrowRight size={16} />
-                                    </button>
-                                </div>
-                            </motion.article>
-                        ))}
-                    </AnimatePresence>
-                </div>
+                {loading ? (
+                    <div className="flex justify-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                    </div>
+                ) : articles.length === 0 ? (
+                    <div className="text-center py-12 text-slate-500">
+                        {t('news.noArticles') || 'No articles found'}
+                    </div>
+                ) : (
+                    <>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            <AnimatePresence mode="wait">
+                                {articles.map((article, index) => (
+                                    <motion.article
+                                        key={`${currentPage}-${article.id}`}
+                                        onClick={() => setSelectedItem(article)}
+                                        initial={{ opacity: 0, y: 30 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: -30 }}
+                                        transition={{ delay: index * 0.1 }}
+                                        className="bg-white dark:bg-slate-900 rounded-[2rem] shadow-xl overflow-hidden group hover:shadow-2xl hover:shadow-primary/20 transition-all duration-300 border border-slate-100 dark:border-slate-800 cursor-pointer flex flex-col h-full"
+                                    >
+                                        <div className="relative aspect-[4/3] overflow-hidden">
+                                            {article.image_url && (
+                                                <img
+                                                    src={article.image_url}
+                                                    alt={article.title}
+                                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                />
+                                            )}
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
+                                            <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-normal text-primary flex items-center gap-2 shadow-sm border border-white/20">
+                                                <Calendar size={14} />
+                                                {article.published_at
+                                                    ? new Date(article.published_at).toLocaleDateString('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' })
+                                                    : ''}
+                                            </div>
+                                        </div>
+                                        <div className="p-8 flex flex-col flex-grow">
+                                            <h3 className="text-xl font-normal text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-primary transition-colors">
+                                                {article.title}
+                                            </h3>
+                                            <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3 leading-relaxed flex-grow">
+                                                {article.excerpt}
+                                            </p>
+                                            <button className="flex items-center gap-2 text-sm font-normal text-primary hover:gap-3 transition-all uppercase tracking-wider mt-auto">
+                                                {t('news.readMore')} <ArrowRight size={16} />
+                                            </button>
+                                        </div>
+                                    </motion.article>
+                                ))}
+                            </AnimatePresence>
+                        </div>
 
-                <NewsModal selectedItem={selectedItem} onClose={() => setSelectedItem(null)} />
+                        <NewsModal article={selectedItem} onClose={() => setSelectedItem(null)} />
+                    </>
+                )}
 
                 {/* Pagination */}
                 {totalPages > 1 && (
@@ -171,7 +179,7 @@ const NewsPage = () => {
                                 onClick={() => paginate(number)}
                                 className={`w-12 h-12 rounded-full font-normal transition-all duration-500 flex items-center justify-center text-lg shadow-[0_4px_20px_rgba(0,0,0,0.05)] border ${
                                     currentPage === number
-                                        ? 'bg-[#7a598a] text-white shadow-[#7a598a]/30 scale-110 border-transparent'
+                                        ? 'bg-primary text-white shadow-primary/30 scale-110 border-transparent'
                                         : 'bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 border-transparent'
                                 }}`}
                             >

@@ -11,10 +11,11 @@ export const DecorativeLine = ({
     delay = 0.2,
     className = '',
 }: DecorativeLineProps) => {
+    // 2 color bands — uses dedicated line color tokens (independent from CTA buttons)
     const gradient =
         variant === 'primary'
-            ? 'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)'
-            : 'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)';
+            ? 'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)'
+            : 'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)';
 
     return (
         <motion.div

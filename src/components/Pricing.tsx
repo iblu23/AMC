@@ -11,7 +11,7 @@ const Pricing = () => {
         <section id="cennik" className="py-6 bg-transparent relative">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 {/* Intro & Mission Section */}
-                <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
+                <section data-bp="pricing-intro" className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroBackground pageKey="price-list" />
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         <motion.div
@@ -27,7 +27,7 @@ const Pricing = () => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-accent/20 to-warm/20 rounded-[1.25rem] blur-lg opacity-75 group-hover:opacity-100 group-hover:blur-xl transition-all duration-300" />
+                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
 
                             {/* Layer 2: Gradient border */}
                             <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -43,7 +43,7 @@ const Pricing = () => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, var(--primary-hex), var(--warm-hex), var(--accent-hex), var(--primary-hex), transparent)',
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}
@@ -69,7 +69,7 @@ const Pricing = () => {
                                                 className="h-[2px] w-20 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent, var(--accent-hex), var(--primary-hex), var(--warm-hex), var(--accent-hex), transparent)',
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
                                                 }}
                                                 initial={{ width: 0, opacity: 0 }}
                                                 whileInView={{ width: 80, opacity: 1 }}
@@ -101,7 +101,7 @@ const Pricing = () => {
                     </div>
                 </section>
 
-                <div className="space-y-12">
+                <div data-bp="pricing-list" className="space-y-12">
                     {loading && (
                         <div className="text-center py-8">
                             <div className="inline-block w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -134,7 +134,7 @@ const Pricing = () => {
                         ))}
                 </div>
 
-                <div className="mt-16 text-center">
+                <div data-bp="pricing-cta" className="mt-16 text-center">
                     <button className="bg-primary text-primary-foreground px-10 py-4 rounded-full font-normal shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all hover:scale-105">
                         {t('pricing.downloadButton')}
                     </button>
