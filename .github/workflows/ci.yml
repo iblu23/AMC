@@ -10,7 +10,7 @@ on:
         - cron: '0 2 * * 0'
 
 env:
-    NODE_VERSION: '22'
+    NODE_VERSION: '20'
     CACHE_VERSION: 'v2'
 
 jobs:
@@ -40,7 +40,7 @@ jobs:
                   cache: 'npm'
 
             - name: Install dependencies
-              run: npm ci --only=production
+              run: npm ci --omit=dev
 
             - name: Run security audit
               continue-on-error: true
@@ -130,6 +130,7 @@ jobs:
 
             - name: Upload coverage reports to Codecov
               uses: codecov/codecov-action@v4
+              if: ${{ secrets.CODECOV_TOKEN != '' }}
               with:
                   token: ${{ secrets.CODECOV_TOKEN }}
                   file: ./coverage/lcov.info
@@ -230,6 +231,7 @@ jobs:
               run: npm install -g @lhci/cli@0.15.x
 
             - name: Run Lighthouse CI
+              if: !github.event.pull_request.head.repo.fork && secrets.LHCI_GITHUB_APP_TOKEN != ''
               run: lhci autorun
               env:
                   LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
@@ -315,6 +317,7 @@ jobs:
             - name: Deploy to Vercel Preview
               id: deploy
               uses: amondnet/vercel-action@v25
+              if: !github.event.pull_request.head.repo.fork && secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != ''
               with:
                   vercel-token: ${{ secrets.VERCEL_TOKEN }}
                   vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
@@ -342,6 +345,7 @@ jobs:
 
             - name: Deploy to Vercel Production
               uses: amondnet/vercel-action@v25
+              if: secrets.VERCEL_TOKEN != '' && secrets.VERCEL_ORG_ID != '' && secrets.VERCEL_PROJECT_ID != ''
               with:
                   vercel-token: ${{ secrets.VERCEL_TOKEN }}
                   vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
@@ -356,7 +360,7 @@ jobs:
         steps:
             - name: Notify deployment
               uses: 8398a7/action-slack@v3
-              if: always()
+              if: always() && secrets.SLACK_WEBHOOK != ''
               with:
                   status: ${{ job.status }}
                   channel: '#deployments'
