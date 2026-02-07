@@ -9,7 +9,7 @@ import {
 } from '../previewStyles';
 import { staffData } from '@/data/staffData';
 import { testimonials } from '@/data/testimonialsData';
-import { newsItems } from '@/data/newsData';
+import { useNews } from '@/hooks/useNews';
 import { galleryImages } from '@/data/galleryImages';
 import { procedureCategories } from '@/data/procedureData';
 import { servicesData } from '@/data/servicesData';
@@ -34,6 +34,7 @@ export default function DashboardPage({ theme }: Props) {
   const card = getCardStyle(theme);
   const glass = getGlassStyle(theme);
   const elevated = getElevatedStyle(theme);
+  const { articles: newsArticles } = useNews(1, 3);
 
   // Derive real stats from data
   const totalProcedures = procedureCategories.reduce((sum, cat) => {
@@ -45,7 +46,7 @@ export default function DashboardPage({ theme }: Props) {
     { icon: <Users className="w-4 h-4" />, label: 'Specjalistów', value: String(staffData.length), detail: `${servicesData.length} specjalizacji` },
     { icon: <Stethoscope className="w-4 h-4" />, label: 'Zabiegów', value: String(totalProcedures), detail: `${procedureCategories.length} kategorii` },
     { icon: <Star className="w-4 h-4" />, label: 'Opinii', value: String(testimonials.length), detail: `Śr. ${(testimonials.reduce((s, t) => s + t.rating, 0) / testimonials.length).toFixed(1)}★` },
-    { icon: <Image className="w-4 h-4" />, label: 'Galeria', value: String(galleryImages.length), detail: `${newsItems.length} aktualności` },
+    { icon: <Image className="w-4 h-4" />, label: 'Galeria', value: String(galleryImages.length), detail: `${newsArticles.length} aktualności` },
   ];
 
   // Build bookings from real staff + procedure data
@@ -202,26 +203,32 @@ export default function DashboardPage({ theme }: Props) {
       </section>
 
       {/* News Feed — real newsData */}
-      <section data-bp="form" className="bp-padding px-6 pb-5 relative z-10">
+      <section data-bp="news" className="bp-padding px-6 pb-6 relative z-10">
         <h2
-          className="text-sm font-bold mb-3 flex items-center gap-1.5"
+          className="text-lg font-bold mb-3"
           style={{ color: hslStr(theme.typography.headingColor), ...barrier }}
         >
           <Newspaper className="w-3.5 h-3.5" /> Aktualności
         </h2>
         <div className="grid grid-cols-4 gap-2">
-          {newsItems.slice(0, 4).map((news) => (
-            <div key={news.key} className="rounded-lg overflow-hidden border cursor-pointer transition-transform hover:scale-[1.02]" style={card}>
+          {newsArticles.slice(0, 4).map((article) => (
+            <div key={article.id} className="rounded-lg overflow-hidden border cursor-pointer transition-transform hover:scale-[1.02]" style={card}>
               <div className="aspect-[4/3] overflow-hidden">
-                <img
-                  src={news.image}
-                  alt={news.key}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
+                {article.image_url && (
+                  <img
+                    src={article.image_url}
+                    alt={article.title}
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                )}
               </div>
               <div className="p-2">
-                <span className="text-[8px] opacity-50">{news.date}</span>
+                <span className="text-[8px] opacity-50">
+                  {article.published_at
+                    ? new Date(article.published_at).toLocaleDateString('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' })
+                    : ''}
+                </span>
               </div>
             </div>
           ))}

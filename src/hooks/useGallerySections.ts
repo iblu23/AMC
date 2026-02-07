@@ -38,7 +38,7 @@ export function useGallerySections() {
                 const res = await fetch(`${API_BASE_URL}/gallery-sections`);
                 const data = await res.json();
                 if (data.success) {
-                    setSections(data.data.filter((s: GallerySectionPublic) => s.is_active && s.section_key !== 'home_team'));
+                    setSections(data.data.filter((s: GallerySectionPublic) => s.is_active));
                 }
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load sections');

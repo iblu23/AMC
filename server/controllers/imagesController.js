@@ -6,26 +6,28 @@ import sharp from 'sharp';
  * Get all images
  * GET /api/images
  */
-export const getAllImages = (req, res) => {
+export const getAllImages = async (req, res) => {
     try {
         const { category, page = 1, limit = 20 } = req.query;
         const offset = (page - 1) * limit;
 
         let whereClause = '';
         const params = [];
+        let paramIdx = 1;
 
         if (category) {
-            whereClause = 'WHERE category = ?';
+            whereClause = `WHERE category = $${paramIdx++}`;
             params.push(category);
         }
 
-        const total = db.prepare(`SELECT COUNT(*) as count FROM images ${whereClause}`).get(...params).count;
+        const totalResult = await db.query(`SELECT COUNT(*) as count FROM images ${whereClause}`, params);
+        const total = parseInt(totalResult.rows[0].count);
 
-        const images = db.prepare(`
+        const { rows: images } = await db.query(`
       SELECT * FROM images ${whereClause}
       ORDER BY created_at DESC
-      LIMIT ? OFFSET ?
-    `).all(...params, parseInt(limit), offset);
+      LIMIT $${paramIdx++} OFFSET $${paramIdx++}
+    `, [...params, parseInt(limit), offset]);
 
         res.json({
             success: true,
@@ -47,15 +49,15 @@ export const getAllImages = (req, res) => {
  * Get all image categories
  * GET /api/images/categories
  */
-export const getCategories = (req, res) => {
+export const getCategories = async (req, res) => {
     try {
-        const categories = db.prepare(`
+        const { rows } = await db.query(`
       SELECT category, COUNT(*) as count 
       FROM images 
       WHERE category IS NOT NULL 
       GROUP BY category
-    `).all();
-        res.json({ success: true, data: categories });
+    `);
+        res.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error fetching categories:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch categories' });
@@ -90,10 +92,10 @@ export const uploadImage = async (req, res) => {
 
         const url = getFileUrl(req.file.filename, categoryFolder);
 
-        const result = db.prepare(`
+        const { rows } = await db.query(`
       INSERT INTO images (filename, original_name, url, alt_text, category, size, mime_type, width, height)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *
+    `, [
             req.file.filename,
             req.file.originalname,
             url,
@@ -103,10 +105,9 @@ export const uploadImage = async (req, res) => {
             req.file.mimetype,
             width || null,
             height || null
-        );
+        ]);
 
-        const newImage = db.prepare('SELECT * FROM images WHERE id = ?').get(result.lastInsertRowid);
-        res.status(201).json({ success: true, data: newImage });
+        res.status(201).json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error uploading image:', error);
         res.status(500).json({ success: false, error: 'Failed to upload image' });
@@ -142,10 +143,10 @@ export const uploadMultipleImages = async (req, res) => {
 
             const url = getFileUrl(file.filename, categoryFolder);
 
-            const result = db.prepare(`
+            const { rows } = await db.query(`
         INSERT INTO images (filename, original_name, url, alt_text, category, size, mime_type, width, height)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *
+      `, [
                 file.filename,
                 file.originalname,
                 url,
@@ -155,10 +156,9 @@ export const uploadMultipleImages = async (req, res) => {
                 file.mimetype,
                 width || null,
                 height || null
-            );
+            ]);
 
-            const newImage = db.prepare('SELECT * FROM images WHERE id = ?').get(result.lastInsertRowid);
-            uploadedImages.push(newImage);
+            uploadedImages.push(rows[0]);
         }
 
         res.status(201).json({ success: true, data: uploadedImages, count: uploadedImages.length });
@@ -172,25 +172,26 @@ export const uploadMultipleImages = async (req, res) => {
  * Update image metadata (admin only)
  * PUT /api/images/:id
  */
-export const updateImage = (req, res) => {
+export const updateImage = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM images WHERE id = ?').get(req.params.id);
+        const { rows: existingRows } = await db.query('SELECT * FROM images WHERE id = $1', [req.params.id]);
+        const existing = existingRows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Image not found' });
         }
 
         const { alt_text, category } = req.body;
 
-        db.prepare(`
-      UPDATE images SET alt_text = ?, category = ? WHERE id = ?
-    `).run(
+        await db.query(`
+      UPDATE images SET alt_text = $1, category = $2 WHERE id = $3
+    `, [
             alt_text !== undefined ? alt_text : existing.alt_text,
             category !== undefined ? category : existing.category,
             req.params.id
-        );
+        ]);
 
-        const updated = db.prepare('SELECT * FROM images WHERE id = ?').get(req.params.id);
-        res.json({ success: true, data: updated });
+        const { rows } = await db.query('SELECT * FROM images WHERE id = $1', [req.params.id]);
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error updating image:', error);
         res.status(500).json({ success: false, error: 'Failed to update image' });
@@ -201,9 +202,10 @@ export const updateImage = (req, res) => {
  * Delete image (admin only)
  * DELETE /api/images/:id
  */
-export const deleteImage = (req, res) => {
+export const deleteImage = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM images WHERE id = ?').get(req.params.id);
+        const { rows } = await db.query('SELECT * FROM images WHERE id = $1', [req.params.id]);
+        const existing = rows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Image not found' });
         }
@@ -212,7 +214,7 @@ export const deleteImage = (req, res) => {
         const filePath = `${existing.category}/${existing.filename}`;
         deleteFile(filePath);
 
-        db.prepare('DELETE FROM images WHERE id = ?').run(req.params.id);
+        await db.query('DELETE FROM images WHERE id = $1', [req.params.id]);
         res.json({ success: true, message: 'Image deleted successfully' });
     } catch (error) {
         console.error('Error deleting image:', error);

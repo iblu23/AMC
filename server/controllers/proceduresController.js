@@ -23,37 +23,39 @@ const generateSlug = (name) => {
  * Get all procedures
  * GET /api/procedures
  */
-export const getAllProcedures = (req, res) => {
+export const getAllProcedures = async (req, res) => {
   try {
     const { category, subcategory, active_only = 'true', search } = req.query;
 
     let whereClause = '';
     const conditions = [];
     const params = [];
+    let paramIdx = 1;
 
     if (active_only === 'true') {
       conditions.push('p.is_active = 1');
     }
     if (category) {
-      conditions.push('p.category = ?');
+      conditions.push(`p.category = $${paramIdx++}`);
       params.push(category);
     }
     if (subcategory) {
-      conditions.push('p.subcategory = ?');
+      conditions.push(`p.subcategory = $${paramIdx++}`);
       params.push(subcategory);
     }
     if (search) {
-      conditions.push('(p.name LIKE ? OR p.description LIKE ?)');
-      params.push(`%${search}%`, `%${search}%`);
+      conditions.push(`(p.name ILIKE $${paramIdx} OR p.description ILIKE $${paramIdx})`);
+      params.push(`%${search}%`);
+      paramIdx++;
     }
 
     if (conditions.length > 0) {
       whereClause = 'WHERE ' + conditions.join(' AND ');
     }
 
-    const procedures = db.prepare(`
+    const { rows: procedures } = await db.query(`
       SELECT p.*, 
-        GROUP_CONCAT(DISTINCT sp.staff_id) as assigned_staff_ids,
+        STRING_AGG(DISTINCT sp.staff_id::text, ',') as assigned_staff_ids,
         COUNT(DISTINCT ps.id) as step_count
       FROM procedures p
       LEFT JOIN staff_procedures sp ON p.id = sp.procedure_id
@@ -61,7 +63,7 @@ export const getAllProcedures = (req, res) => {
       ${whereClause}
       GROUP BY p.id
       ORDER BY p.category, p.subcategory, p.name
-    `).all(...params);
+    `, params);
 
     // Parse staff_ids for each procedure
     const processedProcedures = procedures.map(p => ({
@@ -81,27 +83,27 @@ export const getAllProcedures = (req, res) => {
  * Get featured procedures for homepage
  * GET /api/procedures/featured
  */
-export const getFeaturedProcedures = (req, res) => {
+export const getFeaturedProcedures = async (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 4;
     
-    const procedures = db.prepare(`
+    const { rows: procedures } = await db.query(`
       SELECT id, name, slug, category, subcategory, description, image_url, price, duration_minutes
       FROM procedures
       WHERE is_active = 1 AND is_featured = 1
       ORDER BY updated_at DESC
-      LIMIT ?
-    `).all(limit);
+      LIMIT $1
+    `, [limit]);
 
     // If no featured procedures, fall back to latest active procedures with images
     if (procedures.length === 0) {
-      const fallback = db.prepare(`
+      const { rows: fallback } = await db.query(`
         SELECT id, name, slug, category, subcategory, description, image_url, price, duration_minutes
         FROM procedures
         WHERE is_active = 1 AND image_url IS NOT NULL AND image_url != ''
         ORDER BY updated_at DESC
-        LIMIT ?
-      `).all(limit);
+        LIMIT $1
+      `, [limit]);
       return res.json({ success: true, data: fallback });
     }
 
@@ -116,16 +118,16 @@ export const getFeaturedProcedures = (req, res) => {
  * Get procedure categories
  * GET /api/procedures/categories
  */
-export const getCategories = (req, res) => {
+export const getCategories = async (req, res) => {
   try {
-    const categories = db.prepare(`
+    const { rows } = await db.query(`
       SELECT category, subcategory, COUNT(*) as count 
       FROM procedures 
       WHERE is_active = 1 AND category IS NOT NULL
       GROUP BY category, subcategory
       ORDER BY category, subcategory
-    `).all();
-    res.json({ success: true, data: categories });
+    `);
+    res.json({ success: true, data: rows });
   } catch (error) {
     console.error('Error fetching categories:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch categories' });
@@ -136,37 +138,38 @@ export const getCategories = (req, res) => {
  * Get single procedure by slug or ID
  * GET /api/procedures/:slugOrId
  */
-export const getProcedure = (req, res) => {
+export const getProcedure = async (req, res) => {
   try {
-    const procedure = db.prepare(`
+    const { rows: procRows } = await db.query(`
       SELECT p.*, 
-        GROUP_CONCAT(DISTINCT sp.staff_id) as assigned_staff_ids
+        STRING_AGG(DISTINCT sp.staff_id::text, ',') as assigned_staff_ids
       FROM procedures p
       LEFT JOIN staff_procedures sp ON p.id = sp.procedure_id
-      WHERE p.slug = ? OR p.id = ?
+      WHERE p.slug = $1 OR p.id = $2
       GROUP BY p.id
-    `).get(req.params.slugOrId, req.params.slugOrId);
+    `, [req.params.slugOrId, isNaN(req.params.slugOrId) ? -1 : req.params.slugOrId]);
 
+    const procedure = procRows[0];
     if (!procedure) {
       return res.status(404).json({ success: false, error: 'Procedure not found' });
     }
 
     // Get assigned staff details
-    const assignedStaff = db.prepare(`
+    const { rows: assignedStaff } = await db.query(`
       SELECT s.id, s.name, s.title, s.specialization, s.image_url
       FROM staff s
       INNER JOIN staff_procedures sp ON s.id = sp.staff_id
-      WHERE sp.procedure_id = ?
-    `).all(procedure.id);
+      WHERE sp.procedure_id = $1
+    `, [procedure.id]);
 
     // Get steps
-    const steps = db.prepare(`
+    const { rows: steps } = await db.query(`
       SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
       FROM procedure_steps ps
       LEFT JOIN images i ON ps.image_id = i.id
-      WHERE ps.procedure_id = ?
+      WHERE ps.procedure_id = $1
       ORDER BY ps.order_index ASC
-    `).all(procedure.id);
+    `, [procedure.id]);
 
     res.json({
       success: true,
@@ -188,18 +191,18 @@ export const getProcedure = (req, res) => {
  * Get procedure price history
  * GET /api/procedures/:id/price-history
  */
-export const getPriceHistory = (req, res) => {
+export const getPriceHistory = async (req, res) => {
   try {
-    const history = db.prepare(`
+    const { rows } = await db.query(`
       SELECT ph.*, au.name as changed_by_name
       FROM price_history ph
       LEFT JOIN admin_users au ON ph.changed_by = au.id
-      WHERE ph.procedure_id = ?
+      WHERE ph.procedure_id = $1
       ORDER BY ph.changed_at DESC
       LIMIT 50
-    `).all(req.params.id);
+    `, [req.params.id]);
 
-    res.json({ success: true, data: history });
+    res.json({ success: true, data: rows });
   } catch (error) {
     console.error('Error fetching price history:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch price history' });
@@ -210,7 +213,7 @@ export const getPriceHistory = (req, res) => {
  * Create procedure (admin only)
  * POST /api/procedures
  */
-export const createProcedure = (req, res) => {
+export const createProcedure = async (req, res) => {
   try {
     const { name, category, subcategory, description, requirements, price, duration_minutes, staff_ids, service_id, is_active, is_featured } = req.body;
 
@@ -219,8 +222,8 @@ export const createProcedure = (req, res) => {
     }
 
     let slug = generateSlug(name);
-    const existing = db.prepare('SELECT id FROM procedures WHERE slug = ?').get(slug);
-    if (existing) {
+    const { rows: slugRows } = await db.query('SELECT id FROM procedures WHERE slug = $1', [slug]);
+    if (slugRows[0]) {
       slug = `${slug}-${Date.now()}`;
     }
 
@@ -233,10 +236,10 @@ export const createProcedure = (req, res) => {
     const parsedIsActive = is_active === 'false' || is_active === false ? 0 : 1;
     const parsedIsFeatured = is_featured === 'true' || is_featured === true ? 1 : 0;
 
-    const result = db.prepare(`
+    const { rows: insertRows } = await db.query(`
       INSERT INTO procedures (name, slug, category, subcategory, description, requirements, price, duration_minutes, image_url, staff_ids, service_id, is_active, is_featured)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *
+    `, [
       name,
       slug,
       category || null,
@@ -250,18 +253,18 @@ export const createProcedure = (req, res) => {
       parsedServiceId,
       parsedIsActive,
       parsedIsFeatured
-    );
+    ]);
+
+    const newProcedure = insertRows[0];
 
     // Link staff to procedure
     if (staff_ids) {
       const staffArray = Array.isArray(staff_ids) ? staff_ids : JSON.parse(staff_ids);
-      const insertStaffLink = db.prepare('INSERT OR IGNORE INTO staff_procedures (staff_id, procedure_id) VALUES (?, ?)');
-      staffArray.forEach(staffId => {
-        insertStaffLink.run(staffId, result.lastInsertRowid);
-      });
+      for (const staffId of staffArray) {
+        await db.query('INSERT INTO staff_procedures (staff_id, procedure_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [staffId, newProcedure.id]);
+      }
     }
 
-    const newProcedure = db.prepare('SELECT * FROM procedures WHERE id = ?').get(result.lastInsertRowid);
     res.status(201).json({ success: true, data: newProcedure });
   } catch (error) {
     console.error('Error creating procedure:', error);
@@ -273,9 +276,10 @@ export const createProcedure = (req, res) => {
  * Update procedure (admin only)
  * PUT /api/procedures/:id
  */
-export const updateProcedure = (req, res) => {
+export const updateProcedure = async (req, res) => {
   try {
-    const existing = db.prepare('SELECT * FROM procedures WHERE id = ?').get(req.params.id);
+    const { rows: existingRows } = await db.query('SELECT * FROM procedures WHERE id = $1', [req.params.id]);
+    const existing = existingRows[0];
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Procedure not found' });
     }
@@ -298,19 +302,19 @@ export const updateProcedure = (req, res) => {
 
     // Track price change
     if (price !== undefined && newPrice !== existing.price) {
-      db.prepare(`
+      await db.query(`
         INSERT INTO price_history (procedure_id, old_price, new_price, changed_by)
-        VALUES (?, ?, ?, ?)
-      `).run(req.params.id, existing.price, newPrice, req.user?.id || null);
+        VALUES ($1, $2, $3, $4)
+      `, [req.params.id, existing.price, newPrice, req.user?.id || null]);
     }
 
-    db.prepare(`
+    await db.query(`
       UPDATE procedures SET 
-        name = ?, category = ?, subcategory = ?, description = ?, requirements = ?,
-        price = ?, duration_minutes = ?, image_url = ?, is_active = ?, is_featured = ?, staff_ids = ?,
-        service_id = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(
+        name = $1, category = $2, subcategory = $3, description = $4, requirements = $5,
+        price = $6, duration_minutes = $7, image_url = $8, is_active = $9, is_featured = $10, staff_ids = $11,
+        service_id = $12, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $13
+    `, [
       name || existing.name,
       category !== undefined ? category : existing.category,
       subcategory !== undefined ? subcategory : existing.subcategory,
@@ -324,20 +328,19 @@ export const updateProcedure = (req, res) => {
       staff_ids ? JSON.stringify(Array.isArray(staff_ids) ? staff_ids : JSON.parse(staff_ids)) : existing.staff_ids,
       newServiceId,
       req.params.id
-    );
+    ]);
 
     // Update staff links
     if (staff_ids !== undefined) {
-      db.prepare('DELETE FROM staff_procedures WHERE procedure_id = ?').run(req.params.id);
+      await db.query('DELETE FROM staff_procedures WHERE procedure_id = $1', [req.params.id]);
       const staffArray = staff_ids ? (Array.isArray(staff_ids) ? staff_ids : JSON.parse(staff_ids)) : [];
-      const insertStaffLink = db.prepare('INSERT OR IGNORE INTO staff_procedures (staff_id, procedure_id) VALUES (?, ?)');
-      staffArray.forEach(staffId => {
-        insertStaffLink.run(staffId, req.params.id);
-      });
+      for (const staffId of staffArray) {
+        await db.query('INSERT INTO staff_procedures (staff_id, procedure_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [staffId, req.params.id]);
+      }
     }
 
-    const updated = db.prepare('SELECT * FROM procedures WHERE id = ?').get(req.params.id);
-    res.json({ success: true, data: updated });
+    const { rows } = await db.query('SELECT * FROM procedures WHERE id = $1', [req.params.id]);
+    res.json({ success: true, data: rows[0] });
   } catch (error) {
     console.error('Error updating procedure:', error);
     res.status(500).json({ success: false, error: 'Failed to update procedure' });
@@ -348,7 +351,7 @@ export const updateProcedure = (req, res) => {
  * Bulk update procedure prices (admin only)
  * PATCH /api/procedures/bulk-price-update
  */
-export const bulkPriceUpdate = (req, res) => {
+export const bulkPriceUpdate = async (req, res) => {
   try {
     const { updates } = req.body; // Array of { id, price }
 
@@ -356,25 +359,29 @@ export const bulkPriceUpdate = (req, res) => {
       return res.status(400).json({ success: false, error: 'Updates array is required' });
     }
 
-    const updateStmt = db.prepare(`
-      UPDATE procedures SET price = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?
-    `);
-    const insertHistory = db.prepare(`
-      INSERT INTO price_history (procedure_id, old_price, new_price, changed_by) VALUES (?, ?, ?, ?)
-    `);
-    const getPrice = db.prepare('SELECT price FROM procedures WHERE id = ?');
-
-    const transaction = db.transaction(() => {
-      updates.forEach(({ id, price }) => {
-        const current = getPrice.get(id);
-        if (current && current.price !== parseFloat(price)) {
-          insertHistory.run(id, current.price, parseFloat(price), req.user?.id || null);
-          updateStmt.run(parseFloat(price), id);
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+      for (const { id, price } of updates) {
+        const { rows } = await client.query('SELECT price FROM procedures WHERE id = $1', [id]);
+        if (rows[0] && rows[0].price !== parseFloat(price)) {
+          await client.query(
+            'INSERT INTO price_history (procedure_id, old_price, new_price, changed_by) VALUES ($1, $2, $3, $4)',
+            [id, rows[0].price, parseFloat(price), req.user?.id || null]
+          );
+          await client.query(
+            'UPDATE procedures SET price = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+            [parseFloat(price), id]
+          );
         }
-      });
-    });
-
-    transaction();
+      }
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
 
     res.json({ success: true, message: `Updated ${updates.length} procedure prices` });
   } catch (error) {
@@ -387,7 +394,7 @@ export const bulkPriceUpdate = (req, res) => {
  * Assign staff to procedure (admin only)
  * PATCH /api/procedures/:id/assign-staff
  */
-export const assignStaff = (req, res) => {
+export const assignStaff = async (req, res) => {
   try {
     const { staff_ids } = req.body;
 
@@ -395,22 +402,21 @@ export const assignStaff = (req, res) => {
       return res.status(400).json({ success: false, error: 'staff_ids array is required' });
     }
 
-    const existing = db.prepare('SELECT id FROM procedures WHERE id = ?').get(req.params.id);
-    if (!existing) {
+    const { rows } = await db.query('SELECT id FROM procedures WHERE id = $1', [req.params.id]);
+    if (!rows[0]) {
       return res.status(404).json({ success: false, error: 'Procedure not found' });
     }
 
     // Clear existing links and add new ones
-    db.prepare('DELETE FROM staff_procedures WHERE procedure_id = ?').run(req.params.id);
+    await db.query('DELETE FROM staff_procedures WHERE procedure_id = $1', [req.params.id]);
 
-    const insertStaffLink = db.prepare('INSERT OR IGNORE INTO staff_procedures (staff_id, procedure_id) VALUES (?, ?)');
-    staff_ids.forEach(staffId => {
-      insertStaffLink.run(staffId, req.params.id);
-    });
+    for (const staffId of staff_ids) {
+      await db.query('INSERT INTO staff_procedures (staff_id, procedure_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [staffId, req.params.id]);
+    }
 
     // Update staff_ids JSON field
-    db.prepare('UPDATE procedures SET staff_ids = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-      .run(JSON.stringify(staff_ids), req.params.id);
+    await db.query('UPDATE procedures SET staff_ids = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+      [JSON.stringify(staff_ids), req.params.id]);
 
     res.json({ success: true, message: 'Staff assigned successfully' });
   } catch (error) {
@@ -423,14 +429,14 @@ export const assignStaff = (req, res) => {
  * Get price list for frontend - grouped by category
  * GET /api/procedures/price-list
  */
-export const getPriceList = (req, res) => {
+export const getPriceList = async (req, res) => {
   try {
-    const procedures = db.prepare(`
+    const { rows: procedures } = await db.query(`
       SELECT id, name, category, price, subcategory
       FROM procedures
       WHERE is_active = 1 AND price > 0
       ORDER BY category, name
-    `).all();
+    `);
 
     // Group by category
     const grouped = procedures.reduce((acc, proc) => {
@@ -467,9 +473,10 @@ export const getPriceList = (req, res) => {
  * Delete procedure (admin only)
  * DELETE /api/procedures/:id
  */
-export const deleteProcedure = (req, res) => {
+export const deleteProcedure = async (req, res) => {
   try {
-    const existing = db.prepare('SELECT * FROM procedures WHERE id = ?').get(req.params.id);
+    const { rows } = await db.query('SELECT * FROM procedures WHERE id = $1', [req.params.id]);
+    const existing = rows[0];
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Procedure not found' });
     }
@@ -478,7 +485,7 @@ export const deleteProcedure = (req, res) => {
       deleteFile(existing.image_url.replace('/uploads/', ''));
     }
 
-    db.prepare('DELETE FROM procedures WHERE id = ?').run(req.params.id);
+    await db.query('DELETE FROM procedures WHERE id = $1', [req.params.id]);
     res.json({ success: true, message: 'Procedure deleted successfully' });
   } catch (error) {
     console.error('Error deleting procedure:', error);

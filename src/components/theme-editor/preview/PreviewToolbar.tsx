@@ -1,5 +1,5 @@
 import type { PreviewState, PreviewPage, ViewportSize, FocusTarget } from './types';
-import { PAGE_LABELS, FOCUS_LABELS } from './types';
+import { PAGE_LABELS, FOCUS_LABELS } from './types'; // eslint-disable-line no-duplicate-imports
 import {
   Monitor,
   Tablet,

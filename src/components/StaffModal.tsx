@@ -48,6 +48,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     return createPortal(
         <AnimatePresence>
             <div
+                data-bp="team-modal"
                 className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm"
                 onClick={onClose}
             >

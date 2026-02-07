@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Mail, Phone, MapPin, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-const ContactInfo = () => {
+const ContactInfo = memo(() => {
     const { t } = useTranslation();
 
     return (
@@ -50,6 +51,7 @@ const ContactInfo = () => {
             </div>
         </div>
     );
-};
+});
 
+ContactInfo.displayName = 'ContactInfo';
 export default ContactInfo;

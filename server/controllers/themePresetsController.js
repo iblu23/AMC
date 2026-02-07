@@ -4,11 +4,11 @@ import db from '../config/database.js';
  * Get all theme presets
  * GET /api/settings/theme-presets
  */
-export const getAllPresets = (req, res) => {
+export const getAllPresets = async (req, res) => {
   try {
-    const rows = db.prepare(
+    const { rows } = await db.query(
       'SELECT id, preset_id, name, description, version, config_json, is_builtin, is_active, order_index, created_at, updated_at FROM theme_presets WHERE is_active = 1 ORDER BY order_index ASC, created_at ASC'
-    ).all();
+    );
 
     const presets = rows.map(row => ({
       id: row.id,
@@ -34,17 +34,19 @@ export const getAllPresets = (req, res) => {
  * Get a single theme preset by preset_id
  * GET /api/settings/theme-presets/:presetId
  */
-export const getPresetById = (req, res) => {
+export const getPresetById = async (req, res) => {
   try {
     const { presetId } = req.params;
-    const row = db.prepare(
-      'SELECT id, preset_id, name, description, version, config_json, is_builtin, is_active, order_index, created_at, updated_at FROM theme_presets WHERE preset_id = ?'
-    ).get(presetId);
+    const { rows } = await db.query(
+      'SELECT id, preset_id, name, description, version, config_json, is_builtin, is_active, order_index, created_at, updated_at FROM theme_presets WHERE preset_id = $1',
+      [presetId]
+    );
 
-    if (!row) {
+    if (!rows[0]) {
       return res.status(404).json({ success: false, error: 'Theme preset not found' });
     }
 
+    const row = rows[0];
     const preset = {
       id: row.id,
       presetId: row.preset_id,
@@ -69,7 +71,7 @@ export const getPresetById = (req, res) => {
  * Create a new theme preset
  * POST /api/settings/theme-presets
  */
-export const createPreset = (req, res) => {
+export const createPreset = async (req, res) => {
   try {
     const { presetId, name, description, config } = req.body;
 
@@ -78,23 +80,24 @@ export const createPreset = (req, res) => {
     }
 
     // Check for duplicate preset_id
-    const existing = db.prepare('SELECT id FROM theme_presets WHERE preset_id = ?').get(presetId);
-    if (existing) {
+    const { rows: existingRows } = await db.query('SELECT id FROM theme_presets WHERE preset_id = $1', [presetId]);
+    if (existingRows[0]) {
       return res.status(409).json({ success: false, error: 'A preset with this ID already exists' });
     }
 
     // Get next order_index
-    const maxOrder = db.prepare('SELECT MAX(order_index) as max_order FROM theme_presets').get();
-    const orderIndex = (maxOrder?.max_order ?? -1) + 1;
+    const { rows: maxRows } = await db.query('SELECT MAX(order_index) as max_order FROM theme_presets');
+    const orderIndex = (maxRows[0]?.max_order ?? -1) + 1;
 
     const configJson = JSON.stringify(config);
     const version = config.version || '1.0.0';
 
-    const result = db.prepare(
-      'INSERT INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES (?, ?, ?, ?, ?, 0, 1, ?)'
-    ).run(presetId, name, description || '', version, configJson, orderIndex);
+    const { rows: insertRows } = await db.query(
+      'INSERT INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES ($1, $2, $3, $4, $5, 0, 1, $6) RETURNING *',
+      [presetId, name, description || '', version, configJson, orderIndex]
+    );
 
-    const row = db.prepare('SELECT * FROM theme_presets WHERE id = ?').get(result.lastInsertRowid);
+    const row = insertRows[0];
 
     res.status(201).json({
       success: true,
@@ -122,12 +125,13 @@ export const createPreset = (req, res) => {
  * Update an existing theme preset
  * PUT /api/settings/theme-presets/:presetId
  */
-export const updatePreset = (req, res) => {
+export const updatePreset = async (req, res) => {
   try {
     const { presetId } = req.params;
     const { name, description, config } = req.body;
 
-    const existing = db.prepare('SELECT * FROM theme_presets WHERE preset_id = ?').get(presetId);
+    const { rows: existingRows } = await db.query('SELECT * FROM theme_presets WHERE preset_id = $1', [presetId]);
+    const existing = existingRows[0];
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Theme preset not found' });
     }
@@ -137,11 +141,13 @@ export const updatePreset = (req, res) => {
     const updatedConfig = config ? JSON.stringify(config) : existing.config_json;
     const updatedVersion = config?.version || existing.version;
 
-    db.prepare(
-      'UPDATE theme_presets SET name = ?, description = ?, version = ?, config_json = ?, updated_at = CURRENT_TIMESTAMP WHERE preset_id = ?'
-    ).run(updatedName, updatedDescription, updatedVersion, updatedConfig, presetId);
+    await db.query(
+      'UPDATE theme_presets SET name = $1, description = $2, version = $3, config_json = $4, updated_at = CURRENT_TIMESTAMP WHERE preset_id = $5',
+      [updatedName, updatedDescription, updatedVersion, updatedConfig, presetId]
+    );
 
-    const row = db.prepare('SELECT * FROM theme_presets WHERE preset_id = ?').get(presetId);
+    const { rows } = await db.query('SELECT * FROM theme_presets WHERE preset_id = $1', [presetId]);
+    const row = rows[0];
 
     res.json({
       success: true,
@@ -169,11 +175,12 @@ export const updatePreset = (req, res) => {
  * Delete a theme preset (only non-builtin)
  * DELETE /api/settings/theme-presets/:presetId
  */
-export const deletePreset = (req, res) => {
+export const deletePreset = async (req, res) => {
   try {
     const { presetId } = req.params;
 
-    const existing = db.prepare('SELECT * FROM theme_presets WHERE preset_id = ?').get(presetId);
+    const { rows } = await db.query('SELECT * FROM theme_presets WHERE preset_id = $1', [presetId]);
+    const existing = rows[0];
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Theme preset not found' });
     }
@@ -182,7 +189,7 @@ export const deletePreset = (req, res) => {
       return res.status(403).json({ success: false, error: 'Cannot delete built-in presets' });
     }
 
-    db.prepare('DELETE FROM theme_presets WHERE preset_id = ?').run(presetId);
+    await db.query('DELETE FROM theme_presets WHERE preset_id = $1', [presetId]);
 
     res.json({ success: true, message: 'Theme preset deleted successfully' });
   } catch (error) {
@@ -195,10 +202,10 @@ export const deletePreset = (req, res) => {
  * Get the active theme preset ID
  * GET /api/settings/theme-presets/active
  */
-export const getActivePreset = (req, res) => {
+export const getActivePreset = async (req, res) => {
   try {
-    const row = db.prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'active_theme_preset_id'").get();
-    const activePresetId = row ? row.setting_value : 'light';
+    const { rows } = await db.query("SELECT setting_value FROM site_settings WHERE setting_key = 'active_theme_preset_id'");
+    const activePresetId = rows[0] ? rows[0].setting_value : 'light';
 
     res.json({ success: true, data: { activePresetId } });
   } catch (error) {
@@ -211,7 +218,7 @@ export const getActivePreset = (req, res) => {
  * Set the active theme preset
  * PUT /api/settings/theme-presets/active
  */
-export const setActivePreset = (req, res) => {
+export const setActivePreset = async (req, res) => {
   try {
     const { presetId } = req.body;
 
@@ -220,22 +227,24 @@ export const setActivePreset = (req, res) => {
     }
 
     // Verify preset exists
-    const preset = db.prepare('SELECT id FROM theme_presets WHERE preset_id = ?').get(presetId);
-    if (!preset) {
+    const { rows: presetRows } = await db.query('SELECT id FROM theme_presets WHERE preset_id = $1', [presetId]);
+    if (!presetRows[0]) {
       return res.status(404).json({ success: false, error: 'Theme preset not found' });
     }
 
     const userId = req.user?.id || null;
-    const existing = db.prepare("SELECT id FROM site_settings WHERE setting_key = 'active_theme_preset_id'").get();
+    const { rows: existingRows } = await db.query("SELECT id FROM site_settings WHERE setting_key = 'active_theme_preset_id'");
 
-    if (existing) {
-      db.prepare(
-        "UPDATE site_settings SET setting_value = ?, updated_by = ?, updated_at = CURRENT_TIMESTAMP WHERE setting_key = 'active_theme_preset_id'"
-      ).run(presetId, userId);
+    if (existingRows[0]) {
+      await db.query(
+        "UPDATE site_settings SET setting_value = $1, updated_by = $2, updated_at = CURRENT_TIMESTAMP WHERE setting_key = 'active_theme_preset_id'",
+        [presetId, userId]
+      );
     } else {
-      db.prepare(
-        "INSERT INTO site_settings (setting_key, setting_value, updated_by) VALUES ('active_theme_preset_id', ?, ?)"
-      ).run(presetId, userId);
+      await db.query(
+        "INSERT INTO site_settings (setting_key, setting_value, updated_by) VALUES ('active_theme_preset_id', $1, $2)",
+        [presetId, userId]
+      );
     }
 
     res.json({ success: true, data: { activePresetId: presetId }, message: 'Active theme preset updated' });
@@ -248,27 +257,33 @@ export const setActivePreset = (req, res) => {
 /**
  * Seed built-in presets (called internally on startup)
  */
-export const seedBuiltinPresets = (presets) => {
+export const seedBuiltinPresets = async (presets) => {
   try {
-    const count = db.prepare('SELECT COUNT(*) as count FROM theme_presets WHERE is_builtin = 1').get().count;
+    const { rows } = await db.query('SELECT COUNT(*) as count FROM theme_presets WHERE is_builtin = 1');
+    const count = parseInt(rows[0].count);
     if (count > 0) {
       console.log(`Theme presets already seeded (${count} built-in presets found)`);
       return;
     }
 
     console.log('Seeding built-in theme presets...');
-    const insert = db.prepare(
-      'INSERT OR IGNORE INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES (?, ?, ?, ?, ?, 1, 1, ?)'
-    );
-
-    const insertMany = db.transaction((items) => {
-      for (let i = 0; i < items.length; i++) {
-        const p = items[i];
-        insert.run(p.id, p.name, p.description || '', p.version || '1.0.0', JSON.stringify(p), i);
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+      for (let i = 0; i < presets.length; i++) {
+        const p = presets[i];
+        await client.query(
+          'INSERT INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES ($1, $2, $3, $4, $5, 1, 1, $6) ON CONFLICT DO NOTHING',
+          [p.id, p.name, p.description || '', p.version || '1.0.0', JSON.stringify(p), i]
+        );
       }
-    });
-
-    insertMany(presets);
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
     console.log(`Seeded ${presets.length} built-in theme presets`);
   } catch (error) {
     console.error('Error seeding theme presets:', error.message);

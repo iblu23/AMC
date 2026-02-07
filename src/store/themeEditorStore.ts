@@ -7,6 +7,14 @@ import {
 } from '@/utils/designTokenSync';
 import type { LuxuryTone } from '@/data/siteMapHierarchy';
 
+interface SpecValue {
+  label: string;
+  value: string;
+  oklchValue?: string;
+  unit?: string;
+  category: 'color' | 'spacing' | 'shadow' | 'typography' | 'effect' | 'oklch';
+}
+
 interface ThemeEditorState {
   // Core theme states
   theme: ThemeConfig;
@@ -26,7 +34,7 @@ interface ThemeEditorState {
   // HUD states
   showSpecHUD: boolean;
   hudPosition: { x: number; y: number } | null;
-  hudValues: Record<string, any>;
+  hudValues: Record<string, SpecValue>;
   
   // Blueprint/Minimap
   showBlueprint: boolean;
@@ -45,6 +53,12 @@ interface ThemeEditorState {
   activeLuxuryTone: LuxuryTone | null;
   orchestratorRoute: string;
   
+  // Section Spacing
+  sectionSpacingMultiplier: number; // 0.5 to 3.0, default 1.0
+  
+  // Preview iframe ref for Free-Move & Resize System
+  previewIframeRef: React.RefObject<HTMLIFrameElement> | null;
+  
   // Actions
   updateTheme: (updater: (theme: ThemeConfig) => ThemeConfig) => void;
   updateDraftTheme: (updater: (theme: ThemeConfig) => ThemeConfig) => void;
@@ -54,7 +68,7 @@ interface ThemeEditorState {
   setShiftPressed: (pressed: boolean) => void;
   setShowSpecHUD: (show: boolean) => void;
   updateHUDPosition: (pos: { x: number; y: number } | null) => void;
-  updateHUDValues: (values: Record<string, any>) => void;
+  updateHUDValues: (values: Record<string, SpecValue>) => void;
   setShowBlueprint: (show: boolean) => void;
   setBlueprintHighlight: (element: string | null) => void;
   commitDraft: () => void;
@@ -72,6 +86,12 @@ interface ThemeEditorState {
   setSelectedObjectId: (id: string | null) => void;
   setActiveLuxuryTone: (tone: LuxuryTone | null) => void;
   setOrchestratorRoute: (route: string) => void;
+  
+  // Section Spacing Actions
+  setSectionSpacingMultiplier: (multiplier: number) => void;
+  
+  // Preview iframe ref actions
+  setPreviewIframeRef: (ref: React.RefObject<HTMLIFrameElement> | null) => void;
 }
 
 export const useThemeEditorStore = create<ThemeEditorState>()(
@@ -84,6 +104,8 @@ export const useThemeEditorStore = create<ThemeEditorState>()(
     isDraftDirty: false,
     hoveredElement: null,
     selectedElement: null,
+    
+    previewIframeRef: null,
     
     precisionMode: false,
     shiftPressed: false,
@@ -107,6 +129,9 @@ export const useThemeEditorStore = create<ThemeEditorState>()(
     selectedObjectId: null,
     activeLuxuryTone: null,
     orchestratorRoute: '/',
+    
+    // Section Spacing
+    sectionSpacingMultiplier: 1.0,
     
     updateTheme: (updater) => set(state => ({
       theme: updater(state.theme)
@@ -152,6 +177,12 @@ export const useThemeEditorStore = create<ThemeEditorState>()(
     setSelectedObjectId: (id) => set({ selectedObjectId: id }),
     setActiveLuxuryTone: (tone) => set({ activeLuxuryTone: tone }),
     setOrchestratorRoute: (route) => set({ orchestratorRoute: route }),
+    
+    // Section Spacing
+    setSectionSpacingMultiplier: (multiplier) => set({ sectionSpacingMultiplier: Math.max(0.5, Math.min(3.0, multiplier)) }),
+    
+    // Preview iframe ref
+    setPreviewIframeRef: (ref) => set({ previewIframeRef: ref }),
   }))
 );
 

@@ -257,7 +257,7 @@ const PortraitCard = ({
 
 export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps) => {
     return (
-        <div className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12 bg-transparent">
+        <div data-bp="team-carousel" className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12 bg-transparent">
             {/* CSS for conic gradient border animation - matching hero icons */}
             <style>{`
                 @property --staff-gradient-angle {

@@ -110,7 +110,7 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
                         setConfig(json.data);
                     }
                 }
-            } catch (err) {
+            } catch {
                 setError('Failed to load font settings');
             } finally {
                 setLoading(false);

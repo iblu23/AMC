@@ -208,9 +208,11 @@ export default function LiveSpecHUD() {
   const handleCopySpecs = () => {
     const specsText = Object.entries(hudValues)
       .map(([key, spec]) => {
+        if (!spec) return '';
         const oklchPart = spec.oklchValue ? `\n  /* OKLCH: ${spec.oklchValue} */` : '';
         return `${key}: ${spec.value};${oklchPart}`;
       })
+      .filter(Boolean)
       .join('\n');
     
     navigator.clipboard.writeText(specsText).then(() => {
@@ -222,6 +224,7 @@ export default function LiveSpecHUD() {
   if (!showSpecHUD || !hudPosition) return null;
   
   const categories = Object.entries(hudValues).reduce((acc, [key, spec]) => {
+    if (!spec || !spec.category) return acc;
     if (!acc[spec.category]) acc[spec.category] = [];
     acc[spec.category].push({ key, ...spec });
     return acc;

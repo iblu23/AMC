@@ -12,27 +12,27 @@ async function handlePaymentSuccess(paymentIntent) {
         const bookingId = paymentIntent.metadata.booking_id;
 
         // Update booking
-        db.prepare(`
+        await db.query(`
       UPDATE bookings SET 
         payment_status = 'paid', 
         status = 'confirmed',
         updated_at = CURRENT_TIMESTAMP 
-      WHERE id = ?
-    `).run(bookingId);
+      WHERE id = $1
+    `, [bookingId]);
 
         // Update payment record
-        db.prepare(`
+        await db.query(`
       UPDATE payments SET 
         status = 'succeeded',
-        stripe_charge_id = ?,
-        payment_method = ?,
+        stripe_charge_id = $1,
+        payment_method = $2,
         updated_at = CURRENT_TIMESTAMP
-      WHERE stripe_payment_intent_id = ?
-    `).run(
+      WHERE stripe_payment_intent_id = $3
+    `, [
             paymentIntent.latest_charge,
             paymentIntent.payment_method_types?.[0] || 'card',
             paymentIntent.id
-        );
+        ]);
 
         console.log(`Payment succeeded for booking ${bookingId}`);
     } catch (error) {
@@ -47,12 +47,12 @@ async function handlePaymentFailure(paymentIntent) {
     try {
         const bookingId = paymentIntent.metadata.booking_id;
 
-        db.prepare(`
+        await db.query(`
       UPDATE payments SET 
         status = 'failed',
         updated_at = CURRENT_TIMESTAMP
-      WHERE stripe_payment_intent_id = ?
-    `).run(paymentIntent.id);
+      WHERE stripe_payment_intent_id = $1
+    `, [paymentIntent.id]);
 
         console.log(`Payment failed for booking ${bookingId}`);
     } catch (error) {
@@ -65,24 +65,24 @@ async function handlePaymentFailure(paymentIntent) {
  */
 async function handleRefund(charge) {
     try {
-        db.prepare(`
+        await db.query(`
       UPDATE payments SET 
-        refund_id = ?,
-        refund_amount = ?,
+        refund_id = $1,
+        refund_amount = $2,
         status = 'refunded',
         updated_at = CURRENT_TIMESTAMP
-      WHERE stripe_charge_id = ?
-    `).run(charge.refunds?.data?.[0]?.id, charge.amount_refunded / 100, charge.id);
+      WHERE stripe_charge_id = $3
+    `, [charge.refunds?.data?.[0]?.id, charge.amount_refunded / 100, charge.id]);
 
         // Update booking payment status
-        const payment = db.prepare('SELECT booking_id FROM payments WHERE stripe_charge_id = ?').get(charge.id);
-        if (payment) {
-            db.prepare(`
+        const { rows } = await db.query('SELECT booking_id FROM payments WHERE stripe_charge_id = $1', [charge.id]);
+        if (rows[0]) {
+            await db.query(`
         UPDATE bookings SET 
           payment_status = 'refunded',
           updated_at = CURRENT_TIMESTAMP
-        WHERE id = ?
-      `).run(payment.booking_id);
+        WHERE id = $1
+      `, [rows[0].booking_id]);
         }
 
         console.log(`Refund processed for charge ${charge.id}`);
@@ -103,12 +103,13 @@ export const createPaymentIntent = async (req, res) => {
             return res.status(400).json({ success: false, error: 'Booking ID is required' });
         }
 
-        const booking = db.prepare(`
+        const { rows } = await db.query(`
       SELECT b.*, s.name as service_name 
       FROM bookings b 
       LEFT JOIN services s ON b.service_id = s.id 
-      WHERE b.id = ?
-    `).get(booking_id);
+      WHERE b.id = $1
+    `, [booking_id]);
+        const booking = rows[0];
 
         if (!booking) {
             return res.status(404).json({ success: false, error: 'Booking not found' });
@@ -137,14 +138,13 @@ export const createPaymentIntent = async (req, res) => {
         });
 
         // Update booking with payment intent ID
-        db.prepare('UPDATE bookings SET payment_intent_id = ? WHERE id = ?')
-            .run(paymentIntent.id, booking_id);
+        await db.query('UPDATE bookings SET payment_intent_id = $1 WHERE id = $2', [paymentIntent.id, booking_id]);
 
         // Create payment record
-        db.prepare(`
+        await db.query(`
       INSERT INTO payments (booking_id, stripe_payment_intent_id, amount, currency, status)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(booking_id, paymentIntent.id, booking.amount, 'pln', 'pending');
+      VALUES ($1, $2, $3, $4, $5)
+    `, [booking_id, paymentIntent.id, booking.amount, 'pln', 'pending']);
 
         res.json({
             success: true,
@@ -219,14 +219,14 @@ export const confirmPayment = async (req, res) => {
         if (paymentIntent.status === 'succeeded') {
             await handlePaymentSuccess(paymentIntent);
 
-            const booking = db.prepare(`
+            const { rows } = await db.query(`
         SELECT b.*, s.name as service_name 
         FROM bookings b 
         LEFT JOIN services s ON b.service_id = s.id 
-        WHERE b.payment_intent_id = ?
-      `).get(payment_intent_id);
+        WHERE b.payment_intent_id = $1
+      `, [payment_intent_id]);
 
-            res.json({ success: true, data: booking, message: 'Payment confirmed successfully' });
+            res.json({ success: true, data: rows[0], message: 'Payment confirmed successfully' });
         } else {
             res.status(400).json({ success: false, error: `Payment status: ${paymentIntent.status}` });
         }
@@ -244,18 +244,18 @@ export const refundPayment = async (req, res) => {
     try {
         const { booking_id, amount } = req.body;
 
-        const payment = db.prepare(`
-      SELECT * FROM payments WHERE booking_id = ? AND status = 'succeeded'
-    `).get(booking_id);
+        const { rows } = await db.query(`
+      SELECT * FROM payments WHERE booking_id = $1 AND status = 'succeeded'
+    `, [booking_id]);
 
-        if (!payment) {
+        if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'No successful payment found for this booking' });
         }
 
         const refundAmount = amount ? Math.round(amount * 100) : undefined;
 
         const refund = await stripe.refunds.create({
-            payment_intent: payment.stripe_payment_intent_id,
+            payment_intent: rows[0].stripe_payment_intent_id,
             amount: refundAmount
         });
 
@@ -270,17 +270,17 @@ export const refundPayment = async (req, res) => {
  * Get payment status for booking
  * GET /api/payments/:booking_id
  */
-export const getPaymentStatus = (req, res) => {
+export const getPaymentStatus = async (req, res) => {
     try {
-        const payment = db.prepare(`
-      SELECT * FROM payments WHERE booking_id = ? ORDER BY created_at DESC LIMIT 1
-    `).get(req.params.booking_id);
+        const { rows } = await db.query(`
+      SELECT * FROM payments WHERE booking_id = $1 ORDER BY created_at DESC LIMIT 1
+    `, [req.params.booking_id]);
 
-        if (!payment) {
+        if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Payment not found' });
         }
 
-        res.json({ success: true, data: payment });
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error fetching payment:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch payment' });

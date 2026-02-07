@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import { useThemeConfig } from '@/contexts/ThemeConfigContext';
 import type { ThemeConfig } from '@/types/theme';
 import type { PreviewState, FocusTarget } from './types';
-import { VIEWPORT_WIDTHS } from './types';
+import { VIEWPORT_WIDTHS } from './types'; // eslint-disable-line no-duplicate-imports
 import {
   buildBackgroundCSS,
   buildSvgPatternStyle,
@@ -51,7 +51,7 @@ const FOOTER_NAV = [
 
 const FOOTER_PROCEDURES = ['Augmentation', 'Liposuction', 'Rhinoplasty', 'Facelift'];
 
-const NOISE_KEYFRAMES = `@keyframes noiseShift { 0% { transform: translate(0,0); } 20% { transform: translate(-2%,1%); } 40% { transform: translate(1%,-2%); } 60% { transform: translate(-1%,2%); } 80% { transform: translate(2%,-1%); } 100% { transform: translate(0,0); } }`;
+const NOISE_KEYFRAMES = '@keyframes noiseShift { 0% { transform: translate(0,0); } 20% { transform: translate(-2%,1%); } 40% { transform: translate(1%,-2%); } 60% { transform: translate(-1%,2%); } 80% { transform: translate(2%,-1%); } 100% { transform: translate(0,0); } }';
 
 function shouldShow(focusTarget: FocusTarget, component: string): boolean {
   if (focusTarget === 'none') return true;

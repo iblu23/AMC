@@ -390,17 +390,40 @@ export function generateExtendedTokens(theme: ThemeConfig, spacingMultiplier = 1
     '--glow-blur': `${theme.gradientGlow?.blur ?? 32}px`,
     '--glow-spread': `${theme.gradientGlow?.spread ?? 8}px`,
 
-    // InfiniteGridHero defaults (overridable via orchestrator)
-    '--hero-grid-gap': '4px',
-    '--hero-grid-cell-bg': 'rgba(148, 164, 194, 0.04)',
-    '--hero-grid-cell-opacity': '0.6',
-    '--hero-grid-cell-radius': '0px',
-    '--hero-grid-anim-speed': '0.6s',
+    
+    // Hero Glass Panel layout settings
+    '--glass-radius': `${theme.heroGlassPanel?.radius ?? 20}px`,
+    '--glass-panel-max-width': `${theme.heroGlassPanel?.maxWidth ?? 1600}px`,
+    '--glass-panel-min-height': `${theme.heroGlassPanel?.minHeight ?? 0}px`,
+    '--glass-panel-padding': `${theme.heroGlassPanel?.padding ?? 24}px`,
 
-    // Panel size defaults
-    '--glass-panel-max-width': '1600px',
-    '--glass-panel-min-height': '0px',
-    '--glass-panel-padding': '24px',
+    // Hero Layout dimensions (carousel, LC panel, text containers)
+    '--carousel-max-width': `${theme.heroLayout?.carouselMaxWidth ?? 1024}px`,
+    '--carousel-aspect-ratio': theme.heroLayout?.carouselAspectRatio ?? '16/7',
+    '--lc-panel-max-width': `${theme.heroLayout?.lcPanelMaxWidth ?? 1024}px`,
+    '--lc-panel-min-height': `${theme.heroLayout?.lcPanelMinHeight ?? 0}px`,
+    '--hero-headline-max-width': `${theme.heroLayout?.headlineMaxWidth ?? 900}px`,
+    '--hero-description-max-width': `${theme.heroLayout?.descriptionMaxWidth ?? 800}px`,
+
+    // Hero Layout absolute positioning (Free-Move mode)
+    ...(theme.heroLayout?.glassPanelPosition && {
+      '--glass-panel-position-x': `${theme.heroLayout.glassPanelPosition.x}px`,
+      '--glass-panel-position-y': `${theme.heroLayout.glassPanelPosition.y}px`,
+      '--glass-panel-position-width': `${theme.heroLayout.glassPanelPosition.width}px`,
+      '--glass-panel-position-height': `${theme.heroLayout.glassPanelPosition.height}px`,
+    }),
+    ...(theme.heroLayout?.carouselPosition && {
+      '--carousel-position-x': `${theme.heroLayout.carouselPosition.x}px`,
+      '--carousel-position-y': `${theme.heroLayout.carouselPosition.y}px`,
+      '--carousel-position-width': `${theme.heroLayout.carouselPosition.width}px`,
+      '--carousel-position-height': `${theme.heroLayout.carouselPosition.height}px`,
+    }),
+    ...(theme.heroLayout?.lcPanelPosition && {
+      '--lc-panel-position-x': `${theme.heroLayout.lcPanelPosition.x}px`,
+      '--lc-panel-position-y': `${theme.heroLayout.lcPanelPosition.y}px`,
+      '--lc-panel-position-width': `${theme.heroLayout.lcPanelPosition.width}px`,
+      '--lc-panel-position-height': `${theme.heroLayout.lcPanelPosition.height}px`,
+    }),
 
     // Section spacing tokens (scaled by multiplier)
     '--section-spacing-hero-team': `${2.5 * spacingMultiplier}rem`,

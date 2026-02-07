@@ -23,6 +23,9 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
     '/rezerwacja': () => import('../pages/Booking'),
     '/konsultacja': () => import('../pages/Consultation'),
     '/konsultacje': () => import('../pages/Consultation'),
+    '/admin': () => import('../pages/admin/AdminDashboard'),
+    '/admin/login': () => import('../pages/admin/AdminLogin'),
+    '/theme-editor': () => import('../pages/ThemeEditor'),
 };
 
 // Track which routes have already been prefetched
@@ -38,7 +41,7 @@ const prefetchRoute = (to: string) => {
     prefetchedRoutes.add(path);
 
     // Use requestIdleCallback to avoid blocking interaction
-    const idle = (window as any).requestIdleCallback || ((cb: () => void) => setTimeout(cb, 100));
+    const idle = ((window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback) || ((cb: () => void) => setTimeout(cb, 100));
     idle(() => {
         importer().catch(() => {
             // Remove from set so it can retry later

@@ -26,7 +26,7 @@ export default function TailwindExportPanel() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `tailwind.theme-extension.js`;
+    a.download = 'tailwind.theme-extension.js';
     a.click();
     URL.revokeObjectURL(url);
   }, [tailwindConfig]);

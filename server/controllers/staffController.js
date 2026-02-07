@@ -5,7 +5,7 @@ import { getFileUrl, deleteFile, moveToCategory } from '../middleware/upload.js'
  * Get all staff members
  * GET /api/staff
  */
-export const getAllStaff = (req, res) => {
+export const getAllStaff = async (req, res) => {
     try {
         const { active_only = 'true' } = req.query;
         let query = 'SELECT * FROM staff';
@@ -14,8 +14,8 @@ export const getAllStaff = (req, res) => {
         }
         query += ' ORDER BY order_index ASC, name ASC';
 
-        const staff = db.prepare(query).all();
-        res.json({ success: true, data: staff });
+        const { rows } = await db.query(query);
+        res.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error fetching staff:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch staff' });
@@ -26,13 +26,13 @@ export const getAllStaff = (req, res) => {
  * Get single staff member by ID
  * GET /api/staff/:id
  */
-export const getStaffById = (req, res) => {
+export const getStaffById = async (req, res) => {
     try {
-        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
-        if (!staff) {
+        const { rows } = await db.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
+        if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
-        res.json({ success: true, data: staff });
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error fetching staff member:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch staff member' });
@@ -43,7 +43,7 @@ export const getStaffById = (req, res) => {
  * Create staff member (admin only)
  * POST /api/staff
  */
-export const createStaff = (req, res) => {
+export const createStaff = async (req, res) => {
     try {
         const { name, title, specialization, bio, email, phone, order_index } = req.body;
 
@@ -56,13 +56,12 @@ export const createStaff = (req, res) => {
         }
         const image_url = req.file ? getFileUrl(req.file.filename, 'staff') : null;
 
-        const result = db.prepare(`
+        const { rows } = await db.query(`
       INSERT INTO staff (name, title, specialization, bio, image_url, email, phone, order_index)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(name, title, specialization || null, bio || null, image_url, email || null, phone || null, order_index || 0);
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *
+    `, [name, title, specialization || null, bio || null, image_url, email || null, phone || null, order_index || 0]);
 
-        const newStaff = db.prepare('SELECT * FROM staff WHERE id = ?').get(result.lastInsertRowid);
-        res.status(201).json({ success: true, data: newStaff });
+        res.status(201).json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error creating staff member:', error);
         res.status(500).json({ success: false, error: 'Failed to create staff member' });
@@ -73,9 +72,10 @@ export const createStaff = (req, res) => {
  * Update staff member (admin only)
  * PUT /api/staff/:id
  */
-export const updateStaff = (req, res) => {
+export const updateStaff = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
+        const { rows: existingRows } = await db.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
+        const existing = existingRows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
@@ -95,13 +95,13 @@ export const updateStaff = (req, res) => {
         const { consultation_status } = req.body;
         const newIsActive = is_active !== undefined ? (is_active === 'false' || is_active === false ? 0 : 1) : existing.is_active;
 
-        db.prepare(`
+        await db.query(`
       UPDATE staff SET 
-        name = ?, title = ?, specialization = ?, bio = ?, 
-        image_url = ?, email = ?, phone = ?, order_index = ?, 
-        is_active = ?, consultation_status = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(
+        name = $1, title = $2, specialization = $3, bio = $4, 
+        image_url = $5, email = $6, phone = $7, order_index = $8, 
+        is_active = $9, consultation_status = $10, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $11
+    `, [
             name || existing.name,
             title || existing.title,
             specialization !== undefined ? specialization : existing.specialization,
@@ -113,10 +113,10 @@ export const updateStaff = (req, res) => {
             newIsActive,
             consultation_status !== undefined ? consultation_status : existing.consultation_status,
             req.params.id
-        );
+        ]);
 
-        const updated = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
-        res.json({ success: true, data: updated });
+        const { rows } = await db.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error updating staff member:', error);
         res.status(500).json({ success: false, error: 'Failed to update staff member' });
@@ -127,9 +127,10 @@ export const updateStaff = (req, res) => {
  * Delete staff member (admin only)
  * DELETE /api/staff/:id
  */
-export const deleteStaff = (req, res) => {
+export const deleteStaff = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
+        const { rows } = await db.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
+        const existing = rows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
@@ -139,7 +140,7 @@ export const deleteStaff = (req, res) => {
             deleteFile(existing.image_url.replace('/uploads/', ''));
         }
 
-        db.prepare('DELETE FROM staff WHERE id = ?').run(req.params.id);
+        await db.query('DELETE FROM staff WHERE id = $1', [req.params.id]);
         res.json({ success: true, message: 'Staff member deleted successfully' });
     } catch (error) {
         console.error('Error deleting staff member:', error);
@@ -151,14 +152,14 @@ export const deleteStaff = (req, res) => {
  * Get available staff for consultation
  * GET /api/staff/available
  */
-export const getAvailableStaff = (req, res) => {
+export const getAvailableStaff = async (req, res) => {
     try {
-        const staff = db.prepare(`
+        const { rows } = await db.query(`
             SELECT * FROM staff 
             WHERE is_active = 1 AND consultation_status = 'available'
             ORDER BY order_index ASC, name ASC
-        `).all();
-        res.json({ success: true, data: staff });
+        `);
+        res.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error fetching available staff:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch available staff' });
@@ -169,10 +170,10 @@ export const getAvailableStaff = (req, res) => {
  * Update staff consultation status (admin only)
  * PATCH /api/staff/:id/consultation-status
  */
-export const updateConsultationStatus = (req, res) => {
+export const updateConsultationStatus = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
-        if (!existing) {
+        const { rows: existingRows } = await db.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
+        if (!existingRows[0]) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
 
@@ -185,15 +186,15 @@ export const updateConsultationStatus = (req, res) => {
             });
         }
 
-        db.prepare(`
+        await db.query(`
             UPDATE staff SET 
-                consultation_status = ?,
+                consultation_status = $1,
                 updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?
-        `).run(consultation_status, req.params.id);
+            WHERE id = $2
+        `, [consultation_status, req.params.id]);
 
-        const updated = db.prepare('SELECT * FROM staff WHERE id = ?').get(req.params.id);
-        res.json({ success: true, data: updated });
+        const { rows } = await db.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error updating consultation status:', error);
         res.status(500).json({ success: false, error: 'Failed to update consultation status' });
@@ -204,42 +205,45 @@ export const updateConsultationStatus = (req, res) => {
  * Get staff calendar availability
  * GET /api/staff/:id/calendar
  */
-export const getStaffCalendar = (req, res) => {
+export const getStaffCalendar = async (req, res) => {
     try {
         const { id } = req.params;
         const { start_date, end_date } = req.query;
 
-        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        const { rows: staffRows } = await db.query('SELECT * FROM staff WHERE id = $1', [id]);
+        const staff = staffRows[0];
         if (!staff) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
 
         // Get recurring weekly schedule
-        const weeklySchedule = db.prepare(`
+        const { rows: weeklySchedule } = await db.query(`
             SELECT * FROM staff_calendar 
-            WHERE staff_id = ? 
+            WHERE staff_id = $1 
             ORDER BY day_of_week, start_time
-        `).all(id);
+        `, [id]);
 
         // Get blocked times within date range
         let blockedTimes = [];
         if (start_date && end_date) {
-            blockedTimes = db.prepare(`
+            const { rows } = await db.query(`
                 SELECT * FROM staff_blocked_times 
-                WHERE staff_id = ? 
+                WHERE staff_id = $1 
                 AND (
-                    (start_datetime >= ? AND start_datetime <= ?) OR
-                    (end_datetime >= ? AND end_datetime <= ?) OR
-                    (start_datetime <= ? AND end_datetime >= ?)
+                    (start_datetime >= $2 AND start_datetime <= $3) OR
+                    (end_datetime >= $2 AND end_datetime <= $3) OR
+                    (start_datetime <= $2 AND end_datetime >= $3)
                 )
                 ORDER BY start_datetime
-            `).all(id, start_date, end_date, start_date, end_date, start_date, end_date);
+            `, [id, start_date, end_date]);
+            blockedTimes = rows;
         } else {
-            blockedTimes = db.prepare(`
+            const { rows } = await db.query(`
                 SELECT * FROM staff_blocked_times 
-                WHERE staff_id = ? 
+                WHERE staff_id = $1 
                 ORDER BY start_datetime
-            `).all(id);
+            `, [id]);
+            blockedTimes = rows;
         }
 
         res.json({
@@ -262,13 +266,13 @@ export const getStaffCalendar = (req, res) => {
  * Update staff calendar availability (weekly schedule)
  * PATCH /api/staff/:id/calendar-availability
  */
-export const updateStaffCalendar = (req, res) => {
+export const updateStaffCalendar = async (req, res) => {
     try {
         const { id } = req.params;
         const { weekly_schedule, consultation_duration_minutes } = req.body;
 
-        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
-        if (!staff) {
+        const { rows: staffRows } = await db.query('SELECT * FROM staff WHERE id = $1', [id]);
+        if (!staffRows[0]) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
 
@@ -280,53 +284,51 @@ export const updateStaffCalendar = (req, res) => {
                     error: 'Invalid consultation duration. Must be 15, 30, 45, 60, 90, or 120 minutes'
                 });
             }
-            db.prepare(`
+            await db.query(`
                 UPDATE staff SET 
-                    consultation_duration_minutes = ?,
+                    consultation_duration_minutes = $1,
                     updated_at = CURRENT_TIMESTAMP
-                WHERE id = ?
-            `).run(consultation_duration_minutes, id);
+                WHERE id = $2
+            `, [consultation_duration_minutes, id]);
         }
 
         // Update weekly schedule if provided
         if (weekly_schedule && Array.isArray(weekly_schedule)) {
             // Delete existing schedule
-            db.prepare('DELETE FROM staff_calendar WHERE staff_id = ?').run(id);
+            await db.query('DELETE FROM staff_calendar WHERE staff_id = $1', [id]);
 
             // Insert new schedule
-            const insertSchedule = db.prepare(`
-                INSERT INTO staff_calendar (staff_id, day_of_week, start_time, end_time, is_recurring)
-                VALUES (?, ?, ?, ?, ?)
-            `);
-
             for (const slot of weekly_schedule) {
                 if (slot.day_of_week >= 1 && slot.day_of_week <= 7 && slot.start_time && slot.end_time) {
-                    insertSchedule.run(
+                    await db.query(`
+                        INSERT INTO staff_calendar (staff_id, day_of_week, start_time, end_time, is_recurring)
+                        VALUES ($1, $2, $3, $4, $5)
+                    `, [
                         id,
                         slot.day_of_week,
                         slot.start_time,
                         slot.end_time,
                         slot.is_recurring !== undefined ? (slot.is_recurring ? 1 : 0) : 1
-                    );
+                    ]);
                 }
             }
         }
 
         // Return updated calendar
-        const updatedSchedule = db.prepare(`
+        const { rows: updatedSchedule } = await db.query(`
             SELECT * FROM staff_calendar 
-            WHERE staff_id = ? 
+            WHERE staff_id = $1 
             ORDER BY day_of_week, start_time
-        `).all(id);
+        `, [id]);
 
-        const updatedStaff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        const { rows: updatedStaffRows } = await db.query('SELECT * FROM staff WHERE id = $1', [id]);
 
         res.json({
             success: true,
             data: {
                 staff_id: parseInt(id),
-                consultation_status: updatedStaff.consultation_status,
-                consultation_duration_minutes: updatedStaff.consultation_duration_minutes || 30,
+                consultation_status: updatedStaffRows[0].consultation_status,
+                consultation_duration_minutes: updatedStaffRows[0].consultation_duration_minutes || 30,
                 weekly_schedule: updatedSchedule
             }
         });
@@ -340,13 +342,13 @@ export const updateStaffCalendar = (req, res) => {
  * Add blocked time period
  * POST /api/staff/:id/blocked-times
  */
-export const addBlockedTime = (req, res) => {
+export const addBlockedTime = async (req, res) => {
     try {
         const { id } = req.params;
         const { start_datetime, end_datetime, reason } = req.body;
 
-        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
-        if (!staff) {
+        const { rows: staffRows } = await db.query('SELECT * FROM staff WHERE id = $1', [id]);
+        if (!staffRows[0]) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
 
@@ -358,14 +360,12 @@ export const addBlockedTime = (req, res) => {
             return res.status(400).json({ success: false, error: 'End datetime must be after start datetime' });
         }
 
-        const result = db.prepare(`
+        const { rows } = await db.query(`
             INSERT INTO staff_blocked_times (staff_id, start_datetime, end_datetime, reason)
-            VALUES (?, ?, ?, ?)
-        `).run(id, start_datetime, end_datetime, reason || null);
+            VALUES ($1, $2, $3, $4) RETURNING *
+        `, [id, start_datetime, end_datetime, reason || null]);
 
-        const blockedTime = db.prepare('SELECT * FROM staff_blocked_times WHERE id = ?').get(result.lastInsertRowid);
-
-        res.status(201).json({ success: true, data: blockedTime });
+        res.status(201).json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error adding blocked time:', error);
         res.status(500).json({ success: false, error: 'Failed to add blocked time' });
@@ -376,20 +376,20 @@ export const addBlockedTime = (req, res) => {
  * Delete blocked time period
  * DELETE /api/staff/:id/blocked-times/:blockedTimeId
  */
-export const deleteBlockedTime = (req, res) => {
+export const deleteBlockedTime = async (req, res) => {
     try {
         const { id, blockedTimeId } = req.params;
 
-        const blockedTime = db.prepare(`
+        const { rows } = await db.query(`
             SELECT * FROM staff_blocked_times 
-            WHERE id = ? AND staff_id = ?
-        `).get(blockedTimeId, id);
+            WHERE id = $1 AND staff_id = $2
+        `, [blockedTimeId, id]);
 
-        if (!blockedTime) {
+        if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Blocked time not found' });
         }
 
-        db.prepare('DELETE FROM staff_blocked_times WHERE id = ?').run(blockedTimeId);
+        await db.query('DELETE FROM staff_blocked_times WHERE id = $1', [blockedTimeId]);
 
         res.json({ success: true, message: 'Blocked time deleted successfully' });
     } catch (error) {
@@ -402,7 +402,7 @@ export const deleteBlockedTime = (req, res) => {
  * Get available slots for a specific staff member on a date
  * GET /api/staff/:id/available-slots
  */
-export const getStaffAvailableSlots = (req, res) => {
+export const getStaffAvailableSlots = async (req, res) => {
     try {
         const { id } = req.params;
         const { date } = req.query;
@@ -411,7 +411,8 @@ export const getStaffAvailableSlots = (req, res) => {
             return res.status(400).json({ success: false, error: 'Date is required' });
         }
 
-        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        const { rows: staffRows } = await db.query('SELECT * FROM staff WHERE id = $1', [id]);
+        const staff = staffRows[0];
         if (!staff) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
@@ -428,11 +429,11 @@ export const getStaffAvailableSlots = (req, res) => {
         const dayOfWeek = jsDay === 0 ? 7 : jsDay;
 
         // Get calendar availability for this day
-        const calendarSlots = db.prepare(`
+        const { rows: calendarSlots } = await db.query(`
             SELECT * FROM staff_calendar 
-            WHERE staff_id = ? AND day_of_week = ?
+            WHERE staff_id = $1 AND day_of_week = $2
             ORDER BY start_time
-        `).all(id, dayOfWeek);
+        `, [id, dayOfWeek]);
 
         if (calendarSlots.length === 0) {
             return res.json({ success: true, data: [], message: 'No availability for this day' });
@@ -441,25 +442,27 @@ export const getStaffAvailableSlots = (req, res) => {
         // Get blocked times for this date
         const dateStart = `${date} 00:00:00`;
         const dateEnd = `${date} 23:59:59`;
-        const blockedTimes = db.prepare(`
+        const { rows: blockedTimes } = await db.query(`
             SELECT * FROM staff_blocked_times 
-            WHERE staff_id = ? 
-            AND start_datetime <= ? AND end_datetime >= ?
-        `).all(id, dateEnd, dateStart);
+            WHERE staff_id = $1 
+            AND start_datetime <= $2 AND end_datetime >= $3
+        `, [id, dateEnd, dateStart]);
 
         // Get existing bookings for this date
-        const existingBookings = db.prepare(`
+        const { rows: existingBookings } = await db.query(`
             SELECT booking_time, duration_minutes FROM bookings 
-            WHERE staff_id = ? AND booking_date = ? AND status != 'cancelled'
-        `).all(id, date);
+            WHERE staff_id = $1 AND booking_date = $2 AND status != 'cancelled'
+        `, [id, date]);
 
         // Generate time slots
         const duration = staff.consultation_duration_minutes || 30;
         const availableSlots = [];
 
         for (const slot of calendarSlots) {
-            const [startHour, startMin] = slot.start_time.split(':').map(Number);
-            const [endHour, endMin] = slot.end_time.split(':').map(Number);
+            const startTimeStr = typeof slot.start_time === 'string' ? slot.start_time : slot.start_time.toString();
+            const endTimeStr = typeof slot.end_time === 'string' ? slot.end_time : slot.end_time.toString();
+            const [startHour, startMin] = startTimeStr.split(':').map(Number);
+            const [endHour, endMin] = endTimeStr.split(':').map(Number);
 
             let currentTime = startHour * 60 + startMin;
             const endTime = endHour * 60 + endMin;
@@ -478,7 +481,8 @@ export const getStaffAvailableSlots = (req, res) => {
 
                 // Check if slot conflicts with existing bookings
                 const hasConflict = existingBookings.some(booking => {
-                    const [bookingHour, bookingMin] = booking.booking_time.split(':').map(Number);
+                    const bTime = typeof booking.booking_time === 'string' ? booking.booking_time : booking.booking_time.toString();
+                    const [bookingHour, bookingMin] = bTime.split(':').map(Number);
                     const bookingStart = bookingHour * 60 + bookingMin;
                     const bookingEnd = bookingStart + booking.duration_minutes;
                     return (currentTime < bookingEnd && slotEndTime > bookingStart);
@@ -507,7 +511,7 @@ export const getStaffAvailableSlots = (req, res) => {
  * Get available staff for a specific date and time
  * GET /api/staff/available-at
  */
-export const getAvailableStaffAt = (req, res) => {
+export const getAvailableStaffAt = async (req, res) => {
     try {
         const { date, time } = req.query;
 
@@ -520,11 +524,11 @@ export const getAvailableStaffAt = (req, res) => {
         const dayOfWeek = jsDay === 0 ? 7 : jsDay;
 
         // Get all active staff with available consultation status
-        const activeStaff = db.prepare(`
+        const { rows: activeStaff } = await db.query(`
             SELECT * FROM staff 
             WHERE is_active = 1 AND consultation_status = 'available'
             ORDER BY order_index ASC, name ASC
-        `).all();
+        `);
 
         const availableStaff = [];
 
@@ -532,16 +536,18 @@ export const getAvailableStaffAt = (req, res) => {
             // Check if staff has calendar availability for this day
             let calendarQuery = `
                 SELECT * FROM staff_calendar 
-                WHERE staff_id = ? AND day_of_week = ?
+                WHERE staff_id = $1 AND day_of_week = $2
             `;
             const queryParams = [staff.id, dayOfWeek];
+            let paramIdx = 3;
 
             if (time) {
-                calendarQuery += ' AND start_time <= ? AND end_time > ?';
+                calendarQuery += ` AND start_time <= $${paramIdx} AND end_time > $${paramIdx + 1}`;
                 queryParams.push(time, time);
+                paramIdx += 2;
             }
 
-            const calendarSlots = db.prepare(calendarQuery).all(...queryParams);
+            const { rows: calendarSlots } = await db.query(calendarQuery, queryParams);
 
             if (calendarSlots.length === 0) {
                 continue;
@@ -550,23 +556,23 @@ export const getAvailableStaffAt = (req, res) => {
             // Check if this date/time is blocked
             if (time) {
                 const checkDateTime = `${date} ${time}:00`;
-                const blockedTime = db.prepare(`
+                const { rows: blockedRows } = await db.query(`
                     SELECT * FROM staff_blocked_times 
-                    WHERE staff_id = ? 
-                    AND start_datetime <= ? AND end_datetime > ?
-                `).get(staff.id, checkDateTime, checkDateTime);
+                    WHERE staff_id = $1 
+                    AND start_datetime <= $2 AND end_datetime > $2
+                `, [staff.id, checkDateTime]);
 
-                if (blockedTime) {
+                if (blockedRows[0]) {
                     continue;
                 }
 
                 // Check for existing booking
-                const existingBooking = db.prepare(`
+                const { rows: bookingRows } = await db.query(`
                     SELECT * FROM bookings 
-                    WHERE staff_id = ? AND booking_date = ? AND booking_time = ? AND status != 'cancelled'
-                `).get(staff.id, date, time);
+                    WHERE staff_id = $1 AND booking_date = $2 AND booking_time = $3 AND status != 'cancelled'
+                `, [staff.id, date, time]);
 
-                if (existingBooking) {
+                if (bookingRows[0]) {
                     continue;
                 }
             }
@@ -585,12 +591,13 @@ export const getAvailableStaffAt = (req, res) => {
  * Get dates with availability for a staff member
  * GET /api/staff/:id/available-dates
  */
-export const getStaffAvailableDates = (req, res) => {
+export const getStaffAvailableDates = async (req, res) => {
     try {
         const { id } = req.params;
         const { start_date, end_date } = req.query;
 
-        const staff = db.prepare('SELECT * FROM staff WHERE id = ?').get(id);
+        const { rows: staffRows } = await db.query('SELECT * FROM staff WHERE id = $1', [id]);
+        const staff = staffRows[0];
         if (!staff) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
@@ -600,10 +607,10 @@ export const getStaffAvailableDates = (req, res) => {
         }
 
         // Get the weekly schedule
-        const weeklySchedule = db.prepare(`
+        const { rows: weeklySchedule } = await db.query(`
             SELECT DISTINCT day_of_week FROM staff_calendar 
-            WHERE staff_id = ?
-        `).all(id);
+            WHERE staff_id = $1
+        `, [id]);
 
         if (weeklySchedule.length === 0) {
             return res.json({ success: true, data: [], message: 'No weekly schedule configured' });
@@ -628,13 +635,13 @@ export const getStaffAvailableDates = (req, res) => {
                 // Check if entire day is blocked
                 const dateStart = `${dateStr} 00:00:00`;
                 const dateEnd = `${dateStr} 23:59:59`;
-                const fullyBlocked = db.prepare(`
+                const { rows: blockedRows } = await db.query(`
                     SELECT * FROM staff_blocked_times 
-                    WHERE staff_id = ? 
-                    AND start_datetime <= ? AND end_datetime >= ?
-                `).get(id, dateStart, dateEnd);
+                    WHERE staff_id = $1 
+                    AND start_datetime <= $2 AND end_datetime >= $3
+                `, [id, dateStart, dateEnd]);
 
-                if (!fullyBlocked) {
+                if (!blockedRows[0]) {
                     availableDates.push(dateStr);
                 }
             }

@@ -158,6 +158,9 @@ export default [
                         'flatShading',
                         'visible',
                         'frustumCulled',
+                        'vertexShader',
+                        'fragmentShader',
+                        'uniforms',
                     ],
                 },
             ],
@@ -317,11 +320,13 @@ export default [
         },
     },
 
-    // Admin pages - alert/confirm are legitimate UI patterns here
+    // Admin pages & theme editor - alert/confirm are legitimate UI patterns here
     {
         files: [
             'src/pages/admin/**/*.{ts,tsx}',
             'src/components/admin/**/*.{ts,tsx}',
+            'src/pages/ThemeEditor.tsx',
+            'src/components/theme-editor/**/*.{ts,tsx}',
         ],
         rules: {
             'no-alert': 'off',
@@ -344,6 +349,20 @@ export default [
             'no-unused-vars': 'off',
             '@typescript-eslint/no-unused-vars': 'off',
             '@typescript-eslint/no-explicit-any': 'off',
+            'react-refresh/only-export-components': 'off',
+        },
+    },
+
+    // Files that legitimately export non-components alongside components
+    {
+        files: [
+            'src/contexts/**/*.{ts,tsx}',
+            'src/components/LuxuryImage.tsx',
+            'src/components/MedicalCursor.tsx',
+            'src/components/PhotoEffects.tsx',
+            'src/store/**/*.{ts,tsx}',
+        ],
+        rules: {
             'react-refresh/only-export-components': 'off',
         },
     },

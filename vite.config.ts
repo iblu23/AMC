@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { compression } from 'vite-plugin-compression2';
 import path from 'path';
 
 // https://vitejs.dev/config/
@@ -14,6 +15,26 @@ export default defineConfig({
                 ],
             },
         }),
+        // Pre-compress assets with gzip and brotli for faster serving
+        compression({
+            algorithms: ['gzip', 'brotliCompress'],
+            exclude: [/\.(png|jpg|jpeg|webp|avif|gif|ico)$/],
+        }),
+        // Bundle analyzer — run with: ANALYZE=true npm run build
+        ...(process.env.ANALYZE
+            ? [
+                  (async () => {
+                      const { visualizer } = await import('rollup-plugin-visualizer');
+                      return visualizer({
+                          open: true,
+                          filename: 'dist/bundle-report.html',
+                          gzipSize: true,
+                          brotliSize: true,
+                          template: 'treemap',
+                      });
+                  })(),
+              ]
+            : []),
     ],
     base: '/',
     build: {
@@ -111,6 +132,59 @@ export default defineConfig({
                     // Do NOT group pages or general components — let lazy() create per-route chunks
                     if (id.includes('/src/components/3d/') || id.includes('/src/components/3D/')) {
                         return '3d-components';
+                    }
+
+                    // Theme Editor - split by feature for optimal lazy loading
+                    if (id.includes('/theme-editor/')) {
+                        // Precision design tools (heavy, specialized)
+                        if (id.includes('precision/')) return 'theme-precision';
+                        
+                        // Preview components (iframe bridge, heavy)
+                        if (id.includes('preview/')) return 'theme-preview';
+                        
+                        // Contextual object editor (2300+ lines, split separately)
+                        if (id.includes('ContextualObjectEditor')) return 'theme-contextual';
+                        
+                        // Environment engine (600+ lines, 3D-related)
+                        if (id.includes('EnvironmentEngine')) return 'theme-environment';
+                        
+                        // Page orchestrator (760+ lines, complex state)
+                        if (id.includes('PageSectionOrchestrator')) return 'theme-orchestrator';
+                        
+                        // Effect engines (heavy processing)
+                        if (id.includes('EffectEngine') || id.includes('BackgroundEffects')) {
+                            return 'theme-effects';
+                        }
+                        
+                        // Typography tools
+                        if (id.includes('Typography') || id.includes('FontSettings')) {
+                            return 'theme-typography';
+                        }
+                        
+                        // Color and palette tools
+                        if (id.includes('Color') || id.includes('Palette')) {
+                            return 'theme-colors';
+                        }
+                        
+                        // Remaining theme editor components
+                        return 'theme-core';
+                    }
+
+                    // Admin components - split by manager type
+                    if (id.includes('/admin/')) {
+                        if (id.includes('StaffManager') || id.includes('StaffCalendar')) {
+                            return 'admin-staff';
+                        }
+                        if (id.includes('BookingsManager') || id.includes('Booking')) {
+                            return 'admin-bookings';
+                        }
+                        if (id.includes('GalleryManager') || id.includes('Gallery')) {
+                            return 'admin-gallery';
+                        }
+                        if (id.includes('NewsManager') || id.includes('News')) {
+                            return 'admin-news';
+                        }
+                        return 'admin-core';
                     }
 
                     return undefined;

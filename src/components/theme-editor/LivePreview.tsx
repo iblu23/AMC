@@ -162,7 +162,7 @@ export default function LivePreview() {
   return (
     <div className="h-full flex flex-col overflow-hidden rounded-xl border border-gray-700/50">
       {/* Noise animation keyframe */}
-      <style>{`@keyframes noiseShift { 0% { transform: translate(0,0); } 20% { transform: translate(-2%,1%); } 40% { transform: translate(1%,-2%); } 60% { transform: translate(-1%,2%); } 80% { transform: translate(2%,-1%); } 100% { transform: translate(0,0); } }`}</style>
+      <style>{'@keyframes noiseShift { 0% { transform: translate(0,0); } 20% { transform: translate(-2%,1%); } 40% { transform: translate(1%,-2%); } 60% { transform: translate(-1%,2%); } 80% { transform: translate(2%,-1%); } 100% { transform: translate(0,0); } }'}</style>
 
       {/* Preview container */}
       <div className="flex-1 overflow-y-auto relative" style={bgStyle}>

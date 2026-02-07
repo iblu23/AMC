@@ -123,7 +123,7 @@ export default function PrecisionSlider({
           <button
             onClick={() => setIsLocked(!isLocked)}
             className="p-0.5 rounded hover:bg-white/5 transition-colors"
-            title={isLocked ? "Unlock value" : "Lock value"}
+            title={isLocked ? 'Unlock value' : 'Lock value'}
           >
             {isLocked ? (
               <Lock className="w-3 h-3 text-amber-400" />

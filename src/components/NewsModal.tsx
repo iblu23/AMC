@@ -1,17 +1,14 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, X } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { NewsItem } from '../data/newsData';
+import type { NewsArticlePublic } from '../hooks/useNews';
 
 interface NewsModalProps {
-    selectedItem: NewsItem | null;
+    article: NewsArticlePublic | null;
     onClose: () => void;
 }
 
-export const NewsModal = ({ selectedItem, onClose }: NewsModalProps) => {
-    const { t } = useTranslation();
-
-    if (!selectedItem) return null;
+export const NewsModal = ({ article, onClose }: NewsModalProps) => {
+    if (!article) return null;
 
     return (
         <AnimatePresence>
@@ -30,37 +27,44 @@ export const NewsModal = ({ selectedItem, onClose }: NewsModalProps) => {
                     </button>
 
                     <div className="flex flex-col">
-                        <div className="relative h-64 sm:h-80 md:h-96 rounded-t-[2.5rem] overflow-hidden">
-                            <img
-                                src={selectedItem.image}
-                                alt={t(`news.items.${selectedItem.key}.title`)}
-                                className="w-full h-full object-cover"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
-                        </div>
+                        {article.image_url && (
+                            <div className="relative h-64 sm:h-80 md:h-96 rounded-t-[2.5rem] overflow-hidden">
+                                <img
+                                    src={article.image_url}
+                                    alt={article.title}
+                                    className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
+                            </div>
+                        )}
                         <div className="p-6 sm:p-8 md:p-10">
                             <div className="flex items-center gap-2 text-xs font-normal text-primary uppercase tracking-widest mb-6">
                                 <Calendar size={14} />
-                                {selectedItem.date}
+                                {article.published_at
+                                    ? new Date(article.published_at).toLocaleDateString('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' })
+                                    : ''}
                             </div>
                             <h2 className="font-script text-3xl font-semibold mb-6 leading-tight">
-                                {t(`news.items.${selectedItem.key}.title`)}
+                                {article.title}
                             </h2>
                             <div className="prose prose-slate dark:prose-invert max-w-none">
-                                <p className="text-lg text-[#5a4565] leading-relaxed">
-                                    {t(`news.items.${selectedItem.key}.excerpt`)}
-                                </p>
-                                <div className="mt-8 pt-8 border-t border-primary/10">
-                                    <p className="text-slate-600 dark:text-slate-400">
-                                        {t(`news.items.${selectedItem.key}.excerpt`)}
+                                {article.excerpt && (
+                                    <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
+                                        {article.excerpt}
                                     </p>
+                                )}
+                                <div className="mt-8 pt-8 border-t border-primary/10">
+                                    <div
+                                        className="text-slate-600 dark:text-slate-400"
+                                        dangerouslySetInnerHTML={{ __html: article.content }}
+                                    />
                                 </div>
                             </div>
                             <button
                                 onClick={onClose}
                                 className="mt-10 w-full md:w-auto px-8 py-4 bg-primary text-white rounded-full font-normal text-sm hover:scale-105 transition-transform shadow-lg shadow-primary/20"
                             >
-                                {t('buttons.close') || 'Close'}
+                                Zamknij
                             </button>
                         </div>
                     </div>

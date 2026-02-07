@@ -3,7 +3,7 @@
  * Implements modern PWA features with advanced caching strategies
  */
 
-const CACHE_VERSION = 'amc-v2.0.0';
+const CACHE_VERSION = 'amc-v3.0.0';
 const STATIC_CACHE = `amc-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `amc-dynamic-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `amc-runtime-${CACHE_VERSION}`;
@@ -110,6 +110,11 @@ async function handleFetch(request) {
     const path = url.pathname;
 
     try {
+        // Hashed chunks are immutable — aggressive cache-first with no revalidation
+        if (isHashedChunk(path)) {
+            return await immutableCacheFirst(request, STATIC_CACHE);
+        }
+
         // Determine cache strategy based on request type
         if (isStaticAsset(path)) {
             return await cacheFirst(request, STATIC_CACHE);
@@ -137,6 +142,21 @@ async function handleFetch(request) {
         console.warn('SW: Fetch error:', error);
         return handleFetchError(request, error);
     }
+}
+
+/**
+ * Immutable cache-first — for content-hashed assets that never change
+ */
+async function immutableCacheFirst(request, cacheName) {
+    const cache = await caches.open(cacheName);
+    const cached = await cache.match(request);
+    if (cached) return cached;
+
+    const response = await fetch(request);
+    if (response.ok) {
+        await cache.put(request, response.clone());
+    }
+    return response;
 }
 
 /**
@@ -341,6 +361,11 @@ function createOfflineResponse() {
 /**
  * Type detection helpers
  */
+function isHashedChunk(path) {
+    // Vite hashed chunks: filename-[hash].js/css — immutable, cache forever
+    return /\/assets\/(js|css)\/[^/]+-[A-Za-z0-9_-]{8,}\.(js|css)$/i.test(path);
+}
+
 function isStaticAsset(path) {
     return /\.(js|css|html|json)$/i.test(path) || path === '/' || path === '';
 }
@@ -509,6 +534,10 @@ self.addEventListener('message', (event) => {
             event.waitUntil(clearCache(payload.cacheName));
             break;
 
+        case 'PREFETCH_CHUNKS':
+            event.waitUntil(prefetchChunks(payload.urls));
+            break;
+
         case 'GET_CACHE_SIZE':
             event.waitUntil(
                 getCacheSize().then((size) => {
@@ -592,6 +621,37 @@ async function removePendingContactForm(id) {
     // Implementation would use IndexedDB
     console.log('Remove pending contact form:', id);
 }
+
+/**
+ * Prefetch JS/CSS chunks during idle time
+ */
+async function prefetchChunks(urls) {
+    const cache = await caches.open(STATIC_CACHE);
+    for (const url of urls) {
+        try {
+            const existing = await cache.match(url);
+            if (!existing) {
+                const response = await fetch(url, { priority: 'low' });
+                if (response.ok) {
+                    await cache.put(url, response);
+                }
+            }
+        } catch (_e) {
+            // Silently skip failed prefetches
+        }
+    }
+}
+
+// Enable navigation preload if supported
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        (async () => {
+            if (self.registration.navigationPreload) {
+                await self.registration.navigationPreload.enable();
+            }
+        })()
+    );
+});
 
 // Performance monitoring
 console.log('SW: Service Worker loaded successfully');

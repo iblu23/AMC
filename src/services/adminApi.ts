@@ -59,6 +59,17 @@ export interface NewsArticle {
     updated_at: string;
 }
 
+export interface Specialty {
+    id: number;
+    label_key: string;
+    image_url: string;
+    panel_image_url?: string;
+    order_index: number;
+    is_active: number;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface GalleryImage {
     id: number;
     filename: string;
@@ -520,6 +531,31 @@ class AdminApiService {
 
     async deleteNews(id: number) {
         return this.request<void>(`/news/${id}`, { method: 'DELETE' });
+    }
+
+    // Specialties
+    async getSpecialties() {
+        return this.request<Specialty[]>('/specialties');
+    }
+
+    async getSpecialty(id: number) {
+        return this.request<Specialty>(`/specialties/${id}`);
+    }
+
+    async createSpecialty(data: FormData) {
+        return this.request<Specialty>('/specialties', { method: 'POST', body: data });
+    }
+
+    async updateSpecialty(id: number, data: FormData) {
+        return this.request<Specialty>(`/specialties/${id}`, { method: 'PUT', body: data });
+    }
+
+    async deleteSpecialty(id: number) {
+        return this.request<void>(`/specialties/${id}`, { method: 'DELETE' });
+    }
+
+    async reorderSpecialties(order: { id: number; order_index: number }[]) {
+        return this.request<Specialty[]>('/specialties/reorder', { method: 'PUT', body: JSON.stringify({ order }) });
     }
 
     // Images

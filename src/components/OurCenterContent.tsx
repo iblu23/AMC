@@ -33,7 +33,7 @@ const OurCenterContent = () => {
     return (
         <div className="space-y-8">
             {/* 1. Intro & Mission */}
-            <section className="relative pb-12 overflow-visible bg-transparent">
+            <section data-bp="center-intro" className="relative pb-12 overflow-visible bg-transparent">
                 <SectionIntroBackground pageKey="our-center" />
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 text-center relative z-10">
                     <SectionHeader
@@ -45,7 +45,7 @@ const OurCenterContent = () => {
             </section>
 
             {/* 2 & 3. Combined Video & Safety Section */}
-            <section className="py-12 overflow-hidden bg-transparent">
+            <section data-bp="video-safety" className="py-12 overflow-hidden bg-transparent">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
                         {/* Video Side */}

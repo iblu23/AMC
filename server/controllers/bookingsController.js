@@ -13,7 +13,7 @@ const generateBookingReference = () => {
  * Get available time slots for a date
  * GET /api/bookings/available-slots
  */
-export const getAvailableSlots = (req, res) => {
+export const getAvailableSlots = async (req, res) => {
     try {
         const { date, service_id, staff_id } = req.query;
 
@@ -26,30 +26,34 @@ export const getAvailableSlots = (req, res) => {
         // Get service duration
         let duration = 60;
         if (service_id) {
-            const service = db.prepare('SELECT duration_minutes FROM services WHERE id = ?').get(service_id);
-            if (service) duration = service.duration_minutes;
+            const { rows } = await db.query('SELECT duration_minutes FROM services WHERE id = $1', [service_id]);
+            if (rows[0]) duration = rows[0].duration_minutes;
         }
 
         // Check if date is blocked
-        let blockedQuery = 'SELECT * FROM blocked_dates WHERE blocked_date = ?';
+        let blockedQuery = 'SELECT * FROM blocked_dates WHERE blocked_date = $1';
         const blockedParams = [date];
+        let paramIdx = 2;
         if (staff_id) {
-            blockedQuery += ' AND (staff_id = ? OR staff_id IS NULL)';
+            blockedQuery += ` AND (staff_id = $${paramIdx} OR staff_id IS NULL)`;
             blockedParams.push(staff_id);
+            paramIdx++;
         }
-        const blocked = db.prepare(blockedQuery).get(...blockedParams);
-        if (blocked) {
+        const { rows: blockedRows } = await db.query(blockedQuery, blockedParams);
+        if (blockedRows[0]) {
             return res.json({ success: true, data: [], message: 'Date is not available' });
         }
 
         // Get available time slots for the day
-        let slotsQuery = 'SELECT * FROM time_slots WHERE day_of_week = ? AND is_available = 1';
+        let slotsQuery = 'SELECT * FROM time_slots WHERE day_of_week = $1 AND is_available = 1';
         const slotsParams = [dayOfWeek];
+        let slotParamIdx = 2;
         if (staff_id) {
-            slotsQuery += ' AND (staff_id = ? OR staff_id IS NULL)';
+            slotsQuery += ` AND (staff_id = $${slotParamIdx} OR staff_id IS NULL)`;
             slotsParams.push(staff_id);
+            slotParamIdx++;
         }
-        const timeSlots = db.prepare(slotsQuery).all(...slotsParams);
+        const { rows: timeSlots } = await db.query(slotsQuery, slotsParams);
 
         // If no time slots defined, use default 9:00-17:00
         const defaultSlots = timeSlots.length > 0 ? timeSlots : [
@@ -57,21 +61,25 @@ export const getAvailableSlots = (req, res) => {
         ];
 
         // Get existing bookings for the date
-        let bookingsQuery = 'SELECT booking_time, duration_minutes FROM bookings WHERE booking_date = ? AND status != ?';
+        let bookingsQuery = 'SELECT booking_time, duration_minutes FROM bookings WHERE booking_date = $1 AND status != $2';
         const bookingsParams = [date, 'cancelled'];
+        let bParamIdx = 3;
         if (staff_id) {
-            bookingsQuery += ' AND staff_id = ?';
+            bookingsQuery += ` AND staff_id = $${bParamIdx}`;
             bookingsParams.push(staff_id);
+            bParamIdx++;
         }
-        const existingBookings = db.prepare(bookingsQuery).all(...bookingsParams);
+        const { rows: existingBookings } = await db.query(bookingsQuery, bookingsParams);
 
         // Generate available slots
         const availableSlots = [];
         const slotInterval = duration; // Use service duration as interval to prevent overlaps (e.g., 60m for consultations)
 
         for (const slot of defaultSlots) {
-            const [startHour, startMin] = slot.start_time.split(':').map(Number);
-            const [endHour, endMin] = slot.end_time.split(':').map(Number);
+            const startTimeStr = typeof slot.start_time === 'string' ? slot.start_time : slot.start_time.toString();
+            const endTimeStr = typeof slot.end_time === 'string' ? slot.end_time : slot.end_time.toString();
+            const [startHour, startMin] = startTimeStr.split(':').map(Number);
+            const [endHour, endMin] = endTimeStr.split(':').map(Number);
 
             let currentTime = startHour * 60 + startMin;
             const endTime = endHour * 60 + endMin;
@@ -82,7 +90,8 @@ export const getAvailableSlots = (req, res) => {
 
                 // Check if slot conflicts with existing bookings
                 const hasConflict = existingBookings.some(booking => {
-                    const [bookingHour, bookingMin] = booking.booking_time.split(':').map(Number);
+                    const bTime = typeof booking.booking_time === 'string' ? booking.booking_time : booking.booking_time.toString();
+                    const [bookingHour, bookingMin] = bTime.split(':').map(Number);
                     const bookingStart = bookingHour * 60 + bookingMin;
                     const bookingEnd = bookingStart + booking.duration_minutes;
 
@@ -120,7 +129,7 @@ export const getAvailableSlots = (req, res) => {
  * - page: page number (default: 1)
  * - limit: items per page (default: 20)
  */
-export const getAllBookings = (req, res) => {
+export const getAllBookings = async (req, res) => {
     try {
         const { 
             status, 
@@ -135,17 +144,18 @@ export const getAllBookings = (req, res) => {
 
         const conditions = [];
         const params = [];
+        let paramIdx = 1;
 
         if (status) {
-            conditions.push('b.status = ?');
+            conditions.push(`b.status = $${paramIdx++}`);
             params.push(status);
         }
         if (date_from) {
-            conditions.push('b.booking_date >= ?');
+            conditions.push(`b.booking_date >= $${paramIdx++}`);
             params.push(date_from);
         }
         if (date_to) {
-            conditions.push('b.booking_date <= ?');
+            conditions.push(`b.booking_date <= $${paramIdx++}`);
             params.push(date_to);
         }
 
@@ -157,15 +167,12 @@ export const getAllBookings = (req, res) => {
         
         switch (sort_by) {
             case 'date':
-                // Sort by date and time together
                 orderByClause = `ORDER BY b.booking_date ${validSortOrder}, b.booking_time ${validSortOrder}`;
                 break;
             case 'specialist':
-                // Sort by staff name, nulls last
                 orderByClause = `ORDER BY CASE WHEN st.name IS NULL THEN 1 ELSE 0 END, st.name ${validSortOrder}, b.booking_date ${validSortOrder}`;
                 break;
             case 'status':
-                // Sort by status with custom order: pending, confirmed, completed, cancelled, no-show
                 orderByClause = `ORDER BY 
                     CASE b.status 
                         WHEN 'pending' THEN 1 
@@ -178,7 +185,6 @@ export const getAllBookings = (req, res) => {
                     b.booking_date ${validSortOrder}`;
                 break;
             case 'payment_status':
-                // Sort by payment status: unpaid, paid, refunded
                 orderByClause = `ORDER BY 
                     CASE b.payment_status 
                         WHEN 'unpaid' THEN 1 
@@ -190,22 +196,24 @@ export const getAllBookings = (req, res) => {
                 break;
             case 'created':
             default:
-                // Default: sort by creation order (newest first by default)
                 orderByClause = `ORDER BY b.id ${validSortOrder}`;
                 break;
         }
 
-        const total = db.prepare(`SELECT COUNT(*) as count FROM bookings b ${whereClause}`).get(...params).count;
+        const totalResult = await db.query(`SELECT COUNT(*) as count FROM bookings b ${whereClause}`, params);
+        const total = parseInt(totalResult.rows[0].count);
 
-        const bookings = db.prepare(`
+        const limitParam = paramIdx++;
+        const offsetParam = paramIdx++;
+        const { rows: bookings } = await db.query(`
       SELECT b.*, s.name as service_name, st.name as staff_name
       FROM bookings b
       LEFT JOIN services s ON b.service_id = s.id
       LEFT JOIN staff st ON b.staff_id = st.id
       ${whereClause}
       ${orderByClause}
-      LIMIT ? OFFSET ?
-    `).all(...params, parseInt(limit), offset);
+      LIMIT $${limitParam} OFFSET $${offsetParam}
+    `, [...params, parseInt(limit), offset]);
 
         res.json({
             success: true,
@@ -229,20 +237,20 @@ export const getAllBookings = (req, res) => {
  * Get booking by reference
  * GET /api/bookings/:reference
  */
-export const getBookingByReference = (req, res) => {
+export const getBookingByReference = async (req, res) => {
     try {
-        const booking = db.prepare(`
+        const { rows } = await db.query(`
       SELECT b.*, s.name as service_name, st.name as staff_name
       FROM bookings b
       LEFT JOIN services s ON b.service_id = s.id
       LEFT JOIN staff st ON b.staff_id = st.id
-      WHERE b.booking_reference = ? OR b.id = ?
-    `).get(req.params.reference, req.params.reference);
+      WHERE b.booking_reference = $1 OR b.id = $2
+    `, [req.params.reference, isNaN(req.params.reference) ? -1 : req.params.reference]);
 
-        if (!booking) {
+        if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Booking not found' });
         }
-        res.json({ success: true, data: booking });
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error fetching booking:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch booking' });
@@ -253,7 +261,7 @@ export const getBookingByReference = (req, res) => {
  * Create new booking
  * POST /api/bookings
  */
-export const createBooking = (req, res) => {
+export const createBooking = async (req, res) => {
     try {
         const { service_id, staff_id, customer_name, customer_email, customer_phone, booking_date, booking_time, notes } = req.body;
 
@@ -262,30 +270,34 @@ export const createBooking = (req, res) => {
         }
 
         // Get service details
-        const service = db.prepare('SELECT * FROM services WHERE id = ? AND is_active = 1').get(service_id);
+        const { rows: serviceRows } = await db.query('SELECT * FROM services WHERE id = $1 AND is_active = 1', [service_id]);
+        const service = serviceRows[0];
         if (!service) {
             return res.status(400).json({ success: false, error: 'Invalid service' });
         }
 
         // Check slot availability
-        const existingBooking = db.prepare(`
-      SELECT * FROM bookings 
-      WHERE booking_date = ? AND booking_time = ? AND status != 'cancelled'
-      ${staff_id ? 'AND staff_id = ?' : ''}
-    `).get(booking_date, booking_time, ...(staff_id ? [staff_id] : []));
+        let existQuery = 'SELECT * FROM bookings WHERE booking_date = $1 AND booking_time = $2 AND status != \'cancelled\'';
+        const existParams = [booking_date, booking_time];
+        const eParamIdx = 3;
+        if (staff_id) {
+            existQuery += ` AND staff_id = $${eParamIdx}`;
+            existParams.push(staff_id);
+        }
+        const { rows: existingRows } = await db.query(existQuery, existParams);
 
-        if (existingBooking) {
+        if (existingRows[0]) {
             return res.status(400).json({ success: false, error: 'Time slot is no longer available' });
         }
 
         const booking_reference = generateBookingReference();
 
-        const result = db.prepare(`
+        const { rows: insertRows } = await db.query(`
       INSERT INTO bookings (
         booking_reference, service_id, staff_id, customer_name, customer_email, 
         customer_phone, booking_date, booking_time, duration_minutes, notes, amount
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id
+    `, [
             booking_reference,
             service_id,
             staff_id || null,
@@ -297,16 +309,16 @@ export const createBooking = (req, res) => {
             service.duration_minutes,
             notes || null,
             service.price
-        );
+        ]);
 
-        const newBooking = db.prepare(`
+        const { rows: newBookingRows } = await db.query(`
       SELECT b.*, s.name as service_name
       FROM bookings b
       LEFT JOIN services s ON b.service_id = s.id
-      WHERE b.id = ?
-    `).get(result.lastInsertRowid);
+      WHERE b.id = $1
+    `, [insertRows[0].id]);
 
-        res.status(201).json({ success: true, data: newBooking });
+        res.status(201).json({ success: true, data: newBookingRows[0] });
     } catch (error) {
         console.error('Error creating booking:', error);
         res.status(500).json({ success: false, error: 'Failed to create booking' });
@@ -317,7 +329,7 @@ export const createBooking = (req, res) => {
  * Create consultation booking (no service required)
  * POST /api/bookings/consultation
  */
-export const createConsultation = (req, res) => {
+export const createConsultation = async (req, res) => {
     try {
         const { customer_name, customer_email, customer_phone, booking_date, booking_time, notes, staff_id } = req.body;
 
@@ -327,8 +339,8 @@ export const createConsultation = (req, res) => {
 
         // Validate staff_id if provided
         if (staff_id) {
-            const staff = db.prepare('SELECT * FROM staff WHERE id = ? AND is_active = 1 AND consultation_status = ?').get(staff_id, 'available');
-            if (!staff) {
+            const { rows: staffRows } = await db.query('SELECT * FROM staff WHERE id = $1 AND is_active = 1 AND consultation_status = $2', [staff_id, 'available']);
+            if (!staffRows[0]) {
                 return res.status(400).json({ success: false, error: 'Selected staff member is not available for consultation' });
             }
         }
@@ -350,18 +362,20 @@ export const createConsultation = (req, res) => {
         // Check slot availability (including staff_id if provided)
         let existingBookingQuery = `
       SELECT * FROM bookings 
-      WHERE booking_date = ? AND booking_time = ? AND status != 'cancelled'
+      WHERE booking_date = $1 AND booking_time = $2 AND status != 'cancelled'
     `;
         const queryParams = [booking_date, booking_time];
+        let qParamIdx = 3;
 
         if (staff_id) {
-            existingBookingQuery += ' AND staff_id = ?';
+            existingBookingQuery += ` AND staff_id = $${qParamIdx}`;
             queryParams.push(staff_id);
+            qParamIdx++;
         }
 
-        const existingBooking = db.prepare(existingBookingQuery).get(...queryParams);
+        const { rows: existingBookingRows } = await db.query(existingBookingQuery, queryParams);
 
-        if (existingBooking) {
+        if (existingBookingRows[0]) {
             return res.status(400).json({ success: false, error: 'Time slot is no longer available' });
         }
 
@@ -371,8 +385,8 @@ export const createConsultation = (req, res) => {
         let attempts = 0;
         let uniqueReference = booking_reference;
         while (attempts < 10) {
-            const existing = db.prepare('SELECT id FROM bookings WHERE booking_reference = ?').get(uniqueReference);
-            if (!existing) break;
+            const { rows: refRows } = await db.query('SELECT id FROM bookings WHERE booking_reference = $1', [uniqueReference]);
+            if (!refRows[0]) break;
             uniqueReference = generateBookingReference();
             attempts++;
         }
@@ -385,54 +399,54 @@ export const createConsultation = (req, res) => {
         let serviceId = null;
         try {
             // Try to find free consultation service
-            let consultationService = db.prepare('SELECT id FROM services WHERE slug LIKE ? AND price = 0 LIMIT 1').get('%konsultacja%');
+            let { rows: consultRows } = await db.query("SELECT id FROM services WHERE slug LIKE '%konsultacja%' AND price = 0 LIMIT 1");
 
-            if (!consultationService) {
+            if (!consultRows[0]) {
                 // Try any free service
-                consultationService = db.prepare('SELECT id FROM services WHERE price = 0 LIMIT 1').get();
+                const { rows: freeRows } = await db.query('SELECT id FROM services WHERE price = 0 LIMIT 1');
+                consultRows = freeRows;
             }
 
-            if (!consultationService) {
+            if (!consultRows[0]) {
                 // Create default free consultation service if none exists
                 try {
-                    const result = db.prepare(`
+                    const { rows: newServiceRows } = await db.query(`
               INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active)
-              VALUES (?, ?, ?, ?, ?, ?, 1)
-            `).run(
+              VALUES ($1, $2, $3, $4, $5, $6, 1) RETURNING id
+            `, [
                         'Bezpłatna Konsultacja',
-                        `bezplatna-konsultacja-${Date.now()}`, // Make slug unique
+                        `bezplatna-konsultacja-${Date.now()}`,
                         'Bezpłatna konsultacja online lub telefoniczna.',
                         60,
                         0,
                         'Konsultacje'
-                    );
-                    serviceId = result.lastInsertRowid;
+                    ]);
+                    serviceId = newServiceRows[0].id;
                     console.log('Created default free consultation service with ID:', serviceId);
                 } catch (insertErr) {
                     console.error('Failed to create consultation service:', insertErr);
-                    // Try to get any existing service as fallback
-                    const fallbackService = db.prepare('SELECT id FROM services LIMIT 1').get();
-                    if (fallbackService) {
-                        serviceId = fallbackService.id;
+                    const { rows: fallbackRows } = await db.query('SELECT id FROM services LIMIT 1');
+                    if (fallbackRows[0]) {
+                        serviceId = fallbackRows[0].id;
                         console.log('Using fallback service with ID:', serviceId);
                     } else {
                         throw insertErr;
                     }
                 }
             } else {
-                serviceId = consultationService.id;
+                serviceId = consultRows[0].id;
             }
         } catch (err) {
             console.error('Error finding/creating consultation service:', err);
             return res.status(500).json({ success: false, error: 'Failed to process consultation booking' });
         }
 
-        const result = db.prepare(`
+        const { rows: insertRows } = await db.query(`
       INSERT INTO bookings (
         booking_reference, service_id, staff_id, customer_name, customer_email, 
         customer_phone, booking_date, booking_time, duration_minutes, notes, amount, payment_status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING id
+    `, [
             uniqueReference,
             serviceId,
             staff_id || null,
@@ -445,17 +459,17 @@ export const createConsultation = (req, res) => {
             notes || 'Bezpłatna konsultacja',
             0,
             'paid'
-        );
+        ]);
 
-        const newBooking = db.prepare(`
+        const { rows: newBookingRows } = await db.query(`
       SELECT b.*, COALESCE(s.name, 'Bezpłatna konsultacja') as service_name, st.name as staff_name
       FROM bookings b
       LEFT JOIN services s ON b.service_id = s.id
       LEFT JOIN staff st ON b.staff_id = st.id
-      WHERE b.id = ?
-    `).get(result.lastInsertRowid);
+      WHERE b.id = $1
+    `, [insertRows[0].id]);
 
-        res.status(201).json({ success: true, data: newBooking });
+        res.status(201).json({ success: true, data: newBookingRows[0] });
     } catch (error) {
         console.error('CRITICAL ERROR creating consultation booking:', error);
         res.status(500).json({ success: false, error: error.message || 'Failed to create consultation booking' });
@@ -466,7 +480,7 @@ export const createConsultation = (req, res) => {
  * Update booking status (admin only)
  * PUT /api/bookings/:id/status
  */
-export const updateBookingStatus = (req, res) => {
+export const updateBookingStatus = async (req, res) => {
     try {
         const { status } = req.body;
         const validStatuses = ['pending', 'confirmed', 'completed', 'cancelled', 'no-show'];
@@ -475,16 +489,15 @@ export const updateBookingStatus = (req, res) => {
             return res.status(400).json({ success: false, error: 'Invalid status' });
         }
 
-        const existing = db.prepare('SELECT * FROM bookings WHERE id = ?').get(req.params.id);
-        if (!existing) {
+        const { rows: existingRows } = await db.query('SELECT * FROM bookings WHERE id = $1', [req.params.id]);
+        if (!existingRows[0]) {
             return res.status(404).json({ success: false, error: 'Booking not found' });
         }
 
-        db.prepare('UPDATE bookings SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run(status, req.params.id);
+        await db.query('UPDATE bookings SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [status, req.params.id]);
 
-        const updated = db.prepare('SELECT * FROM bookings WHERE id = ?').get(req.params.id);
-        res.json({ success: true, data: updated });
+        const { rows } = await db.query('SELECT * FROM bookings WHERE id = $1', [req.params.id]);
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error updating booking status:', error);
         res.status(500).json({ success: false, error: 'Failed to update booking status' });
@@ -495,11 +508,11 @@ export const updateBookingStatus = (req, res) => {
  * Cancel booking
  * DELETE /api/bookings/:id
  */
-export const cancelBooking = (req, res) => {
+export const cancelBooking = async (req, res) => {
     try {
         const { email } = req.body;
-        const existing = db.prepare('SELECT * FROM bookings WHERE id = ? OR booking_reference = ?')
-            .get(req.params.id, req.params.id);
+        const { rows } = await db.query('SELECT * FROM bookings WHERE id = $1 OR booking_reference = $1', [req.params.id]);
+        const existing = rows[0];
 
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Booking not found' });
@@ -510,8 +523,7 @@ export const cancelBooking = (req, res) => {
             return res.status(403).json({ success: false, error: 'Email does not match booking' });
         }
 
-        db.prepare('UPDATE bookings SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?')
-            .run('cancelled', existing.id);
+        await db.query('UPDATE bookings SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', ['cancelled', existing.id]);
 
         res.json({ success: true, message: 'Booking cancelled successfully' });
     } catch (error) {
@@ -538,26 +550,30 @@ export const bulkDeleteBookings = async (req, res) => {
         }
 
         // Verify password
-        const admin = db.prepare('SELECT password_hash FROM admin_users WHERE id = ?').get(adminId);
-        if (!admin) {
+        const { rows: adminRows } = await db.query('SELECT password_hash FROM admin_users WHERE id = $1', [adminId]);
+        if (!adminRows[0]) {
             return res.status(404).json({ success: false, error: 'Admin user not found' });
         }
 
-        const isValid = await bcrypt.compare(password, admin.password_hash);
+        const isValid = await bcrypt.compare(password, adminRows[0].password_hash);
         if (!isValid) {
             return res.status(403).json({ success: false, error: 'Invalid admin password' });
         }
 
         // Execute deletion in a transaction
-        const deleteStmt = db.prepare('DELETE FROM bookings WHERE id = ?');
-
-        const deleteMany = db.transaction((bookingIds) => {
-            for (const id of bookingIds) {
-                deleteStmt.run(id);
+        const client = await db.connect();
+        try {
+            await client.query('BEGIN');
+            for (const id of ids) {
+                await client.query('DELETE FROM bookings WHERE id = $1', [id]);
             }
-        });
-
-        deleteMany(ids);
+            await client.query('COMMIT');
+        } catch (txErr) {
+            await client.query('ROLLBACK');
+            throw txErr;
+        } finally {
+            client.release();
+        }
 
         res.json({
             success: true,

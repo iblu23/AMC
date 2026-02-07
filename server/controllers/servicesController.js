@@ -24,19 +24,20 @@ const generateSlug = (name) => {
  * Get all services
  * GET /api/services
  */
-export const getAllServices = (req, res) => {
+export const getAllServices = async (req, res) => {
     try {
         const { category, active_only = 'true' } = req.query;
 
         let whereClause = '';
         const conditions = [];
         const params = [];
+        let paramIdx = 1;
 
         if (active_only === 'true') {
             conditions.push('is_active = 1');
         }
         if (category) {
-            conditions.push('category = ?');
+            conditions.push(`category = $${paramIdx++}`);
             params.push(category);
         }
 
@@ -44,12 +45,12 @@ export const getAllServices = (req, res) => {
             whereClause = 'WHERE ' + conditions.join(' AND ');
         }
 
-        const services = db.prepare(`
+        const { rows } = await db.query(`
       SELECT * FROM services ${whereClause}
       ORDER BY category, name
-    `).all(...params);
+    `, params);
 
-        res.json({ success: true, data: services });
+        res.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error fetching services:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch services' });
@@ -60,15 +61,15 @@ export const getAllServices = (req, res) => {
  * Get service categories
  * GET /api/services/categories
  */
-export const getCategories = (req, res) => {
+export const getCategories = async (req, res) => {
     try {
-        const categories = db.prepare(`
+        const { rows } = await db.query(`
       SELECT category, COUNT(*) as count 
       FROM services 
       WHERE is_active = 1 AND category IS NOT NULL
       GROUP BY category
-    `).all();
-        res.json({ success: true, data: categories });
+    `);
+        res.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error fetching categories:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch categories' });
@@ -79,16 +80,16 @@ export const getCategories = (req, res) => {
  * Get single service by slug or ID
  * GET /api/services/:slug
  */
-export const getServiceBySlug = (req, res) => {
+export const getServiceBySlug = async (req, res) => {
     try {
-        const service = db.prepare(`
-      SELECT * FROM services WHERE slug = ? OR id = ?
-    `).get(req.params.slug, req.params.slug);
+        const { rows } = await db.query(`
+      SELECT * FROM services WHERE slug = $1 OR id = $2
+    `, [req.params.slug, isNaN(req.params.slug) ? -1 : req.params.slug]);
 
-        if (!service) {
+        if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Service not found' });
         }
-        res.json({ success: true, data: service });
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error fetching service:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch service' });
@@ -99,7 +100,7 @@ export const getServiceBySlug = (req, res) => {
  * Create service (admin only)
  * POST /api/services
  */
-export const createService = (req, res) => {
+export const createService = async (req, res) => {
     try {
         const { name, description, duration_minutes, price, category, requires_consultation } = req.body;
 
@@ -108,8 +109,8 @@ export const createService = (req, res) => {
         }
 
         let slug = generateSlug(name);
-        const existing = db.prepare('SELECT id FROM services WHERE slug = ?').get(slug);
-        if (existing) {
+        const { rows: existingRows } = await db.query('SELECT id FROM services WHERE slug = $1', [slug]);
+        if (existingRows[0]) {
             slug = `${slug}-${Date.now()}`;
         }
 
@@ -118,10 +119,10 @@ export const createService = (req, res) => {
         }
         const image_url = req.file ? getFileUrl(req.file.filename, 'services') : null;
 
-        const result = db.prepare(`
+        const { rows } = await db.query(`
       INSERT INTO services (name, slug, description, duration_minutes, price, category, image_url, requires_consultation)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *
+    `, [
             name,
             slug,
             description || null,
@@ -130,10 +131,9 @@ export const createService = (req, res) => {
             category || null,
             image_url,
             requires_consultation === 'true' || requires_consultation === true ? 1 : 0
-        );
+        ]);
 
-        const newService = db.prepare('SELECT * FROM services WHERE id = ?').get(result.lastInsertRowid);
-        res.status(201).json({ success: true, data: newService });
+        res.status(201).json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error creating service:', error);
         res.status(500).json({ success: false, error: 'Failed to create service' });
@@ -144,9 +144,10 @@ export const createService = (req, res) => {
  * Update service (admin only)
  * PUT /api/services/:id
  */
-export const updateService = (req, res) => {
+export const updateService = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM services WHERE id = ?').get(req.params.id);
+        const { rows: existingRows } = await db.query('SELECT * FROM services WHERE id = $1', [req.params.id]);
+        const existing = existingRows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Service not found' });
         }
@@ -165,13 +166,13 @@ export const updateService = (req, res) => {
         const newIsActive = is_active !== undefined ? (is_active === 'false' || is_active === false ? 0 : 1) : existing.is_active;
         const newRequiresConsultation = requires_consultation !== undefined ? (requires_consultation === 'false' || requires_consultation === false ? 0 : 1) : existing.requires_consultation;
 
-        db.prepare(`
+        await db.query(`
       UPDATE services SET 
-        name = ?, description = ?, duration_minutes = ?, price = ?, 
-        category = ?, image_url = ?, is_active = ?, requires_consultation = ?,
+        name = $1, description = $2, duration_minutes = $3, price = $4, 
+        category = $5, image_url = $6, is_active = $7, requires_consultation = $8,
         updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(
+      WHERE id = $9
+    `, [
             name || existing.name,
             description !== undefined ? description : existing.description,
             duration_minutes || existing.duration_minutes,
@@ -181,10 +182,10 @@ export const updateService = (req, res) => {
             newIsActive,
             newRequiresConsultation,
             req.params.id
-        );
+        ]);
 
-        const updated = db.prepare('SELECT * FROM services WHERE id = ?').get(req.params.id);
-        res.json({ success: true, data: updated });
+        const { rows } = await db.query('SELECT * FROM services WHERE id = $1', [req.params.id]);
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error updating service:', error);
         res.status(500).json({ success: false, error: 'Failed to update service' });
@@ -195,9 +196,10 @@ export const updateService = (req, res) => {
  * Delete service (admin only)
  * DELETE /api/services/:id
  */
-export const deleteService = (req, res) => {
+export const deleteService = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM services WHERE id = ?').get(req.params.id);
+        const { rows } = await db.query('SELECT * FROM services WHERE id = $1', [req.params.id]);
+        const existing = rows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Service not found' });
         }
@@ -206,7 +208,7 @@ export const deleteService = (req, res) => {
             deleteFile(existing.image_url.replace('/uploads/', ''));
         }
 
-        db.prepare('DELETE FROM services WHERE id = ?').run(req.params.id);
+        await db.query('DELETE FROM services WHERE id = $1', [req.params.id]);
         res.json({ success: true, message: 'Service deleted successfully' });
     } catch (error) {
         console.error('Error deleting service:', error);

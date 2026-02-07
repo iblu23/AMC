@@ -1076,6 +1076,154 @@ button {
     animation: fadeIn 0.3s ease-out;
 }
 
+/* ========================================
+   Prism Glass CTA Buttons (Hero WebGL overlay)
+   ======================================== */
+.prism-glass-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 40px;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: var(--font-body, sans-serif);
+    letter-spacing: 0.08em;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+    border: 1.5px solid transparent;
+    border-radius: 40px;
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    min-width: 200px;
+    text-align: center;
+}
+
+.prism-glass-button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 40px;
+    padding: 1.5px;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(var(--primary-rgb), 0.4) 25%,
+        rgba(var(--accent-rgb), 0.4) 50%,
+        rgba(var(--warm-rgb), 0.4) 75%,
+        rgba(255, 255, 255, 0.4) 100%);
+    background-size: 200% 200%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: prismBorderFlow 3s linear infinite;
+    opacity: 0.6;
+    transition: opacity 0.5s ease;
+}
+
+@keyframes prismBorderFlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+}
+
+.prism-glass-button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 40px;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%),
+        rgba(255, 255, 255, 0.2) 0%,
+        transparent 50%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.prism-glass-button:hover {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
+    box-shadow:
+        0 12px 48px rgba(var(--primary-rgb), 0.3),
+        0 0 80px rgba(var(--accent-rgb), 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+    transform: translateY(-3px) scale(1.02);
+    color: #fff;
+    text-decoration: none;
+}
+
+.prism-glass-button:hover::before {
+    opacity: 1;
+    animation-duration: 2s;
+}
+
+.prism-glass-button:hover::after {
+    opacity: 1;
+}
+
+.prism-glass-button:active {
+    transform: translateY(-1px) scale(0.98);
+    box-shadow:
+        0 6px 24px rgba(var(--primary-rgb), 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.prism-glass-button:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.5);
+    outline-offset: 4px;
+}
+
+.prism-glass-shimmer {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.1) 45%,
+        rgba(255, 255, 255, 0.3) 50%,
+        rgba(255, 255, 255, 0.1) 55%,
+        transparent 100%
+    );
+    transform: rotate(30deg);
+    animation: prismShimmer 3s infinite;
+    pointer-events: none;
+}
+
+@keyframes prismShimmer {
+    0% { transform: translateX(-100%) rotate(30deg); }
+    100% { transform: translateX(100%) rotate(30deg); }
+}
+
+.prism-glass-button:hover .prism-glass-shimmer {
+    animation-duration: 1.5s;
+}
+
+@media (max-width: 768px) {
+    .prism-glass-button {
+        padding: 14px 32px;
+        font-size: 0.9rem;
+        min-width: 180px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .prism-glass-button::before {
+        animation: none;
+    }
+    .prism-glass-shimmer {
+        animation: none;
+    }
+}
+
 /* Button Effects with Montserrat Font - ENHANCED */
 .btn-premium {
     display: inline-flex;
@@ -1889,7 +2037,7 @@ button {
     }
 }
 
-/* CTA Button Animated Border Effect */
+/* CTA Button Animated Border Effect — White/Beige rotating gradient */
 .cta-animated-border {
     position: relative;
     display: inline-block;
@@ -1899,79 +2047,102 @@ button {
 .cta-animated-border::before {
     content: '';
     position: absolute;
-    inset: -2px;
-    padding: 2px;
-    background: conic-gradient(
-        from var(--gradient-angle),
-        rgba(255, 255, 255, 1) 0deg,
-        rgba(var(--primary-rgb), 0.15) 45deg,
-        rgba(255, 255, 255, 1) 90deg,
-        rgba(var(--primary-rgb), 0.15) 135deg,
-        rgba(255, 255, 255, 1) 180deg,
-        rgba(var(--primary-rgb), 0.15) 225deg,
-        rgba(255, 255, 255, 1) 270deg,
-        rgba(var(--primary-rgb), 0.15) 315deg,
-        rgba(255, 255, 255, 1) 360deg
-    );
+    inset: -3px;
+    padding: 3px;
     border-radius: inherit;
-    mask:
-        conic-gradient(#000 0 0) content-box exclude,
-        conic-gradient(#000 0 0);
-    -webkit-mask:
-        conic-gradient(#000 0 0) content-box exclude,
-        conic-gradient(#000 0 0);
-    animation: hero-border-spin 4s linear infinite;
     pointer-events: none;
     z-index: -1;
-    transform: translateZ(0);
-    /* Force GPU acceleration */
-    will-change: transform, --gradient-angle;
+
+    --cta-white: rgba(255, 255, 255, 0.95);
+    --cta-beige: rgba(200, 168, 130, 0.85);
+
+    /* Hollow out center — only border ring visible */
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+
+    /* Same rotating gradient as icon borders — white & beige only */
+    background: conic-gradient(
+        from var(--bev-angle, 0deg),
+        var(--cta-beige) 0deg,
+        var(--cta-white) 15deg,
+        var(--cta-white) 22deg,
+        var(--cta-beige) 28deg,
+        var(--cta-beige) 48deg,
+        var(--cta-white) 55deg,
+        var(--cta-white) 60deg,
+        var(--cta-beige) 75deg,
+        var(--cta-beige) 82deg,
+        var(--cta-white) 88deg,
+        var(--cta-white) 108deg,
+        var(--cta-beige) 115deg,
+        var(--cta-beige) 120deg,
+        var(--cta-white) 135deg,
+        var(--cta-white) 142deg,
+        var(--cta-beige) 148deg,
+        var(--cta-beige) 168deg,
+        var(--cta-white) 175deg,
+        var(--cta-white) 180deg,
+        var(--cta-beige) 195deg,
+        var(--cta-beige) 202deg,
+        var(--cta-white) 208deg,
+        var(--cta-white) 228deg,
+        var(--cta-beige) 235deg,
+        var(--cta-beige) 240deg,
+        var(--cta-white) 255deg,
+        var(--cta-white) 262deg,
+        var(--cta-beige) 268deg,
+        var(--cta-beige) 288deg,
+        var(--cta-white) 295deg,
+        var(--cta-white) 300deg,
+        var(--cta-beige) 315deg,
+        var(--cta-beige) 322deg,
+        var(--cta-white) 328deg,
+        var(--cta-white) 348deg,
+        var(--cta-beige) 355deg,
+        var(--cta-beige) 360deg
+    );
+
+    opacity: 0.75;
+    filter: blur(0.5px);
+    box-shadow:
+        0 0 8px 2px rgba(200, 168, 130, 0.25),
+        0 0 6px 2px rgba(200, 168, 130, 0.2),
+        0 0 4px 1px rgba(255, 255, 255, 0.3);
+    animation: beveled-border-spin 6s linear infinite;
+    transition: opacity 0.3s ease, box-shadow 0.4s ease, filter 0.3s ease;
 }
 
-/* Mobile optimization: Disable expensive rotation animation */
+/* Hover: intensify CTA gradient glow */
+.cta-animated-border:hover::before {
+    opacity: 1;
+    filter: blur(0.3px);
+    box-shadow:
+        0 0 14px 4px rgba(200, 168, 130, 0.35),
+        0 0 12px 4px rgba(200, 168, 130, 0.3),
+        0 0 24px 6px rgba(255, 255, 255, 0.35),
+        0 0 6px 2px rgba(255, 255, 255, 0.4);
+    animation-duration: 4s;
+}
+
+/* Mobile optimization: Disable rotation, keep static gradient */
 @media (max-width: 768px) {
     .cta-animated-border::before {
         animation: none;
-        background: conic-gradient(
-            from 45deg,
-            rgba(255, 255, 255, 1) 0deg,
-            rgba(var(--primary-rgb), 0.4) 45deg,
-            rgba(255, 255, 255, 1) 90deg,
-            rgba(var(--primary-rgb), 0.4) 135deg,
-            rgba(255, 255, 255, 1) 180deg,
-            rgba(var(--primary-rgb), 0.4) 225deg,
-            rgba(255, 255, 255, 1) 270deg,
-            rgba(var(--primary-rgb), 0.4) 315deg,
-            rgba(255, 255, 255, 1) 360deg
-        );
     }
-}
-
-/* CTA hover effect disabled */
-
-/* Dark mode variant for CTA buttons */
-.dark .cta-animated-border::before {
-    background: conic-gradient(
-        from var(--gradient-angle),
-        rgba(255, 255, 255, 0.9) 0deg,
-        rgba(var(--accent-rgb), 0.15) 45deg,
-        rgba(255, 255, 255, 0.9) 90deg,
-        rgba(var(--accent-rgb), 0.15) 135deg,
-        rgba(255, 255, 255, 0.9) 180deg,
-        rgba(var(--accent-rgb), 0.15) 225deg,
-        rgba(255, 255, 255, 0.9) 270deg,
-        rgba(var(--accent-rgb), 0.15) 315deg,
-        rgba(255, 255, 255, 0.9) 360deg
-    );
 }
 
 /* Reduced motion for CTA buttons */
 @media (prefers-reduced-motion: reduce) {
     .cta-animated-border::before {
         animation: none;
-        background: linear-gradient(135deg, rgba(var(--primary-rgb), 0.4), rgba(255, 255, 255, 0.6));
+        filter: none;
     }
 }
+
 
 /* ========================================
    SPECTACULAR Staff Portrait Entry Animations
@@ -2905,9 +3076,9 @@ button {
 
 /* Navbar theming */
 .theme-navbar {
-    background: hsla(var(--navbar-bg), var(--navbar-bg-opacity, 0.8));
-    backdrop-filter: blur(var(--navbar-blur, 12px));
-    -webkit-backdrop-filter: blur(var(--navbar-blur, 12px));
+    background: hsla(var(--navbar-bg), 0);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     color: hsl(var(--navbar-text));
     border-color: hsl(var(--navbar-border));
 }
@@ -3296,9 +3467,102 @@ button {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════════
-   Theme Editor Orchestrator - Highlight Styles
-   Used by the Hierarchical Page & Section Orchestrator for visual feedback
+   HERO ICON BEVELED BORDER — Rotating White-Beige Conic Gradient
+   Alternating white & beige segments, always active, intensifies on hover.
 ═══════════════════════════════════════════════════════════════════════════════ */
+
+@property --bev-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+@keyframes beveled-border-spin {
+    0%   { --bev-angle: 0deg; }
+    100% { --bev-angle: 360deg; }
+}
+
+.beveled-icon-border {
+    --bev-b: 3px;
+    --bev-rad: 1.15rem;
+    --bev-white: rgba(255, 255, 255, 0.95);
+    --bev-beige: rgba(200, 168, 130, 0.85);
+
+    position: absolute;
+    inset: -3px;
+    border-radius: var(--bev-rad);
+    pointer-events: none;
+    z-index: 3;
+
+    /* Hollow out the center — only the border ring is visible */
+    mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+    padding: var(--bev-b);
+
+    /* Rotating gradient glow: 9 equal segments, distinct white/beige bands
+       Cycle: 40deg. White: 15deg solid. Beige: 15deg solid. Transition: 5deg. */
+    background: repeating-conic-gradient(
+        from var(--bev-angle),
+        var(--bev-beige) 0deg,
+        var(--bev-beige) 7.5deg,
+        var(--bev-white) 12.5deg,
+        var(--bev-white) 27.5deg,
+        var(--bev-beige) 32.5deg,
+        var(--bev-beige) 40deg
+    );
+
+    /* Always active with gradient glow */
+    opacity: 0.75;
+    box-shadow:
+        0 0 8px 2px rgba(200, 168, 130, 0.25),
+        0 0 6px 2px rgba(200, 168, 130, 0.2),
+        0 0 4px 1px rgba(255, 255, 255, 0.3);
+    filter: blur(0.5px);
+    animation: beveled-border-spin 12s linear infinite;
+    transition: opacity 0.3s ease, box-shadow 0.4s ease, filter 0.3s ease;
+}
+
+/* Hover: intensify gradient glow */
+.beveled-icon-wrapper:hover .beveled-icon-border,
+.beveled-icon-wrapper:focus-within .beveled-icon-border {
+    opacity: 1;
+    filter: blur(0.3px);
+    box-shadow:
+        0 0 14px 4px rgba(200, 168, 130, 0.35),
+        0 0 12px 4px rgba(200, 168, 130, 0.3),
+        0 0 24px 6px rgba(255, 255, 255, 0.35),
+        0 0 6px 2px rgba(255, 255, 255, 0.4);
+    animation-duration: 8s;
+}
+
+/* Gold variant — warmer tones for Our Center innovation cards */
+.beveled-icon-border-gold {
+    box-shadow:
+        0 0 8px 2px rgba(180, 155, 120, 0.25),
+        0 0 6px 2px rgba(200, 168, 130, 0.2),
+        0 0 4px 1px rgba(255, 255, 255, 0.3);
+}
+
+.beveled-icon-wrapper:hover .beveled-icon-border-gold,
+.beveled-icon-wrapper:focus-within .beveled-icon-border-gold {
+    box-shadow:
+        0 0 14px 4px rgba(180, 155, 120, 0.35),
+        0 0 12px 4px rgba(200, 168, 130, 0.3),
+        0 0 24px 6px rgba(255, 255, 255, 0.35),
+        0 0 6px 2px rgba(255, 255, 255, 0.4);
+}
+
+/* Reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+    .beveled-icon-border {
+        animation: none;
+        filter: none;
+    }
+}
 
 /* Section highlight when selected in orchestrator */
 .orchestrator-highlight {
@@ -3419,4 +3683,184 @@ button {
     outline: 2px solid oklch(65% 0.2 250 / 0.6) !important;
     outline-offset: 2px !important;
     transition: outline 0.2s ease !important;
+}
+
+/* 3D Carousel Utilities */
+.rotate-y-180 {
+    transform: rotateY(180deg);
+}
+
+.preserve-3d {
+    transform-style: preserve-3d;
+}
+
+.backface-hidden {
+    backface-visibility: hidden;
+}
+
+.perspective-1000 {
+    perspective: 1000px;
+}
+
+/* Carousel animations */
+@keyframes glitch {
+    0%, 100% {
+        background-position: 0 0;
+    }
+    25% {
+        background-position: 100% 0;
+    }
+    50% {
+        background-position: 100% 100%;
+    }
+    75% {
+        background-position: 0 100%;
+    }
+}
+
+/* Column Scroll Effect — contained within section */
+.col-scroll {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    height: 90vh;
+    max-height: 900px;
+    overflow: hidden;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.col-scroll__box {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.col-scroll__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    will-change: transform;
+}
+
+.col-scroll__item {
+    margin: 0;
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    width: 100%;
+}
+
+.col-scroll__img {
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    aspect-ratio: 4 / 5;
+    display: block;
+    border-radius: 1.25rem;
+    transition: transform 0.5s ease, filter 0.5s ease;
+}
+
+.col-scroll__item:hover .col-scroll__img {
+    transform: scale(1.03);
+    filter: brightness(1.05);
+}
+
+.col-scroll__title {
+    margin: 0.75rem 0 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+    color: hsl(var(--foreground));
+    letter-spacing: 0.02em;
+}
+
+.col-scroll__overlay {
+    position: absolute;
+    inset: 0;
+    border-radius: 1.25rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.1) 40%, transparent 100%);
+    pointer-events: none;
+}
+
+.col-scroll__caption {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 0;
+    right: 0;
+    text-align: center;
+    padding: 0 1rem;
+    z-index: 2;
+}
+
+.col-scroll__caption-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    margin-bottom: 0.25rem;
+}
+
+.col-scroll__caption-link {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: none;
+    transition: color 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.col-scroll__caption-link:hover {
+    color: #fff;
+}
+
+@media (max-width: 1024px) {
+    .col-scroll {
+        height: 80vh;
+        max-height: 750px;
+        gap: 0.75rem;
+    }
+    .col-scroll__list {
+        gap: 0.75rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .col-scroll {
+        height: 70vh;
+        max-height: 600px;
+        gap: 0.5rem;
+        padding: 0 0.5rem;
+    }
+    .col-scroll__list {
+        gap: 0.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .col-scroll {
+        height: 55vh;
+        max-height: 480px;
+    }
+}
+
+.glitch-effect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        45deg,
+        transparent 65%,
+        rgba(157, 0, 255, 0.1) 70%,
+        transparent 75%
+    );
+    background-size: 200% 200%;
+    animation: glitch 3s linear infinite;
+    z-index: 1;
 }

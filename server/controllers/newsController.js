@@ -24,7 +24,7 @@ const generateSlug = (title) => {
  * Get all news articles
  * GET /api/news
  */
-export const getAllNews = (req, res) => {
+export const getAllNews = async (req, res) => {
     try {
         const { page = 1, limit = 10, published_only = 'true' } = req.query;
         const offset = (page - 1) * limit;
@@ -34,16 +34,17 @@ export const getAllNews = (req, res) => {
             whereClause = 'WHERE is_published = 1';
         }
 
-        const total = db.prepare(`SELECT COUNT(*) as count FROM news ${whereClause}`).get().count;
+        const totalResult = await db.query(`SELECT COUNT(*) as count FROM news ${whereClause}`);
+        const total = parseInt(totalResult.rows[0].count);
 
-        const news = db.prepare(`
+        const { rows: news } = await db.query(`
       SELECT n.*, s.name as author_name 
       FROM news n 
       LEFT JOIN staff s ON n.author_id = s.id 
       ${whereClause}
       ORDER BY published_at DESC, created_at DESC
-      LIMIT ? OFFSET ?
-    `).all(parseInt(limit), offset);
+      LIMIT $1 OFFSET $2
+    `, [parseInt(limit), offset]);
 
         res.json({
             success: true,
@@ -65,19 +66,19 @@ export const getAllNews = (req, res) => {
  * Get single news article by slug or ID
  * GET /api/news/:slug
  */
-export const getNewsBySlug = (req, res) => {
+export const getNewsBySlug = async (req, res) => {
     try {
-        const news = db.prepare(`
+        const { rows } = await db.query(`
       SELECT n.*, s.name as author_name 
       FROM news n 
       LEFT JOIN staff s ON n.author_id = s.id 
-      WHERE n.slug = ? OR n.id = ?
-    `).get(req.params.slug, req.params.slug);
+      WHERE n.slug = $1 OR n.id = $2
+    `, [req.params.slug, isNaN(req.params.slug) ? -1 : req.params.slug]);
 
-        if (!news) {
+        if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Article not found' });
         }
-        res.json({ success: true, data: news });
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error fetching article:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch article' });
@@ -88,7 +89,7 @@ export const getNewsBySlug = (req, res) => {
  * Create news article (admin only)
  * POST /api/news
  */
-export const createNews = (req, res) => {
+export const createNews = async (req, res) => {
     try {
         const { title, excerpt, content, author_id, is_published } = req.body;
 
@@ -98,8 +99,8 @@ export const createNews = (req, res) => {
 
         let slug = generateSlug(title);
         // Ensure unique slug
-        const existing = db.prepare('SELECT id FROM news WHERE slug = ?').get(slug);
-        if (existing) {
+        const { rows: existingRows } = await db.query('SELECT id FROM news WHERE slug = $1', [slug]);
+        if (existingRows[0]) {
             slug = `${slug}-${Date.now()}`;
         }
 
@@ -110,13 +111,12 @@ export const createNews = (req, res) => {
         const published = is_published === 'true' || is_published === true;
         const published_at = published ? new Date().toISOString() : null;
 
-        const result = db.prepare(`
+        const { rows } = await db.query(`
       INSERT INTO news (title, slug, excerpt, content, image_url, author_id, is_published, published_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(title, slug, excerpt || null, content, image_url, author_id || null, published ? 1 : 0, published_at);
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *
+    `, [title, slug, excerpt || null, content, image_url, author_id || null, published ? 1 : 0, published_at]);
 
-        const newArticle = db.prepare('SELECT * FROM news WHERE id = ?').get(result.lastInsertRowid);
-        res.status(201).json({ success: true, data: newArticle });
+        res.status(201).json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error creating article:', error);
         res.status(500).json({ success: false, error: 'Failed to create article' });
@@ -127,9 +127,10 @@ export const createNews = (req, res) => {
  * Update news article (admin only)
  * PUT /api/news/:id
  */
-export const updateNews = (req, res) => {
+export const updateNews = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM news WHERE id = ?').get(req.params.id);
+        const { rows: existingRows } = await db.query('SELECT * FROM news WHERE id = $1', [req.params.id]);
+        const existing = existingRows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Article not found' });
         }
@@ -151,12 +152,12 @@ export const updateNews = (req, res) => {
             published_at = new Date().toISOString();
         }
 
-        db.prepare(`
+        await db.query(`
       UPDATE news SET 
-        title = ?, excerpt = ?, content = ?, image_url = ?, 
-        author_id = ?, is_published = ?, published_at = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(
+        title = $1, excerpt = $2, content = $3, image_url = $4, 
+        author_id = $5, is_published = $6, published_at = $7, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $8
+    `, [
             title || existing.title,
             excerpt !== undefined ? excerpt : existing.excerpt,
             content || existing.content,
@@ -165,10 +166,10 @@ export const updateNews = (req, res) => {
             published ? 1 : 0,
             published_at,
             req.params.id
-        );
+        ]);
 
-        const updated = db.prepare('SELECT * FROM news WHERE id = ?').get(req.params.id);
-        res.json({ success: true, data: updated });
+        const { rows } = await db.query('SELECT * FROM news WHERE id = $1', [req.params.id]);
+        res.json({ success: true, data: rows[0] });
     } catch (error) {
         console.error('Error updating article:', error);
         res.status(500).json({ success: false, error: 'Failed to update article' });
@@ -179,9 +180,10 @@ export const updateNews = (req, res) => {
  * Delete news article (admin only)
  * DELETE /api/news/:id
  */
-export const deleteNews = (req, res) => {
+export const deleteNews = async (req, res) => {
     try {
-        const existing = db.prepare('SELECT * FROM news WHERE id = ?').get(req.params.id);
+        const { rows } = await db.query('SELECT * FROM news WHERE id = $1', [req.params.id]);
+        const existing = rows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Article not found' });
         }
@@ -190,7 +192,7 @@ export const deleteNews = (req, res) => {
             deleteFile(existing.image_url.replace('/uploads/', ''));
         }
 
-        db.prepare('DELETE FROM news WHERE id = ?').run(req.params.id);
+        await db.query('DELETE FROM news WHERE id = $1', [req.params.id]);
         res.json({ success: true, message: 'Article deleted successfully' });
     } catch (error) {
         console.error('Error deleting article:', error);

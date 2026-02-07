@@ -6,19 +6,19 @@ import sharp from 'sharp';
  * Get all steps for a procedure
  * GET /api/procedures/:procedureId/steps
  */
-export const getSteps = (req, res) => {
+export const getSteps = async (req, res) => {
   try {
     const { procedureId } = req.params;
     
-    const steps = db.prepare(`
+    const { rows } = await db.query(`
       SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
       FROM procedure_steps ps
       LEFT JOIN images i ON ps.image_id = i.id
-      WHERE ps.procedure_id = ?
+      WHERE ps.procedure_id = $1
       ORDER BY ps.order_index ASC
-    `).all(procedureId);
+    `, [procedureId]);
 
-    res.json({ success: true, data: steps });
+    res.json({ success: true, data: rows });
   } catch (error) {
     console.error('Error fetching procedure steps:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch procedure steps' });
@@ -35,7 +35,8 @@ export const createStep = async (req, res) => {
     const { title, instructions, order_index } = req.body;
 
     // Verify procedure exists
-    const procedure = db.prepare('SELECT id, name FROM procedures WHERE id = ?').get(procedureId);
+    const { rows: procRows } = await db.query('SELECT id, name FROM procedures WHERE id = $1', [procedureId]);
+    const procedure = procRows[0];
     if (!procedure) {
       return res.status(404).json({ success: false, error: 'Procedure not found' });
     }
@@ -43,10 +44,11 @@ export const createStep = async (req, res) => {
     // Calculate order_index if not provided
     let finalOrderIndex = order_index;
     if (finalOrderIndex === undefined) {
-      const maxOrder = db.prepare(
-        'SELECT MAX(order_index) as max_order FROM procedure_steps WHERE procedure_id = ?'
-      ).get(procedureId);
-      finalOrderIndex = (maxOrder?.max_order ?? -1) + 1;
+      const { rows: maxRows } = await db.query(
+        'SELECT MAX(order_index) as max_order FROM procedure_steps WHERE procedure_id = $1',
+        [procedureId]
+      );
+      finalOrderIndex = (maxRows[0]?.max_order ?? -1) + 1;
     }
 
     let imageId = null;
@@ -68,10 +70,10 @@ export const createStep = async (req, res) => {
       const url = getFileUrl(req.file.filename, categoryFolder);
 
       // Insert into images table with procedure category tag
-      const imageResult = db.prepare(`
+      const { rows: imgRows } = await db.query(`
         INSERT INTO images (filename, original_name, url, alt_text, category, size, mime_type, width, height)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id
+      `, [
         req.file.filename,
         req.file.originalname,
         url,
@@ -81,23 +83,23 @@ export const createStep = async (req, res) => {
         req.file.mimetype,
         width || null,
         height || null
-      );
-      imageId = imageResult.lastInsertRowid;
+      ]);
+      imageId = imgRows[0].id;
     }
 
-    const result = db.prepare(`
+    const { rows: insertRows } = await db.query(`
       INSERT INTO procedure_steps (procedure_id, order_index, title, instructions, image_id)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(procedureId, finalOrderIndex, title || null, instructions || null, imageId);
+      VALUES ($1, $2, $3, $4, $5) RETURNING id
+    `, [procedureId, finalOrderIndex, title || null, instructions || null, imageId]);
 
-    const newStep = db.prepare(`
+    const { rows: newStepRows } = await db.query(`
       SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
       FROM procedure_steps ps
       LEFT JOIN images i ON ps.image_id = i.id
-      WHERE ps.id = ?
-    `).get(result.lastInsertRowid);
+      WHERE ps.id = $1
+    `, [insertRows[0].id]);
 
-    res.status(201).json({ success: true, data: newStep });
+    res.status(201).json({ success: true, data: newStepRows[0] });
   } catch (error) {
     console.error('Error creating procedure step:', error);
     res.status(500).json({ success: false, error: 'Failed to create procedure step' });
@@ -113,13 +115,14 @@ export const updateStep = async (req, res) => {
     const { procedureId, stepId } = req.params;
     const { title, instructions, order_index, remove_image } = req.body;
 
-    const existing = db.prepare(`
+    const { rows: existingRows } = await db.query(`
       SELECT ps.*, p.name as procedure_name 
       FROM procedure_steps ps
       JOIN procedures p ON ps.procedure_id = p.id
-      WHERE ps.id = ? AND ps.procedure_id = ?
-    `).get(stepId, procedureId);
+      WHERE ps.id = $1 AND ps.procedure_id = $2
+    `, [stepId, procedureId]);
 
+    const existing = existingRows[0];
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Step not found' });
     }
@@ -150,10 +153,10 @@ export const updateStep = async (req, res) => {
 
       const url = getFileUrl(req.file.filename, categoryFolder);
 
-      const imageResult = db.prepare(`
+      const { rows: imgRows } = await db.query(`
         INSERT INTO images (filename, original_name, url, alt_text, category, size, mime_type, width, height)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id
+      `, [
         req.file.filename,
         req.file.originalname,
         url,
@@ -163,30 +166,30 @@ export const updateStep = async (req, res) => {
         req.file.mimetype,
         width || null,
         height || null
-      );
-      imageId = imageResult.lastInsertRowid;
+      ]);
+      imageId = imgRows[0].id;
     }
 
-    db.prepare(`
+    await db.query(`
       UPDATE procedure_steps 
-      SET title = ?, instructions = ?, order_index = ?, image_id = ?, updated_at = CURRENT_TIMESTAMP
-      WHERE id = ?
-    `).run(
+      SET title = $1, instructions = $2, order_index = $3, image_id = $4, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $5
+    `, [
       title !== undefined ? title : existing.title,
       instructions !== undefined ? instructions : existing.instructions,
       order_index !== undefined ? order_index : existing.order_index,
       imageId,
       stepId
-    );
+    ]);
 
-    const updated = db.prepare(`
+    const { rows } = await db.query(`
       SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
       FROM procedure_steps ps
       LEFT JOIN images i ON ps.image_id = i.id
-      WHERE ps.id = ?
-    `).get(stepId);
+      WHERE ps.id = $1
+    `, [stepId]);
 
-    res.json({ success: true, data: updated });
+    res.json({ success: true, data: rows[0] });
   } catch (error) {
     console.error('Error updating procedure step:', error);
     res.status(500).json({ success: false, error: 'Failed to update procedure step' });
@@ -197,18 +200,19 @@ export const updateStep = async (req, res) => {
  * Delete a procedure step
  * DELETE /api/procedures/:procedureId/steps/:stepId
  */
-export const deleteStep = (req, res) => {
+export const deleteStep = async (req, res) => {
   try {
     const { procedureId, stepId } = req.params;
     const { keep_in_gallery } = req.query;
 
-    const existing = db.prepare(`
+    const { rows: existingRows } = await db.query(`
       SELECT ps.*, i.filename as image_filename, i.category as image_category
       FROM procedure_steps ps
       LEFT JOIN images i ON ps.image_id = i.id
-      WHERE ps.id = ? AND ps.procedure_id = ?
-    `).get(stepId, procedureId);
+      WHERE ps.id = $1 AND ps.procedure_id = $2
+    `, [stepId, procedureId]);
 
+    const existing = existingRows[0];
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Step not found' });
     }
@@ -220,24 +224,24 @@ export const deleteStep = (req, res) => {
         if (existing.image_filename && existing.image_category) {
           deleteFile(`${existing.image_category}/${existing.image_filename}`);
         }
-        db.prepare('DELETE FROM images WHERE id = ?').run(existing.image_id);
+        await db.query('DELETE FROM images WHERE id = $1', [existing.image_id]);
       }
       // If keep_in_gallery is true, we leave the image in the images table
     }
 
     // Delete the step
-    db.prepare('DELETE FROM procedure_steps WHERE id = ?').run(stepId);
+    await db.query('DELETE FROM procedure_steps WHERE id = $1', [stepId]);
 
     // Reorder remaining steps
-    db.prepare(`
+    await db.query(`
       UPDATE procedure_steps 
       SET order_index = (
         SELECT COUNT(*) FROM procedure_steps ps2 
         WHERE ps2.procedure_id = procedure_steps.procedure_id 
         AND ps2.order_index < procedure_steps.order_index
       )
-      WHERE procedure_id = ?
-    `).run(procedureId);
+      WHERE procedure_id = $1
+    `, [procedureId]);
 
     res.json({ success: true, message: 'Step deleted successfully' });
   } catch (error) {
@@ -250,7 +254,7 @@ export const deleteStep = (req, res) => {
  * Reorder procedure steps
  * PATCH /api/procedures/:procedureId/steps/reorder
  */
-export const reorderSteps = (req, res) => {
+export const reorderSteps = async (req, res) => {
   try {
     const { procedureId } = req.params;
     const { step_ids } = req.body; // Array of step IDs in new order
@@ -259,28 +263,33 @@ export const reorderSteps = (req, res) => {
       return res.status(400).json({ success: false, error: 'step_ids array is required' });
     }
 
-    const updateStmt = db.prepare(
-      'UPDATE procedure_steps SET order_index = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND procedure_id = ?'
-    );
-
-    const transaction = db.transaction(() => {
-      step_ids.forEach((stepId, index) => {
-        updateStmt.run(index, stepId, procedureId);
-      });
-    });
-
-    transaction();
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+      for (let index = 0; index < step_ids.length; index++) {
+        await client.query(
+          'UPDATE procedure_steps SET order_index = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND procedure_id = $3',
+          [index, step_ids[index], procedureId]
+        );
+      }
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
 
     // Return updated steps
-    const steps = db.prepare(`
+    const { rows } = await db.query(`
       SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
       FROM procedure_steps ps
       LEFT JOIN images i ON ps.image_id = i.id
-      WHERE ps.procedure_id = ?
+      WHERE ps.procedure_id = $1
       ORDER BY ps.order_index ASC
-    `).all(procedureId);
+    `, [procedureId]);
 
-    res.json({ success: true, data: steps });
+    res.json({ success: true, data: rows });
   } catch (error) {
     console.error('Error reordering procedure steps:', error);
     res.status(500).json({ success: false, error: 'Failed to reorder procedure steps' });
@@ -301,54 +310,63 @@ export const bulkSaveSteps = async (req, res) => {
       steps = JSON.parse(steps);
     }
 
-    const procedure = db.prepare('SELECT id, name FROM procedures WHERE id = ?').get(procedureId);
-    if (!procedure) {
+    const { rows: procRows } = await db.query('SELECT id, name FROM procedures WHERE id = $1', [procedureId]);
+    if (!procRows[0]) {
       return res.status(404).json({ success: false, error: 'Procedure not found' });
     }
 
     // Get existing steps
-    const existingSteps = db.prepare('SELECT id FROM procedure_steps WHERE procedure_id = ?').all(procedureId);
+    const { rows: existingSteps } = await db.query('SELECT id FROM procedure_steps WHERE procedure_id = $1', [procedureId]);
     const existingIds = new Set(existingSteps.map(s => s.id));
     const incomingIds = new Set(steps.filter(s => s.id).map(s => s.id));
 
     // Find steps to delete
     const toDelete = existingSteps.filter(s => !incomingIds.has(s.id));
 
-    const transaction = db.transaction(() => {
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+
       // Delete removed steps
-      toDelete.forEach(step => {
-        db.prepare('DELETE FROM procedure_steps WHERE id = ?').run(step.id);
-      });
+      for (const step of toDelete) {
+        await client.query('DELETE FROM procedure_steps WHERE id = $1', [step.id]);
+      }
 
       // Upsert steps
-      steps.forEach((step, index) => {
+      for (let index = 0; index < steps.length; index++) {
+        const step = steps[index];
         if (step.id && existingIds.has(step.id)) {
           // Update existing
-          db.prepare(`
+          await client.query(`
             UPDATE procedure_steps 
-            SET order_index = ?, title = ?, instructions = ?, updated_at = CURRENT_TIMESTAMP
-            WHERE id = ?
-          `).run(index, step.title || null, step.instructions || null, step.id);
+            SET order_index = $1, title = $2, instructions = $3, updated_at = CURRENT_TIMESTAMP
+            WHERE id = $4
+          `, [index, step.title || null, step.instructions || null, step.id]);
         } else {
           // Insert new
-          db.prepare(`
+          await client.query(`
             INSERT INTO procedure_steps (procedure_id, order_index, title, instructions)
-            VALUES (?, ?, ?, ?)
-          `).run(procedureId, index, step.title || null, step.instructions || null);
+            VALUES ($1, $2, $3, $4)
+          `, [procedureId, index, step.title || null, step.instructions || null]);
         }
-      });
-    });
+      }
 
-    transaction();
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
 
     // Return updated steps
-    const updatedSteps = db.prepare(`
+    const { rows: updatedSteps } = await db.query(`
       SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
       FROM procedure_steps ps
       LEFT JOIN images i ON ps.image_id = i.id
-      WHERE ps.procedure_id = ?
+      WHERE ps.procedure_id = $1
       ORDER BY ps.order_index ASC
-    `).all(procedureId);
+    `, [procedureId]);
 
     res.json({ success: true, data: updatedSteps });
   } catch (error) {

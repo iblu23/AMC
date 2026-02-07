@@ -32,6 +32,10 @@
         "secondaryCta": "Klinik entdecken"
     },
     "home": {
+        "team": {
+            "label": "Unser Team",
+            "altText": "Art Medical Center Team"
+        },
         "specialties": {
             "aestheticMedicine": "Ästhetische Medizin",
             "cosmeticSurgery": "Plastische Chirurgie",

@@ -100,29 +100,41 @@ export default function HomePage({ theme }: Props) {
         </div>
       </section>
 
-      {/* Specialties Grid — mirrors Hero.tsx specialty circles */}
-      <section data-bp="cards" className="bp-padding px-6 pb-6 relative z-10">
-        <div className="grid grid-cols-3 gap-3">
-          {servicesData.map((svc) => (
-            <div
-              key={svc.key}
-              className="rounded-xl p-3 border text-center transition-transform hover:scale-[1.02] cursor-pointer"
-              style={card}
-            >
+      {/* Liquid Clinical Specialty Icons — mirrors Hero.tsx LiquidClinicalIcon grid */}
+      <section data-bp="hero-liquid-clinical" className="bp-padding px-6 pb-6 relative z-10">
+        <div className="rounded-2xl p-4 border" style={glass}>
+          <div className="grid grid-cols-3 gap-3">
+            {servicesData.map((svc) => (
               <div
-                className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-2"
-                style={{
-                  backgroundColor: hslStrAlpha(theme.colors.primary, 0.12),
-                  color: hslStr(theme.colors.primary),
-                }}
+                key={svc.key}
+                className="flex flex-col items-center gap-1.5 group cursor-pointer"
               >
-                {SERVICE_ICONS[svc.key] || <Sparkles className="w-4 h-4" />}
+                <div
+                  className="w-12 h-12 rounded-xl flex items-center justify-center transition-all group-hover:scale-110 group-hover:shadow-lg"
+                  style={{
+                    backgroundColor: 'rgba(255,255,255,0.88)',
+                    backdropFilter: 'blur(12px) saturate(1.4)',
+                    border: '1px solid rgba(255,255,255,0.5)',
+                    boxShadow: `0 4px 16px -2px ${hslStrAlpha(theme.colors.primary, 0.12)}`,
+                  }}
+                >
+                  <span style={{ color: hslStr(theme.colors.primary), filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.08))' }}>
+                    {SERVICE_ICONS[svc.key] || <Sparkles className="w-4 h-4" />}
+                  </span>
+                </div>
+                <span
+                  className="text-[8px] font-semibold uppercase tracking-wider text-center leading-tight"
+                  style={{
+                    background: `linear-gradient(135deg, ${hslStr(theme.colors.primary)}, ${hslStr(theme.colors.accent)}, ${hslStr(theme.colors.warm)})`,
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  {svc.key.replace(/([A-Z])/g, ' $1').trim()}
+                </span>
               </div>
-              <h3 className="text-[10px] font-bold uppercase tracking-wide" style={barrier}>
-                {svc.key.replace(/([A-Z])/g, ' $1').trim()}
-              </h3>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 

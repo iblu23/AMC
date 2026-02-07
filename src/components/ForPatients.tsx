@@ -1,9 +1,10 @@
+import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { ClipboardList, Bed, Coffee } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SectionIntroBackground from './SectionIntroBackground';
 
-const ForPatients = () => {
+const ForPatients = memo(() => {
     const { t } = useTranslation();
 
     // Split title segments like in OurCenterContent
@@ -47,10 +48,10 @@ const ForPatients = () => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: `linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)`, opacity: 'var(--glow-opacity, 0.35)' }} />
+                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
 
                             {/* Layer 2: Gradient border */}
-                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary via-accent to-warm dark:from-accent dark:via-primary dark:to-warm rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
                             {/* Layer 3: Main panel */}
                             <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
@@ -154,6 +155,7 @@ const ForPatients = () => {
             </div>
         </section>
     );
-};
+});
 
+ForPatients.displayName = 'ForPatients';
 export default ForPatients;

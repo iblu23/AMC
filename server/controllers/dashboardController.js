@@ -4,56 +4,56 @@ import db from '../config/database.js';
  * Get dashboard statistics
  * GET /api/dashboard/stats
  */
-export const getDashboardStats = (req, res) => {
+export const getDashboardStats = async (req, res) => {
   try {
     // Get total bookings and today's bookings
     const today = new Date().toISOString().split('T')[0];
     
-    const bookingsStats = db.prepare(`
+    const { rows: [bookingsStats] } = await db.query(`
       SELECT 
         COUNT(*) as total_bookings,
         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_bookings,
         SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed_bookings,
         SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_bookings,
-        SUM(CASE WHEN booking_date = ? THEN 1 ELSE 0 END) as bookings_today
+        SUM(CASE WHEN booking_date = $1 THEN 1 ELSE 0 END) as bookings_today
       FROM bookings
-    `).get(today);
+    `, [today]);
 
     // Get revenue stats
-    const revenueStats = db.prepare(`
+    const { rows: [revenueStats] } = await db.query(`
       SELECT 
         COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN amount ELSE 0 END), 0) as total_revenue,
-        COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= date('now', '-30 days') THEN amount ELSE 0 END), 0) as revenue_30_days,
-        COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= date('now', '-7 days') THEN amount ELSE 0 END), 0) as revenue_7_days
+        COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= CURRENT_DATE - INTERVAL '30 days' THEN amount ELSE 0 END), 0) as revenue_30_days,
+        COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= CURRENT_DATE - INTERVAL '7 days' THEN amount ELSE 0 END), 0) as revenue_7_days
       FROM bookings
-    `).get();
+    `);
 
     // Get staff count
-    const staffCount = db.prepare('SELECT COUNT(*) as count FROM staff WHERE is_active = 1').get();
+    const { rows: [staffCount] } = await db.query('SELECT COUNT(*) as count FROM staff WHERE is_active = 1');
 
     // Get news count
-    const newsCount = db.prepare('SELECT COUNT(*) as count FROM news').get();
+    const { rows: [newsCount] } = await db.query('SELECT COUNT(*) as count FROM news');
 
     // Get services count
-    const servicesCount = db.prepare('SELECT COUNT(*) as count FROM services WHERE is_active = 1').get();
+    const { rows: [servicesCount] } = await db.query('SELECT COUNT(*) as count FROM services WHERE is_active = 1');
 
     // Get procedures count
-    const proceduresCount = db.prepare('SELECT COUNT(*) as count FROM procedures WHERE is_active = 1').get();
+    const { rows: [proceduresCount] } = await db.query('SELECT COUNT(*) as count FROM procedures WHERE is_active = 1');
 
     // Get patients count
-    const patientsCount = db.prepare('SELECT COUNT(*) as count FROM patients WHERE is_active = 1').get();
+    const { rows: [patientsCount] } = await db.query('SELECT COUNT(*) as count FROM patients WHERE is_active = 1');
 
     // Get patient bookings stats
-    const patientBookingsStats = db.prepare(`
+    const { rows: [patientBookingsStats] } = await db.query(`
       SELECT 
         COUNT(*) as total,
         SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
         SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed
       FROM patient_bookings
-    `).get();
+    `);
 
     // Get recent bookings
-    const recentBookings = db.prepare(`
+    const { rows: recentBookings } = await db.query(`
       SELECT 
         b.id, b.booking_reference, b.customer_name, b.booking_date, b.booking_time, 
         b.status, b.amount, s.name as staff_name, sv.name as service_name
@@ -62,32 +62,32 @@ export const getDashboardStats = (req, res) => {
       LEFT JOIN services sv ON b.service_id = sv.id
       ORDER BY b.created_at DESC
       LIMIT 5
-    `).all();
+    `);
 
     // Get upcoming bookings for today
-    const upcomingToday = db.prepare(`
+    const { rows: upcomingToday } = await db.query(`
       SELECT 
         b.id, b.booking_reference, b.customer_name, b.booking_time, 
         b.status, s.name as staff_name, sv.name as service_name
       FROM bookings b
       LEFT JOIN staff s ON b.staff_id = s.id
       LEFT JOIN services sv ON b.service_id = sv.id
-      WHERE b.booking_date = ? AND b.status IN ('pending', 'confirmed')
+      WHERE b.booking_date = $1 AND b.status IN ('pending', 'confirmed')
       ORDER BY b.booking_time ASC
-    `).all(today);
+    `, [today]);
 
     // Get bookings by category (last 30 days)
-    const bookingsByCategory = db.prepare(`
+    const { rows: bookingsByCategory } = await db.query(`
       SELECT 
         COALESCE(sv.category, 'Inne') as category,
         COUNT(*) as count,
         SUM(b.amount) as revenue
       FROM bookings b
       LEFT JOIN services sv ON b.service_id = sv.id
-      WHERE b.booking_date >= date('now', '-30 days')
+      WHERE b.booking_date >= CURRENT_DATE - INTERVAL '30 days'
       GROUP BY sv.category
       ORDER BY count DESC
-    `).all();
+    `);
 
     res.json({
       success: true,
@@ -131,26 +131,26 @@ export const getDashboardStats = (req, res) => {
  * Get revenue report
  * GET /api/dashboard/revenue
  */
-export const getRevenueReport = (req, res) => {
+export const getRevenueReport = async (req, res) => {
   try {
     const { period = '30days' } = req.query;
 
     let dateFilter;
     switch (period) {
       case '7days':
-        dateFilter = "date('now', '-7 days')";
+        dateFilter = "CURRENT_DATE - INTERVAL '7 days'";
         break;
       case '90days':
-        dateFilter = "date('now', '-90 days')";
+        dateFilter = "CURRENT_DATE - INTERVAL '90 days'";
         break;
       case 'year':
-        dateFilter = "date('now', '-1 year')";
+        dateFilter = "CURRENT_DATE - INTERVAL '1 year'";
         break;
       default:
-        dateFilter = "date('now', '-30 days')";
+        dateFilter = "CURRENT_DATE - INTERVAL '30 days'";
     }
 
-    const dailyRevenue = db.prepare(`
+    const { rows: dailyRevenue } = await db.query(`
       SELECT 
         booking_date as date,
         COUNT(*) as bookings,
@@ -159,9 +159,9 @@ export const getRevenueReport = (req, res) => {
       WHERE booking_date >= ${dateFilter}
       GROUP BY booking_date
       ORDER BY booking_date ASC
-    `).all();
+    `);
 
-    const categoryRevenue = db.prepare(`
+    const { rows: categoryRevenue } = await db.query(`
       SELECT 
         COALESCE(sv.category, 'Inne') as category,
         COUNT(*) as bookings,
@@ -171,9 +171,9 @@ export const getRevenueReport = (req, res) => {
       WHERE b.booking_date >= ${dateFilter}
       GROUP BY sv.category
       ORDER BY revenue DESC
-    `).all();
+    `);
 
-    const staffRevenue = db.prepare(`
+    const { rows: staffRevenue } = await db.query(`
       SELECT 
         COALESCE(s.name, 'Nieprzypisany') as staff_name,
         COUNT(*) as bookings,
@@ -181,9 +181,9 @@ export const getRevenueReport = (req, res) => {
       FROM bookings b
       LEFT JOIN staff s ON b.staff_id = s.id
       WHERE b.booking_date >= ${dateFilter}
-      GROUP BY b.staff_id
+      GROUP BY b.staff_id, s.name
       ORDER BY revenue DESC
-    `).all();
+    `);
 
     res.json({
       success: true,

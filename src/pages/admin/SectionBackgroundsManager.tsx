@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { adminApi } from '../../services/adminApi';
-import type { SectionBackground } from '../../services/adminApi';
+import { adminApi, type SectionBackground } from '../../services/adminApi';
 import { Upload, Trash2, Image as ImageIcon } from 'lucide-react';
 
 const PAGE_KEYS = [

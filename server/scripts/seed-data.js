@@ -4,16 +4,15 @@
  * Run with: node server/scripts/seed-data.js
  */
 
-import Database from 'better-sqlite3';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import pg from 'pg';
+import dotenv from 'dotenv';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+dotenv.config();
 
-const dbPath = path.join(__dirname, '..', 'data', 'amc.db');
-const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
+const { Pool } = pg;
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL || 'postgresql://localhost:5432/amc',
+});
 
 console.log('🌱 Starting database seed...');
 
@@ -189,22 +188,22 @@ const patientsData = [
 // SEED FUNCTIONS
 // ============================================
 
-function seedStaff() {
+async function seedStaff() {
   console.log('📋 Seeding staff...');
-  const existingCount = db.prepare('SELECT COUNT(*) as count FROM staff').get().count;
+  const { rows } = await pool.query('SELECT COUNT(*) as count FROM staff');
+  const existingCount = parseInt(rows[0].count);
   
   if (existingCount > 0) {
     console.log(`  ⏭️  Staff already exists (${existingCount} records), skipping...`);
     return;
   }
   
-  const insertStmt = db.prepare(`
-    INSERT INTO staff (name, title, specialization, bio, email, consultation_status, consultation_duration_minutes, is_active, order_index)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)
-  `);
-  
-  staffData.forEach((staff, index) => {
-    insertStmt.run(
+  for (let index = 0; index < staffData.length; index++) {
+    const staff = staffData[index];
+    await pool.query(`
+      INSERT INTO staff (name, title, specialization, bio, email, consultation_status, consultation_duration_minutes, is_active, order_index)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, 1, $8)
+    `, [
       staff.name,
       staff.title,
       staff.specialization,
@@ -213,29 +212,25 @@ function seedStaff() {
       staff.consultation_status,
       staff.consultation_duration_minutes,
       index
-    );
-  });
+    ]);
+  }
   
   console.log(`  ✅ Inserted ${staffData.length} staff members`);
 }
 
-function seedProcedures() {
+async function seedProcedures() {
   console.log('🏥 Seeding procedures...');
-  const existingCount = db.prepare('SELECT COUNT(*) as count FROM procedures').get().count;
+  const { rows } = await pool.query('SELECT COUNT(*) as count FROM procedures');
+  const existingCount = parseInt(rows[0].count);
   
   if (existingCount > 0) {
     console.log(`  ⏭️  Procedures already exist (${existingCount} records), skipping...`);
     return;
   }
   
-  const insertStmt = db.prepare(`
-    INSERT INTO procedures (name, slug, category, subcategory, price, duration_minutes, is_active)
-    VALUES (?, ?, ?, ?, ?, ?, 1)
-  `);
-  
   const slugCounts = {};
   
-  proceduresData.forEach((proc) => {
+  for (const proc of proceduresData) {
     let slug = generateSlug(proc.name);
     if (slugCounts[slug]) {
       slugCounts[slug]++;
@@ -244,59 +239,60 @@ function seedProcedures() {
       slugCounts[slug] = 1;
     }
     
-    insertStmt.run(
+    await pool.query(`
+      INSERT INTO procedures (name, slug, category, subcategory, price, duration_minutes, is_active)
+      VALUES ($1, $2, $3, $4, $5, $6, 1)
+    `, [
       proc.name,
       slug,
       proc.category,
       proc.subcategory,
       proc.price,
       proc.duration_minutes
-    );
-  });
+    ]);
+  }
   
   console.log(`  ✅ Inserted ${proceduresData.length} procedures`);
 }
 
-function seedPatients() {
+async function seedPatients() {
   console.log('👥 Seeding sample patients...');
-  const existingCount = db.prepare('SELECT COUNT(*) as count FROM patients').get().count;
+  const { rows } = await pool.query('SELECT COUNT(*) as count FROM patients');
+  const existingCount = parseInt(rows[0].count);
   
   if (existingCount > 0) {
     console.log(`  ⏭️  Patients already exist (${existingCount} records), skipping...`);
     return;
   }
   
-  const insertStmt = db.prepare(`
-    INSERT INTO patients (first_name, last_name, email, phone, date_of_birth, is_active)
-    VALUES (?, ?, ?, ?, ?, 1)
-  `);
-  
-  patientsData.forEach((patient) => {
-    insertStmt.run(
+  for (const patient of patientsData) {
+    await pool.query(`
+      INSERT INTO patients (first_name, last_name, email, phone, date_of_birth, is_active)
+      VALUES ($1, $2, $3, $4, $5, 1)
+    `, [
       patient.first_name,
       patient.last_name,
       patient.email,
       patient.phone,
       patient.date_of_birth
-    );
-  });
+    ]);
+  }
   
   console.log(`  ✅ Inserted ${patientsData.length} sample patients`);
 }
 
-function linkStaffToProcedures() {
+async function linkStaffToProcedures() {
   console.log('🔗 Linking staff to procedures...');
   
-  const existingLinks = db.prepare('SELECT COUNT(*) as count FROM staff_procedures').get().count;
+  const { rows: linkRows } = await pool.query('SELECT COUNT(*) as count FROM staff_procedures');
+  const existingLinks = parseInt(linkRows[0].count);
   if (existingLinks > 0) {
     console.log(`  ⏭️  Staff-procedure links already exist (${existingLinks} records), skipping...`);
     return;
   }
   
-  const staffList = db.prepare('SELECT id, specialization FROM staff').all();
-  const procedures = db.prepare('SELECT id, category FROM procedures').all();
-  
-  const insertLink = db.prepare('INSERT OR IGNORE INTO staff_procedures (staff_id, procedure_id) VALUES (?, ?)');
+  const { rows: staffList } = await pool.query('SELECT id, specialization FROM staff');
+  const { rows: procedures } = await pool.query('SELECT id, category FROM procedures');
   
   let linkCount = 0;
   
@@ -310,15 +306,18 @@ function linkStaffToProcedures() {
     'Orthopedics': ['Ortopedia'],
   };
   
-  staffList.forEach((staff) => {
+  for (const staff of staffList) {
     const categories = specializationToCategory[staff.specialization] || [];
-    procedures.forEach((proc) => {
+    for (const proc of procedures) {
       if (categories.includes(proc.category)) {
-        insertLink.run(staff.id, proc.id);
+        await pool.query(
+          'INSERT INTO staff_procedures (staff_id, procedure_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+          [staff.id, proc.id]
+        );
         linkCount++;
       }
-    });
-  });
+    }
+  }
   
   console.log(`  ✅ Created ${linkCount} staff-procedure links`);
 }
@@ -327,23 +326,25 @@ function linkStaffToProcedures() {
 // RUN SEED
 // ============================================
 
-try {
-  console.log('\n========================================');
-  console.log('  AMC Database Seed Script');
-  console.log('========================================\n');
-  
-  seedStaff();
-  seedProcedures();
-  seedPatients();
-  linkStaffToProcedures();
-  
-  console.log('\n========================================');
-  console.log('  ✅ Seed completed successfully!');
-  console.log('========================================\n');
-  
-} catch (error) {
-  console.error('\n❌ Seed failed:', error.message);
-  process.exit(1);
-} finally {
-  db.close();
-}
+(async () => {
+  try {
+    console.log('\n========================================');
+    console.log('  AMC Database Seed Script');
+    console.log('========================================\n');
+    
+    await seedStaff();
+    await seedProcedures();
+    await seedPatients();
+    await linkStaffToProcedures();
+    
+    console.log('\n========================================');
+    console.log('  ✅ Seed completed successfully!');
+    console.log('========================================\n');
+    
+  } catch (error) {
+    console.error('\n❌ Seed failed:', error.message);
+    process.exit(1);
+  } finally {
+    await pool.end();
+  }
+})();

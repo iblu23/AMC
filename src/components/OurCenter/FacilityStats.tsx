@@ -23,7 +23,7 @@ const FacilityStats = () => {
     );
 
     return (
-        <section>
+        <section data-bp="facility-stats">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                     {facilityStats.map((stat, idx) => (

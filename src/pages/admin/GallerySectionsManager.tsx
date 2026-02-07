@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { adminApi } from '../../services/adminApi';
-import type { GallerySection, GallerySectionPhoto } from '../../services/adminApi';
+import { adminApi, type GallerySection, type GallerySectionPhoto } from '../../services/adminApi';
 import { Upload, Trash2, ChevronDown, ChevronUp, GripVertical, Image as ImageIcon } from 'lucide-react';
 import SectionBackgroundsManager from './SectionBackgroundsManager';
 

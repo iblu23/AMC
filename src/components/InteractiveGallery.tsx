@@ -18,11 +18,15 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
     const touchStartX = useRef<number>(0);
     const touchEndX = useRef<number>(0);
 
-    // Get first 6 images from gallery
-    const images = interiorPhotos.slice(0, 6).map((photo, index) => ({
-        title: `AMC Gallery ${index + 1}`,
+    // Get all images from gallery
+    const images = interiorPhotos.map((photo, index) => ({
+        title: photo.alt_text || `AMC Gallery ${index + 1}`,
         url: photo.url.startsWith('/') ? photo.url : `/${photo.url}`
     }));
+
+    // Dynamic dot sizes to prevent overflow
+    const dotRadius = images.length > 12 ? 5 : 7;
+    const dotGap = images.length > 12 ? 8 : 10;
 
     const onClick = (index: number) => {
         if (!disabled) setOpened(index);
@@ -47,7 +51,7 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
         const rect = e.currentTarget.getBoundingClientRect();
         const clickX = e.clientX - rect.left;
         const containerWidth = rect.width;
-        
+
         if (clickX < containerWidth / 2) {
             prev();
         } else {
@@ -67,7 +71,7 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
         if (disabled) return;
         const swipeThreshold = 50;
         const swipeDistance = touchStartX.current - touchEndX.current;
-        
+
         if (Math.abs(swipeDistance) > swipeThreshold) {
             if (swipeDistance > 0) {
                 next();
@@ -75,7 +79,7 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
                 prev();
             }
         }
-        
+
         touchStartX.current = 0;
         touchEndX.current = 0;
     };
@@ -102,18 +106,9 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
                 
                 .interactive-gallery-container {
                     position: relative;
-                    width: 80vmin;
-                    height: 80vmin;
-                    max-height: 600px;
-                    max-width: 600px;
+                    width: 100%;
+                    height: 100%;
                     overflow: hidden;
-                    border-radius: 20px;
-                    font-family: 'Courier Prime', monospace;
-                    background: linear-gradient(0deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05)),
-                                linear-gradient(120deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.02));
-                    backdrop-filter: blur(10px);
-                    -webkit-backdrop-filter: blur(10px);
-                    border: 1px solid rgba(255, 255, 255, 0.2);
                 }
                 
                 .interactive-gallery-shadow {
@@ -192,9 +187,9 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
                     }
                 }
             `}</style>
-            
-            <div 
-                className="interactive-gallery-container interactive-gallery-shadow"
+
+            <div
+                className="interactive-gallery-container"
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 onTouchEnd={handleTouchEnd}
@@ -209,19 +204,21 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
                             open={opened === i}
                             inPlace={inPlace === i}
                             onInPlace={onInPlace}
+                            dotRadius={dotRadius}
+                            dotGap={dotGap}
                         />
                     </div>
                 ))}
                 <div className="gallery-tabs">
-                    <GalleryTabs images={images} onSelect={onClick} />
+                    <GalleryTabs images={images} onSelect={onClick} dotRadius={dotRadius} dotGap={dotGap} />
                 </div>
-                <div 
-                    className="gallery-click-zone left" 
+                <div
+                    className="gallery-click-zone left"
                     onClick={handleClickZone}
                     aria-label="Previous image"
                 />
-                <div 
-                    className="gallery-click-zone right" 
+                <div
+                    className="gallery-click-zone right"
                     onClick={handleClickZone}
                     aria-label="Next image"
                 />
@@ -238,23 +235,25 @@ interface GalleryImageProps {
     id: number;
     onInPlace: (id: number) => void;
     total: number;
+    dotRadius: number;
+    dotGap: number;
 }
 
-const GalleryImage: React.FC<GalleryImageProps> = ({ url, open, inPlace, id, onInPlace, total }) => {
+const GalleryImage: React.FC<GalleryImageProps> = ({ url, open, inPlace, id, onInPlace, total, dotRadius, dotGap }) => {
     const [firstLoad, setFirstLoad] = useState(true);
     const clipRef = useRef<SVGCircleElement>(null);
     const borderRef = useRef<SVGCircleElement>(null);
 
-    const gap = 10;
-    const circle = 7;
+    const gap = dotGap;
+    const circle = dotRadius;
     const defaults = { transformOrigin: 'center center' };
     const duration = 0.4;
     const width = 400;
     const height = 400;
     const scale = 700;
 
-    let bigSize = circle * scale;
-    let overlap = 0;
+    const bigSize = circle * scale;
+    const overlap = 0;
 
     const getPosSmall = () => ({
         x: width / 2 - ((total * ((circle * 2) + gap) - gap) / 2) + (id * ((circle * 2) + gap)),
@@ -278,10 +277,10 @@ const GalleryImage: React.FC<GalleryImageProps> = ({ url, open, inPlace, id, onI
             gsap.set(borderRef.current, { ...defaults, ...getPosSmall() });
         }
         if (clipRef.current) {
-            let flipDuration = firstLoad ? 0 : duration;
-            let upDuration = firstLoad ? 0 : 0.2;
-            let bounceDuration = firstLoad ? 0.01 : 1;
-            let delay = firstLoad ? 0 : flipDuration + upDuration;
+            const flipDuration = firstLoad ? 0 : duration;
+            const upDuration = firstLoad ? 0 : 0.2;
+            const bounceDuration = firstLoad ? 0.01 : 1;
+            const delay = firstLoad ? 0 : flipDuration + upDuration;
 
             if (open) {
                 gsap.timeline()
@@ -319,11 +318,13 @@ const GalleryImage: React.FC<GalleryImageProps> = ({ url, open, inPlace, id, onI
 interface GalleryTabsProps {
     images: Array<{ url: string }>;
     onSelect: (index: number) => void;
+    dotRadius: number;
+    dotGap: number;
 }
 
-const GalleryTabs: React.FC<GalleryTabsProps> = ({ images, onSelect }) => {
-    const gap = 10;
-    const circle = 7;
+const GalleryTabs: React.FC<GalleryTabsProps> = ({ images, onSelect, dotRadius, dotGap }) => {
+    const gap = dotGap;
+    const circle = dotRadius;
     const width = 400;
     const height = 400;
 

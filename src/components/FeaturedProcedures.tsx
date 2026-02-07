@@ -52,19 +52,19 @@ const FeaturedProcedures = () => {
                         <div className="space-y-3">
                             <DecorativeLine variant="primary" delay={0.2} />
 
-                            <h2 className="text-xs sm:text-sm font-medium text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]">
+                            <h2 className="text-xs sm:text-sm font-medium text-muted-foreground uppercase tracking-[0.25em] sm:tracking-[0.3em]">
                                 {t('home.recommended.tag')}
                             </h2>
 
-                            <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-600 dark:text-slate-400 tracking-tight leading-[1.15] group-hover:scale-[1.02] transition-transform duration-300">
+                            <h3 className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground tracking-tight leading-[1.15] group-hover:scale-[1.02] transition-transform duration-300">
                                 {t('home.recommended.title.regular')}{' '}
-                                <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                     {t('home.recommended.title.highlight')}
                                 </span>
                             </h3>
 
                             <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
-                                <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
+                                <span className="text-muted-foreground drop-shadow-sm font-medium">
                                     {t('home.recommended.subtitle')}
                                 </span>
                             </p>
@@ -102,10 +102,10 @@ const FeaturedProcedures = () => {
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
                                 </div>
                                 <div className="p-4 sm:p-6">
-                                    <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-slate-600 dark:text-slate-400 mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
+                                    <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-foreground mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
                                         {procedure.name}
                                     </h4>
-                                    <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
+                                    <p className="text-muted-foreground text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
                                         {procedure.description ||
                                             t('home.recommended.defaultDescription')}
                                     </p>

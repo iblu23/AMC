@@ -436,7 +436,7 @@ export function generateTailwindExtensionInline(theme: ThemeConfig, hslToHex: (c
     `        navbar: '${theme.components.navbar.blur}px',`,
     '      },',
     '      borderRadius: {',
-    `        card: '12px',`,
+    '        card: \'12px\',',
     '      },',
     '      boxShadow: {',
     `        'card-barrier': '0 10px ${theme.components.cards.barrierShadow.blur}px ${theme.components.cards.barrierShadow.spread}px rgba(0,0,0,0.4)',`,

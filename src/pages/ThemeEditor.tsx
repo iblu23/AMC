@@ -1,24 +1,26 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useRef, useCallback, useEffect, lazy, Suspense } from 'react';
 import { useThemeConfig } from '@/contexts/ThemeConfigContext';
-import ColorPalettePanel from '@/components/theme-editor/ColorPalettePanel';
-import SurfacePanelEditor from '@/components/theme-editor/SurfacePanelEditor';
-import TypographyPanel from '@/components/theme-editor/TypographyPanel';
-import ComponentScopingPanel from '@/components/theme-editor/ComponentScopingPanel';
-import StatefulColorsPanel from '@/components/theme-editor/StatefulColorsPanel';
-import PremiumBackgroundPanel from '@/components/theme-editor/PremiumBackgroundPanel';
-import BackgroundEffectsPanel from '@/components/theme-editor/BackgroundEffectsPanel';
-import EnvironmentEngine from '@/components/theme-editor/EnvironmentEngine';
-import FontSettingsPanel from '@/components/theme-editor/FontSettingsPanel';
-import GlobalPaletteManager from '@/components/theme-editor/GlobalPaletteManager';
-import EffectEnginePanel from '@/components/theme-editor/EffectEnginePanel';
-import IframePreview from '@/components/theme-editor/preview/IframePreview';
-import LayoutShufflerPanel from '@/components/theme-editor/LayoutShufflerPanel';
-import TypographyScaleEngine from '@/components/theme-editor/TypographyScaleEngine';
-import AnimationSuitePanel from '@/components/theme-editor/AnimationSuitePanel';
-import ContentAndFiltersPanel from '@/components/theme-editor/ContentAndFiltersPanel';
-import DeveloperEscapeHatch from '@/components/theme-editor/DeveloperEscapeHatch';
-import PrecisionDesignPanel from '@/components/theme-editor/PrecisionDesignPanel';
-import PageSectionOrchestrator from '@/components/theme-editor/PageSectionOrchestrator';
+
+// Lazy load theme editor panels for optimal code splitting
+const ColorPalettePanel = lazy(() => import('@/components/theme-editor/ColorPalettePanel'));
+const SurfacePanelEditor = lazy(() => import('@/components/theme-editor/SurfacePanelEditor'));
+const TypographyPanel = lazy(() => import('@/components/theme-editor/TypographyPanel'));
+const ComponentScopingPanel = lazy(() => import('@/components/theme-editor/ComponentScopingPanel'));
+const StatefulColorsPanel = lazy(() => import('@/components/theme-editor/StatefulColorsPanel'));
+const PremiumBackgroundPanel = lazy(() => import('@/components/theme-editor/PremiumBackgroundPanel'));
+const BackgroundEffectsPanel = lazy(() => import('@/components/theme-editor/BackgroundEffectsPanel'));
+const EnvironmentEngine = lazy(() => import('@/components/theme-editor/EnvironmentEngine'));
+const FontSettingsPanel = lazy(() => import('@/components/theme-editor/FontSettingsPanel'));
+const GlobalPaletteManager = lazy(() => import('@/components/theme-editor/GlobalPaletteManager'));
+const EffectEnginePanel = lazy(() => import('@/components/theme-editor/EffectEnginePanel'));
+const IframePreview = lazy(() => import('@/components/theme-editor/preview/IframePreview'));
+const LayoutShufflerPanel = lazy(() => import('@/components/theme-editor/LayoutShufflerPanel'));
+const TypographyScaleEngine = lazy(() => import('@/components/theme-editor/TypographyScaleEngine'));
+const AnimationSuitePanel = lazy(() => import('@/components/theme-editor/AnimationSuitePanel'));
+const ContentAndFiltersPanel = lazy(() => import('@/components/theme-editor/ContentAndFiltersPanel'));
+const DeveloperEscapeHatch = lazy(() => import('@/components/theme-editor/DeveloperEscapeHatch'));
+const PrecisionDesignPanel = lazy(() => import('@/components/theme-editor/PrecisionDesignPanel'));
+const PageSectionOrchestrator = lazy(() => import('@/components/theme-editor/PageSectionOrchestrator'));
 import type { ExportFormat } from '@/types/theme';
 import {
   Download,
@@ -92,7 +94,7 @@ export default function ThemeEditor() {
       // On unmount, discard draft changes (user must explicitly Apply)
       exitEditMode(true);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+     
   }, []);
   const [showSaveDialog, setShowSaveDialog] = useState(false);
   const [savePresetId, setSavePresetId] = useState('');
@@ -521,24 +523,30 @@ export default function ThemeEditor() {
 
             {/* Panel Content */}
             <div className="flex-1 overflow-y-auto p-3 space-y-3 scrollbar-thin">
-              {activeTab === 'orchestrator' && <PageSectionOrchestrator />}
-              {activeTab === 'precision' && <PrecisionDesignPanel />}
-              {activeTab === 'palette' && <GlobalPaletteManager />}
-              {activeTab === 'effects' && <EffectEnginePanel />}
-              {activeTab === 'colors' && <ColorPalettePanel />}
-              {activeTab === 'surfaces' && <SurfacePanelEditor />}
-              {activeTab === 'environment' && <EnvironmentEngine />}
-              {activeTab === 'backgrounds' && <BackgroundEffectsPanel />}
-              {activeTab === 'typography' && <TypographyPanel />}
-              {activeTab === 'fonts' && <FontSettingsPanel />}
-              {activeTab === 'components' && <ComponentScopingPanel />}
-              {activeTab === 'states' && <StatefulColorsPanel />}
-              {activeTab === '3d' && <PremiumBackgroundPanel />}
-              {activeTab === 'layout' && <LayoutShufflerPanel />}
-              {activeTab === 'typo-scale' && <TypographyScaleEngine />}
-              {activeTab === 'animation' && <AnimationSuitePanel />}
-              {activeTab === 'content' && <ContentAndFiltersPanel />}
-              {activeTab === 'devtools' && <DeveloperEscapeHatch />}
+              <Suspense fallback={
+                <div className="flex items-center justify-center h-64">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+                </div>
+              }>
+                {activeTab === 'orchestrator' && <PageSectionOrchestrator />}
+                {activeTab === 'precision' && <PrecisionDesignPanel />}
+                {activeTab === 'palette' && <GlobalPaletteManager />}
+                {activeTab === 'effects' && <EffectEnginePanel />}
+                {activeTab === 'colors' && <ColorPalettePanel />}
+                {activeTab === 'surfaces' && <SurfacePanelEditor />}
+                {activeTab === 'environment' && <EnvironmentEngine />}
+                {activeTab === 'backgrounds' && <BackgroundEffectsPanel />}
+                {activeTab === 'typography' && <TypographyPanel />}
+                {activeTab === 'fonts' && <FontSettingsPanel />}
+                {activeTab === 'components' && <ComponentScopingPanel />}
+                {activeTab === 'states' && <StatefulColorsPanel />}
+                {activeTab === '3d' && <PremiumBackgroundPanel />}
+                {activeTab === 'layout' && <LayoutShufflerPanel />}
+                {activeTab === 'typo-scale' && <TypographyScaleEngine />}
+                {activeTab === 'animation' && <AnimationSuitePanel />}
+                {activeTab === 'content' && <ContentAndFiltersPanel />}
+                {activeTab === 'devtools' && <DeveloperEscapeHatch />}
+              </Suspense>
             </div>
 
             {/* Theme Info */}
@@ -567,7 +575,13 @@ export default function ThemeEditor() {
         {/* Right: Live Preview */}
         <div className="flex-1 flex flex-col min-w-0">
           <div className="flex-1 p-3 overflow-hidden">
-            <IframePreview />
+            <Suspense fallback={
+              <div className="flex items-center justify-center h-full">
+                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
+              </div>
+            }>
+              <IframePreview />
+            </Suspense>
           </div>
         </div>
       </div>

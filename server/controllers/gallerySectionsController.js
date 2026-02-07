@@ -6,16 +6,16 @@ import sharp from 'sharp';
  * Get all gallery sections with photo counts
  * GET /api/gallery-sections
  */
-export const getAllSections = (req, res) => {
+export const getAllSections = async (req, res) => {
   try {
-    const sections = db.prepare(`
+    const { rows } = await db.query(`
       SELECT gs.*, 
         (SELECT COUNT(*) FROM gallery_section_photos gsp WHERE gsp.section_key = gs.section_key) as photo_count
       FROM gallery_sections gs
       ORDER BY gs.order_index ASC
-    `).all();
+    `);
 
-    res.json({ success: true, data: sections });
+    res.json({ success: true, data: rows });
   } catch (error) {
     console.error('Error fetching gallery sections:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch gallery sections' });
@@ -26,20 +26,21 @@ export const getAllSections = (req, res) => {
  * Get a single section with all its photos
  * GET /api/gallery-sections/:sectionKey
  */
-export const getSection = (req, res) => {
+export const getSection = async (req, res) => {
   try {
     const { sectionKey } = req.params;
 
-    const section = db.prepare('SELECT * FROM gallery_sections WHERE section_key = ?').get(sectionKey);
-    if (!section) {
+    const { rows: sectionRows } = await db.query('SELECT * FROM gallery_sections WHERE section_key = $1', [sectionKey]);
+    if (!sectionRows[0]) {
       return res.status(404).json({ success: false, error: 'Section not found' });
     }
 
-    const photos = db.prepare(
-      'SELECT * FROM gallery_section_photos WHERE section_key = ? ORDER BY order_index ASC, created_at DESC'
-    ).all(sectionKey);
+    const { rows: photos } = await db.query(
+      'SELECT * FROM gallery_section_photos WHERE section_key = $1 ORDER BY order_index ASC, created_at DESC',
+      [sectionKey]
+    );
 
-    res.json({ success: true, data: { ...section, photos } });
+    res.json({ success: true, data: { ...sectionRows[0], photos } });
   } catch (error) {
     console.error('Error fetching gallery section:', error);
     res.status(500).json({ success: false, error: 'Failed to fetch gallery section' });
@@ -50,18 +51,19 @@ export const getSection = (req, res) => {
  * Get photos for a specific section
  * GET /api/gallery-sections/:sectionKey/photos
  */
-export const getSectionPhotos = (req, res) => {
+export const getSectionPhotos = async (req, res) => {
   try {
     const { sectionKey } = req.params;
 
-    const section = db.prepare('SELECT * FROM gallery_sections WHERE section_key = ?').get(sectionKey);
-    if (!section) {
+    const { rows: sectionRows } = await db.query('SELECT * FROM gallery_sections WHERE section_key = $1', [sectionKey]);
+    if (!sectionRows[0]) {
       return res.status(404).json({ success: false, error: 'Section not found' });
     }
 
-    const photos = db.prepare(
-      'SELECT * FROM gallery_section_photos WHERE section_key = ? ORDER BY order_index ASC, created_at DESC'
-    ).all(sectionKey);
+    const { rows: photos } = await db.query(
+      'SELECT * FROM gallery_section_photos WHERE section_key = $1 ORDER BY order_index ASC, created_at DESC',
+      [sectionKey]
+    );
 
     res.json({ success: true, data: photos });
   } catch (error) {
@@ -78,8 +80,8 @@ export const uploadSectionPhotos = async (req, res) => {
   try {
     const { sectionKey } = req.params;
 
-    const section = db.prepare('SELECT * FROM gallery_sections WHERE section_key = ?').get(sectionKey);
-    if (!section) {
+    const { rows: sectionRows } = await db.query('SELECT * FROM gallery_sections WHERE section_key = $1', [sectionKey]);
+    if (!sectionRows[0]) {
       return res.status(404).json({ success: false, error: 'Section not found' });
     }
 
@@ -93,9 +95,11 @@ export const uploadSectionPhotos = async (req, res) => {
     const uploadedPhotos = [];
 
     // Get current max order_index
-    const maxOrder = db.prepare(
-      'SELECT COALESCE(MAX(order_index), -1) as max_order FROM gallery_section_photos WHERE section_key = ?'
-    ).get(sectionKey).max_order;
+    const { rows: maxRows } = await db.query(
+      'SELECT COALESCE(MAX(order_index), -1) as max_order FROM gallery_section_photos WHERE section_key = $1',
+      [sectionKey]
+    );
+    const maxOrder = maxRows[0].max_order;
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
@@ -112,10 +116,10 @@ export const uploadSectionPhotos = async (req, res) => {
 
       const url = getFileUrl(file.filename, categoryFolder);
 
-      const result = db.prepare(`
+      const { rows } = await db.query(`
         INSERT INTO gallery_section_photos (section_key, filename, original_name, url, alt_text, order_index, size, mime_type, width, height)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `).run(
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *
+      `, [
         sectionKey,
         file.filename,
         file.originalname,
@@ -126,10 +130,9 @@ export const uploadSectionPhotos = async (req, res) => {
         file.mimetype,
         width || null,
         height || null
-      );
+      ]);
 
-      const newPhoto = db.prepare('SELECT * FROM gallery_section_photos WHERE id = ?').get(result.lastInsertRowid);
-      uploadedPhotos.push(newPhoto);
+      uploadedPhotos.push(rows[0]);
     }
 
     res.status(201).json({ success: true, data: uploadedPhotos, count: uploadedPhotos.length });
@@ -143,29 +146,31 @@ export const uploadSectionPhotos = async (req, res) => {
  * Update a photo's metadata (alt_text, order_index)
  * PUT /api/gallery-sections/:sectionKey/photos/:photoId
  */
-export const updateSectionPhoto = (req, res) => {
+export const updateSectionPhoto = async (req, res) => {
   try {
     const { sectionKey, photoId } = req.params;
     const { alt_text, order_index } = req.body;
 
-    const existing = db.prepare(
-      'SELECT * FROM gallery_section_photos WHERE id = ? AND section_key = ?'
-    ).get(photoId, sectionKey);
+    const { rows: existingRows } = await db.query(
+      'SELECT * FROM gallery_section_photos WHERE id = $1 AND section_key = $2',
+      [photoId, sectionKey]
+    );
 
-    if (!existing) {
+    if (!existingRows[0]) {
       return res.status(404).json({ success: false, error: 'Photo not found' });
     }
+    const existing = existingRows[0];
 
-    db.prepare(`
-      UPDATE gallery_section_photos SET alt_text = ?, order_index = ? WHERE id = ?
-    `).run(
+    await db.query(`
+      UPDATE gallery_section_photos SET alt_text = $1, order_index = $2 WHERE id = $3
+    `, [
       alt_text !== undefined ? alt_text : existing.alt_text,
       order_index !== undefined ? order_index : existing.order_index,
       photoId
-    );
+    ]);
 
-    const updated = db.prepare('SELECT * FROM gallery_section_photos WHERE id = ?').get(photoId);
-    res.json({ success: true, data: updated });
+    const { rows } = await db.query('SELECT * FROM gallery_section_photos WHERE id = $1', [photoId]);
+    res.json({ success: true, data: rows[0] });
   } catch (error) {
     console.error('Error updating section photo:', error);
     res.status(500).json({ success: false, error: 'Failed to update section photo' });
@@ -176,23 +181,24 @@ export const updateSectionPhoto = (req, res) => {
  * Delete a photo from a gallery section
  * DELETE /api/gallery-sections/:sectionKey/photos/:photoId
  */
-export const deleteSectionPhoto = (req, res) => {
+export const deleteSectionPhoto = async (req, res) => {
   try {
     const { sectionKey, photoId } = req.params;
 
-    const existing = db.prepare(
-      'SELECT * FROM gallery_section_photos WHERE id = ? AND section_key = ?'
-    ).get(photoId, sectionKey);
+    const { rows } = await db.query(
+      'SELECT * FROM gallery_section_photos WHERE id = $1 AND section_key = $2',
+      [photoId, sectionKey]
+    );
 
-    if (!existing) {
+    if (!rows[0]) {
       return res.status(404).json({ success: false, error: 'Photo not found' });
     }
 
     // Delete file from disk
-    const filePath = `gallery-sections/${sectionKey}/${existing.filename}`;
+    const filePath = `gallery-sections/${sectionKey}/${rows[0].filename}`;
     deleteFile(filePath);
 
-    db.prepare('DELETE FROM gallery_section_photos WHERE id = ?').run(photoId);
+    await db.query('DELETE FROM gallery_section_photos WHERE id = $1', [photoId]);
     res.json({ success: true, message: 'Photo deleted successfully' });
   } catch (error) {
     console.error('Error deleting section photo:', error);
@@ -204,7 +210,7 @@ export const deleteSectionPhoto = (req, res) => {
  * Reorder photos within a section
  * PATCH /api/gallery-sections/:sectionKey/photos/reorder
  */
-export const reorderSectionPhotos = (req, res) => {
+export const reorderSectionPhotos = async (req, res) => {
   try {
     const { sectionKey } = req.params;
     const { photo_ids } = req.body;
@@ -213,21 +219,27 @@ export const reorderSectionPhotos = (req, res) => {
       return res.status(400).json({ success: false, error: 'photo_ids must be an array' });
     }
 
-    const updateStmt = db.prepare(
-      'UPDATE gallery_section_photos SET order_index = ? WHERE id = ? AND section_key = ?'
+    const client = await db.connect();
+    try {
+      await client.query('BEGIN');
+      for (let index = 0; index < photo_ids.length; index++) {
+        await client.query(
+          'UPDATE gallery_section_photos SET order_index = $1 WHERE id = $2 AND section_key = $3',
+          [index, photo_ids[index], sectionKey]
+        );
+      }
+      await client.query('COMMIT');
+    } catch (txErr) {
+      await client.query('ROLLBACK');
+      throw txErr;
+    } finally {
+      client.release();
+    }
+
+    const { rows: photos } = await db.query(
+      'SELECT * FROM gallery_section_photos WHERE section_key = $1 ORDER BY order_index ASC',
+      [sectionKey]
     );
-
-    const reorder = db.transaction(() => {
-      photo_ids.forEach((id, index) => {
-        updateStmt.run(index, id, sectionKey);
-      });
-    });
-
-    reorder();
-
-    const photos = db.prepare(
-      'SELECT * FROM gallery_section_photos WHERE section_key = ? ORDER BY order_index ASC'
-    ).all(sectionKey);
 
     res.json({ success: true, data: photos });
   } catch (error) {
@@ -240,7 +252,7 @@ export const reorderSectionPhotos = (req, res) => {
  * Create a new gallery section
  * POST /api/gallery-sections
  */
-export const createSection = (req, res) => {
+export const createSection = async (req, res) => {
   try {
     const { section_key, title, description, order_index = 0 } = req.body;
 
@@ -249,18 +261,17 @@ export const createSection = (req, res) => {
     }
 
     // Check if section already exists
-    const existing = db.prepare('SELECT * FROM gallery_sections WHERE section_key = ?').get(section_key);
-    if (existing) {
+    const { rows: existingRows } = await db.query('SELECT * FROM gallery_sections WHERE section_key = $1', [section_key]);
+    if (existingRows[0]) {
       return res.status(409).json({ success: false, error: 'Section already exists' });
     }
 
-    const result = db.prepare(`
+    const { rows } = await db.query(`
       INSERT INTO gallery_sections (section_key, title, description, order_index, is_active)
-      VALUES (?, ?, ?, ?, 1)
-    `).run(section_key, title, description, order_index);
+      VALUES ($1, $2, $3, $4, 1) RETURNING *
+    `, [section_key, title, description, order_index]);
 
-    const newSection = db.prepare('SELECT * FROM gallery_sections WHERE id = ?').get(result.lastInsertRowid);
-    res.status(201).json({ success: true, data: newSection });
+    res.status(201).json({ success: true, data: rows[0] });
   } catch (error) {
     console.error('Error creating section:', error);
     res.status(500).json({ success: false, error: 'Failed to create section' });
@@ -271,29 +282,30 @@ export const createSection = (req, res) => {
  * Update section metadata (title, description)
  * PUT /api/gallery-sections/:sectionKey
  */
-export const updateSection = (req, res) => {
+export const updateSection = async (req, res) => {
   try {
     const { sectionKey } = req.params;
     const { title, description, is_active } = req.body;
 
-    const existing = db.prepare('SELECT * FROM gallery_sections WHERE section_key = ?').get(sectionKey);
+    const { rows: existingRows } = await db.query('SELECT * FROM gallery_sections WHERE section_key = $1', [sectionKey]);
+    const existing = existingRows[0];
     if (!existing) {
       return res.status(404).json({ success: false, error: 'Section not found' });
     }
 
-    db.prepare(`
+    await db.query(`
       UPDATE gallery_sections 
-      SET title = ?, description = ?, is_active = ?, updated_at = CURRENT_TIMESTAMP 
-      WHERE section_key = ?
-    `).run(
+      SET title = $1, description = $2, is_active = $3, updated_at = CURRENT_TIMESTAMP 
+      WHERE section_key = $4
+    `, [
       title !== undefined ? title : existing.title,
       description !== undefined ? description : existing.description,
       is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active,
       sectionKey
-    );
+    ]);
 
-    const updated = db.prepare('SELECT * FROM gallery_sections WHERE section_key = ?').get(sectionKey);
-    res.json({ success: true, data: updated });
+    const { rows } = await db.query('SELECT * FROM gallery_sections WHERE section_key = $1', [sectionKey]);
+    res.json({ success: true, data: rows[0] });
   } catch (error) {
     console.error('Error updating section:', error);
     res.status(500).json({ success: false, error: 'Failed to update section' });

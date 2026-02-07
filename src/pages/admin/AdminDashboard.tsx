@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import { adminApi } from '../../services/adminApi';
 import {
     LayoutDashboard,
@@ -14,19 +14,21 @@ import {
     Type,
 } from 'lucide-react';
 
-// Sub-components
+// Shell always loaded
 import AdminLayout from '../../components/AdminLayout';
-import Dashboard from './Dashboard';
-import StaffManager from './StaffManager';
-import NewsManager from './NewsManager';
-import ImageManager from './ImageManager';
-import BookingManager from './BookingManager';
-import ServiceManager from './ServiceManager';
-import PriceManager from './PriceManager';
-import ProceduresManager from './ProceduresManager';
-import PatientsManager from './PatientsManager';
-import FontManager from './FontManager';
-import GallerySectionsManager from './GallerySectionsManager';
+
+// Lazy load all admin tabs — only the active tab's chunk is loaded
+const Dashboard = lazy(() => import('./Dashboard'));
+const StaffManager = lazy(() => import('./StaffManager'));
+const NewsManager = lazy(() => import('./NewsManager'));
+const ImageManager = lazy(() => import('./ImageManager'));
+const BookingManager = lazy(() => import('./BookingManager'));
+const ServiceManager = lazy(() => import('./ServiceManager'));
+const PriceManager = lazy(() => import('./PriceManager'));
+const ProceduresManager = lazy(() => import('./ProceduresManager'));
+const PatientsManager = lazy(() => import('./PatientsManager'));
+const FontManager = lazy(() => import('./FontManager'));
+const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 
 type TabType =
     | 'dashboard'
@@ -292,17 +294,19 @@ export default function AdminDashboard() {
 
                 {/* Main Content */}
                 <main className="flex-1 p-8 overflow-auto">
-                    {activeTab === 'dashboard' && <Dashboard stats={stats} />}
-                    {activeTab === 'staff' && <StaffManager />}
-                    {activeTab === 'news' && <NewsManager />}
-                    {activeTab === 'images' && <ImageManager />}
-                    {activeTab === 'bookings' && <BookingManager />}
-                    {activeTab === 'services' && <ServiceManager />}
-                    {activeTab === 'prices' && <PriceManager />}
-                    {activeTab === 'procedures' && <ProceduresManager />}
-                    {activeTab === 'patients' && <PatientsManager />}
-                    {activeTab === 'fonts' && <FontManager />}
-                    {activeTab === 'gallery-sections' && <GallerySectionsManager />}
+                    <Suspense fallback={<div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" /></div>}>
+                        {activeTab === 'dashboard' && <Dashboard stats={stats} />}
+                        {activeTab === 'staff' && <StaffManager />}
+                        {activeTab === 'news' && <NewsManager />}
+                        {activeTab === 'images' && <ImageManager />}
+                        {activeTab === 'bookings' && <BookingManager />}
+                        {activeTab === 'services' && <ServiceManager />}
+                        {activeTab === 'prices' && <PriceManager />}
+                        {activeTab === 'procedures' && <ProceduresManager />}
+                        {activeTab === 'patients' && <PatientsManager />}
+                        {activeTab === 'fonts' && <FontManager />}
+                        {activeTab === 'gallery-sections' && <GallerySectionsManager />}
+                    </Suspense>
                 </main>
             </div>
         </AdminLayout>

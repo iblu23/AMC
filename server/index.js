@@ -55,6 +55,12 @@ app.use((req, res, next) => {
 // Primary API Router
 app.use('/api', apiRoutes);
 
+// Serve static files from public directory
+app.use('/images', express.static(path.join(__dirname, '..', 'public', 'images')));
+app.use('/icons', express.static(path.join(__dirname, '..', 'public', 'icons')));
+app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads')));
+app.use('/media', express.static(path.join(__dirname, '..', 'public', 'media')));
+
 // Health check endpoint (explicitly public)
 app.get('/health', publicRoute, enforceAuth, (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

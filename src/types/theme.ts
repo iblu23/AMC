@@ -210,6 +210,38 @@ export interface GradientGlowConfig {
   spread: number;     // px, defaults to 8
 }
 
+// Hero Glass Panel layout configuration
+export interface HeroGlassPanelConfig {
+  radius: number;         // px, defaults to 20
+  maxWidth: number;       // px, defaults to 1600
+  minHeight: number;      // px, defaults to 0
+  padding: number;        // px, defaults to 24
+}
+
+// Absolute positioning and sizing for drag-resize system
+export interface ElementPosition {
+  x: number;          // px from left
+  y: number;          // px from top
+  width: number;      // px
+  height: number;     // px
+  locked?: boolean;   // prevent accidental moves
+  section?: string;   // parent section ID for cross-section drag
+}
+
+// Hero section layout dimensions (carousel, LC panel, text containers)
+export interface HeroLayoutConfig {
+  carouselMaxWidth?: number;     // px, defaults to 1024 (4xl)
+  carouselAspectRatio?: string;  // defaults to '16/7'
+  lcPanelMaxWidth?: number;      // px, defaults to 1024
+  lcPanelMinHeight?: number;     // px, defaults to 0
+  headlineMaxWidth?: number;     // px, defaults to 900
+  descriptionMaxWidth?: number;  // px, defaults to 800
+  // Absolute positioning for drag-resize mode
+  glassPanelPosition?: ElementPosition;
+  carouselPosition?: ElementPosition;
+  lcPanelPosition?: ElementPosition;
+}
+
 // Complete theme configuration
 export interface ThemeConfig {
   id: string;
@@ -228,6 +260,8 @@ export interface ThemeConfig {
   extendedPalette?: ExtendedColorPalette;
   decorativeLines?: DecorativeLineColors;
   gradientGlow?: GradientGlowConfig;
+  heroGlassPanel?: HeroGlassPanelConfig;
+  heroLayout?: HeroLayoutConfig;
 }
 
 // Contrast check result

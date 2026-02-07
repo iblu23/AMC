@@ -7,15 +7,20 @@ const baseStateful: ThemeConfig['stateful'] = {
 };
 
 // Default 3D premium background (warm AMC palette)
+// Default 3D premium background (warm AMC palette matching Hero bottom)
 const basePremiumBg: ThemeConfig['premiumBackground'] = {
-  colorLight: { h: 0, s: 0, l: 100 },
-  colorMid: { h: 28, s: 18, l: 86 },
-  colorDark: { h: 28, s: 16, l: 56 },
-  colorWarm: { h: 25, s: 22, l: 62 },
+  // Amber-50 base (Light)
+  colorLight: { h: 48, s: 100, l: 96 },
+  // Warm Beige (Mid)
+  colorMid: { h: 35, s: 60, l: 85 },
+  // Amber-900 (Dark Accent)
+  colorDark: { h: 22, s: 78, l: 26 },
+  // Golden Amber (Warm Accent)
+  colorWarm: { h: 35, s: 80, l: 70 },
   fallbackGradient: {
-    from: { h: 28, s: 18, l: 84 },
-    via: { h: 25, s: 15, l: 88 },
-    to: { h: 0, s: 0, l: 100 },
+    from: { h: 35, s: 60, l: 85 },
+    via: { h: 40, s: 50, l: 90 },
+    to: { h: 48, s: 100, l: 96 }, // Amber-50
   },
   opacity: 0.7,
 };
@@ -25,7 +30,7 @@ const lightPreset: ThemeConfig = {
   id: 'light',
   name: 'Light',
   description: 'Warm, elegant light theme matching the AMC brand',
-  version: '1.0.0',
+  version: '1.0.1',
   colors: {
     primary: { h: 30, s: 22, l: 63 },
     primaryForeground: { h: 0, s: 0, l: 100 },

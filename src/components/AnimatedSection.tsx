@@ -93,7 +93,7 @@ const AnimatedSection = memo<AnimatedSectionProps>(
         const totalDelay = delay + staggerIndex * staggerDelay;
         const styles = variantStyles[variant];
 
-        const Component = Tag as any;
+        const Component = Tag as React.ElementType;
 
         return (
             <Component

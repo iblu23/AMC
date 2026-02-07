@@ -67,6 +67,11 @@ const ScrollToTop = () => {
             });
         };
         scrollToTop();
+
+        // Prefetch adjacent routes after navigation settles
+        import('./utils/prefetchRoutes').then(({ prefetchAdjacentRoutes }) => {
+            prefetchAdjacentRoutes(pathname);
+        });
     }, [pathname]);
 
     // Scroll to top on initial page load/reload
@@ -199,7 +204,7 @@ function AnimatedRoutes() {
                                 <Route path="/rezerwacja" element={<BookingPage />} />
                                 <Route path="/konsultacja" element={<Consultation />} />
                                 <Route path="/konsultacje" element={<Consultation />} />
-
+                                
                                 {/* Fallback */}
                                 <Route path="*" element={<Home />} />
                             </Routes>

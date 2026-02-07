@@ -251,7 +251,7 @@ export class VisualStylesEngine {
    * Ensure foreground color has sufficient contrast with background
    */
   static ensureReadableContrast(foreground: HSLColor, background: HSLColor, targetRatio: number = 4.5): HSLColor {
-    let adjusted = { ...foreground };
+    const adjusted = { ...foreground };
     let iterations = 0;
     const maxIterations = 20;
 

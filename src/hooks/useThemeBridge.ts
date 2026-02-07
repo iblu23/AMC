@@ -265,7 +265,7 @@ export function useThemeBridge({
       broadcastChannelRef.current.onmessage = (event) => {
         handleMessage({ ...event, origin: window.location.origin } as MessageEvent);
       };
-    } catch (err) {
+    } catch {
       console.log('[ThemeBridge] BroadcastChannel not available, using postMessage only');
     }
 

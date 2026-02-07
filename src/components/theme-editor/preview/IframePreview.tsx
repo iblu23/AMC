@@ -9,7 +9,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useThemeConfig } from '@/contexts/ThemeConfigContext';
 import { useThemeEditorStore } from '@/store/themeEditorStore';
 import type { ThemeBridgeMessage } from '@/hooks/useThemeBridge';
-import { NAVIGATION_ITEMS, buildCSSTargetLookup, type CSSTargetLookupEntry } from '@/data/siteMapHierarchy';
+import { NAVIGATION_ITEMS, SITE_PAGES, buildCSSTargetLookup, type CSSTargetLookupEntry, type SitePage } from '@/data/siteMapHierarchy';
 import {
   injectCSSVariables,
   createThemeBroadcastChannel,
@@ -35,6 +35,7 @@ import {
   Target,
   Eye,
   Crosshair,
+  Layers,
 } from 'lucide-react';
 
 type Viewport = 'desktop' | 'tablet' | 'mobile';
@@ -53,11 +54,105 @@ interface BridgeStatus {
   ackCount: number;
 }
 
+// Inject highlight styles into iframe document (shared by single-select and show-all modes)
+function ensureHighlightStyles(doc: Document) {
+  if (doc.getElementById('orchestrator-highlight-styles')) return;
+  const hlStyle = doc.createElement('style');
+  hlStyle.id = 'orchestrator-highlight-styles';
+  hlStyle.textContent = `
+    .orchestrator-object-highlight {
+      outline: 2px dashed rgba(251,191,36,0.85) !important;
+      outline-offset: 3px !important;
+      background-color: rgba(251,191,36,0.06) !important;
+      transition: outline 0.2s ease, background-color 0.2s ease !important;
+      position: relative !important;
+    }
+    .orchestrator-object-highlight::before {
+      content: attr(data-orch-label);
+      position: absolute;
+      top: -22px;
+      left: 0;
+      z-index: 99998;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      color: #111;
+      background: rgba(251,191,36,0.92);
+      padding: 2px 8px;
+      border-radius: 4px 4px 0 0;
+      white-space: nowrap;
+      pointer-events: none;
+      line-height: 16px;
+      letter-spacing: 0.02em;
+    }
+    .orchestrator-object-highlight::after {
+      content: '';
+      position: absolute;
+      inset: -5px;
+      border: 1px dotted rgba(251,191,36,0.5);
+      border-radius: inherit;
+      pointer-events: none;
+      animation: orch-highlight-pulse 2s ease-in-out infinite;
+    }
+    @keyframes orch-highlight-pulse {
+      0%, 100% { border-color: rgba(251,191,36,0.3); }
+      50% { border-color: rgba(251,191,36,0.7); }
+    }
+    .orchestrator-highlight {
+      outline: 2px solid rgba(139,92,246,0.5) !important;
+      outline-offset: 4px !important;
+    }
+    /* Subtle all-objects highlight — thinner, lower opacity, no pulse */
+    .orchestrator-all-highlight {
+      outline: 1px dashed rgba(139,92,246,0.45) !important;
+      outline-offset: 2px !important;
+      transition: outline 0.2s ease, background-color 0.2s ease !important;
+      position: relative !important;
+    }
+    .orchestrator-all-highlight::before {
+      content: attr(data-orch-label);
+      position: absolute;
+      top: -18px;
+      left: 0;
+      z-index: 99997;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 8px;
+      font-weight: 600;
+      color: #e9d5ff;
+      background: rgba(88,28,135,0.85);
+      padding: 1px 6px;
+      border-radius: 3px 3px 0 0;
+      white-space: nowrap;
+      pointer-events: none;
+      line-height: 14px;
+      letter-spacing: 0.02em;
+    }
+    /* When hovering an all-highlight element, intensify it */
+    .orchestrator-all-highlight:hover {
+      outline: 2px dashed rgba(168,85,247,0.7) !important;
+      outline-offset: 3px !important;
+      background-color: rgba(168,85,247,0.04) !important;
+    }
+    .orchestrator-all-highlight:hover::before {
+      background: rgba(88,28,135,0.95);
+      font-size: 9px;
+      padding: 2px 8px;
+    }
+  `;
+  doc.head.appendChild(hlStyle);
+}
+
 export default function IframePreview() {
   const { theme, draftTheme, isEditMode, isDraftDirty, commitDraftToSite, exitEditMode, enterEditMode } = useThemeConfig();
-  const { showBlueprint } = useThemeEditorStore();
+  const { showBlueprint, setPreviewIframeRef } = useThemeEditorStore();
   const previewTheme = isEditMode ? draftTheme : theme;
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  
+  // Set iframe ref in store for Free-Move & Resize System
+  useEffect(() => {
+    setPreviewIframeRef(iframeRef);
+    return () => setPreviewIframeRef(null);
+  }, [setPreviewIframeRef]);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const [applying, setApplying] = useState(false);
   const [applied, setApplied] = useState(false);
@@ -72,6 +167,60 @@ export default function IframePreview() {
     ackCount: 0,
   });
   const [testResult, setTestResult] = useState<'idle' | 'testing' | 'success' | 'failed'>('idle');
+  const [showAllObjects, setShowAllObjects] = useState(false);
+
+  // Find the SitePage matching the current iframe route
+  const findPageByRoute = useCallback((route: string): SitePage | undefined => {
+    return SITE_PAGES.find(p => p.route === route);
+  }, []);
+
+  // Highlight ALL objects on the current page with subtle markers
+  const highlightAllObjectsForPage = useCallback((route?: string) => {
+    if (!iframeRef.current?.contentDocument) return;
+    const doc = iframeRef.current.contentDocument;
+    const page = findPageByRoute(route ?? currentRoute);
+    if (!page) return;
+
+    // Ensure highlight styles exist (injects both single-select and all-objects styles)
+    ensureHighlightStyles(doc);
+
+    // Remove any existing all-objects highlights
+    doc.querySelectorAll('.orchestrator-all-highlight').forEach(el => {
+      el.classList.remove('orchestrator-all-highlight');
+      el.removeAttribute('data-orch-label');
+    });
+
+    // Apply subtle highlight to every object in every section of this page
+    page.sections.forEach(section => {
+      section.objects.forEach(obj => {
+        obj.cssTargets.forEach(selector => {
+          try {
+            const elements = doc.querySelectorAll(selector);
+            elements.forEach(el => {
+              // Don't override a single-select highlight
+              if (!el.classList.contains('orchestrator-object-highlight')) {
+                el.classList.add('orchestrator-all-highlight');
+                el.setAttribute('data-orch-label', obj.name);
+              }
+            });
+          } catch (error) {
+            // Invalid selector — skip
+            console.error('Invalid selector:', error);
+          }
+        });
+      });
+    });
+  }, [currentRoute]);
+
+  // Remove all-objects highlights
+  const clearAllObjectHighlights = useCallback(() => {
+    if (!iframeRef.current?.contentDocument) return;
+    const doc = iframeRef.current.contentDocument;
+    doc.querySelectorAll('.orchestrator-all-highlight').forEach(el => {
+      el.classList.remove('orchestrator-all-highlight');
+      el.removeAttribute('data-orch-label');
+    });
+  }, []);
 
   // Initialize BroadcastChannel for orchestrator sync
   useEffect(() => {
@@ -92,6 +241,9 @@ export default function IframePreview() {
             case 'OBJECT_HIGHLIGHT':
               highlightObjectsInPreview(message.payload.cssTargets, message.payload.meta);
               break;
+            case 'TEXT_UPDATE':
+              updateTextInPreview(message.payload.cssTargets, message.payload.textContent);
+              break;
           }
         }
       };
@@ -100,12 +252,13 @@ export default function IframePreview() {
     return () => channel?.close();
   }, []);
 
-  // Inject CSS variables into iframe when theme changes
+  // Inject CSS variables into iframe when theme or spacing changes
+  const { sectionSpacingMultiplier } = useThemeEditorStore();
   useEffect(() => {
     if (iframeRef.current && bridgeStatus.connected) {
-      injectCSSVariables(previewTheme, iframeRef.current);
+      injectCSSVariables(previewTheme, iframeRef.current, sectionSpacingMultiplier);
     }
-  }, [previewTheme, bridgeStatus.connected]);
+  }, [previewTheme, bridgeStatus.connected, sectionSpacingMultiplier]);
 
   // ─── Pick Mode (uses contentDocument directly — proven to work) ─────────
   const [pickMode, setPickMode] = useState(false);
@@ -116,12 +269,12 @@ export default function IframePreview() {
     let current: Element | null = el;
     while (current && current !== doc.documentElement) {
       for (const entry of lookup) {
-        try { if (current.matches(entry.cssTarget)) return entry; } catch {}
+        try { if (current.matches(entry.cssTarget)) return entry; } catch { /* invalid selector */ }
       }
       current = current.parentElement;
     }
     for (const entry of lookup) {
-      try { if (el.closest(entry.cssTarget)) return entry; } catch {}
+      try { if (el.closest(entry.cssTarget)) return entry; } catch { /* invalid selector */ }
     }
     return null;
   }, []);
@@ -160,9 +313,7 @@ export default function IframePreview() {
       // Add highlight to matched element with label
       if (match) {
         // Ensure highlight styles are injected
-        if (!doc.getElementById('orchestrator-highlight-styles')) {
-          highlightObjectsInPreview([], undefined);
-        }
+        ensureHighlightStyles(doc);
         let h: Element | null = e.target as Element;
         while (h && h !== doc.documentElement) {
           try {
@@ -172,7 +323,7 @@ export default function IframePreview() {
               h.setAttribute('data-orch-label', match.objectName);
               break;
             }
-          } catch {}
+          } catch { /* invalid selector */ }
           h = h.parentElement;
         }
       }
@@ -237,68 +388,188 @@ export default function IframePreview() {
     }
   }, []);
 
+  // ─── Drag Resize for Panels ─────────────────────────────────────────────────
+  const dragStateRef = useRef<{
+    active: boolean;
+    axis: 'x' | 'y';
+    startPos: number;
+    startSize: number;
+    element: HTMLElement;
+    token: string;
+  } | null>(null);
+
+  const injectResizeHandles = useCallback((el: HTMLElement, doc: Document) => {
+    // Remove any existing handles
+    doc.querySelectorAll('.orch-resize-handle').forEach(h => h.remove());
+
+    // Ensure resize styles exist
+    if (!doc.getElementById('orch-resize-styles')) {
+      const style = doc.createElement('style');
+      style.id = 'orch-resize-styles';
+      style.textContent = `
+        .orch-resize-handle {
+          position: absolute;
+          z-index: 99999;
+          background: rgba(251,191,36,0.6);
+          transition: background 0.15s ease;
+        }
+        .orch-resize-handle:hover, .orch-resize-handle.active {
+          background: rgba(251,191,36,0.9);
+        }
+        .orch-resize-handle-right {
+          right: -4px;
+          top: 10%;
+          width: 6px;
+          height: 80%;
+          cursor: ew-resize;
+          border-radius: 3px;
+        }
+        .orch-resize-handle-bottom {
+          bottom: -4px;
+          left: 10%;
+          height: 6px;
+          width: 80%;
+          cursor: ns-resize;
+          border-radius: 3px;
+        }
+      `;
+      doc.head.appendChild(style);
+    }
+
+    // Make the element relative-positioned if static
+    const pos = doc.defaultView?.getComputedStyle(el).position;
+    if (pos === 'static') el.style.position = 'relative';
+
+    const handleRight = doc.createElement('div');
+    handleRight.className = 'orch-resize-handle orch-resize-handle-right';
+    handleRight.dataset.axis = 'x';
+    el.appendChild(handleRight);
+
+    const handleBottom = doc.createElement('div');
+    handleBottom.className = 'orch-resize-handle orch-resize-handle-bottom';
+    handleBottom.dataset.axis = 'y';
+    el.appendChild(handleBottom);
+
+    const onMouseDown = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const target = e.currentTarget as HTMLElement;
+      const axis = target.dataset.axis as 'x' | 'y';
+      const rect = el.getBoundingClientRect();
+      target.classList.add('active');
+
+      dragStateRef.current = {
+        active: true,
+        axis,
+        startPos: axis === 'x' ? e.clientX : e.clientY,
+        startSize: axis === 'x' ? rect.width : rect.height,
+        element: el,
+        token: axis === 'x' ? '--glass-panel-max-width' : '--glass-panel-min-height',
+      };
+    };
+
+    handleRight.addEventListener('mousedown', onMouseDown);
+    handleBottom.addEventListener('mousedown', onMouseDown);
+  }, []);
+
+  // Global mousemove/mouseup for drag resize (attached to iframe doc)
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    let doc: Document | null = null;
+    let retryTimer: ReturnType<typeof setTimeout>;
+
+    const tryAttach = () => {
+      try { doc = iframe.contentDocument; } catch { return; }
+      if (!doc?.body) { retryTimer = setTimeout(tryAttach, 500); return; }
+
+      const onMouseMove = (e: MouseEvent) => {
+        const state = dragStateRef.current;
+        if (!state?.active) return;
+        e.preventDefault();
+
+        const delta = state.axis === 'x'
+          ? e.clientX - state.startPos
+          : e.clientY - state.startPos;
+        const newSize = Math.max(100, state.startSize + delta);
+
+        if (state.axis === 'x') {
+          state.element.style.maxWidth = `${newSize}px`;
+        } else {
+          state.element.style.minHeight = `${newSize}px`;
+        }
+      };
+
+      const onMouseUp = () => {
+        const state = dragStateRef.current;
+        if (!state?.active) return;
+
+        // Remove active class from handles
+        doc?.querySelectorAll('.orch-resize-handle.active').forEach(h => h.classList.remove('active'));
+        dragStateRef.current = null;
+      };
+
+      doc.addEventListener('mousemove', onMouseMove, true);
+      doc.addEventListener('mouseup', onMouseUp, true);
+    };
+
+    // Attach after iframe loads
+    const onLoad = () => tryAttach();
+    iframe.addEventListener('load', onLoad);
+    tryAttach();
+
+    return () => {
+      clearTimeout(retryTimer);
+      iframe.removeEventListener('load', onLoad);
+    };
+  }, [bridgeStatus.connected]);
+
+  // Update text content in the preview (live text editing via orchestrator)
+  const updateTextInPreview = useCallback((cssTargets: string[], textContent: string) => {
+    if (!iframeRef.current?.contentDocument) return;
+    const doc = iframeRef.current.contentDocument;
+    cssTargets.forEach(selector => {
+      try {
+        const elements = doc.querySelectorAll(selector);
+        elements.forEach(el => {
+          // Only update innerText on leaf-level text containers to avoid wiping child elements
+          if (el.children.length === 0) {
+            el.textContent = textContent;
+          } else {
+            // Find the first text node or span child and update it
+            const textNode = Array.from(el.childNodes).find(n => n.nodeType === Node.TEXT_NODE && n.textContent?.trim());
+            if (textNode) {
+              textNode.textContent = textContent;
+            }
+          }
+        });
+      } catch {
+        // Invalid selector — skip
+      }
+    });
+  }, []);
+
   // Highlight specific objects in the preview and show tooltip
-  const highlightObjectsInPreview = useCallback((cssTargets: string[], meta?: ObjectHighlightMeta) => {
+  const highlightRetryRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const highlightObjectsInPreview = useCallback((cssTargets: string[], meta?: ObjectHighlightMeta, _retryCount = 0) => {
+    // Clear any pending retry
+    if (highlightRetryRef.current) { clearTimeout(highlightRetryRef.current); highlightRetryRef.current = null; }
+
     if (!iframeRef.current?.contentDocument) return;
     
     const doc = iframeRef.current.contentDocument;
     
-    // Ensure highlight styles exist in iframe (fallback if app CSS not loaded yet)
-    if (!doc.getElementById('orchestrator-highlight-styles')) {
-      const hlStyle = doc.createElement('style');
-      hlStyle.id = 'orchestrator-highlight-styles';
-      hlStyle.textContent = `
-        .orchestrator-object-highlight {
-          outline: 2px dashed rgba(251,191,36,0.85) !important;
-          outline-offset: 3px !important;
-          background-color: rgba(251,191,36,0.06) !important;
-          transition: outline 0.2s ease, background-color 0.2s ease !important;
-          position: relative !important;
-        }
-        .orchestrator-object-highlight::before {
-          content: attr(data-orch-label);
-          position: absolute;
-          top: -22px;
-          left: 0;
-          z-index: 99998;
-          font-family: system-ui, -apple-system, sans-serif;
-          font-size: 10px;
-          font-weight: 600;
-          color: #111;
-          background: rgba(251,191,36,0.92);
-          padding: 2px 8px;
-          border-radius: 4px 4px 0 0;
-          white-space: nowrap;
-          pointer-events: none;
-          line-height: 16px;
-          letter-spacing: 0.02em;
-        }
-        .orchestrator-object-highlight::after {
-          content: '';
-          position: absolute;
-          inset: -5px;
-          border: 1px dotted rgba(251,191,36,0.5);
-          border-radius: inherit;
-          pointer-events: none;
-          animation: orch-highlight-pulse 2s ease-in-out infinite;
-        }
-        @keyframes orch-highlight-pulse {
-          0%, 100% { border-color: rgba(251,191,36,0.3); }
-          50% { border-color: rgba(251,191,36,0.7); }
-        }
-        .orchestrator-highlight {
-          outline: 2px solid rgba(139,92,246,0.5) !important;
-          outline-offset: 4px !important;
-        }
-      `;
-      doc.head.appendChild(hlStyle);
-    }
+    // Ensure highlight styles exist in iframe
+    ensureHighlightStyles(doc);
 
-    // Remove existing object highlights and labels
+    // Remove existing object highlights, labels, and resize handles
     doc.querySelectorAll('.orchestrator-object-highlight').forEach(el => {
       el.classList.remove('orchestrator-object-highlight');
       el.removeAttribute('data-orch-label');
     });
+    doc.querySelectorAll('.orch-resize-handle').forEach(h => h.remove());
 
     // Remove existing tooltip
     doc.getElementById('orchestrator-tooltip')?.remove();
@@ -306,19 +577,33 @@ export default function IframePreview() {
     let firstMatch: Element | null = null;
     const label = meta?.objectName || '';
 
-    // Add highlight to matching objects
+    // Add highlight to matching objects (remove all-highlight to avoid overlap)
     cssTargets.forEach(selector => {
       try {
         const elements = doc.querySelectorAll(selector);
         elements.forEach(el => {
+          el.classList.remove('orchestrator-all-highlight');
           el.classList.add('orchestrator-object-highlight');
           if (label) el.setAttribute('data-orch-label', label);
         });
         if (!firstMatch && elements.length > 0) firstMatch = elements[0];
-      } catch (e) {
+      } catch {
         console.warn(`[IframePreview] Invalid selector: ${selector}`);
       }
     });
+
+    // Inject resize handles if this is a panel-type object (has spacing tokens)
+    if (firstMatch && meta && meta.spacingCount > 0) {
+      injectResizeHandles(firstMatch as HTMLElement, doc);
+    }
+
+    // Retry if no elements found (iframe DOM may not be ready after navigation)
+    if (!firstMatch && cssTargets.length > 0 && _retryCount < 5) {
+      highlightRetryRef.current = setTimeout(() => {
+        highlightObjectsInPreview(cssTargets, meta, _retryCount + 1);
+      }, 500);
+      return;
+    }
 
     // Scroll to first match
     if (firstMatch) {
@@ -487,6 +772,44 @@ export default function IframePreview() {
     }
   }, []);
 
+  // Effect: apply show-all highlights when toggled on, route changes, or bridge connects
+  const showAllObjectsRef = useRef(showAllObjects);
+  showAllObjectsRef.current = showAllObjects;
+  const currentRouteRef = useRef(currentRoute);
+  currentRouteRef.current = currentRoute;
+
+  useEffect(() => {
+    if (!showAllObjects || !bridgeStatus.connected) return;
+    // Delay slightly to let iframe content render after navigation
+    const timer = setTimeout(() => {
+      highlightAllObjectsForPage(currentRoute);
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [showAllObjects, currentRoute, bridgeStatus.connected, highlightAllObjectsForPage]);
+
+  // Re-apply all-object highlights after iframe finishes loading (navigation)
+  useEffect(() => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+    const onLoad = () => {
+      if (showAllObjectsRef.current) {
+        // Wait for DOM to settle after load
+        setTimeout(() => {
+          highlightAllObjectsForPage(currentRouteRef.current);
+        }, 800);
+      }
+    };
+    iframe.addEventListener('load', onLoad);
+    return () => iframe.removeEventListener('load', onLoad);
+  }, [highlightAllObjectsForPage]);
+
+  // Effect: clear all-object highlights when toggled off
+  useEffect(() => {
+    if (!showAllObjects) {
+      clearAllObjectHighlights();
+    }
+  }, [showAllObjects, clearAllObjectHighlights]);
+
   // Listen for messages from iframe
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -603,7 +926,7 @@ export default function IframePreview() {
         updateCount: 0,
         ackCount: 0,
       });
-      iframeRef.current.src = iframeRef.current.src;
+      iframeRef.current.contentWindow?.location.reload();
     }
   }, []);
 
@@ -681,6 +1004,20 @@ export default function IframePreview() {
         >
           <Crosshair className="w-3 h-3" />
           {pickMode ? 'Picking...' : 'Pick'}
+        </button>
+
+        {/* Show All Objects Toggle */}
+        <button
+          onClick={() => setShowAllObjects(p => !p)}
+          className={`flex items-center gap-1 px-2 py-1 text-[10px] font-semibold rounded-md transition-all ${
+            showAllObjects
+              ? 'bg-purple-500/30 text-purple-300 ring-1 ring-purple-500/50'
+              : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-gray-200'
+          }`}
+          title={showAllObjects ? 'Hide all object markers' : 'Show all customizable objects on current page'}
+        >
+          <Layers className="w-3 h-3" />
+          {showAllObjects ? 'All Objects' : 'Show All'}
         </button>
 
         {/* Blueprint Toggle */}

@@ -26,6 +26,12 @@
 /*.woff2
   Cache-Control: public, max-age=31536000, immutable
 
+/*.ttf
+  Cache-Control: public, max-age=31536000, immutable
+
+/Gallery/*
+  Cache-Control: public, max-age=31536000, immutable
+
 /manifest.json
   Cache-Control: public, max-age=86400
 

@@ -32,6 +32,10 @@
         "secondaryCta": "Odkryj Klinikę"
     },
     "home": {
+        "team": {
+            "label": "Nasz Zespół",
+            "altText": "Zespół Art Medical Center"
+        },
         "specialties": {
             "aestheticMedicine": "Medycyna Estetyczna",
             "cosmeticSurgery": "Chirurgia Plastyczna",
