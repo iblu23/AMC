@@ -24,40 +24,37 @@ export const GlassPanel = ({
             whileHover={
                 animate
                     ? {
-                          scale: 1.01,
-                          y: -2,
-                          transition: { duration: 0.3, ease: 'easeOut' },
+                          scale: 1.005,
+                          y: -4,
+                          transition: { duration: 0.4, ease: 'easeOut' },
                       }
                     : undefined
             }
+            style={{ willChange: 'transform' }}
         >
-            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+            {/* Layer 1: Glow effect — matches Hero */}
+            <div className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: '0.2' }} />
 
-            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+            {/* Layer 2: Glass Panel Container — matches Hero */}
+            <div className="relative rounded-[2rem] bg-white/40 dark:bg-black/20 backdrop-blur-xl shadow-2xl border border-white/40 dark:border-white/10 transition-all duration-500 overflow-hidden">
 
-            <div className="relative overflow-hidden rounded-[1.25rem] surface-elevated shadow-xl group-hover:shadow-2xl transition-all duration-300">
-                <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                    <div className="w-full rounded-[1rem] surface-glass p-4 sm:p-5 shadow-xl group-hover:shadow-2xl transition-all duration-300 overflow-hidden">
-                        <div className="relative z-10">{children}</div>
+                {/* Inner Shimmer — matches Hero */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
 
-                        {showDecorations && (
-                            <motion.div
-                                className="absolute inset-0 pointer-events-none"
-                                style={{
-                                    background:
-                                        'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
-                                }}
-                                initial={{ x: '-100%' }}
-                                whileInView={{ x: '200%' }}
-                                viewport={{ once: true }}
-                                transition={{
-                                    duration: 1.5,
-                                    delay: 0.5,
-                                    ease: 'easeInOut',
-                                }}
-                            />
-                        )}
-                    </div>
+                <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
+
+                    {/* Decorative top accent line — matches Hero */}
+                    {showDecorations && (
+                        <motion.div
+                            className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            whileInView={{ scaleX: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 1.5, delay: 0.2 }}
+                        />
+                    )}
+
+                    <div className="relative z-10">{children}</div>
                 </div>
             </div>
         </motion.div>

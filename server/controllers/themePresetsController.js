@@ -286,6 +286,6 @@ export const seedBuiltinPresets = async (presets) => {
     }
     console.log(`Seeded ${presets.length} built-in theme presets`);
   } catch (error) {
-    console.error('Error seeding theme presets:', error.message);
+    console.error('Error seeding theme presets:', error && error.stack ? error.stack : error);
   }
 };

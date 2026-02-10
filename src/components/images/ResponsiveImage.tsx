@@ -280,22 +280,7 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
                 </div>
             )}
 
-            {/* Schema.org structured data for SEO */}
-            {isLoaded && (
-                <script
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{
-                        __html: JSON.stringify({
-                            '@context': 'https://schema.org',
-                            '@type': 'ImageObject',
-                            url: currentSrc || src,
-                            width,
-                            height,
-                            description: alt,
-                        }),
-                    }}
-                />
-            )}
+            {/* Schema.org structured data removed */}
         </div>
     );
 };

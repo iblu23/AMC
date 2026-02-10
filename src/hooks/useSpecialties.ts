@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+import { adminApi } from '../services/adminApi';
 
 export interface SpecialtyPublic {
     id: number;
@@ -21,13 +20,8 @@ export function useSpecialties() {
         const load = async () => {
             setLoading(true);
             try {
-                const res = await fetch(`${API_BASE_URL}/specialties`);
-                const data = await res.json();
-                if (data.success) {
-                    setSpecialties(data.data || []);
-                } else {
-                    setError(data.error || 'Failed to load specialties');
-                }
+                const response = await adminApi.getSpecialties();
+                setSpecialties((response.data as SpecialtyPublic[]) || []);
             } catch (err) {
                 console.error('Failed to fetch specialties:', err);
                 setError('Failed to load specialties');

@@ -12,6 +12,7 @@ import {
     UserCheck,
     Palette,
     Type,
+    Lock,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -29,6 +30,7 @@ const ProceduresManager = lazy(() => import('./ProceduresManager'));
 const PatientsManager = lazy(() => import('./PatientsManager'));
 const FontManager = lazy(() => import('./FontManager'));
 const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
+const AccountSettings = lazy(() => import('./AccountSettings'));
 
 type TabType =
     | 'dashboard'
@@ -41,7 +43,8 @@ type TabType =
     | 'procedures'
     | 'patients'
     | 'fonts'
-    | 'gallery-sections';
+    | 'gallery-sections'
+    | 'settings';
 
 interface DashboardStats {
     bookings: {
@@ -113,6 +116,11 @@ export default function AdminDashboard() {
         bookingsByCategory: [],
     });
     const [loading, setLoading] = useState(true);
+    const [revenueReport, setRevenueReport] = useState<{
+        dailyRevenue: { date: string; bookings: number; revenue: number }[];
+        categoryRevenue: { category: string; bookings: number; revenue: number }[];
+        staffRevenue: { staff_name: string; bookings: number; revenue: number }[];
+    } | null>(null);
 
     useEffect(() => {
         loadDashboard();
@@ -142,6 +150,7 @@ export default function AdminDashboard() {
                     'patients',
                     'fonts',
                     'gallery-sections',
+                    'settings',
                 ].includes(hash)
             ) {
                 setActiveTab(hash as TabType);
@@ -186,6 +195,17 @@ export default function AdminDashboard() {
             if (dashboardStats.data) {
                 setStats(dashboardStats.data);
             }
+
+            // Fetch detailed revenue report
+            try {
+                const revenueResponse = await adminApi.getRevenueReport('30days');
+                if (revenueResponse.data) {
+                    setRevenueReport(revenueResponse.data);
+                }
+            } catch {
+                // Revenue report is optional — don't block dashboard load
+                console.warn('Revenue report unavailable');
+            }
         } catch (error) {
             console.error('Failed to load dashboard:', error);
             // Fallback to default stats instead of redirecting
@@ -222,6 +242,7 @@ export default function AdminDashboard() {
         { id: 'images' as TabType, label: 'Galeria', icon: Image },
         { id: 'gallery-sections' as TabType, label: 'Sekcje Galerii', icon: Image },
         { id: 'fonts' as TabType, label: 'Czcionki', icon: Type },
+        { id: 'settings' as TabType, label: 'Konto', icon: Lock },
     ];
 
     if (loading) {
@@ -248,11 +269,10 @@ export default function AdminDashboard() {
                             <button
                                 key={item.id}
                                 onClick={() => setActiveTab(item.id)}
-                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
-                                    activeTab === item.id
-                                        ? 'bg-purple-100 text-purple-700'
-                                        : 'hover:bg-gray-100 text-gray-600'
-                                }`}
+                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${activeTab === item.id
+                                    ? 'bg-purple-100 text-purple-700'
+                                    : 'hover:bg-gray-100 text-gray-600'
+                                    }`}
                             >
                                 <item.icon size={20} />
                                 <span>{item.label}</span>
@@ -295,7 +315,7 @@ export default function AdminDashboard() {
                 {/* Main Content */}
                 <main className="flex-1 p-8 overflow-auto">
                     <Suspense fallback={<div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" /></div>}>
-                        {activeTab === 'dashboard' && <Dashboard stats={stats} />}
+                        {activeTab === 'dashboard' && <Dashboard stats={stats} revenueReport={revenueReport} />}
                         {activeTab === 'staff' && <StaffManager />}
                         {activeTab === 'news' && <NewsManager />}
                         {activeTab === 'images' && <ImageManager />}
@@ -306,6 +326,7 @@ export default function AdminDashboard() {
                         {activeTab === 'patients' && <PatientsManager />}
                         {activeTab === 'fonts' && <FontManager />}
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
+                        {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>
                 </main>
             </div>

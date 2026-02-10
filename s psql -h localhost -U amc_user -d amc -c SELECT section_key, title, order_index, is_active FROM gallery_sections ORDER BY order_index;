@@ -1,0 +1,24 @@
+ id  |          name           |        category        | subcategory |          slug           | price | is_active 
+-----+-------------------------+------------------------+-------------+-------------------------+-------+-----------
+ 107 | Appendektomia           | Chirurgia ogólna       |             | appendektomia           |  5000 |         1
+ 103 | Cholecystektomia        | Chirurgia ogólna       |             | cholecystektomia        |  7000 |         1
+ 102 | Operacja przepukliny    | Chirurgia ogólna       |             | operacja-przepukliny    |  6000 |         1
+ 106 | Operacja tarczycy       | Chirurgia ogólna       |             | operacja-tarczycy       | 10000 |         1
+ 104 | Operacja żylaków        | Chirurgia ogólna       |             | operacja-zylakow        |  5000 |         1
+ 105 | Usuwanie zmian skórnych | Chirurgia ogólna       |             | usuwanie-zmian-skornych |  1500 |         1
+ 101 | Brazilian Butt Lift     | Chirurgia plastyczna   | Ciało       | brazilian-butt-lift     | 16000 |         1
+ 100 | Mommy Makeover          | Chirurgia plastyczna   | Ciało       | mommy-makeover          | 25000 |         1
+  99 | Abdominoplastyka        | Chirurgia plastyczna   | Ciało       | abdominoplastyka        | 18000 |         1
+  98 | Liposukcja              | Chirurgia plastyczna   | Ciało       | liposukcja              | 10000 |         1
+  95 | Lifting piersi          | Chirurgia plastyczna   | Piersi      | lifting-piersi          | 16000 |         1
+  94 | Powiększanie piersi     | Chirurgia plastyczna   | Piersi      | powiekszanie-piersi     | 18000 |         1
+  97 | Ginekomastia            | Chirurgia plastyczna   | Piersi      | ginekomastia            |  8000 |         1
+  96 | Redukcja piersi         | Chirurgia plastyczna   | Piersi      | redukcja-piersi         | 17000 |         1
+  91 | Rhinoplastyka           | Chirurgia plastyczna   | Twarz       | rhinoplastyka           | 12000 |         1
+  93 | Lipofilling twarzy      | Chirurgia plastyczna   | Twarz       | lipofilling-twarzy      |  7000 |         1
+  90 | Blefaroplastyka         | Chirurgia plastyczna   | Twarz       | blefaroplastyka         |  6000 |         1
+  92 | Otoplastyka             | Chirurgia plastyczna   | Twarz       | otoplastyka             |  5000 |         1
+  89 | Lifting twarzy          | Chirurgia plastyczna   | Twarz       | lifting-twarzy          | 15000 |         1
+ 124 | Labioplastyka           | Ginekologia estetyczna |             | labioplastyka           |  6000 |         1
+(20 rows)
+

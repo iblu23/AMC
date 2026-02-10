@@ -1,31 +1,8 @@
 import { useState, useEffect } from 'react';
+import { adminApi, type GallerySection, type GallerySectionPhoto } from '../services/adminApi';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
-
-export interface GallerySectionPublic {
-    id: number;
-    section_key: string;
-    title: string;
-    description?: string;
-    order_index: number;
-    is_active: number;
-    photo_count: number;
-}
-
-export interface GallerySectionPhoto {
-    id: number;
-    section_key: string;
-    filename: string;
-    original_name: string;
-    url: string;
-    alt_text?: string;
-    order_index: number;
-    size: number;
-    mime_type: string;
-    width?: number;
-    height?: number;
-    created_at: string;
-}
+export type GallerySectionPublic = GallerySection;
+export type { GallerySectionPhoto };
 
 export function useGallerySections() {
     const [sections, setSections] = useState<GallerySectionPublic[]>([]);
@@ -35,10 +12,9 @@ export function useGallerySections() {
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch(`${API_BASE_URL}/gallery-sections`);
-                const data = await res.json();
-                if (data.success) {
-                    setSections(data.data.filter((s: GallerySectionPublic) => s.is_active));
+                const response = await adminApi.getGallerySections();
+                if (response.data) {
+                    setSections(response.data.filter((s: GallerySectionPublic) => s.is_active));
                 }
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load sections');
@@ -62,10 +38,9 @@ export function useSectionPhotos(sectionKey: string) {
         const load = async () => {
             setLoading(true);
             try {
-                const res = await fetch(`${API_BASE_URL}/gallery-sections/${sectionKey}/photos`);
-                const data = await res.json();
-                if (data.success) {
-                    setPhotos(data.data);
+                const response = await adminApi.getSectionPhotos(sectionKey);
+                if (response.data) {
+                    setPhotos(response.data);
                 }
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load photos');

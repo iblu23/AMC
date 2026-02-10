@@ -1,4 +1,15 @@
 import pg from 'pg';
+import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import bcrypt from 'bcryptjs';
+
+// Ensure environment variables are loaded even if callers import before running dotenv
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const { Pool } = pg;
 
@@ -484,16 +495,48 @@ export async function initializeDatabase() {
       console.log('Default specialties seeded');
     }
 
+    // Seed built-in theme presets using the same client (no separate connection)
+    try {
+      const seedPath = path.join(__dirname, '..', 'data', 'theme-presets-seed.json');
+      if (fs.existsSync(seedPath)) {
+        const presetsCount = (await client.query('SELECT COUNT(*) as count FROM theme_presets WHERE is_builtin = 1')).rows[0].count;
+        if (parseInt(presetsCount) === 0) {
+          console.log('Seeding built-in theme presets...');
+          const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf-8'));
+          const presets = seedData.map(p => p.config);
+          for (let i = 0; i < presets.length; i++) {
+            const p = presets[i];
+            await client.query(
+              'INSERT INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES ($1, $2, $3, $4, $5, 1, 1, $6) ON CONFLICT DO NOTHING',
+              [p.id, p.name, p.description || '', p.version || '1.0.0', JSON.stringify(p), i]
+            );
+          }
+          console.log(`Seeded ${presets.length} built-in theme presets`);
+        } else {
+          console.log(`Theme presets already seeded (${presetsCount} built-in presets found)`);
+        }
+      }
+    } catch (error) {
+      console.error('Theme preset seeding error:', error.message);
+    }
+
+    // Seed default admin user if empty
+    const adminCount = (await client.query('SELECT COUNT(*) as count FROM admin_users')).rows[0].count;
+    if (parseInt(adminCount) === 0) {
+      console.log('Seeding default admin user...');
+      const hashedPassword = await bcrypt.hash('admin123', 10);
+      await client.query(
+        'INSERT INTO admin_users (email, password_hash, name, role) VALUES ($1, $2, $3, $4)',
+        ['admin@amc.com', hashedPassword, 'Admin User', 'admin']
+      );
+      console.log('Default admin user seeded: admin@amc.com / admin123');
+    }
+
   } catch (error) {
     console.error('Database initialization/seeding error:', error.message);
   } finally {
     client.release();
   }
 }
-
-// Run initialization
-initializeDatabase().catch(err => {
-  console.error('Failed to initialize database:', err.message);
-});
 
 export default pool;

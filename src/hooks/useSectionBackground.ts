@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+import { adminApi } from '../services/adminApi';
 
 export interface SectionBackgroundPublic {
     id: number;
@@ -18,10 +17,9 @@ export function useSectionBackground(pageKey: string) {
         if (!pageKey) return;
         const load = async () => {
             try {
-                const res = await fetch(`${API_BASE_URL}/section-backgrounds/${pageKey}`);
-                const data = await res.json();
-                if (data.success && data.data) {
-                    const url = data.data.url;
+                const response = await adminApi.getSectionBackground(pageKey);
+                if (response.data) {
+                    const url = response.data.url;
                     setBackgroundUrl(url.startsWith('/') ? url : `/${url}`);
                 } else {
                     setBackgroundUrl(null);

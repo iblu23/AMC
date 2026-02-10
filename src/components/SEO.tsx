@@ -58,8 +58,7 @@ export const SEO = ({
             {/* Canonical URL */}
             <link rel="canonical" href={currentUrl} />
 
-            {/* JSON-LD Structured Data */}
-            {schema && <script type="application/ld+json">{JSON.stringify(schema)}</script>}
+            {/* JSON-LD Structured Data removed */}
         </Helmet>
     );
 };

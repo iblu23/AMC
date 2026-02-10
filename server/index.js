@@ -4,13 +4,12 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import path from 'path';
-import fs from 'fs';
 import { fileURLToPath } from 'url';
 
 // Route imports
 import apiRoutes from './routes/api.js';
 import { publicRoute, enforceAuth } from './middleware/auth.js';
-import { seedBuiltinPresets } from './controllers/themePresetsController.js';
+import { initializeDatabase } from './config/database.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -96,23 +95,24 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   });
 });
 
-// Seed built-in theme presets from JSON
-try {
-  const seedPath = path.join(__dirname, 'data', 'theme-presets-seed.json');
-  if (fs.existsSync(seedPath)) {
-    const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf-8'));
-    seedBuiltinPresets(seedData.map(p => p.config));
+// Initialize database, then start server
+async function startServer() {
+  try {
+    await initializeDatabase();
+    console.log('✅ Database initialized successfully');
+  } catch (err) {
+    console.error('Failed to initialize database:', err.message);
   }
-} catch (error) {
-  console.error('Theme preset seeding warning:', error.message);
+
+  // Only start server if not in serverless environment (Vercel)
+  if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+      console.log(`🚀 Server running on http://localhost:${PORT}`);
+      console.log(`📡 API available at http://localhost:${PORT}/api`);
+    });
+  }
 }
 
-// Only start server if not in serverless environment (Vercel)
-if (!process.env.VERCEL) {
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-    console.log(`📡 API available at http://localhost:${PORT}/api`);
-  });
-}
+startServer();
 
 export default app;

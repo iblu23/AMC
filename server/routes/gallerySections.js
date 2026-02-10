@@ -15,6 +15,9 @@ const authorizeManage = [authMiddleware, grant(PERMISSIONS.IMAGES_MANAGE)];
 // GET /api/gallery-sections - Get all sections with photo counts (public)
 router.get('/', authorizePublic, enforceAuth, gallerySectionsController.getAllSections);
 
+// GET /api/gallery-sections/photos/all - Get photos for all active sections (public, batched)
+router.get('/photos/all', authorizePublic, enforceAuth, gallerySectionsController.getAllSectionPhotos);
+
 // POST /api/gallery-sections - Create new section (admin only)
 router.post('/', authorizeManage, enforceAuth, gallerySectionsController.createSection);
 

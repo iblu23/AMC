@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
-
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+import { adminApi } from '../services/adminApi';
 
 export interface NewsArticlePublic {
     id: number;
@@ -10,7 +9,7 @@ export interface NewsArticlePublic {
     content: string;
     image_url?: string;
     author_name?: string;
-    is_published: number;
+    is_published: boolean;
     published_at?: string;
     created_at: string;
     updated_at: string;
@@ -27,17 +26,10 @@ export function useNews(page = 1, limit = 50) {
         const load = async () => {
             setLoading(true);
             try {
-                const res = await fetch(
-                    `${API_BASE_URL}/news?page=${page}&limit=${limit}&published_only=true`
-                );
-                const data = await res.json();
-                if (data.success) {
-                    setArticles(data.data || []);
-                    setTotal(data.pagination?.total || 0);
-                    setTotalPages(data.pagination?.totalPages || 0);
-                } else {
-                    setError(data.error || 'Failed to load news');
-                }
+                const response = await adminApi.getNews(page, limit, true);
+                setArticles((response.data as NewsArticlePublic[]) || []);
+                setTotal(response.pagination?.total || 0);
+                setTotalPages(response.pagination?.totalPages || 0);
             } catch (err) {
                 console.error('Failed to fetch news:', err);
                 setError('Failed to load news');

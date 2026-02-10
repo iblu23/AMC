@@ -208,6 +208,10 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
 export default function GallerySectionsManager() {
     const [sections, setSections] = useState<GallerySection[]>([]);
     const [loading, setLoading] = useState(true);
+    const [showCreateForm, setShowCreateForm] = useState(false);
+    const [creating, setCreating] = useState(false);
+    const [newSection, setNewSection] = useState({ section_key: '', title: '', description: '' });
+    const [createError, setCreateError] = useState('');
 
     const loadSections = async () => {
         try {
@@ -227,6 +231,38 @@ export default function GallerySectionsManager() {
         loadSections();
     }, []);
 
+    const handleCreateSection = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setCreateError('');
+
+        if (!newSection.section_key.trim() || !newSection.title.trim()) {
+            setCreateError('Klucz sekcji i tytuł są wymagane');
+            return;
+        }
+
+        // Validate section_key format (lowercase, underscores only)
+        if (!/^[a-z][a-z0-9_]*$/.test(newSection.section_key)) {
+            setCreateError('Klucz sekcji może zawierać tylko małe litery, cyfry i podkreślenia');
+            return;
+        }
+
+        setCreating(true);
+        try {
+            await adminApi.createGallerySection({
+                section_key: newSection.section_key,
+                title: newSection.title,
+                description: newSection.description || undefined,
+            });
+            setNewSection({ section_key: '', title: '', description: '' });
+            setShowCreateForm(false);
+            await loadSections();
+        } catch (err) {
+            setCreateError(err instanceof Error ? err.message : 'Nie udało się utworzyć sekcji');
+        } finally {
+            setCreating(false);
+        }
+    };
+
     if (loading) {
         return (
             <div className="flex justify-center py-16">
@@ -237,12 +273,82 @@ export default function GallerySectionsManager() {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h2 className="text-2xl font-bold text-gray-900">Zarządzanie Galeriami</h2>
-                <p className="text-gray-500 mt-1">
-                    Zarządzaj zdjęciami zespołu na stronie głównej i w galerii, oraz pozostałe sekcje
-                </p>
+            <div className="flex items-center justify-between">
+                <div>
+                    <h2 className="text-2xl font-bold text-gray-900">Zarządzanie Galeriami</h2>
+                    <p className="text-gray-500 mt-1">
+                        Zarządzaj zdjęciami zespołu na stronie głównej i w galerii, oraz pozostałe sekcje
+                    </p>
+                </div>
+                <button
+                    onClick={() => setShowCreateForm(!showCreateForm)}
+                    className="px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2 text-sm font-medium"
+                >
+                    {showCreateForm ? 'Anuluj' : '+ Dodaj sekcję'}
+                </button>
             </div>
+
+            {/* Create Section Form */}
+            {showCreateForm && (
+                <div className="bg-white rounded-xl shadow-sm border border-purple-200 p-5">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Nowa sekcja galerii</h3>
+                    {createError && (
+                        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+                            {createError}
+                        </div>
+                    )}
+                    <form onSubmit={handleCreateSection} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Klucz sekcji
+                                </label>
+                                <input
+                                    type="text"
+                                    value={newSection.section_key}
+                                    onChange={(e) => setNewSection({ ...newSection, section_key: e.target.value })}
+                                    placeholder="np. wnetrza_kliniki"
+                                    required
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+                                />
+                                <p className="mt-1 text-xs text-gray-400">Tylko małe litery, cyfry i podkreślenia</p>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Tytuł
+                                </label>
+                                <input
+                                    type="text"
+                                    value={newSection.title}
+                                    onChange={(e) => setNewSection({ ...newSection, title: e.target.value })}
+                                    placeholder="np. Wnętrza Kliniki"
+                                    required
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Opis (opcjonalny)
+                            </label>
+                            <input
+                                type="text"
+                                value={newSection.description}
+                                onChange={(e) => setNewSection({ ...newSection, description: e.target.value })}
+                                placeholder="Krótki opis sekcji"
+                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+                            />
+                        </div>
+                        <button
+                            type="submit"
+                            disabled={creating}
+                            className="px-5 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 text-sm font-medium"
+                        >
+                            {creating ? 'Tworzenie...' : 'Utwórz sekcję'}
+                        </button>
+                    </form>
+                </div>
+            )}
 
             {/* Section Background Images */}
             <SectionBackgroundsManager />

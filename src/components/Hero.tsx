@@ -132,7 +132,7 @@ const Hero = memo(() => {
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/50 via-transparent to-transparent dark:from-amber-900/10" />
 
                 {/* 2. Photo Grid - Lower opacity for subtle texture */}
-                <div className="absolute inset-0 opacity-[0.15] mix-blend-overlay">
+                <div className="absolute inset-0 opacity-[0.40] mix-blend-overlay">
                     <PhotoGridCarousel />
                 </div>
 

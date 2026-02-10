@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
-import { useGallerySections } from '../hooks/useGallerySections';
+import { adminApi } from '../services/adminApi';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -11,55 +12,32 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
   const containerRef = useRef<HTMLDivElement>(null);
   const [dimensions, setDimensions] = useState({ w: 1200, h: 800 });
   const [images, setImages] = useState<string[]>([]);
-  const { sections } = useGallerySections();
+  const { shouldReduceAnimations } = usePerformanceMode();
 
-  // Fetch all gallery images
+  // Fetch all gallery images in a single batched request
   useEffect(() => {
     const fetchAllImages = async () => {
       try {
-        const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
-        const allImages: string[] = [];
-
-        // Fetch photos from all gallery sections
-        for (const section of sections) {
-          if (section.is_active && section.photo_count > 0) {
-            const res = await fetch(`${API_BASE_URL}/gallery-sections/${section.section_key}/photos`);
-            const data = await res.json();
-            if (data.success && data.data) {
-              const urls = data.data.map((photo: { url: string }) =>
-                photo.url.startsWith('/') ? photo.url : `/${photo.url}`
-              );
-              allImages.push(...urls);
-            }
+        const response = await adminApi.getAllGallerySectionPhotos();
+        console.log('PhotoGridCarousel API response:', response);
+        if (response && response.data && Array.isArray(response.data)) {
+          const allImages = response.data.map((photo) =>
+            photo.url.startsWith('/') ? photo.url : `/${photo.url}`
+          );
+          console.log('PhotoGridCarousel processed images:', allImages);
+          if (allImages.length > 0) {
+            setImages(allImages);
           }
-        }
-
-        // Also fetch team photos
-        try {
-          const teamRes = await fetch(`${API_BASE_URL}/gallery-sections/home_team/photos`);
-          const teamData = await teamRes.json();
-          if (teamData.success && teamData.data) {
-            const teamUrls = teamData.data.map((photo: { url: string }) =>
-              photo.url.startsWith('/') ? photo.url : `/${photo.url}`
-            );
-            allImages.push(...teamUrls);
-          }
-        } catch (teamError) {
-          console.warn('Failed to fetch team photos:', teamError);
-        }
-
-        if (allImages.length > 0) {
-          setImages(allImages);
+        } else {
+          console.log('PhotoGridCarousel: No valid data in response');
         }
       } catch (error) {
         console.error('Failed to fetch gallery images:', error);
       }
     };
 
-    if (sections.length > 0) {
-      fetchAllImages();
-    }
-  }, [sections]);
+    fetchAllImages();
+  }, []);
 
   // Measure container
   useEffect(() => {
@@ -83,6 +61,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
 
   // Build row data with alternating directions
   const rows = useMemo(() => {
+    console.log('PhotoGridCarousel: Building rows with images:', images.length, 'images');
     if (images.length === 0) return [];
     
     const TILE_W = 200;
@@ -125,6 +104,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
       });
     }
     
+    console.log('PhotoGridCarousel: Built', builtRows.length, 'rows');
     return builtRows;
   }, [images, dimensions]);
 
@@ -143,15 +123,19 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
         ...style,
       }}
     >
-      {rows.map((row) => (
-        <PhotoCarouselRow
-          key={row.rowIndex}
-          config={row}
-          tileWidth={200}
-          tileHeight={150}
-          gap={12}
-        />
-      ))}
+      {(() => {
+        console.log('PhotoGridCarousel: Rendering with rows:', rows.length);
+        return rows.map((row) => (
+          <PhotoCarouselRow
+            key={row.rowIndex}
+            config={row}
+            tileWidth={200}
+            tileHeight={150}
+            gap={12}
+            reducedMotion={shouldReduceAnimations}
+          />
+        ));
+      })()}
     </div>
   );
 };
@@ -168,9 +152,10 @@ interface CarouselRowProps {
   tileWidth: number;
   tileHeight: number;
   gap: number;
+  reducedMotion: boolean;
 }
 
-const PhotoCarouselRow = memo(({ config, tileWidth, tileHeight, gap }: CarouselRowProps) => {
+const PhotoCarouselRow = memo(({ config, tileWidth, tileHeight, gap, reducedMotion }: CarouselRowProps) => {
   const { images, speed, direction, entryDelay, rowIndex } = config;
   const stripRef = useRef<HTMLDivElement>(null);
   const offsetRef = useRef(0);
@@ -188,7 +173,8 @@ const PhotoCarouselRow = memo(({ config, tileWidth, tileHeight, gap }: CarouselR
 
   // Phase 2: continuous carousel motion
   useEffect(() => {
-    if (!entered) return;
+    // Skip continuous motion when user/device prefers reduced animations
+    if (!entered || reducedMotion) return;
     
     const motionDelay = setTimeout(() => {
       let last = performance.now();
@@ -218,7 +204,7 @@ const PhotoCarouselRow = memo(({ config, tileWidth, tileHeight, gap }: CarouselR
       clearTimeout(motionDelay);
       cancelAnimationFrame(rafRef.current);
     };
-  }, [entered, speed, direction, setWidth]);
+  }, [entered, speed, direction, setWidth, reducedMotion]);
 
   // Render 3 copies for seamless wrapping
   const tiles = useMemo(() => {

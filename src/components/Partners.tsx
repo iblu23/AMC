@@ -122,83 +122,67 @@ const Partners = () => {
                     <motion.div
                         className="relative group w-full"
                         whileHover={{
-                            scale: 1.01,
-                            y: -2,
-                            transition: { duration: 0.3, ease: 'easeOut' },
+                            scale: 1.005,
+                            y: -4,
+                            transition: { duration: 0.4, ease: 'easeOut' },
                         }}
+                        style={{ willChange: 'transform' }}
                     >
-                        {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                        {/* Layer 1: Glow effect — matches Hero */}
+                        <div className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: '0.2' }} />
 
-                        {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                        {/* Layer 2: Glass Panel Container — matches Hero */}
+                        <div className="relative rounded-[2rem] bg-white/40 dark:bg-black/20 backdrop-blur-xl shadow-2xl border border-white/40 dark:border-white/10 transition-all duration-500 overflow-hidden">
 
-                        {/* Layer 3: Main panel */}
-                        <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
-                            <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                                {/* Layer 4: Interior Glass Panel */}
-                                <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
-                                    <div className="relative z-10 space-y-3">
-                                        {/* Decorative line */}
-                                        <motion.div
-                                            className="h-[2px] w-20 mx-auto"
-                                            style={{
-                                                background: 'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
-                                            }}
-                                            initial={{ width: 0, opacity: 0 }}
-                                            animate={isInView ? { width: 80, opacity: 1 } : {}}
-                                            transition={{ duration: 0.8, delay: 0.2 }}
-                                        />
+                            {/* Inner Shimmer — matches Hero */}
+                            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
 
-                                        <motion.h2
-                                            className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-600 dark:text-slate-400 tracking-tight leading-[1.15] text-center group-hover:scale-[1.02] transition-transform duration-300"
-                                            initial={{ opacity: 0, y: 20 }}
-                                            animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                            transition={{ duration: 0.6, delay: 0.1 }}
-                                        >
-                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                                Our Partners
-                                            </span>
-                                        </motion.h2>
+                            <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
 
-                                        <motion.p
-                                            className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center"
-                                            initial={{ opacity: 0, y: 20 }}
-                                            animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                            transition={{ duration: 0.6, delay: 0.2 }}
-                                        >
-                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
-                                                We collaborate with leading medical organizations
-                                                and institutions worldwide
-                                            </span>
-                                        </motion.p>
+                                {/* Decorative top accent line — matches Hero */}
+                                <motion.div
+                                    className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+                                    initial={{ scaleX: 0 }}
+                                    animate={isInView ? { scaleX: 1 } : {}}
+                                    transition={{ duration: 1.5, delay: 0.2 }}
+                                />
 
-                                        {/* Bottom decorative line */}
-                                        <motion.div
-                                            className="h-[2px] w-20 mx-auto"
-                                            style={{
-                                                background: 'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
-                                            }}
-                                            initial={{ width: 0, opacity: 0 }}
-                                            animate={isInView ? { width: 80, opacity: 1 } : {}}
-                                            transition={{ duration: 0.8, delay: 0.3 }}
-                                        />
-                                    </div>
-
-                                    {/* Shimmer effect inside panel */}
+                                <div className="space-y-8 relative">
+                                    {/* Top decorative line */}
                                     <motion.div
-                                        className="absolute inset-0 pointer-events-none"
-                                        style={{
-                                            background:
-                                                'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
-                                        }}
-                                        initial={{ x: '-100%' }}
-                                        animate={isInView ? { x: '200%' } : {}}
-                                        transition={{
-                                            duration: 1.5,
-                                            delay: 0.5,
-                                            ease: 'easeInOut',
-                                        }}
+                                        className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
+                                        initial={{ width: 0, opacity: 0 }}
+                                        animate={isInView ? { width: 96, opacity: 1 } : {}}
+                                        transition={{ duration: 0.8, delay: 0.2 }}
+                                    />
+
+                                    <motion.h2
+                                        className="text-2xl sm:text-3xl md:text-4xl font-black text-foreground tracking-tight leading-[1.15] text-center group-hover:scale-[1.02] transition-transform duration-300"
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                        transition={{ duration: 0.6, delay: 0.1 }}
+                                    >
+                                        <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            Our Partners
+                                        </span>
+                                    </motion.h2>
+
+                                    <motion.p
+                                        className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center"
+                                        initial={{ opacity: 0, y: 20 }}
+                                        animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                        transition={{ duration: 0.6, delay: 0.2 }}
+                                    >
+                                        We collaborate with leading medical organizations
+                                        and institutions worldwide
+                                    </motion.p>
+
+                                    {/* Bottom decorative line */}
+                                    <motion.div
+                                        className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
+                                        initial={{ width: 0, opacity: 0 }}
+                                        animate={isInView ? { width: 96, opacity: 1 } : {}}
+                                        transition={{ duration: 0.8, delay: 0.3 }}
                                     />
                                 </div>
                             </div>

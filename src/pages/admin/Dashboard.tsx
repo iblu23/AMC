@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { Calendar, ArrowRight, DollarSign, Stethoscope, UserCheck, TrendingUp } from 'lucide-react';
+import { Calendar, ArrowRight, DollarSign, Stethoscope, UserCheck, TrendingUp, BarChart3 } from 'lucide-react';
 
 interface DashboardStats {
     bookings: {
@@ -53,11 +53,18 @@ interface DashboardStats {
     }>;
 }
 
-interface DashboardProps {
-    stats: DashboardStats;
+interface RevenueReport {
+    dailyRevenue: { date: string; bookings: number; revenue: number }[];
+    categoryRevenue: { category: string; bookings: number; revenue: number }[];
+    staffRevenue: { staff_name: string; bookings: number; revenue: number }[];
 }
 
-export default function Dashboard({ stats }: DashboardProps) {
+interface DashboardProps {
+    stats: DashboardStats;
+    revenueReport?: RevenueReport | null;
+}
+
+export default function Dashboard({ stats, revenueReport }: DashboardProps) {
     const navigate = useNavigate();
 
     const statCards = [
@@ -228,11 +235,10 @@ export default function Dashboard({ stats }: DashboardProps) {
                                             {booking.booking_time}
                                         </p>
                                         <span
-                                            className={`px-2 py-0.5 text-xs rounded-full ${
-                                                booking.status === 'confirmed'
+                                            className={`px-2 py-0.5 text-xs rounded-full ${booking.status === 'confirmed'
                                                     ? 'bg-green-100 text-green-700'
                                                     : 'bg-yellow-100 text-yellow-700'
-                                            }`}
+                                                }`}
                                         >
                                             {booking.status === 'confirmed' ? 'Potw.' : 'Oczek.'}
                                         </span>
@@ -279,19 +285,18 @@ export default function Dashboard({ stats }: DashboardProps) {
                                             {booking.amount.toFixed(2)} PLN
                                         </p>
                                         <span
-                                            className={`px-2 py-0.5 text-xs rounded-full ${
-                                                booking.status === 'confirmed'
+                                            className={`px-2 py-0.5 text-xs rounded-full ${booking.status === 'confirmed'
                                                     ? 'bg-green-100 text-green-700'
                                                     : booking.status === 'pending'
-                                                      ? 'bg-yellow-100 text-yellow-700'
-                                                      : 'bg-gray-100 text-gray-500'
-                                            }`}
+                                                        ? 'bg-yellow-100 text-yellow-700'
+                                                        : 'bg-gray-100 text-gray-500'
+                                                }`}
                                         >
                                             {booking.status === 'confirmed'
                                                 ? 'Potw.'
                                                 : booking.status === 'pending'
-                                                  ? 'Oczek.'
-                                                  : booking.status}
+                                                    ? 'Oczek.'
+                                                    : booking.status}
                                         </span>
                                     </div>
                                 </div>
@@ -344,7 +349,10 @@ export default function Dashboard({ stats }: DashboardProps) {
 
             {/* Revenue Overview */}
             <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Przegląd przychodów</h3>
+                <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-lg font-semibold text-gray-900">Przegląd przychodów</h3>
+                    {revenueReport && <BarChart3 size={20} className="text-gray-400" />}
+                </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="text-center">
                         <p className="text-sm text-gray-500 mb-1">Ostatnie 7 dni</p>
@@ -374,6 +382,78 @@ export default function Dashboard({ stats }: DashboardProps) {
                         <p className="text-xs text-gray-400 mt-1">Wszystkie czasy</p>
                     </div>
                 </div>
+
+                {/* Detailed Revenue Report */}
+                {revenueReport && (
+                    <div className="mt-6 pt-6 border-t space-y-6">
+                        {/* Daily Revenue Chart */}
+                        {revenueReport.dailyRevenue.length > 0 && (
+                            <div>
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Przychody dzienne</h4>
+                                <div className="flex items-end gap-1 h-32">
+                                    {revenueReport.dailyRevenue.slice(-14).map((day) => {
+                                        const maxRevenue = Math.max(
+                                            ...revenueReport.dailyRevenue.slice(-14).map((d) => d.revenue)
+                                        );
+                                        const height = maxRevenue > 0 ? (day.revenue / maxRevenue) * 100 : 0;
+                                        return (
+                                            <div
+                                                key={day.date}
+                                                className="flex-1 flex flex-col items-center gap-1"
+                                                title={`${new Date(day.date).toLocaleDateString('pl-PL')}: ${day.revenue.toFixed(0)} PLN (${day.bookings} rez.)`}
+                                            >
+                                                <div
+                                                    className="w-full bg-purple-400 rounded-t hover:bg-purple-500 transition-colors min-h-[2px]"
+                                                    style={{ height: `${Math.max(height, 2)}%` }}
+                                                />
+                                                <span className="text-[9px] text-gray-400 whitespace-nowrap">
+                                                    {new Date(day.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}
+                                                </span>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Category & Staff Breakdown */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {revenueReport.categoryRevenue.length > 0 && (
+                                <div>
+                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Wg kategorii</h4>
+                                    <div className="space-y-2">
+                                        {revenueReport.categoryRevenue.slice(0, 5).map((cat) => (
+                                            <div key={cat.category} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
+                                                <span className="text-gray-700 font-medium">{cat.category}</span>
+                                                <div className="text-right">
+                                                    <span className="text-purple-600 font-medium">{(cat.revenue / 1000).toFixed(1)}k</span>
+                                                    <span className="text-gray-400 ml-2">({cat.bookings})</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {revenueReport.staffRevenue.length > 0 && (
+                                <div>
+                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Wg lekarza</h4>
+                                    <div className="space-y-2">
+                                        {revenueReport.staffRevenue.slice(0, 5).map((staff) => (
+                                            <div key={staff.staff_name} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
+                                                <span className="text-gray-700 font-medium">{staff.staff_name}</span>
+                                                <div className="text-right">
+                                                    <span className="text-green-600 font-medium">{(staff.revenue / 1000).toFixed(1)}k</span>
+                                                    <span className="text-gray-400 ml-2">({staff.bookings})</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

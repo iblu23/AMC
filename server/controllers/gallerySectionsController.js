@@ -73,6 +73,29 @@ export const getSectionPhotos = async (req, res) => {
 };
 
 /**
+ * Get photos for all active sections in a single batch
+ * GET /api/gallery-sections/photos/all
+ */
+export const getAllSectionPhotos = async (req, res) => {
+  try {
+    const { rows } = await db.query(
+      `
+      SELECT gsp.*
+      FROM gallery_section_photos gsp
+      JOIN gallery_sections gs ON gs.section_key = gsp.section_key
+      WHERE gs.is_active = 1
+      ORDER BY gs.order_index ASC, gsp.order_index ASC, gsp.created_at DESC
+      `
+    );
+
+    res.json({ success: true, data: rows });
+  } catch (error) {
+    console.error('Error fetching all gallery section photos:', error);
+    res.status(500).json({ success: false, error: 'Failed to fetch gallery photos' });
+  }
+};
+
+/**
  * Upload photo(s) to a gallery section
  * POST /api/gallery-sections/:sectionKey/photos
  */

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useCallback, memo } from 'react';
+import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 // ─── Shader Sources ───────────────────────────────────────────────────────────
 
@@ -243,6 +244,7 @@ interface PrismWebGLBackgroundProps {
 }
 
 const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgroundProps) => {
+    const { shouldDisable3D, shouldReduceAnimations } = usePerformanceMode();
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const glRef = useRef<WebGLRenderingContext | null>(null);
     const programRef = useRef<WebGLProgram | null>(null);
@@ -312,6 +314,11 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
     }, []);
 
     useEffect(() => {
+        // Respect user/device performance preferences: skip heavy WebGL when disabled
+        if (shouldDisable3D) {
+            return;
+        }
+
         const canvas = canvasRef.current;
         if (!canvas) return;
 
@@ -404,17 +411,37 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
 
             rafRef.current = requestAnimationFrame(render);
         };
-        rafRef.current = requestAnimationFrame(render);
+        // When animations should be reduced, render at a lower rate for perf
+        const startRenderLoop = () => {
+            if (shouldReduceAnimations) {
+                const renderStep = () => {
+                    render();
+                    rafRef.current = window.setTimeout(() => {
+                        rafRef.current = requestAnimationFrame(renderStep);
+                    }, 50); // ~20 FPS
+                };
+                rafRef.current = requestAnimationFrame(renderStep);
+            } else {
+                rafRef.current = requestAnimationFrame(function loop() {
+                    render();
+                    rafRef.current = requestAnimationFrame(loop);
+                });
+            }
+        };
+
+        startRenderLoop();
 
         return () => {
-            cancelAnimationFrame(rafRef.current);
+            if (rafRef.current) {
+                cancelAnimationFrame(rafRef.current);
+            }
             window.removeEventListener('resize', resize);
             window.removeEventListener('mousemove', onMouseMove);
             if (programRef.current) {
                 glCtx.deleteProgram(programRef.current);
             }
         };
-    }, [createShader, createProgram, readThemeColors]);
+    }, [createShader, createProgram, readThemeColors, shouldDisable3D, shouldReduceAnimations]);
 
     return (
         <canvas
