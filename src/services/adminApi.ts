@@ -347,6 +347,9 @@ class AdminApiService {
     }
 
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
+        const url = `${API_BASE_URL}${endpoint}`;
+        console.log('API Request:', { url, method: options.method || 'GET', endpoint });
+
         const headers: Record<string, string> = {
             ...(options.headers as Record<string, string>),
         };
@@ -360,7 +363,7 @@ class AdminApiService {
             headers['Content-Type'] = 'application/json';
         }
 
-        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+        const response = await fetch(url, {
             ...options,
             headers,
         });
@@ -368,6 +371,11 @@ class AdminApiService {
         let data;
         try {
             const text = await response.text();
+            console.log('API Response:', {
+                status: response.status,
+                statusText: response.statusText,
+                text: text.substring(0, 200),
+            });
             if (!text) {
                 throw new Error('Empty response from server');
             }
@@ -379,6 +387,7 @@ class AdminApiService {
         }
 
         if (!response.ok) {
+            console.log('API Error:', { status: response.status, data });
             if (response.status === 401) {
                 this.clearToken();
             }
@@ -419,6 +428,13 @@ class AdminApiService {
 
     async getCurrentUser() {
         return this.request<{ id: number; email: string; name: string; role: string }>('/auth/me');
+    }
+
+    async changePassword(currentPassword: string, newPassword: string) {
+        return this.request<void>('/auth/password', {
+            method: 'PUT',
+            body: JSON.stringify({ currentPassword, newPassword }),
+        });
     }
 
     // Staff
@@ -555,7 +571,10 @@ class AdminApiService {
     }
 
     async reorderSpecialties(order: { id: number; order_index: number }[]) {
-        return this.request<Specialty[]>('/specialties/reorder', { method: 'PUT', body: JSON.stringify({ order }) });
+        return this.request<Specialty[]>('/specialties/reorder', {
+            method: 'PUT',
+            body: JSON.stringify({ order }),
+        });
     }
 
     // Images
@@ -981,14 +1000,22 @@ class AdminApiService {
         return this.request<ThemePresetRecord>(`/settings/theme-presets/${presetId}`);
     }
 
-    async createThemePreset(data: { presetId: string; name: string; description?: string; config: Record<string, unknown> }) {
+    async createThemePreset(data: {
+        presetId: string;
+        name: string;
+        description?: string;
+        config: Record<string, unknown>;
+    }) {
         return this.request<ThemePresetRecord>('/settings/theme-presets', {
             method: 'POST',
             body: JSON.stringify(data),
         });
     }
 
-    async updateThemePreset(presetId: string, data: { name?: string; description?: string; config?: Record<string, unknown> }) {
+    async updateThemePreset(
+        presetId: string,
+        data: { name?: string; description?: string; config?: Record<string, unknown> }
+    ) {
         return this.request<ThemePresetRecord>(`/settings/theme-presets/${presetId}`, {
             method: 'PUT',
             body: JSON.stringify(data),
@@ -1017,12 +1044,23 @@ class AdminApiService {
         return this.request<GallerySection[]>('/gallery-sections');
     }
 
+    async createGallerySection(data: { section_key: string; title: string; description?: string }) {
+        return this.request<GallerySection>('/gallery-sections', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
     async getGallerySection(sectionKey: string) {
         return this.request<GallerySection>(`/gallery-sections/${sectionKey}`);
     }
 
     async getSectionPhotos(sectionKey: string) {
         return this.request<GallerySectionPhoto[]>(`/gallery-sections/${sectionKey}/photos`);
+    }
+
+    async getAllGallerySectionPhotos() {
+        return this.request<GallerySectionPhoto[]>('/gallery-sections/photos/all');
     }
 
     async uploadSectionPhotos(sectionKey: string, files: File[], altText?: string) {
@@ -1035,11 +1073,18 @@ class AdminApiService {
         });
     }
 
-    async updateSectionPhoto(sectionKey: string, photoId: number, data: { alt_text?: string; order_index?: number }) {
-        return this.request<GallerySectionPhoto>(`/gallery-sections/${sectionKey}/photos/${photoId}`, {
-            method: 'PUT',
-            body: JSON.stringify(data),
-        });
+    async updateSectionPhoto(
+        sectionKey: string,
+        photoId: number,
+        data: { alt_text?: string; order_index?: number }
+    ) {
+        return this.request<GallerySectionPhoto>(
+            `/gallery-sections/${sectionKey}/photos/${photoId}`,
+            {
+                method: 'PUT',
+                body: JSON.stringify(data),
+            }
+        );
     }
 
     async deleteSectionPhoto(sectionKey: string, photoId: number) {
@@ -1049,13 +1094,19 @@ class AdminApiService {
     }
 
     async reorderSectionPhotos(sectionKey: string, photoIds: number[]) {
-        return this.request<GallerySectionPhoto[]>(`/gallery-sections/${sectionKey}/photos/reorder`, {
-            method: 'PATCH',
-            body: JSON.stringify({ photo_ids: photoIds }),
-        });
+        return this.request<GallerySectionPhoto[]>(
+            `/gallery-sections/${sectionKey}/photos/reorder`,
+            {
+                method: 'PATCH',
+                body: JSON.stringify({ photo_ids: photoIds }),
+            }
+        );
     }
 
-    async updateGallerySection(sectionKey: string, data: { title?: string; description?: string; is_active?: boolean }) {
+    async updateGallerySection(
+        sectionKey: string,
+        data: { title?: string; description?: string; is_active?: boolean }
+    ) {
         return this.request<GallerySection>(`/gallery-sections/${sectionKey}`, {
             method: 'PUT',
             body: JSON.stringify(data),

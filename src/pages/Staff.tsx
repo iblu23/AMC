@@ -5,6 +5,7 @@ import { StaffModal } from '../components/StaffModal';
 import { StaffCarousel } from '../components/StaffCarousel';
 import { adminApi, type Staff } from '../services/adminApi';
 import SectionIntroBackground from '../components/SectionIntroBackground';
+import PageIntroBackground from '../components/PageIntroBackground';
 
 interface StaffMember {
     name: string;
@@ -54,9 +55,13 @@ const StaffPage = () => {
 
     return (
         <div className="pt-32 pb-20 min-h-screen bg-transparent relative overflow-hidden">
+            <PageIntroBackground />
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
                 {/* Intro Section */}
-                <section data-bp="team-intro" className="relative pt-6 pb-4 overflow-visible bg-transparent">
+                <section
+                    data-bp="team-intro"
+                    className="relative pt-6 pb-4 overflow-visible bg-transparent"
+                >
                     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                         <div className="w-full max-w-2xl aspect-square max-h-[300px]">
                             <SectionIntroBackground pageKey="staff" />
@@ -74,7 +79,14 @@ const StaffPage = () => {
                         }}
                     >
                         {/* Layer 1: Glow effect */}
-                        <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                        <div
+                            className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                            style={{
+                                background:
+                                    'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                                opacity: 'var(--glow-opacity, 0.35)',
+                            }}
+                        />
 
                         {/* Layer 3: Main panel */}
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">

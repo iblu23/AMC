@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useNews, type NewsArticlePublic } from '../hooks/useNews';
 import { NewsModal } from '../components/NewsModal';
 import SectionIntroBackground from '../components/SectionIntroBackground';
+import PageIntroBackground from '../components/PageIntroBackground';
 
 const NewsPage = () => {
     const { t } = useTranslation();
@@ -20,7 +21,8 @@ const NewsPage = () => {
     };
 
     return (
-        <div className="pt-32 pb-24 min-h-screen bg-transparent text-foreground">
+        <div className="pt-32 pb-24 min-h-screen bg-transparent text-foreground relative overflow-hidden">
+            <PageIntroBackground />
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 {/* Intro & Mission Section */}
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
@@ -38,7 +40,14 @@ const NewsPage = () => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                            <div
+                                className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                                    opacity: 'var(--glow-opacity, 0.35)',
+                                }}
+                            />
 
                             {/* Layer 2: Gradient border */}
                             <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -146,7 +155,13 @@ const NewsPage = () => {
                                             <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-normal text-primary flex items-center gap-2 shadow-sm border border-white/20">
                                                 <Calendar size={14} />
                                                 {article.published_at
-                                                    ? new Date(article.published_at).toLocaleDateString('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' })
+                                                    ? new Date(
+                                                          article.published_at
+                                                      ).toLocaleDateString('pl-PL', {
+                                                          day: '2-digit',
+                                                          month: 'short',
+                                                          year: 'numeric',
+                                                      })
                                                     : ''}
                                             </div>
                                         </div>

@@ -14,8 +14,9 @@ export default function AdminLogin() {
 
     // Check if we're in production without backend API
     const isProduction = import.meta.env.PROD;
-    const hasBackend =
-        !import.meta.env.VITE_API_URL || import.meta.env.VITE_API_URL !== 'undefined';
+    const hasBackend = Boolean(
+        import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== 'undefined'
+    );
     const isDemoMode = isProduction && !hasBackend;
 
     useEffect(() => {
@@ -45,6 +46,12 @@ export default function AdminLogin() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        console.log('Environment check:', {
+            PROD: import.meta.env.PROD,
+            API_URL: import.meta.env.VITE_API_URL,
+            isDemoMode,
+        });
+
         if (isDemoMode) {
             setError('Admin functionality is not available in demo mode');
             return;
@@ -53,7 +60,7 @@ export default function AdminLogin() {
         setError('');
         setLoading(true);
 
-        console.log('Login attempt:', { email, isRegister });
+        console.log('Login attempt:', { email, password: '***', isRegister });
 
         try {
             let response;
@@ -126,7 +133,7 @@ export default function AdminLogin() {
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
                                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                                    placeholder="admin@example.com"
+                                    placeholder="admin@amc.com"
                                 />
                             </div>
 
