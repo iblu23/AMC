@@ -347,9 +347,6 @@ class AdminApiService {
     }
 
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
-        const url = `${API_BASE_URL}${endpoint}`;
-        console.log('API Request:', { url, method: options.method || 'GET', endpoint });
-
         const headers: Record<string, string> = {
             ...(options.headers as Record<string, string>),
         };
@@ -363,7 +360,7 @@ class AdminApiService {
             headers['Content-Type'] = 'application/json';
         }
 
-        const response = await fetch(url, {
+        const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             ...options,
             headers,
         });
@@ -371,11 +368,6 @@ class AdminApiService {
         let data;
         try {
             const text = await response.text();
-            console.log('API Response:', {
-                status: response.status,
-                statusText: response.statusText,
-                text: text.substring(0, 200),
-            });
             if (!text) {
                 throw new Error('Empty response from server');
             }
@@ -387,7 +379,6 @@ class AdminApiService {
         }
 
         if (!response.ok) {
-            console.log('API Error:', { status: response.status, data });
             if (response.status === 401) {
                 this.clearToken();
             }

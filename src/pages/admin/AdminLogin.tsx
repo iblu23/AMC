@@ -46,12 +46,6 @@ export default function AdminLogin() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        console.log('Environment check:', {
-            PROD: import.meta.env.PROD,
-            API_URL: import.meta.env.VITE_API_URL,
-            isDemoMode,
-        });
-
         if (isDemoMode) {
             setError('Admin functionality is not available in demo mode');
             return;
@@ -59,8 +53,6 @@ export default function AdminLogin() {
 
         setError('');
         setLoading(true);
-
-        console.log('Login attempt:', { email, password: '***', isRegister });
 
         try {
             let response;
