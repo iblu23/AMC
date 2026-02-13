@@ -225,7 +225,7 @@ export const getActivePreset = async (req, res) => {
         const { rows } = await db.query(
             "SELECT setting_value FROM site_settings WHERE setting_key = 'active_theme_preset_id'"
         );
-        const activePresetId = rows[0] ? rows[0].setting_value : 'light';
+        const activePresetId = rows[0] ? rows[0].setting_value : 'royal-wellness';
 
         res.json({ success: true, data: { activePresetId } });
     } catch (error) {

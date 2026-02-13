@@ -6,7 +6,6 @@ interface SEOProps {
     description: string;
     image?: string;
     type?: string;
-    schema?: Record<string, unknown>;
     canonical?: string;
 }
 
@@ -15,7 +14,6 @@ export const SEO = ({
     description,
     image = '/images/brand/og-image.jpg',
     type = 'website',
-    schema,
     canonical,
 }: SEOProps) => {
     const { i18n } = useTranslation();

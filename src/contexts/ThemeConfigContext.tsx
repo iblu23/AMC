@@ -65,7 +65,7 @@ const ThemeConfigContext = createContext<ThemeConfigContextValue | null>(null);
 function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
-        const presetId = localStorage.getItem(ACTIVE_PRESET_KEY) || 'light';
+        const presetId = localStorage.getItem(ACTIVE_PRESET_KEY) || 'royal-wellness';
         if (stored) {
             const parsedTheme = JSON.parse(stored);
 

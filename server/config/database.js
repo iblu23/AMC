@@ -17,43 +17,51 @@ const { Pool } = pg;
 // Use DATABASE_URL env var (standard for Heroku, Railway, Render, etc.)
 // Or construct from individual env vars
 const connectionConfig = process.env.DATABASE_URL
-  ? {
-      connectionString: process.env.DATABASE_URL,
-      ssl: process.env.DB_SSL === 'false' ? false : (process.env.DATABASE_URL.includes('localhost') || process.env.DATABASE_URL.includes('127.0.0.1') ? false : { rejectUnauthorized: false }),
-    }
-  : {
-      host: process.env.DB_HOST || 'localhost',
-      port: parseInt(process.env.DB_PORT || '5432'),
-      database: process.env.DB_NAME || 'amc',
-      user: process.env.DB_USER || 'postgres',
-      password: process.env.DB_PASSWORD || 'postgres',
-      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
-    };
+    ? {
+          connectionString: process.env.DATABASE_URL,
+          ssl:
+              process.env.DB_SSL === 'false'
+                  ? false
+                  : process.env.DATABASE_URL.includes('localhost') ||
+                      process.env.DATABASE_URL.includes('127.0.0.1')
+                    ? false
+                    : { rejectUnauthorized: false },
+      }
+    : {
+          host: process.env.DB_HOST || 'localhost',
+          port: parseInt(process.env.DB_PORT || '5432'),
+          database: process.env.DB_NAME || 'amc',
+          user: process.env.DB_USER || 'postgres',
+          password: process.env.DB_PASSWORD || 'postgres',
+          ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+      };
 
 const pool = new Pool({
-  ...connectionConfig,
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
+    ...connectionConfig,
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 5000,
 });
 
 pool.on('connect', () => {
-  console.log('PostgreSQL client connected');
+    console.log('PostgreSQL client connected');
 });
 
 pool.on('error', (err) => {
-  console.error('Unexpected PostgreSQL pool error:', err);
+    console.error('Unexpected PostgreSQL pool error:', err);
 });
 
-console.log(`PostgreSQL connecting to: ${process.env.DATABASE_URL ? '(DATABASE_URL)' : `${connectionConfig.host}:${connectionConfig.port}/${connectionConfig.database}`}`);
+console.log(
+    `PostgreSQL connecting to: ${process.env.DATABASE_URL ? '(DATABASE_URL)' : `${connectionConfig.host}:${connectionConfig.port}/${connectionConfig.database}`}`
+);
 
 /**
  * Initialize database schema
  */
 export async function initializeDatabase() {
-  const client = await pool.connect();
-  try {
-    await client.query(`
+    const client = await pool.connect();
+    try {
+        await client.query(`
       -- Staff table
       CREATE TABLE IF NOT EXISTS staff (
         id SERIAL PRIMARY KEY,
@@ -390,153 +398,239 @@ export async function initializeDatabase() {
       );
     `);
 
-    // Create indexes (separate statements for PostgreSQL)
-    const indexes = [
-      'CREATE INDEX IF NOT EXISTS idx_staff_calendar_staff ON staff_calendar(staff_id)',
-      'CREATE INDEX IF NOT EXISTS idx_staff_calendar_day ON staff_calendar(day_of_week)',
-      'CREATE INDEX IF NOT EXISTS idx_staff_blocked_times_staff ON staff_blocked_times(staff_id)',
-      'CREATE INDEX IF NOT EXISTS idx_staff_blocked_times_dates ON staff_blocked_times(start_datetime, end_datetime)',
-      'CREATE INDEX IF NOT EXISTS idx_procedure_steps_procedure ON procedure_steps(procedure_id)',
-      'CREATE INDEX IF NOT EXISTS idx_procedure_steps_order ON procedure_steps(procedure_id, order_index)',
-      'CREATE INDEX IF NOT EXISTS idx_procedures_featured ON procedures(is_featured)',
-      'CREATE INDEX IF NOT EXISTS idx_theme_presets_preset_id ON theme_presets(preset_id)',
-      'CREATE INDEX IF NOT EXISTS idx_theme_presets_active ON theme_presets(is_active)',
-      'CREATE INDEX IF NOT EXISTS idx_site_settings_key ON site_settings(setting_key)',
-      'CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_section ON gallery_section_photos(section_key)',
-      'CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_order ON gallery_section_photos(section_key, order_index)',
-      'CREATE INDEX IF NOT EXISTS idx_section_backgrounds_page ON section_backgrounds(page_key)',
-      'CREATE INDEX IF NOT EXISTS idx_hero_specialties_order ON hero_specialties(order_index)',
-      'CREATE INDEX IF NOT EXISTS idx_hero_specialties_active ON hero_specialties(is_active)',
-      'CREATE INDEX IF NOT EXISTS idx_specialties_order ON specialties(order_index)',
-      'CREATE INDEX IF NOT EXISTS idx_specialties_active ON specialties(is_active)',
-      'CREATE INDEX IF NOT EXISTS idx_news_slug ON news(slug)',
-      'CREATE INDEX IF NOT EXISTS idx_news_published ON news(is_published, published_at)',
-      'CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(booking_date, booking_time)',
-      'CREATE INDEX IF NOT EXISTS idx_bookings_reference ON bookings(booking_reference)',
-      'CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status)',
-      'CREATE INDEX IF NOT EXISTS idx_services_slug ON services(slug)',
-      'CREATE INDEX IF NOT EXISTS idx_images_category ON images(category)',
-      'CREATE INDEX IF NOT EXISTS idx_procedures_slug ON procedures(slug)',
-      'CREATE INDEX IF NOT EXISTS idx_procedures_category ON procedures(category)',
-      'CREATE INDEX IF NOT EXISTS idx_price_history_procedure ON price_history(procedure_id)',
-      'CREATE INDEX IF NOT EXISTS idx_patients_email ON patients(email)',
-      'CREATE INDEX IF NOT EXISTS idx_patients_phone ON patients(phone)',
-      'CREATE INDEX IF NOT EXISTS idx_patient_bookings_patient ON patient_bookings(patient_id)',
-      'CREATE INDEX IF NOT EXISTS idx_patient_bookings_date ON patient_bookings(booking_date)',
-      'CREATE INDEX IF NOT EXISTS idx_patient_communications_patient ON patient_communications(patient_id)',
-    ];
+        // Create indexes (separate statements for PostgreSQL)
+        const indexes = [
+            'CREATE INDEX IF NOT EXISTS idx_staff_calendar_staff ON staff_calendar(staff_id)',
+            'CREATE INDEX IF NOT EXISTS idx_staff_calendar_day ON staff_calendar(day_of_week)',
+            'CREATE INDEX IF NOT EXISTS idx_staff_blocked_times_staff ON staff_blocked_times(staff_id)',
+            'CREATE INDEX IF NOT EXISTS idx_staff_blocked_times_dates ON staff_blocked_times(start_datetime, end_datetime)',
+            'CREATE INDEX IF NOT EXISTS idx_procedure_steps_procedure ON procedure_steps(procedure_id)',
+            'CREATE INDEX IF NOT EXISTS idx_procedure_steps_order ON procedure_steps(procedure_id, order_index)',
+            'CREATE INDEX IF NOT EXISTS idx_procedures_featured ON procedures(is_featured)',
+            'CREATE INDEX IF NOT EXISTS idx_theme_presets_preset_id ON theme_presets(preset_id)',
+            'CREATE INDEX IF NOT EXISTS idx_theme_presets_active ON theme_presets(is_active)',
+            'CREATE INDEX IF NOT EXISTS idx_site_settings_key ON site_settings(setting_key)',
+            'CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_section ON gallery_section_photos(section_key)',
+            'CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_order ON gallery_section_photos(section_key, order_index)',
+            'CREATE INDEX IF NOT EXISTS idx_section_backgrounds_page ON section_backgrounds(page_key)',
+            'CREATE INDEX IF NOT EXISTS idx_hero_specialties_order ON hero_specialties(order_index)',
+            'CREATE INDEX IF NOT EXISTS idx_hero_specialties_active ON hero_specialties(is_active)',
+            'CREATE INDEX IF NOT EXISTS idx_specialties_order ON specialties(order_index)',
+            'CREATE INDEX IF NOT EXISTS idx_specialties_active ON specialties(is_active)',
+            'CREATE INDEX IF NOT EXISTS idx_news_slug ON news(slug)',
+            'CREATE INDEX IF NOT EXISTS idx_news_published ON news(is_published, published_at)',
+            'CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(booking_date, booking_time)',
+            'CREATE INDEX IF NOT EXISTS idx_bookings_reference ON bookings(booking_reference)',
+            'CREATE INDEX IF NOT EXISTS idx_bookings_status ON bookings(status)',
+            'CREATE INDEX IF NOT EXISTS idx_services_slug ON services(slug)',
+            'CREATE INDEX IF NOT EXISTS idx_images_category ON images(category)',
+            'CREATE INDEX IF NOT EXISTS idx_procedures_slug ON procedures(slug)',
+            'CREATE INDEX IF NOT EXISTS idx_procedures_category ON procedures(category)',
+            'CREATE INDEX IF NOT EXISTS idx_price_history_procedure ON price_history(procedure_id)',
+            'CREATE INDEX IF NOT EXISTS idx_patients_email ON patients(email)',
+            'CREATE INDEX IF NOT EXISTS idx_patients_phone ON patients(phone)',
+            'CREATE INDEX IF NOT EXISTS idx_patient_bookings_patient ON patient_bookings(patient_id)',
+            'CREATE INDEX IF NOT EXISTS idx_patient_bookings_date ON patient_bookings(booking_date)',
+            'CREATE INDEX IF NOT EXISTS idx_patient_communications_patient ON patient_communications(patient_id)',
+        ];
 
-    for (const idx of indexes) {
-      await client.query(idx);
-    }
-
-    console.log('Database schema initialized');
-
-    // Seed default services if empty
-    const servicesCount = (await client.query('SELECT COUNT(*) as count FROM services')).rows[0].count;
-    if (parseInt(servicesCount) === 0) {
-      console.log('Seeding default services...');
-      await client.query(
-        'INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active) VALUES ($1, $2, $3, $4, $5, $6, 1)',
-        ['Bezpłatna Konsultacja', 'bezplatna-konsultacja', 'Bezpłatna konsultacja online lub telefoniczna.', 60, 0, 'Konsultacje']
-      );
-      await client.query(
-        'INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active) VALUES ($1, $2, $3, $4, $5, $6, 1)',
-        ['Konsultacja Chirurgiczna', 'konsultacja-chirurgiczna', 'Wstępna konsultacja z chirurgiem plastycznym.', 30, 200, 'Konsultacje']
-      );
-      await client.query(
-        'INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active) VALUES ($1, $2, $3, $4, $5, $6, 1)',
-        ['Powiększanie Piersi', 'powiekszanie-piersi', 'Zabieg powiększania piersi z użyciem implantów.', 120, 15000, 'Chirurgia Plastyczna']
-      );
-      console.log('Default services seeded');
-    }
-
-    // Seed default gallery sections if empty
-    const gallerySectionsCount = (await client.query('SELECT COUNT(*) as count FROM gallery_sections')).rows[0].count;
-    if (parseInt(gallerySectionsCount) === 0) {
-      console.log('Seeding default gallery sections...');
-      await client.query(
-        'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
-        ['home_team', 'Zespół (Strona główna)', 'Zdjęcia zespołu na stronie głównej', 0]
-      );
-      await client.query(
-        'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
-        ['team', 'Zespół (Galeria)', 'Nasz zespół specjalistów w galerii', 1]
-      );
-      await client.query(
-        'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
-        ['academy', 'Akademia chirurgii plastycznej', 'Akademia chirurgii plastycznej AMC', 2]
-      );
-      await client.query(
-        'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
-        ['interiors', 'Wnętrza AMC', 'Wnętrza Art Medical Center', 3]
-      );
-      console.log('Default gallery sections seeded');
-    }
-
-    // Seed default specialties if empty
-    const specialtiesCount = (await client.query('SELECT COUNT(*) as count FROM specialties')).rows[0].count;
-    if (parseInt(specialtiesCount) === 0) {
-      console.log('Seeding default specialties...');
-      const specialties = [
-        ['home.specialties.aestheticMedicine', '/icons/aesthetic medicine.png', 0, '/images/specialties/aesthetic-medicine.jpg'],
-        ['home.specialties.cosmeticSurgery', '/icons/cosmetic surgery.png', 1, '/images/specialties/plastic-surgery.jpg'],
-        ['home.specialties.generalSurgery', '/icons/general surgery.png', 2, '/images/specialties/general-surgery.jpg'],
-        ['home.specialties.orthopedics', '/icons/orthopedics.png', 3, '/images/specialties/orthopedics.jpg'],
-        ['home.specialties.aestheticGynecology', '/icons/aesthetic gynecology.png', 4, '/images/specialties/aesthetic-gynecology.jpg'],
-        ['home.specialties.laryngology', '/icons/laryngology.png', 5, '/images/specialties/laryngology.jpg'],
-      ];
-      for (const [labelKey, imageUrl, orderIdx, panelUrl] of specialties) {
-        await client.query(
-          'INSERT INTO specialties (label_key, image_url, order_index, is_active, panel_image_url) VALUES ($1, $2, $3, 1, $4)',
-          [labelKey, imageUrl, orderIdx, panelUrl]
-        );
-      }
-      console.log('Default specialties seeded');
-    }
-
-    // Seed built-in theme presets using the same client (no separate connection)
-    try {
-      const seedPath = path.join(__dirname, '..', 'data', 'theme-presets-seed.json');
-      if (fs.existsSync(seedPath)) {
-        const presetsCount = (await client.query('SELECT COUNT(*) as count FROM theme_presets WHERE is_builtin = 1')).rows[0].count;
-        if (parseInt(presetsCount) === 0) {
-          console.log('Seeding built-in theme presets...');
-          const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf-8'));
-          const presets = seedData.map(p => p.config);
-          for (let i = 0; i < presets.length; i++) {
-            const p = presets[i];
-            await client.query(
-              'INSERT INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES ($1, $2, $3, $4, $5, 1, 1, $6) ON CONFLICT DO NOTHING',
-              [p.id, p.name, p.description || '', p.version || '1.0.0', JSON.stringify(p), i]
-            );
-          }
-          console.log(`Seeded ${presets.length} built-in theme presets`);
-        } else {
-          console.log(`Theme presets already seeded (${presetsCount} built-in presets found)`);
+        for (const idx of indexes) {
+            await client.query(idx);
         }
-      }
+
+        console.log('Database schema initialized');
+
+        // Seed default services if empty
+        const servicesCount = (await client.query('SELECT COUNT(*) as count FROM services')).rows[0]
+            .count;
+        if (parseInt(servicesCount) === 0) {
+            console.log('Seeding default services...');
+            await client.query(
+                'INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active) VALUES ($1, $2, $3, $4, $5, $6, 1)',
+                [
+                    'Bezpłatna Konsultacja',
+                    'bezplatna-konsultacja',
+                    'Bezpłatna konsultacja online lub telefoniczna.',
+                    60,
+                    0,
+                    'Konsultacje',
+                ]
+            );
+            await client.query(
+                'INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active) VALUES ($1, $2, $3, $4, $5, $6, 1)',
+                [
+                    'Konsultacja Chirurgiczna',
+                    'konsultacja-chirurgiczna',
+                    'Wstępna konsultacja z chirurgiem plastycznym.',
+                    30,
+                    200,
+                    'Konsultacje',
+                ]
+            );
+            await client.query(
+                'INSERT INTO services (name, slug, description, duration_minutes, price, category, is_active) VALUES ($1, $2, $3, $4, $5, $6, 1)',
+                [
+                    'Powiększanie Piersi',
+                    'powiekszanie-piersi',
+                    'Zabieg powiększania piersi z użyciem implantów.',
+                    120,
+                    15000,
+                    'Chirurgia Plastyczna',
+                ]
+            );
+            console.log('Default services seeded');
+        }
+
+        // Seed default gallery sections if empty
+        const gallerySectionsCount = (
+            await client.query('SELECT COUNT(*) as count FROM gallery_sections')
+        ).rows[0].count;
+        if (parseInt(gallerySectionsCount) === 0) {
+            console.log('Seeding default gallery sections...');
+            await client.query(
+                'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
+                ['home_team', 'Zespół (Strona główna)', 'Zdjęcia zespołu na stronie głównej', 0]
+            );
+            await client.query(
+                'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
+                ['team', 'Zespół (Galeria)', 'Nasz zespół specjalistów w galerii', 1]
+            );
+            await client.query(
+                'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
+                [
+                    'academy',
+                    'Akademia chirurgii plastycznej',
+                    'Akademia chirurgii plastycznej AMC',
+                    2,
+                ]
+            );
+            await client.query(
+                'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
+                ['interiors', 'Wnętrza AMC', 'Wnętrza Art Medical Center', 3]
+            );
+            console.log('Default gallery sections seeded');
+        }
+
+        // Seed default specialties if empty
+        const specialtiesCount = (await client.query('SELECT COUNT(*) as count FROM specialties'))
+            .rows[0].count;
+        if (parseInt(specialtiesCount) === 0) {
+            console.log('Seeding default specialties...');
+            const specialties = [
+                [
+                    'home.specialties.aestheticMedicine',
+                    '/icons/aesthetic medicine.png',
+                    0,
+                    '/images/specialties/aesthetic-medicine.jpg',
+                ],
+                [
+                    'home.specialties.cosmeticSurgery',
+                    '/icons/cosmetic surgery.png',
+                    1,
+                    '/images/specialties/plastic-surgery.jpg',
+                ],
+                [
+                    'home.specialties.generalSurgery',
+                    '/icons/general surgery.png',
+                    2,
+                    '/images/specialties/general-surgery.jpg',
+                ],
+                [
+                    'home.specialties.orthopedics',
+                    '/icons/orthopedics.png',
+                    3,
+                    '/images/specialties/orthopedics.jpg',
+                ],
+                [
+                    'home.specialties.aestheticGynecology',
+                    '/icons/aesthetic gynecology.png',
+                    4,
+                    '/images/specialties/aesthetic-gynecology.jpg',
+                ],
+                [
+                    'home.specialties.laryngology',
+                    '/icons/laryngology.png',
+                    5,
+                    '/images/specialties/laryngology.jpg',
+                ],
+            ];
+            for (const [labelKey, imageUrl, orderIdx, panelUrl] of specialties) {
+                await client.query(
+                    'INSERT INTO specialties (label_key, image_url, order_index, is_active, panel_image_url) VALUES ($1, $2, $3, 1, $4)',
+                    [labelKey, imageUrl, orderIdx, panelUrl]
+                );
+            }
+            console.log('Default specialties seeded');
+        }
+
+        // Seed built-in theme presets using the same client (no separate connection)
+        try {
+            const seedPath = path.join(__dirname, '..', 'data', 'theme-presets-seed.json');
+            if (fs.existsSync(seedPath)) {
+                const presetsCount = (
+                    await client.query(
+                        'SELECT COUNT(*) as count FROM theme_presets WHERE is_builtin = 1'
+                    )
+                ).rows[0].count;
+                if (parseInt(presetsCount) === 0) {
+                    console.log('Seeding built-in theme presets...');
+                    const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf-8'));
+                    const presets = seedData.map((p) => p.config);
+                    for (let i = 0; i < presets.length; i++) {
+                        const p = presets[i];
+                        await client.query(
+                            'INSERT INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES ($1, $2, $3, $4, $5, 1, 1, $6) ON CONFLICT DO NOTHING',
+                            [
+                                p.id,
+                                p.name,
+                                p.description || '',
+                                p.version || '1.0.0',
+                                JSON.stringify(p),
+                                i,
+                            ]
+                        );
+                    }
+                    console.log(`Seeded ${presets.length} built-in theme presets`);
+                } else {
+                    console.log(
+                        `Theme presets already seeded (${presetsCount} built-in presets found)`
+                    );
+                }
+            }
+        } catch (error) {
+            console.error('Theme preset seeding error:', error.message);
+        }
+
+        // Seed default site settings if empty
+        const siteSettingsCount = (
+            await client.query('SELECT COUNT(*) as count FROM site_settings')
+        ).rows[0].count;
+        if (parseInt(siteSettingsCount) === 0) {
+            console.log('Seeding default site settings...');
+            await client.query(
+                'INSERT INTO site_settings (setting_key, setting_value) VALUES ($1, $2)',
+                ['active_theme_preset_id', 'royal-wellness']
+            );
+            console.log('Default site settings seeded');
+        }
+
+        // Seed default admin user if empty
+        const adminCount = (await client.query('SELECT COUNT(*) as count FROM admin_users')).rows[0]
+            .count;
+        if (parseInt(adminCount) === 0) {
+            console.log('Seeding default admin user...');
+            const hashedPassword = await bcrypt.hash('admin123', 10);
+            await client.query(
+                'INSERT INTO admin_users (email, password_hash, name, role) VALUES ($1, $2, $3, $4)',
+                ['admin@amc.com', hashedPassword, 'Admin User', 'admin']
+            );
+            console.log('Default admin user seeded: admin@amc.com / admin123');
+        }
     } catch (error) {
-      console.error('Theme preset seeding error:', error.message);
+        console.error('Database initialization/seeding error:', error.message);
+    } finally {
+        client.release();
     }
-
-    // Seed default admin user if empty
-    const adminCount = (await client.query('SELECT COUNT(*) as count FROM admin_users')).rows[0].count;
-    if (parseInt(adminCount) === 0) {
-      console.log('Seeding default admin user...');
-      const hashedPassword = await bcrypt.hash('admin123', 10);
-      await client.query(
-        'INSERT INTO admin_users (email, password_hash, name, role) VALUES ($1, $2, $3, $4)',
-        ['admin@amc.com', hashedPassword, 'Admin User', 'admin']
-      );
-      console.log('Default admin user seeded: admin@amc.com / admin123');
-    }
-
-  } catch (error) {
-    console.error('Database initialization/seeding error:', error.message);
-  } finally {
-    client.release();
-  }
 }
 
 export default pool;
