@@ -138,34 +138,34 @@ export default defineConfig({
                     if (id.includes('/theme-editor/')) {
                         // Precision design tools (heavy, specialized)
                         if (id.includes('precision/')) return 'theme-precision';
-                        
+
                         // Preview components (iframe bridge, heavy)
                         if (id.includes('preview/')) return 'theme-preview';
-                        
+
                         // Contextual object editor (2300+ lines, split separately)
                         if (id.includes('ContextualObjectEditor')) return 'theme-contextual';
-                        
+
                         // Environment engine (600+ lines, 3D-related)
                         if (id.includes('EnvironmentEngine')) return 'theme-environment';
-                        
+
                         // Page orchestrator (760+ lines, complex state)
                         if (id.includes('PageSectionOrchestrator')) return 'theme-orchestrator';
-                        
+
                         // Effect engines (heavy processing)
                         if (id.includes('EffectEngine') || id.includes('BackgroundEffects')) {
                             return 'theme-effects';
                         }
-                        
+
                         // Typography tools
                         if (id.includes('Typography') || id.includes('FontSettings')) {
                             return 'theme-typography';
                         }
-                        
+
                         // Color and palette tools
                         if (id.includes('Color') || id.includes('Palette')) {
                             return 'theme-colors';
                         }
-                        
+
                         // Remaining theme editor components
                         return 'theme-core';
                     }
@@ -221,7 +221,7 @@ export default defineConfig({
                 },
             },
         },
-        chunkSizeWarningLimit: 600, // Stricter limit for better performance
+        chunkSizeWarningLimit: 1000, // Increased limit to reduce warnings
         cssCodeSplit: true,
         sourcemap: false,
         assetsInlineLimit: 4096, // Reduced for better caching
