@@ -1,3 +1,17 @@
+/**
+ * Safari-compatible color helper: when Tailwind needs an opacity modifier (e.g. bg-primary/20),
+ * it calls the function with { opacityValue }. We output rgba(var(--x-rgb), alpha) which uses
+ * comma syntax that works in Safari 13+. Without opacity, we return the full hsl() fallback.
+ */
+function withAlpha(rgbVar, fallback) {
+    return ({ opacityValue }) => {
+        if (opacityValue !== undefined) {
+            return `rgba(var(${rgbVar}), ${opacityValue})`;
+        }
+        return fallback;
+    };
+}
+
 /** @type {import('tailwindcss').Config} */
 export default {
     content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
@@ -5,32 +19,43 @@ export default {
     theme: {
         extend: {
             colors: {
-                border: 'hsl(var(--border))',
-                background: 'hsl(var(--background))',
-                foreground: 'hsl(var(--foreground))',
+                // Safari-compatible: use rgba() with comma syntax for opacity modifiers.
+                // hsl(var(--x) / alpha) breaks in Safari 13-15; rgba(R,G,B,alpha) works everywhere.
+                border: withAlpha('--border-rgb', 'hsl(var(--border))'),
+                background: withAlpha('--background-rgb', 'hsl(var(--background))'),
+                foreground: withAlpha('--foreground-rgb', 'hsl(var(--foreground))'),
                 primary: {
-                    DEFAULT: 'hsl(var(--primary))',
-                    foreground: 'hsl(var(--primary-foreground))',
+                    DEFAULT: withAlpha('--primary-rgb', 'hsl(var(--primary))'),
+                    foreground: withAlpha(
+                        '--primary-foreground-rgb',
+                        'hsl(var(--primary-foreground))'
+                    ),
                 },
                 secondary: {
-                    DEFAULT: 'hsl(var(--secondary))',
-                    foreground: 'hsl(var(--secondary-foreground))',
+                    DEFAULT: withAlpha('--secondary-rgb', 'hsl(var(--secondary))'),
+                    foreground: withAlpha(
+                        '--secondary-foreground-rgb',
+                        'hsl(var(--secondary-foreground))'
+                    ),
                 },
                 muted: {
-                    DEFAULT: 'hsl(var(--muted))',
-                    foreground: 'hsl(var(--muted-foreground))',
+                    DEFAULT: withAlpha('--muted-rgb', 'hsl(var(--muted))'),
+                    foreground: withAlpha('--muted-foreground-rgb', 'hsl(var(--muted-foreground))'),
                 },
                 accent: {
-                    DEFAULT: 'hsl(var(--accent))',
-                    foreground: 'hsl(var(--accent-foreground))',
+                    DEFAULT: withAlpha('--accent-rgb', 'hsl(var(--accent))'),
+                    foreground: withAlpha(
+                        '--accent-foreground-rgb',
+                        'hsl(var(--accent-foreground))'
+                    ),
                 },
                 card: {
-                    DEFAULT: 'hsl(var(--card))',
-                    foreground: 'hsl(var(--card-foreground))',
+                    DEFAULT: withAlpha('--card-rgb', 'hsl(var(--card))'),
+                    foreground: withAlpha('--card-foreground-rgb', 'hsl(var(--card-foreground))'),
                 },
                 warm: {
-                    DEFAULT: 'hsl(var(--warm))',
-                    foreground: 'hsl(var(--warm-foreground))',
+                    DEFAULT: withAlpha('--warm-rgb', 'hsl(var(--warm))'),
+                    foreground: withAlpha('--warm-foreground-rgb', 'hsl(var(--warm-foreground))'),
                 },
             },
             fontFamily: {
@@ -165,7 +190,7 @@ export default {
             },
             screens: {
                 xs: '475px',
-                'mobile': {'raw': '(max-width: 768px)'},
+                mobile: { raw: '(max-width: 768px)' },
                 '3xl': '1680px',
                 '4xl': '2048px',
             },

@@ -9,7 +9,9 @@ import { ThemeConfigProvider } from './contexts/ThemeConfigContext';
 import { FontSettingsProvider } from './contexts/FontSettingsContext';
 import './index.css';
 import './i18n';
-import './utils/themeEnforcer';
+// themeEnforcer removed — its MutationObserver was overwriting dynamic theme
+// with hardcoded Royal Wellness colors, breaking Chrome/Safari theme rendering.
+// ThemeConfigContext.useLayoutEffect handles CSS variable injection correctly.
 import './utils/fontFix';
 
 // Initialize Sentry error tracking (only in production if enabled)

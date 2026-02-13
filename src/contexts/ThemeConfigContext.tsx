@@ -65,23 +65,41 @@ interface ThemeConfigContextValue {
 
 const ThemeConfigContext = createContext<ThemeConfigContextValue | null>(null);
 
+// Bump this when stored themes must be invalidated (e.g. after fixing themeEnforcer bug)
+const THEME_STORAGE_VERSION = 2;
+const THEME_STORAGE_VERSION_KEY = 'amc-theme-storage-version';
+
 function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
     try {
+        // Bust stale localStorage from old themeEnforcer or schema changes
+        const storedVersion = Number(localStorage.getItem(THEME_STORAGE_VERSION_KEY) || '0');
+        if (storedVersion < THEME_STORAGE_VERSION) {
+            console.log(
+                `[ThemeConfig] Storage version ${storedVersion} < ${THEME_STORAGE_VERSION}, clearing stale theme`
+            );
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(ACTIVE_PRESET_KEY);
+            localStorage.setItem(THEME_STORAGE_VERSION_KEY, String(THEME_STORAGE_VERSION));
+            return { theme: getDefaultTheme(), presetId: 'royal-wellness' };
+        }
+
         const stored = localStorage.getItem(STORAGE_KEY);
         const presetId = localStorage.getItem(ACTIVE_PRESET_KEY) || 'royal-wellness';
         if (stored) {
             const parsedTheme = JSON.parse(stored);
 
+            // Validate that stored theme has required color fields
+            if (!parsedTheme?.colors?.primary || !parsedTheme?.colors?.background) {
+                console.warn('[ThemeConfig] Stored theme is malformed, resetting');
+                localStorage.removeItem(STORAGE_KEY);
+                return { theme: getDefaultTheme(), presetId: 'royal-wellness' };
+            }
+
             // Version check: if stored theme version differs from current preset version, force update
-            // This ensures users receive the new PremiumBackground updates
             const currentPreset = themePresets[presetId as keyof typeof themePresets];
-            if (
-                currentPreset &&
-                parsedTheme.version !== currentPreset.version &&
-                presetId === 'light'
-            ) {
+            if (currentPreset && parsedTheme.version !== currentPreset.version) {
                 console.log(
-                    `Theme version mismatch (stored: ${parsedTheme.version}, current: ${currentPreset.version}). Resetting to default.`
+                    `[ThemeConfig] Version mismatch (stored: ${parsedTheme.version}, current: ${currentPreset.version}). Resetting to preset.`
                 );
                 return { theme: currentPreset, presetId };
             }
@@ -98,6 +116,7 @@ function saveThemeToStorage(theme: ThemeConfig, presetId: string) {
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(theme));
         localStorage.setItem(ACTIVE_PRESET_KEY, presetId);
+        localStorage.setItem(THEME_STORAGE_VERSION_KEY, String(THEME_STORAGE_VERSION));
     } catch {
         // storage full or unavailable
     }
@@ -225,25 +244,27 @@ function injectCSSVariables(theme: ThemeConfig) {
         s.setProperty('--premium-bg-fallback-to', hslToHex(pb.fallbackGradient.to));
     }
 
-    // RGB values for rgba() usage
-    const primaryRgb = hslToRgb(theme.colors.primary);
-    s.setProperty('--primary-rgb', `${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}`);
-    s.setProperty(
-        '--primary-shadow',
-        `rgba(${primaryRgb.r}, ${primaryRgb.g}, ${primaryRgb.b}, 0.5)`
-    );
-    const warmRgb = hslToRgb(theme.colors.warm);
-    s.setProperty('--warm-rgb', `${warmRgb.r}, ${warmRgb.g}, ${warmRgb.b}`);
-    const accentRgb = hslToRgb(theme.colors.accent);
-    s.setProperty('--accent-rgb', `${accentRgb.r}, ${accentRgb.g}, ${accentRgb.b}`);
-    const secondaryRgb = hslToRgb(theme.colors.secondary);
-    s.setProperty('--secondary-rgb', `${secondaryRgb.r}, ${secondaryRgb.g}, ${secondaryRgb.b}`);
-    const borderRgb = hslToRgb(theme.colors.border);
-    s.setProperty('--border-rgb', `${borderRgb.r}, ${borderRgb.g}, ${borderRgb.b}`);
-    const mutedRgb = hslToRgb(theme.colors.muted);
-    s.setProperty('--muted-rgb', `${mutedRgb.r}, ${mutedRgb.g}, ${mutedRgb.b}`);
-    const mutedFgRgb = hslToRgb(theme.colors.mutedForeground);
-    s.setProperty('--muted-foreground-rgb', `${mutedFgRgb.r}, ${mutedFgRgb.g}, ${mutedFgRgb.b}`);
+    // RGB values for rgba() usage — needed by Tailwind opacity modifiers & Safari fallbacks
+    const rgbStr = (c: { h: number; s: number; l: number; a?: number }) => {
+        const rgb = hslToRgb(c);
+        return `${rgb.r}, ${rgb.g}, ${rgb.b}`;
+    };
+    s.setProperty('--primary-rgb', rgbStr(theme.colors.primary));
+    s.setProperty('--primary-foreground-rgb', rgbStr(theme.colors.primaryForeground));
+    s.setProperty('--primary-shadow', `rgba(${rgbStr(theme.colors.primary)}, 0.5)`);
+    s.setProperty('--secondary-rgb', rgbStr(theme.colors.secondary));
+    s.setProperty('--secondary-foreground-rgb', rgbStr(theme.colors.secondaryForeground));
+    s.setProperty('--accent-rgb', rgbStr(theme.colors.accent));
+    s.setProperty('--accent-foreground-rgb', rgbStr(theme.colors.accentForeground));
+    s.setProperty('--warm-rgb', rgbStr(theme.colors.warm));
+    s.setProperty('--warm-foreground-rgb', rgbStr(theme.colors.warmForeground));
+    s.setProperty('--muted-rgb', rgbStr(theme.colors.muted));
+    s.setProperty('--muted-foreground-rgb', rgbStr(theme.colors.mutedForeground));
+    s.setProperty('--background-rgb', rgbStr(theme.colors.background));
+    s.setProperty('--foreground-rgb', rgbStr(theme.colors.foreground));
+    s.setProperty('--border-rgb', rgbStr(theme.colors.border));
+    s.setProperty('--card-rgb', rgbStr(theme.colors.card));
+    s.setProperty('--card-foreground-rgb', rgbStr(theme.colors.cardForeground));
     // Hex values for use in gradients and inline styles
     s.setProperty('--primary-hex', hslToHex(theme.colors.primary));
     s.setProperty('--accent-hex', hslToHex(theme.colors.accent));

@@ -23,11 +23,23 @@
         --warm: 40 50% 65%;
         --warm-foreground: 280 40% 15%;
 
-        /* Reusable RGB fallbacks for gradients & shadows */
-        --primary-rgb: 55, 42, 111; /* approx. hsl(280,45%,30%) */
+        /* RGB fallbacks for Tailwind opacity modifiers & Safari compatibility */
+        --primary-rgb: 55, 42, 111; /* hsl(280,45%,30%) */
+        --primary-foreground-rgb: 255, 255, 255; /* hsl(0,0%,100%) */
         --primary-shadow: rgba(55, 42, 111, 0.5);
-        --accent-rgb: 160, 122, 194; /* approx. hsl(280,35%,60%) */
-        --warm-rgb: 204, 172, 89; /* approx. hsl(40,50%,65%) */
+        --secondary-rgb: 224, 211, 189; /* hsl(38,40%,85%) */
+        --secondary-foreground-rgb: 33, 23, 46; /* hsl(280,30%,15%) */
+        --accent-rgb: 160, 122, 194; /* hsl(280,35%,60%) */
+        --accent-foreground-rgb: 255, 255, 255; /* hsl(0,0%,100%) */
+        --warm-rgb: 204, 172, 89; /* hsl(40,50%,65%) */
+        --warm-foreground-rgb: 46, 31, 61; /* hsl(280,40%,15%) */
+        --muted-rgb: 228, 224, 219; /* hsl(38,15%,88%) */
+        --muted-foreground-rgb: 72, 55, 92; /* hsl(280,20%,30%) */
+        --background-rgb: 241, 237, 230; /* hsl(38,30%,93%) */
+        --foreground-rgb: 46, 31, 61; /* hsl(280,40%,15%) */
+        --border-rgb: 200, 183, 148; /* hsl(40,35%,72%) */
+        --card-rgb: 255, 255, 255; /* hsl(0,0%,100%) */
+        --card-foreground-rgb: 46, 31, 61; /* hsl(280,40%,15%) */
     }
 
     .dark {
@@ -47,6 +59,23 @@
         --border: 280 20% 25%;
         --warm: 40 50% 55%;
         --warm-foreground: 0 0% 100%;
+
+        /* Dark mode RGB fallbacks */
+        --primary-rgb: 82, 56, 143;
+        --primary-foreground-rgb: 255, 255, 255;
+        --secondary-rgb: 46, 36, 56;
+        --secondary-foreground-rgb: 222, 211, 233;
+        --accent-rgb: 148, 107, 189;
+        --accent-foreground-rgb: 255, 255, 255;
+        --warm-rgb: 191, 155, 70;
+        --warm-foreground-rgb: 255, 255, 255;
+        --muted-rgb: 51, 41, 61;
+        --muted-foreground-rgb: 204, 194, 179;
+        --background-rgb: 16, 10, 22;
+        --foreground-rgb: 233, 225, 214;
+        --border-rgb: 61, 48, 77;
+        --card-rgb: 30, 22, 39;
+        --card-foreground-rgb: 233, 225, 214;
     }
 }
 
@@ -767,9 +796,9 @@ button {
     border-radius: 50%;
     background: radial-gradient(
         ellipse at 30% 40%,
-        hsl(var(--primary) / 0.25) 0%,
-        hsl(var(--accent) / 0.15) 40%,
-        hsl(var(--warm) / 0.2) 70%,
+        rgba(var(--primary-rgb), 0.25) 0%,
+        rgba(var(--accent-rgb), 0.15) 40%,
+        rgba(var(--warm-rgb), 0.2) 70%,
         transparent 100%
     );
     filter: blur(18px);
@@ -805,8 +834,8 @@ button {
     will-change: transform;
     z-index: 2;
     box-shadow:
-        0 4px 16px -2px hsl(var(--primary) / 0.12),
-        0 1px 3px hsl(var(--primary) / 0.08),
+        0 4px 16px -2px rgba(var(--primary-rgb), 0.12),
+        0 1px 3px rgba(var(--primary-rgb), 0.08),
         inset 0 1px 0 rgba(255, 255, 255, 0.5);
     transition: box-shadow 0.4s ease;
 }
@@ -820,9 +849,9 @@ button {
 
 .liquid-clinical-wrapper:hover .liquid-clinical-shell {
     box-shadow:
-        0 8px 32px -4px hsl(var(--primary) / 0.25),
-        0 4px 12px hsl(var(--accent) / 0.15),
-        0 0 0 1px hsl(var(--primary) / 0.15),
+        0 8px 32px -4px rgba(var(--primary-rgb), 0.25),
+        0 4px 12px rgba(var(--accent-rgb), 0.15),
+        0 0 0 1px rgba(var(--primary-rgb), 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
@@ -843,17 +872,17 @@ button {
 
 .dark .liquid-clinical-frost {
     background: rgba(26, 16, 32, 0.85);
-    border-color: hsl(var(--primary) / 0.2);
+    border-color: rgba(var(--primary-rgb), 0.2);
 }
 
 .liquid-clinical-wrapper:hover .liquid-clinical-frost {
     background: rgba(255, 255, 255, 0.92);
-    border-color: hsl(var(--primary) / 0.3);
+    border-color: rgba(var(--primary-rgb), 0.3);
 }
 
 .dark .liquid-clinical-wrapper:hover .liquid-clinical-frost {
     background: rgba(26, 16, 32, 0.9);
-    border-color: hsl(var(--primary) / 0.4);
+    border-color: rgba(var(--primary-rgb), 0.4);
 }
 
 /* Inner soft shadow — 3D metallic depth */
@@ -891,8 +920,8 @@ button {
 }
 
 .liquid-clinical-wrapper:hover .liquid-clinical-core {
-    filter: drop-shadow(0 2px 6px hsl(var(--primary) / 0.2))
-        drop-shadow(0 0 12px hsl(var(--warm) / 0.1));
+    filter: drop-shadow(0 2px 6px rgba(var(--primary-rgb), 0.2))
+        drop-shadow(0 0 12px rgba(var(--warm-rgb), 0.1));
 }
 
 /* Liquid morph overlay — mercury-like organic edges via SVG filter */
@@ -905,10 +934,10 @@ button {
     opacity: 0;
     background: linear-gradient(
         135deg,
-        hsl(var(--primary) / 0.08) 0%,
+        rgba(var(--primary-rgb), 0.08) 0%,
         transparent 40%,
-        hsl(var(--warm) / 0.06) 70%,
-        hsl(var(--accent) / 0.1) 100%
+        rgba(var(--warm-rgb), 0.06) 70%,
+        rgba(var(--accent-rgb), 0.1) 100%
     );
     filter: url(#liquid-morph-filter);
     transition: opacity 0.5s ease;
@@ -924,7 +953,7 @@ button {
     width: 5rem;
     height: 5rem;
     border-radius: 1.15rem;
-    border: 2px solid hsl(var(--primary) / 0.3);
+    border: 2px solid rgba(var(--primary-rgb), 0.3);
     pointer-events: none;
     will-change: transform, opacity;
 }
@@ -963,9 +992,9 @@ button {
     inset: -3px;
     background: linear-gradient(
         135deg,
-        hsl(var(--primary) / 0.35),
-        hsl(var(--accent) / 0.25),
-        hsl(var(--warm) / 0.35)
+        rgba(var(--primary-rgb), 0.35),
+        rgba(var(--accent-rgb), 0.25),
+        rgba(var(--warm-rgb), 0.35)
     );
     border-radius: 0.85rem;
     filter: blur(10px);
@@ -981,8 +1010,8 @@ button {
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border-right: 1px solid hsl(var(--primary) / 0.2);
-    border-bottom: 1px solid hsl(var(--primary) / 0.2);
+    border-right: 1px solid rgba(var(--primary-rgb), 0.2);
+    border-bottom: 1px solid rgba(var(--primary-rgb), 0.2);
     z-index: 1;
 }
 
@@ -1005,10 +1034,10 @@ button {
     background: rgba(255, 255, 255, 0.92);
     backdrop-filter: blur(20px) saturate(1.5);
     -webkit-backdrop-filter: blur(20px) saturate(1.5);
-    border: 1px solid hsl(var(--primary) / 0.2);
+    border: 1px solid rgba(var(--primary-rgb), 0.2);
     box-shadow:
         0 12px 40px -8px rgba(0, 0, 0, 0.15),
-        0 4px 16px -4px hsl(var(--primary) / 0.1);
+        0 4px 16px -4px rgba(var(--primary-rgb), 0.1);
     padding: 0.75rem 1.25rem;
     min-width: max-content;
 }
@@ -1038,9 +1067,9 @@ button {
     background: linear-gradient(
         90deg,
         transparent,
-        hsl(var(--primary) / 0.5),
-        hsl(var(--accent) / 0.4),
-        hsl(var(--warm) / 0.5),
+        rgba(var(--primary-rgb), 0.5),
+        rgba(var(--accent-rgb), 0.4),
+        rgba(var(--warm-rgb), 0.5),
         transparent
     );
 }
@@ -1076,8 +1105,8 @@ button {
     }
     .liquid-clinical-wrapper:hover .liquid-clinical-shell {
         box-shadow:
-            0 0 0 2px hsl(var(--warm) / 0.5),
-            0 4px 16px -2px hsl(var(--primary) / 0.12);
+            0 0 0 2px rgba(var(--warm-rgb), 0.5),
+            0 4px 16px -2px rgba(var(--primary-rgb), 0.12);
     }
     .lc-tooltip-shimmer {
         animation: none !important;
@@ -4165,7 +4194,7 @@ button {
         backdrop-filter: blur(20px);
         -webkit-backdrop-filter: blur(20px);
         border-radius: 1.5rem;
-        border: 1px solid hsl(var(--border) / 0.3);
+        border: 1px solid rgba(var(--border-rgb), 0.3);
         padding: 1.5rem;
     }
 
