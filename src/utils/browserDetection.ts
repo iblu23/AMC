@@ -3,6 +3,21 @@
 // Optimized for cross-browser compatibility
 // ===========================================
 
+// ===========================================
+// Shared Breakpoint Constants (single source of truth)
+// Matches Tailwind defaults: sm=640, md=768, lg=1024, xl=1280
+// ===========================================
+export const BREAKPOINTS = {
+    SM: 640,
+    MD: 768,
+    LG: 1024,
+    XL: 1280,
+    XXL: 1536,
+} as const;
+
+/** Viewport width below which the app treats the device as "mobile" */
+export const MOBILE_BREAKPOINT = BREAKPOINTS.MD; // 768px
+
 // Safari Detection
 export const isSafari = (): boolean => {
     if (typeof window === 'undefined') return false;
@@ -81,11 +96,16 @@ export const isOpera = (): boolean => {
 };
 
 // Mobile Device Detection
+// Combines UA sniffing + viewport width + touch capability for consistent results
 export const isMobile = (): boolean => {
     if (typeof window === 'undefined') return false;
-    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+    const uaMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
         navigator.userAgent
     );
+    const narrowViewport = window.innerWidth < MOBILE_BREAKPOINT;
+    const touchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    // Mobile = UA says mobile, OR narrow viewport on a touch device
+    return uaMobile || (narrowViewport && touchDevice);
 };
 
 // Android Detection

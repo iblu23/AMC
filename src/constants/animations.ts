@@ -3,15 +3,16 @@
  * Performance-optimized with mobile-first approach
  */
 
-// Check for reduced motion preference
-const prefersReducedMotion =
-    typeof window !== 'undefined'
-        ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        : false;
+import {
+    prefersReducedMotion as detectReducedMotion,
+    isMobile as detectMobile,
+} from '../utils/browserDetection';
 
-// Check for mobile device
-const isMobile =
-    typeof window !== 'undefined' ? window.innerWidth < 768 || 'ontouchstart' in window : false;
+// Check for reduced motion preference (centralized detection)
+const prefersReducedMotion = detectReducedMotion();
+
+// Check for mobile device (centralized: UA + viewport + touch)
+const isMobile = detectMobile();
 
 // Animation duration multiplier based on device
 const durationMultiplier = prefersReducedMotion ? 0 : isMobile ? 0.6 : 1;

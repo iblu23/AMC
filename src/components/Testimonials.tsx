@@ -3,34 +3,19 @@ import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { testimonials } from '../data/testimonialsData';
 import { Star } from 'lucide-react';
-import { usePerformanceMode } from '../hooks/useReducedMotion';
+import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useReducedMotion';
 
 const Testimonials = () => {
     const { t } = useTranslation();
     const { isMobile, prefersReducedMotion } = usePerformanceMode();
+    const { width } = useBreakpoint();
     const [currentIndex, setCurrentIndex] = useState(0);
     const carouselRef = useRef<HTMLDivElement>(null);
-    const [itemsPerSlide, setItemsPerSlide] = useState(4);
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
 
-    useEffect(() => {
-        const handleResize = () => {
-            if (window.innerWidth < 640) {
-                setItemsPerSlide(1);
-            } else if (window.innerWidth < 1024) {
-                setItemsPerSlide(2);
-            } else if (window.innerWidth < 1280) {
-                setItemsPerSlide(3);
-            } else {
-                setItemsPerSlide(4);
-            }
-        };
-
-        handleResize();
-        window.addEventListener('resize', handleResize);
-        return () => window.removeEventListener('resize', handleResize);
-    }, []);
+    const itemsPerSlide =
+        width < BREAKPOINTS.SM ? 1 : width < BREAKPOINTS.LG ? 2 : width < BREAKPOINTS.XL ? 3 : 4;
 
     const maxIndex = Math.max(0, testimonials.length - itemsPerSlide);
 
@@ -88,7 +73,14 @@ const Testimonials = () => {
                     className="group relative max-w-[1200px] mx-auto mb-1.5"
                 >
                     {/* Layer 1: Glow effect */}
-                    <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                    <div
+                        className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                            opacity: 'var(--glow-opacity, 0.35)',
+                        }}
+                    />
 
                     {/* Layer 2: Gradient border */}
                     <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />

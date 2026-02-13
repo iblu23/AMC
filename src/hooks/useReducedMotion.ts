@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
-import { prefersReducedMotion, isMobile as isMobileDevice } from '../utils/browserDetection';
+import {
+    prefersReducedMotion,
+    isMobile as isMobileDevice,
+    BREAKPOINTS,
+    MOBILE_BREAKPOINT,
+} from '../utils/browserDetection';
+
+// Re-export so consumers can import from one place
+export { BREAKPOINTS, MOBILE_BREAKPOINT };
 
 /**
  * Hook to detect user's reduced motion preference
@@ -26,7 +34,9 @@ export const useReducedMotion = (): boolean => {
 };
 
 /**
- * Hook to detect if device is mobile based on viewport and touch capability
+ * Hook to detect if device is mobile based on viewport and touch capability.
+ * Uses the centralized isMobile() from browserDetection (UA + viewport + touch).
+ * Reacts to resize and orientation changes.
  */
 export const useIsMobile = (): boolean => {
     const [isMobile, setIsMobile] = useState(() => {
@@ -40,10 +50,44 @@ export const useIsMobile = (): boolean => {
         };
 
         window.addEventListener('resize', checkMobile, { passive: true });
-        return () => window.removeEventListener('resize', checkMobile);
+        window.addEventListener('orientationchange', checkMobile, { passive: true });
+        return () => {
+            window.removeEventListener('resize', checkMobile);
+            window.removeEventListener('orientationchange', checkMobile);
+        };
     }, []);
 
     return isMobile;
+};
+
+/**
+ * Hook that returns the current viewport width and reactive breakpoint helpers.
+ * Uses the shared BREAKPOINTS constants for consistency with CSS media queries.
+ */
+export const useBreakpoint = () => {
+    const [width, setWidth] = useState(() => {
+        if (typeof window === 'undefined') return 1024;
+        return window.innerWidth;
+    });
+
+    useEffect(() => {
+        const handleResize = () => setWidth(window.innerWidth);
+        window.addEventListener('resize', handleResize, { passive: true });
+        window.addEventListener('orientationchange', handleResize, { passive: true });
+        return () => {
+            window.removeEventListener('resize', handleResize);
+            window.removeEventListener('orientationchange', handleResize);
+        };
+    }, []);
+
+    return {
+        width,
+        isSm: width < BREAKPOINTS.SM, // < 640
+        isMd: width < BREAKPOINTS.MD, // < 768
+        isLg: width < BREAKPOINTS.LG, // < 1024
+        isXl: width < BREAKPOINTS.XL, // < 1280
+        isDesktop: width >= BREAKPOINTS.LG,
+    };
 };
 
 /**

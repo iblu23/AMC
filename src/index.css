@@ -2574,7 +2574,7 @@ button {
 }
 
 /* Gallery grid responsive - Mobile */
-@media (max-width: 800px) {
+@media (max-width: 768px) {
     .gallery-grid {
         display: flex !important;
         flex-wrap: wrap;
@@ -4178,7 +4178,9 @@ button {
         padding: 12px 24px;
         border-radius: 1rem;
         font-weight: 600;
-        transition: transform 150ms ease, box-shadow 150ms ease;
+        transition:
+            transform 150ms ease,
+            box-shadow 150ms ease;
     }
 
     .mobile-btn:active {

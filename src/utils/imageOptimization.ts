@@ -3,6 +3,8 @@
  * Supports AVIF, WebP, and progressive JPEG with intelligent fallbacks
  */
 
+import { BREAKPOINTS } from './browserDetection';
+
 export interface ImageOptimizationOptions {
     width?: number;
     height?: number;
@@ -247,13 +249,13 @@ export const generateSizes = (breakpoints: { maxWidth: string; size: string }[])
  */
 export const commonSizes = {
     full: '100vw',
-    half: '(max-width: 768px) 100vw, 50vw',
-    third: '(max-width: 768px) 100vw, 33vw',
-    quarter: '(max-width: 768px) 100vw, 25vw',
+    half: `(max-width: ${BREAKPOINTS.MD}px) 100vw, 50vw`,
+    third: `(max-width: ${BREAKPOINTS.MD}px) 100vw, 33vw`,
+    quarter: `(max-width: ${BREAKPOINTS.MD}px) 100vw, 25vw`,
     hero: '100vw',
     thumbnail: '(max-width: 480px) 100px, 150px',
     avatar: '(max-width: 480px) 40px, 60px',
-    gallery: '(max-width: 480px) 100vw, (max-width: 768px) 50vw, 25vw',
+    gallery: `(max-width: 480px) 100vw, (max-width: ${BREAKPOINTS.MD}px) 50vw, 25vw`,
 };
 
 /**

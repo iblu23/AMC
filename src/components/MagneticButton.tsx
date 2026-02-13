@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { useRef, useState, useEffect, useCallback, memo, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useIsMobile } from '../hooks/useReducedMotion';
 
 interface Particle {
     id: number;
@@ -20,24 +21,7 @@ export const MagneticButton = memo(
         const buttonRef = useRef<HTMLAnchorElement>(null);
         const [isHovered, setIsHovered] = useState(false);
         const [particles, setParticles] = useState<Particle[]>([]);
-        const [isMobile, setIsMobile] = useState(false);
-
-        // Detect mobile devices
-        useEffect(() => {
-            const checkMobile = () => {
-                const mobile =
-                    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-                        navigator.userAgent
-                    ) ||
-                    window.matchMedia('(max-width: 768px)').matches ||
-                    'ontouchstart' in window;
-                setIsMobile(mobile);
-            };
-
-            checkMobile();
-            window.addEventListener('resize', checkMobile);
-            return () => window.removeEventListener('resize', checkMobile);
-        }, []);
+        const isMobile = useIsMobile();
 
         // Magnetic effect disabled - movement removed
 
