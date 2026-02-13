@@ -13,6 +13,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
     const containerRef = useRef<HTMLDivElement>(null);
     const [dimensions, setDimensions] = useState({ w: 1200, h: 800 });
     const [images, setImages] = useState<string[]>([]);
+    const [loading, setLoading] = useState(true);
     const { shouldReduceAnimations } = usePerformanceMode();
 
     // Fetch all gallery images in a single batched request with retry
@@ -24,18 +25,21 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                     delay: 1000,
                     backoff: 2,
                 });
-                if (response && response.data && Array.isArray(response.data)) {
-                    const allImages = response.data.map((photo) =>
-                        photo.url.startsWith('/') || photo.url.startsWith('http')
-                            ? photo.url
-                            : `/${photo.url}`
-                    );
-                    if (allImages.length > 0) {
-                        setImages(allImages);
-                    }
+                const raw = response?.data ?? response?.photos;
+                const list = Array.isArray(raw) ? raw : [];
+                const allImages = list
+                    .map((photo: { url?: string; image_url?: string }) => {
+                        const url = photo.url ?? photo.image_url ?? '';
+                        return url.startsWith('/') || url.startsWith('http') ? url : `/${url}`;
+                    })
+                    .filter(Boolean);
+                if (allImages.length > 0) {
+                    setImages(allImages);
                 }
-            } catch (error) {
-                console.error('Failed to fetch gallery images after retries:', error);
+            } catch {
+                // Keep empty; placeholder will show
+            } finally {
+                setLoading(false);
             }
         };
 
@@ -64,7 +68,6 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
 
     // Build row data with alternating directions
     const rows = useMemo(() => {
-        console.log('PhotoGridCarousel: Building rows with images:', images.length, 'images');
         if (images.length === 0) return [];
 
         const TILE_W = 200;
@@ -107,9 +110,10 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
             });
         }
 
-        console.log('PhotoGridCarousel: Built', builtRows.length, 'rows');
         return builtRows;
     }, [images, dimensions]);
+
+    const showPlaceholder = loading || images.length === 0;
 
     return (
         <div
@@ -126,9 +130,20 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                 ...style,
             }}
         >
-            {(() => {
-                console.log('PhotoGridCarousel: Rendering with rows:', rows.length);
-                return rows.map((row) => (
+            {showPlaceholder ? (
+                <div
+                    className="photo-grid-carousel-placeholder"
+                    aria-hidden
+                    style={{
+                        position: 'absolute',
+                        inset: 0,
+                        background:
+                            'linear-gradient(135deg, rgba(111,77,124,0.07) 0%, rgba(160,132,202,0.05) 50%, rgba(204,172,89,0.05) 100%)',
+                        borderRadius: 0,
+                    }}
+                />
+            ) : (
+                rows.map((row) => (
                     <PhotoCarouselRow
                         key={row.rowIndex}
                         config={row}
@@ -137,8 +152,8 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                         gap={12}
                         reducedMotion={shouldReduceAnimations}
                     />
-                ));
-            })()}
+                ))
+            )}
         </div>
     );
 };

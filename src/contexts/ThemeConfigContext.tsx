@@ -3,6 +3,7 @@ import {
     useContext,
     useCallback,
     useEffect,
+    useLayoutEffect,
     useState,
     useMemo,
     useRef,
@@ -634,6 +635,32 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
                     for (const p of json.data) {
                         backendPresetsCache.set(p.presetId, p.config as ThemeConfig);
                     }
+
+                    // First-time visitors: apply site default from API so prod matches dev
+                    const hasStoredTheme =
+                        typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY);
+                    if (!hasStoredTheme) {
+                        try {
+                            const activeRes = await fetchWithRetry(async () => {
+                                const res = await fetch(
+                                    `${API_BASE_URL}/settings/theme-presets/active`
+                                );
+                                if (!res.ok) throw new Error(`Active preset: HTTP ${res.status}`);
+                                return res.json();
+                            });
+                            const id = activeRes?.data?.activePresetId;
+                            const config =
+                                id &&
+                                (backendPresetsCache.get(id) ||
+                                    themePresets[id as keyof typeof themePresets]);
+                            if (config) {
+                                setThemeState(structuredClone(config));
+                                setActivePresetId(id);
+                            }
+                        } catch {
+                            // Keep default (royal-wellness)
+                        }
+                    }
                 }
             } catch (err) {
                 console.error('Failed to load theme presets:', err);
@@ -646,8 +673,8 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
         loadPresets();
     }, []);
 
-    // Inject CSS variables whenever theme changes
-    useEffect(() => {
+    // Inject CSS variables before paint so production matches dev (no theme flash)
+    useLayoutEffect(() => {
         injectCSSVariables(theme);
     }, [theme]);
 
