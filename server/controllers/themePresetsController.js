@@ -292,10 +292,7 @@ export const seedBuiltinPresets = async (presets) => {
             'SELECT COUNT(*) as count FROM theme_presets WHERE is_builtin = 1'
         );
         const count = parseInt(rows[0].count);
-        if (count > 0) {
-            console.log(`Theme presets already seeded (${count} built-in presets found)`);
-            return;
-        }
+        console.log(`Current built-in presets: ${count}. Syncing with seed file...`);
 
         console.log('Seeding/Updating built-in theme presets...');
         const client = await db.connect();
