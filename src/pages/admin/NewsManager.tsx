@@ -23,8 +23,11 @@ export default function NewsManager() {
 
     const loadNews = async () => {
         try {
-            const response = await adminApi.getNews(1, 50, false);
-            setNews(response.data || []);
+            const PAGE_SIZE = 50;
+            const allNews = await adminApi.fetchAllPages<NewsArticle>((page) =>
+                adminApi.getNews(page, PAGE_SIZE, false)
+            );
+            setNews(allNews);
         } catch (error) {
             console.error('Failed to load news:', error);
         } finally {

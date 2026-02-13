@@ -19,8 +19,11 @@ export default function ImageManager() {
 
     const loadImages = async () => {
         try {
-            const response = await adminApi.getImages(selectedCategory, 1, 100);
-            setImages(response.data || []);
+            const PAGE_SIZE = 100;
+            const allImages = await adminApi.fetchAllPages<GalleryImage>((page) =>
+                adminApi.getImages(selectedCategory, page, PAGE_SIZE)
+            );
+            setImages(allImages);
         } catch (error) {
             console.error('Failed to load images:', error);
         } finally {

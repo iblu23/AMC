@@ -346,6 +346,28 @@ class AdminApiService {
         localStorage.removeItem('admin_token');
     }
 
+    /**
+     * Fetches all pages of a paginated endpoint and returns every item.
+     *
+     * @param fetcher - An async function that accepts a page number and returns
+     *                  an `ApiResponse<T[]>` with a `pagination` block.
+     * @returns A flat array containing every item across all pages.
+     */
+    async fetchAllPages<T>(fetcher: (page: number) => Promise<ApiResponse<T[]>>): Promise<T[]> {
+        const firstResponse = await fetcher(1);
+        const firstPageData = firstResponse.data || [];
+        const totalPages = firstResponse.pagination?.totalPages || 1;
+
+        if (totalPages <= 1) {
+            return firstPageData;
+        }
+
+        const pageRequests = Array.from({ length: totalPages - 1 }, (_, i) => fetcher(i + 2));
+        const remainingResponses = await Promise.all(pageRequests);
+
+        return [...firstPageData, ...remainingResponses.flatMap((r) => r.data || [])];
+    }
+
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
         const headers: Record<string, string> = {
             ...(options.headers as Record<string, string>),

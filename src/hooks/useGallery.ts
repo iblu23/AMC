@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { galleryApi, type GalleryImage } from '../services/galleryApi';
+import { adminApi, type GalleryImage } from '../services/adminApi';
+import { galleryApi } from '../services/galleryApi';
 
 interface UseGalleryState {
     images: GalleryImage[];
@@ -24,14 +25,18 @@ export function useGallery(category?: string) {
         setState((prev) => ({ ...prev, loading: true, error: null }));
 
         try {
-            const [imagesResponse, categoriesResponse] = await Promise.all([
-                galleryApi.getGalleryImages(category, 1, 50),
+            const PAGE_SIZE = 50;
+
+            const [images, categories] = await Promise.all([
+                adminApi.fetchAllPages<GalleryImage>((page) =>
+                    adminApi.getImages(category, page, PAGE_SIZE)
+                ),
                 galleryApi.getGalleryCategories(),
             ]);
 
             setState({
-                images: imagesResponse,
-                categories: categoriesResponse,
+                images,
+                categories,
                 loading: false,
                 error: null,
             });

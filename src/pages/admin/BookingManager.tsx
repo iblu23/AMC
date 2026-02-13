@@ -38,7 +38,8 @@ export default function BookingManager() {
 
     const loadBookings = async () => {
         try {
-            const params: {
+            const PAGE_SIZE = 50;
+            const baseParams: {
                 status?: string;
                 sort_by?: 'date' | 'specialist' | 'status' | 'payment_status' | 'created';
                 sort_order?: 'asc' | 'desc';
@@ -47,10 +48,12 @@ export default function BookingManager() {
                 sort_order: sortOrder,
             };
             if (filter !== 'all') {
-                params.status = filter;
+                baseParams.status = filter;
             }
-            const response = await adminApi.getBookings(params);
-            setBookings(response.data || []);
+            const allBookings = await adminApi.fetchAllPages<Booking>((page) =>
+                adminApi.getBookings({ ...baseParams, page, limit: PAGE_SIZE })
+            );
+            setBookings(allBookings);
             setSelectedIds([]); // Reset selection when filter changes or data refreshes
         } catch (error) {
             console.error('Failed to load bookings:', error);

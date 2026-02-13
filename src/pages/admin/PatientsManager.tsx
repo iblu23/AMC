@@ -74,12 +74,15 @@ export default function PatientsManager() {
 
     const loadData = async () => {
         try {
-            const [patientsRes, staffRes, proceduresRes] = await Promise.all([
-                adminApi.getPatients({ activeOnly: false }),
+            const PAGE_SIZE = 50;
+            const [allPatients, staffRes, proceduresRes] = await Promise.all([
+                adminApi.fetchAllPages<Patient>((page) =>
+                    adminApi.getPatients({ activeOnly: false, page, limit: PAGE_SIZE })
+                ),
                 adminApi.getStaff(false),
                 adminApi.getProcedures({ activeOnly: true }),
             ]);
-            setPatients(patientsRes.data || []);
+            setPatients(allPatients);
             setStaff(staffRes.data || []);
             setProcedures(proceduresRes.data || []);
         } catch (error) {
