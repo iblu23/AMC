@@ -19,10 +19,17 @@ const resources = {
     },
 };
 
+// Clear any cached language on first load to ensure Polish default
+if (typeof window !== 'undefined' && !localStorage.getItem('amc-language-initialized')) {
+    localStorage.removeItem('i18nextLng');
+    localStorage.setItem('amc-language-initialized', 'true');
+}
+
 i18n.use(LanguageDetector)
     .use(initReactI18next)
     .init({
         resources,
+        lng: 'pl', // Force Polish as default language
         fallbackLng: 'pl',
         debug: false,
 
