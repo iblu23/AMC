@@ -29,7 +29,15 @@ app.use(
 );
 app.use(
     cors({
-        origin: process.env.CORS_ORIGIN || ['http://localhost:3000', 'http://localhost:5173'],
+        origin: process.env.CORS_ORIGIN
+            ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim())
+            : [
+                  'http://localhost:3000',
+                  'http://localhost:5173',
+                  'https://artmedicalcenter.eu',
+                  'https://www.artmedicalcenter.eu',
+                  'https://amc-vision.vercel.app',
+              ],
         credentials: true,
     })
 );
@@ -149,6 +157,7 @@ app.use(publicRoute, enforceAuth, (req, res) => {
 });
 
 // Error handling middleware
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, _next) => {
     console.error('SERVER ERROR:', err);
     res.status(err.status || 500).json({

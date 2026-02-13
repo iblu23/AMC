@@ -6,6 +6,9 @@ import { StaffCarousel } from '../components/StaffCarousel';
 import { adminApi, type Staff } from '../services/adminApi';
 import SectionIntroBackground from '../components/SectionIntroBackground';
 import PageIntroBackground from '../components/PageIntroBackground';
+import { SEO } from '../components/SEO';
+import { DOCTORS } from '../lib/seoConfig';
+import { buildPhysicianSchema, buildMedicalClinicSchema } from '../lib/medicalSchema';
 
 interface StaffMember {
     name: string;
@@ -53,8 +56,42 @@ const StaffPage = () => {
             }));
     }, [staffFromApi, t]);
 
+    // Build structured data for all doctors
+    const doctorSchemas = DOCTORS.filter((d) =>
+        d.medicalSpecialty.some((s) =>
+            [
+                'Plastic Surgery',
+                'Reconstructive Surgery',
+                'Aesthetic Surgery',
+                'General Surgery',
+                'Oncological Surgery',
+                'Orthopedics',
+                'Traumatology',
+                'Gynecology',
+                'Obstetrics',
+                'Anesthesiology',
+            ].includes(s)
+        )
+    ).map((doctor) => buildPhysicianSchema(doctor));
+
     return (
         <div className="pt-32 pb-20 min-h-screen bg-transparent relative overflow-hidden">
+            <SEO
+                title="Our Medical Team – Board-Certified Specialists"
+                description="Meet the expert team at Art Medical Center AMC in Szczecin. Led by Dr. Artur Śliwiński, a board-certified plastic surgeon with 15+ years of experience."
+                canonical="/zespol"
+                keywords={[
+                    'plastic surgeon Szczecin',
+                    'Dr Artur Śliwiński',
+                    'medical team',
+                    'board-certified plastic surgeon',
+                    'zespół medyczny',
+                ]}
+                structuredData={[buildMedicalClinicSchema(), ...doctorSchemas]}
+                medical={{
+                    contentType: 'MedicalTeamPage',
+                }}
+            />
             <PageIntroBackground />
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
                 {/* Intro Section */}

@@ -1,60 +1,69 @@
+/**
+ * Clinic Schema Constants — Art Medical Center AMC
+ *
+ * Pre-built JSON-LD schema for the clinic entity, used by the SEO system.
+ * This is the corrected version with accurate address, phone, and coordinates
+ * matching the official clinic information.
+ *
+ * @deprecated — Prefer using `buildMedicalClinicSchema()` from `@/lib/medicalSchema.ts`
+ * which dynamically builds from `seoConfig.ts`. This file is kept for backward
+ * compatibility with existing components.
+ */
+
 export const medicalClinicSchema = {
     '@context': 'https://schema.org',
     '@type': 'MedicalClinic',
-    name: 'Art Medical Center',
-    alternateName: 'AMC Art Medical Center',
+    name: 'ART MEDICAL CENTER AMC',
+    alternateName: 'Art Medical Center AMC',
     description:
-        'Nowoczesna klinika medycyny estetycznej i chirurgii plastycznej w Szczecinie. Oferujemy profesjonalne zabiegi z zakresu medycyny estetycznej, chirurgii plastycznej, laryngologii i ortopedii.',
+        'Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, facelift, and more. International patients welcome.',
     url: 'https://artmedicalcenter.eu',
-    telephone: '+48-91-484-7788',
-    email: 'kontakt@artmedicalcenter.eu',
+    telephone: '+48797702401',
+    email: 'amc@artmedicalcenter.eu',
     address: {
         '@type': 'PostalAddress',
-        streetAddress: 'al. Wojska Polskiego 67',
+        streetAddress: 'Mariana Langiewicza 28/U1',
         addressLocality: 'Szczecin',
         addressRegion: 'Zachodniopomorskie',
-        postalCode: '70-482',
+        postalCode: '70-263',
         addressCountry: 'PL',
     },
     geo: {
         '@type': 'GeoCoordinates',
-        latitude: '53.4285',
-        longitude: '14.5528',
+        latitude: '53.42266851384889',
+        longitude: '14.540602253328005',
     },
     openingHoursSpecification: [
         {
             '@type': 'OpeningHoursSpecification',
             dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            opens: '09:00',
-            closes: '20:00',
-        },
-        {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: 'Saturday',
             opens: '10:00',
-            closes: '15:00',
+            closes: '17:00',
         },
     ],
-    priceRange: '$$-$$$',
+    priceRange: '$100 - $25000',
     medicalSpecialty: [
         'Plastic Surgery',
+        'Reconstructive Surgery',
         'Aesthetic Medicine',
         'General Surgery',
+        'Gynecology',
         'Laryngology',
         'Orthopedics',
     ],
-    image: 'https://artmedicalcenter.eu/images/logo/logo.png',
-    logo: 'https://artmedicalcenter.eu/images/logo/logo.png',
+    image: 'https://artmedicalcenter.eu/images/brand/clinic-exterior.jpg',
+    logo: 'http://www.artmedicalcenter.eu/public/img/logo.png',
     sameAs: [
         'https://www.facebook.com/AmcArtMedicalCenter',
         'https://www.instagram.com/amcartmedicalcenter',
     ],
     founder: {
         '@type': 'Person',
-        name: 'Dr. Artur Śliwiński',
-        jobTitle: 'Consultant in Plastic and Reconstructive Surgery',
+        name: 'dr n. med. Artur Śliwiński',
+        jobTitle: 'Specialist in Plastic, Reconstructive and Aesthetic Surgery',
     },
+    foundingDate: '2013',
     paymentAccepted: ['Cash', 'Credit Card', 'Debit Card', 'Bank Transfer'],
-    currenciesAccepted: 'PLN',
-    hasMap: 'https://maps.google.com/?q=Art+Medical+Center+Szczecin+al.+Wojska+Polskiego+67',
+    currenciesAccepted: 'PLN, EUR',
+    hasMap: 'https://maps.app.goo.gl/V5FgDxJNRsyiVxZk8',
 };

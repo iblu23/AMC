@@ -4,20 +4,20 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/png" href="/images/logo/logo.png" />
-  <link rel="apple-touch-icon" href="/images/logo/logo.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/logo/logo.png" />
   <link rel="manifest" href="/manifest.json" />
 
   <!-- DNS Prefetch and Preconnect for performance -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://plausible.io" crossorigin>
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   
   <!-- Preload critical assets with LCP priority -->
   <link rel="preload" href="/images/logo/logo.png" as="image" type="image/png" fetchpriority="high">
   <link rel="preload" href="/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/fonts/Inter-Medium.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="/fonts/Inter-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="dns-prefetch" href="https://plausible.io">
   
   <!-- Google Fonts are loaded dynamically by FontSettingsContext from backend config -->
 
@@ -28,54 +28,71 @@
   <!-- iOS Safari specific -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Art Medical Center" />
 
-  <!-- Chrome, Firefox OS and Opera -->
+  <!-- Theme Color -->
   <meta name="theme-color" content="#6f4d7c" />
-
-  <!-- Windows Phone -->
   <meta name="msapplication-navbutton-color" content="#6f4d7c" />
-
-  <!-- iOS Safari -->
-  <meta name="apple-mobile-web-app-status-bar-style" content="#6f4d7c" />
 
   <!-- Prevent automatic phone number detection on iOS -->
   <meta name="format-detection" content="telephone=no" />
 
   <!-- SEO and browser compatibility -->
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  
-  <!-- Cross-browser rendering hints -->
   <meta name="renderer" content="webkit|ie-comp|ie-stand" />
   <meta name="HandheldFriendly" content="true" />
   <meta name="MobileOptimized" content="width" />
   
-  <!-- Brave browser specific - respect privacy settings -->
+  <!-- Security and privacy -->
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta name="description" content="Art Medical Center - Medycyna Estetyczna i Chirurgia Plastyczna w Szczecinie. Profesjonalne zabiegi estetyczne, chirurgia plastyczna, laryngologia i ortopedia." />
-  <meta name="keywords" content="medycyna estetyczna szczecin, chirurgia plastyczna szczecin, klinika estetyczna, zabiegi estetyczne" />
-  <meta name="author" content="Art Medical Center" />
+
+  <!-- Default SEO meta (overridden per-page by react-helmet-async) -->
+  <meta name="description" content="Art Medical Center AMC – Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, facelift. International patients welcome." />
+  <meta name="keywords" content="plastic surgery Szczecin, aesthetic medicine, rhinoplasty Europe, breast augmentation Poland, Art Medical Center, chirurgia plastyczna, medycyna estetyczna" />
+  <meta name="author" content="Art Medical Center AMC" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+  <!-- Geo Meta (Local SEO) -->
+  <meta name="geo.region" content="PL-32" />
+  <meta name="geo.placename" content="Szczecin" />
+  <meta name="geo.position" content="53.42266851384889;14.540602253328005" />
+  <meta name="ICBM" content="53.42266851384889, 14.540602253328005" />
+
+  <!-- Google Search Console Verification (set via env or replace placeholder) -->
+  <!-- <meta name="google-site-verification" content="YOUR_VERIFICATION_CODE" /> -->
+
+  <!-- International SEO (hreflang) -->
   <link rel="alternate" hreflang="pl" href="https://artmedicalcenter.eu/" />
   <link rel="alternate" hreflang="en" href="https://artmedicalcenter.eu/en" />
   <link rel="alternate" hreflang="de" href="https://artmedicalcenter.eu/de" />
   <link rel="alternate" hreflang="x-default" href="https://artmedicalcenter.eu/" />
 
+  <!-- Canonical URL (overridden per-page by react-helmet-async) -->
+  <link rel="canonical" href="https://artmedicalcenter.eu/" />
+
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://artmedicalcenter.eu/" />
-  <meta property="og:title" content="Art Medical Center - Medycyna Estetyczna Szczecin" />
+  <meta property="og:title" content="Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine Szczecin" />
   <meta property="og:description"
-    content="Art Medical Center - Medycyna Estetyczna i Chirurgia Plastyczna w Szczecinie. Nowoczesna klinika, profesjonalne zabiegi." />
-  <meta property="og:image" content="/images/logo/logo.png" />
+    content="Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, facelift. International patients welcome." />
+  <meta property="og:image" content="https://artmedicalcenter.eu/images/brand/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:site_name" content="Art Medical Center" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="de_DE" />
 
   <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://artmedicalcenter.eu/" />
-  <meta property="twitter:title" content="Art Medical Center - Medycyna Estetyczna Szczecin" />
-  <meta property="twitter:description"
-    content="Art Medical Center - Medycyna Estetyczna i Chirurgia Plastyczna w Szczecinie. Nowoczesna klinika, profesjonalne zabiegi." />
-  <meta property="twitter:image" content="/images/logo/logo.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://artmedicalcenter.eu/" />
+  <meta name="twitter:title" content="Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine Szczecin" />
+  <meta name="twitter:description"
+    content="Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, facelift. International patients welcome." />
+  <meta name="twitter:image" content="https://artmedicalcenter.eu/images/brand/og-image.jpg" />
 
-  <title>Art Medical Center - Medycyna Estetyczna Szczecin</title>
+  <title>Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine Szczecin</title>
   
 </head>
 

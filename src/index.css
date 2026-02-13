@@ -6,46 +6,46 @@
 
 @layer base {
     :root {
-        /* Core brand palette (Royal Wellness / Purple-Gold-Beige preset) */
-        --background: 30 15% 95% / 0;
-        --foreground: 0 0% 0%;
-        --primary: 30 22% 63%;
+        /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
+        --background: 38 30% 93% / 0;
+        --foreground: 280 40% 15%;
+        --primary: 280 45% 30%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 30 15% 88%;
-        --secondary-foreground: 0 0% 0%;
-        --muted: 30 10% 85%;
-        --muted-foreground: 0 0% 0%;
-        --accent: 285 35% 45%; /* Royal Plum as premium accent */
+        --secondary: 38 40% 85%;
+        --secondary-foreground: 280 30% 15%;
+        --muted: 38 15% 88%;
+        --muted-foreground: 280 20% 30%;
+        --accent: 280 35% 60%;
         --accent-foreground: 0 0% 100%;
-        --card: 0 0% 100% / 0.5;
-        --card-foreground: 0 0% 0%;
-        --border: 30 18% 75%;
-        --warm: 30 22% 63%;
-        --warm-foreground: 0 0% 100%;
+        --card: 0 0% 100% / 0.6;
+        --card-foreground: 280 40% 15%;
+        --border: 40 35% 72%;
+        --warm: 40 50% 65%;
+        --warm-foreground: 280 40% 15%;
 
         /* Reusable RGB fallbacks for gradients & shadows */
-        --primary-rgb: 178, 155, 137; /* approx. hsl(30,22%,63%) */
-        --primary-shadow: rgba(178, 155, 137, 0.5);
-        --accent-rgb: 131, 79, 149; /* approx. hsl(285,35%,45%) */
-        --warm-rgb: 178, 155, 137;
+        --primary-rgb: 55, 42, 111; /* approx. hsl(280,45%,30%) */
+        --primary-shadow: rgba(55, 42, 111, 0.5);
+        --accent-rgb: 160, 122, 194; /* approx. hsl(280,35%,60%) */
+        --warm-rgb: 204, 172, 89; /* approx. hsl(40,50%,65%) */
     }
 
     .dark {
-        /* Dark theme palette adapted from Medical Luxury */
-        --background: 20 14% 8% / 0;
-        --foreground: 30 25% 15%; /* Deep Ebony-Taupe instead of pure black */
-        --primary: 30 22% 63%;
+        /* Dark theme palette adapted from Royal Wellness */
+        --background: 280 30% 8% / 0;
+        --foreground: 38 20% 90%;
+        --primary: 280 45% 40%;
         --primary-foreground: 0 0% 100%;
-        --secondary: 30 18% 25%;
-        --secondary-foreground: 0 0% 95%;
-        --muted: 30 15% 25%;
-        --muted-foreground: 0 0% 80%;
-        --accent: 285 35% 45%;
+        --secondary: 280 20% 20%;
+        --secondary-foreground: 38 30% 90%;
+        --muted: 280 15% 20%;
+        --muted-foreground: 38 15% 75%;
+        --accent: 280 35% 55%;
         --accent-foreground: 0 0% 100%;
-        --card: 20 12% 12% / 0.8;
-        --card-foreground: 30 10% 90%;
-        --border: 30 15% 25%;
-        --warm: 30 22% 63%;
+        --card: 280 20% 12% / 0.8;
+        --card-foreground: 38 15% 90%;
+        --border: 280 20% 25%;
+        --warm: 40 50% 55%;
         --warm-foreground: 0 0% 100%;
     }
 }

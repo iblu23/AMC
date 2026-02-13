@@ -1,24 +1,73 @@
 {
-  "name": "Art Medical Center",
-  "short_name": "AMC",
-  "description": "Art Medical Center - Medycyna Estetyczna i Chirurgia Plastyczna w Szczecinie",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#efe7f4",
-  "theme_color": "#6f4d7c",
-  "orientation": "portrait-primary",
-  "icons": [
-    {
-      "src": "/favicon.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "/favicon.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
-  ]
+    "name": "Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine",
+    "short_name": "AMC",
+    "description": "Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#efe7f4",
+    "theme_color": "#6f4d7c",
+    "orientation": "portrait-primary",
+    "lang": "pl",
+    "dir": "ltr",
+    "categories": ["medical", "health", "beauty"],
+    "icons": [
+        {
+            "src": "/favicon.png",
+            "sizes": "48x48",
+            "type": "image/png"
+        },
+        {
+            "src": "/favicon.png",
+            "sizes": "72x72",
+            "type": "image/png"
+        },
+        {
+            "src": "/favicon.png",
+            "sizes": "96x96",
+            "type": "image/png"
+        },
+        {
+            "src": "/favicon.png",
+            "sizes": "128x128",
+            "type": "image/png"
+        },
+        {
+            "src": "/favicon.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/favicon.png",
+            "sizes": "384x384",
+            "type": "image/png"
+        },
+        {
+            "src": "/favicon.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Book Consultation",
+            "short_name": "Book",
+            "url": "/konsultacja",
+            "description": "Schedule a consultation with our specialists"
+        },
+        {
+            "name": "Our Procedures",
+            "short_name": "Procedures",
+            "url": "/zabiegi",
+            "description": "Browse available plastic surgery and aesthetic procedures"
+        },
+        {
+            "name": "Contact Us",
+            "short_name": "Contact",
+            "url": "/kontakt",
+            "description": "Get in touch with Art Medical Center"
+        }
+    ]
 }

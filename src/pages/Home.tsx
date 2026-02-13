@@ -4,6 +4,13 @@ import News from '../components/News';
 import FeaturedGallery from '../components/FeaturedGallery';
 import AboutSection from '../components/AboutSection';
 import FeaturedProcedures from '../components/FeaturedProcedures';
+import { SEO } from '../components/SEO';
+import {
+    buildMedicalClinicSchema,
+    buildWebSiteSchema,
+    buildOrganizationSchema,
+    buildLocalBusinessSchema,
+} from '../lib/medicalSchema';
 const Home = () => {
     // Scroll to hero section on page reload
     useEffect(() => {
@@ -15,10 +22,36 @@ const Home = () => {
 
     return (
         <div className="pt-0">
+            <SEO
+                title="Plastic Surgery & Aesthetic Medicine Clinic Szczecin"
+                description="Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more."
+                canonical="/"
+                keywords={[
+                    'plastic surgery Szczecin',
+                    'aesthetic medicine',
+                    'rhinoplasty Europe',
+                    'breast augmentation Poland',
+                    'chirurgia plastyczna',
+                    'medycyna estetyczna Szczecin',
+                ]}
+                structuredData={[
+                    buildMedicalClinicSchema(),
+                    buildWebSiteSchema(),
+                    buildOrganizationSchema(),
+                    buildLocalBusinessSchema(),
+                ]}
+            />
             {/* Hero Section */}
             <Hero />
 
-            <section data-bp="gallery-about" className="bg-transparent relative z-10" style={{ paddingTop: 'var(--section-gap-hero-gallery, 1rem)', paddingBottom: 'var(--section-gap-gallery-procedures, 0)' }}>
+            <section
+                data-bp="gallery-about"
+                className="bg-transparent relative z-10"
+                style={{
+                    paddingTop: 'var(--section-gap-hero-gallery, 1rem)',
+                    paddingBottom: 'var(--section-gap-gallery-procedures, 0)',
+                }}
+            >
                 <div className="w-full max-w-none mx-auto px-[36px] sm:px-[52px] lg:px-[68px]">
                     <div className="grid grid-cols-1 lg:grid-cols-[35%_65%] gap-6">
                         <div className="h-full">
@@ -31,7 +64,10 @@ const Home = () => {
                 </div>
             </section>
 
-            <div data-bp="featured-procedures" style={{ paddingBottom: 'var(--section-gap-procedures-news, 0)' }}>
+            <div
+                data-bp="featured-procedures"
+                style={{ paddingBottom: 'var(--section-gap-procedures-news, 0)' }}
+            >
                 <FeaturedProcedures />
             </div>
             <div data-bp="news" style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}>

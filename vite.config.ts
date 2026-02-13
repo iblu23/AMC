@@ -43,13 +43,13 @@ export default defineConfig({
         minify: 'terser',
         terserOptions: {
             compress: {
-                drop_console: true,
+                drop_console: false,
                 drop_debugger: true,
                 passes: 3, // Increased passes for better optimization
                 ecma: 2020, // ES2020 for better compatibility
                 dead_code: true,
                 unused: true,
-                pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn'],
+                pure_funcs: ['console.log', 'console.info', 'console.debug'],
                 pure_getters: true,
                 unsafe_arrows: false,
                 unsafe_methods: false,
