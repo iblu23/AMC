@@ -58,6 +58,35 @@ app.use((req, res, next) => {
     next();
 });
 
+// Database initialization gate — ensures DB is ready before handling requests
+let dbInitPromise = null;
+let dbReady = false;
+
+function ensureDbReady() {
+    if (!dbInitPromise) {
+        dbInitPromise = initializeDatabase()
+            .then(() => {
+                console.log('✅ Database initialized successfully');
+                dbReady = true;
+            })
+            .catch((err) => {
+                console.error('Failed to initialize database:', err.message);
+                // Mark as ready anyway so the server doesn't hang — routes will
+                // return their own DB errors if the connection is truly broken.
+                dbReady = true;
+            });
+    }
+    return dbInitPromise;
+}
+
+// Middleware: block all requests until DB initialization completes
+app.use(async (req, res, next) => {
+    if (!dbReady) {
+        await ensureDbReady();
+    }
+    next();
+});
+
 // Primary API Router
 app.use('/api', apiRoutes);
 
@@ -89,7 +118,7 @@ if (fs.existsSync(distPath)) {
 
 // Health check endpoint (explicitly public)
 app.get('/health', publicRoute, enforceAuth, (req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString() });
+    res.json({ status: 'ok', timestamp: new Date().toISOString(), dbReady });
 });
 
 // Root endpoint (explicitly public)
@@ -122,24 +151,17 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Initialize database, then start server
-async function startServer() {
-    try {
-        await initializeDatabase();
-        console.log('✅ Database initialized successfully');
-    } catch (err) {
-        console.error('Failed to initialize database:', err.message);
-    }
+// Start initialization eagerly
+ensureDbReady();
 
-    // Only start server if not in serverless environment (Vercel)
-    if (!process.env.VERCEL) {
+// Only start server if not in serverless environment (Vercel)
+if (!process.env.VERCEL) {
+    ensureDbReady().then(() => {
         app.listen(PORT, () => {
             console.log(`🚀 Server running on http://localhost:${PORT}`);
             console.log(`📡 API available at http://localhost:${PORT}/api`);
         });
-    }
+    });
 }
-
-startServer();
 
 export default app;
