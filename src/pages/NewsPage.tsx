@@ -6,6 +6,7 @@ import { useNews, type NewsArticlePublic } from '../hooks/useNews';
 import { NewsModal } from '../components/NewsModal';
 import SectionIntroBackground from '../components/SectionIntroBackground';
 import PageIntroBackground from '../components/PageIntroBackground';
+import { SEO } from '../components/SEO';
 
 const NewsPage = () => {
     const { t } = useTranslation();
@@ -22,6 +23,21 @@ const NewsPage = () => {
 
     return (
         <div className="pt-32 pb-24 min-h-screen bg-transparent text-foreground relative overflow-hidden">
+            <SEO
+                title="News & Articles – Plastic Surgery Insights"
+                description="Stay updated with the latest news, insights, and educational articles from Art Medical Center AMC in Szczecin. Expert perspectives on plastic surgery and aesthetic medicine."
+                canonical="/aktualnosci"
+                keywords={[
+                    'plastic surgery news',
+                    'aesthetic medicine articles',
+                    'medical blog',
+                    'aktualności chirurgia plastyczna',
+                ]}
+                medical={{
+                    contentType: 'MedicalBlog',
+                    reviewedBy: 'dr n. med. Artur Śliwiński',
+                }}
+            />
             <PageIntroBackground />
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 {/* Intro & Mission Section */}

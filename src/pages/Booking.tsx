@@ -1,10 +1,23 @@
 import BookingWidget from '../components/BookingWidget';
 import SectionIntroBackground from '../components/SectionIntroBackground';
 import PageIntroBackground from '../components/PageIntroBackground';
+import { SEO } from '../components/SEO';
 
 export default function Booking() {
     return (
         <div className="min-h-screen py-20 px-4 relative overflow-hidden">
+            <SEO
+                title="Book an Appointment – Online Reservation"
+                description="Book your plastic surgery or aesthetic medicine appointment online at Art Medical Center AMC. Secure, fast reservation with our board-certified specialists."
+                canonical="/rezerwacja"
+                keywords={[
+                    'book appointment',
+                    'plastic surgery booking',
+                    'online reservation',
+                    'rezerwacja wizyty',
+                    'umów wizytę',
+                ]}
+            />
             <PageIntroBackground />
             <div className="max-w-4xl mx-auto">
                 <section className="relative text-center mb-12">
