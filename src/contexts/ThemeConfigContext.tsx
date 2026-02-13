@@ -15,6 +15,7 @@ import {
 } from '@/data/themePresets';
 import { hslToCssVar, hslToHex, hslToRgb } from '@/utils/themeContrast';
 import type { ThemeBridgeMessage } from '@/hooks/useThemeBridge';
+import { fetchWithRetry } from '@/utils/fetchWithRetry';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 const STORAGE_KEY = 'amc-theme-config';
@@ -606,31 +607,32 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
 
         const loadPresets = async () => {
             try {
-                const res = await fetch(`${API_BASE_URL}/settings/theme-presets`);
-                if (res.ok) {
-                    const json = await res.json();
-                    if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-                        const items: PresetListItem[] = json.data.map(
-                            (p: {
-                                presetId: string;
-                                name: string;
-                                description: string;
-                                isBuiltin: boolean;
-                                config: ThemeConfig;
-                            }) => ({
-                                id: p.presetId,
-                                name: p.name,
-                                description: p.description,
-                                isBuiltin: p.isBuiltin,
-                            })
-                        );
-                        setPresets(items);
+                const json = await fetchWithRetry(async () => {
+                    const res = await fetch(`${API_BASE_URL}/settings/theme-presets`);
+                    if (!res.ok) throw new Error(`Theme presets: HTTP ${res.status}`);
+                    return res.json();
+                });
+                if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+                    const items: PresetListItem[] = json.data.map(
+                        (p: {
+                            presetId: string;
+                            name: string;
+                            description: string;
+                            isBuiltin: boolean;
+                            config: ThemeConfig;
+                        }) => ({
+                            id: p.presetId,
+                            name: p.name,
+                            description: p.description,
+                            isBuiltin: p.isBuiltin,
+                        })
+                    );
+                    setPresets(items);
 
-                        // Cache all preset configs
-                        backendPresetsCache.clear();
-                        for (const p of json.data) {
-                            backendPresetsCache.set(p.presetId, p.config as ThemeConfig);
-                        }
+                    // Cache all preset configs
+                    backendPresetsCache.clear();
+                    for (const p of json.data) {
+                        backendPresetsCache.set(p.presetId, p.config as ThemeConfig);
                     }
                 }
             } catch (err) {

@@ -1,6 +1,7 @@
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
+import { fetchWithRetry } from '../utils/fetchWithRetry';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -13,29 +14,28 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
     const [dimensions, setDimensions] = useState({ w: 1200, h: 800 });
     const [images, setImages] = useState<string[]>([]);
     const { shouldReduceAnimations } = usePerformanceMode();
-    const retryCount = useRef(0);
 
-    // Fetch all gallery images in a single batched request
+    // Fetch all gallery images in a single batched request with retry
     useEffect(() => {
         const fetchAllImages = async () => {
             try {
-                const response = await adminApi.getAllGallerySectionPhotos();
+                const response = await fetchWithRetry(() => adminApi.getAllGallerySectionPhotos(), {
+                    retries: 3,
+                    delay: 1000,
+                    backoff: 2,
+                });
                 if (response && response.data && Array.isArray(response.data)) {
                     const allImages = response.data.map((photo) =>
-                        photo.url.startsWith('/') ? photo.url : `/${photo.url}`
+                        photo.url.startsWith('/') || photo.url.startsWith('http')
+                            ? photo.url
+                            : `/${photo.url}`
                     );
                     if (allImages.length > 0) {
                         setImages(allImages);
                     }
                 }
             } catch (error) {
-                console.error('Failed to fetch gallery images:', error);
-                // Auto-retry up to 2 times with exponential backoff
-                if (retryCount.current < 2) {
-                    retryCount.current += 1;
-                    const delay = retryCount.current * 2000;
-                    setTimeout(fetchAllImages, delay);
-                }
+                console.error('Failed to fetch gallery images after retries:', error);
             }
         };
 

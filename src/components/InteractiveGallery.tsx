@@ -25,7 +25,8 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
     // Get all images from gallery
     const images = interiorPhotos.map((photo, index) => ({
         title: photo.alt_text || `AMC Gallery ${index + 1}`,
-        url: photo.url.startsWith('/') ? photo.url : `/${photo.url}`,
+        url:
+            photo.url.startsWith('/') || photo.url.startsWith('http') ? photo.url : `/${photo.url}`,
     }));
 
     // Dynamic dot sizes to prevent overflow

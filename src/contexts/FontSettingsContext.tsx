@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { FontConfig } from '../services/adminApi';
+import { fetchWithRetry } from '../utils/fetchWithRetry';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -71,7 +72,7 @@ function applyFontSettings(config: FontConfig) {
     root.style.setProperty('--font-body-size', `${base}px`);
     root.style.setProperty('--font-small-size', `${(base * Math.pow(scale, -1)).toFixed(1)}px`);
 
-    // Google Fonts stylesheet
+    // Google Fonts stylesheet — update the dynamic <link> (or the one from index.html)
     let link = document.getElementById('google-fonts') as HTMLLinkElement | null;
     if (!link) {
         link = document.createElement('link');
@@ -79,9 +80,11 @@ function applyFontSettings(config: FontConfig) {
         link.rel = 'stylesheet';
         document.head.appendChild(link);
     }
-    // Add cache busting for development
-    const separator = config.googleFontsUrl.includes('?') ? '&' : '?';
-    link.href = `${config.googleFontsUrl}${separator}t=${Date.now()}`;
+    // Only set href if it's different from the current one (avoid re-download flicker)
+    const targetHref = config.googleFontsUrl;
+    if (link.href !== targetHref && !link.href.endsWith(targetHref)) {
+        link.href = targetHref;
+    }
 }
 
 // Apply defaults synchronously at module load time — before any React render
@@ -101,20 +104,22 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
         }
     }, []);
 
-    // Fetch from backend
+    // Fetch from backend with retry for Neon cold starts
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch(`${API_BASE_URL}/settings/fonts`);
-                if (res.ok) {
-                    const json = await res.json();
-                    if (json.success && json.data) {
-                        setConfig(json.data);
-                    }
+                const json = await fetchWithRetry(async () => {
+                    const res = await fetch(`${API_BASE_URL}/settings/fonts`);
+                    if (!res.ok) throw new Error(`Font settings: HTTP ${res.status}`);
+                    return res.json();
+                });
+                if (json.success && json.data) {
+                    setConfig(json.data);
                 }
             } catch (err) {
                 console.error('Failed to load font settings:', err);
                 setError('Failed to load font settings');
+                // Defaults remain applied -- no visual breakage
             } finally {
                 setLoading(false);
             }

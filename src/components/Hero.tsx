@@ -32,7 +32,8 @@ const TeamPhotosCarousel = memo(() => {
 
     if (loading || photos.length === 0) return null;
 
-    const getPhotoUrl = (url: string) => (url.startsWith('/') ? url : `/${url}`);
+    const getPhotoUrl = (url: string) =>
+        url.startsWith('/') || url.startsWith('http') ? url : `/${url}`;
 
     return (
         <motion.div
