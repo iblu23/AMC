@@ -1,7 +1,7 @@
 import express from 'express';
 import * as sectionBackgroundsController from '../controllers/sectionBackgroundsController.js';
 import { upload } from '../middleware/upload.js';
-import { authMiddleware, publicRoute, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
+import { authMiddleware, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 const authorizeManage = [authMiddleware, grant(PERMISSIONS.IMAGES_MANAGE)];

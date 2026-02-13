@@ -24,6 +24,10 @@ export default [
             '**/*.d.js',
             'cursor-windsurf-ai-bypass/**',
             'debug-*.js',
+            '.cursor/**',
+            '.skills/**',
+            '.syncause/**',
+            'test-repo/**',
         ],
     },
 

@@ -10,6 +10,8 @@ const authorizeUpdate = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 const authorizeBulkPrice = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 const authorizeAssignStaff = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 const authorizeDelete = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
+const authorizeGetOne = [publicRoute];
+const authorizeGetPriceHistory = [publicRoute];
 
 // GET /api/procedures - Get all procedures
 router.get('/', proceduresController.getAllProcedures);

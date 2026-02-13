@@ -1,7 +1,7 @@
 import express from 'express';
 import * as servicesController from '../controllers/servicesController.js';
 import { upload } from '../middleware/upload.js';
-import { authMiddleware, publicRoute, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
+import { authMiddleware, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
 
 const router = express.Router();
 const authorizeCreateService = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
