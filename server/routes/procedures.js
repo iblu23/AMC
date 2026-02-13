@@ -5,17 +5,6 @@ import { upload } from '../middleware/upload.js';
 import { authMiddleware, publicRoute, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
 
 const router = express.Router();
-
-/**
- * Authorization functions for procedure endpoints.
- * GET requests are public, mutations require admin access.
- */
-const authorizeGetAll = publicRoute;
-const authorizeGetCategories = publicRoute;
-const authorizeGetOne = publicRoute;
-const authorizeGetPriceHistory = publicRoute;
-const authorizeGetPriceList = publicRoute;
-const authorizeGetFeatured = publicRoute;
 const authorizeCreate = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 const authorizeUpdate = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 const authorizeBulkPrice = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
@@ -23,21 +12,21 @@ const authorizeAssignStaff = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)
 const authorizeDelete = [authMiddleware, grant(PERMISSIONS.SERVICES_MANAGE)];
 
 // GET /api/procedures - Get all procedures
-router.get('/', authorizeGetAll, enforceAuth, proceduresController.getAllProcedures);
+router.get('/', proceduresController.getAllProcedures);
 
 // GET /api/procedures/categories - Get procedure categories
-router.get('/categories', authorizeGetCategories, enforceAuth, proceduresController.getCategories);
+router.get('/categories', proceduresController.getCategories);
 
 // GET /api/procedures/price-list - Get price list for frontend
-router.get('/price-list', authorizeGetPriceList, enforceAuth, proceduresController.getPriceList);
+router.get('/price-list', proceduresController.getPriceList);
 
 // GET /api/procedures/featured - Get featured procedures for homepage
-router.get('/featured', authorizeGetFeatured, enforceAuth, proceduresController.getFeaturedProcedures);
+router.get('/featured', proceduresController.getFeaturedProcedures);
 
 // ---- Procedure Steps Routes ----
 
 // GET /api/procedures/:procedureId/steps - Get all steps for a procedure
-router.get('/:procedureId/steps', publicRoute, enforceAuth, stepsController.getSteps);
+router.get('/:procedureId/steps', stepsController.getSteps);
 
 // POST /api/procedures/:procedureId/steps - Create a step (admin only)
 router.post('/:procedureId/steps', authorizeCreate, enforceAuth, upload.single('image'), stepsController.createStep);

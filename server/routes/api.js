@@ -1,6 +1,5 @@
 import express from 'express';
 import * as apiController from '../controllers/apiController.js';
-import { publicRoute, enforceAuth } from '../middleware/auth.js';
 
 // Route imports
 import authRoutes from './auth.js';
@@ -22,11 +21,6 @@ import specialtiesRoutes from './specialties.js';
 
 const router = express.Router();
 
-/**
- * Authorization for API info endpoint.
- */
-const authorizeGetApiInfo = publicRoute;
-
 // Mount sub-routes
 router.use('/auth', authRoutes);
 router.use('/staff', staffRoutes);
@@ -46,6 +40,6 @@ router.use('/section-backgrounds', sectionBackgroundsRoutes);
 router.use('/specialties', specialtiesRoutes);
 
 // API info endpoint
-router.get('/', authorizeGetApiInfo, enforceAuth, apiController.getApiInfo);
+router.get('/', apiController.getApiInfo);
 
 export default router;

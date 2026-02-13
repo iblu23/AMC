@@ -155,7 +155,7 @@ if (fs.existsSync(distPath)) {
 }
 
 // Health check endpoint (explicitly public)
-app.get('/health', publicRoute, enforceAuth, (req, res) => {
+app.get('/health', (req, res) => {
     res.json({
         status: 'ok',
         timestamp: new Date().toISOString(),
@@ -167,7 +167,7 @@ app.get('/health', publicRoute, enforceAuth, (req, res) => {
 });
 
 // Root endpoint (explicitly public)
-app.get('/', publicRoute, enforceAuth, (req, res) => {
+app.get('/', (req, res) => {
     res.json({
         message: 'AMC Backend API Server',
         version: '1.0.0',
