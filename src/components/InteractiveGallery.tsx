@@ -3,14 +3,18 @@ import { useSectionPhotos } from '../hooks/useGallerySections';
 import { gsap } from 'gsap';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 
-gsap.registerPlugin(MotionPathPlugin);
+try {
+    gsap.registerPlugin(MotionPathPlugin);
+} catch (e) {
+    console.warn('InteractiveGallery: Failed to register GSAP MotionPathPlugin:', e);
+}
 
 interface InteractiveGalleryProps {
     className?: string;
 }
 
 const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' }) => {
-    const { photos: interiorPhotos, loading } = useSectionPhotos('interiors');
+    const { photos: interiorPhotos, loading, error } = useSectionPhotos('interiors');
     const [opened, setOpened] = useState(0);
     const [inPlace, setInPlace] = useState(0);
     const [disabled, setDisabled] = useState(false);
@@ -21,7 +25,7 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
     // Get all images from gallery
     const images = interiorPhotos.map((photo, index) => ({
         title: photo.alt_text || `AMC Gallery ${index + 1}`,
-        url: photo.url.startsWith('/') ? photo.url : `/${photo.url}`
+        url: photo.url.startsWith('/') ? photo.url : `/${photo.url}`,
     }));
 
     // Dynamic dot sizes to prevent overflow
@@ -89,14 +93,48 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
 
     if (loading) {
         return (
-            <div className={`relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px] flex items-center justify-center bg-gray-100 ${className}`}>
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <div
+                className={`relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px] flex items-center justify-center bg-gray-100/50 backdrop-blur-sm ${className}`}
+            >
+                <div className="flex flex-col items-center gap-3">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <span className="text-xs text-foreground/40 uppercase tracking-widest">
+                        Galeria
+                    </span>
+                </div>
             </div>
         );
     }
 
+    if (error) {
+        console.error('InteractiveGallery: API error:', error);
+    }
+
     if (images.length === 0) {
-        return null;
+        return (
+            <div
+                className={`relative overflow-hidden min-h-[400px] flex items-center justify-center ${className}`}
+            >
+                <div className="text-center space-y-3 p-8">
+                    <div className="w-16 h-16 mx-auto rounded-full bg-primary/10 flex items-center justify-center">
+                        <svg
+                            className="w-8 h-8 text-primary/40"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                        >
+                            <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                strokeWidth={1.5}
+                                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            />
+                        </svg>
+                    </div>
+                    <p className="text-sm text-foreground/50 font-light">Galeria wnętrz</p>
+                </div>
+            </div>
+        );
     }
 
     return (
@@ -195,7 +233,11 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
                 onTouchEnd={handleTouchEnd}
             >
                 {images.map((image, i) => (
-                    <div key={image.url} className="gallery-image" style={{ zIndex: inPlace === i ? i : images.length + 1 }}>
+                    <div
+                        key={image.url}
+                        className="gallery-image"
+                        style={{ zIndex: inPlace === i ? i : images.length + 1 }}
+                    >
                         <GalleryImage
                             total={images.length}
                             id={i}
@@ -210,7 +252,12 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
                     </div>
                 ))}
                 <div className="gallery-tabs">
-                    <GalleryTabs images={images} onSelect={onClick} dotRadius={dotRadius} dotGap={dotGap} />
+                    <GalleryTabs
+                        images={images}
+                        onSelect={onClick}
+                        dotRadius={dotRadius}
+                        dotGap={dotGap}
+                    />
                 </div>
                 <div
                     className="gallery-click-zone left"
@@ -239,7 +286,16 @@ interface GalleryImageProps {
     dotGap: number;
 }
 
-const GalleryImage: React.FC<GalleryImageProps> = ({ url, open, inPlace, id, onInPlace, total, dotRadius, dotGap }) => {
+const GalleryImage: React.FC<GalleryImageProps> = ({
+    url,
+    open,
+    inPlace,
+    id,
+    onInPlace,
+    total,
+    dotRadius,
+    dotGap,
+}) => {
     const [firstLoad, setFirstLoad] = useState(true);
     const clipRef = useRef<SVGCircleElement>(null);
     const borderRef = useRef<SVGCircleElement>(null);
@@ -256,15 +312,15 @@ const GalleryImage: React.FC<GalleryImageProps> = ({ url, open, inPlace, id, onI
     const overlap = 0;
 
     const getPosSmall = () => ({
-        x: width / 2 - ((total * ((circle * 2) + gap) - gap) / 2) + (id * ((circle * 2) + gap)),
+        x: width / 2 - (total * (circle * 2 + gap) - gap) / 2 + id * (circle * 2 + gap),
         y: height - 30,
-        scale: 1
+        scale: 1,
     });
 
     const getPosSmallAbove = () => ({
-        x: width / 2 - ((total * ((circle * 2) + gap) - gap) / 2) + (id * ((circle * 2) + gap)),
+        x: width / 2 - (total * (circle * 2 + gap) - gap) / 2 + id * (circle * 2 + gap),
         y: height / 2,
-        scale: 1
+        scale: 1,
     });
 
     const getPosCenter = () => ({ x: width / 2, y: height / 2, scale: 7 });
@@ -272,34 +328,65 @@ const GalleryImage: React.FC<GalleryImageProps> = ({ url, open, inPlace, id, onI
     const getPosStart = () => ({ x: width / 2 + bigSize - overlap, y: height / 2, scale: scale });
 
     const onStateChange = () => {
-        setFirstLoad(false);
-        if (borderRef.current) {
-            gsap.set(borderRef.current, { ...defaults, ...getPosSmall() });
-        }
-        if (clipRef.current) {
-            const flipDuration = firstLoad ? 0 : duration;
-            const upDuration = firstLoad ? 0 : 0.2;
-            const bounceDuration = firstLoad ? 0.01 : 1;
-            const delay = firstLoad ? 0 : flipDuration + upDuration;
-
-            if (open) {
-                gsap.timeline()
-                    .set(clipRef.current, { ...defaults, ...getPosSmall() })
-                    .to(clipRef.current, { ...defaults, ...getPosCenter(), duration: upDuration, ease: 'power3.inOut' })
-                    .to(clipRef.current, { ...defaults, ...getPosEnd(), duration: flipDuration, ease: 'power4.in', onComplete: () => onInPlace(id) });
-            } else {
-                gsap.timeline({ overwrite: true })
-                    .set(clipRef.current, { ...defaults, ...getPosStart() })
-                    .to(clipRef.current, { ...defaults, ...getPosCenter(), delay: delay, duration: flipDuration, ease: 'power4.out' })
-                    .to(clipRef.current, { ...defaults, motionPath: [getPosSmallAbove(), getPosSmall()], duration: bounceDuration, ease: 'bounce.out' });
+        try {
+            setFirstLoad(false);
+            if (borderRef.current) {
+                gsap.set(borderRef.current, { ...defaults, ...getPosSmall() });
             }
+            if (clipRef.current) {
+                const flipDuration = firstLoad ? 0 : duration;
+                const upDuration = firstLoad ? 0 : 0.2;
+                const bounceDuration = firstLoad ? 0.01 : 1;
+                const delay = firstLoad ? 0 : flipDuration + upDuration;
+
+                if (open) {
+                    gsap.timeline()
+                        .set(clipRef.current, { ...defaults, ...getPosSmall() })
+                        .to(clipRef.current, {
+                            ...defaults,
+                            ...getPosCenter(),
+                            duration: upDuration,
+                            ease: 'power3.inOut',
+                        })
+                        .to(clipRef.current, {
+                            ...defaults,
+                            ...getPosEnd(),
+                            duration: flipDuration,
+                            ease: 'power4.in',
+                            onComplete: () => onInPlace(id),
+                        });
+                } else {
+                    gsap.timeline({ overwrite: true })
+                        .set(clipRef.current, { ...defaults, ...getPosStart() })
+                        .to(clipRef.current, {
+                            ...defaults,
+                            ...getPosCenter(),
+                            delay: delay,
+                            duration: flipDuration,
+                            ease: 'power4.out',
+                        })
+                        .to(clipRef.current, {
+                            ...defaults,
+                            motionPath: [getPosSmallAbove(), getPosSmall()],
+                            duration: bounceDuration,
+                            ease: 'bounce.out',
+                        });
+                }
+            }
+        } catch (e) {
+            console.error('InteractiveGallery: GSAP animation error:', e);
         }
     };
 
     useEffect(onStateChange, [open, clipRef.current]);
 
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlnsXlink="http://www.w3.org/1999/xlink"
+            viewBox={`0 0 ${width} ${height}`}
+            preserveAspectRatio="xMidYMid slice"
+        >
             <defs>
                 <clipPath id={`${id}_circleClip`}>
                     <circle className="clip" cx="0" cy="0" r={circle} ref={clipRef}></circle>
@@ -328,11 +415,17 @@ const GalleryTabs: React.FC<GalleryTabsProps> = ({ images, onSelect, dotRadius, 
     const width = 400;
     const height = 400;
 
-    const getPosX = (i: number) => width / 2 - ((images.length * ((circle * 2) + gap) - gap) / 2) + (i * ((circle * 2) + gap));
+    const getPosX = (i: number) =>
+        width / 2 - (images.length * (circle * 2 + gap) - gap) / 2 + i * (circle * 2 + gap);
     const getPosY = () => height - 30;
 
     return (
-        <svg xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            xmlnsXlink="http://www.w3.org/1999/xlink"
+            viewBox={`0 0 ${width} ${height}`}
+            preserveAspectRatio="xMidYMid slice"
+        >
             {images.map((_, i) => (
                 <circle
                     key={i}
