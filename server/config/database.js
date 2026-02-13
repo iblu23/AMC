@@ -96,13 +96,12 @@ async function isSchemaReady(client) {
 export async function initializeDatabase() {
     const client = await pool.connect();
     try {
-        // Fast path: skip full DDL if schema already exists
-        if (await isSchemaReady(client)) {
-            console.log('Database schema already exists — skipping DDL migration');
-            return;
-        }
+        const schemaExists = await isSchemaReady(client);
 
-        console.log('Running initial schema creation...');
+        if (schemaExists) {
+            console.log('Database schema already exists — skipping DDL migration');
+        } else {
+            console.log('Running initial schema creation...');
         await client.query(`
       -- Staff table
       CREATE TABLE IF NOT EXISTS staff (
@@ -481,6 +480,9 @@ export async function initializeDatabase() {
         }
 
         console.log('Database schema initialized');
+        } // end of: if (!schemaExists)
+
+        // ── Data seeding (runs every cold start when tables are empty) ──
 
         // Seed default services if empty
         const servicesCount = (await client.query('SELECT COUNT(*) as count FROM services')).rows[0]
@@ -667,6 +669,88 @@ export async function initializeDatabase() {
                 ['admin@amc.com', hashedPassword, 'Admin User', 'admin']
             );
             console.log('Default admin user seeded: admin@amc.com / admin123');
+        }
+
+        // ── Content seeding from content-seed.json ──
+        // Seeds staff, procedures, news, etc. when tables are empty (e.g. fresh Neon DB)
+        try {
+            const contentSeedPath = path.join(__dirname, '..', 'data', 'content-seed.json');
+            if (fs.existsSync(contentSeedPath)) {
+                const contentSeed = JSON.parse(fs.readFileSync(contentSeedPath, 'utf-8'));
+
+                // Helper: seed a table from JSON array if it's currently empty
+                async function seedTable(tableName, rows, columns) {
+                    if (!rows || rows.length === 0) return;
+                    const countRes = await client.query(`SELECT COUNT(*) as count FROM ${tableName}`);
+                    if (parseInt(countRes.rows[0].count) > 0) return;
+
+                    console.log(`Seeding ${tableName} (${rows.length} rows)...`);
+                    for (const row of rows) {
+                        const vals = columns.map(c => row[c] ?? null);
+                        const placeholders = vals.map((_, i) => `$${i + 1}`).join(', ');
+                        const colNames = columns.join(', ');
+                        await client.query(
+                            `INSERT INTO ${tableName} (${colNames}) VALUES (${placeholders}) ON CONFLICT DO NOTHING`,
+                            vals
+                        );
+                    }
+                    // Reset serial sequence to max id
+                    if (columns.includes('id')) {
+                        await client.query(
+                            `SELECT setval(pg_get_serial_sequence('${tableName}', 'id'), COALESCE((SELECT MAX(id) FROM ${tableName}), 1))`
+                        );
+                    }
+                    console.log(`  ✓ ${tableName} seeded`);
+                }
+
+                // Seed in dependency order: staff first, then procedures, then link tables
+                await seedTable('staff', contentSeed.staff, [
+                    'id', 'name', 'title', 'specialization', 'bio', 'image_url',
+                    'email', 'phone', 'order_index', 'is_active',
+                    'consultation_status', 'consultation_duration_minutes'
+                ]);
+
+                await seedTable('procedures', contentSeed.procedures, [
+                    'id', 'name', 'slug', 'category', 'subcategory', 'description',
+                    'requirements', 'price', 'duration_minutes', 'image_url',
+                    'staff_ids', 'service_id', 'is_active', 'is_featured'
+                ]);
+
+                await seedTable('news', contentSeed.news, [
+                    'id', 'title', 'slug', 'excerpt', 'content', 'image_url',
+                    'author_id', 'is_published', 'published_at'
+                ]);
+
+                await seedTable('staff_procedures', contentSeed.staff_procedures, [
+                    'id', 'staff_id', 'procedure_id'
+                ]);
+
+                await seedTable('staff_calendar', contentSeed.staff_calendar, [
+                    'id', 'staff_id', 'day_of_week', 'start_time', 'end_time', 'is_recurring'
+                ]);
+
+                await seedTable('gallery_section_photos', contentSeed.gallery_section_photos, [
+                    'id', 'section_key', 'filename', 'original_name', 'url',
+                    'alt_text', 'order_index', 'size', 'mime_type', 'width', 'height'
+                ]);
+
+                await seedTable('section_backgrounds', contentSeed.section_backgrounds, [
+                    'id', 'page_key', 'filename', 'original_name', 'url',
+                    'size', 'mime_type', 'width', 'height'
+                ]);
+
+                await seedTable('patients', contentSeed.patients, [
+                    'id', 'first_name', 'last_name', 'email', 'phone',
+                    'date_of_birth', 'pesel', 'address', 'medical_history',
+                    'notes', 'is_active'
+                ]);
+
+                console.log('Content seeding complete');
+            } else {
+                console.log('No content-seed.json found — skipping content seeding');
+            }
+        } catch (seedErr) {
+            console.error('Content seeding error:', seedErr.message);
         }
     } catch (error) {
         console.error('Database initialization/seeding error:', error.message);
