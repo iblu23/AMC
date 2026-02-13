@@ -1,6 +1,5 @@
 import db from '../config/database.js';
-import { getFileUrl, deleteFile, moveToCategory } from '../middleware/upload.js';
-import sharp from 'sharp';
+import { persistFile, removeFile, getImageMetadata } from '../middleware/upload.js';
 
 /**
  * Get all images
@@ -20,14 +19,20 @@ export const getAllImages = async (req, res) => {
             params.push(category);
         }
 
-        const totalResult = await db.query(`SELECT COUNT(*) as count FROM images ${whereClause}`, params);
+        const totalResult = await db.query(
+            `SELECT COUNT(*) as count FROM images ${whereClause}`,
+            params
+        );
         const total = parseInt(totalResult.rows[0].count);
 
-        const { rows: images } = await db.query(`
+        const { rows: images } = await db.query(
+            `
       SELECT * FROM images ${whereClause}
       ORDER BY created_at DESC
       LIMIT $${paramIdx++} OFFSET $${paramIdx++}
-    `, [...params, parseInt(limit), offset]);
+    `,
+            [...params, parseInt(limit), offset]
+        );
 
         res.json({
             success: true,
@@ -36,8 +41,8 @@ export const getAllImages = async (req, res) => {
                 page: parseInt(page),
                 limit: parseInt(limit),
                 total,
-                totalPages: Math.ceil(total / limit)
-            }
+                totalPages: Math.ceil(total / limit),
+            },
         });
     } catch (error) {
         console.error('Error fetching images:', error);
@@ -77,35 +82,26 @@ export const uploadImage = async (req, res) => {
         const { category, alt_text } = req.body;
         const categoryFolder = category || 'gallery';
 
-        // Move file from temp to category folder
-        moveToCategory(req.file.filename, categoryFolder);
+        const { url, filename } = await persistFile(req.file, categoryFolder);
+        const { width, height } = await getImageMetadata(req.file);
 
-        // Get image dimensions from the new location
-        let width, height;
-        try {
-            const metadata = await sharp(req.file.path.replace('/temp/', `/${categoryFolder}/`)).metadata();
-            width = metadata.width;
-            height = metadata.height;
-        } catch (e) {
-            console.warn('Could not read image metadata:', e.message);
-        }
-
-        const url = getFileUrl(req.file.filename, categoryFolder);
-
-        const { rows } = await db.query(`
+        const { rows } = await db.query(
+            `
       INSERT INTO images (filename, original_name, url, alt_text, category, size, mime_type, width, height)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *
-    `, [
-            req.file.filename,
-            req.file.originalname,
-            url,
-            alt_text || null,
-            categoryFolder,
-            req.file.size,
-            req.file.mimetype,
-            width || null,
-            height || null
-        ]);
+    `,
+            [
+                filename,
+                req.file.originalname,
+                url,
+                alt_text || null,
+                categoryFolder,
+                req.file.size,
+                req.file.mimetype,
+                width || null,
+                height || null,
+            ]
+        );
 
         res.status(201).json({ success: true, data: rows[0] });
     } catch (error) {
@@ -129,34 +125,26 @@ export const uploadMultipleImages = async (req, res) => {
         const uploadedImages = [];
 
         for (const file of req.files) {
-            // Move file from temp to category folder
-            moveToCategory(file.filename, categoryFolder);
+            const { url, filename } = await persistFile(file, categoryFolder);
+            const { width, height } = await getImageMetadata(file);
 
-            let width, height;
-            try {
-                const metadata = await sharp(file.path.replace('/temp/', `/${categoryFolder}/`)).metadata();
-                width = metadata.width;
-                height = metadata.height;
-            } catch (e) {
-                console.warn('Could not read image metadata:', e.message);
-            }
-
-            const url = getFileUrl(file.filename, categoryFolder);
-
-            const { rows } = await db.query(`
+            const { rows } = await db.query(
+                `
         INSERT INTO images (filename, original_name, url, alt_text, category, size, mime_type, width, height)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *
-      `, [
-                file.filename,
-                file.originalname,
-                url,
-                alt_text || null,
-                categoryFolder,
-                file.size,
-                file.mimetype,
-                width || null,
-                height || null
-            ]);
+      `,
+                [
+                    filename,
+                    file.originalname,
+                    url,
+                    alt_text || null,
+                    categoryFolder,
+                    file.size,
+                    file.mimetype,
+                    width || null,
+                    height || null,
+                ]
+            );
 
             uploadedImages.push(rows[0]);
         }
@@ -174,7 +162,9 @@ export const uploadMultipleImages = async (req, res) => {
  */
 export const updateImage = async (req, res) => {
     try {
-        const { rows: existingRows } = await db.query('SELECT * FROM images WHERE id = $1', [req.params.id]);
+        const { rows: existingRows } = await db.query('SELECT * FROM images WHERE id = $1', [
+            req.params.id,
+        ]);
         const existing = existingRows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Image not found' });
@@ -182,13 +172,16 @@ export const updateImage = async (req, res) => {
 
         const { alt_text, category } = req.body;
 
-        await db.query(`
+        await db.query(
+            `
       UPDATE images SET alt_text = $1, category = $2 WHERE id = $3
-    `, [
-            alt_text !== undefined ? alt_text : existing.alt_text,
-            category !== undefined ? category : existing.category,
-            req.params.id
-        ]);
+    `,
+            [
+                alt_text !== undefined ? alt_text : existing.alt_text,
+                category !== undefined ? category : existing.category,
+                req.params.id,
+            ]
+        );
 
         const { rows } = await db.query('SELECT * FROM images WHERE id = $1', [req.params.id]);
         res.json({ success: true, data: rows[0] });
@@ -210,9 +203,8 @@ export const deleteImage = async (req, res) => {
             return res.status(404).json({ success: false, error: 'Image not found' });
         }
 
-        // Delete file from disk
-        const filePath = `${existing.category}/${existing.filename}`;
-        deleteFile(filePath);
+        // Delete file from storage
+        await removeFile(existing.url);
 
         await db.query('DELETE FROM images WHERE id = $1', [req.params.id]);
         res.json({ success: true, message: 'Image deleted successfully' });

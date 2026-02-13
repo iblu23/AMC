@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { adminApi } from '../services/adminApi';
+import { fetchWithRetry } from '../utils/fetchWithRetry';
 
 export interface SpecialtyPublic {
     id: number;
@@ -19,8 +20,9 @@ export function useSpecialties() {
     useEffect(() => {
         const load = async () => {
             setLoading(true);
+            setError(null);
             try {
-                const response = await adminApi.getSpecialties();
+                const response = await fetchWithRetry(() => adminApi.getSpecialties());
                 setSpecialties((response.data as SpecialtyPublic[]) || []);
             } catch (err) {
                 console.error('Failed to fetch specialties:', err);

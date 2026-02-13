@@ -22,6 +22,7 @@ if (!isVercel) {
         'gallery-sections/academy',
         'gallery-sections/interiors',
         'section-backgrounds',
+        'specialties',
     ];
     directories.forEach((dir) => {
         const dirPath = path.join(uploadDir, dir);
@@ -86,7 +87,7 @@ export const upload = multer({
     },
 });
 
-// Helper to get public URL for uploaded file
+// Helper to get public URL for uploaded file (local only)
 export const getFileUrl = (filename, category = 'images') => {
     if (category.startsWith('procedures')) {
         // Check if it's in a subdirectory (e.g. procedures/face-lift)
@@ -96,7 +97,7 @@ export const getFileUrl = (filename, category = 'images') => {
     return `/uploads/${category}/${filename}`;
 };
 
-// Helper to move file from temp to category folder
+// Helper to move file from temp to category folder (local only)
 export const moveToCategory = (filename, category) => {
     const tempPath = path.join(uploadDir, 'temp', filename);
     let categoryPath;
@@ -123,7 +124,7 @@ export const moveToCategory = (filename, category) => {
     return false;
 };
 
-// Helper to delete file
+// Helper to delete file (local only)
 export const deleteFile = (filePath) => {
     let fullPath;
     if (filePath.startsWith('/media/')) {
@@ -147,3 +148,112 @@ export const deleteFile = (filePath) => {
     }
     return false;
 };
+
+// ---------------------------------------------------------------------------
+//  Unified helpers — work on both Vercel (Blob) and local (disk) seamlessly
+// ---------------------------------------------------------------------------
+
+/**
+ * Generate a unique filename from a multer file object.
+ */
+function generateFilename(file) {
+    const uniqueSuffix = crypto.randomBytes(8).toString('hex');
+    const ext = path.extname(file.originalname).toLowerCase();
+    const baseName = path
+        .basename(file.originalname, ext)
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '-')
+        .substring(0, 50);
+    return `${baseName}-${uniqueSuffix}${ext}`;
+}
+
+/**
+ * Persist a multer file to permanent storage.
+ *
+ * On Vercel  → uploads the buffer to Vercel Blob and returns the public URL.
+ * On local   → moves the file from the temp directory to the category folder
+ *              and returns the local URL path.
+ *
+ * @param {object} file     multer file object (has .buffer on Vercel, .filename/.path locally)
+ * @param {string} category subfolder / category name (e.g. 'staff', 'gallery-sections/team')
+ * @returns {Promise<{ url: string, filename: string }>}
+ */
+export async function persistFile(file, category) {
+    if (isVercel) {
+        try {
+            const { put } = await import('@vercel/blob');
+            const filename = generateFilename(file);
+            const blobPath = `uploads/${category}/${filename}`;
+
+            const blob = await put(blobPath, file.buffer, {
+                access: 'public',
+                addRandomSuffix: false,
+            });
+
+            return { url: blob.url, filename };
+        } catch (e) {
+            console.error('Vercel Blob upload failed:', e);
+            throw new Error('File upload failed: ' + e.message);
+        }
+    }
+
+    // Local: move from temp to category folder
+    moveToCategory(file.filename, category);
+    return { url: getFileUrl(file.filename, category), filename: file.filename };
+}
+
+/**
+ * Remove a previously-persisted file.
+ *
+ * Accepts either a full Vercel Blob URL or a local path/URL.
+ *
+ * @param {string} urlOrPath  URL (blob or /uploads/…) or relative disk path
+ * @returns {Promise<boolean>}
+ */
+export async function removeFile(urlOrPath) {
+    if (!urlOrPath) return false;
+
+    // Vercel Blob URL
+    if (
+        urlOrPath.includes('.public.blob.vercel-storage.com') ||
+        urlOrPath.includes('.vercel-storage.com')
+    ) {
+        try {
+            const { del } = await import('@vercel/blob');
+            await del(urlOrPath);
+            return true;
+        } catch (e) {
+            console.warn('Failed to delete from Vercel Blob:', e.message);
+            return false;
+        }
+    }
+
+    // Local file — normalise the path
+    let localPath = urlOrPath;
+    if (localPath.startsWith('/uploads/')) {
+        localPath = localPath.replace('/uploads/', '');
+    }
+    return deleteFile(localPath);
+}
+
+/**
+ * Read width/height from a multer file.
+ *
+ * Handles both memory-buffered files (Vercel) and disk-stored files (local).
+ *
+ * @param {object} file  multer file object
+ * @returns {Promise<{ width: number|null, height: number|null }>}
+ */
+export async function getImageMetadata(file) {
+    try {
+        // Lazy-import sharp (it's only needed when uploading)
+        const { default: sharp } = await import('sharp');
+        const input = file.buffer || file.path;
+        if (!input) return { width: null, height: null };
+        const metadata = await sharp(input).metadata();
+        return { width: metadata.width || null, height: metadata.height || null };
+    } catch (e) {
+        console.warn('Could not read image metadata:', e.message);
+        return { width: null, height: null };
+    }
+}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { adminApi } from '../services/adminApi';
+import { fetchWithRetry } from '../utils/fetchWithRetry';
 
 export interface NewsArticlePublic {
     id: number;
@@ -25,8 +26,9 @@ export function useNews(page = 1, limit = 50) {
     useEffect(() => {
         const load = async () => {
             setLoading(true);
+            setError(null);
             try {
-                const response = await adminApi.getNews(page, limit, true);
+                const response = await fetchWithRetry(() => adminApi.getNews(page, limit, true));
                 setArticles((response.data as NewsArticlePublic[]) || []);
                 setTotal(response.pagination?.total || 0);
                 setTotalPages(response.pagination?.totalPages || 0);

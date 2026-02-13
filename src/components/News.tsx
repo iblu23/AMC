@@ -27,16 +27,21 @@ const News = () => {
                     style={{ willChange: 'transform' }}
                 >
                     {/* Layer 1: Glow effect — matches Hero */}
-                    <div className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: '0.2' }} />
+                    <div
+                        className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                            opacity: '0.2',
+                        }}
+                    />
 
                     {/* Layer 2: Glass Panel Container — matches Hero */}
                     <div className="relative rounded-[2rem] bg-white/40 dark:bg-black/20 backdrop-blur-xl shadow-2xl border border-white/40 dark:border-white/10 transition-all duration-500 overflow-hidden">
-
                         {/* Inner Shimmer — matches Hero */}
                         <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
 
                         <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
-
                             {/* Decorative top accent line — matches Hero */}
                             <motion.div
                                 className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
@@ -86,8 +91,22 @@ const News = () => {
                 </motion.div>
 
                 {loading ? (
-                    <div className="flex justify-center py-12">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                            <div
+                                key={i}
+                                className="animate-pulse bg-card rounded-3xl shadow-lg border border-primary/10 overflow-hidden"
+                            >
+                                <div className="aspect-[4/3] bg-primary/5" />
+                                <div className="p-6 space-y-3">
+                                    <div className="h-5 bg-primary/10 rounded w-3/4" />
+                                    <div className="space-y-2">
+                                        <div className="h-3 bg-primary/5 rounded w-full" />
+                                        <div className="h-3 bg-primary/5 rounded w-2/3" />
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 ) : articles.length === 0 ? null : (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -109,7 +128,14 @@ const News = () => {
                                     <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-normal bg-primary/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
                                         <Calendar size={12} className="text-primary" />
                                         {article.published_at
-                                            ? new Date(article.published_at).toLocaleDateString('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' })
+                                            ? new Date(article.published_at).toLocaleDateString(
+                                                  'pl-PL',
+                                                  {
+                                                      day: '2-digit',
+                                                      month: 'short',
+                                                      year: 'numeric',
+                                                  }
+                                              )
                                             : ''}
                                     </div>
                                 </div>

@@ -94,13 +94,11 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
     if (loading) {
         return (
             <div
-                className={`relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px] flex items-center justify-center bg-gray-100/50 backdrop-blur-sm ${className}`}
+                className={`relative overflow-hidden rounded-[2.5rem] shadow-2xl min-h-[400px] flex items-center justify-center bg-gradient-to-br from-primary/5 to-accent/5 animate-pulse ${className}`}
             >
                 <div className="flex flex-col items-center gap-3">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-                    <span className="text-xs text-foreground/40 uppercase tracking-widest">
-                        Galeria
-                    </span>
+                    <div className="w-16 h-16 rounded-full bg-primary/10" />
+                    <div className="h-3 w-20 rounded bg-primary/10" />
                 </div>
             </div>
         );

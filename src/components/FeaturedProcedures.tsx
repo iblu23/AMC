@@ -6,6 +6,21 @@ import { useTranslation } from 'react-i18next';
 import { OptimizedImage } from './OptimizedImage';
 import { adminApi, type Procedure } from '../services/adminApi';
 import { GlassPanel } from './shared/GlassPanel';
+import { fetchWithRetry } from '../utils/fetchWithRetry';
+
+const ProcedureSkeletonCard = () => (
+    <div className="animate-pulse bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10">
+        <div className="h-48 sm:h-64 bg-primary/5" />
+        <div className="p-4 sm:p-6 space-y-3">
+            <div className="h-5 bg-primary/10 rounded w-3/4" />
+            <div className="space-y-2">
+                <div className="h-3 bg-primary/5 rounded w-full" />
+                <div className="h-3 bg-primary/5 rounded w-5/6" />
+            </div>
+            <div className="h-4 bg-primary/10 rounded w-1/3 mt-2" />
+        </div>
+    </div>
+);
 
 const FeaturedProcedures = () => {
     const { t } = useTranslation();
@@ -21,7 +36,7 @@ const FeaturedProcedures = () => {
         setLoadError(false);
         setLoading(true);
         try {
-            const response = await adminApi.getFeaturedProcedures(4);
+            const response = await fetchWithRetry(() => adminApi.getFeaturedProcedures(4));
             setProcedures(response.data || []);
         } catch (error) {
             console.error('Failed to load featured procedures:', error);
@@ -35,8 +50,10 @@ const FeaturedProcedures = () => {
         return (
             <section className="py-6 bg-transparent relative z-10">
                 <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                    <div className="flex justify-center py-12">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8 mt-8">
+                        {Array.from({ length: 4 }).map((_, i) => (
+                            <ProcedureSkeletonCard key={i} />
+                        ))}
                     </div>
                 </div>
             </section>

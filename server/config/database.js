@@ -39,11 +39,14 @@ const connectionConfig = process.env.DATABASE_URL
 
 const Pool = process.env.VERCEL ? NeonPool : pg.Pool;
 
+// Serverless-optimised pool: keep connections low & timeouts generous for Neon cold starts
+const isVercel = !!process.env.VERCEL;
+
 const pool = new Pool({
     ...connectionConfig,
-    max: 20,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 5000,
+    max: isVercel ? 3 : 20,
+    idleTimeoutMillis: isVercel ? 10000 : 30000,
+    connectionTimeoutMillis: isVercel ? 15000 : 5000,
 });
 
 pool.on('connect', () => {

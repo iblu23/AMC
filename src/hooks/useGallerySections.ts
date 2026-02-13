@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../services/adminApi';
+import { fetchWithRetry } from '../utils/fetchWithRetry';
 
 export type GallerySectionPublic = GallerySection;
 export type { GallerySectionPhoto };
@@ -12,7 +13,7 @@ export function useGallerySections() {
     useEffect(() => {
         const load = async () => {
             try {
-                const response = await adminApi.getGallerySections();
+                const response = await fetchWithRetry(() => adminApi.getGallerySections());
                 if (response.data) {
                     setSections(response.data.filter((s: GallerySectionPublic) => s.is_active));
                 }
@@ -38,7 +39,7 @@ export function useSectionPhotos(sectionKey: string) {
         const load = async () => {
             setLoading(true);
             try {
-                const response = await adminApi.getSectionPhotos(sectionKey);
+                const response = await fetchWithRetry(() => adminApi.getSectionPhotos(sectionKey));
                 if (response.data) {
                     setPhotos(response.data);
                 }

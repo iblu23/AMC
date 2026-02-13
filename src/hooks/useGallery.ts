@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type GalleryImage } from '../services/adminApi';
 import { galleryApi } from '../services/galleryApi';
+import { fetchWithRetry } from '../utils/fetchWithRetry';
 
 interface UseGalleryState {
     images: GalleryImage[];
@@ -27,12 +28,14 @@ export function useGallery(category?: string) {
         try {
             const PAGE_SIZE = 50;
 
-            const [images, categories] = await Promise.all([
-                adminApi.fetchAllPages<GalleryImage>((page) =>
-                    adminApi.getImages(category, page, PAGE_SIZE)
-                ),
-                galleryApi.getGalleryCategories(),
-            ]);
+            const [images, categories] = await fetchWithRetry(() =>
+                Promise.all([
+                    adminApi.fetchAllPages<GalleryImage>((page) =>
+                        adminApi.getImages(category, page, PAGE_SIZE)
+                    ),
+                    galleryApi.getGalleryCategories(),
+                ])
+            );
 
             setState({
                 images,

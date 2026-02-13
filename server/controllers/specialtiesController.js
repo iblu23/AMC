@@ -1,5 +1,5 @@
 import db from '../config/database.js';
-import { getFileUrl, deleteFile, moveToCategory } from '../middleware/upload.js';
+import { persistFile, removeFile } from '../middleware/upload.js';
 
 /**
  * Get all active specialties (public)
@@ -14,7 +14,9 @@ export const getAllSpecialties = async (req, res) => {
             whereClause = 'WHERE is_active = 1';
         }
 
-        const { rows } = await db.query(`SELECT * FROM specialties ${whereClause} ORDER BY order_index ASC`);
+        const { rows } = await db.query(
+            `SELECT * FROM specialties ${whereClause} ORDER BY order_index ASC`
+        );
         res.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error fetching specialties:', error);
@@ -53,14 +55,17 @@ export const createSpecialty = async (req, res) => {
 
         let image_url = null;
         if (req.file) {
-            moveToCategory(req.file.filename, 'specialties');
-            image_url = getFileUrl(req.file.filename, 'specialties');
+            const result = await persistFile(req.file, 'specialties');
+            image_url = result.url;
         }
 
-        const { rows } = await db.query(`
+        const { rows } = await db.query(
+            `
             INSERT INTO specialties (label_key, image_url, order_index, is_active, panel_image_url)
             VALUES ($1, $2, $3, $4, $5) RETURNING *
-        `, [label_key, image_url, parseInt(order_index), is_active ? 1 : 0, panel_image_url]);
+        `,
+            [label_key, image_url, parseInt(order_index), is_active ? 1 : 0, panel_image_url]
+        );
 
         res.status(201).json({ success: true, data: rows[0] });
     } catch (error) {
@@ -75,7 +80,9 @@ export const createSpecialty = async (req, res) => {
  */
 export const updateSpecialty = async (req, res) => {
     try {
-        const { rows: existingRows } = await db.query('SELECT * FROM specialties WHERE id = $1', [req.params.id]);
+        const { rows: existingRows } = await db.query('SELECT * FROM specialties WHERE id = $1', [
+            req.params.id,
+        ]);
         const existing = existingRows[0];
         if (!existing) {
             return res.status(404).json({ success: false, error: 'Specialty not found' });
@@ -85,25 +92,28 @@ export const updateSpecialty = async (req, res) => {
         let image_url = existing.image_url;
 
         if (req.file) {
-            if (existing.image_url && existing.image_url.startsWith('/uploads/')) {
-                deleteFile(existing.image_url.replace('/uploads/', ''));
+            if (existing.image_url) {
+                await removeFile(existing.image_url);
             }
-            moveToCategory(req.file.filename, 'specialties');
-            image_url = getFileUrl(req.file.filename, 'specialties');
+            const result = await persistFile(req.file, 'specialties');
+            image_url = result.url;
         }
 
-        await db.query(`
+        await db.query(
+            `
             UPDATE specialties SET
                 label_key = $1, image_url = $2, order_index = $3, is_active = $4, panel_image_url = $5, updated_at = CURRENT_TIMESTAMP
             WHERE id = $6
-        `, [
-            label_key || existing.label_key,
-            image_url,
-            order_index !== undefined ? parseInt(order_index) : existing.order_index,
-            is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active,
-            panel_image_url !== undefined ? panel_image_url : (existing.panel_image_url || null),
-            req.params.id
-        ]);
+        `,
+            [
+                label_key || existing.label_key,
+                image_url,
+                order_index !== undefined ? parseInt(order_index) : existing.order_index,
+                is_active !== undefined ? (is_active ? 1 : 0) : existing.is_active,
+                panel_image_url !== undefined ? panel_image_url : existing.panel_image_url || null,
+                req.params.id,
+            ]
+        );
 
         const { rows } = await db.query('SELECT * FROM specialties WHERE id = $1', [req.params.id]);
         res.json({ success: true, data: rows[0] });
@@ -125,8 +135,8 @@ export const deleteSpecialty = async (req, res) => {
             return res.status(404).json({ success: false, error: 'Specialty not found' });
         }
 
-        if (existing.image_url && existing.image_url.startsWith('/uploads/')) {
-            deleteFile(existing.image_url.replace('/uploads/', ''));
+        if (existing.image_url) {
+            await removeFile(existing.image_url);
         }
 
         await db.query('DELETE FROM specialties WHERE id = $1', [req.params.id]);
@@ -152,7 +162,10 @@ export const reorderSpecialties = async (req, res) => {
         try {
             await client.query('BEGIN');
             for (const { id, order_index } of order) {
-                await client.query('UPDATE specialties SET order_index = $1 WHERE id = $2', [order_index, id]);
+                await client.query('UPDATE specialties SET order_index = $1 WHERE id = $2', [
+                    order_index,
+                    id,
+                ]);
             }
             await client.query('COMMIT');
         } catch (txErr) {
