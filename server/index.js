@@ -61,6 +61,7 @@ app.use((req, res, next) => {
 // Database initialization gate — ensures DB is ready before handling requests
 let dbInitPromise = null;
 let dbReady = false;
+let dbInitError = null;
 
 function ensureDbReady() {
     if (!dbInitPromise) {
@@ -70,7 +71,8 @@ function ensureDbReady() {
                 dbReady = true;
             })
             .catch((err) => {
-                console.error('Failed to initialize database:', err.message);
+                console.error('Failed to initialize database:', err.message, err.stack);
+                dbInitError = err.message;
                 // Mark as ready anyway so the server doesn't hang — routes will
                 // return their own DB errors if the connection is truly broken.
                 dbReady = true;
@@ -118,7 +120,14 @@ if (fs.existsSync(distPath)) {
 
 // Health check endpoint (explicitly public)
 app.get('/health', publicRoute, enforceAuth, (req, res) => {
-    res.json({ status: 'ok', timestamp: new Date().toISOString(), dbReady });
+    res.json({
+        status: 'ok',
+        timestamp: new Date().toISOString(),
+        dbReady,
+        dbInitError: dbInitError || null,
+        hasDbUrl: !!process.env.DATABASE_URL,
+        isVercel: !!process.env.VERCEL,
+    });
 });
 
 // Root endpoint (explicitly public)
@@ -140,8 +149,7 @@ app.use(publicRoute, enforceAuth, (req, res) => {
 });
 
 // Error handling middleware
-app.use((err, req, res, next) => {
-    // eslint-disable-line no-unused-vars
+app.use((err, req, res, _next) => {
     console.error('SERVER ERROR:', err);
     res.status(err.status || 500).json({
         success: false,
