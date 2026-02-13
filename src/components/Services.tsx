@@ -1,13 +1,6 @@
 import { useState, useEffect, useRef, useMemo, memo } from 'react';
 import { motion } from 'framer-motion';
-import {
-    Shield,
-    Sparkles,
-    HeartPulse,
-    Ear,
-    Bone,
-    Users,
-} from 'lucide-react';
+import { Shield, Sparkles, HeartPulse, Ear, Bone, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
@@ -26,22 +19,76 @@ interface ServiceItem {
 
 // Icon and color mapping for each specialty label_key
 const specialtyMeta: Record<string, { icon: React.ReactNode; key: string; color: string }> = {
-    'home.specialties.cosmeticSurgery': { icon: <Sparkles className="text-primary" size={32} />, key: 'plasticSurgery', color: 'plum' },
-    'home.specialties.generalSurgery': { icon: <Shield className="text-blue-500" size={32} />, key: 'generalSurgery', color: 'amethyst' },
-    'home.specialties.aestheticMedicine': { icon: <HeartPulse className="text-rose-500" size={32} />, key: 'aestheticMedicine', color: 'lavender' },
-    'home.specialties.laryngology': { icon: <Ear className="text-emerald-500" size={32} />, key: 'laryngology', color: 'emerald' },
-    'home.specialties.orthopedics': { icon: <Bone className="text-amber-500" size={32} />, key: 'orthopedics', color: 'amber' },
-    'home.specialties.aestheticGynecology': { icon: <Users className="text-pink-500" size={32} />, key: 'aestheticGynecology', color: 'pink' },
+    'home.specialties.cosmeticSurgery': {
+        icon: <Sparkles className="text-primary" size={32} />,
+        key: 'plasticSurgery',
+        color: 'plum',
+    },
+    'home.specialties.generalSurgery': {
+        icon: <Shield className="text-blue-500" size={32} />,
+        key: 'generalSurgery',
+        color: 'amethyst',
+    },
+    'home.specialties.aestheticMedicine': {
+        icon: <HeartPulse className="text-rose-500" size={32} />,
+        key: 'aestheticMedicine',
+        color: 'lavender',
+    },
+    'home.specialties.laryngology': {
+        icon: <Ear className="text-emerald-500" size={32} />,
+        key: 'laryngology',
+        color: 'emerald',
+    },
+    'home.specialties.orthopedics': {
+        icon: <Bone className="text-amber-500" size={32} />,
+        key: 'orthopedics',
+        color: 'amber',
+    },
+    'home.specialties.aestheticGynecology': {
+        icon: <Users className="text-pink-500" size={32} />,
+        key: 'aestheticGynecology',
+        color: 'pink',
+    },
 };
 
 // Fallback static services (used when backend is unavailable)
 const fallbackServices: ServiceItem[] = [
-    { icon: <Sparkles className="text-primary" size={32} />, key: 'plasticSurgery', color: 'plum', panelImage: '/images/specialties/plastic-surgery.jpg' },
-    { icon: <Shield className="text-blue-500" size={32} />, key: 'generalSurgery', color: 'amethyst', panelImage: '/images/specialties/general-surgery.jpg' },
-    { icon: <HeartPulse className="text-rose-500" size={32} />, key: 'aestheticMedicine', color: 'lavender', panelImage: '/images/specialties/aesthetic-medicine.jpg' },
-    { icon: <Ear className="text-emerald-500" size={32} />, key: 'laryngology', color: 'emerald', panelImage: '/images/specialties/laryngology.jpg' },
-    { icon: <Bone className="text-amber-500" size={32} />, key: 'orthopedics', color: 'amber', panelImage: '/images/specialties/orthopedics.jpg' },
-    { icon: <Users className="text-pink-500" size={32} />, key: 'aestheticGynecology', color: 'pink', panelImage: '/images/specialties/aesthetic-gynecology.jpg' },
+    {
+        icon: <Sparkles className="text-primary" size={32} />,
+        key: 'plasticSurgery',
+        color: 'plum',
+        panelImage: '/images/specialties/plastic-surgery.jpg',
+    },
+    {
+        icon: <Shield className="text-blue-500" size={32} />,
+        key: 'generalSurgery',
+        color: 'amethyst',
+        panelImage: '/images/specialties/general-surgery.jpg',
+    },
+    {
+        icon: <HeartPulse className="text-rose-500" size={32} />,
+        key: 'aestheticMedicine',
+        color: 'lavender',
+        panelImage: '/images/specialties/aesthetic-medicine.jpg',
+    },
+    {
+        icon: <Ear className="text-emerald-500" size={32} />,
+        key: 'laryngology',
+        color: 'emerald',
+        panelImage: '/images/specialties/laryngology.jpg',
+    },
+    {
+        icon: <Bone className="text-amber-500" size={32} />,
+        key: 'orthopedics',
+        color: 'amber',
+        panelImage: '/images/specialties/orthopedics.jpg',
+    },
+    {
+        icon: <Users className="text-pink-500" size={32} />,
+        key: 'aestheticGynecology',
+        color: 'pink',
+        panelImage: '/images/specialties/aesthetic-gynecology.jpg',
+    },
 ];
 
 const Services = memo(() => {
@@ -51,36 +98,50 @@ const Services = memo(() => {
 
     const [services, setServices] = useState<ServiceItem[]>(fallbackServices);
 
-    // Fetch specialties from backend
+    // Fetch specialties from backend — auto-retries once on failure
     useEffect(() => {
-        const loadSpecialties = async () => {
+        let cancelled = false;
+
+        const mapSpecialties = (data: Specialty[]): ServiceItem[] =>
+            data
+                .filter((s) => s.is_active)
+                .sort((a, b) => a.order_index - b.order_index)
+                .map((s) => {
+                    const meta = specialtyMeta[s.label_key];
+                    if (!meta) return null;
+                    return {
+                        icon: meta.icon,
+                        key: meta.key,
+                        color: meta.color,
+                        panelImage: s.panel_image_url || null,
+                    };
+                })
+                .filter(Boolean) as ServiceItem[];
+
+        const loadSpecialties = async (isRetry = false) => {
             try {
                 const response = await adminApi.getSpecialties();
+                if (cancelled) return;
                 if (response.data && response.data.length > 0) {
-                    const mapped = response.data
-                        .filter((s: Specialty) => s.is_active)
-                        .sort((a: Specialty, b: Specialty) => a.order_index - b.order_index)
-                        .map((s: Specialty) => {
-                            const meta = specialtyMeta[s.label_key];
-                            if (!meta) return null;
-                            return {
-                                icon: meta.icon,
-                                key: meta.key,
-                                color: meta.color,
-                                panelImage: s.panel_image_url || null,
-                            };
-                        })
-                        .filter(Boolean) as ServiceItem[];
-
+                    const mapped = mapSpecialties(response.data);
                     if (mapped.length > 0) {
                         setServices(mapped);
                     }
                 }
             } catch (err) {
+                if (cancelled) return;
                 console.warn('Failed to load specialties from backend, using fallback:', err);
+                // Auto-retry once after 3 seconds
+                if (!isRetry) {
+                    setTimeout(() => loadSpecialties(true), 3000);
+                }
             }
         };
+
         loadSpecialties();
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     // Split services into 3 columns, each offset so different procedures are visible at the same time
@@ -96,11 +157,7 @@ const Services = memo(() => {
             return col;
         };
         // Offset each column by 2 so adjacent columns show different procedures
-        return [
-            buildColumn(0),
-            buildColumn(2),
-            buildColumn(4),
-        ];
+        return [buildColumn(0), buildColumn(2), buildColumn(4)];
     }, [services]);
 
     // GSAP ScrollTrigger: columns scroll in opposite directions within the clipped container
@@ -112,48 +169,63 @@ const Services = memo(() => {
 
         const ctx = gsap.context(() => {
             const section = scrollRef.current;
-            const oddLists = gsap.utils.toArray<HTMLElement>('.col-scroll__box:nth-child(odd) .col-scroll__list');
-            const evenLists = gsap.utils.toArray<HTMLElement>('.col-scroll__box:nth-child(even) .col-scroll__list');
+            const oddLists = gsap.utils.toArray<HTMLElement>(
+                '.col-scroll__box:nth-child(odd) .col-scroll__list'
+            );
+            const evenLists = gsap.utils.toArray<HTMLElement>(
+                '.col-scroll__box:nth-child(even) .col-scroll__list'
+            );
 
             // Odd columns: start shifted up, scroll down into view
             oddLists.forEach((list) => {
                 const overflow = list.scrollHeight - list.parentElement!.clientHeight;
                 if (overflow <= 0) return;
-                gsap.fromTo(list, { y: -overflow }, {
-                    y: 0,
-                    ease: 'none',
-                    scrollTrigger: {
-                        trigger: section,
-                        start: 'top bottom',
-                        end: 'bottom top',
-                        scrub: true,
-                    },
-                });
+                gsap.fromTo(
+                    list,
+                    { y: -overflow },
+                    {
+                        y: 0,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: section,
+                            start: 'top bottom',
+                            end: 'bottom top',
+                            scrub: true,
+                        },
+                    }
+                );
             });
 
             // Even columns: start at top, scroll up
             evenLists.forEach((list) => {
                 const overflow = list.scrollHeight - list.parentElement!.clientHeight;
                 if (overflow <= 0) return;
-                gsap.fromTo(list, { y: 0 }, {
-                    y: -overflow,
-                    ease: 'none',
-                    scrollTrigger: {
-                        trigger: section,
-                        start: 'top bottom',
-                        end: 'bottom top',
-                        scrub: true,
-                    },
-                });
+                gsap.fromTo(
+                    list,
+                    { y: 0 },
+                    {
+                        y: -overflow,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: section,
+                            start: 'top bottom',
+                            end: 'bottom top',
+                            scrub: true,
+                        },
+                    }
+                );
             });
-
         }, scrollRef);
 
         return () => ctx.revert();
     }, [services, shouldReduceAnimations]);
 
     return (
-        <section id="uslugi" data-bp="services" className="pt-20 pb-4 overflow-hidden bg-transparent">
+        <section
+            id="uslugi"
+            data-bp="services"
+            className="pt-20 pb-4 overflow-hidden bg-transparent"
+        >
             <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -168,16 +240,21 @@ const Services = memo(() => {
                 style={{ willChange: 'transform' }}
             >
                 {/* Layer 1: Glow effect — matches Hero */}
-                <div className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: '0.2' }} />
+                <div
+                    className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500"
+                    style={{
+                        background:
+                            'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                        opacity: '0.2',
+                    }}
+                />
 
                 {/* Layer 2: Glass Panel Container — matches Hero */}
                 <div className="relative rounded-[2rem] bg-white/40 dark:bg-black/20 backdrop-blur-xl shadow-2xl border border-white/40 dark:border-white/10 transition-all duration-500 overflow-hidden">
-
                     {/* Inner Shimmer — matches Hero */}
                     <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
 
                     <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
-
                         {/* Decorative top accent line — matches Hero */}
                         <motion.div
                             className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
@@ -255,15 +332,22 @@ const Services = memo(() => {
                                     <Link to={`/zabiegi#${service.key}`}>
                                         <img
                                             className="col-scroll__img"
-                                            src={service.panelImage || `/images/specialties/${service.key}.jpg`}
-                                            alt={t(`proceduresDetailed.categories.${service.key}.title`)}
+                                            src={
+                                                service.panelImage ||
+                                                `/images/specialties/${service.key}.jpg`
+                                            }
+                                            alt={t(
+                                                `proceduresDetailed.categories.${service.key}.title`
+                                            )}
                                             loading="lazy"
                                             draggable={false}
                                         />
                                         <div className="col-scroll__overlay" />
                                         <div className="col-scroll__caption">
                                             <div className="col-scroll__caption-title">
-                                                {t(`proceduresDetailed.categories.${service.key}.title`)}
+                                                {t(
+                                                    `proceduresDetailed.categories.${service.key}.title`
+                                                )}
                                             </div>
                                             <span className="col-scroll__caption-link">
                                                 {t('services.learnMore')} <span>→</span>

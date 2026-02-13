@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { FormData, FormErrors, validateFormData, sanitizeFormData } from '../utils/formValidation';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
 export const useContactForm = () => {
     const { t } = useTranslation();
     const [formData, setFormData] = useState<FormData>({
@@ -65,7 +67,7 @@ export const useContactForm = () => {
             const controller = new AbortController();
             const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
 
-            const response = await fetch('/api/contact', {
+            const response = await fetch(`${API_BASE_URL}/contact`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

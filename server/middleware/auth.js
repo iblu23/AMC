@@ -3,19 +3,17 @@ import jwt from 'jsonwebtoken';
 const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
 
 export const generateToken = (user) => {
-  return jwt.sign(
-    { id: user.id, email: user.email, role: user.role },
-    JWT_SECRET,
-    { expiresIn: '24h' }
-  );
+    return jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, {
+        expiresIn: '24h',
+    });
 };
 
 export const verifyToken = (token) => {
-  try {
-    return jwt.verify(token, JWT_SECRET);
-  } catch {
-    return null;
-  }
+    try {
+        return jwt.verify(token, JWT_SECRET);
+    } catch {
+        return null;
+    }
 };
 
 /**
@@ -23,91 +21,92 @@ export const verifyToken = (token) => {
  * Format: resource:action
  */
 export const PERMISSIONS = {
-  BOOKINGS_VIEW: 'bookings:view',
-  BOOKINGS_EDIT: 'bookings:edit',
-  SERVICES_MANAGE: 'services:manage',
-  STAFF_MANAGE: 'staff:manage',
-  NEWS_MANAGE: 'news:manage',
-  IMAGES_MANAGE: 'images:manage',
-  PAYMENTS_REFUND: 'payments:refund',
-  ADMIN_MANAGE: 'admin:manage'
+    BOOKINGS_VIEW: 'bookings:view',
+    BOOKINGS_EDIT: 'bookings:edit',
+    SERVICES_MANAGE: 'services:manage',
+    STAFF_MANAGE: 'staff:manage',
+    NEWS_MANAGE: 'news:manage',
+    IMAGES_MANAGE: 'images:manage',
+    PAYMENTS_REFUND: 'payments:refund',
+    ADMIN_MANAGE: 'admin:manage',
+    SETTINGS_MANAGE: 'settings:manage',
 };
 
 /**
  * Role to Permissions mapping
  */
 const ROLE_PERMISSIONS = {
-  superadmin: ['*'],
-  admin: [
-    PERMISSIONS.BOOKINGS_VIEW,
-    PERMISSIONS.BOOKINGS_EDIT,
-    PERMISSIONS.SERVICES_MANAGE,
-    PERMISSIONS.STAFF_MANAGE,
-    PERMISSIONS.NEWS_MANAGE,
-    PERMISSIONS.IMAGES_MANAGE,
-    PERMISSIONS.PAYMENTS_REFUND
-  ],
-  staff: [
-    PERMISSIONS.BOOKINGS_VIEW,
-    PERMISSIONS.NEWS_MANAGE
-  ]
+    superadmin: ['*'],
+    admin: [
+        PERMISSIONS.BOOKINGS_VIEW,
+        PERMISSIONS.BOOKINGS_EDIT,
+        PERMISSIONS.SERVICES_MANAGE,
+        PERMISSIONS.STAFF_MANAGE,
+        PERMISSIONS.NEWS_MANAGE,
+        PERMISSIONS.IMAGES_MANAGE,
+        PERMISSIONS.PAYMENTS_REFUND,
+        PERMISSIONS.SETTINGS_MANAGE,
+    ],
+    staff: [PERMISSIONS.BOOKINGS_VIEW, PERMISSIONS.NEWS_MANAGE],
 };
 
 export const authMiddleware = (req, res, next) => {
-  const authHeader = req.headers.authorization;
+    const authHeader = req.headers.authorization;
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ success: false, error: 'No token provided' });
-  }
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ success: false, error: 'No token provided' });
+    }
 
-  const token = authHeader.split(' ')[1];
-  const decoded = verifyToken(token);
+    const token = authHeader.split(' ')[1];
+    const decoded = verifyToken(token);
 
-  if (!decoded) {
-    return res.status(401).json({ success: false, error: 'Invalid or expired token' });
-  }
+    if (!decoded) {
+        return res.status(401).json({ success: false, error: 'Invalid or expired token' });
+    }
 
-  req.user = decoded;
-  req._authorized = true;
-  next();
+    req.user = decoded;
+    req._authorized = true;
+    next();
 };
 
 /**
  * Check if the user has a specific permission.
  */
 export const grant = (permission) => (req, res, next) => {
-  // Always mark a route that includes grant as authorized (even if check fails later)
-  req._authorized = true;
+    // Always mark a route that includes grant as authorized (even if check fails later)
+    req._authorized = true;
 
-  if (!req.user) {
-    return res.status(401).json({ success: false, error: 'Authentication required' });
-  }
+    if (!req.user) {
+        return res.status(401).json({ success: false, error: 'Authentication required' });
+    }
 
-  const userPermissions = ROLE_PERMISSIONS[req.user.role] || [];
+    const userPermissions = ROLE_PERMISSIONS[req.user.role] || [];
 
-  const hasPermission = userPermissions.includes('*') || userPermissions.includes(permission);
+    const hasPermission = userPermissions.includes('*') || userPermissions.includes(permission);
 
-  if (!hasPermission) {
-    return res.status(403).json({ success: false, error: `Forbidden: Missing permission ${permission}` });
-  }
+    if (!hasPermission) {
+        return res
+            .status(403)
+            .json({ success: false, error: `Forbidden: Missing permission ${permission}` });
+    }
 
-  next();
+    next();
 };
 
 export const adminOnly = (req, res, next) => {
-  req._authorized = true;
-  if (req.user?.role !== 'admin' && req.user?.role !== 'superadmin') {
-    return res.status(403).json({ success: false, error: 'Admin access required' });
-  }
-  next();
+    req._authorized = true;
+    if (req.user?.role !== 'admin' && req.user?.role !== 'superadmin') {
+        return res.status(403).json({ success: false, error: 'Admin access required' });
+    }
+    next();
 };
 
 /**
  * Explicitly mark a route as public.
  */
 export const publicRoute = (req, res, next) => {
-  req._authorized = true;
-  next();
+    req._authorized = true;
+    next();
 };
 
 /**
@@ -115,12 +114,14 @@ export const publicRoute = (req, res, next) => {
  * Should be placed right before the route handler.
  */
 export const enforceAuth = (req, res, next) => {
-  if (req._authorized !== true) {
-    console.error(`SECURITY ERROR: Route ${req.method} ${req.originalUrl} has no explicit authorization declaration!`);
-    return res.status(500).json({
-      success: false,
-      error: 'Internal Security Error: Route lacks explicit authorization'
-    });
-  }
-  next();
+    if (req._authorized !== true) {
+        console.error(
+            `SECURITY ERROR: Route ${req.method} ${req.originalUrl} has no explicit authorization declaration!`
+        );
+        return res.status(500).json({
+            success: false,
+            error: 'Internal Security Error: Route lacks explicit authorization',
+        });
+    }
+    next();
 };

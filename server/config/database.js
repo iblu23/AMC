@@ -59,11 +59,36 @@ console.log(
 );
 
 /**
+ * Check if the database schema has already been initialized by probing for
+ * a well-known table.  Returns true if the schema exists.
+ */
+async function isSchemaReady(client) {
+    try {
+        const res = await client.query(
+            `SELECT EXISTS (
+                SELECT FROM information_schema.tables
+                WHERE table_schema = 'public' AND table_name = 'staff'
+            ) AS ready`
+        );
+        return res.rows[0]?.ready === true;
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Initialize database schema
  */
 export async function initializeDatabase() {
     const client = await pool.connect();
     try {
+        // Fast path: skip full DDL if schema already exists
+        if (await isSchemaReady(client)) {
+            console.log('Database schema already exists — skipping DDL migration');
+            return;
+        }
+
+        console.log('Running initial schema creation...');
         await client.query(`
       -- Staff table
       CREATE TABLE IF NOT EXISTS staff (

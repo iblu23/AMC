@@ -22,17 +22,24 @@ const StaffPage = () => {
     const { t } = useTranslation();
     const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
     const [staffFromApi, setStaffFromApi] = useState<Staff[]>([]);
+    const [loadError, setLoadError] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         loadStaff();
     }, []);
 
     const loadStaff = async () => {
+        setLoadError(false);
+        setLoading(true);
         try {
             const response = await adminApi.getStaff(true);
             setStaffFromApi(response.data || []);
         } catch (error) {
             console.error('Failed to load staff:', error);
+            setLoadError(true);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -197,7 +204,28 @@ const StaffPage = () => {
                 </section>
 
                 {/* Staff Carousel - Nested inside perfectly aligned container */}
-                <StaffCarousel specialists={specialists} onSelectStaff={setSelectedStaff} />
+                {loading ? (
+                    <div className="flex justify-center py-16">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                    </div>
+                ) : loadError ? (
+                    <div className="flex flex-col items-center justify-center py-16 gap-4">
+                        <p className="text-muted-foreground text-sm">
+                            {t(
+                                'errors.loadFailed',
+                                'Nie udało się załadować danych. Spróbuj ponownie.'
+                            )}
+                        </p>
+                        <button
+                            onClick={loadStaff}
+                            className="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90 transition-colors"
+                        >
+                            {t('buttons.retry', 'Spróbuj ponownie')}
+                        </button>
+                    </div>
+                ) : (
+                    <StaffCarousel specialists={specialists} onSelectStaff={setSelectedStaff} />
+                )}
             </div>
 
             <StaffModal selectedItem={selectedStaff} onClose={() => setSelectedStaff(null)} />

@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { FontConfig } from '../services/adminApi';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
 const DEFAULT_FONT_CONFIG: FontConfig = {
     headingFont: 'Playfair Display',
     bodyFont: 'Open Sans',
@@ -103,7 +105,7 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
     useEffect(() => {
         const load = async () => {
             try {
-                const res = await fetch('/api/settings/fonts');
+                const res = await fetch(`${API_BASE_URL}/settings/fonts`);
                 if (res.ok) {
                     const json = await res.json();
                     if (json.success && json.data) {
@@ -111,9 +113,8 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
                     }
                 }
             } catch (err) {
-                const errorMsg = 'Failed to load font settings from /api/settings/fonts';
-                console.error(errorMsg, err);
-                setError(errorMsg);
+                console.error('Failed to load font settings:', err);
+                setError('Failed to load font settings');
             } finally {
                 setLoading(false);
             }

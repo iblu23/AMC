@@ -21,6 +21,13 @@ build/
 *.swp
 *.swo
 
+# Cursor AI
+cursor-workspace/
+.cursor/
+.skills/
+.mcp-servers/
+.letta/
+
 # OS
 .DS_Store
 Thumbs.db

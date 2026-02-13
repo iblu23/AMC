@@ -1,6 +1,11 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { adminApi, type Service, type TimeSlot } from '../services/adminApi';
-import { STEP_ORDER, INITIAL_BOOKING_DATA, type BookingStep, type BookingData } from './booking/types';
+import {
+    STEP_ORDER,
+    INITIAL_BOOKING_DATA,
+    type BookingStep,
+    type BookingData,
+} from './booking/types';
 
 // Lazy load step components — each step is a separate chunk
 const ServiceStep = lazy(() => import('./booking/ServiceStep'));
@@ -38,11 +43,14 @@ export default function BookingWidget() {
     }, [bookingData.service_id, bookingData.booking_date]);
 
     const loadServices = async () => {
+        setError('');
+        setLoading(true);
         try {
             const response = await adminApi.getServices();
             setServices(response.data || []);
-        } catch (error) {
-            console.error('Failed to load services:', error);
+        } catch (err) {
+            console.error('Failed to load services:', err);
+            setError('Nie udało się załadować usług. Spróbuj ponownie.');
         } finally {
             setLoading(false);
         }
@@ -55,8 +63,9 @@ export default function BookingWidget() {
                 bookingData.service_id || undefined
             );
             setAvailableSlots(response.data || []);
-        } catch (error) {
-            console.error('Failed to load slots:', error);
+        } catch (err) {
+            console.error('Failed to load slots:', err);
+            setError('Nie udało się załadować dostępnych terminów.');
         }
     };
 
@@ -68,9 +77,29 @@ export default function BookingWidget() {
         );
     }
 
+    if (error && step === 'service' && services.length === 0) {
+        return (
+            <div className="flex flex-col items-center justify-center py-12 gap-4">
+                <p className="text-red-600 text-sm">{error}</p>
+                <button
+                    onClick={loadServices}
+                    className="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90 transition-colors"
+                >
+                    Spróbuj ponownie
+                </button>
+            </div>
+        );
+    }
+
     // Shared props for all steps
     const sharedProps = {
-        bookingData, setBookingData, setStep, loading, setLoading, error, setError,
+        bookingData,
+        setBookingData,
+        setStep,
+        loading,
+        setLoading,
+        error,
+        setError,
     };
 
     return (
@@ -105,9 +134,7 @@ export default function BookingWidget() {
                 )}
 
                 <Suspense fallback={<StepSpinner />}>
-                    {step === 'service' && (
-                        <ServiceStep {...sharedProps} services={services} />
-                    )}
+                    {step === 'service' && <ServiceStep {...sharedProps} services={services} />}
 
                     {step === 'datetime' && (
                         <DateTimeStep

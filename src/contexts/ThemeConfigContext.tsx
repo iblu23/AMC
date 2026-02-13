@@ -16,6 +16,7 @@ import {
 import { hslToCssVar, hslToHex, hslToRgb } from '@/utils/themeContrast';
 import type { ThemeBridgeMessage } from '@/hooks/useThemeBridge';
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 const STORAGE_KEY = 'amc-theme-config';
 const ACTIVE_PRESET_KEY = 'amc-active-preset';
 const BROADCAST_CHANNEL_NAME = 'amc-theme-bridge';
@@ -605,7 +606,7 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
 
         const loadPresets = async () => {
             try {
-                const res = await fetch('/api/settings/theme-presets');
+                const res = await fetch(`${API_BASE_URL}/settings/theme-presets`);
                 if (res.ok) {
                     const json = await res.json();
                     if (json.success && Array.isArray(json.data) && json.data.length > 0) {
@@ -633,10 +634,7 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
                     }
                 }
             } catch (err) {
-                console.error(
-                    'Failed to load theme presets from /api/settings/theme-presets:',
-                    err
-                );
+                console.error('Failed to load theme presets:', err);
                 // Fall back to hardcoded presets (already set as default)
             } finally {
                 setPresetsLoading(false);
@@ -1107,7 +1105,7 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
 
     const refreshPresets = useCallback(async () => {
         try {
-            const res = await fetch('/api/settings/theme-presets');
+            const res = await fetch(`${API_BASE_URL}/settings/theme-presets`);
             if (res.ok) {
                 const json = await res.json();
                 if (json.success && Array.isArray(json.data)) {
@@ -1141,7 +1139,7 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
         async (presetId: string, name: string, description?: string): Promise<boolean> => {
             const themeToSave = isEditMode ? draftTheme : theme;
             try {
-                const res = await fetch('/api/settings/theme-presets', {
+                const res = await fetch(`${API_BASE_URL}/settings/theme-presets`, {
                     method: 'POST',
                     headers: getAuthHeaders(),
                     body: JSON.stringify({ presetId, name, description, config: themeToSave }),
@@ -1163,7 +1161,7 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
         async (presetId: string): Promise<boolean> => {
             const themeToSave = isEditMode ? draftTheme : theme;
             try {
-                const res = await fetch(`/api/settings/theme-presets/${presetId}`, {
+                const res = await fetch(`${API_BASE_URL}/settings/theme-presets/${presetId}`, {
                     method: 'PUT',
                     headers: getAuthHeaders(),
                     body: JSON.stringify({ config: themeToSave }),
@@ -1208,7 +1206,7 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
 
         // Also save as the active preset on the backend
         try {
-            await fetch('/api/settings/theme-presets/active', {
+            await fetch(`${API_BASE_URL}/settings/theme-presets/active`, {
                 method: 'PUT',
                 headers: getAuthHeaders(),
                 body: JSON.stringify({ presetId: activePresetId, config: draftTheme }),
@@ -1269,7 +1267,7 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
     const deletePresetFn = useCallback(
         async (presetId: string): Promise<boolean> => {
             try {
-                const res = await fetch(`/api/settings/theme-presets/${presetId}`, {
+                const res = await fetch(`${API_BASE_URL}/settings/theme-presets/${presetId}`, {
                     method: 'DELETE',
                     headers: getAuthHeaders(),
                 });

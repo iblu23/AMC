@@ -30,13 +30,13 @@ app.use(
 app.use(
     cors({
         origin: function (origin, callback) {
-            // Allow requests with no origin (mobile apps, curl, etc.)
+            // Allow requests with no origin (mobile apps, curl, server-to-server, Vercel same-origin)
             if (!origin) return callback(null, true);
 
-            // If CORS_ORIGIN env var is set, use it as whitelist
+            // If CORS_ORIGIN env var is set, use it as whitelist (comma-separated)
             if (process.env.CORS_ORIGIN) {
                 const allowed = process.env.CORS_ORIGIN.split(',').map((s) => s.trim());
-                if (allowed.includes(origin)) return callback(null, true);
+                if (allowed.includes(origin) || allowed.includes('*')) return callback(null, true);
                 return callback(new Error('Not allowed by CORS'));
             }
 
@@ -44,18 +44,29 @@ app.use(
             const allowedOrigins = [
                 'http://localhost:3000',
                 'http://localhost:5173',
+                'http://localhost:3001',
                 'https://artmedicalcenter.eu',
                 'https://www.artmedicalcenter.eu',
                 'https://amc-vision.vercel.app',
             ];
 
-            if (allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+            if (allowedOrigins.includes(origin)) {
                 return callback(null, true);
             }
 
+            // Allow any Vercel preview deployment
+            if (/\.vercel\.app$/.test(origin)) {
+                return callback(null, true);
+            }
+
+            // On Vercel, the frontend and API share the same origin, so this
+            // should rarely be hit.  Log the rejection for debugging.
+            console.warn(`CORS: rejected origin "${origin}"`);
             return callback(new Error('Not allowed by CORS'));
         },
         credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
     })
 );
 

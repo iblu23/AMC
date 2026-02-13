@@ -3,6 +3,8 @@
  * Implements Core Web Vitals tracking, performance budgets, and comprehensive monitoring
  */
 
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
 export interface PerformanceMetrics {
     // Core Web Vitals
     FCP?: number; // First Contentful Paint
@@ -364,7 +366,7 @@ export class WebVitalsMonitor {
 
         // Send to custom analytics endpoint
         if (navigator.sendBeacon) {
-            navigator.sendBeacon('/api/analytics/performance', JSON.stringify(data));
+            navigator.sendBeacon(`${API_BASE_URL}/analytics/performance`, JSON.stringify(data));
         }
     }
 
@@ -582,9 +584,9 @@ export class RealUserMonitoring {
 
         // Send via beacon if available, otherwise use fetch
         if (navigator.sendBeacon) {
-            navigator.sendBeacon('/api/rum', JSON.stringify(payload));
+            navigator.sendBeacon(`${API_BASE_URL}/rum`, JSON.stringify(payload));
         } else {
-            fetch('/api/rum', {
+            fetch(`${API_BASE_URL}/rum`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
