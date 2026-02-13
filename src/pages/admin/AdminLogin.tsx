@@ -12,23 +12,8 @@ export default function AdminLogin() {
     const [isRegister, setIsRegister] = useState(false);
     const [name, setName] = useState('');
 
-    // Check if we're in production without backend API
-    const isProduction = import.meta.env.PROD;
-    const hasBackend = Boolean(
-        import.meta.env.VITE_API_URL && import.meta.env.VITE_API_URL !== 'undefined'
-    );
-    const isDemoMode = isProduction && !hasBackend;
-
     useEffect(() => {
-        // Demo mode - redirect to admin dashboard after a short delay
-        if (import.meta.env.PROD) {
-            setTimeout(() => {
-                window.location.href = '/admin';
-            }, 1000);
-            return;
-        }
-
-        // Development mode - check authentication
+        // Check if already authenticated
         const checkAuth = async () => {
             try {
                 const response = await adminApi.getCurrentUser();
@@ -45,11 +30,6 @@ export default function AdminLogin() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-
-        if (isDemoMode) {
-            setError('Admin functionality is not available in demo mode');
-            return;
-        }
 
         setError('');
         setLoading(true);
@@ -84,13 +64,6 @@ export default function AdminLogin() {
                                     : 'Zaloguj się do panelu'}
                             </p>
                         </div>
-
-                        {import.meta.env.PROD && (
-                            <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg text-green-800 text-sm">
-                                <strong>Demo Mode:</strong> Redirecting to admin dashboard... This
-                                is a demonstration of the admin interface.
-                            </div>
-                        )}
 
                         {error && (
                             <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">

@@ -110,8 +110,10 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
                         setConfig(json.data);
                     }
                 }
-            } catch {
-                setError('Failed to load font settings');
+            } catch (err) {
+                const errorMsg = 'Failed to load font settings from /api/settings/fonts';
+                console.error(errorMsg, err);
+                setError(errorMsg);
             } finally {
                 setLoading(false);
             }

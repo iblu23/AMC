@@ -29,15 +29,32 @@ app.use(
 );
 app.use(
     cors({
-        origin: process.env.CORS_ORIGIN
-            ? process.env.CORS_ORIGIN.split(',').map((s) => s.trim())
-            : [
-                  'http://localhost:3000',
-                  'http://localhost:5173',
-                  'https://artmedicalcenter.eu',
-                  'https://www.artmedicalcenter.eu',
-                  'https://amc-vision.vercel.app',
-              ],
+        origin: function (origin, callback) {
+            // Allow requests with no origin (mobile apps, curl, etc.)
+            if (!origin) return callback(null, true);
+
+            // If CORS_ORIGIN env var is set, use it as whitelist
+            if (process.env.CORS_ORIGIN) {
+                const allowed = process.env.CORS_ORIGIN.split(',').map((s) => s.trim());
+                if (allowed.includes(origin)) return callback(null, true);
+                return callback(new Error('Not allowed by CORS'));
+            }
+
+            // Default allowed origins
+            const allowedOrigins = [
+                'http://localhost:3000',
+                'http://localhost:5173',
+                'https://artmedicalcenter.eu',
+                'https://www.artmedicalcenter.eu',
+                'https://amc-vision.vercel.app',
+            ];
+
+            if (allowedOrigins.includes(origin) || /\.vercel\.app$/.test(origin)) {
+                return callback(null, true);
+            }
+
+            return callback(new Error('Not allowed by CORS'));
+        },
         credentials: true,
     })
 );

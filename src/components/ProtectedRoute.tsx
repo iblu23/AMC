@@ -14,19 +14,6 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
     }, []);
 
     const checkAuth = async () => {
-        // Demo mode - allow admin access for demonstration
-        // In production with real backend, this would authenticate against API
-        const isDemoMode = import.meta.env.PROD;
-
-        if (isDemoMode) {
-            // Demo mode - simulate successful authentication
-            setTimeout(() => {
-                setIsAuthenticated(true);
-                setIsLoading(false);
-            }, 500);
-            return;
-        }
-
         try {
             const response = await adminApi.getCurrentUser();
             if (response.data) {

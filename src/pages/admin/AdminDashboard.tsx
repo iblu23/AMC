@@ -163,25 +163,6 @@ export default function AdminDashboard() {
     }, []);
 
     const loadDashboard = async () => {
-        // Demo mode - set mock data
-        if (import.meta.env.PROD) {
-            setTimeout(() => {
-                setUser({ id: 1, email: 'demo@amc.pl', name: 'Demo Admin', role: 'admin' });
-                setStats({
-                    bookings: { total: 42, pending: 5, confirmed: 30, completed: 7, today: 3 },
-                    revenue: { total: 125000, last30Days: 45000, last7Days: 12000 },
-                    counts: { staff: 8, news: 15, services: 25, procedures: 45, patients: 120 },
-                    patientBookings: { total: 85, pending: 12, confirmed: 73 },
-                    recentBookings: [],
-                    upcomingToday: [],
-                    bookingsByCategory: [],
-                });
-                setLoading(false);
-            }, 500);
-            return;
-        }
-
-        // Development mode - load from API
         try {
             const userResponse = await adminApi.getCurrentUser();
             if (userResponse.data) {
@@ -269,10 +250,11 @@ export default function AdminDashboard() {
                             <button
                                 key={item.id}
                                 onClick={() => setActiveTab(item.id)}
-                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${activeTab === item.id
-                                    ? 'bg-purple-100 text-purple-700'
-                                    : 'hover:bg-gray-100 text-gray-600'
-                                    }`}
+                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                                    activeTab === item.id
+                                        ? 'bg-purple-100 text-purple-700'
+                                        : 'hover:bg-gray-100 text-gray-600'
+                                }`}
                             >
                                 <item.icon size={20} />
                                 <span>{item.label}</span>
@@ -293,11 +275,6 @@ export default function AdminDashboard() {
                     <div className="p-4 border-t">
                         {user && (
                             <div className="flex items-center space-x-4">
-                                {import.meta.env.PROD && (
-                                    <span className="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">
-                                        Demo Mode
-                                    </span>
-                                )}
                                 <span className="text-sm text-gray-600">
                                     Welcome, {user.name || user.email}
                                 </span>
@@ -314,8 +291,16 @@ export default function AdminDashboard() {
 
                 {/* Main Content */}
                 <main className="flex-1 p-8 overflow-auto">
-                    <Suspense fallback={<div className="flex justify-center py-12"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" /></div>}>
-                        {activeTab === 'dashboard' && <Dashboard stats={stats} revenueReport={revenueReport} />}
+                    <Suspense
+                        fallback={
+                            <div className="flex justify-center py-12">
+                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />
+                            </div>
+                        }
+                    >
+                        {activeTab === 'dashboard' && (
+                            <Dashboard stats={stats} revenueReport={revenueReport} />
+                        )}
                         {activeTab === 'staff' && <StaffManager />}
                         {activeTab === 'news' && <NewsManager />}
                         {activeTab === 'images' && <ImageManager />}

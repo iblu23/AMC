@@ -632,7 +632,11 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
                         }
                     }
                 }
-            } catch {
+            } catch (err) {
+                console.error(
+                    'Failed to load theme presets from /api/settings/theme-presets:',
+                    err
+                );
                 // Fall back to hardcoded presets (already set as default)
             } finally {
                 setPresetsLoading(false);

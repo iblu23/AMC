@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { Pool as NeonPool } from '@neondatabase/serverless';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
@@ -11,7 +12,7 @@ dotenv.config();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const { Pool } = pg;
+// Connection pool setup logic below
 
 // PostgreSQL connection configuration
 // Use DATABASE_URL env var (standard for Heroku, Railway, Render, etc.)
@@ -35,6 +36,8 @@ const connectionConfig = process.env.DATABASE_URL
           password: process.env.DB_PASSWORD || 'postgres',
           ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
       };
+
+const Pool = process.env.VERCEL ? NeonPool : pg.Pool;
 
 const pool = new Pool({
     ...connectionConfig,
