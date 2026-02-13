@@ -54,6 +54,10 @@ export default {
                 '7xl': ['4.5rem', { lineHeight: '1.1' }],
                 '8xl': ['6rem', { lineHeight: '1.1' }],
                 '9xl': ['8rem', { lineHeight: '1.1' }],
+                'mobile-xs': ['clamp(15px, 4vw, 16px)', { lineHeight: '1.5' }],
+                'mobile-base': ['clamp(16px, 4.5vw, 17px)', { lineHeight: '1.6' }],
+                'mobile-lg': ['clamp(18px, 5vw, 19px)', { lineHeight: '1.6' }],
+                'mobile-xl': ['clamp(20px, 5.5vw, 22px)', { lineHeight: '1.4' }],
             },
             spacing: {
                 18: '4.5rem',
@@ -161,6 +165,7 @@ export default {
             },
             screens: {
                 xs: '475px',
+                'mobile': {'raw': '(max-width: 768px)'},
                 '3xl': '1680px',
                 '4xl': '2048px',
             },
