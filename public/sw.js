@@ -3,7 +3,7 @@
  * Implements modern PWA features with advanced caching strategies
  */
 
-const CACHE_VERSION = 'amc-v3.0.0';
+const CACHE_VERSION = 'amc-v4.0.0';
 const STATIC_CACHE = `amc-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `amc-dynamic-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `amc-runtime-${CACHE_VERSION}`;
@@ -98,6 +98,9 @@ self.addEventListener('fetch', (event) => {
 
     // Skip chrome-extension requests
     if (url.protocol === 'chrome-extension:') return;
+
+    // Bypass SW for API: avoid 3s timeout killing cold-start responses; let app retries work
+    if (url.pathname.startsWith('/api/')) return;
 
     event.respondWith(handleFetch(event.request));
 });
