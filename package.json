@@ -6,6 +6,8 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
+        "vercel-build": "vite build",
+        "build:analyze": "ANALYZE=true vite build",
         "preview": "vite preview",
         "start": "node server/index.js",
         "dev:server": "node server/index.js",

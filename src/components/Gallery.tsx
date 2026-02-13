@@ -20,115 +20,120 @@ interface GallerySectionBlockProps {
     index: number;
 }
 
-const GallerySectionBlock = memo(({ sectionKey, title, description, index }: GallerySectionBlockProps) => {
-    const { photos, loading } = useSectionPhotos(sectionKey);
-    const [expanded, setExpanded] = useState(false);
-    const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+const GallerySectionBlock = memo(
+    ({ sectionKey, title, description, index }: GallerySectionBlockProps) => {
+        const { photos, loading } = useSectionPhotos(sectionKey);
+        const [expanded, setExpanded] = useState(false);
+        const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
-    const visiblePhotos = expanded ? photos : photos.slice(0, 8);
+        const visiblePhotos = expanded ? photos : photos.slice(0, 8);
 
-    const galleryUrls = useMemo(
-        () => photos.map((p) => getPhotoUrl(p.url)),
-        [photos]
-    );
+        const galleryUrls = useMemo(() => photos.map((p) => getPhotoUrl(p.url)), [photos]);
 
-    return (
-        <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: index * 0.15, ease: [0.22, 1, 0.36, 1] }}
-            className="space-y-6"
-        >
-            {/* Section Header */}
-            <div className="text-center">
-                <motion.div
-                    className="h-[2px] w-16 mx-auto mb-4"
-                    style={{
-                        background:
-                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
-                    }}
-                    initial={{ width: 0, opacity: 0 }}
-                    whileInView={{ width: 64, opacity: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.8, delay: 0.2 }}
-                />
-                <h3 className="font-script text-2xl sm:text-3xl font-semibold text-gradient tracking-tight">
-                    {title}
-                </h3>
-                {description && (
-                    <p className="text-sm text-muted-foreground mt-2 max-w-lg mx-auto">{description}</p>
-                )}
-            </div>
-
-            {/* Photo Grid */}
-            {loading ? (
-                <div className="text-center py-12">
-                    <div className="relative inline-flex items-center justify-center">
-                        <div className="absolute w-16 h-16 rounded-full border-2 border-primary/20 animate-ping" />
-                        <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent" />
-                    </div>
-                </div>
-            ) : photos.length === 0 ? (
-                <div className="text-center py-8">
-                    <p className="text-muted-foreground/60 text-sm">Brak zdjęć w tej sekcji</p>
-                </div>
-            ) : (
-                <>
-                    <div className="photo-fx-gallery-grid">
-                        <AnimatePresence>
-                            {visiblePhotos.map((photo, i) => {
-                                const PhotoEffect = getPhotoEffect();
-                                return (
-                                    <motion.div
-                                        key={photo.id}
-                                        initial={{ opacity: 0, scale: 0.9 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.9 }}
-                                        transition={{ duration: 0.3, delay: i * 0.03 }}
-                                        className="h-full"
-                                    >
-                                        <PhotoEffect
-                                            src={getPhotoUrl(photo.url)}
-                                            alt={photo.alt_text || photo.original_name}
-                                            index={i}
-                                            onClick={() => setSelectedIndex(i + (expanded ? 0 : 0))}
-                                            className="h-full"
-                                        />
-                                    </motion.div>
-                                );
-                            })}
-                        </AnimatePresence>
-                    </div>
-
-                    {/* Expand/Collapse */}
-                    {photos.length > 8 && (
-                        <div className="text-center pt-2">
-                            <button
-                                onClick={() => setExpanded(!expanded)}
-                                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border bg-white/60 hover:bg-white/80 text-muted-foreground border-primary/20 hover:border-primary/40 backdrop-blur-sm"
-                            >
-                                {expanded ? 'Pokaż mniej' : `Pokaż wszystkie (${photos.length})`}
-                                <ChevronDown
-                                    size={16}
-                                    className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
-                                />
-                            </button>
-                        </div>
+        return (
+            <motion.div
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.7, delay: index * 0.15, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-6"
+            >
+                {/* Section Header */}
+                <div className="text-center">
+                    <motion.div
+                        className="h-[2px] w-16 mx-auto mb-4"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                        }}
+                        initial={{ width: 0, opacity: 0 }}
+                        whileInView={{ width: 64, opacity: 1 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8, delay: 0.2 }}
+                    />
+                    <h3 className="font-script text-2xl sm:text-3xl font-semibold text-gradient tracking-tight">
+                        {title}
+                    </h3>
+                    {description && (
+                        <p className="text-sm text-muted-foreground mt-2 max-w-lg mx-auto">
+                            {description}
+                        </p>
                     )}
-                </>
-            )}
+                </div>
 
-            {/* Lightbox Modal */}
-            <GalleryModal
-                images={expanded ? galleryUrls : galleryUrls.slice(0, 8)}
-                initialIndex={selectedIndex ?? 0}
-                isOpen={selectedIndex !== null}
-                onClose={() => setSelectedIndex(null)}
-            />
-        </motion.div>
-    );
-});
+                {/* Photo Grid */}
+                {loading ? (
+                    <div className="text-center py-12">
+                        <div className="relative inline-flex items-center justify-center">
+                            <div className="absolute w-16 h-16 rounded-full border-2 border-primary/20 animate-ping" />
+                            <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent" />
+                        </div>
+                    </div>
+                ) : photos.length === 0 ? (
+                    <div className="text-center py-8">
+                        <p className="text-muted-foreground/60 text-sm">Brak zdjęć w tej sekcji</p>
+                    </div>
+                ) : (
+                    <>
+                        <div className="photo-fx-gallery-grid">
+                            <AnimatePresence>
+                                {visiblePhotos.map((photo, i) => {
+                                    const PhotoEffect = getPhotoEffect();
+                                    return (
+                                        <motion.div
+                                            key={photo.id}
+                                            initial={{ opacity: 0, scale: 0.9 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.9 }}
+                                            transition={{ duration: 0.3, delay: i * 0.03 }}
+                                            className="h-full"
+                                        >
+                                            <PhotoEffect
+                                                src={getPhotoUrl(photo.url)}
+                                                alt={photo.alt_text || photo.original_name}
+                                                index={i}
+                                                onClick={() =>
+                                                    setSelectedIndex(i + (expanded ? 0 : 0))
+                                                }
+                                                className="h-full"
+                                            />
+                                        </motion.div>
+                                    );
+                                })}
+                            </AnimatePresence>
+                        </div>
+
+                        {/* Expand/Collapse */}
+                        {photos.length > 8 && (
+                            <div className="text-center pt-2">
+                                <button
+                                    onClick={() => setExpanded(!expanded)}
+                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border bg-white/60 hover:bg-white/80 text-muted-foreground border-primary/20 hover:border-primary/40 backdrop-blur-sm"
+                                >
+                                    {expanded
+                                        ? 'Pokaż mniej'
+                                        : `Pokaż wszystkie (${photos.length})`}
+                                    <ChevronDown
+                                        size={16}
+                                        className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
+                                    />
+                                </button>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                {/* Lightbox Modal */}
+                <GalleryModal
+                    images={expanded ? galleryUrls : galleryUrls.slice(0, 8)}
+                    initialIndex={selectedIndex ?? 0}
+                    isOpen={selectedIndex !== null}
+                    onClose={() => setSelectedIndex(null)}
+                />
+            </motion.div>
+        );
+    }
+);
 GallerySectionBlock.displayName = 'GallerySectionBlock';
 
 const Gallery = memo(() => {
@@ -157,7 +162,14 @@ const Gallery = memo(() => {
                             }}
                         >
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                            <div
+                                className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                                    opacity: 'var(--glow-opacity, 0.35)',
+                                }}
+                            />
 
                             {/* Layer 2: Gradient border */}
                             <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -166,7 +178,7 @@ const Gallery = memo(() => {
                             <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
                                 <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
                                     {/* Layer 4: Interior Glass Panel */}
-                                    <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                    <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/35 dark:bg-slate-900/35 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/43 dark:group-hover:bg-slate-900/43 transition-all duration-300 overflow-hidden">
                                         <div className="relative z-10 space-y-3">
                                             {/* Top decorative line */}
                                             <motion.div
@@ -182,8 +194,10 @@ const Gallery = memo(() => {
                                             />
 
                                             <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                                <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                                    {t('gallery.title')}<br/>{t('gallery.titleHighlight')}
+                                                <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                    {t('gallery.title')}
+                                                    <br />
+                                                    {t('gallery.titleHighlight')}
                                                 </span>
                                             </h2>
 

@@ -1,8 +1,0 @@
- id | section_key |             title              |            description             | order_index | is_active |         created_at         |         updated_at         
-----+-------------+--------------------------------+------------------------------------+-------------+-----------+----------------------------+----------------------------
-  1 | home_team   | Zespół (Strona główna)         | Zdjęcia zespołu na stronie głównej |           0 |         1 | 2026-02-10 11:57:57.076943 | 2026-02-10 11:57:57.076943
-  2 | team        | Zespół (Galeria)               | Nasz zespół specjalistów w galerii |           1 |         1 | 2026-02-10 11:57:57.077343 | 2026-02-10 11:57:57.077343
-  3 | academy     | Akademia chirurgii plastycznej | Akademia chirurgii plastycznej AMC |           2 |         1 | 2026-02-10 11:57:57.07771  | 2026-02-10 11:57:57.07771
-  4 | interiors   | Wnętrza AMC                    | Wnętrza Art Medical Center         |           3 |         1 | 2026-02-10 11:57:57.078028 | 2026-02-10 11:57:57.078028
-(4 rows)
-

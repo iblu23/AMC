@@ -290,7 +290,7 @@ export default function Consultation() {
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
                             <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
                                 {/* Layer 4: Interior Glass Panel */}
-                                <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
+                                <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/35 dark:bg-slate-900/35 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/43 dark:group-hover:bg-slate-900/43 transition-all duration-300 overflow-hidden">
                                     <div className="relative z-10 space-y-3 text-center">
                                         {/* Top decorative line */}
                                         <motion.div
@@ -306,14 +306,14 @@ export default function Consultation() {
 
                                         {/* Title */}
                                         <h1 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight">
-                                            <span className="text-gradient drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
                                                 {t('consultation.title')}
                                             </span>
                                         </h1>
 
                                         {/* Subtitle */}
                                         <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased">
-                                            <span className="text-slate-800 dark:text-slate-200 drop-shadow-sm font-medium">
+                                            <span className="text-black font-bold drop-shadow-sm">
                                                 {t('consultation.subtitle')}
                                             </span>
                                         </p>

@@ -53,3 +53,25 @@ temp/
 # Temporary files
 check-*.js
 fix-*.js
+debug-*.js
+test-*.html
+
+# Junk / temp files
+s psql*
+ole.log*
+));*
+t { Pool }*
+llm
+*.csv
+
+# Server logs
+server/server.log
+
+# Test results
+test-results/
+
+# Alt lock files
+pnpm-lock.yaml
+
+# Vercel
+.vercel/
