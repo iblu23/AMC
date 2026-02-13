@@ -9,6 +9,8 @@ import { ThemeConfigProvider } from './contexts/ThemeConfigContext';
 import { FontSettingsProvider } from './contexts/FontSettingsContext';
 import './index.css';
 import './i18n';
+import './utils/themeEnforcer';
+import './utils/fontFix';
 
 // Initialize Sentry error tracking (only in production if enabled)
 if (import.meta.env.PROD && import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true') {
@@ -33,8 +35,6 @@ if (typeof window !== 'undefined') {
         }
     });
 }
-
-
 
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Root element not found');
