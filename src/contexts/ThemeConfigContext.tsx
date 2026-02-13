@@ -66,7 +66,7 @@ interface ThemeConfigContextValue {
 const ThemeConfigContext = createContext<ThemeConfigContextValue | null>(null);
 
 // Bump this when stored themes must be invalidated (e.g. after fixing themeEnforcer bug)
-const THEME_STORAGE_VERSION = 2;
+const THEME_STORAGE_VERSION = 3;
 const THEME_STORAGE_VERSION_KEY = 'amc-theme-storage-version';
 
 function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {

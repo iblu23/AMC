@@ -506,7 +506,7 @@ const royalWellnessPreset: ThemeConfig = {
         warmForeground: { h: 280, s: 40, l: 15 },
         muted: { h: 38, s: 15, l: 88 },
         mutedForeground: { h: 280, s: 20, l: 30 },
-        background: { h: 38, s: 30, l: 93, a: 0 }, // Beige base (#F5F5DC range)
+        background: { h: 280, s: 20, l: 90, a: 0 }, // Light Purple (from primary hue)
         foreground: { h: 280, s: 40, l: 15 }, // Darkest Plum text (#422057)
         border: { h: 40, s: 35, l: 72 }, // Gold-tinted border
         card: { h: 0, s: 0, l: 100, a: 0.6 },

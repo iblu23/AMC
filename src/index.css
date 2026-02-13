@@ -7,7 +7,7 @@
 @layer base {
     :root {
         /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
-        --background: 38 30% 93% / 0;
+        --background: 280 20% 90% / 0;
         --foreground: 280 40% 15%;
         --primary: 280 45% 30%;
         --primary-foreground: 0 0% 100%;
@@ -35,7 +35,7 @@
         --warm-foreground-rgb: 46, 31, 61; /* hsl(280,40%,15%) */
         --muted-rgb: 228, 224, 219; /* hsl(38,15%,88%) */
         --muted-foreground-rgb: 72, 55, 92; /* hsl(280,20%,30%) */
-        --background-rgb: 241, 237, 230; /* hsl(38,30%,93%) */
+        --background-rgb: 214, 204, 230; /* hsl(280,20%,90%) */
         --foreground-rgb: 46, 31, 61; /* hsl(280,40%,15%) */
         --border-rgb: 200, 183, 148; /* hsl(40,35%,72%) */
         --card-rgb: 255, 255, 255; /* hsl(0,0%,100%) */
