@@ -336,12 +336,21 @@ export const sendMessage = async (req, res) => {
         );
 
         let reply;
-        if (provider === 'gemini') {
-            reply = await callGeminiAPI(apiKey, model, messages, maxTokens, temperature);
-        } else if (provider === 'huggingface') {
-            reply = await callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperature);
-        } else {
-            reply = await callOpenAIAPI(apiKey, model, messages, maxTokens, temperature);
+        try {
+            if (provider === 'gemini') {
+                reply = await callGeminiAPI(apiKey, model, messages, maxTokens, temperature);
+            } else if (provider === 'huggingface') {
+                reply = await callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperature);
+            } else {
+                reply = await callOpenAIAPI(apiKey, model, messages, maxTokens, temperature);
+            }
+        } catch (apiError) {
+            // API call threw an error with a specific message
+            console.error(`❌ Chatbot: ${provider} API error:`, apiError.message);
+            return res.status(502).json({
+                success: false,
+                error: apiError.message || 'Failed to get response from AI service.',
+            });
         }
 
         if (!reply) {
@@ -441,14 +450,40 @@ async function callOpenAIAPI(apiKey, model, messages, maxTokens, temperature) {
                 statusText: openaiResponse.statusText,
                 error: errorData,
             });
-            throw new Error(`OpenAI API error: ${openaiResponse.status}`);
+
+            // Return detailed error message based on status code
+            let errorMsg = `OpenAI API error (${openaiResponse.status})`;
+            if (openaiResponse.status === 401) {
+                errorMsg = 'Invalid OpenAI API key. Please check your API key configuration.';
+            } else if (openaiResponse.status === 429) {
+                errorMsg = 'OpenAI rate limit exceeded. Please try again in a moment.';
+            } else if (openaiResponse.status === 400) {
+                errorMsg = errorData.error?.message || 'Invalid request to OpenAI API.';
+            } else if (openaiResponse.status === 500 || openaiResponse.status === 503) {
+                errorMsg = 'OpenAI service is temporarily unavailable. Please try again later.';
+            } else if (errorData.error?.message) {
+                errorMsg = `OpenAI error: ${errorData.error.message}`;
+            }
+
+            throw new Error(errorMsg);
         }
 
         const aiData = await openaiResponse.json();
-        return aiData.choices?.[0]?.message?.content?.trim() || null;
+        const reply = aiData.choices?.[0]?.message?.content?.trim();
+
+        if (!reply) {
+            console.error(
+                '❌ OpenAI returned empty response:',
+                JSON.stringify(aiData).substring(0, 500)
+            );
+            throw new Error('OpenAI returned an empty response. Please try again.');
+        }
+
+        return reply;
     } catch (error) {
-        console.error('OpenAI API call failed:', error);
-        return null;
+        console.error('OpenAI API call failed:', error.message);
+        // Re-throw with the error message so it can be shown to the user
+        throw error;
     }
 }
 
