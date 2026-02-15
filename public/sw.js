@@ -19,15 +19,8 @@ const CACHE_DURATIONS = {
     fonts: 365 * 24 * 60 * 60 * 1000, // 1 year
 };
 
-// Core static assets to cache
-const STATIC_ASSETS = [
-    '/',
-    '/index.html',
-    '/manifest.json',
-    '/images/logo/logo.png',
-    '/images/logo/logo-small.png',
-    '/offline.html',
-];
+// Core static assets to cache (only essential files that definitely exist)
+const STATIC_ASSETS = ['/', '/manifest.json', '/offline.html'];
 
 // Runtime cache strategies
 const CACHE_STRATEGIES = {
@@ -53,8 +46,16 @@ self.addEventListener('install', (event) => {
 
     event.waitUntil(
         Promise.all([
-            caches.open(STATIC_CACHE).then((cache) => {
-                return cache.addAll(STATIC_ASSETS);
+            caches.open(STATIC_CACHE).then(async (cache) => {
+                // Cache assets individually to prevent installation failure if one is missing
+                for (const url of STATIC_ASSETS) {
+                    try {
+                        await cache.add(url);
+                        console.log(`SW: Cached ${url}`);
+                    } catch (error) {
+                        console.warn(`SW: Failed to cache ${url}:`, error.message);
+                    }
+                }
             }),
             // Skip waiting to activate immediately
             self.skipWaiting(),

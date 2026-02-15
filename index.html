@@ -13,12 +13,7 @@
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
   
-  <!-- Preload critical assets with LCP priority -->
-  <link rel="preload" href="/images/logo/logo.png" as="image" type="image/png" fetchpriority="high">
-  
-  <!-- Preload critical local fonts to prevent FOUT -->
-  <link rel="preload" href="/fonts/Inter-Medium.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="preload" href="/fonts/Inter-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <!-- Logo will be cached by service worker on first load -->
   
   <!-- Default Google Fonts — loaded immediately to prevent FOUT.
        FontSettingsContext may override dynamically if backend returns custom fonts. -->

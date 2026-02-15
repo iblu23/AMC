@@ -275,9 +275,10 @@ export const sendMessage = async (req, res) => {
         }
 
         if (!apiKey) {
+            console.error(`❌ Chatbot: No API key configured for provider=${provider}`);
             return res.status(503).json({
                 success: false,
-                error: 'Chatbot is not configured. Please contact the clinic administrator.',
+                error: `Chatbot is not configured. The ${provider === 'openai' ? 'OpenAI' : provider === 'gemini' ? 'Gemini' : 'Hugging Face'} API key is missing. Please contact the clinic administrator to configure the chatbot in the admin dashboard.`,
             });
         }
 
