@@ -53,7 +53,20 @@ export const login = async (req, res) => {
             console.warn('Failed to update last_login:', updateError.message);
         }
 
-        const token = generateToken(user);
+        let token;
+        try {
+            token = generateToken(user);
+        } catch (tokenError) {
+            console.error('Token generation failed:', tokenError.message);
+            console.error('JWT_SECRET defined:', !!process.env.JWT_SECRET);
+            return res
+                .status(500)
+                .json({
+                    success: false,
+                    error: 'Token generation failed',
+                    detail: tokenError.message,
+                });
+        }
 
         res.json({
             success: true,
