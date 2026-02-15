@@ -139,18 +139,39 @@ app.use((req, res, next) => {
 // Database initialization gate — ensures DB is ready before handling requests
 let dbInitPromise = null;
 let dbReady = false;
+let dbInitAttempts = 0;
+const MAX_INIT_ATTEMPTS = 3;
 
-function ensureDbReady() {
+async function ensureDbReady() {
     if (!dbInitPromise) {
-        dbInitPromise = initializeDatabase()
-            .then(() => {
-                console.log('✅ Database initialized successfully');
-                dbReady = true;
-            })
-            .catch((err) => {
-                console.error('Failed to initialize database:', err.message, err.stack);
-                // Do NOT mark as ready — requests will get 503 until DB is available
-            });
+        dbInitPromise = (async () => {
+            while (dbInitAttempts < MAX_INIT_ATTEMPTS && !dbReady) {
+                dbInitAttempts++;
+                try {
+                    console.log(
+                        `🔄 Database initialization attempt ${dbInitAttempts}/${MAX_INIT_ATTEMPTS}`
+                    );
+                    await initializeDatabase();
+                    console.log('✅ Database initialized successfully');
+                    dbReady = true;
+                    return;
+                } catch (err) {
+                    console.error(
+                        `❌ Database init attempt ${dbInitAttempts} failed:`,
+                        err.message
+                    );
+                    if (dbInitAttempts < MAX_INIT_ATTEMPTS) {
+                        const delay = Math.min(1000 * dbInitAttempts, 3000);
+                        console.log(`⏳ Retrying in ${delay}ms...`);
+                        await new Promise((resolve) => setTimeout(resolve, delay));
+                    } else {
+                        console.error('❌ All database initialization attempts failed');
+                        console.error('Full error:', err.stack);
+                        throw err;
+                    }
+                }
+            }
+        })();
     }
     return dbInitPromise;
 }

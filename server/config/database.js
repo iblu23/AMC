@@ -94,7 +94,25 @@ async function isSchemaReady(client) {
  * Initialize database schema
  */
 export async function initializeDatabase() {
-    const client = await pool.connect();
+    console.log('🔄 Starting database initialization...');
+    console.log('Environment:', process.env.VERCEL ? 'Vercel' : 'Local');
+    console.log('DATABASE_URL configured:', !!process.env.DATABASE_URL);
+
+    let client;
+    try {
+        client = await pool.connect();
+        console.log('✅ Database connection established');
+    } catch (connErr) {
+        console.error('❌ Database connection failed:', connErr.message);
+        console.error('Connection details:', {
+            hasUrl: !!process.env.DATABASE_URL,
+            host: connectionConfig.host || 'from URL',
+            port: connectionConfig.port || 'from URL',
+            database: connectionConfig.database || 'from URL',
+        });
+        throw new Error(`Database connection failed: ${connErr.message}`);
+    }
+
     try {
         await client.query('BEGIN');
         const schemaExists = await isSchemaReady(client);
@@ -868,10 +886,19 @@ export async function initializeDatabase() {
         await client.query('COMMIT');
     } catch (error) {
         await client.query('ROLLBACK').catch(() => {});
-        console.error('Database initialization/seeding error:', error.message);
+        console.error('❌ Database initialization/seeding error:', error.message);
+        console.error('Error stack:', error.stack);
+        console.error('Error details:', {
+            name: error.name,
+            code: error.code,
+            detail: error.detail,
+            hint: error.hint,
+        });
         throw error;
     } finally {
-        client.release();
+        if (client) {
+            client.release();
+        }
     }
 }
 
