@@ -339,13 +339,15 @@ export default function PatientsManager() {
 
     return (
         <div>
-            <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Zarządzanie pacjentami</h2>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    Zarządzanie pacjentami
+                </h2>
                 <button
                     onClick={handleNew}
-                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
                 >
-                    <Plus size={20} /> Dodaj pacjenta
+                    <Plus size={18} /> Dodaj pacjenta
                 </button>
             </div>
 
@@ -366,8 +368,67 @@ export default function PatientsManager() {
                 </div>
             </div>
 
-            {/* Patients List */}
-            <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+            {/* Patients List - Mobile Cards */}
+            <div className="lg:hidden space-y-3">
+                {filteredPatients.map((patient) => (
+                    <div key={patient.id} className="bg-white rounded-xl shadow-sm p-4">
+                        <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold flex-shrink-0">
+                                {patient.first_name.charAt(0)}
+                                {patient.last_name.charAt(0)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <div className="font-medium text-gray-900">
+                                    {patient.first_name} {patient.last_name}
+                                </div>
+                                {patient.phone && (
+                                    <div className="flex items-center gap-1 text-sm text-gray-600 mt-1">
+                                        <Phone size={14} /> {patient.phone}
+                                    </div>
+                                )}
+                                {patient.email && (
+                                    <div className="flex items-center gap-1 text-xs text-gray-500 truncate">
+                                        <Mail size={12} /> {patient.email}
+                                    </div>
+                                )}
+                            </div>
+                            <span
+                                className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${patient.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                            >
+                                {patient.is_active ? 'Aktywny' : 'Nieaktywny'}
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-3 pt-3 border-t">
+                            <button
+                                onClick={() => handleViewDetails(patient)}
+                                className="flex-1 flex items-center justify-center gap-1 p-2 text-blue-600 bg-blue-50 rounded-lg text-sm"
+                            >
+                                <User size={16} /> Szczegóły
+                            </button>
+                            <button
+                                onClick={() => handleEdit(patient)}
+                                className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg"
+                            >
+                                <Edit2 size={18} />
+                            </button>
+                            <button
+                                onClick={() => handleDelete(patient.id)}
+                                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
+                            >
+                                <Trash2 size={18} />
+                            </button>
+                        </div>
+                    </div>
+                ))}
+                {filteredPatients.length === 0 && (
+                    <div className="text-center py-12 text-gray-500 bg-white rounded-xl shadow-sm">
+                        {searchQuery ? 'Brak wyników' : 'Brak pacjentów'}
+                    </div>
+                )}
+            </div>
+
+            {/* Patients List - Desktop Table */}
+            <div className="hidden lg:block bg-white rounded-xl shadow-sm overflow-hidden">
                 <table className="w-full">
                     <thead className="bg-gray-50">
                         <tr>
@@ -493,7 +554,7 @@ export default function PatientsManager() {
                         </div>
 
                         <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Imię *

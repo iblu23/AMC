@@ -185,9 +185,11 @@ export default function StaffManager() {
 
     return (
         <div>
-            <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Zarządzanie zespołem</h2>
-                <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    Zarządzanie zespołem
+                </h2>
+                <div className="flex flex-wrap gap-2">
                     {hasChanges && (
                         <button
                             onClick={handleSaveAllChanges}
@@ -210,51 +212,54 @@ export default function StaffManager() {
             {/* Staff List */}
             <div className="grid gap-4">
                 {staff.map((member) => (
-                    <div
-                        key={member.id}
-                        className="bg-white rounded-xl shadow-sm p-4 flex items-center gap-4"
-                    >
-                        <div className="w-16 h-16 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
-                            {member.image_url ? (
-                                <img
-                                    src={member.image_url}
-                                    alt={member.name}
-                                    className="w-full h-full object-cover"
+                    <div key={member.id} className="bg-white rounded-xl shadow-sm p-4">
+                        <div className="flex items-start gap-4">
+                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
+                                {member.image_url ? (
+                                    <img
+                                        src={member.image_url}
+                                        alt={member.name}
+                                        className="w-full h-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-xl font-bold">
+                                        {member.name.charAt(0)}
+                                    </div>
+                                )}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <input
+                                    type="text"
+                                    value={member.name}
+                                    onChange={(e) =>
+                                        handleInlineEdit(member.id, 'name', e.target.value)
+                                    }
+                                    className="font-semibold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full text-sm sm:text-base focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
                                 />
-                            ) : (
-                                <div className="w-full h-full flex items-center justify-center text-gray-400 text-xl font-bold">
-                                    {member.name.charAt(0)}
-                                </div>
-                            )}
+                                <input
+                                    type="text"
+                                    value={member.title}
+                                    onChange={(e) =>
+                                        handleInlineEdit(member.id, 'title', e.target.value)
+                                    }
+                                    className="text-xs sm:text-sm text-gray-600 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                />
+                                <input
+                                    type="text"
+                                    value={member.specialization || ''}
+                                    onChange={(e) =>
+                                        handleInlineEdit(
+                                            member.id,
+                                            'specialization',
+                                            e.target.value
+                                        )
+                                    }
+                                    placeholder="Specjalizacja"
+                                    className="text-xs text-purple-600 bg-white border border-gray-200 rounded px-2 py-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                                />
+                            </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                            <input
-                                type="text"
-                                value={member.name}
-                                onChange={(e) =>
-                                    handleInlineEdit(member.id, 'name', e.target.value)
-                                }
-                                className="font-semibold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
-                            />
-                            <input
-                                type="text"
-                                value={member.title}
-                                onChange={(e) =>
-                                    handleInlineEdit(member.id, 'title', e.target.value)
-                                }
-                                className="text-sm text-gray-600 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
-                            />
-                            <input
-                                type="text"
-                                value={member.specialization || ''}
-                                onChange={(e) =>
-                                    handleInlineEdit(member.id, 'specialization', e.target.value)
-                                }
-                                placeholder="Specjalizacja"
-                                className="text-xs text-purple-600 bg-white border border-gray-200 rounded px-2 py-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
-                            />
-                        </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">
                             <button
                                 onClick={() =>
                                     handleInlineEdit(member.id, 'is_active', !member.is_active)
@@ -366,7 +371,7 @@ export default function StaffManager() {
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Imię i nazwisko *
@@ -425,7 +430,7 @@ export default function StaffManager() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Email

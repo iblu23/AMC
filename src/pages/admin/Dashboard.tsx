@@ -1,5 +1,13 @@
 import { useNavigate } from 'react-router-dom';
-import { Calendar, ArrowRight, DollarSign, Stethoscope, UserCheck, TrendingUp, BarChart3 } from 'lucide-react';
+import {
+    Calendar,
+    ArrowRight,
+    DollarSign,
+    Stethoscope,
+    UserCheck,
+    TrendingUp,
+    BarChart3,
+} from 'lucide-react';
 
 interface DashboardStats {
     bookings: {
@@ -120,32 +128,38 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
     return (
         <div>
-            <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Panel główny</h2>
-                <div className="text-sm text-gray-500">
-                    Ostatnia aktualizacja: {new Date().toLocaleTimeString('pl-PL')}
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Panel główny</h2>
+                <div className="text-xs sm:text-sm text-gray-500">
+                    Aktualizacja: {new Date().toLocaleTimeString('pl-PL')}
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
                 {statCards.map((card) => (
                     <div
                         key={card.id}
                         onClick={() => handleCardClick(card.route)}
-                        className="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition-shadow cursor-pointer group"
+                        className="bg-white rounded-xl shadow-sm p-3 sm:p-6 hover:shadow-md transition-shadow cursor-pointer group"
                     >
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center justify-between mb-2 sm:mb-4">
                             <div
-                                className={`w-12 h-12 rounded-lg ${getColorClasses(card.color)} flex items-center justify-center`}
+                                className={`w-8 h-8 sm:w-12 sm:h-12 rounded-lg ${getColorClasses(card.color)} flex items-center justify-center`}
                             >
-                                <card.icon className="w-6 h-6" />
+                                <card.icon className="w-4 h-4 sm:w-6 sm:h-6" />
                             </div>
-                            <ArrowRight className="w-5 h-5 text-gray-400 group-hover:text-purple-600 transition-colors" />
+                            <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 group-hover:text-purple-600 transition-colors" />
                         </div>
-                        <div className="space-y-1">
-                            <h3 className="text-lg font-semibold text-gray-900">{card.title}</h3>
-                            <p className="text-2xl font-bold text-gray-900">{card.value}</p>
-                            <p className="text-sm text-gray-500">{card.subtitle}</p>
+                        <div className="space-y-0.5 sm:space-y-1">
+                            <h3 className="text-sm sm:text-lg font-semibold text-gray-900">
+                                {card.title}
+                            </h3>
+                            <p className="text-lg sm:text-2xl font-bold text-gray-900">
+                                {card.value}
+                            </p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                                {card.subtitle}
+                            </p>
                         </div>
                     </div>
                 ))}
@@ -153,57 +167,67 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
             {/* Quick Actions */}
             <div className="bg-white rounded-xl shadow-sm p-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">Szybkie akcje</h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
+                    Szybkie akcje
+                </h3>
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                     <button
                         onClick={() => handleCardClick('/admin#bookings')}
-                        className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
                     >
-                        <Calendar className="w-5 h-5 text-purple-600" />
-                        <div>
-                            <p className="font-medium text-gray-900">Nowe rezerwacje</p>
-                            <p className="text-sm text-gray-500">
-                                {stats.bookings.pending} oczekujących
+                        <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <div className="min-w-0">
+                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                                Rezerwacje
+                            </p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                                {stats.bookings.pending} oczek.
                             </p>
                         </div>
                     </button>
                     <button
                         onClick={() => handleCardClick('/admin#patients')}
-                        className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
                     >
-                        <UserCheck className="w-5 h-5 text-purple-600" />
-                        <div>
-                            <p className="font-medium text-gray-900">Dodaj pacjenta</p>
-                            <p className="text-sm text-gray-500">Zarządzaj pacjentami</p>
+                        <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <div className="min-w-0">
+                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                                Pacjent
+                            </p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                                Dodaj nowego
+                            </p>
                         </div>
                     </button>
                     <button
                         onClick={() => handleCardClick('/admin#procedures')}
-                        className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
                     >
-                        <Stethoscope className="w-5 h-5 text-purple-600" />
-                        <div>
-                            <p className="font-medium text-gray-900">Nowy zabieg</p>
-                            <p className="text-sm text-gray-500">Zarządzaj cennikiem</p>
+                        <Stethoscope className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <div className="min-w-0">
+                            <p className="font-medium text-gray-900 text-sm sm:text-base">Zabieg</p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">Nowy</p>
                         </div>
                     </button>
                     <button
                         onClick={() => handleCardClick('/admin#prices')}
-                        className="flex items-center gap-3 p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
                     >
-                        <DollarSign className="w-5 h-5 text-purple-600" />
-                        <div>
-                            <p className="font-medium text-gray-900">Aktualizuj ceny</p>
-                            <p className="text-sm text-gray-500">Zarządzaj cennikiem</p>
+                        <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <div className="min-w-0">
+                            <p className="font-medium text-gray-900 text-sm sm:text-base">Ceny</p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">Aktualizuj</p>
                         </div>
                     </button>
                 </div>
             </div>
 
             {/* Recent Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-                <div className="bg-white rounded-xl shadow-sm p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Dzisiejsze wizyty</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mt-6">
+                <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
+                        Dzisiejsze wizyty
+                    </h3>
                     <div className="space-y-3">
                         {stats.upcomingToday.length === 0 ? (
                             <div className="text-center py-8 text-gray-500">
@@ -235,10 +259,11 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                             {booking.booking_time}
                                         </p>
                                         <span
-                                            className={`px-2 py-0.5 text-xs rounded-full ${booking.status === 'confirmed'
+                                            className={`px-2 py-0.5 text-xs rounded-full ${
+                                                booking.status === 'confirmed'
                                                     ? 'bg-green-100 text-green-700'
                                                     : 'bg-yellow-100 text-yellow-700'
-                                                }`}
+                                            }`}
                                         >
                                             {booking.status === 'confirmed' ? 'Potw.' : 'Oczek.'}
                                         </span>
@@ -249,8 +274,8 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
                         Ostatnie rezerwacje
                     </h3>
                     <div className="space-y-3">
@@ -285,18 +310,19 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                             {booking.amount.toFixed(2)} PLN
                                         </p>
                                         <span
-                                            className={`px-2 py-0.5 text-xs rounded-full ${booking.status === 'confirmed'
+                                            className={`px-2 py-0.5 text-xs rounded-full ${
+                                                booking.status === 'confirmed'
                                                     ? 'bg-green-100 text-green-700'
                                                     : booking.status === 'pending'
-                                                        ? 'bg-yellow-100 text-yellow-700'
-                                                        : 'bg-gray-100 text-gray-500'
-                                                }`}
+                                                      ? 'bg-yellow-100 text-yellow-700'
+                                                      : 'bg-gray-100 text-gray-500'
+                                            }`}
                                         >
                                             {booking.status === 'confirmed'
                                                 ? 'Potw.'
                                                 : booking.status === 'pending'
-                                                    ? 'Oczek.'
-                                                    : booking.status}
+                                                  ? 'Oczek.'
+                                                  : booking.status}
                                         </span>
                                     </div>
                                 </div>
@@ -305,8 +331,8 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
                         Popularne kategorie
                     </h3>
                     <div className="space-y-3">
@@ -389,13 +415,18 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         {/* Daily Revenue Chart */}
                         {revenueReport.dailyRevenue.length > 0 && (
                             <div>
-                                <h4 className="text-sm font-semibold text-gray-700 mb-3">Przychody dzienne</h4>
+                                <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                                    Przychody dzienne
+                                </h4>
                                 <div className="flex items-end gap-1 h-32">
                                     {revenueReport.dailyRevenue.slice(-14).map((day) => {
                                         const maxRevenue = Math.max(
-                                            ...revenueReport.dailyRevenue.slice(-14).map((d) => d.revenue)
+                                            ...revenueReport.dailyRevenue
+                                                .slice(-14)
+                                                .map((d) => d.revenue)
                                         );
-                                        const height = maxRevenue > 0 ? (day.revenue / maxRevenue) * 100 : 0;
+                                        const height =
+                                            maxRevenue > 0 ? (day.revenue / maxRevenue) * 100 : 0;
                                         return (
                                             <div
                                                 key={day.date}
@@ -407,7 +438,10 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                                     style={{ height: `${Math.max(height, 2)}%` }}
                                                 />
                                                 <span className="text-[9px] text-gray-400 whitespace-nowrap">
-                                                    {new Date(day.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}
+                                                    {new Date(day.date).toLocaleDateString(
+                                                        'pl-PL',
+                                                        { day: 'numeric', month: 'short' }
+                                                    )}
                                                 </span>
                                             </div>
                                         );
@@ -420,14 +454,25 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {revenueReport.categoryRevenue.length > 0 && (
                                 <div>
-                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Wg kategorii</h4>
+                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                                        Wg kategorii
+                                    </h4>
                                     <div className="space-y-2">
                                         {revenueReport.categoryRevenue.slice(0, 5).map((cat) => (
-                                            <div key={cat.category} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
-                                                <span className="text-gray-700 font-medium">{cat.category}</span>
+                                            <div
+                                                key={cat.category}
+                                                className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm"
+                                            >
+                                                <span className="text-gray-700 font-medium">
+                                                    {cat.category}
+                                                </span>
                                                 <div className="text-right">
-                                                    <span className="text-purple-600 font-medium">{(cat.revenue / 1000).toFixed(1)}k</span>
-                                                    <span className="text-gray-400 ml-2">({cat.bookings})</span>
+                                                    <span className="text-purple-600 font-medium">
+                                                        {(cat.revenue / 1000).toFixed(1)}k
+                                                    </span>
+                                                    <span className="text-gray-400 ml-2">
+                                                        ({cat.bookings})
+                                                    </span>
                                                 </div>
                                             </div>
                                         ))}
@@ -437,14 +482,25 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
                             {revenueReport.staffRevenue.length > 0 && (
                                 <div>
-                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">Wg lekarza</h4>
+                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                                        Wg lekarza
+                                    </h4>
                                     <div className="space-y-2">
                                         {revenueReport.staffRevenue.slice(0, 5).map((staff) => (
-                                            <div key={staff.staff_name} className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm">
-                                                <span className="text-gray-700 font-medium">{staff.staff_name}</span>
+                                            <div
+                                                key={staff.staff_name}
+                                                className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm"
+                                            >
+                                                <span className="text-gray-700 font-medium">
+                                                    {staff.staff_name}
+                                                </span>
                                                 <div className="text-right">
-                                                    <span className="text-green-600 font-medium">{(staff.revenue / 1000).toFixed(1)}k</span>
-                                                    <span className="text-gray-400 ml-2">({staff.bookings})</span>
+                                                    <span className="text-green-600 font-medium">
+                                                        {(staff.revenue / 1000).toFixed(1)}k
+                                                    </span>
+                                                    <span className="text-gray-400 ml-2">
+                                                        ({staff.bookings})
+                                                    </span>
                                                 </div>
                                             </div>
                                         ))}

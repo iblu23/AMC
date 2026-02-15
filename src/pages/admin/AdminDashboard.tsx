@@ -13,6 +13,8 @@ import {
     Palette,
     Type,
     Lock,
+    Menu,
+    X,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -116,6 +118,7 @@ export default function AdminDashboard() {
         bookingsByCategory: [],
     });
     const [loading, setLoading] = useState(true);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
     const [revenueReport, setRevenueReport] = useState<{
         dailyRevenue: { date: string; bookings: number; revenue: number }[];
         categoryRevenue: { category: string; bookings: number; revenue: number }[];
@@ -240,16 +243,58 @@ export default function AdminDashboard() {
         return null;
     }
 
+    const handleNavClick = (tabId: TabType) => {
+        setActiveTab(tabId);
+        setSidebarOpen(false);
+    };
+
     return (
         <AdminLayout>
             <div className="min-h-screen bg-gray-100 flex">
+                {/* Mobile Header */}
+                <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white shadow-sm px-4 py-3 flex items-center justify-between">
+                    <button
+                        onClick={() => setSidebarOpen(true)}
+                        className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
+                        aria-label="Open menu"
+                    >
+                        <Menu size={24} />
+                    </button>
+                    <span className="font-semibold text-gray-900">AMC Admin</span>
+                    <div className="w-10" />
+                </div>
+
+                {/* Mobile Overlay */}
+                {sidebarOpen && (
+                    <div
+                        className="lg:hidden fixed inset-0 z-40 bg-black/50 transition-opacity"
+                        onClick={() => setSidebarOpen(false)}
+                    />
+                )}
+
                 {/* Sidebar */}
-                <aside className="w-64 bg-white shadow-lg flex flex-col">
-                    <nav className="flex-1 p-4 space-y-2 pt-6">
+                <aside
+                    className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white shadow-lg flex flex-col transform transition-transform duration-300 ease-in-out ${
+                        sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+                    }`}
+                >
+                    {/* Mobile Close Button */}
+                    <div className="lg:hidden flex items-center justify-between p-4 border-b">
+                        <span className="font-semibold text-gray-900">Menu</span>
+                        <button
+                            onClick={() => setSidebarOpen(false)}
+                            className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
+                            aria-label="Close menu"
+                        >
+                            <X size={20} />
+                        </button>
+                    </div>
+
+                    <nav className="flex-1 p-4 space-y-1 pt-4 lg:pt-6 overflow-y-auto">
                         {navItems.map((item) => (
                             <button
                                 key={item.id}
-                                onClick={() => setActiveTab(item.id)}
+                                onClick={() => handleNavClick(item.id)}
                                 className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                                     activeTab === item.id
                                         ? 'bg-purple-100 text-purple-700'
@@ -274,13 +319,13 @@ export default function AdminDashboard() {
 
                     <div className="p-4 border-t">
                         {user && (
-                            <div className="flex items-center space-x-4">
-                                <span className="text-sm text-gray-600">
-                                    Welcome, {user.name || user.email}
+                            <div className="flex flex-col lg:flex-row items-start lg:items-center gap-2 lg:space-x-4">
+                                <span className="text-sm text-gray-600 truncate max-w-[180px]">
+                                    {user.name || user.email}
                                 </span>
                                 <button
                                     onClick={handleLogout}
-                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors"
+                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm w-full lg:w-auto"
                                 >
                                     Logout
                                 </button>
@@ -290,7 +335,7 @@ export default function AdminDashboard() {
                 </aside>
 
                 {/* Main Content */}
-                <main className="flex-1 p-8 overflow-auto">
+                <main className="flex-1 p-4 lg:p-8 overflow-auto pt-16 lg:pt-8">
                     <Suspense
                         fallback={
                             <div className="flex justify-center py-12">

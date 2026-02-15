@@ -251,26 +251,29 @@ export default function ProceduresManager() {
 
     return (
         <div>
-            <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Zarządzanie zabiegami</h2>
-                <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    Zarządzanie zabiegami
+                </h2>
+                <div className="flex flex-wrap gap-2">
                     <button
                         onClick={() => setEditorView({ show: true })}
-                        className="flex items-center gap-2 px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm sm:text-base"
                     >
-                        <FileEdit size={20} /> Pełny edytor
+                        <FileEdit size={18} /> <span className="hidden sm:inline">Pełny</span>{' '}
+                        Edytor
                     </button>
                     <button
                         onClick={handleNew}
-                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
                     >
-                        <Plus size={20} /> Dodaj zabieg
+                        <Plus size={18} /> Dodaj
                     </button>
                 </div>
             </div>
 
             {/* Search and Filter */}
-            <div className="bg-white rounded-xl shadow-sm p-4 mb-6 flex gap-4">
+            <div className="bg-white rounded-xl shadow-sm p-3 sm:p-4 mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <div className="flex-1 relative">
                     <Search
                         size={18}
@@ -332,7 +335,7 @@ export default function ProceduresManager() {
                                                 {subcategory}
                                             </h4>
                                         )}
-                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                                             {subcategoryProcedures.map((procedure) => (
                                                 <div
                                                     key={procedure.id}
