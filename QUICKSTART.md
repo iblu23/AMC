@@ -106,7 +106,8 @@ DB_USER=amc_user
 DB_PASSWORD=localpass
 PORT=3001
 NODE_ENV=development
-CORS_ORIGIN=http://localhost:5173
+CORS_ORIGIN=http://localhost:5173,http://localhost:5174
+STORAGE_DRIVER=local
 JWT_SECRET=your-super-secret-jwt-key-change-in-production
 ```
 

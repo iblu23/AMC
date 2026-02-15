@@ -8,16 +8,11 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: './src/test/setup.js',
         css: true,
-        exclude: ['node_modules/**', 'tests/**'],
+        exclude: ['node_modules/**', 'tests/**', 'test-repo/**'],
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'html'],
-            exclude: [
-                'node_modules/',
-                'src/test/',
-                '**/*.test.{js,jsx}',
-                '**/*.spec.{js,jsx}',
-            ],
+            exclude: ['node_modules/', 'src/test/', '**/*.test.{js,jsx}', '**/*.spec.{js,jsx}'],
         },
     },
 });

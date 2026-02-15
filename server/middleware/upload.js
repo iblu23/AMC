@@ -7,11 +7,15 @@ import crypto from 'crypto';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const isVercel = !!process.env.VERCEL;
-const uploadDir = isVercel ? '/tmp/uploads' : path.join(__dirname, '..', '..', 'public', 'uploads');
+const isVercelRuntime = !!process.env.VERCEL;
+const storageDriver = (process.env.STORAGE_DRIVER || (isVercelRuntime ? 'blob' : 'local'))
+    .trim()
+    .toLowerCase();
+const useBlobStorage = storageDriver === 'blob';
+const uploadDir = path.join(__dirname, '..', '..', 'public', 'uploads');
 
-// Ensure upload directories exist (skip on Vercel read-only filesystem — use /tmp)
-if (!isVercel) {
+// Ensure upload directories exist for local disk storage mode
+if (!useBlobStorage) {
     const directories = [
         'images',
         'staff',
@@ -42,8 +46,8 @@ if (!isVercel) {
     }
 }
 
-// Storage configuration — use memory storage on Vercel (no writable disk)
-const storage = isVercel
+// Storage configuration — use memory storage for blob uploads
+const storage = useBlobStorage
     ? multer.memoryStorage()
     : multer.diskStorage({
           destination: (req, file, cb) => {
@@ -179,8 +183,20 @@ function generateFilename(file) {
  * @returns {Promise<{ url: string, filename: string }>}
  */
 export async function persistFile(file, category) {
-    if (isVercel) {
+    if (useBlobStorage) {
         try {
+            if (!process.env.BLOB_READ_WRITE_TOKEN) {
+                throw new Error(
+                    'BLOB_READ_WRITE_TOKEN is missing. Set it to enable STORAGE_DRIVER=blob uploads.'
+                );
+            }
+
+            if (!file?.buffer) {
+                throw new Error(
+                    'Upload buffer is missing. Blob uploads require multer memory storage.'
+                );
+            }
+
             const { put } = await import('@vercel/blob');
             const filename = generateFilename(file);
             const blobPath = `uploads/${category}/${filename}`;
@@ -192,9 +208,15 @@ export async function persistFile(file, category) {
 
             return { url: blob.url, filename };
         } catch (e) {
-            console.error('Vercel Blob upload failed:', e);
+            console.error('Blob upload failed:', e);
             throw new Error('File upload failed: ' + e.message);
         }
+    }
+
+    if (isVercelRuntime) {
+        throw new Error(
+            'STORAGE_DRIVER=local is not supported on Vercel. Use STORAGE_DRIVER=blob.'
+        );
     }
 
     // Local: move from temp to category folder

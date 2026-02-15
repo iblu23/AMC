@@ -657,30 +657,37 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
                         backendPresetsCache.set(p.presetId, p.config as ThemeConfig);
                     }
 
-                    // First-time visitors: apply site default from API so prod matches dev
+                    // Reconcile backend active preset with local storage.
+                    // If local theme is missing or points to a different preset, backend wins.
                     const hasStoredTheme =
                         typeof localStorage !== 'undefined' && localStorage.getItem(STORAGE_KEY);
-                    if (!hasStoredTheme) {
-                        try {
-                            const activeRes = await fetchWithRetry(async () => {
-                                const res = await fetch(
-                                    `${API_BASE_URL}/settings/theme-presets/active`
-                                );
-                                if (!res.ok) throw new Error(`Active preset: HTTP ${res.status}`);
-                                return res.json();
-                            });
-                            const id = activeRes?.data?.activePresetId;
-                            const config =
-                                id &&
-                                (backendPresetsCache.get(id) ||
-                                    themePresets[id as keyof typeof themePresets]);
-                            if (config) {
-                                setThemeState(structuredClone(config));
-                                setActivePresetId(id);
-                            }
-                        } catch {
-                            // Keep default (royal-wellness)
+                    const storedPresetId =
+                        typeof localStorage !== 'undefined'
+                            ? localStorage.getItem(ACTIVE_PRESET_KEY)
+                            : null;
+                    try {
+                        const activeRes = await fetchWithRetry(async () => {
+                            const res = await fetch(
+                                `${API_BASE_URL}/settings/theme-presets/active`
+                            );
+                            if (!res.ok) throw new Error(`Active preset: HTTP ${res.status}`);
+                            return res.json();
+                        });
+                        const id = activeRes?.data?.activePresetId;
+                        const config =
+                            id &&
+                            (backendPresetsCache.get(id) ||
+                                themePresets[id as keyof typeof themePresets]);
+
+                        const shouldApplyBackendTheme =
+                            !!id && !!config && (!hasStoredTheme || storedPresetId !== id);
+
+                        if (shouldApplyBackendTheme && config) {
+                            setThemeState(structuredClone(config));
+                            setActivePresetId(id);
                         }
+                    } catch {
+                        // Keep current locally loaded preset as fallback
                     }
                 }
             } catch (err) {
@@ -1249,26 +1256,98 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
     }, []);
 
     const commitDraftToSite = useCallback(async (): Promise<boolean> => {
-        // Apply draft theme to the committed (live) theme
-        setThemeState(structuredClone(draftTheme));
-        committedThemeRef.current = structuredClone(draftTheme);
-        committedPresetRef.current = activePresetId;
+        const previousTheme = structuredClone(committedThemeRef.current);
+        const previousPresetId = committedPresetRef.current;
+        let presetIdToActivate = activePresetId;
 
-        // Also save as the active preset on the backend
         try {
-            await fetch(`${API_BASE_URL}/settings/theme-presets/active`, {
+            if (!presetIdToActivate || presetIdToActivate === 'custom') {
+                const customPresetId = 'custom-live';
+                const customPresetName = 'Custom Live Theme';
+
+                const updateRes = await fetch(
+                    `${API_BASE_URL}/settings/theme-presets/${customPresetId}`,
+                    {
+                        method: 'PUT',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({
+                            name: customPresetName,
+                            description: 'Auto-saved from Theme Editor commit',
+                            config: draftTheme,
+                        }),
+                    }
+                );
+
+                if (!updateRes.ok) {
+                    const createRes = await fetch(`${API_BASE_URL}/settings/theme-presets`, {
+                        method: 'POST',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({
+                            presetId: customPresetId,
+                            name: customPresetName,
+                            description: 'Auto-saved from Theme Editor commit',
+                            config: draftTheme,
+                        }),
+                    });
+
+                    if (!createRes.ok) {
+                        throw new Error(
+                            `Failed to persist custom preset (HTTP ${createRes.status})`
+                        );
+                    }
+                }
+
+                presetIdToActivate = customPresetId;
+                await refreshPresets();
+            } else {
+                const updatePresetRes = await fetch(
+                    `${API_BASE_URL}/settings/theme-presets/${presetIdToActivate}`,
+                    {
+                        method: 'PUT',
+                        headers: getAuthHeaders(),
+                        body: JSON.stringify({ config: draftTheme }),
+                    }
+                );
+
+                if (!updatePresetRes.ok) {
+                    throw new Error(
+                        `Failed to update preset "${presetIdToActivate}" (HTTP ${updatePresetRes.status})`
+                    );
+                }
+
+                backendPresetsCache.set(presetIdToActivate, structuredClone(draftTheme));
+            }
+
+            const activeRes = await fetch(`${API_BASE_URL}/settings/theme-presets/active`, {
                 method: 'PUT',
                 headers: getAuthHeaders(),
-                body: JSON.stringify({ presetId: activePresetId, config: draftTheme }),
+                body: JSON.stringify({ presetId: presetIdToActivate }),
             });
-        } catch {
-            // Non-critical: theme is applied locally even if backend save fails
-            console.warn('[ThemeConfig] Failed to save active preset to backend');
-        }
 
-        console.log('[ThemeConfig] Draft committed to site');
-        return true;
-    }, [draftTheme, activePresetId]);
+            if (!activeRes.ok) {
+                throw new Error(`Failed to set active preset (HTTP ${activeRes.status})`);
+            }
+
+            // Apply draft only after backend confirms persistence
+            setThemeState(structuredClone(draftTheme));
+            setActivePresetId(presetIdToActivate);
+            committedThemeRef.current = structuredClone(draftTheme);
+            committedPresetRef.current = presetIdToActivate;
+
+            console.log('[ThemeConfig] Draft committed to site');
+            return true;
+        } catch (error) {
+            // Keep frontend in sync with backend by rolling back optimistic state
+            setThemeState(previousTheme);
+            setActivePresetId(previousPresetId);
+            committedThemeRef.current = previousTheme;
+            committedPresetRef.current = previousPresetId;
+
+            const message = error instanceof Error ? error.message : 'Unknown error';
+            console.warn(`[ThemeConfig] Failed to commit draft: ${message}`);
+            return false;
+        }
+    }, [draftTheme, activePresetId, refreshPresets]);
 
     // Compute isDraftDirty: true when draft differs from committed theme
     const isDraftDirty = useMemo(() => {

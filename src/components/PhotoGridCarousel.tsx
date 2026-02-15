@@ -25,8 +25,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                     delay: 1000,
                     backoff: 2,
                 });
-                const raw = response?.data ?? response?.photos;
-                const list = Array.isArray(raw) ? raw : [];
+                const list = Array.isArray(response?.data) ? response.data : [];
                 const allImages = list
                     .map((photo: { url?: string; image_url?: string }) => {
                         const url = photo.url ?? photo.image_url ?? '';

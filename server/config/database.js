@@ -99,9 +99,10 @@ export async function initializeDatabase() {
         const schemaExists = await isSchemaReady(client);
 
         if (schemaExists) {
-            console.log('Database schema already exists — skipping DDL migration');
+            console.log('Database schema already exists — running idempotent DDL sync');
         } else {
             console.log('Running initial schema creation...');
+        }
         await client.query(`
       -- Staff table
       CREATE TABLE IF NOT EXISTS staff (
@@ -479,8 +480,7 @@ export async function initializeDatabase() {
             await client.query(idx);
         }
 
-        console.log('Database schema initialized');
-        } // end of: if (!schemaExists)
+        console.log('Database schema synchronized');
 
         // ── Data seeding (runs every cold start when tables are empty) ──
 
@@ -681,18 +681,57 @@ export async function initializeDatabase() {
                 // Helper: seed a table from JSON array if it's currently empty
                 async function seedTable(tableName, rows, columns) {
                     if (!rows || rows.length === 0) return;
-                    const countRes = await client.query(`SELECT COUNT(*) as count FROM ${tableName}`);
+                    const countRes = await client.query(
+                        `SELECT COUNT(*) as count FROM ${tableName}`
+                    );
                     if (parseInt(countRes.rows[0].count) > 0) return;
 
                     console.log(`Seeding ${tableName} (${rows.length} rows)...`);
+                    let insertedCount = 0;
                     for (const row of rows) {
-                        const vals = columns.map(c => row[c] ?? null);
+                        const missingLocalMedia = columns.some((column) => {
+                            if (!['url', 'image_url', 'panel_image_url'].includes(column)) {
+                                return false;
+                            }
+
+                            const rawValue = row[column];
+                            if (typeof rawValue !== 'string') {
+                                return false;
+                            }
+
+                            const cleanedValue = rawValue.split('?')[0];
+                            if (
+                                !cleanedValue.startsWith('/uploads/') &&
+                                !cleanedValue.startsWith('/media/')
+                            ) {
+                                return false;
+                            }
+
+                            const localFilePath = path.join(
+                                __dirname,
+                                '..',
+                                '..',
+                                'public',
+                                cleanedValue.replace(/^\//, '')
+                            );
+                            return !fs.existsSync(localFilePath);
+                        });
+
+                        if (missingLocalMedia) {
+                            console.warn(
+                                `Skipping ${tableName} row ${row.id ?? '(no id)'} due to missing local media file`
+                            );
+                            continue;
+                        }
+
+                        const vals = columns.map((c) => row[c] ?? null);
                         const placeholders = vals.map((_, i) => `$${i + 1}`).join(', ');
                         const colNames = columns.join(', ');
                         await client.query(
                             `INSERT INTO ${tableName} (${colNames}) VALUES (${placeholders}) ON CONFLICT DO NOTHING`,
                             vals
                         );
+                        insertedCount += 1;
                     }
                     // Reset serial sequence to max id
                     if (columns.includes('id')) {
@@ -700,49 +739,107 @@ export async function initializeDatabase() {
                             `SELECT setval(pg_get_serial_sequence('${tableName}', 'id'), COALESCE((SELECT MAX(id) FROM ${tableName}), 1))`
                         );
                     }
-                    console.log(`  ✓ ${tableName} seeded`);
+                    console.log(`  ✓ ${tableName} seeded (${insertedCount} rows inserted)`);
                 }
 
                 // Seed in dependency order: staff first, then procedures, then link tables
                 await seedTable('staff', contentSeed.staff, [
-                    'id', 'name', 'title', 'specialization', 'bio', 'image_url',
-                    'email', 'phone', 'order_index', 'is_active',
-                    'consultation_status', 'consultation_duration_minutes'
+                    'id',
+                    'name',
+                    'title',
+                    'specialization',
+                    'bio',
+                    'image_url',
+                    'email',
+                    'phone',
+                    'order_index',
+                    'is_active',
+                    'consultation_status',
+                    'consultation_duration_minutes',
                 ]);
 
                 await seedTable('procedures', contentSeed.procedures, [
-                    'id', 'name', 'slug', 'category', 'subcategory', 'description',
-                    'requirements', 'price', 'duration_minutes', 'image_url',
-                    'staff_ids', 'service_id', 'is_active', 'is_featured'
+                    'id',
+                    'name',
+                    'slug',
+                    'category',
+                    'subcategory',
+                    'description',
+                    'requirements',
+                    'price',
+                    'duration_minutes',
+                    'image_url',
+                    'staff_ids',
+                    'service_id',
+                    'is_active',
+                    'is_featured',
                 ]);
 
                 await seedTable('news', contentSeed.news, [
-                    'id', 'title', 'slug', 'excerpt', 'content', 'image_url',
-                    'author_id', 'is_published', 'published_at'
+                    'id',
+                    'title',
+                    'slug',
+                    'excerpt',
+                    'content',
+                    'image_url',
+                    'author_id',
+                    'is_published',
+                    'published_at',
                 ]);
 
                 await seedTable('staff_procedures', contentSeed.staff_procedures, [
-                    'id', 'staff_id', 'procedure_id'
+                    'id',
+                    'staff_id',
+                    'procedure_id',
                 ]);
 
                 await seedTable('staff_calendar', contentSeed.staff_calendar, [
-                    'id', 'staff_id', 'day_of_week', 'start_time', 'end_time', 'is_recurring'
+                    'id',
+                    'staff_id',
+                    'day_of_week',
+                    'start_time',
+                    'end_time',
+                    'is_recurring',
                 ]);
 
                 await seedTable('gallery_section_photos', contentSeed.gallery_section_photos, [
-                    'id', 'section_key', 'filename', 'original_name', 'url',
-                    'alt_text', 'order_index', 'size', 'mime_type', 'width', 'height'
+                    'id',
+                    'section_key',
+                    'filename',
+                    'original_name',
+                    'url',
+                    'alt_text',
+                    'order_index',
+                    'size',
+                    'mime_type',
+                    'width',
+                    'height',
                 ]);
 
                 await seedTable('section_backgrounds', contentSeed.section_backgrounds, [
-                    'id', 'page_key', 'filename', 'original_name', 'url',
-                    'size', 'mime_type', 'width', 'height'
+                    'id',
+                    'page_key',
+                    'filename',
+                    'original_name',
+                    'url',
+                    'size',
+                    'mime_type',
+                    'width',
+                    'height',
                 ]);
 
                 await seedTable('patients', contentSeed.patients, [
-                    'id', 'first_name', 'last_name', 'email', 'phone',
-                    'date_of_birth', 'pesel', 'address', 'medical_history',
-                    'notes', 'is_active'
+                    'id',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'phone',
+                    'date_of_birth',
+                    'pesel',
+                    'address',
+                    'medical_history',
+                    'notes',
+                    'is_active',
                 ]);
 
                 console.log('Content seeding complete');

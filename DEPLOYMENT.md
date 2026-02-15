@@ -170,20 +170,37 @@ npm run preview
 
 ## Environment Variables
 
-This project doesn't currently use environment variables, but if you need to add them:
+This project uses environment variables in both frontend and backend.
 
-1. Create `.env` file (don't commit this)
-2. Add variables prefixed with `VITE_`:
-```
-VITE_API_URL=https://api.example.com
+1. Frontend (`.env.production` or Vercel project env):
+
+```env
+VITE_API_URL=/api
 ```
 
-3. Access in code:
+2. Backend (Vercel project env):
+
+```env
+DATABASE_URL=postgres://...
+JWT_SECRET=...
+CORS_ORIGIN=https://your-domain.com,https://www.your-domain.com
+STORAGE_DRIVER=blob
+BLOB_READ_WRITE_TOKEN=...
+```
+
+3. For local development backend:
+
+```env
+CORS_ORIGIN=http://localhost:5173,http://localhost:5174
+STORAGE_DRIVER=local
+```
+
+4. Access in code:
 ```typescript
 const apiUrl = import.meta.env.VITE_API_URL;
 ```
 
-4. Set in deployment platform's environment variables section
+5. Set server-side env vars in your hosting provider dashboard (not in Vite-only env files)
 
 ## Performance Monitoring
 
