@@ -746,6 +746,14 @@ export const getConfig = async (req, res) => {
  */
 export const updateConfig = async (req, res) => {
     try {
+        console.log('🔄 Chatbot config update request from user:', req.user?.id || 'unknown');
+        console.log('📝 Request body keys:', Object.keys(req.body));
+        console.log('🔑 API keys in request:', {
+            hasOpenAI: !!req.body.openaiApiKey,
+            hasGemini: !!req.body.geminiApiKey,
+            hasHF: !!req.body.huggingfaceApiKey,
+        });
+
         const {
             enabled,
             provider,
@@ -766,6 +774,13 @@ export const updateConfig = async (req, res) => {
 
         // Get existing config to preserve API keys if not provided
         const existingConfig = await getChatbotConfig();
+        console.log('📂 Existing config loaded:', {
+            hasExisting: !!existingConfig,
+            provider: existingConfig?.provider,
+            hasOpenAIKey: !!existingConfig?.openaiApiKey,
+            hasGeminiKey: !!existingConfig?.geminiApiKey,
+            hasHFKey: !!existingConfig?.huggingfaceApiKey,
+        });
 
         const config = {
             enabled: enabled ?? existingConfig?.enabled ?? false,
@@ -797,12 +812,25 @@ export const updateConfig = async (req, res) => {
                 "UPDATE site_settings SET setting_value = $1, updated_by = $2, updated_at = CURRENT_TIMESTAMP WHERE setting_key = 'chatbot_config'",
                 [value, userId]
             );
+            console.log('✅ Chatbot config UPDATED in database');
         } else {
             await db.query(
                 "INSERT INTO site_settings (setting_key, setting_value, updated_by) VALUES ('chatbot_config', $1, $2)",
                 [value, userId]
             );
+            console.log('✅ Chatbot config INSERTED into database');
         }
+
+        console.log('💾 Final config saved:', {
+            provider: config.provider,
+            model: config.model,
+            hasOpenAIKey: !!config.openaiApiKey,
+            openAIKeyLength: config.openaiApiKey?.length || 0,
+            hasGeminiKey: !!config.geminiApiKey,
+            geminiKeyLength: config.geminiApiKey?.length || 0,
+            hasHFKey: !!config.huggingfaceApiKey,
+            hfKeyLength: config.huggingfaceApiKey?.length || 0,
+        });
 
         // Also save clinic info separately for RAG context
         const clinicSettings = [

@@ -153,17 +153,36 @@ export default function ChatbotManager() {
                 updateData.huggingfaceApiKey = huggingfaceApiKeyInput.trim();
             }
 
+            console.log('🔄 Saving chatbot config with data:', {
+                ...updateData,
+                openaiApiKey: updateData.openaiApiKey ? '***' : undefined,
+                geminiApiKey: updateData.geminiApiKey ? '***' : undefined,
+                huggingfaceApiKey: updateData.huggingfaceApiKey ? '***' : undefined,
+            });
+
             const response = await adminApi.updateChatbotConfig(updateData);
+            console.log('✅ Chatbot config save response:', response);
+
             if (response.data) {
                 setConfig(response.data);
                 setOpenaiApiKeyInput('');
                 setGeminiApiKeyInput('');
                 setHuggingfaceApiKeyInput('');
                 setMessage({ type: 'success', text: 'Chatbot configuration saved successfully' });
+            } else {
+                console.warn('⚠️ No data in response:', response);
+                setMessage({
+                    type: 'error',
+                    text: 'Configuration saved but no confirmation received',
+                });
             }
         } catch (error) {
-            console.error('Failed to save chatbot config:', error);
-            setMessage({ type: 'error', text: 'Failed to save configuration' });
+            console.error('❌ Failed to save chatbot config:', error);
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+            setMessage({
+                type: 'error',
+                text: `Failed to save configuration: ${errorMessage}. Please ensure you are logged in as an admin.`,
+            });
         } finally {
             setSaving(false);
         }
