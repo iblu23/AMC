@@ -1,24 +1,34 @@
 import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET;
-if (!JWT_SECRET && process.env.NODE_ENV === 'production') {
-    console.error(
-        'FATAL: JWT_SECRET environment variable is not set. Server cannot start securely.'
-    );
-    process.exit(1);
-}
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 if (!JWT_SECRET) {
-    console.warn('⚠️  JWT_SECRET not set — using insecure fallback for local development only.');
+    if (IS_PRODUCTION) {
+        console.error(
+            'JWT_SECRET is not set. Public API routes will continue to work, but auth token operations are disabled until JWT_SECRET is configured.'
+        );
+    } else {
+        console.warn(
+            '⚠️  JWT_SECRET not set — using insecure fallback for local development only.'
+        );
+    }
 }
-const EFFECTIVE_JWT_SECRET = JWT_SECRET || 'dev-only-insecure-fallback-do-not-use-in-production';
+const EFFECTIVE_JWT_SECRET =
+    JWT_SECRET || (IS_PRODUCTION ? null : 'dev-only-insecure-fallback-do-not-use-in-production');
 
 export const generateToken = (user) => {
+    if (!EFFECTIVE_JWT_SECRET) {
+        throw new Error('JWT_SECRET is not configured');
+    }
     return jwt.sign({ id: user.id, email: user.email, role: user.role }, EFFECTIVE_JWT_SECRET, {
         expiresIn: '24h',
     });
 };
 
 export const verifyToken = (token) => {
+    if (!EFFECTIVE_JWT_SECRET) {
+        return null;
+    }
     try {
         return jwt.verify(token, EFFECTIVE_JWT_SECRET);
     } catch {
