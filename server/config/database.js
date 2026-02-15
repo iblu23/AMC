@@ -428,6 +428,14 @@ export async function initializeDatabase() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
 
+      -- Chatbot conversation logs
+      CREATE TABLE IF NOT EXISTS chatbot_conversations (
+        id SERIAL PRIMARY KEY,
+        user_message TEXT NOT NULL,
+        assistant_reply TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
       -- Specialties table (hero section specialty icons)
       CREATE TABLE IF NOT EXISTS specialties (
         id SERIAL PRIMARY KEY,
@@ -475,6 +483,7 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_patient_bookings_patient ON patient_bookings(patient_id)',
             'CREATE INDEX IF NOT EXISTS idx_patient_bookings_date ON patient_bookings(booking_date)',
             'CREATE INDEX IF NOT EXISTS idx_patient_communications_patient ON patient_communications(patient_id)',
+            'CREATE INDEX IF NOT EXISTS idx_chatbot_conversations_created ON chatbot_conversations(created_at)',
         ];
 
         for (const idx of indexes) {

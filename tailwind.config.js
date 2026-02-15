@@ -57,6 +57,20 @@ export default {
                     DEFAULT: withAlpha('--warm-rgb', 'hsl(var(--warm))'),
                     foreground: withAlpha('--warm-foreground-rgb', 'hsl(var(--warm-foreground))'),
                 },
+                // Comprehensive Beige Scale - Luxury Medical Purple-White-Beige Palette
+                beige: {
+                    richest: withAlpha('--beige-richest-rgb', 'hsl(var(--beige-richest))'), // #CEA277 - Rich golden
+                    rich: withAlpha('--beige-rich-rgb', 'hsl(var(--beige-rich))'), // Warm accents
+                    medium: withAlpha('--beige-medium-rgb', 'hsl(var(--beige-medium))'), // Borders
+                    light: withAlpha('--beige-light-rgb', 'hsl(var(--beige-light))'), // Subtle bg
+                    lightest: withAlpha('--beige-lightest-rgb', 'hsl(var(--beige-lightest))'), // Cards
+                    pearl: withAlpha('--beige-pearl-rgb', 'hsl(var(--beige-pearl))'), // Primary bg
+                    plum: withAlpha('--beige-plum-rgb', 'hsl(var(--beige-plum))'), // Purple bridge
+                    orchid: withAlpha('--beige-orchid-rgb', 'hsl(var(--beige-orchid))'), // Elegant
+                    deep: withAlpha('--beige-deep-rgb', 'hsl(var(--beige-deep))'), // Strong accent
+                    dark: withAlpha('--beige-dark-rgb', 'hsl(var(--beige-dark))'), // Text
+                    ebony: withAlpha('--beige-ebony-rgb', 'hsl(var(--beige-ebony))'), // Headlines
+                },
             },
             fontFamily: {
                 sans: ['var(--font-body-name)', 'sans-serif'],

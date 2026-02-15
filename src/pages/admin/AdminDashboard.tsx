@@ -15,6 +15,7 @@ import {
     Lock,
     Menu,
     X,
+    Bot,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -33,6 +34,7 @@ const PatientsManager = lazy(() => import('./PatientsManager'));
 const FontManager = lazy(() => import('./FontManager'));
 const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 const AccountSettings = lazy(() => import('./AccountSettings'));
+const ChatbotManager = lazy(() => import('./ChatbotManager'));
 
 type TabType =
     | 'dashboard'
@@ -46,6 +48,7 @@ type TabType =
     | 'patients'
     | 'fonts'
     | 'gallery-sections'
+    | 'chatbot'
     | 'settings';
 
 interface DashboardStats {
@@ -153,6 +156,7 @@ export default function AdminDashboard() {
                     'patients',
                     'fonts',
                     'gallery-sections',
+                    'chatbot',
                     'settings',
                 ].includes(hash)
             ) {
@@ -226,6 +230,7 @@ export default function AdminDashboard() {
         { id: 'images' as TabType, label: 'Galeria', icon: Image },
         { id: 'gallery-sections' as TabType, label: 'Sekcje Galerii', icon: Image },
         { id: 'fonts' as TabType, label: 'Czcionki', icon: Type },
+        { id: 'chatbot' as TabType, label: 'AI Chatbot', icon: Bot },
         { id: 'settings' as TabType, label: 'Konto', icon: Lock },
     ];
 
@@ -356,6 +361,7 @@ export default function AdminDashboard() {
                         {activeTab === 'patients' && <PatientsManager />}
                         {activeTab === 'fonts' && <FontManager />}
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
+                        {activeTab === 'chatbot' && <ChatbotManager />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>
                 </main>

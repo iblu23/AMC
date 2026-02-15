@@ -40,6 +40,30 @@
         --border-rgb: 200, 183, 148; /* hsl(40,35%,72%) */
         --card-rgb: 255, 255, 255; /* hsl(0,0%,100%) */
         --card-foreground-rgb: 46, 31, 61; /* hsl(280,40%,15%) */
+
+        /* Comprehensive Beige Scale - Luxury Medical Purple-White-Beige Palette */
+        --beige-richest: 30 47% 64%; /* #CEA277 - Rich golden beige for CTAs */
+        --beige-richest-rgb: 206, 162, 119;
+        --beige-rich: 30 42% 70%; /* Warm accents */
+        --beige-rich-rgb: 214, 179, 140;
+        --beige-medium: 30 35% 78%; /* Borders, dividers */
+        --beige-medium-rgb: 225, 199, 169;
+        --beige-light: 30 28% 86%; /* Subtle backgrounds */
+        --beige-light-rgb: 236, 221, 203;
+        --beige-lightest: 30 22% 93%; /* Card backgrounds */
+        --beige-lightest-rgb: 245, 238, 229;
+        --beige-pearl: 30 15% 97%; /* Primary backgrounds */
+        --beige-pearl-rgb: 251, 248, 245;
+        --beige-plum: 310 25% 75%; /* Beige-plum hybrid bridge */
+        --beige-plum-rgb: 216, 175, 206;
+        --beige-orchid: 300 20% 82%; /* Beige-orchid elegant */
+        --beige-orchid-rgb: 225, 199, 220;
+        --beige-deep: 30 38% 48%; /* Strong accents */
+        --beige-deep-rgb: 169, 122, 76;
+        --beige-dark: 28 35% 35%; /* Text on light backgrounds */
+        --beige-dark-rgb: 121, 89, 58;
+        --beige-ebony: 25 32% 22%; /* Headlines, darkest */
+        --beige-ebony-rgb: 74, 56, 38;
     }
 
     .dark {
@@ -76,6 +100,30 @@
         --border-rgb: 61, 48, 77;
         --card-rgb: 30, 22, 39;
         --card-foreground-rgb: 233, 225, 214;
+
+        /* Comprehensive Beige Scale - Dark Mode Adjusted */
+        --beige-richest: 30 42% 58%; /* Slightly muted for dark bg */
+        --beige-richest-rgb: 189, 147, 107;
+        --beige-rich: 30 38% 64%;
+        --beige-rich-rgb: 197, 158, 121;
+        --beige-medium: 30 32% 70%;
+        --beige-medium-rgb: 207, 173, 140;
+        --beige-light: 30 28% 78%;
+        --beige-light-rgb: 218, 192, 164;
+        --beige-lightest: 30 24% 86%;
+        --beige-lightest-rgb: 230, 213, 194;
+        --beige-pearl: 30 18% 92%;
+        --beige-pearl-rgb: 240, 232, 222;
+        --beige-plum: 310 22% 68%;
+        --beige-plum-rgb: 196, 155, 185;
+        --beige-orchid: 300 18% 75%;
+        --beige-orchid-rgb: 207, 180, 201;
+        --beige-deep: 30 35% 42%;
+        --beige-deep-rgb: 145, 105, 70;
+        --beige-dark: 28 32% 30%;
+        --beige-dark-rgb: 101, 74, 52;
+        --beige-ebony: 25 28% 18%;
+        --beige-ebony-rgb: 59, 45, 33;
     }
 }
 

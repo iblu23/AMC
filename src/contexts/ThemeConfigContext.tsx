@@ -273,6 +273,50 @@ function injectCSSVariables(theme: ThemeConfig) {
     s.setProperty('--muted-foreground-hex', hslToHex(theme.colors.mutedForeground));
     s.setProperty('--secondary-hex', hslToHex(theme.colors.secondary));
 
+    // Extended Palette — Comprehensive Beige Scale (Purple-White-Beige System)
+    if (theme.extendedPalette) {
+        const ep = theme.extendedPalette;
+
+        // HSL format for direct CSS usage
+        s.setProperty('--beige-richest', hslToCssVar(ep.beigeRichest));
+        s.setProperty('--beige-rich', hslToCssVar(ep.beigeRich));
+        s.setProperty('--beige-medium', hslToCssVar(ep.beigeMedium));
+        s.setProperty('--beige-light', hslToCssVar(ep.beigeLight));
+        s.setProperty('--beige-lightest', hslToCssVar(ep.beigeLightest));
+        s.setProperty('--beige-pearl', hslToCssVar(ep.beigePearl));
+        s.setProperty('--beige-plum', hslToCssVar(ep.beigePlum));
+        s.setProperty('--beige-orchid', hslToCssVar(ep.beigeOrchid));
+        s.setProperty('--beige-deep', hslToCssVar(ep.beigeDeep));
+        s.setProperty('--beige-dark', hslToCssVar(ep.beigeDark));
+        s.setProperty('--beige-ebony', hslToCssVar(ep.beigeEbony));
+
+        // RGB format for Safari-compatible opacity modifiers
+        s.setProperty('--beige-richest-rgb', rgbStr(ep.beigeRichest));
+        s.setProperty('--beige-rich-rgb', rgbStr(ep.beigeRich));
+        s.setProperty('--beige-medium-rgb', rgbStr(ep.beigeMedium));
+        s.setProperty('--beige-light-rgb', rgbStr(ep.beigeLight));
+        s.setProperty('--beige-lightest-rgb', rgbStr(ep.beigeLightest));
+        s.setProperty('--beige-pearl-rgb', rgbStr(ep.beigePearl));
+        s.setProperty('--beige-plum-rgb', rgbStr(ep.beigePlum));
+        s.setProperty('--beige-orchid-rgb', rgbStr(ep.beigeOrchid));
+        s.setProperty('--beige-deep-rgb', rgbStr(ep.beigeDeep));
+        s.setProperty('--beige-dark-rgb', rgbStr(ep.beigeDark));
+        s.setProperty('--beige-ebony-rgb', rgbStr(ep.beigeEbony));
+
+        // Hex format for gradients and inline styles
+        s.setProperty('--beige-richest-hex', hslToHex(ep.beigeRichest));
+        s.setProperty('--beige-rich-hex', hslToHex(ep.beigeRich));
+        s.setProperty('--beige-medium-hex', hslToHex(ep.beigeMedium));
+        s.setProperty('--beige-light-hex', hslToHex(ep.beigeLight));
+        s.setProperty('--beige-lightest-hex', hslToHex(ep.beigeLightest));
+        s.setProperty('--beige-pearl-hex', hslToHex(ep.beigePearl));
+        s.setProperty('--beige-plum-hex', hslToHex(ep.beigePlum));
+        s.setProperty('--beige-orchid-hex', hslToHex(ep.beigeOrchid));
+        s.setProperty('--beige-deep-hex', hslToHex(ep.beigeDeep));
+        s.setProperty('--beige-dark-hex', hslToHex(ep.beigeDark));
+        s.setProperty('--beige-ebony-hex', hslToHex(ep.beigeEbony));
+    }
+
     // Decorative line colors (independent from CTA / primary palette)
     const lineColor1 = theme.decorativeLines?.color1 || theme.colors.primary;
     const lineColor2 = theme.decorativeLines?.color2 || theme.colors.accent;

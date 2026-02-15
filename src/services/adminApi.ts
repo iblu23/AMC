@@ -329,6 +329,48 @@ export interface SectionBackground {
     updated_at: string;
 }
 
+export interface ChatbotStatus {
+    enabled: boolean;
+    welcomeMessage: string;
+}
+
+export interface ChatbotMessage {
+    role: 'user' | 'assistant';
+    content: string;
+}
+
+export interface ChatbotConfig {
+    enabled: boolean;
+    model: string;
+    systemPrompt: string;
+    maxTokens: number;
+    temperature: number;
+    welcomeMessage: string;
+    hasApiKey: boolean;
+    openaiApiKey?: string;
+}
+
+export interface ChatbotConfigUpdate {
+    enabled: boolean;
+    openaiApiKey: string;
+    model: string;
+    systemPrompt: string;
+    maxTokens: number;
+    temperature: number;
+    welcomeMessage: string;
+    clinicHours: string;
+    clinicAddress: string;
+    clinicPhone: string;
+    clinicEmail: string;
+}
+
+export interface ChatbotConversation {
+    id: number;
+    user_message: string;
+    assistant_reply: string;
+    created_at: string;
+}
+
 class AdminApiService {
     private token: string | null = null;
 
@@ -1163,6 +1205,39 @@ class AdminApiService {
         return this.request<void>(`/section-backgrounds/${pageKey}`, {
             method: 'DELETE',
         });
+    }
+
+    // Chatbot
+    async getChatbotStatus() {
+        return this.request<ChatbotStatus>('/chatbot/status');
+    }
+
+    async sendChatbotMessage(message: string, conversationHistory?: ChatbotMessage[]) {
+        return this.request<{ reply: string; model: string }>('/chatbot/message', {
+            method: 'POST',
+            body: JSON.stringify({ message, conversationHistory }),
+        });
+    }
+
+    async getChatbotConfig() {
+        return this.request<ChatbotConfig>('/chatbot/config');
+    }
+
+    async updateChatbotConfig(config: Partial<ChatbotConfigUpdate>) {
+        return this.request<ChatbotConfig>('/chatbot/config', {
+            method: 'PUT',
+            body: JSON.stringify(config),
+        });
+    }
+
+    async getChatbotConversations(page = 1, limit = 50) {
+        return this.request<ChatbotConversation[]>(
+            `/chatbot/conversations?page=${page}&limit=${limit}`
+        );
+    }
+
+    async clearChatbotConversations() {
+        return this.request<void>('/chatbot/conversations', { method: 'DELETE' });
     }
 }
 

@@ -127,6 +127,26 @@ const lightPreset: ThemeConfig = {
     },
     stateful: baseStateful,
     premiumBackground: basePremiumBg,
+    extendedPalette: {
+        medicalTaupe: { h: 30, s: 22, l: 63 },
+        medicalParchment: { h: 30, s: 15, l: 95 },
+        deepEbonyTaupe: { h: 30, s: 25, l: 15 },
+        royalPlum: { h: 285, s: 35, l: 45 },
+        clinicalCalm: { h: 200, s: 18, l: 92 },
+        warmBeige: { h: 30, s: 18, l: 75 },
+        glassWhite: { h: 0, s: 0, l: 100, a: 0.5 },
+        beigeRichest: { h: 30, s: 47, l: 64 },
+        beigeRich: { h: 30, s: 42, l: 70 },
+        beigeMedium: { h: 30, s: 35, l: 78 },
+        beigeLight: { h: 30, s: 28, l: 86 },
+        beigeLightest: { h: 30, s: 22, l: 93 },
+        beigePearl: { h: 30, s: 15, l: 97 },
+        beigePlum: { h: 310, s: 25, l: 75 },
+        beigeOrchid: { h: 300, s: 20, l: 82 },
+        beigeDeep: { h: 30, s: 38, l: 48 },
+        beigeDark: { h: 28, s: 35, l: 35 },
+        beigeEbony: { h: 25, s: 32, l: 22 },
+    },
 };
 
 // ── Dark ──
@@ -245,6 +265,27 @@ const darkPreset: ThemeConfig = {
             to: { h: 20, s: 14, l: 6 },
         },
         opacity: 0.6,
+    },
+    extendedPalette: {
+        medicalTaupe: { h: 30, s: 22, l: 63 },
+        medicalParchment: { h: 30, s: 15, l: 95 },
+        deepEbonyTaupe: { h: 30, s: 25, l: 15 },
+        royalPlum: { h: 285, s: 35, l: 45 },
+        clinicalCalm: { h: 200, s: 18, l: 92 },
+        warmBeige: { h: 30, s: 18, l: 75 },
+        glassWhite: { h: 0, s: 0, l: 100, a: 0.5 },
+        // Dark mode beige (slightly muted)
+        beigeRichest: { h: 30, s: 42, l: 58 },
+        beigeRich: { h: 30, s: 38, l: 64 },
+        beigeMedium: { h: 30, s: 32, l: 70 },
+        beigeLight: { h: 30, s: 28, l: 78 },
+        beigeLightest: { h: 30, s: 24, l: 86 },
+        beigePearl: { h: 30, s: 18, l: 92 },
+        beigePlum: { h: 310, s: 22, l: 68 },
+        beigeOrchid: { h: 300, s: 18, l: 75 },
+        beigeDeep: { h: 30, s: 35, l: 42 },
+        beigeDark: { h: 28, s: 32, l: 30 },
+        beigeEbony: { h: 25, s: 28, l: 18 },
     },
 };
 
@@ -604,6 +645,29 @@ const royalWellnessPreset: ThemeConfig = {
             to: { h: 0, s: 0, l: 100 },
         },
         opacity: 0.65,
+    },
+    extendedPalette: {
+        // Legacy warm taupes
+        medicalTaupe: { h: 30, s: 22, l: 63 },
+        medicalParchment: { h: 30, s: 15, l: 95 },
+        deepEbonyTaupe: { h: 30, s: 25, l: 15 },
+        royalPlum: { h: 285, s: 35, l: 45 },
+        clinicalCalm: { h: 200, s: 18, l: 92 },
+        warmBeige: { h: 30, s: 18, l: 75 },
+        glassWhite: { h: 0, s: 0, l: 100, a: 0.5 },
+
+        // Comprehensive Beige Scale - Purple-White-Beige Harmony
+        beigeRichest: { h: 30, s: 47, l: 64 }, // #CEA277 - Rich golden beige CTAs
+        beigeRich: { h: 30, s: 42, l: 70 }, // Warm accents
+        beigeMedium: { h: 30, s: 35, l: 78 }, // Borders, dividers
+        beigeLight: { h: 30, s: 28, l: 86 }, // Subtle backgrounds
+        beigeLightest: { h: 30, s: 22, l: 93 }, // Card backgrounds
+        beigePearl: { h: 30, s: 15, l: 97 }, // Primary backgrounds
+        beigePlum: { h: 310, s: 25, l: 75 }, // Purple-beige bridge
+        beigeOrchid: { h: 300, s: 20, l: 82 }, // Elegant highlights
+        beigeDeep: { h: 30, s: 38, l: 48 }, // Strong accents
+        beigeDark: { h: 28, s: 35, l: 35 }, // Text on light bg
+        beigeEbony: { h: 25, s: 32, l: 22 }, // Headlines
     },
 };
 

@@ -6,7 +6,12 @@ import LandingHeader from './components/LandingHeader';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import LoadingOverlay from './components/LoadingOverlay';
 import ProtectedRoute from './components/ProtectedRoute';
-import { PageSkeleton, HomeSkeleton, GallerySkeleton, AdminSkeleton } from './components/SkeletonLoader';
+import {
+    PageSkeleton,
+    HomeSkeleton,
+    GallerySkeleton,
+    AdminSkeleton,
+} from './components/SkeletonLoader';
 
 // Lazy load heavy shell components to keep initial bundle lean
 const PremiumBackground = lazy(() => import('./components/3d/PremiumBackground'));
@@ -29,6 +34,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const BookingPage = lazy(() => import('./pages/Booking'));
 const Consultation = lazy(() => import('./pages/Consultation'));
 const ThemeEditor = lazy(() => import('./pages/ThemeEditor'));
+const ChatWidget = lazy(() => import('./components/ChatWidget'));
 
 // Hardware-accelerated page transition variants (transform + opacity only, zero reflow)
 const pageVariants = {
@@ -127,6 +133,19 @@ function PublicContent({ children }: { children: React.ReactNode }) {
     );
 }
 
+// Conditionally render chat widget only on public pages
+function ConditionalChatWidget() {
+    const location = useLocation();
+    const isAdminRoute = location.pathname.startsWith('/admin');
+    const isThemeEditor = location.pathname === '/theme-editor';
+
+    if (isAdminRoute || isThemeEditor) {
+        return null;
+    }
+
+    return <ChatWidget />;
+}
+
 // Route-specific skeleton fallback selector
 function getRouteSkeleton(pathname: string) {
     if (pathname === '/') return <HomeSkeleton />;
@@ -192,10 +211,7 @@ function AnimatedRoutes() {
                                 <Route path="/nasze-centrum" element={<OurCenter />} />
                                 <Route path="/zespol" element={<StaffPage />} />
                                 <Route path="/zabiegi" element={<Procedures />} />
-                                <Route
-                                    path="/dla-pacjentow"
-                                    element={<ForPatients />}
-                                />
+                                <Route path="/dla-pacjentow" element={<ForPatients />} />
                                 <Route path="/cennik" element={<PriceList />} />
                                 <Route path="/aktualnosci" element={<NewsPage />} />
                                 <Route path="/galeria" element={<Gallery />} />
@@ -204,7 +220,7 @@ function AnimatedRoutes() {
                                 <Route path="/rezerwacja" element={<BookingPage />} />
                                 <Route path="/konsultacja" element={<Consultation />} />
                                 <Route path="/konsultacje" element={<Consultation />} />
-                                
+
                                 {/* Fallback */}
                                 <Route path="*" element={<Home />} />
                             </Routes>
@@ -289,6 +305,9 @@ function App() {
                         <main id="main-content" tabIndex={-1} className="relative z-10">
                             <AnimatedRoutes />
                         </main>
+                        <Suspense fallback={null}>
+                            <ConditionalChatWidget />
+                        </Suspense>
                     </div>
                 </BrowserRouter>
             </ErrorBoundary>
