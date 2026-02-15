@@ -264,13 +264,13 @@ export const sendMessage = async (req, res) => {
         let apiKey;
         let model;
         if (provider === 'gemini') {
-            apiKey = config?.geminiApiKey || process.env.GEMINI_API_KEY;
+            apiKey = (config?.geminiApiKey || process.env.GEMINI_API_KEY || '').trim();
             model = config?.model || 'gemini-1.5-flash';
         } else if (provider === 'huggingface') {
-            apiKey = config?.huggingfaceApiKey || process.env.HUGGINGFACE_API_KEY;
+            apiKey = (config?.huggingfaceApiKey || process.env.HUGGINGFACE_API_KEY || '').trim();
             model = config?.model || 'mistralai/Mistral-7B-Instruct-v0.3';
         } else {
-            apiKey = config?.openaiApiKey || process.env.OPENAI_API_KEY;
+            apiKey = (config?.openaiApiKey || process.env.OPENAI_API_KEY || '').trim();
             model = config?.model || 'gpt-4o-mini';
         }
 
@@ -279,6 +279,21 @@ export const sendMessage = async (req, res) => {
             return res.status(503).json({
                 success: false,
                 error: `Chatbot is not configured. The ${provider === 'openai' ? 'OpenAI' : provider === 'gemini' ? 'Gemini' : 'Hugging Face'} API key is missing. Please contact the clinic administrator to configure the chatbot in the admin dashboard.`,
+            });
+        }
+
+        // Debug logging for API key source and format
+        const keySource = config?.openaiApiKey ? 'database' : 'environment';
+        console.log(
+            `🔑 Using ${provider} API key from ${keySource}: length=${apiKey.length}, prefix=${apiKey.substring(0, 10)}...`
+        );
+
+        // Validate API key format
+        if (provider === 'openai' && !apiKey.startsWith('sk-')) {
+            console.error("❌ Invalid OpenAI API key format: does not start with 'sk-'");
+            return res.status(503).json({
+                success: false,
+                error: 'Invalid OpenAI API key format. The key should start with "sk-". Please check your configuration.',
             });
         }
 
@@ -577,37 +592,42 @@ async function callGeminiAPI(apiKey, model, messages, maxTokens, temperature) {
             });
 
             // Return user-friendly error message based on status code
-            let userMessage = `Gemini API error: ${geminiResponse.status}`;
+            let errorMsg = `Gemini API error (${geminiResponse.status})`;
             if (geminiResponse.status === 400) {
-                userMessage =
+                errorMsg =
+                    errorData.error?.message ||
                     'Invalid request to Gemini API. This may be due to message format issues.';
             } else if (geminiResponse.status === 401 || geminiResponse.status === 403) {
-                userMessage =
-                    'Invalid Gemini API key. Please check your API key in the admin dashboard.';
+                errorMsg = 'Invalid Gemini API key. Please check your API key configuration.';
             } else if (geminiResponse.status === 404) {
-                userMessage = `Gemini model "${model}" not found. Please verify your API key has access to this model, or select a different model.`;
+                errorMsg = `Gemini model "${model}" not found. Please verify your API key has access to this model, or select a different model.`;
             } else if (geminiResponse.status === 429) {
-                userMessage =
+                errorMsg =
                     'Gemini API rate limit exceeded. Please wait a moment before trying again.';
+            } else if (geminiResponse.status === 500 || geminiResponse.status === 503) {
+                errorMsg = 'Gemini service is temporarily unavailable. Please try again later.';
             } else if (errorData.error?.message) {
-                userMessage = `Gemini error: ${errorData.error.message}`;
+                errorMsg = `Gemini error: ${errorData.error.message}`;
             }
 
-            throw new Error(userMessage);
+            throw new Error(errorMsg);
         }
 
         const aiData = await geminiResponse.json();
         const reply = aiData.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+
         if (!reply) {
             console.error(
-                '❌ Gemini: unexpected response shape:',
+                '❌ Gemini returned empty response:',
                 JSON.stringify(aiData).substring(0, 500)
             );
+            throw new Error('Gemini returned an empty response. Please try again.');
         }
-        return reply || null;
+
+        return reply;
     } catch (error) {
-        console.error('Gemini API call failed:', error);
-        return null;
+        console.error('Gemini API call failed:', error.message);
+        throw error;
     }
 }
 
@@ -699,36 +719,42 @@ async function callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperatur
             });
 
             // Return user-friendly error message based on status code
-            let userMessage = 'Hugging Face API error';
+            let errorMsg = `Hugging Face API error (${fallbackResponse.status})`;
             if (fallbackResponse.status === 401 || fallbackResponse.status === 403) {
-                userMessage =
-                    'Invalid or missing Hugging Face API token. Please check your API key in the admin dashboard.';
+                errorMsg =
+                    'Invalid or missing Hugging Face API token. Please check your API key configuration.';
             } else if (fallbackResponse.status === 410) {
-                userMessage = `Model "${model}" has been removed or deprecated on Hugging Face. Please select a different model in the admin dashboard.`;
+                errorMsg = `Model "${model}" has been removed or deprecated on Hugging Face. Please select a different model.`;
             } else if (fallbackResponse.status === 503) {
-                userMessage =
+                errorMsg =
                     'Model is loading. Hugging Face models can take 30-60 seconds to wake up. Please try again in a moment.';
             } else if (fallbackResponse.status === 429) {
-                userMessage = 'Rate limit exceeded. Please wait a moment before trying again.';
+                errorMsg =
+                    'Hugging Face rate limit exceeded. Please wait a moment before trying again.';
+            } else if (fallbackResponse.status === 500) {
+                errorMsg = 'Hugging Face service error. Please try again later.';
             } else if (errorData.error) {
-                userMessage = `Hugging Face error: ${errorData.error}`;
+                errorMsg = `Hugging Face error: ${errorData.error}`;
             }
 
-            throw new Error(userMessage);
+            throw new Error(errorMsg);
         }
 
         const fallbackData = await fallbackResponse.json();
         const reply = fallbackData?.[0]?.generated_text?.trim();
+
         if (!reply) {
             console.error(
-                '❌ HF: unexpected fallback response shape:',
+                '❌ HF returned empty response:',
                 JSON.stringify(fallbackData).substring(0, 500)
             );
+            throw new Error('Hugging Face returned an empty response. Please try again.');
         }
-        return reply || null;
+
+        return reply;
     } catch (error) {
-        console.error('Hugging Face API call failed:', error);
-        return null;
+        console.error('Hugging Face API call failed:', error.message);
+        throw error;
     }
 }
 
