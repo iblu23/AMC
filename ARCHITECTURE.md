@@ -15,6 +15,10 @@
 │  React Application (SPA)                                     │
 │  ├── React Router (Client-side routing)                     │
 │  ├── TanStack Query (Data fetching & caching)              │
+│  ├── Theme System (OKLCH-based Design Tokens)              │
+│  │   ├── ThemeConfigContext (Global State)                 │
+│  │   ├── themeEditorStore (Zustand - Fine-grained)         │
+│  │   └── BroadcastChannel (Cross-tab Sync)                 │
 │  ├── i18next (Internationalization)                         │
 │  └── Framer Motion (Animations)                             │
 ├─────────────────────────────────────────────────────────────┤
@@ -26,6 +30,118 @@
 ```
 
 ## Core Modules
+
+### 0. Theme System Architecture (NEW - Critical)
+
+**Location**: `src/contexts/ThemeConfigContext.tsx`, `src/utils/oklchStyleResolver.ts`, `src/utils/designTokenSync.ts`
+
+**Purpose**: Unified design token system with OKLCH color space, draft/commit separation, and auto-derivation
+
+**Key Components**:
+
+#### State Management
+- **ThemeConfigContext** (React Context) - Global theme state
+  - `theme` - Committed theme (applied to site)
+  - `draftTheme` - Draft theme (editor preview only)
+  - `isEditMode` - Flag controlling write target
+  - Draft/commit separation prevents accidental site changes
+
+- **themeEditorStore** (Zustand) - Fine-grained editor controls
+  - Prevents re-renders when adjusting individual sliders/pickers
+  - Ephemeral state (not persisted)
+
+#### Color System - OKLCH (Perceptually Uniform)
+```typescript
+// OKLCH color space for consistent brightness/saturation
+interface OKLCHColor {
+  l: number;  // Lightness (0-1)
+  c: number;  // Chroma (saturation, 0-0.4)
+  h: number;  // Hue (0-360)
+}
+
+// Auto-derivation chain
+primary color → 
+  ├─→ glowColor (lighten)
+  ├─→ focusRing (saturate)
+  ├─→ borderGlow (desaturate)
+  └─→ premiumGradient (gradient stops)
+```
+
+**Why OKLCH over HSL/RGB**:
+- Perceptually uniform (equal visual steps)
+- Consistent brightness across hues
+- Better color mixing
+- WCAG AA compliance easier to maintain
+
+#### Token Generation Pipeline
+```
+User edits theme
+    ↓
+designTokenSync.syncTokens()
+    ├─→ deriveGlowFromPrimary()
+    ├─→ deriveFocusRingFromPrimary()
+    ├─→ deriveBorderGlowFromPrimary()
+    ├─→ derivePremiumGradient()
+    └─→ enforceWCAGContrast() (AA compliance)
+    ↓
+oklchStyleResolver.generateGlobalTokens()
+    ├─→ OKLCH → HSL conversion
+    ├─→ Generate --primary, --secondary, etc.
+    ├─→ Generate --primary-rgb for rgba()
+    └─→ Generate glow/line/effect tokens
+    ↓
+injectCSSVariables()
+    └─→ <style> tag injection into document <head>
+```
+
+#### Cross-Tab Synchronization
+- **BroadcastChannel** `amc-theme-orchestrator`
+  - Syncs page/section/object selection between editor and preview
+  - Syncs theme updates to iframe preview
+  - Enables real-time multi-tab editing
+
+#### Persistence Strategy
+- **localStorage** - Committed theme only
+  - Key: `amc-theme-config`
+  - Version: `THEME_STORAGE_VERSION = 2` (cache busting)
+- **Backend (PostgreSQL)** - Active preset sync
+  - Table: `theme_presets`
+  - 16 built-in presets + unlimited custom
+  - Active preset endpoint: `/api/settings/theme-presets/active`
+
+#### WCAG AA Auto-Enforcement
+```typescript
+enforceWCAGContrast(theme: ThemeConfig): ThemeConfig {
+  // Light backgrounds → adjust text toward DEEP_EBONY_TAUPE
+  // Ensure 4.5:1 contrast ratio (normal text)
+  // Ensure 3:1 contrast ratio (large text)
+  return adjustedTheme;
+}
+```
+
+**Usage Pattern**:
+```typescript
+// In editor components
+const { theme, updateTheme, commitDraftToSite } = useTheme();
+
+// Update (writes to draft if in edit mode)
+updateTheme({ 
+  colors: { 
+    ...theme.colors, 
+    primary: newOklchColor 
+  } 
+});
+
+// Commit to site
+await commitDraftToSite();
+```
+
+**Critical Files** (NEVER delete):
+- `src/contexts/ThemeConfigContext.tsx`
+- `src/utils/oklchStyleResolver.ts`
+- `src/utils/designTokenSync.ts`
+- `src/types/theme.ts`
+- `src/store/themeEditorStore.ts`
 
 ### 1. Accessibility Module
 
