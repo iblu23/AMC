@@ -4,19 +4,19 @@
 
   <!-- Homepage -->
   <url>
-    <loc>https://artmedicalcenter.eu/</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="https://artmedicalcenter.eu/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://artmedicalcenter.eu/en" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://artmedicalcenter.eu/de" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://artmedicalcenter.eu/" />
+    <xhtml:link rel="alternate" hreflang="pl" href="https://artmedicalcenter-vision.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://artmedicalcenter-vision.vercel.app/en" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://artmedicalcenter-vision.vercel.app/de" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://artmedicalcenter-vision.vercel.app/" />
   </url>
 
   <!-- Our Center -->
   <url>
-    <loc>https://artmedicalcenter.eu/nasze-centrum</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/nasze-centrum</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -24,7 +24,7 @@
 
   <!-- Team / Doctors -->
   <url>
-    <loc>https://artmedicalcenter.eu/zespol</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zespol</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -32,7 +32,7 @@
 
   <!-- Procedures / Treatments -->
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
@@ -40,25 +40,25 @@
 
   <!-- Plastic Surgery — Body -->
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/abdominoplastyka</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/abdominoplastyka</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/brazilian-butt-lift</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/brazilian-butt-lift</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/liposukcja</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/liposukcja</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/mommy-makeover</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/mommy-makeover</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -66,25 +66,25 @@
 
   <!-- Plastic Surgery — Breasts -->
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/ginekomastia</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/ginekomastia</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/lifting-piersi</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/lifting-piersi</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/powiekszanie-piersi</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/powiekszanie-piersi</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/redukcja-piersi</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/redukcja-piersi</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -92,31 +92,31 @@
 
   <!-- Plastic Surgery — Face -->
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/blefaroplastyka</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/blefaroplastyka</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/lifting-twarzy</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/lifting-twarzy</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/lipofilling-twarzy</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/lipofilling-twarzy</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/otoplastyka</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/otoplastyka</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/rhinoplastyka</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/rhinoplastyka</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
@@ -124,25 +124,25 @@
 
   <!-- Aesthetic Medicine — Injections -->
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/botox</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/botox</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/kwas-hialuronowy</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/kwas-hialuronowy</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/nici-liftingujace</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/nici-liftingujace</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/osocze-prp</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/osocze-prp</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -150,25 +150,25 @@
 
   <!-- Aesthetic Medicine — Skin Treatments -->
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/hifu</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/hifu</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/laser-frakcyjny</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/laser-frakcyjny</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/mezoterapia-iglowa</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/mezoterapia-iglowa</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://artmedicalcenter.eu/zabiegi/peeling-chemiczny</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/zabiegi/peeling-chemiczny</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
@@ -176,7 +176,7 @@
 
   <!-- For Patients -->
   <url>
-    <loc>https://artmedicalcenter.eu/dla-pacjentow</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/dla-pacjentow</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -184,7 +184,7 @@
 
   <!-- Pricing -->
   <url>
-    <loc>https://artmedicalcenter.eu/cennik</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/cennik</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -192,7 +192,7 @@
 
   <!-- News / Blog -->
   <url>
-    <loc>https://artmedicalcenter.eu/aktualnosci</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/aktualnosci</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
@@ -200,7 +200,7 @@
 
   <!-- Gallery -->
   <url>
-    <loc>https://artmedicalcenter.eu/galeria</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/galeria</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -208,7 +208,7 @@
 
   <!-- Contact -->
   <url>
-    <loc>https://artmedicalcenter.eu/kontakt</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/kontakt</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
@@ -216,7 +216,7 @@
 
   <!-- Booking -->
   <url>
-    <loc>https://artmedicalcenter.eu/rezerwacja</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/rezerwacja</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -224,7 +224,7 @@
 
   <!-- Consultation -->
   <url>
-    <loc>https://artmedicalcenter.eu/konsultacja</loc>
+    <loc>https://artmedicalcenter-vision.vercel.app/konsultacja</loc>
     <lastmod>2026-02-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

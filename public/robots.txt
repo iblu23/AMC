@@ -1,5 +1,5 @@
 # ─── Art Medical Center AMC — robots.txt ───
-# https://artmedicalcenter.eu
+# https://artmedicalcenter-vision.vercel.app
 
 User-agent: *
 Allow: /
@@ -10,7 +10,7 @@ Disallow: /theme-editor
 Disallow: /api-demo
 
 # Sitemap
-Sitemap: https://artmedicalcenter.eu/sitemap.xml
+Sitemap: https://artmedicalcenter-vision.vercel.app/sitemap.xml
 
 # Google
 User-agent: Googlebot

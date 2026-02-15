@@ -640,7 +640,8 @@ export const PROCEDURES: ProcedureDefinition[] = [
 
 // ─── Main Configuration ─────────────────────────────────────────────────────────
 
-const siteUrl = (import.meta.env.VITE_SITE_URL as string) || 'https://artmedicalcenter.eu';
+const siteUrl =
+    (import.meta.env.VITE_SITE_URL as string) || 'https://artmedicalcenter-vision.vercel.app';
 
 export const SEO_CONFIG: SEOConfig = {
     siteUrl: siteUrl.replace(/\/$/, ''), // strip trailing slash
@@ -679,7 +680,7 @@ export const SEO_CONFIG: SEOConfig = {
         ],
         priceRange: '$100 - $25000',
         mapUrl: 'https://maps.app.goo.gl/V5FgDxJNRsyiVxZk8',
-        logo: 'http://www.artmedicalcenter.eu/public/img/logo.png',
+        logo: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
         image: `${siteUrl}/images/brand/clinic-exterior.jpg`,
         foundingDate: '2013',
         socialLinks: [

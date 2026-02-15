@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { MessageSquare, X, Send, Bot, User, Loader2 } from 'lucide-react';
+import { MessageSquare, X, Send, Bot, User, Loader2, Phone, MapPin } from 'lucide-react';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
+const DEFAULT_WELCOME = 'Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?';
 
 interface ChatMessage {
     role: 'user' | 'assistant';
@@ -19,11 +21,13 @@ export default function ChatWidget() {
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<ChatbotStatus | null>(null);
-    const [statusChecked, setStatusChecked] = useState(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
-    // Check if chatbot is enabled
+    const aiEnabled = status?.enabled ?? false;
+    const welcomeMessage = status?.welcomeMessage || DEFAULT_WELCOME;
+
+    // Check backend status (non-blocking — widget always renders)
     useEffect(() => {
         const checkStatus = async () => {
             try {
@@ -37,9 +41,7 @@ export default function ChatWidget() {
                     }
                 }
             } catch {
-                // Silently fail — chatbot just won't appear
-            } finally {
-                setStatusChecked(true);
+                // Backend unreachable — widget still shows with fallback mode
             }
         };
         checkStatus();
@@ -60,14 +62,29 @@ export default function ChatWidget() {
     // Add welcome message when first opened
     const handleOpen = useCallback(() => {
         setIsOpen(true);
-        if (messages.length === 0 && status?.welcomeMessage) {
-            setMessages([{ role: 'assistant', content: status.welcomeMessage }]);
+        if (messages.length === 0) {
+            setMessages([{ role: 'assistant', content: welcomeMessage }]);
         }
-    }, [messages.length, status?.welcomeMessage]);
+    }, [messages.length, welcomeMessage]);
 
     const sendMessage = async () => {
         const trimmed = input.trim();
         if (!trimmed || loading) return;
+
+        // If AI is not enabled, show fallback after user types
+        if (!aiEnabled) {
+            setMessages((prev) => [
+                ...prev,
+                { role: 'user', content: trimmed },
+                {
+                    role: 'assistant',
+                    content:
+                        'Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!',
+                },
+            ]);
+            setInput('');
+            return;
+        }
 
         const userMessage: ChatMessage = { role: 'user', content: trimmed };
         const updatedMessages = [...messages, userMessage];
@@ -125,11 +142,6 @@ export default function ChatWidget() {
         }
     };
 
-    // Don't render if chatbot is not enabled or status hasn't been checked
-    if (!statusChecked || !status?.enabled) {
-        return null;
-    }
-
     return (
         <>
             {/* Chat Window */}
@@ -142,13 +154,7 @@ export default function ChatWidget() {
                     }}
                 >
                     {/* Header */}
-                    <div
-                        className="flex items-center justify-between px-4 py-3 shrink-0"
-                        style={{
-                            background:
-                                'linear-gradient(135deg, rgba(var(--primary-rgb, 88, 28, 135), 0.95), rgba(var(--primary-rgb, 88, 28, 135), 0.8))',
-                        }}
-                    >
+                    <div className="flex items-center justify-between px-4 py-3 shrink-0 bg-gradient-to-r from-purple-700 to-purple-600">
                         <div className="flex items-center gap-2.5">
                             <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
                                 <Bot size={18} className="text-white" />
@@ -157,7 +163,14 @@ export default function ChatWidget() {
                                 <h3 className="text-sm font-semibold text-white leading-tight">
                                     AMC Assistant
                                 </h3>
-                                <p className="text-[11px] text-white/70">Art Medical Center</p>
+                                <div className="flex items-center gap-1">
+                                    <span
+                                        className={`w-1.5 h-1.5 rounded-full ${aiEnabled ? 'bg-emerald-400' : 'bg-amber-400'}`}
+                                    />
+                                    <p className="text-[11px] text-white/70">
+                                        {aiEnabled ? 'Online' : 'Art Medical Center'}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                         <button
@@ -168,6 +181,29 @@ export default function ChatWidget() {
                             <X size={16} className="text-white" />
                         </button>
                     </div>
+
+                    {/* Quick Contact Bar (shown when AI is not configured) */}
+                    {!aiEnabled && (
+                        <div className="flex items-center gap-3 px-4 py-2 bg-purple-50 border-b border-purple-100 text-xs">
+                            <a
+                                href="tel:+48797702401"
+                                className="flex items-center gap-1 text-purple-700 hover:text-purple-900 transition-colors"
+                            >
+                                <Phone size={12} />
+                                <span>+48 797 702 401</span>
+                            </a>
+                            <span className="text-purple-300">|</span>
+                            <a
+                                href="https://maps.app.goo.gl/V5FgDxJNRsyiVxZk8"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1 text-purple-700 hover:text-purple-900 transition-colors"
+                            >
+                                <MapPin size={12} />
+                                <span>Szczecin</span>
+                            </a>
+                        </div>
+                    )}
 
                     {/* Messages */}
                     <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-[200px] max-h-[400px]">
@@ -226,8 +262,9 @@ export default function ChatWidget() {
                     {/* Disclaimer */}
                     <div className="px-4 py-1.5 text-center border-t border-gray-100">
                         <p className="text-[10px] text-gray-400 leading-tight">
-                            AI assistant — for guidance only. Contact the clinic for personalized
-                            advice.
+                            {aiEnabled
+                                ? 'AI assistant — for guidance only. Contact the clinic for personalized advice.'
+                                : 'Skontaktuj się z nami telefonicznie lub odwiedź klinikę.'}
                         </p>
                     </div>
 
@@ -258,14 +295,10 @@ export default function ChatWidget() {
                 </div>
             )}
 
-            {/* Floating Button */}
+            {/* Floating Button — always visible */}
             <button
                 onClick={isOpen ? () => setIsOpen(false) : handleOpen}
-                className="fixed bottom-4 right-4 sm:right-6 z-[9999] w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95"
-                style={{
-                    background:
-                        'linear-gradient(135deg, rgba(var(--primary-rgb, 88, 28, 135), 1), rgba(var(--primary-rgb, 88, 28, 135), 0.85))',
-                }}
+                className="fixed bottom-4 right-4 sm:right-6 z-[9999] w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 bg-gradient-to-br from-purple-700 to-purple-600"
                 aria-label={isOpen ? 'Close chat' : 'Open chat'}
             >
                 {isOpen ? (

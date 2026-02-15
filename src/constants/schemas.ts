@@ -17,7 +17,7 @@ export const medicalClinicSchema = {
     alternateName: 'Art Medical Center AMC',
     description:
         'Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, facelift, and more. International patients welcome.',
-    url: 'https://artmedicalcenter.eu',
+    url: 'https://artmedicalcenter-vision.vercel.app',
     telephone: '+48797702401',
     email: 'amc@artmedicalcenter.eu',
     address: {
@@ -51,8 +51,8 @@ export const medicalClinicSchema = {
         'Laryngology',
         'Orthopedics',
     ],
-    image: 'https://artmedicalcenter.eu/images/brand/clinic-exterior.jpg',
-    logo: 'http://www.artmedicalcenter.eu/public/img/logo.png',
+    image: 'https://artmedicalcenter-vision.vercel.app/images/brand/clinic-exterior.jpg',
+    logo: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
     sameAs: [
         'https://www.facebook.com/AmcArtMedicalCenter',
         'https://www.instagram.com/amcartmedicalcenter',

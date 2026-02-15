@@ -13,8 +13,8 @@ export const getOrganizationSchema = (): SchemaOrg => ({
     '@type': 'Organization',
     '@context': 'https://schema.org',
     name: 'Art Medical Center',
-    url: 'https://artmedicalcenter.eu',
-    logo: 'https://artmedicalcenter.eu/images/logo/logo.png',
+    url: 'https://artmedicalcenter-vision.vercel.app',
+    logo: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
     description:
         'Art Medical Center - Medycyna Estetyczna i Chirurgia Plastyczna w Szczecinie. Profesjonalne zabiegi estetyczne, chirurgia plastyczna, laryngologia i ortopedia.',
     address: {
@@ -40,9 +40,9 @@ export const getMedicalBusinessSchema = (): SchemaOrg => ({
     '@type': 'MedicalBusiness',
     '@context': 'https://schema.org',
     name: 'Art Medical Center',
-    image: 'https://artmedicalcenter.eu/images/logo/logo.png',
-    '@id': 'https://artmedicalcenter.eu',
-    url: 'https://artmedicalcenter.eu',
+    image: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
+    '@id': 'https://artmedicalcenter-vision.vercel.app',
+    url: 'https://artmedicalcenter-vision.vercel.app',
     telephone: '+48-91-XXX-XX-XX',
     priceRange: '$$',
     address: {
@@ -72,12 +72,12 @@ export const getWebSiteSchema = (): SchemaOrg => ({
     '@type': 'WebSite',
     '@context': 'https://schema.org',
     name: 'Art Medical Center',
-    url: 'https://artmedicalcenter.eu',
+    url: 'https://artmedicalcenter-vision.vercel.app',
     potentialAction: {
         '@type': 'SearchAction',
         target: {
             '@type': 'EntryPoint',
-            urlTemplate: 'https://artmedicalcenter.eu/search?q={search_term_string}',
+            urlTemplate: 'https://artmedicalcenter-vision.vercel.app/search?q={search_term_string}',
         },
         'query-input': 'required name=search_term_string',
     },
