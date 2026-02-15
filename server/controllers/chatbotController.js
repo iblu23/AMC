@@ -297,9 +297,11 @@ export const sendMessage = async (req, res) => {
         ];
 
         // Add conversation history (last 10 messages max)
-        if (Array.isArray(conversationHistory)) {
-            const recentHistory = conversationHistory.slice(-10);
-            for (const msg of recentHistory) {
+        // Note: frontend sends conversationHistory that already includes the current user message,
+        // so we exclude the last entry to avoid duplication (we add it explicitly below).
+        if (Array.isArray(conversationHistory) && conversationHistory.length > 0) {
+            const historyWithoutCurrent = conversationHistory.slice(0, -1).slice(-10);
+            for (const msg of historyWithoutCurrent) {
                 if (msg.role === 'user' || msg.role === 'assistant') {
                     messages.push({
                         role: msg.role,
@@ -328,6 +330,10 @@ export const sendMessage = async (req, res) => {
         }
 
         // Call AI API based on provider
+        console.log(
+            `🤖 Chatbot request: provider=${provider}, model=${model}, keyLength=${apiKey?.length || 0}, keyPrefix=${apiKey?.substring(0, 6) || 'none'}, messagesCount=${messages.length}`
+        );
+
         let reply;
         if (provider === 'gemini') {
             reply = await callGeminiAPI(apiKey, model, messages, maxTokens, temperature);
@@ -338,6 +344,9 @@ export const sendMessage = async (req, res) => {
         }
 
         if (!reply) {
+            console.error(
+                `❌ Chatbot: ${provider} returned no reply (value: ${JSON.stringify(reply)})`
+            );
             return res.status(502).json({
                 success: false,
                 error: 'Failed to get response from AI service.',
@@ -412,7 +421,7 @@ async function callOpenAIAPI(apiKey, model, messages, maxTokens, temperature) {
 async function callGeminiAPI(apiKey, model, messages, maxTokens, temperature) {
     try {
         // Convert messages to Gemini format
-        const geminiContents = [];
+        let geminiContents = [];
         let systemInstruction = '';
 
         for (const msg of messages) {
@@ -430,6 +439,36 @@ async function callGeminiAPI(apiKey, model, messages, maxTokens, temperature) {
                 });
             }
         }
+
+        // Gemini requires the first content to have role 'user'.
+        // Strip any leading 'model' messages (e.g. welcome message from history).
+        while (geminiContents.length > 0 && geminiContents[0].role === 'model') {
+            geminiContents.shift();
+        }
+
+        // Gemini also requires alternating user/model turns — deduplicate consecutive same-role entries
+        if (geminiContents.length > 1) {
+            const deduped = [geminiContents[0]];
+            for (let i = 1; i < geminiContents.length; i++) {
+                if (geminiContents[i].role === deduped[deduped.length - 1].role) {
+                    // Merge text into previous entry of same role
+                    deduped[deduped.length - 1].parts[0].text +=
+                        '\n' + geminiContents[i].parts[0].text;
+                } else {
+                    deduped.push(geminiContents[i]);
+                }
+            }
+            geminiContents = deduped;
+        }
+
+        if (geminiContents.length === 0) {
+            console.error('❌ Gemini: no user messages to send after filtering');
+            return null;
+        }
+
+        console.log(
+            `🔍 Gemini: sending ${geminiContents.length} content blocks, first role=${geminiContents[0].role}, last role=${geminiContents[geminiContents.length - 1].role}`
+        );
 
         const requestBody = {
             contents: geminiContents,
@@ -462,13 +501,20 @@ async function callGeminiAPI(apiKey, model, messages, maxTokens, temperature) {
             console.error('❌ Gemini API error:', {
                 status: geminiResponse.status,
                 statusText: geminiResponse.statusText,
-                error: errorData,
+                error: JSON.stringify(errorData),
             });
             throw new Error(`Gemini API error: ${geminiResponse.status}`);
         }
 
         const aiData = await geminiResponse.json();
-        return aiData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+        const reply = aiData.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        if (!reply) {
+            console.error(
+                '❌ Gemini: unexpected response shape:',
+                JSON.stringify(aiData).substring(0, 500)
+            );
+        }
+        return reply || null;
     } catch (error) {
         console.error('Gemini API call failed:', error);
         return null;
@@ -480,7 +526,7 @@ async function callGeminiAPI(apiKey, model, messages, maxTokens, temperature) {
  */
 async function callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperature) {
     try {
-        // Build prompt from messages for instruction-tuned models
+        // Build prompt from messages for instruction-tuned models (fallback format)
         let prompt = '';
         for (const msg of messages) {
             if (msg.role === 'system') {
@@ -493,31 +539,48 @@ async function callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperatur
         }
 
         // Try the Messages API first (OpenAI-compatible, supported by many HF models)
-        const hfResponse = await fetch(
-            `https://api-inference.huggingface.co/models/${model}/v1/chat/completions`,
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${apiKey}`,
-                },
-                body: JSON.stringify({
-                    model,
-                    messages,
-                    max_tokens: maxTokens,
-                    temperature,
-                }),
-            }
-        );
+        console.log(`🔍 HuggingFace: trying Messages API for model=${model}`);
+        try {
+            const hfResponse = await fetch(
+                `https://api-inference.huggingface.co/models/${model}/v1/chat/completions`,
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${apiKey}`,
+                    },
+                    body: JSON.stringify({
+                        model,
+                        messages,
+                        max_tokens: maxTokens,
+                        temperature,
+                    }),
+                }
+            );
 
-        if (hfResponse.ok) {
-            const data = await hfResponse.json();
-            const reply = data.choices?.[0]?.message?.content?.trim();
-            if (reply) return reply;
+            if (hfResponse.ok) {
+                const data = await hfResponse.json();
+                const reply = data.choices?.[0]?.message?.content?.trim();
+                if (reply) {
+                    console.log('✅ HuggingFace Messages API succeeded');
+                    return reply;
+                }
+                console.warn(
+                    '⚠️ HF Messages API returned ok but no content:',
+                    JSON.stringify(data).substring(0, 300)
+                );
+            } else {
+                const errBody = await hfResponse.text().catch(() => '');
+                console.warn(
+                    `⚠️ HF Messages API returned ${hfResponse.status}: ${errBody.substring(0, 300)}`
+                );
+            }
+        } catch (msgApiErr) {
+            console.warn('⚠️ HF Messages API request failed:', msgApiErr.message);
         }
 
         // Fallback: use text-generation endpoint
-        console.log('HF Messages API failed, falling back to text-generation endpoint');
+        console.log('🔄 HF: falling back to text-generation endpoint');
         const fallbackResponse = await fetch(
             `https://api-inference.huggingface.co/models/${model}`,
             {
@@ -539,16 +602,23 @@ async function callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperatur
 
         if (!fallbackResponse.ok) {
             const errorData = await fallbackResponse.json().catch(() => ({}));
-            console.error('❌ Hugging Face API error:', {
+            console.error('❌ Hugging Face text-generation API error:', {
                 status: fallbackResponse.status,
                 statusText: fallbackResponse.statusText,
-                error: errorData,
+                error: JSON.stringify(errorData),
             });
             throw new Error(`Hugging Face API error: ${fallbackResponse.status}`);
         }
 
         const fallbackData = await fallbackResponse.json();
-        return fallbackData?.[0]?.generated_text?.trim() || null;
+        const reply = fallbackData?.[0]?.generated_text?.trim();
+        if (!reply) {
+            console.error(
+                '❌ HF: unexpected fallback response shape:',
+                JSON.stringify(fallbackData).substring(0, 500)
+            );
+        }
+        return reply || null;
     } catch (error) {
         console.error('Hugging Face API call failed:', error);
         return null;
