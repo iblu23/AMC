@@ -259,10 +259,6 @@ async function fetchWithTimeout(request) {
     try {
         const response = await fetch(request, {
             signal: controller.signal,
-            headers: {
-                ...request.headers,
-                'Service-Worker': 'true',
-            },
         });
         clearTimeout(timeoutId);
         return response;

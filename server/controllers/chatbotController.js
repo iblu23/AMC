@@ -389,23 +389,49 @@ export const sendMessage = async (req, res) => {
 };
 
 /**
+ * Timeout wrapper for fetch requests
+ */
+async function fetchWithTimeout(url, options, timeoutMs = 25000) {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+        const response = await fetch(url, {
+            ...options,
+            signal: controller.signal,
+        });
+        clearTimeout(timeoutId);
+        return response;
+    } catch (error) {
+        clearTimeout(timeoutId);
+        if (error.name === 'AbortError') {
+            throw new Error('Request timeout - AI service took too long to respond');
+        }
+        throw error;
+    }
+}
+
+/**
  * Call OpenAI API
  */
 async function callOpenAIAPI(apiKey, model, messages, maxTokens, temperature) {
     try {
-        const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${apiKey}`,
-            },
-            body: JSON.stringify({
-                model,
-                messages,
-                max_tokens: maxTokens,
-                temperature,
-            }),
-        });
+        const openaiResponse = await fetchWithTimeout(
+            'https://api.openai.com/v1/chat/completions',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${apiKey}`,
+                },
+                body: JSON.stringify({
+                    model,
+                    messages,
+                    max_tokens: maxTokens,
+                    temperature,
+                }),
+            }
+        );
 
         if (!openaiResponse.ok) {
             const errorData = await openaiResponse.json().catch(() => ({}));
@@ -498,7 +524,7 @@ async function callGeminiAPI(apiKey, model, messages, maxTokens, temperature) {
         const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
         console.log(`🔍 Gemini: calling ${geminiUrl} (key: ${apiKey?.substring(0, 10)}...)`);
 
-        const geminiResponse = await fetch(`${geminiUrl}?key=${apiKey}`, {
+        const geminiResponse = await fetchWithTimeout(`${geminiUrl}?key=${apiKey}`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -569,7 +595,7 @@ async function callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperatur
         // Try the Messages API first (OpenAI-compatible, supported by many HF models)
         console.log(`🔍 HuggingFace: trying Messages API for model=${model}`);
         try {
-            const hfResponse = await fetch(
+            const hfResponse = await fetchWithTimeout(
                 `https://api-inference.huggingface.co/models/${model}/v1/chat/completions`,
                 {
                     method: 'POST',
@@ -609,7 +635,7 @@ async function callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperatur
 
         // Fallback: use text-generation endpoint
         console.log('🔄 HF: falling back to text-generation endpoint');
-        const fallbackResponse = await fetch(
+        const fallbackResponse = await fetchWithTimeout(
             `https://api-inference.huggingface.co/models/${model}`,
             {
                 method: 'POST',
