@@ -1,16 +1,26 @@
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-super-secret-jwt-key-change-in-production';
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET && process.env.NODE_ENV === 'production') {
+    console.error(
+        'FATAL: JWT_SECRET environment variable is not set. Server cannot start securely.'
+    );
+    process.exit(1);
+}
+if (!JWT_SECRET) {
+    console.warn('⚠️  JWT_SECRET not set — using insecure fallback for local development only.');
+}
+const EFFECTIVE_JWT_SECRET = JWT_SECRET || 'dev-only-insecure-fallback-do-not-use-in-production';
 
 export const generateToken = (user) => {
-    return jwt.sign({ id: user.id, email: user.email, role: user.role }, JWT_SECRET, {
+    return jwt.sign({ id: user.id, email: user.email, role: user.role }, EFFECTIVE_JWT_SECRET, {
         expiresIn: '24h',
     });
 };
 
 export const verifyToken = (token) => {
     try {
-        return jwt.verify(token, JWT_SECRET);
+        return jwt.verify(token, EFFECTIVE_JWT_SECRET);
     } catch {
         return null;
     }
@@ -30,6 +40,7 @@ export const PERMISSIONS = {
     PAYMENTS_REFUND: 'payments:refund',
     ADMIN_MANAGE: 'admin:manage',
     SETTINGS_MANAGE: 'settings:manage',
+    BOOKINGS_MANAGE: 'bookings:manage',
 };
 
 /**
@@ -40,6 +51,7 @@ const ROLE_PERMISSIONS = {
     admin: [
         PERMISSIONS.BOOKINGS_VIEW,
         PERMISSIONS.BOOKINGS_EDIT,
+        PERMISSIONS.BOOKINGS_MANAGE,
         PERMISSIONS.SERVICES_MANAGE,
         PERMISSIONS.STAFF_MANAGE,
         PERMISSIONS.NEWS_MANAGE,

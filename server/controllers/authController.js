@@ -1,6 +1,18 @@
 import bcrypt from 'bcryptjs';
 import db from '../config/database.js';
-import { generateToken } from '../middleware/auth.js';
+import { generateToken, verifyToken } from '../middleware/auth.js';
+
+/**
+ * Validate password strength.
+ * Returns null if valid, or an error message string.
+ */
+function validatePassword(password) {
+    if (!password || password.length < 12) return 'Password must be at least 12 characters';
+    if (!/[A-Z]/.test(password)) return 'Password must contain an uppercase letter';
+    if (!/[a-z]/.test(password)) return 'Password must contain a lowercase letter';
+    if (!/[0-9]/.test(password)) return 'Password must contain a number';
+    return null;
+}
 
 /**
  * Admin login
@@ -11,10 +23,15 @@ export const login = async (req, res) => {
         const { email, password } = req.body;
 
         if (!email || !password) {
-            return res.status(400).json({ success: false, error: 'Email and password are required' });
+            return res
+                .status(400)
+                .json({ success: false, error: 'Email and password are required' });
         }
 
-        const { rows } = await db.query('SELECT * FROM admin_users WHERE email = $1 AND is_active = 1', [email]);
+        const { rows } = await db.query(
+            'SELECT * FROM admin_users WHERE email = $1 AND is_active = 1',
+            [email]
+        );
         const user = rows[0];
 
         if (!user) {
@@ -29,7 +46,9 @@ export const login = async (req, res) => {
 
         // Update last login (non-critical)
         try {
-            await db.query('UPDATE admin_users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [user.id]);
+            await db.query('UPDATE admin_users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [
+                user.id,
+            ]);
         } catch (updateError) {
             console.warn('Failed to update last_login:', updateError.message);
         }
@@ -44,9 +63,9 @@ export const login = async (req, res) => {
                     id: user.id,
                     email: user.email,
                     name: user.name,
-                    role: user.role
-                }
-            }
+                    role: user.role,
+                },
+            },
         });
     } catch (error) {
         console.error('Login error:', error);
@@ -63,11 +82,46 @@ export const register = async (req, res) => {
         const { email, password, name, role = 'admin' } = req.body;
 
         if (!email || !password || !name) {
-            return res.status(400).json({ success: false, error: 'Email, password, and name are required' });
+            return res
+                .status(400)
+                .json({ success: false, error: 'Email, password, and name are required' });
         }
 
+        // Password strength check
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            return res.status(400).json({ success: false, error: passwordError });
+        }
+
+        // Only allow public registration when no admin users exist (first-time setup).
+        // Subsequent registrations require an authenticated admin/superadmin.
+        const { rows: countRows } = await db.query('SELECT COUNT(*) as count FROM admin_users');
+        const adminCount = parseInt(countRows[0].count);
+
+        if (adminCount > 0) {
+            const authHeader = req.headers.authorization;
+            if (!authHeader || !authHeader.startsWith('Bearer ')) {
+                return res
+                    .status(403)
+                    .json({ success: false, error: 'Registration requires admin authentication' });
+            }
+            const decoded = verifyToken(authHeader.split(' ')[1]);
+            if (!decoded || (decoded.role !== 'admin' && decoded.role !== 'superadmin')) {
+                return res
+                    .status(403)
+                    .json({ success: false, error: 'Only admins can register new users' });
+            }
+        }
+
+        // Restrict allowed roles
+        const allowedRoles = ['admin', 'staff'];
+        const safeRole = allowedRoles.includes(role) ? role : 'staff';
+
         // Check if email already exists
-        const { rows: existingRows } = await db.query('SELECT id FROM admin_users WHERE email = $1', [email]);
+        const { rows: existingRows } = await db.query(
+            'SELECT id FROM admin_users WHERE email = $1',
+            [email]
+        );
         if (existingRows[0]) {
             return res.status(400).json({ success: false, error: 'Email already registered' });
         }
@@ -76,7 +130,7 @@ export const register = async (req, res) => {
 
         const { rows: insertRows } = await db.query(
             'INSERT INTO admin_users (email, password_hash, name, role) VALUES ($1, $2, $3, $4) RETURNING id, email, name, role',
-            [email, password_hash, name, role]
+            [email, password_hash, name, safeRole]
         );
 
         const newUser = insertRows[0];
@@ -84,7 +138,7 @@ export const register = async (req, res) => {
 
         res.status(201).json({
             success: true,
-            data: { token, user: newUser }
+            data: { token, user: newUser },
         });
     } catch (error) {
         console.error('Registration error:', error);
@@ -124,7 +178,14 @@ export const changePassword = async (req, res) => {
         const { current_password, new_password } = req.body;
 
         if (!current_password || !new_password) {
-            return res.status(400).json({ success: false, error: 'Current and new password are required' });
+            return res
+                .status(400)
+                .json({ success: false, error: 'Current and new password are required' });
+        }
+
+        const passwordError = validatePassword(new_password);
+        if (passwordError) {
+            return res.status(400).json({ success: false, error: passwordError });
         }
 
         const { rows } = await db.query('SELECT * FROM admin_users WHERE id = $1', [req.user.id]);
@@ -136,7 +197,10 @@ export const changePassword = async (req, res) => {
         }
 
         const new_hash = await bcrypt.hash(new_password, 12);
-        await db.query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [new_hash, req.user.id]);
+        await db.query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [
+            new_hash,
+            req.user.id,
+        ]);
 
         res.json({ success: true, message: 'Password updated successfully' });
     } catch (error) {

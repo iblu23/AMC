@@ -370,6 +370,7 @@ class AdminApiService {
 
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
         const headers: Record<string, string> = {
+            'X-Requested-With': 'XMLHttpRequest',
             ...(options.headers as Record<string, string>),
         };
 

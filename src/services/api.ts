@@ -53,6 +53,7 @@ class ApiService {
             ...options,
             headers: {
                 'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
                 ...options.headers,
             },
         };

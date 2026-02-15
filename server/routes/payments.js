@@ -1,6 +1,12 @@
 import express from 'express';
 import * as paymentsController from '../controllers/paymentsController.js';
-import { authMiddleware, publicRoute, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
+import {
+    authMiddleware,
+    publicRoute,
+    grant,
+    PERMISSIONS,
+    enforceAuth,
+} from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -14,11 +20,16 @@ const authorizeRefundPayment = [authMiddleware, grant(PERMISSIONS.PAYMENTS_REFUN
 const authorizeGetPaymentStatus = publicRoute;
 
 // POST /api/payments/create-intent - Create payment intent for booking
-router.post('/create-intent', authorizeCreatePaymentIntent, enforceAuth, paymentsController.createPaymentIntent);
+router.post(
+    '/create-intent',
+    authorizeCreatePaymentIntent,
+    enforceAuth,
+    paymentsController.createPaymentIntent
+);
 
 // POST /api/payments/webhook - Stripe webhook handler
-// Note: ensure raw body is handled if needed
-router.post('/webhook', authorizeWebhook, enforceAuth, express.raw({ type: 'application/json' }), paymentsController.handleWebhook);
+// Raw body parsing is handled in server/index.js BEFORE express.json()
+router.post('/webhook', authorizeWebhook, enforceAuth, paymentsController.handleWebhook);
 
 // POST /api/payments/confirm - Confirm payment (called after Stripe.js confirms)
 router.post('/confirm', authorizeConfirmPayment, enforceAuth, paymentsController.confirmPayment);
@@ -27,6 +38,11 @@ router.post('/confirm', authorizeConfirmPayment, enforceAuth, paymentsController
 router.post('/refund', authorizeRefundPayment, enforceAuth, paymentsController.refundPayment);
 
 // GET /api/payments/:booking_id - Get payment status for booking
-router.get('/:booking_id', authorizeGetPaymentStatus, enforceAuth, paymentsController.getPaymentStatus);
+router.get(
+    '/:booking_id',
+    authorizeGetPaymentStatus,
+    enforceAuth,
+    paymentsController.getPaymentStatus
+);
 
 export default router;

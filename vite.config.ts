@@ -49,7 +49,7 @@ export default defineConfig({
                 ecma: 2020, // ES2020 for better compatibility
                 dead_code: true,
                 unused: true,
-                pure_funcs: ['console.log', 'console.info', 'console.debug'],
+                pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn'],
                 pure_getters: true,
                 unsafe_arrows: false,
                 unsafe_methods: false,

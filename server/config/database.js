@@ -96,6 +96,7 @@ async function isSchemaReady(client) {
 export async function initializeDatabase() {
     const client = await pool.connect();
     try {
+        await client.query('BEGIN');
         const schemaExists = await isSchemaReady(client);
 
         if (schemaExists) {
@@ -658,17 +659,23 @@ export async function initializeDatabase() {
             console.log('Default site settings seeded');
         }
 
-        // Seed default admin user if empty
+        // Seed default admin user if empty (development only)
         const adminCount = (await client.query('SELECT COUNT(*) as count FROM admin_users')).rows[0]
             .count;
         if (parseInt(adminCount) === 0) {
-            console.log('Seeding default admin user...');
-            const hashedPassword = await bcrypt.hash('admin123', 10);
-            await client.query(
-                'INSERT INTO admin_users (email, password_hash, name, role) VALUES ($1, $2, $3, $4)',
-                ['admin@amc.com', hashedPassword, 'Admin User', 'admin']
-            );
-            console.log('Default admin user seeded: admin@amc.com / admin123');
+            if (isVercel || process.env.NODE_ENV === 'production') {
+                console.warn(
+                    '⚠️  No admin users found. Use POST /api/auth/register to create the first admin account.'
+                );
+            } else {
+                console.log('Seeding default admin user for development...');
+                const hashedPassword = await bcrypt.hash('admin123', 10);
+                await client.query(
+                    'INSERT INTO admin_users (email, password_hash, name, role) VALUES ($1, $2, $3, $4)',
+                    ['admin@amc.com', hashedPassword, 'Admin User', 'admin']
+                );
+                console.log('Default admin user seeded (dev only): admin@amc.com / admin123');
+            }
         }
 
         // ── Content seeding from content-seed.json ──
@@ -849,8 +856,11 @@ export async function initializeDatabase() {
         } catch (seedErr) {
             console.error('Content seeding error:', seedErr.message);
         }
+        await client.query('COMMIT');
     } catch (error) {
+        await client.query('ROLLBACK').catch(() => {});
         console.error('Database initialization/seeding error:', error.message);
+        throw error;
     } finally {
         client.release();
     }

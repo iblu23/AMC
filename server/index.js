@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url';
 // Route imports
 import apiRoutes from './routes/api.js';
 import { publicRoute, enforceAuth } from './middleware/auth.js';
+import { csrfProtection } from './middleware/csrf.js';
 import { initializeDatabase } from './config/database.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -25,6 +26,39 @@ app.use(
     helmet({
         crossOriginResourcePolicy: { policy: 'cross-origin' },
         crossOriginEmbedderPolicy: false,
+        contentSecurityPolicy: {
+            directives: {
+                defaultSrc: ["'self'"],
+                scriptSrc: [
+                    "'self'",
+                    "'unsafe-inline'",
+                    'https://js.stripe.com',
+                    'https://newassets.hcaptcha.com',
+                    'https://hcaptcha.com',
+                ],
+                styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+                imgSrc: [
+                    "'self'",
+                    'data:',
+                    'blob:',
+                    'https://*.vercel-storage.com',
+                    'https://*.public.blob.vercel-storage.com',
+                ],
+                fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+                connectSrc: [
+                    "'self'",
+                    'https://api.stripe.com',
+                    'https://*.sentry.io',
+                    'https://*.ingest.sentry.io',
+                ],
+                frameSrc: [
+                    "'self'",
+                    'https://js.stripe.com',
+                    'https://newassets.hcaptcha.com',
+                    'https://hcaptcha.com',
+                ],
+            },
+        },
     })
 );
 app.use(
@@ -57,8 +91,12 @@ app.use(
                 return callback(null, true);
             }
 
-            // Allow any Vercel preview deployment
-            if (/\.vercel\.app$/.test(origin)) {
+            // Allow project-specific Vercel preview deployments only
+            if (
+                /^https:\/\/(amc-vision|artmedicalcenter-vision)[a-z0-9-]*\.vercel\.app$/.test(
+                    origin
+                )
+            ) {
                 return callback(null, true);
             }
 
@@ -69,7 +107,7 @@ app.use(
         },
         credentials: true,
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-        allowedHeaders: ['Content-Type', 'Authorization'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     })
 );
 
@@ -81,13 +119,15 @@ const limiter = rateLimit({
 });
 app.use('/api', limiter);
 
+// Stripe webhook needs raw body BEFORE json parsing for signature verification
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
+
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Serve uploaded files
-app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads')));
-app.use('/media', express.static(path.join(__dirname, '..', 'public', 'media')));
+// CSRF protection for mutation requests
+app.use('/api', csrfProtection);
 
 // Request logging middleware
 app.use((req, res, next) => {
@@ -100,7 +140,6 @@ app.use((req, res, next) => {
 // Database initialization gate — ensures DB is ready before handling requests
 let dbInitPromise = null;
 let dbReady = false;
-let dbInitError = null;
 
 function ensureDbReady() {
     if (!dbInitPromise) {
@@ -111,10 +150,7 @@ function ensureDbReady() {
             })
             .catch((err) => {
                 console.error('Failed to initialize database:', err.message, err.stack);
-                dbInitError = err.message;
-                // Mark as ready anyway so the server doesn't hang — routes will
-                // return their own DB errors if the connection is truly broken.
-                dbReady = true;
+                // Do NOT mark as ready — requests will get 503 until DB is available
             });
     }
     return dbInitPromise;
@@ -124,6 +160,12 @@ function ensureDbReady() {
 app.use(async (req, res, next) => {
     if (!dbReady) {
         await ensureDbReady();
+    }
+    if (!dbReady) {
+        return res.status(503).json({
+            success: false,
+            error: 'Service temporarily unavailable — database initialization failed',
+        });
     }
     next();
 });
@@ -136,6 +178,7 @@ app.use('/images', express.static(path.join(__dirname, '..', 'public', 'images')
 app.use('/icons', express.static(path.join(__dirname, '..', 'public', 'icons')));
 app.use('/uploads', express.static(path.join(__dirname, '..', 'public', 'uploads')));
 app.use('/media', express.static(path.join(__dirname, '..', 'public', 'media')));
+app.use('/fonts', express.static(path.join(__dirname, '..', 'public', 'fonts')));
 
 // If a production build exists, serve it as static files and fall back to index.html
 const distPath = path.join(__dirname, '..', 'dist');
@@ -157,15 +200,11 @@ if (fs.existsSync(distPath)) {
     });
 }
 
-// Health check endpoint (explicitly public)
+// Health check endpoint (explicitly public, no sensitive info)
 app.get('/health', (req, res) => {
     res.json({
-        status: 'ok',
+        status: dbReady ? 'ok' : 'degraded',
         timestamp: new Date().toISOString(),
-        dbReady,
-        dbInitError: dbInitError || null,
-        hasDbUrl: !!process.env.DATABASE_URL,
-        isVercel: !!process.env.VERCEL,
     });
 });
 

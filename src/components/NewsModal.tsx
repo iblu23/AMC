@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, X } from 'lucide-react';
+import { sanitizeHtml } from '../utils/sanitize';
 import type { NewsArticlePublic } from '../hooks/useNews';
 
 interface NewsModalProps {
@@ -41,7 +42,11 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                             <div className="flex items-center gap-2 text-xs font-normal text-primary uppercase tracking-widest mb-6">
                                 <Calendar size={14} />
                                 {article.published_at
-                                    ? new Date(article.published_at).toLocaleDateString('pl-PL', { day: '2-digit', month: 'short', year: 'numeric' })
+                                    ? new Date(article.published_at).toLocaleDateString('pl-PL', {
+                                          day: '2-digit',
+                                          month: 'short',
+                                          year: 'numeric',
+                                      })
                                     : ''}
                             </div>
                             <h2 className="font-script text-3xl font-semibold mb-6 leading-tight">
@@ -56,7 +61,9 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                 <div className="mt-8 pt-8 border-t border-primary/10">
                                     <div
                                         className="text-slate-600 dark:text-slate-400"
-                                        dangerouslySetInnerHTML={{ __html: article.content }}
+                                        dangerouslySetInnerHTML={{
+                                            __html: sanitizeHtml(article.content),
+                                        }}
                                     />
                                 </div>
                             </div>
