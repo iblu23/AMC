@@ -336,32 +336,41 @@ export interface ChatbotStatus {
 
 export interface ChatbotMessage {
     role: 'user' | 'assistant';
-    content: string;
 }
 
 export interface ChatbotConfig {
     enabled: boolean;
+    provider: 'openai' | 'gemini' | 'huggingface';
     model: string;
     systemPrompt: string;
     maxTokens: number;
     temperature: number;
     welcomeMessage: string;
-    hasApiKey: boolean;
+    hasOpenAIKey?: boolean;
+    hasGeminiKey?: boolean;
+    hasHuggingFaceKey?: boolean;
     openaiApiKey?: string;
+    geminiApiKey?: string;
+    huggingfaceApiKey?: string;
+    geminiMemoryEnabled?: boolean;
 }
 
 export interface ChatbotConfigUpdate {
     enabled: boolean;
-    openaiApiKey: string;
+    provider?: 'openai' | 'gemini' | 'huggingface';
+    openaiApiKey?: string;
+    geminiApiKey?: string;
+    huggingfaceApiKey?: string;
     model: string;
     systemPrompt: string;
     maxTokens: number;
     temperature: number;
     welcomeMessage: string;
-    clinicHours: string;
-    clinicAddress: string;
-    clinicPhone: string;
-    clinicEmail: string;
+    geminiMemoryEnabled?: boolean;
+    clinicHours?: string;
+    clinicAddress?: string;
+    clinicPhone?: string;
+    clinicEmail?: string;
 }
 
 export interface ChatbotConversation {

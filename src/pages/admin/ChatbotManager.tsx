@@ -38,10 +38,24 @@ Important rules:
 7. Respond in the same language the user writes in. If they write in Polish, respond in Polish. If in English, respond in English.
 8. Maintain a warm, luxury brand tone consistent with a premium medical aesthetics clinic.`;
 
-const MODELS = [
+const OPENAI_MODELS = [
     { value: 'gpt-4o-mini', label: 'GPT-4o Mini (Fast & Cost-effective)' },
     { value: 'gpt-4o', label: 'GPT-4o (Best Quality)' },
     { value: 'gpt-3.5-turbo', label: 'GPT-3.5 Turbo (Legacy)' },
+];
+
+const GEMINI_MODELS = [
+    { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fast & Efficient)' },
+    { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Best Quality)' },
+    { value: 'gemini-1.0-pro', label: 'Gemini 1.0 Pro (Legacy)' },
+];
+
+const HUGGINGFACE_MODELS = [
+    { value: 'mistralai/Mistral-7B-Instruct-v0.3', label: 'Mistral 7B Instruct (Fast)' },
+    { value: 'meta-llama/Meta-Llama-3.1-8B-Instruct', label: 'Llama 3.1 8B Instruct' },
+    { value: 'microsoft/Phi-3-mini-4k-instruct', label: 'Phi-3 Mini 4K Instruct' },
+    { value: 'HuggingFaceH4/zephyr-7b-beta', label: 'Zephyr 7B Beta' },
+    { value: 'google/gemma-2-9b-it', label: 'Gemma 2 9B IT' },
 ];
 
 export default function ChatbotManager() {
@@ -51,8 +65,12 @@ export default function ChatbotManager() {
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
         null
     );
-    const [showApiKey, setShowApiKey] = useState(false);
-    const [apiKeyInput, setApiKeyInput] = useState('');
+    const [showOpenAIKey, setShowOpenAIKey] = useState(false);
+    const [showGeminiKey, setShowGeminiKey] = useState(false);
+    const [showHuggingFaceKey, setShowHuggingFaceKey] = useState(false);
+    const [openaiApiKeyInput, setOpenaiApiKeyInput] = useState('');
+    const [geminiApiKeyInput, setGeminiApiKeyInput] = useState('');
+    const [huggingfaceApiKeyInput, setHuggingfaceApiKeyInput] = useState('');
     const [showPrompt, setShowPrompt] = useState(false);
     const [showConversations, setShowConversations] = useState(false);
     const [conversations, setConversations] = useState<ChatbotConversation[]>([]);
@@ -66,6 +84,8 @@ export default function ChatbotManager() {
 
     // Editable config fields
     const [enabled, setEnabled] = useState(false);
+    const [provider, setProvider] = useState<'openai' | 'gemini' | 'huggingface'>('openai');
+    const [geminiMemoryEnabled, setGeminiMemoryEnabled] = useState(false);
     const [model, setModel] = useState('gpt-4o-mini');
     const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
     const [maxTokens, setMaxTokens] = useState(500);
@@ -82,7 +102,9 @@ export default function ChatbotManager() {
                 const c = response.data;
                 setConfig(c);
                 setEnabled(c.enabled);
+                setProvider(c.provider || 'openai');
                 setModel(c.model);
+                setGeminiMemoryEnabled(c.geminiMemoryEnabled || false);
                 setSystemPrompt(c.systemPrompt);
                 setMaxTokens(c.maxTokens);
                 setTemperature(c.temperature);
@@ -107,26 +129,36 @@ export default function ChatbotManager() {
 
             const updateData: Record<string, unknown> = {
                 enabled,
+                provider,
                 model,
                 systemPrompt,
                 maxTokens,
                 temperature,
                 welcomeMessage,
+                geminiMemoryEnabled,
                 clinicHours,
                 clinicAddress,
                 clinicPhone,
                 clinicEmail,
             };
 
-            // Only send API key if user entered a new one
-            if (apiKeyInput.trim()) {
-                updateData.openaiApiKey = apiKeyInput.trim();
+            // Only send API keys if user entered new ones
+            if (openaiApiKeyInput.trim()) {
+                updateData.openaiApiKey = openaiApiKeyInput.trim();
+            }
+            if (geminiApiKeyInput.trim()) {
+                updateData.geminiApiKey = geminiApiKeyInput.trim();
+            }
+            if (huggingfaceApiKeyInput.trim()) {
+                updateData.huggingfaceApiKey = huggingfaceApiKeyInput.trim();
             }
 
             const response = await adminApi.updateChatbotConfig(updateData);
             if (response.data) {
                 setConfig(response.data);
-                setApiKeyInput('');
+                setOpenaiApiKeyInput('');
+                setGeminiApiKeyInput('');
+                setHuggingfaceApiKeyInput('');
                 setMessage({ type: 'success', text: 'Chatbot configuration saved successfully' });
             }
         } catch (error) {
@@ -236,10 +268,20 @@ export default function ChatbotManager() {
                         />
                     </button>
                 </div>
-                {!config?.hasApiKey && !apiKeyInput && (
+                {((provider === 'openai' && !config?.hasOpenAIKey && !openaiApiKeyInput) ||
+                    (provider === 'gemini' && !config?.hasGeminiKey && !geminiApiKeyInput) ||
+                    (provider === 'huggingface' &&
+                        !config?.hasHuggingFaceKey &&
+                        !huggingfaceApiKeyInput)) && (
                     <div className="mt-3 flex items-center gap-2 text-amber-600 text-sm bg-amber-50 p-3 rounded-lg">
                         <AlertCircle size={16} />
-                        No API key configured. The chatbot requires an OpenAI API key to function.
+                        No API key configured. The chatbot requires a{' '}
+                        {provider === 'openai'
+                            ? 'OpenAI'
+                            : provider === 'gemini'
+                              ? 'Google Gemini'
+                              : 'Hugging Face'}{' '}
+                        API key to function.
                     </div>
                 )}
             </div>
@@ -251,59 +293,263 @@ export default function ChatbotManager() {
                     <h2 className="text-lg font-semibold text-gray-900">API Configuration</h2>
                 </div>
 
-                {/* API Key */}
+                {/* Provider Selection */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        OpenAI API Key
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                        AI Provider
                     </label>
-                    <div className="relative">
-                        <input
-                            type={showApiKey ? 'text' : 'password'}
-                            value={apiKeyInput}
-                            onChange={(e) => setApiKeyInput(e.target.value)}
-                            placeholder={
-                                config?.hasApiKey
-                                    ? 'Key configured (enter new key to replace)'
-                                    : 'sk-...'
-                            }
-                            className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
-                        />
+                    <div className="grid grid-cols-3 gap-3">
                         <button
                             type="button"
-                            onClick={() => setShowApiKey(!showApiKey)}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            onClick={() => {
+                                setProvider('openai');
+                                setModel('gpt-4o-mini');
+                            }}
+                            className={`p-4 border-2 rounded-lg transition-all ${
+                                provider === 'openai'
+                                    ? 'border-purple-500 bg-purple-50'
+                                    : 'border-gray-200 hover:border-gray-300'
+                            }`}
                         >
-                            {showApiKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                            <div className="font-semibold text-gray-900 text-sm">OpenAI</div>
+                            <div className="text-xs text-gray-500 mt-1">GPT-4o, GPT-3.5</div>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setProvider('gemini');
+                                setModel('gemini-1.5-flash');
+                            }}
+                            className={`p-4 border-2 rounded-lg transition-all ${
+                                provider === 'gemini'
+                                    ? 'border-purple-500 bg-purple-50'
+                                    : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                        >
+                            <div className="font-semibold text-gray-900 text-sm">Google Gemini</div>
+                            <div className="text-xs text-gray-500 mt-1">Gemini 1.5 Flash, Pro</div>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setProvider('huggingface');
+                                setModel('mistralai/Mistral-7B-Instruct-v0.3');
+                            }}
+                            className={`p-4 border-2 rounded-lg transition-all ${
+                                provider === 'huggingface'
+                                    ? 'border-purple-500 bg-purple-50'
+                                    : 'border-gray-200 hover:border-gray-300'
+                            }`}
+                        >
+                            <div className="font-semibold text-gray-900 text-sm">Hugging Face</div>
+                            <div className="text-xs text-gray-500 mt-1">Mistral, Llama, Phi</div>
                         </button>
                     </div>
-                    <p className="text-xs text-gray-400 mt-1">
-                        Get your API key at{' '}
-                        <a
-                            href="https://platform.openai.com/api-keys"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-purple-500 hover:underline"
-                        >
-                            platform.openai.com
-                        </a>
-                        . The key is stored securely and never exposed to the frontend.
-                    </p>
                 </div>
+
+                {/* OpenAI API Key */}
+                {provider === 'openai' && (
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            OpenAI API Key
+                        </label>
+                        <div className="relative">
+                            <input
+                                type={showOpenAIKey ? 'text' : 'password'}
+                                value={openaiApiKeyInput}
+                                onChange={(e) => setOpenaiApiKeyInput(e.target.value)}
+                                placeholder={
+                                    config?.hasOpenAIKey
+                                        ? 'Key configured (enter new key to replace)'
+                                        : 'sk-...'
+                                }
+                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowOpenAIKey(!showOpenAIKey)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            >
+                                {showOpenAIKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                            Get your API key at{' '}
+                            <a
+                                href="https://platform.openai.com/api-keys"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-purple-500 hover:underline"
+                            >
+                                platform.openai.com
+                            </a>
+                            . The key is stored securely and never exposed to the frontend.
+                        </p>
+                    </div>
+                )}
+
+                {/* Gemini API Key */}
+                {provider === 'gemini' && (
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Google Gemini API Key
+                        </label>
+                        <div className="relative">
+                            <input
+                                type={showGeminiKey ? 'text' : 'password'}
+                                value={geminiApiKeyInput}
+                                onChange={(e) => setGeminiApiKeyInput(e.target.value)}
+                                placeholder={
+                                    config?.hasGeminiKey
+                                        ? 'Key configured (enter new key to replace)'
+                                        : 'AIza...'
+                                }
+                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowGeminiKey(!showGeminiKey)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            >
+                                {showGeminiKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                            Get your API key at{' '}
+                            <a
+                                href="https://aistudio.google.com/app/apikey"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-purple-500 hover:underline"
+                            >
+                                Google AI Studio
+                            </a>
+                            . The key is stored securely and never exposed to the frontend.
+                        </p>
+
+                        {/* Gemini DB Memory Toggle */}
+                        <div className="mt-4 flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                            <div>
+                                <div className="text-sm font-medium text-gray-800">
+                                    Persistent Memory
+                                </div>
+                                <div className="text-xs text-gray-500 mt-0.5">
+                                    Store conversation history in DB for cross-session memory
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setGeminiMemoryEnabled(!geminiMemoryEnabled)}
+                                className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors ${
+                                    geminiMemoryEnabled ? 'bg-blue-600' : 'bg-gray-300'
+                                }`}
+                            >
+                                <span
+                                    className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                                        geminiMemoryEnabled ? 'translate-x-5' : 'translate-x-1'
+                                    }`}
+                                />
+                            </button>
+                        </div>
+                    </div>
+                )}
+
+                {/* Hugging Face API Key */}
+                {provider === 'huggingface' && (
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Hugging Face API Token
+                        </label>
+                        <div className="relative">
+                            <input
+                                type={showHuggingFaceKey ? 'text' : 'password'}
+                                value={huggingfaceApiKeyInput}
+                                onChange={(e) => setHuggingfaceApiKeyInput(e.target.value)}
+                                placeholder={
+                                    config?.hasHuggingFaceKey
+                                        ? 'Token configured (enter new token to replace)'
+                                        : 'hf_...'
+                                }
+                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowHuggingFaceKey(!showHuggingFaceKey)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            >
+                                {showHuggingFaceKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                            Get your access token at{' '}
+                            <a
+                                href="https://huggingface.co/settings/tokens"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-purple-500 hover:underline"
+                            >
+                                huggingface.co/settings/tokens
+                            </a>
+                            . Requires a Pro or Enterprise subscription for some models. The token
+                            is stored securely.
+                        </p>
+                        <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-700">
+                            <strong>Note:</strong> Hugging Face Inference API uses open-source
+                            models hosted on HF infrastructure. Response quality varies by model.
+                            Mistral and Llama models offer the best instruction-following. You can
+                            also enter any valid HF model ID in the model field.
+                        </div>
+                    </div>
+                )}
 
                 {/* Model Selection */}
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">AI Model</label>
-                    <select
-                        value={model}
-                        onChange={(e) => setModel(e.target.value)}
-                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
-                    >
-                        {MODELS.map((m) => (
-                            <option key={m.value} value={m.value}>
-                                {m.label}
-                            </option>
-                        ))}
-                    </select>
+                    {provider === 'huggingface' ? (
+                        <div className="space-y-2">
+                            <select
+                                value={
+                                    HUGGINGFACE_MODELS.some((m) => m.value === model)
+                                        ? model
+                                        : '__custom__'
+                                }
+                                onChange={(e) => {
+                                    if (e.target.value !== '__custom__') setModel(e.target.value);
+                                }}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            >
+                                {HUGGINGFACE_MODELS.map((m) => (
+                                    <option key={m.value} value={m.value}>
+                                        {m.label}
+                                    </option>
+                                ))}
+                                {!HUGGINGFACE_MODELS.some((m) => m.value === model) && (
+                                    <option value="__custom__">Custom Model</option>
+                                )}
+                            </select>
+                            <input
+                                type="text"
+                                value={model}
+                                onChange={(e) => setModel(e.target.value)}
+                                placeholder="org/model-name (e.g., mistralai/Mistral-7B-Instruct-v0.3)"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-mono text-xs"
+                            />
+                            <p className="text-xs text-gray-400">
+                                Select a preset or enter any Hugging Face model ID directly.
+                            </p>
+                        </div>
+                    ) : (
+                        <select
+                            value={model}
+                            onChange={(e) => setModel(e.target.value)}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                        >
+                            {(provider === 'openai' ? OPENAI_MODELS : GEMINI_MODELS).map((m) => (
+                                <option key={m.value} value={m.value}>
+                                    {m.label}
+                                </option>
+                            ))}
+                        </select>
+                    )}
                 </div>
 
                 {/* Temperature & Max Tokens */}

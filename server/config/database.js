@@ -454,6 +454,15 @@ export async function initializeDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
 
+      -- Chatbot memory (persistent conversation memory for Gemini)
+      CREATE TABLE IF NOT EXISTS chatbot_memory (
+        id SERIAL PRIMARY KEY,
+        session_id TEXT NOT NULL DEFAULT 'default',
+        role TEXT NOT NULL CHECK(role IN ('user', 'assistant')),
+        content TEXT NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
       -- Specialties table (hero section specialty icons)
       CREATE TABLE IF NOT EXISTS specialties (
         id SERIAL PRIMARY KEY,
@@ -502,6 +511,8 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_patient_bookings_date ON patient_bookings(booking_date)',
             'CREATE INDEX IF NOT EXISTS idx_patient_communications_patient ON patient_communications(patient_id)',
             'CREATE INDEX IF NOT EXISTS idx_chatbot_conversations_created ON chatbot_conversations(created_at)',
+            'CREATE INDEX IF NOT EXISTS idx_chatbot_memory_session ON chatbot_memory(session_id)',
+            'CREATE INDEX IF NOT EXISTS idx_chatbot_memory_created ON chatbot_memory(session_id, created_at)',
         ];
 
         for (const idx of indexes) {

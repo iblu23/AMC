@@ -12,6 +12,7 @@ interface ChatMessage {
 
 interface ChatbotStatus {
     enabled: boolean;
+    provider?: 'openai' | 'gemini' | 'huggingface';
     welcomeMessage: string;
 }
 
@@ -21,6 +22,9 @@ export default function ChatWidget() {
     const [input, setInput] = useState('');
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<ChatbotStatus | null>(null);
+    const [sessionId] = useState(
+        () => `session_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
+    );
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -101,6 +105,7 @@ export default function ChatWidget() {
                 },
                 body: JSON.stringify({
                     message: trimmed,
+                    sessionId,
                     conversationHistory: updatedMessages.filter(
                         (m) => m.role === 'user' || m.role === 'assistant'
                     ),
@@ -168,7 +173,9 @@ export default function ChatWidget() {
                                         className={`w-1.5 h-1.5 rounded-full ${aiEnabled ? 'bg-emerald-400' : 'bg-amber-400'}`}
                                     />
                                     <p className="text-[11px] text-white/70">
-                                        {aiEnabled ? 'Online' : 'Art Medical Center'}
+                                        {aiEnabled
+                                            ? `Online${status?.provider === 'gemini' ? ' · Gemini' : status?.provider === 'huggingface' ? ' · HF' : ''}`
+                                            : 'Art Medical Center'}
                                     </p>
                                 </div>
                             </div>

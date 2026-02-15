@@ -191,12 +191,48 @@ async function getChatbotConfig() {
             "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
         );
         if (rows[0]) {
-            return JSON.parse(rows[0].setting_value);
+            const config = JSON.parse(rows[0].setting_value);
+            // Default to OpenAI for backward compatibility
+            if (!config.provider) {
+                config.provider = 'openai';
+            }
+            return config;
         }
     } catch (error) {
         console.error('Error fetching chatbot config:', error.message);
     }
     return null;
+}
+
+/**
+ * Load conversation memory from DB for Gemini persistent sessions
+ * Returns the last N messages for the given session
+ */
+async function loadGeminiMemory(sessionId, limit = 20) {
+    try {
+        const { rows } = await db.query(
+            'SELECT role, content FROM chatbot_memory WHERE session_id = $1 ORDER BY created_at DESC LIMIT $2',
+            [sessionId, limit]
+        );
+        return rows.reverse();
+    } catch (error) {
+        console.error('Error loading Gemini memory:', error.message);
+        return [];
+    }
+}
+
+/**
+ * Save a message to Gemini conversation memory in DB
+ */
+async function saveGeminiMemory(sessionId, role, content) {
+    try {
+        await db.query(
+            'INSERT INTO chatbot_memory (session_id, role, content) VALUES ($1, $2, $3)',
+            [sessionId, role, content.substring(0, 5000)]
+        );
+    } catch (error) {
+        console.error('Error saving Gemini memory:', error.message);
+    }
 }
 
 /**
@@ -219,11 +255,24 @@ export const sendMessage = async (req, res) => {
 
         // Get chatbot config
         const config = await getChatbotConfig();
-        const apiKey = config?.openaiApiKey || process.env.OPENAI_API_KEY;
-        const model = config?.model || 'gpt-4o-mini';
+        const provider = config?.provider || 'openai';
         const systemPrompt = config?.systemPrompt || DEFAULT_SYSTEM_PROMPT;
         const maxTokens = config?.maxTokens || 500;
         const temperature = config?.temperature ?? 0.7;
+
+        // Get API key based on provider
+        let apiKey;
+        let model;
+        if (provider === 'gemini') {
+            apiKey = config?.geminiApiKey || process.env.GEMINI_API_KEY;
+            model = config?.model || 'gemini-1.5-flash';
+        } else if (provider === 'huggingface') {
+            apiKey = config?.huggingfaceApiKey || process.env.HUGGINGFACE_API_KEY;
+            model = config?.model || 'mistralai/Mistral-7B-Instruct-v0.3';
+        } else {
+            apiKey = config?.openaiApiKey || process.env.OPENAI_API_KEY;
+            model = config?.model || 'gpt-4o-mini';
+        }
 
         if (!apiKey) {
             return res.status(503).json({
@@ -236,7 +285,7 @@ export const sendMessage = async (req, res) => {
         const clinicContext = await getClinicContext(message);
 
         // Build messages array
-        const messages = [
+        let messages = [
             {
                 role: 'system',
                 content:
@@ -264,51 +313,45 @@ export const sendMessage = async (req, res) => {
         // Add current user message
         messages.push({ role: 'user', content: message.trim() });
 
-        // Call OpenAI API
-        const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${apiKey}`,
-            },
-            body: JSON.stringify({
-                model,
-                messages,
-                max_tokens: maxTokens,
-                temperature,
-            }),
-        });
-
-        if (!openaiResponse.ok) {
-            const errorData = await openaiResponse.json().catch(() => ({}));
-            console.error('OpenAI API error:', openaiResponse.status, errorData);
-
-            if (openaiResponse.status === 401) {
-                return res.status(503).json({
-                    success: false,
-                    error: 'Chatbot API key is invalid. Please contact the administrator.',
-                });
+        // For Gemini with DB memory, load persistent history and merge
+        const sessionId = req.body.sessionId || 'default';
+        if (provider === 'gemini' && config?.geminiMemoryEnabled) {
+            const dbMemory = await loadGeminiMemory(sessionId);
+            // Merge DB memory before the conversation history (after system prompt)
+            if (dbMemory.length > 0) {
+                const systemMsg = messages.shift();
+                const memoryMsgs = dbMemory.map((m) => ({ role: m.role, content: m.content }));
+                messages = [systemMsg, ...memoryMsgs, ...messages.slice(0, -1)];
+                // Re-add the current user message at the end
+                messages.push({ role: 'user', content: message.trim() });
             }
-            if (openaiResponse.status === 429) {
-                return res.status(429).json({
-                    success: false,
-                    error: 'Too many requests. Please try again in a moment.',
-                });
-            }
+        }
 
+        // Call AI API based on provider
+        let reply;
+        if (provider === 'gemini') {
+            reply = await callGeminiAPI(apiKey, model, messages, maxTokens, temperature);
+        } else if (provider === 'huggingface') {
+            reply = await callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperature);
+        } else {
+            reply = await callOpenAIAPI(apiKey, model, messages, maxTokens, temperature);
+        }
+
+        if (!reply) {
             return res.status(502).json({
                 success: false,
                 error: 'Failed to get response from AI service.',
             });
         }
 
-        const aiData = await openaiResponse.json();
-        const reply =
-            aiData.choices?.[0]?.message?.content ||
-            'I apologize, I could not generate a response. Please try again.';
-
         // Log conversation for analytics (optional, non-blocking)
         logConversation(message, reply).catch(() => {});
+
+        // Save to Gemini DB memory if enabled
+        if (provider === 'gemini' && config?.geminiMemoryEnabled) {
+            saveGeminiMemory(sessionId, 'user', message.trim()).catch(() => {});
+            saveGeminiMemory(sessionId, 'assistant', reply.trim()).catch(() => {});
+        }
 
         res.json({
             success: true,
@@ -327,6 +370,192 @@ export const sendMessage = async (req, res) => {
 };
 
 /**
+ * Call OpenAI API
+ */
+async function callOpenAIAPI(apiKey, model, messages, maxTokens, temperature) {
+    try {
+        const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+                model,
+                messages,
+                max_tokens: maxTokens,
+                temperature,
+            }),
+        });
+
+        if (!openaiResponse.ok) {
+            const errorData = await openaiResponse.json().catch(() => ({}));
+            console.error('❌ OpenAI API error:', {
+                status: openaiResponse.status,
+                statusText: openaiResponse.statusText,
+                error: errorData,
+            });
+            throw new Error(`OpenAI API error: ${openaiResponse.status}`);
+        }
+
+        const aiData = await openaiResponse.json();
+        return aiData.choices?.[0]?.message?.content?.trim() || null;
+    } catch (error) {
+        console.error('OpenAI API call failed:', error);
+        return null;
+    }
+}
+
+/**
+ * Call Google Gemini API
+ */
+async function callGeminiAPI(apiKey, model, messages, maxTokens, temperature) {
+    try {
+        // Convert messages to Gemini format
+        const geminiContents = [];
+        let systemInstruction = '';
+
+        for (const msg of messages) {
+            if (msg.role === 'system') {
+                systemInstruction = msg.content;
+            } else if (msg.role === 'user') {
+                geminiContents.push({
+                    role: 'user',
+                    parts: [{ text: msg.content }],
+                });
+            } else if (msg.role === 'assistant') {
+                geminiContents.push({
+                    role: 'model',
+                    parts: [{ text: msg.content }],
+                });
+            }
+        }
+
+        const requestBody = {
+            contents: geminiContents,
+            generationConfig: {
+                temperature: temperature,
+                maxOutputTokens: maxTokens,
+            },
+        };
+
+        // Add system instruction if available (supported in Gemini 1.5+)
+        if (systemInstruction) {
+            requestBody.systemInstruction = {
+                parts: [{ text: systemInstruction }],
+            };
+        }
+
+        const geminiResponse = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestBody),
+            }
+        );
+
+        if (!geminiResponse.ok) {
+            const errorData = await geminiResponse.json().catch(() => ({}));
+            console.error('❌ Gemini API error:', {
+                status: geminiResponse.status,
+                statusText: geminiResponse.statusText,
+                error: errorData,
+            });
+            throw new Error(`Gemini API error: ${geminiResponse.status}`);
+        }
+
+        const aiData = await geminiResponse.json();
+        return aiData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+    } catch (error) {
+        console.error('Gemini API call failed:', error);
+        return null;
+    }
+}
+
+/**
+ * Call Hugging Face Inference API
+ */
+async function callHuggingFaceAPI(apiKey, model, messages, maxTokens, temperature) {
+    try {
+        // Build prompt from messages for instruction-tuned models
+        let prompt = '';
+        for (const msg of messages) {
+            if (msg.role === 'system') {
+                prompt += `<s>[INST] <<SYS>>\n${msg.content}\n<</SYS>>\n\n`;
+            } else if (msg.role === 'user') {
+                prompt += `${msg.content} [/INST]`;
+            } else if (msg.role === 'assistant') {
+                prompt += `${msg.content}</s><s>[INST] `;
+            }
+        }
+
+        // Try the Messages API first (OpenAI-compatible, supported by many HF models)
+        const hfResponse = await fetch(
+            `https://api-inference.huggingface.co/models/${model}/v1/chat/completions`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${apiKey}`,
+                },
+                body: JSON.stringify({
+                    model,
+                    messages,
+                    max_tokens: maxTokens,
+                    temperature,
+                }),
+            }
+        );
+
+        if (hfResponse.ok) {
+            const data = await hfResponse.json();
+            const reply = data.choices?.[0]?.message?.content?.trim();
+            if (reply) return reply;
+        }
+
+        // Fallback: use text-generation endpoint
+        console.log('HF Messages API failed, falling back to text-generation endpoint');
+        const fallbackResponse = await fetch(
+            `https://api-inference.huggingface.co/models/${model}`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${apiKey}`,
+                },
+                body: JSON.stringify({
+                    inputs: prompt,
+                    parameters: {
+                        max_new_tokens: maxTokens,
+                        temperature,
+                        return_full_text: false,
+                    },
+                }),
+            }
+        );
+
+        if (!fallbackResponse.ok) {
+            const errorData = await fallbackResponse.json().catch(() => ({}));
+            console.error('❌ Hugging Face API error:', {
+                status: fallbackResponse.status,
+                statusText: fallbackResponse.statusText,
+                error: errorData,
+            });
+            throw new Error(`Hugging Face API error: ${fallbackResponse.status}`);
+        }
+
+        const fallbackData = await fallbackResponse.json();
+        return fallbackData?.[0]?.generated_text?.trim() || null;
+    } catch (error) {
+        console.error('Hugging Face API call failed:', error);
+        return null;
+    }
+}
+
+/**
  * Log conversation to database for analytics
  */
 async function logConversation(userMessage, assistantReply) {
@@ -335,8 +564,11 @@ async function logConversation(userMessage, assistantReply) {
             'INSERT INTO chatbot_conversations (user_message, assistant_reply) VALUES ($1, $2)',
             [userMessage.substring(0, 2000), assistantReply.substring(0, 5000)]
         );
-    } catch {
-        // Non-critical — silently ignore
+        console.log('✅ Chatbot conversation logged to database');
+    } catch (error) {
+        console.error('❌ Failed to log chatbot conversation:', error.message);
+        console.error('   Table: chatbot_conversations');
+        console.error('   Error details:', error);
     }
 }
 
@@ -348,12 +580,24 @@ export const getConfig = async (req, res) => {
     try {
         const config = await getChatbotConfig();
         if (config) {
-            // Mask API key for security
+            // Mask API keys for security
             const masked = { ...config };
             if (masked.openaiApiKey) {
                 masked.openaiApiKey =
                     masked.openaiApiKey.substring(0, 7) + '...' + masked.openaiApiKey.slice(-4);
-                masked.hasApiKey = true;
+                masked.hasOpenAIKey = true;
+            }
+            if (masked.geminiApiKey) {
+                masked.geminiApiKey =
+                    masked.geminiApiKey.substring(0, 7) + '...' + masked.geminiApiKey.slice(-4);
+                masked.hasGeminiKey = true;
+            }
+            if (masked.huggingfaceApiKey) {
+                masked.huggingfaceApiKey =
+                    masked.huggingfaceApiKey.substring(0, 7) +
+                    '...' +
+                    masked.huggingfaceApiKey.slice(-4);
+                masked.hasHuggingFaceKey = true;
             }
             return res.json({ success: true, data: masked });
         }
@@ -362,13 +606,17 @@ export const getConfig = async (req, res) => {
             success: true,
             data: {
                 enabled: false,
+                provider: 'openai',
                 model: 'gpt-4o-mini',
                 systemPrompt: DEFAULT_SYSTEM_PROMPT,
                 maxTokens: 500,
                 temperature: 0.7,
                 welcomeMessage:
                     'Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?',
-                hasApiKey: false,
+                hasOpenAIKey: false,
+                hasGeminiKey: false,
+                hasHuggingFaceKey: false,
+                geminiMemoryEnabled: false,
             },
         });
     } catch (error) {
@@ -385,24 +633,31 @@ export const updateConfig = async (req, res) => {
     try {
         const {
             enabled,
+            provider,
             openaiApiKey,
+            geminiApiKey,
+            huggingfaceApiKey,
             model,
             systemPrompt,
             maxTokens,
             temperature,
             welcomeMessage,
+            geminiMemoryEnabled,
             clinicHours,
             clinicAddress,
             clinicPhone,
             clinicEmail,
         } = req.body;
 
-        // Get existing config to preserve API key if not provided
+        // Get existing config to preserve API keys if not provided
         const existingConfig = await getChatbotConfig();
 
         const config = {
             enabled: enabled ?? existingConfig?.enabled ?? false,
+            provider: provider || existingConfig?.provider || 'openai',
             openaiApiKey: openaiApiKey || existingConfig?.openaiApiKey || '',
+            geminiApiKey: geminiApiKey || existingConfig?.geminiApiKey || '',
+            huggingfaceApiKey: huggingfaceApiKey || existingConfig?.huggingfaceApiKey || '',
             model: model || existingConfig?.model || 'gpt-4o-mini',
             systemPrompt: systemPrompt || existingConfig?.systemPrompt || DEFAULT_SYSTEM_PROMPT,
             maxTokens: maxTokens || existingConfig?.maxTokens || 500,
@@ -411,6 +666,8 @@ export const updateConfig = async (req, res) => {
                 welcomeMessage ??
                 existingConfig?.welcomeMessage ??
                 'Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?',
+            geminiMemoryEnabled:
+                geminiMemoryEnabled ?? existingConfig?.geminiMemoryEnabled ?? false,
         };
 
         const value = JSON.stringify(config);
@@ -465,7 +722,19 @@ export const updateConfig = async (req, res) => {
         if (masked.openaiApiKey) {
             masked.openaiApiKey =
                 masked.openaiApiKey.substring(0, 7) + '...' + masked.openaiApiKey.slice(-4);
-            masked.hasApiKey = true;
+            masked.hasOpenAIKey = true;
+        }
+        if (masked.geminiApiKey) {
+            masked.geminiApiKey =
+                masked.geminiApiKey.substring(0, 7) + '...' + masked.geminiApiKey.slice(-4);
+            masked.hasGeminiKey = true;
+        }
+        if (masked.huggingfaceApiKey) {
+            masked.huggingfaceApiKey =
+                masked.huggingfaceApiKey.substring(0, 7) +
+                '...' +
+                masked.huggingfaceApiKey.slice(-4);
+            masked.hasHuggingFaceKey = true;
         }
 
         res.json({ success: true, data: masked, message: 'Chatbot configuration updated' });
@@ -530,12 +799,22 @@ export const clearConversations = async (req, res) => {
 export const getStatus = async (req, res) => {
     try {
         const config = await getChatbotConfig();
-        const hasKey = !!(config?.openaiApiKey || process.env.OPENAI_API_KEY);
+        const provider = config?.provider || 'openai';
+        let hasKey = false;
+
+        if (provider === 'gemini') {
+            hasKey = !!(config?.geminiApiKey || process.env.GEMINI_API_KEY);
+        } else if (provider === 'huggingface') {
+            hasKey = !!(config?.huggingfaceApiKey || process.env.HUGGINGFACE_API_KEY);
+        } else {
+            hasKey = !!(config?.openaiApiKey || process.env.OPENAI_API_KEY);
+        }
 
         res.json({
             success: true,
             data: {
                 enabled: config?.enabled && hasKey,
+                provider,
                 welcomeMessage:
                     config?.welcomeMessage ||
                     'Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?',
@@ -544,5 +823,24 @@ export const getStatus = async (req, res) => {
     } catch (error) {
         console.error('Error fetching chatbot status:', error);
         res.json({ success: true, data: { enabled: false } });
+    }
+};
+
+/**
+ * DELETE /api/chatbot/memory
+ * Admin-only — clear Gemini conversation memory
+ */
+export const clearMemory = async (req, res) => {
+    try {
+        const sessionId = req.query.sessionId;
+        if (sessionId) {
+            await db.query('DELETE FROM chatbot_memory WHERE session_id = $1', [sessionId]);
+        } else {
+            await db.query('DELETE FROM chatbot_memory');
+        }
+        res.json({ success: true, message: 'Conversation memory cleared' });
+    } catch (error) {
+        console.error('Error clearing memory:', error);
+        res.status(500).json({ success: false, error: 'Failed to clear conversation memory' });
     }
 };

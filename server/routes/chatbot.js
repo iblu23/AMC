@@ -12,12 +12,13 @@ import {
 const router = express.Router();
 
 // Stricter rate limit for chatbot messages (prevent abuse)
+// Reduced to 3 req/min to match OpenAI free tier limits
 const chatbotLimiter = rateLimit({
     windowMs: 1 * 60 * 1000, // 1 minute
-    max: 15, // 15 messages per minute per IP
+    max: 3, // 3 messages per minute per IP (matches OpenAI free tier)
     message: {
         success: false,
-        error: 'Too many messages. Please wait a moment before trying again.',
+        error: 'Too many messages. Please wait a moment before trying again. (Limit: 3 messages per minute)',
     },
 });
 
@@ -40,5 +41,6 @@ router.get('/config', authorizeAdmin, enforceAuth, chatbotController.getConfig);
 router.put('/config', authorizeAdmin, enforceAuth, chatbotController.updateConfig);
 router.get('/conversations', authorizeAdmin, enforceAuth, chatbotController.getConversations);
 router.delete('/conversations', authorizeAdmin, enforceAuth, chatbotController.clearConversations);
+router.delete('/memory', authorizeAdmin, enforceAuth, chatbotController.clearMemory);
 
 export default router;
