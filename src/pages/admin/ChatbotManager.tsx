@@ -45,9 +45,11 @@ const OPENAI_MODELS = [
 ];
 
 const GEMINI_MODELS = [
-    { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Fast & Efficient)' },
-    { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Best Quality)' },
-    { value: 'gemini-1.0-pro', label: 'Gemini 1.0 Pro (Legacy)' },
+    { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (Recommended - 10 RPM, 250 RPD)' },
+    { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (Best Quality - 5 RPM, 100 RPD)' },
+    { value: 'gemini-2.5-flash-lite', label: 'Gemini 2.5 Flash-Lite (Fastest - 15 RPM, 1000 RPD)' },
+    { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash (Legacy)' },
+    { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro (Legacy)' },
 ];
 
 const HUGGINGFACE_MODELS = [
@@ -337,7 +339,7 @@ export default function ChatbotManager() {
                             type="button"
                             onClick={() => {
                                 setProvider('gemini');
-                                setModel('gemini-1.5-flash');
+                                setModel('gemini-2.5-flash');
                             }}
                             className={`p-4 border-2 rounded-lg transition-all ${
                                 provider === 'gemini'
@@ -346,7 +348,9 @@ export default function ChatbotManager() {
                             }`}
                         >
                             <div className="font-semibold text-gray-900 text-sm">Google Gemini</div>
-                            <div className="text-xs text-gray-500 mt-1">Gemini 1.5 Flash, Pro</div>
+                            <div className="text-xs text-gray-500 mt-1">
+                                Free Tier - 2.5 Flash, Pro
+                            </div>
                         </button>
                         <button
                             type="button"
@@ -445,6 +449,32 @@ export default function ChatbotManager() {
                             </a>
                             . The key is stored securely and never exposed to the frontend.
                         </p>
+
+                        {/* Gemini Free Tier Info */}
+                        <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-700">
+                            <strong>✨ Free Tier Benefits (Feb 2026):</strong>
+                            <ul className="mt-1.5 ml-4 space-y-0.5 list-disc">
+                                <li>
+                                    <strong>No credit card required</strong> - Start using
+                                    immediately
+                                </li>
+                                <li>
+                                    <strong>1M token context window</strong> - 8x larger than GPT-4o
+                                </li>
+                                <li>
+                                    <strong>Flash:</strong> 10 requests/min, 250 requests/day
+                                    (recommended)
+                                </li>
+                                <li>
+                                    <strong>Pro:</strong> 5 requests/min, 100 requests/day (best
+                                    quality)
+                                </li>
+                                <li>
+                                    <strong>Flash-Lite:</strong> 15 requests/min, 1000 requests/day
+                                    (highest volume)
+                                </li>
+                            </ul>
+                        </div>
 
                         {/* Gemini DB Memory Toggle */}
                         <div className="mt-4 flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg">

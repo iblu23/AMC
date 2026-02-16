@@ -265,7 +265,7 @@ export const sendMessage = async (req, res) => {
         let model;
         if (provider === 'gemini') {
             apiKey = (config?.geminiApiKey || process.env.GEMINI_API_KEY || '').trim();
-            model = config?.model || 'gemini-1.5-flash';
+            model = config?.model || 'gemini-2.5-flash';
         } else if (provider === 'huggingface') {
             apiKey = (config?.huggingfaceApiKey || process.env.HUGGINGFACE_API_KEY || '').trim();
             model = config?.model || 'mistralai/Mistral-7B-Instruct-v0.3';
