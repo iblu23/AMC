@@ -5,9 +5,7 @@ import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
-import { useSpecialties } from '../hooks/useSpecialties';
 import PhotoGridCarousel from './PhotoGridCarousel';
-import LiquidClinicalIcon from './LiquidClinicalIcon';
 import FacialSilhouette from './FacialSilhouette';
 
 const TeamPhotosCarousel = memo(() => {
@@ -41,7 +39,7 @@ const TeamPhotosCarousel = memo(() => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, delay: 0.5, ease: 'easeOut' }}
-            className="mt-8 sm:mt-10 max-w-4xl mx-auto"
+            className="mt-8 sm:mt-10 w-full"
         >
             <p className="text-center text-xs uppercase tracking-[0.2em] text-primary font-medium mb-3">
                 {t('home.team.label')}
@@ -119,7 +117,6 @@ TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 const Hero = memo(() => {
     const { t } = useTranslation();
     const { isMobile } = usePerformanceMode();
-    const { specialties: specialtiesData, loading: specialtiesLoading } = useSpecialties();
 
     return (
         <section
@@ -155,7 +152,7 @@ const Hero = memo(() => {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-20">
                 <div className="text-center">
                     <motion.div
-                        className="relative group inline-block max-w-5xl mx-auto"
+                        className="relative group w-full"
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -264,75 +261,8 @@ const Hero = memo(() => {
                     </motion.div>
 
                     {/* Team Photos Carousel */}
-                    <div data-bp="hero-team-carousel" className="relative z-30">
+                    <div data-bp="hero-team-carousel" className="relative z-30 w-full">
                         <TeamPhotosCarousel />
-                    </div>
-
-                    {/* SVG Liquid Morph Filter */}
-                    <svg
-                        className="liquid-clinical-svg-filters absolute w-0 h-0"
-                        aria-hidden="true"
-                    >
-                        <defs>
-                            <filter id="liquid-morph-filter">
-                                <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
-                                <feColorMatrix
-                                    in="blur"
-                                    type="matrix"
-                                    values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9"
-                                    result="morph"
-                                />
-                                <feComposite in="SourceGraphic" in2="morph" operator="atop" />
-                            </filter>
-                        </defs>
-                    </svg>
-
-                    {/* Liquid Clinical Specialty Icons */}
-                    <div
-                        data-bp="hero-liquid-clinical"
-                        className="mt-12 sm:mt-16 relative max-w-6xl mx-auto z-30"
-                    >
-                        <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2">
-                            <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300">
-                                {specialtiesLoading ? (
-                                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-8 sm:gap-12 justify-items-center">
-                                        {Array.from({ length: 6 }).map((_, i) => (
-                                            <div
-                                                key={i}
-                                                className="flex flex-col items-center gap-3 animate-pulse"
-                                            >
-                                                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/10" />
-                                                <div className="h-3 w-16 rounded bg-primary/10" />
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : specialtiesData.length === 0 ? (
-                                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-8 sm:gap-12 justify-items-center">
-                                        {Array.from({ length: 6 }).map((_, i) => (
-                                            <div
-                                                key={i}
-                                                className="flex flex-col items-center gap-3 opacity-30"
-                                            >
-                                                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/10" />
-                                                <div className="h-3 w-16 rounded bg-primary/10" />
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-3 sm:grid-cols-6 gap-8 sm:gap-12 justify-items-center">
-                                        {specialtiesData.map((specialty, index) => (
-                                            <LiquidClinicalIcon
-                                                key={specialty.id}
-                                                image={specialty.image_url}
-                                                labelKey={specialty.label_key}
-                                                index={index}
-                                                totalCount={specialtiesData.length}
-                                            />
-                                        ))}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>

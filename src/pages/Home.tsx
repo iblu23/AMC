@@ -52,7 +52,7 @@ const Home = () => {
                     paddingBottom: 'var(--section-gap-gallery-procedures, 0)',
                 }}
             >
-                <div className="w-full max-w-none mx-auto px-[36px] sm:px-[52px] lg:px-[68px]">
+                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                     <div className="grid grid-cols-1 lg:grid-cols-[35%_65%] gap-6">
                         <div className="h-full">
                             <FeaturedGallery />
