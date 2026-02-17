@@ -135,68 +135,72 @@ const StaffPage = () => {
                         {/* Layer 3: Main panel */}
                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
                             <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                                {/* Layer 4: Interior Glass Panel */}
-                                <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/35 dark:bg-slate-900/35 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/43 dark:group-hover:bg-slate-900/43 transition-all duration-300 overflow-hidden">
-                                    <div className="relative z-10 space-y-3">
-                                        {/* Top decorative line */}
+                                {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
+                                <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
+                                    {/* Layer 5: Inner Glass Panel */}
+                                    <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
+                                        <div className="relative z-10 space-y-3">
+                                            {/* Top decorative line */}
+                                            <motion.div
+                                                className="h-[2px] w-20 mx-auto"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                                }}
+                                                initial={{ width: 0, opacity: 0 }}
+                                                animate={{ width: 80, opacity: 1 }}
+                                                transition={{ duration: 0.8, delay: 0.2 }}
+                                            />
+
+                                            <motion.h1 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center group-hover:scale-[1.02] transition-transform duration-300">
+                                                <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                    {introTitleSegments.map((segment, index) => (
+                                                        <span key={segment + index}>
+                                                            <span>{segment}</span>
+                                                            {index <
+                                                                introTitleSegments.length - 1 && (
+                                                                <span> </span>
+                                                            )}
+                                                        </span>
+                                                    ))}
+                                                </span>
+                                            </motion.h1>
+
+                                            <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
+                                                <span className="text-black font-bold drop-shadow-sm">
+                                                    {t('staff.subtitle')}
+                                                </span>
+                                            </motion.p>
+
+                                            {/* Bottom decorative line */}
+                                            <motion.div
+                                                className="h-[2px] w-20 mx-auto"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
+                                                }}
+                                                initial={{ width: 0, opacity: 0 }}
+                                                animate={{ width: 80, opacity: 1 }}
+                                                transition={{ duration: 0.8, delay: 0.3 }}
+                                            />
+                                        </div>
+
+                                        {/* Shimmer effect inside panel */}
                                         <motion.div
-                                            className="h-[2px] w-20 mx-auto"
+                                            className="absolute inset-0 pointer-events-none"
                                             style={{
                                                 background:
-                                                    'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                                    'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
                                             }}
-                                            initial={{ width: 0, opacity: 0 }}
-                                            animate={{ width: 80, opacity: 1 }}
-                                            transition={{ duration: 0.8, delay: 0.2 }}
-                                        />
-
-                                        <motion.h1 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center group-hover:scale-[1.02] transition-transform duration-300">
-                                            <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                                {introTitleSegments.map((segment, index) => (
-                                                    <span key={segment + index}>
-                                                        <span>{segment}</span>
-                                                        {index < introTitleSegments.length - 1 && (
-                                                            <span> </span>
-                                                        )}
-                                                    </span>
-                                                ))}
-                                            </span>
-                                        </motion.h1>
-
-                                        <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
-                                            <span className="text-black font-bold drop-shadow-sm">
-                                                {t('staff.subtitle')}
-                                            </span>
-                                        </motion.p>
-
-                                        {/* Bottom decorative line */}
-                                        <motion.div
-                                            className="h-[2px] w-20 mx-auto"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
+                                            initial={{ x: '-100%' }}
+                                            animate={{ x: '200%' }}
+                                            transition={{
+                                                duration: 1.5,
+                                                delay: 0.5,
+                                                ease: 'easeInOut',
                                             }}
-                                            initial={{ width: 0, opacity: 0 }}
-                                            animate={{ width: 80, opacity: 1 }}
-                                            transition={{ duration: 0.8, delay: 0.3 }}
                                         />
                                     </div>
-
-                                    {/* Shimmer effect inside panel */}
-                                    <motion.div
-                                        className="absolute inset-0 pointer-events-none"
-                                        style={{
-                                            background:
-                                                'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
-                                        }}
-                                        initial={{ x: '-100%' }}
-                                        animate={{ x: '200%' }}
-                                        transition={{
-                                            duration: 1.5,
-                                            delay: 0.5,
-                                            ease: 'easeInOut',
-                                        }}
-                                    />
                                 </div>
                             </div>
                         </div>
