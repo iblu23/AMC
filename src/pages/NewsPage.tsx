@@ -97,7 +97,7 @@ const NewsPage = () => {
                                                     />
                                                 </motion.h1>
 
-                                                <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
+                                                <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center">
                                                     <span className="text-black font-bold drop-shadow-sm">
                                                         {t('news.pageSubtitle')}
                                                     </span>

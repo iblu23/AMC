@@ -107,7 +107,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             )}
                             <h2
                                 id="procedure-modal-title"
-                                className="font-script text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-tight pr-12 subpixel-antialiased tracking-wide"
+                                className="font-script text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-tight pr-12 tracking-wide"
                             >
                                 {selectedItem.title}
                             </h2>
@@ -148,12 +148,12 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                         <h3>O zabiegu</h3>
                                     </div>
                                     <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
-                                        <p className="text-lg text-primary font-normal mb-4 leading-relaxed subpixel-antialiased">
+                                        <p className="text-lg text-primary font-normal mb-4 leading-relaxed">
                                             {selectedItem.description}
                                         </p>
 
                                         {selectedItem.longDescription && (
-                                            <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line text-base sm:text-lg subpixel-antialiased">
+                                            <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line text-base sm:text-lg">
                                                 {selectedItem.longDescription}
                                             </div>
                                         )}

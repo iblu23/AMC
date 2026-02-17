@@ -67,11 +67,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     </button>
 
                     <div className="p-6 sm:p-10">
-                        <h2 className="font-script text-2xl sm:text-3xl font-semibold mb-4 text-slate-900 dark:text-white leading-tight pr-12 subpixel-antialiased tracking-wide">
+                        <h2 className="font-script text-2xl sm:text-3xl font-semibold mb-4 text-slate-900 dark:text-white leading-tight pr-12 tracking-wide">
                             {selectedItem.name}
                         </h2>
 
-                        <h3 className="font-script-italic text-xl sm:text-2xl font-medium mb-6 text-primary leading-tight subpixel-antialiased">
+                        <h3 className="font-script-italic text-xl sm:text-2xl font-medium mb-6 text-primary leading-tight">
                             {selectedItem.role}
                         </h3>
 
@@ -101,7 +101,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         ) : null}
 
                         <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
-                            <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line text-base sm:text-lg subpixel-antialiased">
+                            <div className="space-y-4 text-slate-700 dark:text-slate-200 leading-relaxed whitespace-pre-line text-base sm:text-lg">
                                 {selectedItem.bio}
                             </div>
                         </div>

@@ -117,7 +117,7 @@ const Testimonials = () => {
                                                 className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300"
                                             />
                                         </h3>
-                                        <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
+                                        <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center">
                                             <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
                                                 {t('testimonials.description')}
                                             </span>

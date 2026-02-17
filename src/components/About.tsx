@@ -26,7 +26,14 @@ const About = () => {
                     <div>
                         <div className="relative group mb-6 sm:mb-8">
                             {/* Layer 1: Glow effect */}
-                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                            <div
+                                className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                                    opacity: 'var(--glow-opacity, 0.35)',
+                                }}
+                            />
 
                             {/* Layer 2: Gradient border */}
                             <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -46,7 +53,7 @@ const About = () => {
                                                 }}
                                             />
 
-                                            <h2 className="font-sans text-xs sm:text-sm font-medium text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]">
+                                            <h2 className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]">
                                                 O Klinice
                                             </h2>
 

@@ -136,7 +136,7 @@
 
     html {
         scroll-behavior: smooth;
-        -webkit-font-smoothing: subpixel-antialiased;
+        -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
         font-variant-ligatures: common-ligatures;
@@ -437,6 +437,20 @@ button {
     -moz-osx-font-smoothing: grayscale;
 }
 
+/* Fix font rendering inside glassmorphic/backdrop-blur containers */
+.backdrop-blur-xl *,
+.backdrop-blur-lg *,
+.backdrop-blur-md *,
+[class*='backdrop-blur'] * {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
+}
+
 /* Fix for iOS Safari viewport units */
 .min-h-screen {
     min-height: 100vh;
@@ -493,14 +507,14 @@ button {
         text-rendering: optimizeLegibility;
     }
 
-    /* Prevent text blurriness during transforms in Chromium */
+    /* Maintain consistent antialiasing during transforms in Chromium */
     .panel-glass-hover,
     .btn-premium,
     .security-pillar-card,
     [class*='transform'],
     [class*='scale'],
     [class*='rotate'] {
-        -webkit-font-smoothing: subpixel-antialiased;
+        -webkit-font-smoothing: antialiased;
     }
 }
 

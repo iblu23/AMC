@@ -96,7 +96,7 @@ const ForPatients = memo(() => {
                                                     </span>
                                                 </motion.h1>
 
-                                                <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased text-center">
+                                                <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center">
                                                     <span className="text-black font-bold drop-shadow-sm">
                                                         {t('patients.subtitle')}
                                                     </span>
@@ -153,7 +153,7 @@ const ForPatients = memo(() => {
                             <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
                                 {item.icon}
                             </div>
-                            <h3 className="font-script text-xl font-medium text-primary mb-4 subpixel-antialiased uppercase tracking-wide">
+                            <h3 className="font-script text-xl font-medium text-primary mb-4 uppercase tracking-wide">
                                 {t(`patients.items.${item.key}.title`)}
                             </h3>
                             <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">

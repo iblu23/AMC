@@ -327,7 +327,7 @@ export default function Consultation() {
                                             </h1>
 
                                             {/* Subtitle */}
-                                            <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed subpixel-antialiased">
+                                            <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
                                                 <span className="text-black font-bold drop-shadow-sm">
                                                     {t('consultation.subtitle')}
                                                 </span>
