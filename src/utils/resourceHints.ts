@@ -15,6 +15,11 @@ interface ResourceHint {
  * Add preload hint for critical resources
  */
 export function preload(resource: ResourceHint): HTMLLinkElement {
+    const existing = document.head.querySelector<HTMLLinkElement>(
+        `link[rel="preload"][href="${resource.href}"]`
+    );
+    if (existing) return existing;
+
     const link = document.createElement('link');
     link.rel = 'preload';
     link.href = resource.href;

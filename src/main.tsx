@@ -7,6 +7,7 @@ import App from './App';
 import { queryClient } from './lib/queryClient';
 import { ThemeConfigProvider } from './contexts/ThemeConfigContext';
 import { FontSettingsProvider } from './contexts/FontSettingsContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import './index.css';
 import './i18n';
 // themeEnforcer removed — its MutationObserver was overwriting dynamic theme
@@ -15,11 +16,14 @@ import './i18n';
 import './utils/fontFix';
 import { initializePerformanceOptimizations } from './utils/fastLoadInit';
 
+// Enhanced React DevTools setup
+import('./utils/devTools').catch(console.warn);
+
 // Initialize fast loading optimizations
 initializePerformanceOptimizations({
-    criticalFonts: ['/fonts/Inter-Bold.ttf', '/fonts/Inter-Medium.ttf', '/fonts/Inter-Light.ttf'],
+    criticalFonts: [],
     enableResourceHints: true,
-    enableFontPreload: true,
+    enableFontPreload: false,
     enableImagePreload: true,
 });
 
@@ -52,13 +56,15 @@ if (!rootElement) throw new Error('Root element not found');
 
 ReactDOM.createRoot(rootElement).render(
     <React.StrictMode>
-        <QueryClientProvider client={queryClient}>
-            <ThemeConfigProvider>
-                <FontSettingsProvider>
-                    <App />
-                </FontSettingsProvider>
-            </ThemeConfigProvider>
-            {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
-        </QueryClientProvider>
+        <ErrorBoundary>
+            <QueryClientProvider client={queryClient}>
+                <ThemeConfigProvider>
+                    <FontSettingsProvider>
+                        <App />
+                    </FontSettingsProvider>
+                </ThemeConfigProvider>
+                {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
+            </QueryClientProvider>
+        </ErrorBoundary>
     </React.StrictMode>
 );
