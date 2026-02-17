@@ -66,7 +66,7 @@ interface ThemeConfigContextValue {
 const ThemeConfigContext = createContext<ThemeConfigContextValue | null>(null);
 
 // Bump this when stored themes must be invalidated (e.g. after fixing themeEnforcer bug)
-const THEME_STORAGE_VERSION = 3;
+const THEME_STORAGE_VERSION = 4;
 const THEME_STORAGE_VERSION_KEY = 'amc-theme-storage-version';
 
 function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
@@ -276,45 +276,55 @@ function injectCSSVariables(theme: ThemeConfig) {
     // Extended Palette — Comprehensive Beige Scale (Purple-White-Beige System)
     if (theme.extendedPalette) {
         const ep = theme.extendedPalette;
+        const safeHsl = (c: typeof ep.beigeRichest | undefined) =>
+            c ? hslToCssVar(c) : '0 0% 90%';
+        const safeRgb = (c: typeof ep.beigeRichest | undefined) => (c ? rgbStr(c) : '229,229,229');
+        const safeHex = (c: typeof ep.beigeRichest | undefined) => (c ? hslToHex(c) : '#e5e5e5');
 
         // HSL format for direct CSS usage
-        s.setProperty('--beige-richest', hslToCssVar(ep.beigeRichest));
-        s.setProperty('--beige-rich', hslToCssVar(ep.beigeRich));
-        s.setProperty('--beige-medium', hslToCssVar(ep.beigeMedium));
-        s.setProperty('--beige-light', hslToCssVar(ep.beigeLight));
-        s.setProperty('--beige-lightest', hslToCssVar(ep.beigeLightest));
-        s.setProperty('--beige-pearl', hslToCssVar(ep.beigePearl));
-        s.setProperty('--beige-plum', hslToCssVar(ep.beigePlum));
-        s.setProperty('--beige-orchid', hslToCssVar(ep.beigeOrchid));
-        s.setProperty('--beige-deep', hslToCssVar(ep.beigeDeep));
-        s.setProperty('--beige-dark', hslToCssVar(ep.beigeDark));
-        s.setProperty('--beige-ebony', hslToCssVar(ep.beigeEbony));
+        s.setProperty('--beige-richest', safeHsl(ep.beigeRichest));
+        s.setProperty('--beige-rich', safeHsl(ep.beigeRich));
+        s.setProperty('--beige-medium', safeHsl(ep.beigeMedium));
+        s.setProperty('--beige-light', safeHsl(ep.beigeLight));
+        s.setProperty('--beige-lightest', safeHsl(ep.beigeLightest));
+        s.setProperty('--beige-pearl', safeHsl(ep.beigePearl));
+        s.setProperty('--beige-iris', safeHsl(ep.beigeIris));
+        s.setProperty('--beige-cashmere', safeHsl(ep.beigeCashmere));
+        s.setProperty('--beige-plum', safeHsl(ep.beigePlum));
+        s.setProperty('--beige-orchid', safeHsl(ep.beigeOrchid));
+        s.setProperty('--beige-deep', safeHsl(ep.beigeDeep));
+        s.setProperty('--beige-dark', safeHsl(ep.beigeDark));
+        s.setProperty('--beige-ebony', safeHsl(ep.beigeEbony));
 
         // RGB format for Safari-compatible opacity modifiers
-        s.setProperty('--beige-richest-rgb', rgbStr(ep.beigeRichest));
-        s.setProperty('--beige-rich-rgb', rgbStr(ep.beigeRich));
-        s.setProperty('--beige-medium-rgb', rgbStr(ep.beigeMedium));
-        s.setProperty('--beige-light-rgb', rgbStr(ep.beigeLight));
-        s.setProperty('--beige-lightest-rgb', rgbStr(ep.beigeLightest));
-        s.setProperty('--beige-pearl-rgb', rgbStr(ep.beigePearl));
-        s.setProperty('--beige-plum-rgb', rgbStr(ep.beigePlum));
-        s.setProperty('--beige-orchid-rgb', rgbStr(ep.beigeOrchid));
-        s.setProperty('--beige-deep-rgb', rgbStr(ep.beigeDeep));
-        s.setProperty('--beige-dark-rgb', rgbStr(ep.beigeDark));
-        s.setProperty('--beige-ebony-rgb', rgbStr(ep.beigeEbony));
+        s.setProperty('--beige-richest-rgb', safeRgb(ep.beigeRichest));
+        s.setProperty('--beige-rich-rgb', safeRgb(ep.beigeRich));
+        s.setProperty('--beige-medium-rgb', safeRgb(ep.beigeMedium));
+        s.setProperty('--beige-light-rgb', safeRgb(ep.beigeLight));
+        s.setProperty('--beige-lightest-rgb', safeRgb(ep.beigeLightest));
+        s.setProperty('--beige-pearl-rgb', safeRgb(ep.beigePearl));
+        s.setProperty('--beige-iris-rgb', safeRgb(ep.beigeIris));
+        s.setProperty('--beige-cashmere-rgb', safeRgb(ep.beigeCashmere));
+        s.setProperty('--beige-plum-rgb', safeRgb(ep.beigePlum));
+        s.setProperty('--beige-orchid-rgb', safeRgb(ep.beigeOrchid));
+        s.setProperty('--beige-deep-rgb', safeRgb(ep.beigeDeep));
+        s.setProperty('--beige-dark-rgb', safeRgb(ep.beigeDark));
+        s.setProperty('--beige-ebony-rgb', safeRgb(ep.beigeEbony));
 
         // Hex format for gradients and inline styles
-        s.setProperty('--beige-richest-hex', hslToHex(ep.beigeRichest));
-        s.setProperty('--beige-rich-hex', hslToHex(ep.beigeRich));
-        s.setProperty('--beige-medium-hex', hslToHex(ep.beigeMedium));
-        s.setProperty('--beige-light-hex', hslToHex(ep.beigeLight));
-        s.setProperty('--beige-lightest-hex', hslToHex(ep.beigeLightest));
-        s.setProperty('--beige-pearl-hex', hslToHex(ep.beigePearl));
-        s.setProperty('--beige-plum-hex', hslToHex(ep.beigePlum));
-        s.setProperty('--beige-orchid-hex', hslToHex(ep.beigeOrchid));
-        s.setProperty('--beige-deep-hex', hslToHex(ep.beigeDeep));
-        s.setProperty('--beige-dark-hex', hslToHex(ep.beigeDark));
-        s.setProperty('--beige-ebony-hex', hslToHex(ep.beigeEbony));
+        s.setProperty('--beige-richest-hex', safeHex(ep.beigeRichest));
+        s.setProperty('--beige-rich-hex', safeHex(ep.beigeRich));
+        s.setProperty('--beige-medium-hex', safeHex(ep.beigeMedium));
+        s.setProperty('--beige-light-hex', safeHex(ep.beigeLight));
+        s.setProperty('--beige-lightest-hex', safeHex(ep.beigeLightest));
+        s.setProperty('--beige-pearl-hex', safeHex(ep.beigePearl));
+        s.setProperty('--beige-iris-hex', safeHex(ep.beigeIris));
+        s.setProperty('--beige-cashmere-hex', safeHex(ep.beigeCashmere));
+        s.setProperty('--beige-plum-hex', safeHex(ep.beigePlum));
+        s.setProperty('--beige-orchid-hex', safeHex(ep.beigeOrchid));
+        s.setProperty('--beige-deep-hex', safeHex(ep.beigeDeep));
+        s.setProperty('--beige-dark-hex', safeHex(ep.beigeDark));
+        s.setProperty('--beige-ebony-hex', safeHex(ep.beigeEbony));
     }
 
     // Decorative line colors (independent from CTA / primary palette)
