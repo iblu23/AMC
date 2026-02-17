@@ -58,7 +58,6 @@ const AdminLogin = lazyWithChunkRetry(() => import('./pages/admin/AdminLogin'));
 const AdminDashboard = lazyWithChunkRetry(() => import('./pages/admin/AdminDashboard'));
 const BookingPage = lazyWithChunkRetry(() => import('./pages/Booking'));
 const Consultation = lazyWithChunkRetry(() => import('./pages/Consultation'));
-const ThemeEditor = lazyWithChunkRetry(() => import('./pages/ThemeEditor'));
 const ChatWidget = lazyWithChunkRetry(() => import('./components/ChatWidget'));
 
 // Hardware-accelerated page transition variants (transform + opacity only, zero reflow)
@@ -126,9 +125,7 @@ ScrollToTop.displayName = 'ScrollToTop';
 function ConditionalHeader() {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
-    const isThemeEditor = location.pathname === '/theme-editor';
-
-    if (isAdminRoute || isThemeEditor) {
+    if (isAdminRoute) {
         return null;
     }
 
@@ -139,17 +136,15 @@ function ConditionalHeader() {
 function PublicContent({ children }: { children: React.ReactNode }) {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
-    const isThemeEditor = location.pathname === '/theme-editor';
-
     return (
         <>
             {children}
-            {!isAdminRoute && !isThemeEditor && (
+            {!isAdminRoute && (
                 <Suspense fallback={null}>
                     <Partners />
                 </Suspense>
             )}
-            {!isAdminRoute && !isThemeEditor && (
+            {!isAdminRoute && (
                 <Suspense fallback={null}>
                     <Footer />
                 </Suspense>
@@ -162,9 +157,7 @@ function PublicContent({ children }: { children: React.ReactNode }) {
 function ConditionalChatWidget() {
     const location = useLocation();
     const isAdminRoute = location.pathname.startsWith('/admin');
-    const isThemeEditor = location.pathname === '/theme-editor';
-
-    if (isAdminRoute || isThemeEditor) {
+    if (isAdminRoute) {
         return null;
     }
 
@@ -182,24 +175,6 @@ function getRouteSkeleton(pathname: string) {
 // Animated routes wrapper using AnimatePresence for seamless page transitions
 function AnimatedRoutes() {
     const location = useLocation();
-    const isThemeEditor = location.pathname === '/theme-editor';
-
-    // ThemeEditor uses position:fixed and must render outside motion.div
-    // because transform on a parent creates a new containing block for fixed children
-    if (isThemeEditor) {
-        return (
-            <ErrorBoundary
-                resetOnPropsChange={true}
-                onError={(error, errorInfo) => {
-                    console.error('Route Error Boundary:', { error, errorInfo });
-                }}
-            >
-                <Suspense fallback={getRouteSkeleton(location.pathname)}>
-                    <ThemeEditor />
-                </Suspense>
-            </ErrorBoundary>
-        );
-    }
 
     return (
         <AnimatePresence mode="wait" initial={false}>

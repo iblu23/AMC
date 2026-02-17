@@ -10,7 +10,6 @@ import {
     DollarSign,
     Stethoscope,
     UserCheck,
-    Palette,
     Type,
     Lock,
     Menu,
@@ -311,16 +310,6 @@ export default function AdminDashboard() {
                             </button>
                         ))}
                     </nav>
-
-                    <div className="px-4 pb-2 pt-4 border-t">
-                        <a
-                            href="/theme-editor"
-                            className="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors hover:bg-purple-50 text-purple-600 no-underline"
-                        >
-                            <Palette size={20} />
-                            <span>Theme Editor</span>
-                        </a>
-                    </div>
 
                     <div className="p-4 border-t">
                         {user && (

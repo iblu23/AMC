@@ -368,21 +368,6 @@ export async function initializeDatabase() {
         sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
 
-      -- Theme presets table (stores all theme configurations)
-      CREATE TABLE IF NOT EXISTS theme_presets (
-        id SERIAL PRIMARY KEY,
-        preset_id TEXT UNIQUE NOT NULL,
-        name TEXT NOT NULL,
-        description TEXT,
-        version TEXT DEFAULT '1.0.0',
-        config_json TEXT NOT NULL,
-        is_builtin INTEGER DEFAULT 0,
-        is_active INTEGER DEFAULT 1,
-        order_index INTEGER DEFAULT 0,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-      );
-
       -- Site settings table (key-value store for font config, etc.)
       CREATE TABLE IF NOT EXISTS site_settings (
         id SERIAL PRIMARY KEY,
@@ -485,8 +470,6 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_procedure_steps_procedure ON procedure_steps(procedure_id)',
             'CREATE INDEX IF NOT EXISTS idx_procedure_steps_order ON procedure_steps(procedure_id, order_index)',
             'CREATE INDEX IF NOT EXISTS idx_procedures_featured ON procedures(is_featured)',
-            'CREATE INDEX IF NOT EXISTS idx_theme_presets_preset_id ON theme_presets(preset_id)',
-            'CREATE INDEX IF NOT EXISTS idx_theme_presets_active ON theme_presets(is_active)',
             'CREATE INDEX IF NOT EXISTS idx_site_settings_key ON site_settings(setting_key)',
             'CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_section ON gallery_section_photos(section_key)',
             'CREATE INDEX IF NOT EXISTS idx_gallery_section_photos_order ON gallery_section_photos(section_key, order_index)',
@@ -646,44 +629,6 @@ export async function initializeDatabase() {
             console.log('Default specialties seeded');
         }
 
-        // Seed built-in theme presets using the same client (no separate connection)
-        try {
-            const seedPath = path.join(__dirname, '..', 'data', 'theme-presets-seed.json');
-            if (fs.existsSync(seedPath)) {
-                const presetsCount = (
-                    await client.query(
-                        'SELECT COUNT(*) as count FROM theme_presets WHERE is_builtin = 1'
-                    )
-                ).rows[0].count;
-                if (parseInt(presetsCount) === 0) {
-                    console.log('Seeding built-in theme presets...');
-                    const seedData = JSON.parse(fs.readFileSync(seedPath, 'utf-8'));
-                    const presets = seedData.map((p) => p.config);
-                    for (let i = 0; i < presets.length; i++) {
-                        const p = presets[i];
-                        await client.query(
-                            'INSERT INTO theme_presets (preset_id, name, description, version, config_json, is_builtin, is_active, order_index) VALUES ($1, $2, $3, $4, $5, 1, 1, $6) ON CONFLICT DO NOTHING',
-                            [
-                                p.id,
-                                p.name,
-                                p.description || '',
-                                p.version || '1.0.0',
-                                JSON.stringify(p),
-                                i,
-                            ]
-                        );
-                    }
-                    console.log(`Seeded ${presets.length} built-in theme presets`);
-                } else {
-                    console.log(
-                        `Theme presets already seeded (${presetsCount} built-in presets found)`
-                    );
-                }
-            }
-        } catch (error) {
-            console.error('Theme preset seeding error:', error.message);
-        }
-
         // Seed default site settings if empty
         const siteSettingsCount = (
             await client.query('SELECT COUNT(*) as count FROM site_settings')
@@ -692,7 +637,7 @@ export async function initializeDatabase() {
             console.log('Seeding default site settings...');
             await client.query(
                 'INSERT INTO site_settings (setting_key, setting_value) VALUES ($1, $2)',
-                ['active_theme_preset_id', 'royal-wellness']
+                ['font_config', JSON.stringify({})]
             );
             console.log('Default site settings seeded');
         }

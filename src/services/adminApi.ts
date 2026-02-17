@@ -302,19 +302,6 @@ export interface GallerySectionPhoto {
     created_at: string;
 }
 
-export interface ThemePresetRecord {
-    id: number;
-    presetId: string;
-    name: string;
-    description: string;
-    version: string;
-    config: Record<string, unknown>;
-    isBuiltin: boolean;
-    orderIndex: number;
-    createdAt: string;
-    updatedAt: string;
-}
-
 export interface SectionBackground {
     id: number;
     page_key: string;
@@ -1053,54 +1040,6 @@ class AdminApiService {
     async resetFontSettings() {
         return this.request<FontConfig>('/settings/fonts/reset', {
             method: 'POST',
-        });
-    }
-
-    // Theme Presets
-    async getThemePresets() {
-        return this.request<ThemePresetRecord[]>('/settings/theme-presets');
-    }
-
-    async getThemePreset(presetId: string) {
-        return this.request<ThemePresetRecord>(`/settings/theme-presets/${presetId}`);
-    }
-
-    async createThemePreset(data: {
-        presetId: string;
-        name: string;
-        description?: string;
-        config: Record<string, unknown>;
-    }) {
-        return this.request<ThemePresetRecord>('/settings/theme-presets', {
-            method: 'POST',
-            body: JSON.stringify(data),
-        });
-    }
-
-    async updateThemePreset(
-        presetId: string,
-        data: { name?: string; description?: string; config?: Record<string, unknown> }
-    ) {
-        return this.request<ThemePresetRecord>(`/settings/theme-presets/${presetId}`, {
-            method: 'PUT',
-            body: JSON.stringify(data),
-        });
-    }
-
-    async deleteThemePreset(presetId: string) {
-        return this.request<void>(`/settings/theme-presets/${presetId}`, {
-            method: 'DELETE',
-        });
-    }
-
-    async getActiveThemePreset() {
-        return this.request<{ activePresetId: string }>('/settings/theme-presets/active');
-    }
-
-    async setActiveThemePreset(presetId: string) {
-        return this.request<{ activePresetId: string }>('/settings/theme-presets/active', {
-            method: 'PUT',
-            body: JSON.stringify({ presetId }),
         });
     }
 

@@ -25,7 +25,6 @@ const routeImportMap: Record<string, () => Promise<unknown>> = {
     '/konsultacje': () => import('../pages/Consultation'),
     '/admin': () => import('../pages/admin/AdminDashboard'),
     '/admin/login': () => import('../pages/admin/AdminLogin'),
-    '/theme-editor': () => import('../pages/ThemeEditor'),
 };
 
 // Track which routes have already been prefetched
@@ -41,7 +40,9 @@ const prefetchRoute = (to: string) => {
     prefetchedRoutes.add(path);
 
     // Use requestIdleCallback to avoid blocking interaction
-    const idle = ((window as unknown as { requestIdleCallback?: (cb: () => void) => void }).requestIdleCallback) || ((cb: () => void) => setTimeout(cb, 100));
+    const idle =
+        (window as unknown as { requestIdleCallback?: (cb: () => void) => void })
+            .requestIdleCallback || ((cb: () => void) => setTimeout(cb, 100));
     idle(() => {
         importer().catch(() => {
             // Remove from set so it can retry later
@@ -55,40 +56,38 @@ interface PrefetchLinkProps extends LinkProps {
     prefetchDelay?: number;
 }
 
-const PrefetchLink = memo<PrefetchLinkProps>(
-    ({ to, children, prefetchDelay = 65, ...rest }) => {
-        const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+const PrefetchLink = memo<PrefetchLinkProps>(({ to, children, prefetchDelay = 65, ...rest }) => {
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-        const handleMouseEnter = useCallback(() => {
-            timerRef.current = setTimeout(() => {
-                prefetchRoute(typeof to === 'string' ? to : '');
-            }, prefetchDelay);
-        }, [to, prefetchDelay]);
-
-        const handleMouseLeave = useCallback(() => {
-            if (timerRef.current) {
-                clearTimeout(timerRef.current);
-                timerRef.current = null;
-            }
-        }, []);
-
-        const handleFocus = useCallback(() => {
+    const handleMouseEnter = useCallback(() => {
+        timerRef.current = setTimeout(() => {
             prefetchRoute(typeof to === 'string' ? to : '');
-        }, [to]);
+        }, prefetchDelay);
+    }, [to, prefetchDelay]);
 
-        return (
-            <Link
-                to={to}
-                onMouseEnter={handleMouseEnter}
-                onMouseLeave={handleMouseLeave}
-                onFocus={handleFocus}
-                {...rest}
-            >
-                {children}
-            </Link>
-        );
-    }
-);
+    const handleMouseLeave = useCallback(() => {
+        if (timerRef.current) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
+    }, []);
+
+    const handleFocus = useCallback(() => {
+        prefetchRoute(typeof to === 'string' ? to : '');
+    }, [to]);
+
+    return (
+        <Link
+            to={to}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+            onFocus={handleFocus}
+            {...rest}
+        >
+            {children}
+        </Link>
+    );
+});
 
 PrefetchLink.displayName = 'PrefetchLink';
 
