@@ -14,7 +14,6 @@ interface StaffCarouselProps {
     onSelectStaff: (member: StaffMember) => void;
 }
 
-
 // Premium portrait card with aspect ratio change effect
 const PortraitCard = ({
     member,
@@ -77,8 +76,8 @@ const PortraitCard = ({
                 onMouseLeave={() => setIsHovered(false)}
                 onClick={() => onSelectStaff(member)}
                 style={{
-                    width: '18rem',
-                    height: '27rem',
+                    width: '21.6rem',
+                    height: '32.4rem',
                     borderRadius: '1.5rem',
                     padding: '0.4rem',
                     background: 'hsl(var(--background))',
@@ -168,7 +167,10 @@ const PortraitCard = ({
                             }}
                         >
                             {/* Tag/specialty indicator */}
-                            <span className="text-xs font-medium" style={{ color: 'hsl(var(--primary))' }}>
+                            <span
+                                className="text-xs font-medium"
+                                style={{ color: 'hsl(var(--primary))' }}
+                            >
                                 {member.isArturSliwinski ? 'Dyrektor' : 'Specjalista'}
                             </span>
 
@@ -208,7 +210,8 @@ const PortraitCard = ({
                     <div
                         className="absolute inset-0 pointer-events-none rounded-[1.1rem] transition-opacity duration-300"
                         style={{
-                            background: 'radial-gradient(ellipse at center, transparent 40%, rgba(var(--muted-foreground-rgb), 0.38) 100%)',
+                            background:
+                                'radial-gradient(ellipse at center, transparent 40%, rgba(var(--muted-foreground-rgb), 0.38) 100%)',
                             opacity: isHovered ? 0 : 1,
                         }}
                     />
@@ -217,20 +220,19 @@ const PortraitCard = ({
                     <div
                         className="absolute bottom-0 left-0 right-0 p-4 text-center transition-opacity duration-300 pointer-events-none"
                         style={{
-                            background: 'linear-gradient(to top, rgba(var(--muted-foreground-rgb), 0.8) 0%, transparent 100%)',
+                            background:
+                                'linear-gradient(to top, rgba(var(--muted-foreground-rgb), 0.8) 0%, transparent 100%)',
                             opacity: isHovered ? 0 : 1,
                         }}
                     >
-                        <h3
-                            className="font-script text-lg font-semibold"
-                            style={{ color: '#fff' }}
-                        >
+                        <h3 className="font-script text-lg font-semibold" style={{ color: '#fff' }}>
                             {member.name}
                         </h3>
                         <p
                             className="text-sm mt-1"
                             style={{
-                                background: 'linear-gradient(90deg, hsl(var(--accent)), hsl(var(--primary)))',
+                                background:
+                                    'linear-gradient(90deg, hsl(var(--accent)), hsl(var(--primary)))',
                                 WebkitBackgroundClip: 'text',
                                 WebkitTextFillColor: 'transparent',
                                 backgroundClip: 'text',
@@ -257,7 +259,10 @@ const PortraitCard = ({
 
 export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps) => {
     return (
-        <div data-bp="team-carousel" className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12 bg-transparent">
+        <div
+            data-bp="team-carousel"
+            className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12 bg-transparent"
+        >
             {/* CSS for conic gradient border animation - matching hero icons */}
             <style>{`
                 @property --staff-gradient-angle {

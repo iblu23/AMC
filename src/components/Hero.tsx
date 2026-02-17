@@ -46,7 +46,7 @@ const TeamPhotosCarousel = memo(() => {
             </p>
             <div
                 className="relative rounded-2xl overflow-hidden shadow-2xl group border border-white/20"
-                style={{ aspectRatio: '16/7' }}
+                style={{ aspectRatio: '16/8.4' }}
             >
                 <AnimatePresence mode="wait">
                     <motion.img
@@ -194,10 +194,19 @@ const Hero = memo(() => {
                                 <div className="space-y-8 relative">
                                     {/* Top decorative line */}
                                     <motion.div
-                                        className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                                        initial={{ width: 0, opacity: 0 }}
-                                        animate={{ width: 96, opacity: 1 }}
-                                        transition={{ duration: 0.8, delay: 0.2 }}
+                                        className="h-[2px] w-48 mx-auto mb-6"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 25%, var(--line-color-2-hex) 75%, transparent 100%)',
+                                            transformOrigin: 'center',
+                                        }}
+                                        initial={{ scaleX: 0, opacity: 0 }}
+                                        animate={{ scaleX: 1, opacity: 1 }}
+                                        transition={{
+                                            duration: 0.9,
+                                            delay: 0.2,
+                                            ease: [0.22, 1, 0.36, 1],
+                                        }}
                                     />
 
                                     <motion.h1
@@ -261,7 +270,17 @@ const Hero = memo(() => {
                     </motion.div>
 
                     {/* Team Photos Carousel */}
-                    <div data-bp="hero-team-carousel" className="relative z-30 w-full">
+                    <div
+                        data-bp="hero-team-carousel"
+                        className="relative z-30 w-full"
+                        style={{
+                            marginLeft: '-1.25rem',
+                            marginRight: '-1.25rem',
+                            marginTop: '-0.625rem',
+                            marginBottom: '-0.625rem',
+                            width: 'calc(100% + 2.5rem)',
+                        }}
+                    >
                         <TeamPhotosCarousel />
                     </div>
                 </div>
