@@ -351,6 +351,8 @@ export interface ExtendedColorPalette {
     beigePearl: HSLColor; // Pearl white-beige - h:30 s:15% l:97% - Primary backgrounds
 
     // Beige with purple undertones (bridge colors)
+    beigeIris: HSLColor; // Purple-washed parchment - h:285 s:18% l:91% - Glass header tint
+    beigeCashmere: HSLColor; // Rose-purple junction - h:315 s:12% l:88% - Hover states
     beigePlum: HSLColor; // Beige-plum hybrid - h:310 s:25% l:75% - Soft transitions
     beigeOrchid: HSLColor; // Beige-orchid - h:300 s:20% l:82% - Elegant highlights
 

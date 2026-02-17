@@ -38,7 +38,17 @@ const SectionHeader = ({
             }
             style={{ willChange: 'transform' }}
         >
-            {/* Layer 1: Glow effect */}
+            {/* Layer 0: Beige glow (behind purple) */}
+            <div
+                className="absolute -inset-6 rounded-[2.5rem] blur-3xl group-hover:blur-[3.5rem] transition-all duration-700"
+                style={{
+                    background:
+                        'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
+                    opacity: '0.18',
+                }}
+            />
+
+            {/* Layer 1: Purple glow effect */}
             <div
                 className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500"
                 style={{

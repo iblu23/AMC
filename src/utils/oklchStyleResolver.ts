@@ -255,6 +255,7 @@ export function generateExtendedTokens(
 ): Record<string, string> {
     const primary = theme.colors.primary;
     const accent = theme.colors.accent;
+    const secondary = theme.colors.secondary;
     const semantic = theme.semantic;
     const glass = theme.surfaces.glassmorphism;
     const extPalette = theme.extendedPalette;
@@ -413,7 +414,7 @@ export function generateExtendedTokens(
 
         // Gradient glow effect for home page objects
         '--glow-color-1-hex': hslToOKLCHCSS(theme.gradientGlow?.color1 || primary),
-        '--glow-color-2-hex': hslToOKLCHCSS(theme.gradientGlow?.color2 || accent),
+        '--glow-color-2-hex': hslToOKLCHCSS(theme.gradientGlow?.color2 || secondary),
         '--glow-opacity': String(theme.gradientGlow?.opacity ?? 0.35),
         '--glow-blur': `${theme.gradientGlow?.blur ?? 32}px`,
         '--glow-spread': `${theme.gradientGlow?.spread ?? 8}px`,
@@ -470,6 +471,8 @@ export function generateExtendedTokens(
         tokens['--beige-light'] = hslToOKLCHCSS(extPalette.beigeLight);
         tokens['--beige-lightest'] = hslToOKLCHCSS(extPalette.beigeLightest);
         tokens['--beige-pearl'] = hslToOKLCHCSS(extPalette.beigePearl);
+        tokens['--beige-iris'] = hslToOKLCHCSS(extPalette.beigeIris);
+        tokens['--beige-cashmere'] = hslToOKLCHCSS(extPalette.beigeCashmere);
         tokens['--beige-plum'] = hslToOKLCHCSS(extPalette.beigePlum);
         tokens['--beige-orchid'] = hslToOKLCHCSS(extPalette.beigeOrchid);
         tokens['--beige-deep'] = hslToOKLCHCSS(extPalette.beigeDeep);
@@ -481,12 +484,16 @@ export function generateExtendedTokens(
         tokens['--beige-light-alpha'] = hslToOKLCHCSSAlpha(extPalette.beigeLight, 0.5);
         tokens['--beige-lightest-alpha'] = hslToOKLCHCSSAlpha(extPalette.beigeLightest, 0.7);
         tokens['--beige-pearl-alpha'] = hslToOKLCHCSSAlpha(extPalette.beigePearl, 0.9);
+        tokens['--beige-iris-alpha'] = hslToOKLCHCSSAlpha(extPalette.beigeIris, 0.72);
+        tokens['--beige-cashmere-alpha'] = hslToOKLCHCSSAlpha(extPalette.beigeCashmere, 0.65);
 
         // Bridge color gradients for purple-beige harmony
         tokens['--gradient-purple-beige'] =
             `linear-gradient(135deg, ${hslToOKLCHCSS(primary)} 0%, ${hslToOKLCHCSS(extPalette.beigePlum)} 50%, ${hslToOKLCHCSS(extPalette.beigeRichest)} 100%)`;
         tokens['--gradient-beige-orchid'] =
             `linear-gradient(90deg, ${hslToOKLCHCSS(extPalette.beigeOrchid)} 0%, ${hslToOKLCHCSS(extPalette.beigePearl)} 100%)`;
+        tokens['--gradient-iris-cashmere'] =
+            `linear-gradient(135deg, ${hslToOKLCHCSS(extPalette.beigeIris)} 0%, ${hslToOKLCHCSS(extPalette.beigeCashmere)} 100%)`;
     }
 
     return tokens;

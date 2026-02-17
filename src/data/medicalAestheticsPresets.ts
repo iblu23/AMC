@@ -212,6 +212,8 @@ export const medicalLuxuryPreset: ThemeConfig = {
         beigeLight: { h: 30, s: 28, l: 86 }, // Subtle backgrounds
         beigeLightest: { h: 30, s: 22, l: 93 }, // Card backgrounds
         beigePearl: { h: 30, s: 15, l: 97 }, // Primary backgrounds
+        beigeIris: { h: 285, s: 18, l: 91 }, // Purple-washed parchment, glass header tint
+        beigeCashmere: { h: 315, s: 12, l: 88 }, // Rose-purple junction, hover states
         beigePlum: { h: 310, s: 25, l: 75 }, // Beige-plum bridge
         beigeOrchid: { h: 300, s: 20, l: 82 }, // Elegant highlights
         beigeDeep: { h: 30, s: 38, l: 48 }, // Strong accents
@@ -434,6 +436,8 @@ export const warmSanctuaryPreset: ThemeConfig = {
         beigeLight: { h: 35, s: 30, l: 87 },
         beigeLightest: { h: 35, s: 24, l: 94 },
         beigePearl: { h: 35, s: 16, l: 97 },
+        beigeIris: { h: 285, s: 16, l: 91 },
+        beigeCashmere: { h: 315, s: 14, l: 88 },
         beigePlum: { h: 315, s: 26, l: 76 },
         beigeOrchid: { h: 305, s: 22, l: 83 },
         beigeDeep: { h: 35, s: 40, l: 50 },
@@ -654,6 +658,8 @@ export const platinumWellnessPreset: ThemeConfig = {
         beigeLight: { h: 38, s: 22, l: 88 },
         beigeLightest: { h: 40, s: 18, l: 94 },
         beigePearl: { h: 42, s: 12, l: 97 },
+        beigeIris: { h: 285, s: 14, l: 92 }, // Platinum-iris bridge
+        beigeCashmere: { h: 315, s: 10, l: 89 }, // Platinum-cashmere bridge
         beigePlum: { h: 305, s: 20, l: 78 }, // Platinum-plum bridge
         beigeOrchid: { h: 295, s: 16, l: 84 },
         beigeDeep: { h: 30, s: 32, l: 52 },

@@ -66,7 +66,7 @@ interface ThemeConfigContextValue {
 const ThemeConfigContext = createContext<ThemeConfigContextValue | null>(null);
 
 // Bump this when stored themes must be invalidated (e.g. after fixing themeEnforcer bug)
-const THEME_STORAGE_VERSION = 4;
+const THEME_STORAGE_VERSION = 5;
 const THEME_STORAGE_VERSION_KEY = 'amc-theme-storage-version';
 
 function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
@@ -274,6 +274,22 @@ function injectCSSVariables(theme: ThemeConfig) {
     s.setProperty('--secondary-hex', hslToHex(theme.colors.secondary));
 
     // Extended Palette — Comprehensive Beige Scale (Purple-White-Beige System)
+    // Always inject beige hex fallbacks so CSS variables are never missing
+    const BEIGE_DEFAULTS = {
+        beigeRichest: { h: 30, s: 47, l: 64 },
+        beigeRich: { h: 30, s: 42, l: 70 },
+        beigeMedium: { h: 30, s: 35, l: 78 },
+        beigeLight: { h: 30, s: 28, l: 86 },
+        beigeLightest: { h: 30, s: 22, l: 93 },
+        beigePearl: { h: 30, s: 15, l: 97 },
+        beigeIris: { h: 285, s: 18, l: 91 },
+        beigeCashmere: { h: 315, s: 12, l: 88 },
+        beigePlum: { h: 310, s: 25, l: 75 },
+        beigeOrchid: { h: 300, s: 20, l: 82 },
+        beigeDeep: { h: 30, s: 38, l: 48 },
+        beigeDark: { h: 28, s: 35, l: 35 },
+        beigeEbony: { h: 25, s: 32, l: 22 },
+    };
     if (theme.extendedPalette) {
         const ep = theme.extendedPalette;
         const safeHsl = (c: typeof ep.beigeRichest | undefined) =>
@@ -325,6 +341,21 @@ function injectCSSVariables(theme: ThemeConfig) {
         s.setProperty('--beige-deep-hex', safeHex(ep.beigeDeep));
         s.setProperty('--beige-dark-hex', safeHex(ep.beigeDark));
         s.setProperty('--beige-ebony-hex', safeHex(ep.beigeEbony));
+    } else {
+        // Fallback: inject hardcoded beige hex values so glow CSS variables always resolve
+        s.setProperty('--beige-richest-hex', hslToHex(BEIGE_DEFAULTS.beigeRichest));
+        s.setProperty('--beige-rich-hex', hslToHex(BEIGE_DEFAULTS.beigeRich));
+        s.setProperty('--beige-medium-hex', hslToHex(BEIGE_DEFAULTS.beigeMedium));
+        s.setProperty('--beige-light-hex', hslToHex(BEIGE_DEFAULTS.beigeLight));
+        s.setProperty('--beige-lightest-hex', hslToHex(BEIGE_DEFAULTS.beigeLightest));
+        s.setProperty('--beige-pearl-hex', hslToHex(BEIGE_DEFAULTS.beigePearl));
+        s.setProperty('--beige-iris-hex', hslToHex(BEIGE_DEFAULTS.beigeIris));
+        s.setProperty('--beige-cashmere-hex', hslToHex(BEIGE_DEFAULTS.beigeCashmere));
+        s.setProperty('--beige-plum-hex', hslToHex(BEIGE_DEFAULTS.beigePlum));
+        s.setProperty('--beige-orchid-hex', hslToHex(BEIGE_DEFAULTS.beigeOrchid));
+        s.setProperty('--beige-deep-hex', hslToHex(BEIGE_DEFAULTS.beigeDeep));
+        s.setProperty('--beige-dark-hex', hslToHex(BEIGE_DEFAULTS.beigeDark));
+        s.setProperty('--beige-ebony-hex', hslToHex(BEIGE_DEFAULTS.beigeEbony));
     }
 
     // Decorative line colors (independent from CTA / primary palette)
@@ -335,7 +366,7 @@ function injectCSSVariables(theme: ThemeConfig) {
 
     // Gradient glow effect for home page objects
     const glowColor1 = theme.gradientGlow?.color1 || theme.colors.primary;
-    const glowColor2 = theme.gradientGlow?.color2 || theme.colors.accent;
+    const glowColor2 = theme.gradientGlow?.color2 || theme.colors.secondary;
     const glowOpacity = theme.gradientGlow?.opacity ?? 0.35;
     const glowBlur = theme.gradientGlow?.blur ?? 32;
     const glowSpread = theme.gradientGlow?.spread ?? 8;

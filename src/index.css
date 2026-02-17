@@ -105,6 +105,10 @@ img[width][height] {
         --beige-lightest-rgb: 245, 238, 229;
         --beige-pearl: 30 15% 97%; /* Primary backgrounds */
         --beige-pearl-rgb: 251, 248, 245;
+        --beige-iris: 285 18% 91%; /* #E8E2F0 - Purple-washed parchment, glass header tint */
+        --beige-iris-rgb: 232, 226, 240;
+        --beige-cashmere: 315 12% 88%; /* #E5DDE3 - Rose-purple junction, hover states */
+        --beige-cashmere-rgb: 229, 221, 227;
         --beige-plum: 310 25% 75%; /* Beige-plum hybrid bridge */
         --beige-plum-rgb: 216, 175, 206;
         --beige-orchid: 300 20% 82%; /* Beige-orchid elegant */
@@ -165,6 +169,10 @@ img[width][height] {
         --beige-lightest-rgb: 230, 213, 194;
         --beige-pearl: 30 18% 92%;
         --beige-pearl-rgb: 240, 232, 222;
+        --beige-iris: 285 15% 82%; /* Darkened for dark bg contrast */
+        --beige-iris-rgb: 204, 196, 214;
+        --beige-cashmere: 315 10% 78%; /* Darkened for dark bg contrast */
+        --beige-cashmere-rgb: 198, 188, 195;
         --beige-plum: 310 22% 68%;
         --beige-plum-rgb: 196, 155, 185;
         --beige-orchid: 300 18% 75%;

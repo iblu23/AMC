@@ -141,6 +141,8 @@ const lightPreset: ThemeConfig = {
         beigeLight: { h: 30, s: 28, l: 86 },
         beigeLightest: { h: 30, s: 22, l: 93 },
         beigePearl: { h: 30, s: 15, l: 97 },
+        beigeIris: { h: 285, s: 18, l: 91 },
+        beigeCashmere: { h: 315, s: 12, l: 88 },
         beigePlum: { h: 310, s: 25, l: 75 },
         beigeOrchid: { h: 300, s: 20, l: 82 },
         beigeDeep: { h: 30, s: 38, l: 48 },
@@ -281,6 +283,8 @@ const darkPreset: ThemeConfig = {
         beigeLight: { h: 30, s: 28, l: 78 },
         beigeLightest: { h: 30, s: 24, l: 86 },
         beigePearl: { h: 30, s: 18, l: 92 },
+        beigeIris: { h: 285, s: 15, l: 82 },
+        beigeCashmere: { h: 315, s: 10, l: 78 },
         beigePlum: { h: 310, s: 22, l: 68 },
         beigeOrchid: { h: 300, s: 18, l: 75 },
         beigeDeep: { h: 30, s: 35, l: 42 },
@@ -663,6 +667,8 @@ const royalWellnessPreset: ThemeConfig = {
         beigeLight: { h: 30, s: 28, l: 86 }, // Subtle backgrounds
         beigeLightest: { h: 30, s: 22, l: 93 }, // Card backgrounds
         beigePearl: { h: 30, s: 15, l: 97 }, // Primary backgrounds
+        beigeIris: { h: 285, s: 18, l: 91 }, // Purple-washed parchment, glass header tint
+        beigeCashmere: { h: 315, s: 12, l: 88 }, // Rose-purple junction, hover states
         beigePlum: { h: 310, s: 25, l: 75 }, // Purple-beige bridge
         beigeOrchid: { h: 300, s: 20, l: 82 }, // Elegant highlights
         beigeDeep: { h: 30, s: 38, l: 48 }, // Strong accents
