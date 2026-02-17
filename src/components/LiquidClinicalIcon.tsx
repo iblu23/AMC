@@ -16,7 +16,8 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
     const shellRef = useRef<HTMLDivElement>(null);
     const ghostContainerRef = useRef<HTMLDivElement>(null);
     const prefersReducedMotion = useRef(
-        typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
 
     // Staggered GSAP entry
@@ -25,14 +26,16 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
         if (!el) return;
 
         if (prefersReducedMotion.current) {
-            gsap.fromTo(el,
+            gsap.fromTo(
+                el,
                 { opacity: 0 },
                 { opacity: 1, duration: 0.4, delay: 0.3 + index * 0.08 }
             );
             return;
         }
 
-        gsap.fromTo(el,
+        gsap.fromTo(
+            el,
             { opacity: 0, scale: 0.5, y: 50 },
             {
                 opacity: 1,
@@ -53,7 +56,8 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
         if (!container || !shell) return;
 
         // Brief click pulse
-        gsap.fromTo(shell,
+        gsap.fromTo(
+            shell,
             { scale: 1 },
             { scale: 0.95, duration: 0.1, ease: 'power2.in', yoyo: true, repeat: 1 }
         );
@@ -64,7 +68,8 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
             ghost.className = 'liquid-clinical-ghost';
             container.appendChild(ghost);
 
-            gsap.fromTo(ghost,
+            gsap.fromTo(
+                ghost,
                 { scale: 0.8, opacity: 0.6 },
                 {
                     scale: 2 + i * 0.4,
@@ -81,24 +86,21 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
     return (
         <div
             ref={wrapperRef}
-            className="liquid-clinical-wrapper group beveled-icon-wrapper"
+            className="liquid-clinical-wrapper group"
             style={{ perspective: '600px', opacity: 0 }}
             onClick={handleClick}
         >
             <Link to="/zabiegi" className="block">
                 {/* Ghost ripple container */}
-                <div ref={ghostContainerRef} className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center" />
+                <div
+                    ref={ghostContainerRef}
+                    className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center"
+                />
 
                 {/* Shell wrapper — relative container for border overlay */}
                 <div className="relative">
-                    {/* Beveled Border Barrier Effect — outside shell to avoid overflow:hidden clipping */}
-                    <div className="beveled-icon-border" />
-
                     {/* Shell + Core */}
-                    <div
-                        ref={shellRef}
-                        className="liquid-clinical-shell relative"
-                    >
+                    <div ref={shellRef} className="liquid-clinical-shell relative">
                         {/* Layer 2: Frosted glass shell */}
                         <div className="liquid-clinical-frost" />
 
@@ -117,7 +119,6 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
                         <div className="liquid-clinical-morph-overlay" />
                     </div>
                 </div>
-
             </Link>
         </div>
     );

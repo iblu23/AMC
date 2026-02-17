@@ -53,7 +53,14 @@ const TechnologyFeatures = () => {
                 }}
             >
                 {/* Layer 1: Glow effect */}
-                <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                <div
+                    className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                    style={{
+                        background:
+                            'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                        opacity: 'var(--glow-opacity, 0.35)',
+                    }}
+                />
 
                 {/* Layer 2: Gradient border */}
                 <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
@@ -61,68 +68,71 @@ const TechnologyFeatures = () => {
                 {/* Layer 3: Main panel */}
                 <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
                     <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                        {/* Layer 4: Interior Glass Panel */}
-                        <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
-                            <div className="relative z-10 space-y-3">
-                                {/* Top decorative line */}
+                        {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
+                        <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
+                            {/* Layer 5: Inner Glass Panel */}
+                            <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
+                                <div className="relative z-10 space-y-3">
+                                    {/* Top decorative line */}
+                                    <motion.div
+                                        className="h-[2px] w-20 mx-auto"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                        }}
+                                        initial={{ width: 0, opacity: 0 }}
+                                        whileInView={{ width: 80, opacity: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{ duration: 0.8, delay: 0.2 }}
+                                    />
+
+                                    <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
+                                        {t('ourCenter.innovation.tag')}
+                                    </h2>
+                                    <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                        <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            {t('ourCenter.innovation.title')
+                                                .split('\n')
+                                                .map((line, i) => (
+                                                    <span key={i}>
+                                                        {line}
+                                                        {i === 0 && <br />}
+                                                    </span>
+                                                ))}
+                                        </span>
+                                    </h3>
+
+                                    {/* Bottom decorative line */}
+                                    <motion.div
+                                        className="h-[2px] w-20 mx-auto"
+                                        style={{
+                                            background:
+                                                'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
+                                        }}
+                                        initial={{ width: 0, opacity: 0 }}
+                                        whileInView={{ width: 80, opacity: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{ duration: 0.8, delay: 0.3 }}
+                                    />
+                                </div>
+
+                                {/* Shimmer effect inside panel */}
                                 <motion.div
-                                    className="h-[2px] w-20 mx-auto"
+                                    className="absolute inset-0 pointer-events-none"
                                     style={{
                                         background:
-                                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                            'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
                                     }}
-                                    initial={{ width: 0, opacity: 0 }}
-                                    whileInView={{ width: 80, opacity: 1 }}
+                                    initial={{ x: '-100%' }}
+                                    whileInView={{ x: '200%' }}
                                     viewport={{ once: true }}
-                                    transition={{ duration: 0.8, delay: 0.2 }}
-                                />
-
-                                <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
-                                    {t('ourCenter.innovation.tag')}
-                                </h2>
-                                <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                    <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                        {t('ourCenter.innovation.title')
-                                            .split('\n')
-                                            .map((line, i) => (
-                                                <span key={i}>
-                                                    {line}
-                                                    {i === 0 && <br />}
-                                                </span>
-                                            ))}
-                                    </span>
-                                </h3>
-
-                                {/* Bottom decorative line */}
-                                <motion.div
-                                    className="h-[2px] w-20 mx-auto"
-                                    style={{
-                                        background:
-                                            'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
+                                    transition={{
+                                        duration: 1.5,
+                                        delay: 0.5,
+                                        ease: 'easeInOut',
                                     }}
-                                    initial={{ width: 0, opacity: 0 }}
-                                    whileInView={{ width: 80, opacity: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.8, delay: 0.3 }}
                                 />
                             </div>
-
-                            {/* Shimmer effect inside panel */}
-                            <motion.div
-                                className="absolute inset-0 pointer-events-none"
-                                style={{
-                                    background:
-                                        'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
-                                }}
-                                initial={{ x: '-100%' }}
-                                whileInView={{ x: '200%' }}
-                                viewport={{ once: true }}
-                                transition={{
-                                    duration: 1.5,
-                                    delay: 0.5,
-                                    ease: 'easeInOut',
-                                }}
-                            />
                         </div>
                     </div>
                 </div>
@@ -130,11 +140,8 @@ const TechnologyFeatures = () => {
 
             <div className="space-y-4">
                 {techFeatures.map((tech, idx) => (
-                    <div key={idx} className="relative beveled-icon-wrapper">
-                        {/* Rotating gold-white-beige border (no purple) */}
-                        <div className="beveled-icon-border beveled-icon-border-gold" style={{ borderRadius: '1rem' }} />
-
                     <motion.div
+                        key={idx}
                         whileHover={{
                             scale: 1.05,
                             zIndex: 10,
@@ -173,7 +180,6 @@ const TechnologyFeatures = () => {
                         </div>
                         <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                     </motion.div>
-                    </div>
                 ))}
             </div>
         </div>
