@@ -226,7 +226,6 @@ img[width][height] {
     h6 {
         font-family: var(--font-heading, serif);
         font-weight: var(--font-heading-weight, 600);
-        letter-spacing: var(--font-heading-spacing, -0.025em);
         line-height: var(--font-heading-line-height, 1.2);
         color: hsl(var(--heading-color, var(--foreground)));
         text-shadow: var(--barrier-effect, none);
@@ -263,7 +262,6 @@ img[width][height] {
     /* Body Text: High readability with bold/medium weights for glassmorphism backgrounds */
     p {
         font-weight: var(--font-body-weight, 400);
-        letter-spacing: var(--font-body-spacing, 0);
         line-height: var(--font-body-line-height, 1.6);
         color: hsl(var(--body-color, var(--foreground)));
         text-shadow: var(--text-shadow, none);

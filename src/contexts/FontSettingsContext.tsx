@@ -49,10 +49,6 @@ function applyFontSettings(config: FontConfig) {
     root.style.setProperty('--font-heading-weight', config.headingWeight);
     root.style.setProperty('--font-body-weight', config.bodyWeight);
 
-    // Spacing
-    root.style.setProperty('--font-heading-spacing', config.headingLetterSpacing);
-    root.style.setProperty('--font-body-spacing', config.bodyLetterSpacing);
-
     // Line heights
     root.style.setProperty('--font-heading-line-height', config.headingLineHeight);
     root.style.setProperty('--font-body-line-height', config.bodyLineHeight);
