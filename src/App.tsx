@@ -13,28 +13,53 @@ import {
     AdminSkeleton,
 } from './components/SkeletonLoader';
 
+// Detect stale JS chunks after a new Vercel deployment and force a one-time hard reload.
+// Guards against infinite reload loops via sessionStorage flag.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function lazyWithChunkRetry(importFn: () => Promise<{ default: any }>) {
+    return lazy(() =>
+        importFn().catch((err: unknown) => {
+            const isChunkError =
+                err instanceof Error &&
+                (err.message.includes('Failed to fetch dynamically imported module') ||
+                    err.message.includes('Importing a module script failed') ||
+                    err.message.includes('error loading dynamically imported module'));
+
+            if (isChunkError) {
+                const reloadKey = 'chunk_reload_attempted';
+                if (!sessionStorage.getItem(reloadKey)) {
+                    sessionStorage.setItem(reloadKey, '1');
+                    window.location.reload();
+                    return new Promise(() => {});
+                }
+            }
+            throw err;
+        })
+    );
+}
+
 // Lazy load heavy shell components to keep initial bundle lean
-const PremiumBackground = lazy(() => import('./components/3d/PremiumBackground'));
-const Partners = lazy(() => import('./components/Partners'));
-const Footer = lazy(() => import('./components/Footer'));
+const PremiumBackground = lazyWithChunkRetry(() => import('./components/3d/PremiumBackground'));
+const Partners = lazyWithChunkRetry(() => import('./components/Partners'));
+const Footer = lazyWithChunkRetry(() => import('./components/Footer'));
 
 // Lazy load all pages for better code splitting
-const Home = lazy(() => import('./pages/Home'));
-const OurCenter = lazy(() => import('./pages/OurCenter'));
-const StaffPage = lazy(() => import('./pages/Staff'));
-const Procedures = lazy(() => import('./pages/Procedures'));
-const ForPatients = lazy(() => import('./pages/ForPatients'));
-const PriceList = lazy(() => import('./pages/PriceList'));
-const Gallery = lazy(() => import('./pages/Gallery'));
-const Contact = lazy(() => import('./pages/Contact'));
-const NewsPage = lazy(() => import('./pages/NewsPage'));
-const ApiDemo = lazy(() => import('./components/ApiDemo'));
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
-const BookingPage = lazy(() => import('./pages/Booking'));
-const Consultation = lazy(() => import('./pages/Consultation'));
-const ThemeEditor = lazy(() => import('./pages/ThemeEditor'));
-const ChatWidget = lazy(() => import('./components/ChatWidget'));
+const Home = lazyWithChunkRetry(() => import('./pages/Home'));
+const OurCenter = lazyWithChunkRetry(() => import('./pages/OurCenter'));
+const StaffPage = lazyWithChunkRetry(() => import('./pages/Staff'));
+const Procedures = lazyWithChunkRetry(() => import('./pages/Procedures'));
+const ForPatients = lazyWithChunkRetry(() => import('./pages/ForPatients'));
+const PriceList = lazyWithChunkRetry(() => import('./pages/PriceList'));
+const Gallery = lazyWithChunkRetry(() => import('./pages/Gallery'));
+const Contact = lazyWithChunkRetry(() => import('./pages/Contact'));
+const NewsPage = lazyWithChunkRetry(() => import('./pages/NewsPage'));
+const ApiDemo = lazyWithChunkRetry(() => import('./components/ApiDemo'));
+const AdminLogin = lazyWithChunkRetry(() => import('./pages/admin/AdminLogin'));
+const AdminDashboard = lazyWithChunkRetry(() => import('./pages/admin/AdminDashboard'));
+const BookingPage = lazyWithChunkRetry(() => import('./pages/Booking'));
+const Consultation = lazyWithChunkRetry(() => import('./pages/Consultation'));
+const ThemeEditor = lazyWithChunkRetry(() => import('./pages/ThemeEditor'));
+const ChatWidget = lazyWithChunkRetry(() => import('./components/ChatWidget'));
 
 // Hardware-accelerated page transition variants (transform + opacity only, zero reflow)
 const pageVariants = {
