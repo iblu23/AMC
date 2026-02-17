@@ -118,7 +118,7 @@ const Partners = () => {
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
                 {/* Section Header in Glass Panel */}
                 <motion.div
-                    className="text-center mb-12 md:mb-16 max-w-[1200px] mx-auto"
+                    className="text-center mb-12 md:mb-16"
                     initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 30 }}
                     animate={isInView ? { opacity: 1, y: 0 } : {}}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}

@@ -87,42 +87,40 @@ const FeaturedProcedures = () => {
     return (
         <section className="py-6 bg-transparent relative z-10">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                <div className="text-center mb-6 sm:mb-8 max-w-[1200px] mx-auto">
-                    <GlassPanel>
-                        <div className="space-y-8">
-                            <motion.div
-                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                                initial={{ width: 0, opacity: 0 }}
-                                whileInView={{ width: 96, opacity: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.8, delay: 0.2 }}
-                            />
+                <GlassPanel className="mb-6 sm:mb-8">
+                    <div className="space-y-8">
+                        <motion.div
+                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
+                            initial={{ width: 0, opacity: 0 }}
+                            whileInView={{ width: 96, opacity: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8, delay: 0.2 }}
+                        />
 
-                            <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
-                                {t('home.recommended.tag')}
-                            </h2>
+                        <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
+                            {t('home.recommended.tag')}
+                        </h2>
 
-                            <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center group-hover:scale-[1.02] transition-transform duration-300">
-                                {t('home.recommended.title.regular')}{' '}
-                                <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                    {t('home.recommended.title.highlight')}
-                                </span>
-                            </h3>
+                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center group-hover:scale-[1.02] transition-transform duration-300">
+                            {t('home.recommended.title.regular')}{' '}
+                            <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                {t('home.recommended.title.highlight')}
+                            </span>
+                        </h3>
 
-                            <p className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center">
-                                {t('home.recommended.subtitle')}
-                            </p>
+                        <p className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center">
+                            {t('home.recommended.subtitle')}
+                        </p>
 
-                            <motion.div
-                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                                initial={{ width: 0, opacity: 0 }}
-                                whileInView={{ width: 96, opacity: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.8, delay: 0.3 }}
-                            />
-                        </div>
-                    </GlassPanel>
-                </div>
+                        <motion.div
+                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
+                            initial={{ width: 0, opacity: 0 }}
+                            whileInView={{ width: 96, opacity: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8, delay: 0.3 }}
+                        />
+                    </div>
+                </GlassPanel>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
                     {procedures.map((procedure, index) => (
