@@ -1237,9 +1237,17 @@ function startInstrumentationServer() {
         }
     });
 
-    app.listen(port, () => {
+    const server = app.listen(port, () => {
         debugLog.log(`[DEBUG] HTTP instrumentation server started on port ${port}`);
         instrumentationServerStarted = true;
+    });
+    server.on('error', (err: NodeJS.ErrnoException) => {
+        if (err.code === 'EADDRINUSE') {
+            debugLog.log(`[DEBUG] Instrumentation server port ${port} already in use, skipping.`);
+            instrumentationServerStarted = true;
+        } else {
+            debugLog.error('[DEBUG] Instrumentation server error:', err.message);
+        }
     });
 }
 

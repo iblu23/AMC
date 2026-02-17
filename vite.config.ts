@@ -41,6 +41,7 @@ export default defineConfig({
         target: 'esnext', // Use latest ES features for better performance
         cssTarget: 'esnext',
         minify: 'terser',
+        sourcemap: process.env.NODE_ENV === 'development' ? 'inline' : false, // Inline source maps in dev for better debugging
         terserOptions: {
             compress: {
                 drop_console: false,
@@ -223,7 +224,6 @@ export default defineConfig({
         },
         chunkSizeWarningLimit: 1000, // Increased limit to reduce warnings
         cssCodeSplit: true,
-        sourcemap: false,
         assetsInlineLimit: 4096, // Reduced for better caching
         reportCompressedSize: true,
         cssMinify: 'lightningcss',
