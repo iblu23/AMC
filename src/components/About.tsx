@@ -53,7 +53,7 @@ const About = () => {
                                                 }}
                                             />
 
-                                            <h2
+                                            <p
                                                 className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.08em]"
                                                 style={{
                                                     transform: 'translateZ(0)',
@@ -62,7 +62,7 @@ const About = () => {
                                                 }}
                                             >
                                                 O Klinice
-                                            </h2>
+                                            </p>
 
                                             <h3
                                                 className="font-script text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.15]"

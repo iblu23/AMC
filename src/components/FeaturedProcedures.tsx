@@ -97,9 +97,9 @@ const FeaturedProcedures = () => {
                             transition={{ duration: 0.8, delay: 0.2 }}
                         />
 
-                        <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
+                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
                             {t('home.recommended.tag')}
-                        </h2>
+                        </p>
 
                         <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center group-hover:scale-[1.02] transition-transform duration-300">
                             {t('home.recommended.title.regular')}{' '}

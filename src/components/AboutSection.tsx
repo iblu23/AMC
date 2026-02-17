@@ -65,7 +65,7 @@ const AboutSection = () => {
                                     />
 
                                     <div className="space-y-2">
-                                        <motion.h2
+                                        <motion.p
                                             initial={{ opacity: 0, y: 20 }}
                                             whileInView={{ opacity: 1, y: 0 }}
                                             viewport={{ once: true }}
@@ -73,7 +73,7 @@ const AboutSection = () => {
                                             className="text-xs font-normal text-primary uppercase tracking-[0.08em] group-hover:scale-105 transition-transform duration-300"
                                         >
                                             {t('home.about.tag')}
-                                        </motion.h2>
+                                        </motion.p>
                                         <motion.h3
                                             initial={{ opacity: 0, y: 20 }}
                                             whileInView={{ opacity: 1, y: 0 }}

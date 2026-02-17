@@ -85,9 +85,9 @@ const SectionHeader = ({
 
                                     {/* Tag */}
                                     {tag && (
-                                        <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
+                                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
                                             {tag}
-                                        </h2>
+                                        </p>
                                     )}
 
                                     {/* Title */}
