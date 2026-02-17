@@ -13,6 +13,15 @@ import './i18n';
 // with hardcoded Royal Wellness colors, breaking Chrome/Safari theme rendering.
 // ThemeConfigContext.useLayoutEffect handles CSS variable injection correctly.
 import './utils/fontFix';
+import { initializePerformanceOptimizations } from './utils/fastLoadInit';
+
+// Initialize fast loading optimizations
+initializePerformanceOptimizations({
+    criticalFonts: ['/fonts/Inter-Bold.ttf', '/fonts/Inter-Medium.ttf', '/fonts/Inter-Light.ttf'],
+    enableResourceHints: true,
+    enableFontPreload: true,
+    enableImagePreload: true,
+});
 
 // Initialize Sentry error tracking (only in production if enabled)
 if (import.meta.env.PROD && import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true') {
