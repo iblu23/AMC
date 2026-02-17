@@ -1,4 +1,4 @@
-import { useEffect, useRef, useCallback, memo } from 'react';
+import { useEffect, useRef, useCallback, memo, useMemo } from 'react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 
 // ─── Shader Sources ───────────────────────────────────────────────────────────
@@ -7,6 +7,90 @@ const VERTEX_SHADER = `
 attribute vec2 position;
 void main() {
     gl_Position = vec4(position, 0.0, 1.0);
+}
+`;
+
+const FRAGMENT_SHADER_MOBILE = `
+precision mediump float;
+
+uniform float uTime;
+uniform vec2 uResolution;
+uniform vec2 uMouse;
+uniform vec3 uColorPrimary;
+uniform vec3 uColorAccent;
+uniform vec3 uColorWarm;
+
+#define PI 3.14159265359
+#define MAX_STEPS 40
+#define MAX_DIST 30.0
+#define SURF_DIST 0.01
+
+float hash(float n) {
+    return fract(sin(n) * 43758.5453123);
+}
+
+mat2 rot(float a) {
+    float s = sin(a);
+    float c = cos(a);
+    return mat2(c, -s, s, c);
+}
+
+float sdOctahedron(vec3 p, float s) {
+    p = abs(p);
+    float m = p.x + p.y + p.z - s;
+    return m * 0.57735027;
+}
+
+float map(vec3 p) {
+    vec2 m = (uMouse - 0.5) * 2.0;
+    p.xy += m * 0.3;
+    p.xz *= rot(uTime * 0.1);
+    p.xy *= rot(uTime * 0.06);
+    
+    float d = sdOctahedron(p, 1.8);
+    return d;
+}
+
+vec3 getNormal(vec3 p) {
+    vec2 e = vec2(0.01, 0.0);
+    return normalize(vec3(
+        map(p + e.xyy) - map(p - e.xyy),
+        map(p + e.yxy) - map(p - e.yxy),
+        map(p + e.yyx) - map(p - e.yyx)
+    ));
+}
+
+float raymarch(vec3 ro, vec3 rd) {
+    float t = 0.0;
+    for(int i = 0; i < MAX_STEPS; i++) {
+        vec3 p = ro + rd * t;
+        float d = map(p);
+        if(abs(d) < SURF_DIST || t > MAX_DIST) break;
+        t += d * 0.8;
+    }
+    return t;
+}
+
+void main() {
+    vec2 uv = (gl_FragCoord.xy - 0.5 * uResolution) / min(uResolution.x, uResolution.y);
+    vec2 m = (uMouse - 0.5) * 0.4;
+    vec3 ro = vec3(m.x * 2.0, m.y * 2.0, 5.0);
+    vec3 rd = normalize(vec3(uv, -1.0));
+    
+    float t = raymarch(ro, rd);
+    vec3 color = vec3(0.0);
+    
+    if(t < MAX_DIST) {
+        vec3 p = ro + rd * t;
+        vec3 normal = getNormal(p);
+        vec3 viewDir = normalize(ro - p);
+        float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 2.0);
+        
+        color = mix(uColorPrimary, uColorAccent, fresnel * 0.5);
+        color += fresnel * uColorWarm * 0.3;
+    }
+    
+    gl_FragColor = vec4(color, 0.0);
 }
 `;
 
@@ -25,6 +109,9 @@ uniform vec3 uColorWarm;
 #define MAX_STEPS 80
 #define MAX_DIST 50.0
 #define SURF_DIST 0.001
+
+// Mobile optimization - will be replaced at runtime
+#define QUALITY_SCALE 1.0
 
 float hash(float n) {
     return fract(sin(n) * 43758.5453123);
@@ -267,6 +354,11 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
         uColorWarm: null,
     });
 
+    const isMobile = useMemo(() => {
+        if (typeof window === 'undefined') return false;
+        return window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    }, []);
+
     const createShader = useCallback(
         (gl: WebGLRenderingContext, type: number, source: string): WebGLShader | null => {
             const shader = gl.createShader(type);
@@ -284,11 +376,7 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
     );
 
     const createProgram = useCallback(
-        (
-            gl: WebGLRenderingContext,
-            vs: WebGLShader,
-            fs: WebGLShader
-        ): WebGLProgram | null => {
+        (gl: WebGLRenderingContext, vs: WebGLShader, fs: WebGLShader): WebGLProgram | null => {
             const program = gl.createProgram();
             if (!program) return null;
             gl.attachShader(program, vs);
@@ -323,17 +411,34 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
         if (!canvas) return;
 
         const gl =
-            canvas.getContext('webgl', { alpha: true, premultipliedAlpha: false, antialias: false }) ||
-            canvas.getContext('experimental-webgl', { alpha: true, premultipliedAlpha: false, antialias: false });
+            canvas.getContext('webgl', {
+                alpha: true,
+                premultipliedAlpha: false,
+                antialias: false,
+            }) ||
+            canvas.getContext('experimental-webgl', {
+                alpha: true,
+                premultipliedAlpha: false,
+                antialias: false,
+            });
         if (!gl) {
             console.warn('WebGL not supported for PrismBackground');
             return;
         }
         glRef.current = gl as WebGLRenderingContext;
 
-        // Create shaders & program
-        const vs = createShader(gl as WebGLRenderingContext, (gl as WebGLRenderingContext).VERTEX_SHADER, VERTEX_SHADER);
-        const fs = createShader(gl as WebGLRenderingContext, (gl as WebGLRenderingContext).FRAGMENT_SHADER, FRAGMENT_SHADER);
+        // Create shaders & program - use mobile shader on mobile devices
+        const fragmentShader = isMobile ? FRAGMENT_SHADER_MOBILE : FRAGMENT_SHADER;
+        const vs = createShader(
+            gl as WebGLRenderingContext,
+            (gl as WebGLRenderingContext).VERTEX_SHADER,
+            VERTEX_SHADER
+        );
+        const fs = createShader(
+            gl as WebGLRenderingContext,
+            (gl as WebGLRenderingContext).FRAGMENT_SHADER,
+            fragmentShader
+        );
         if (!vs || !fs) return;
 
         const program = createProgram(gl as WebGLRenderingContext, vs, fs);
@@ -361,9 +466,11 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
         glCtx.enableVertexAttribArray(posLoc);
         glCtx.vertexAttribPointer(posLoc, 2, glCtx.FLOAT, false, 0, 0);
 
-        // Resize handler
+        // Resize handler with mobile-aware DPR
         const resize = () => {
-            const dpr = Math.min(window.devicePixelRatio, 1.5); // cap DPR for perf
+            const dpr = isMobile
+                ? Math.min(window.devicePixelRatio, 1) // Cap at 1x on mobile
+                : Math.min(window.devicePixelRatio, 1.5); // Cap at 1.5x on desktop
             canvas.width = canvas.clientWidth * dpr;
             canvas.height = canvas.clientHeight * dpr;
             glCtx.viewport(0, 0, canvas.width, canvas.height);
@@ -382,9 +489,9 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
         let colorRefreshCounter = 0;
         let colors = readThemeColors();
 
-        // Render loop
+        // Render loop with mobile optimization
         const render = () => {
-            const t = (Date.now() - startTimeRef.current) * 0.001;
+            const t = (Date.now() - startTimeRef.current) * (isMobile ? 0.0005 : 0.001); // Slower on mobile
             const m = mouseRef.current;
             m.x += (m.targetX - m.x) * 0.05;
             m.y += (m.targetY - m.y) * 0.05;
@@ -413,12 +520,13 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
         };
         // When animations should be reduced, render at a lower rate for perf
         const startRenderLoop = () => {
-            if (shouldReduceAnimations) {
+            if (shouldReduceAnimations || isMobile) {
+                const fps = isMobile ? 30 : 20; // 30 FPS mobile, 20 FPS reduced motion
                 const renderStep = () => {
                     render();
                     rafRef.current = window.setTimeout(() => {
                         rafRef.current = requestAnimationFrame(renderStep);
-                    }, 50); // ~20 FPS
+                    }, 1000 / fps);
                 };
                 rafRef.current = requestAnimationFrame(renderStep);
             } else {
@@ -441,7 +549,14 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
                 glCtx.deleteProgram(programRef.current);
             }
         };
-    }, [createShader, createProgram, readThemeColors, shouldDisable3D, shouldReduceAnimations]);
+    }, [
+        createShader,
+        createProgram,
+        readThemeColors,
+        shouldDisable3D,
+        shouldReduceAnimations,
+        isMobile,
+    ]);
 
     return (
         <canvas

@@ -53,11 +53,25 @@ const About = () => {
                                                 }}
                                             />
 
-                                            <h2 className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]">
+                                            <h2
+                                                className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]"
+                                                style={{
+                                                    transform: 'translateZ(0)',
+                                                    WebkitFontSmoothing: 'antialiased',
+                                                    textRendering: 'optimizeLegibility',
+                                                }}
+                                            >
                                                 O Klinice
                                             </h2>
 
-                                            <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
+                                            <h3
+                                                className="font-script text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.15]"
+                                                style={{
+                                                    transform: 'translateZ(0)',
+                                                    WebkitFontSmoothing: 'antialiased',
+                                                    textRendering: 'optimizeLegibility',
+                                                }}
+                                            >
                                                 Art Medical Center
                                             </h3>
 

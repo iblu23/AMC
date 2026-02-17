@@ -3,9 +3,10 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { Float, MeshTransmissionMaterial } from '@react-three/drei';
 import { motion } from 'framer-motion';
 import * as THREE from 'three';
+import { usePerformanceMode } from '../../hooks/useReducedMotion';
 
 // Elegant 3D Lotus Flower for Aesthetic Medicine
-function LotusFlower({ isHovered }) {
+function LotusFlower({ isHovered, isMobile }) {
     const groupRef = useRef();
     const innerRef = useRef();
     const glowRef = useRef();
@@ -22,12 +23,12 @@ function LotusFlower({ isHovered }) {
     const petalGeometry = useMemo(() => {
         return new THREE.ExtrudeGeometry(petalShape, {
             depth: 0.08,
-            bevelEnabled: true,
+            bevelEnabled: !isMobile,
             bevelThickness: 0.02,
             bevelSize: 0.02,
-            bevelSegments: 3,
+            bevelSegments: isMobile ? 1 : 3,
         });
-    }, [petalShape]);
+    }, [petalShape, isMobile]);
 
     // Animation
     useFrame((state) => {
@@ -60,7 +61,8 @@ function LotusFlower({ isHovered }) {
         }
     });
 
-    const petalCount = 8;
+    // Reduce petal count on mobile
+    const petalCount = isMobile ? 6 : 8;
     const layerCount = 2;
 
     // Purple/plum color palette
@@ -80,7 +82,7 @@ function LotusFlower({ isHovered }) {
             <group ref={groupRef}>
                 {/* Glow sphere */}
                 <mesh ref={glowRef} scale={1.8}>
-                    <sphereGeometry args={[0.5, 32, 32]} />
+                    <sphereGeometry args={[0.5, isMobile ? 16 : 32, isMobile ? 16 : 32]} />
                     <meshBasicMaterial
                         color={colors.glow}
                         transparent
@@ -135,7 +137,7 @@ function LotusFlower({ isHovered }) {
 
                 {/* Center core */}
                 <mesh ref={innerRef} position={[0, 0.15, 0]}>
-                    <dodecahedronGeometry args={[0.12, 0]} />
+                    <dodecahedronGeometry args={[0.12, isMobile ? 0 : 0]} />
                     <meshStandardMaterial
                         color={colors.core}
                         roughness={0.1}
@@ -146,9 +148,9 @@ function LotusFlower({ isHovered }) {
                 </mesh>
 
                 {/* Glass overlay effect on hover */}
-                {isHovered && (
+                {isHovered && !isMobile && (
                     <mesh scale={1.2}>
-                        <sphereGeometry args={[0.45, 32, 32]} />
+                        <sphereGeometry args={[0.45, 24, 24]} />
                         <meshPhysicalMaterial
                             color="#ffffff"
                             transparent
@@ -166,7 +168,7 @@ function LotusFlower({ isHovered }) {
 }
 
 // Elegant particle ring on hover
-function ElegantRing({ isHovered }) {
+function ElegantRing({ isHovered, isMobile }) {
     const ringRef = useRef();
 
     useFrame((state) => {
@@ -178,7 +180,7 @@ function ElegantRing({ isHovered }) {
 
     return (
         <mesh ref={ringRef} position={[0, 0, -0.3]} rotation={[0, 0, 0]}>
-            <ringGeometry args={[0.7, 0.75, 64]} />
+            <ringGeometry args={[0.7, 0.75, isMobile ? 32 : 64]} />
             <meshBasicMaterial color="#c4ad9d" transparent opacity={0} side={THREE.DoubleSide} />
         </mesh>
     );
@@ -187,11 +189,20 @@ function ElegantRing({ isHovered }) {
 // Main exported component
 export function AestheticMedicineIcon3D({ isActive = false }) {
     const [isHovered, setIsHovered] = useState(false);
+    const { isMobile, shouldDisable3D } = usePerformanceMode();
+
+    if (shouldDisable3D) {
+        return (
+            <div className="relative w-full h-full bg-gradient-to-br from-primary/10 to-accent/10 rounded-xl flex items-center justify-center">
+                <div className="text-4xl">🌸</div>
+            </div>
+        );
+    }
 
     return (
         <motion.div
             className="relative w-full h-full bg-white rounded-xl overflow-hidden"
-            onMouseEnter={() => setIsHovered(true)}
+            onMouseEnter={() => !isMobile && setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -200,10 +211,12 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
             <Canvas
                 camera={{ position: [0, 0.5, 2], fov: 45 }}
                 gl={{
-                    antialias: true,
+                    antialias: !isMobile,
                     alpha: true,
                     powerPreference: 'high-performance',
+                    stencil: false,
                 }}
+                dpr={isMobile ? [1, 1.5] : [1, 2]}
                 style={{ background: 'white' }}
             >
                 {/* Soft ambient lighting */}
@@ -219,7 +232,7 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
                 <pointLight position={[0, -2, -2]} intensity={0.3} color="#B29B89" />
 
                 {/* Enhanced lighting on hover */}
-                {(isHovered || isActive) && (
+                {(isHovered || isActive) && !isMobile && (
                     <>
                         <spotLight
                             position={[0, 3, 2]}
@@ -233,10 +246,10 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
                 )}
 
                 {/* Main lotus flower */}
-                <LotusFlower isHovered={isHovered || isActive} />
+                <LotusFlower isHovered={isHovered || isActive} isMobile={isMobile} />
 
                 {/* Elegant ring */}
-                <ElegantRing isHovered={isHovered || isActive} />
+                <ElegantRing isHovered={isHovered || isActive} isMobile={isMobile} />
             </Canvas>
 
             {/* Subtle CSS glow on hover */}

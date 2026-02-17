@@ -1,19 +1,17 @@
 import { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { usePerformanceMode } from '../../hooks/useReducedMotion';
+import { performanceOptimizer } from '../../utils/performanceOptimizer';
 
 export function ParticleField({ count = 1000, color = '#4f46e5' }) {
     const pointsRef = useRef();
+    const { isMobile, isLowPower, shouldReduceAnimations } = usePerformanceMode();
 
-    // Detect mobile for reduced particle count
-    const isMobile = useMemo(() => {
-        return typeof window !== 'undefined' && window.innerWidth < 768;
-    }, []);
-
-    // Reduce particle count on mobile for better performance
+    // Optimize particle count based on device capabilities
     const optimizedCount = useMemo(() => {
-        return isMobile ? Math.floor(count * 0.3) : count;
-    }, [count, isMobile]);
+        return performanceOptimizer.getOptimizedParticleCount(count);
+    }, [count]);
 
     const particles = useMemo(() => {
         const positions = new Float32Array(optimizedCount * 3);
@@ -33,21 +31,23 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
         return { positions, colors };
     }, [optimizedCount, color]);
 
-    // Optimize rotation updates - throttle on mobile
+    // Optimize rotation updates with performance-aware throttling
     useFrame((state) => {
         if (!pointsRef.current) return;
 
         const time = state.clock.elapsedTime;
 
-        // Throttle updates on mobile
-        if (isMobile && Math.floor(time * 30) % 3 !== 0) return;
+        // Throttle updates based on device capabilities
+        if (!performanceOptimizer.throttleFrameUpdates(time, shouldReduceAnimations ? 3 : 2))
+            return;
 
-        pointsRef.current.rotation.y = time * 0.05;
-        pointsRef.current.rotation.x = time * 0.03;
+        const speed = isLowPower ? 0.5 : 1;
+        pointsRef.current.rotation.y = time * 0.05 * speed;
+        pointsRef.current.rotation.x = time * 0.03 * speed;
     });
 
     return (
-        <points ref={pointsRef}>
+        <points ref={pointsRef} frustumCulled={true}>
             <bufferGeometry>
                 <bufferAttribute
                     attach="attributes-position"
@@ -63,10 +63,10 @@ export function ParticleField({ count = 1000, color = '#4f46e5' }) {
                 />
             </bufferGeometry>
             <pointsMaterial
-                size={isMobile ? 0.08 : 0.05}
+                size={isMobile ? 0.1 : 0.05}
                 vertexColors
                 transparent
-                opacity={0.8}
+                opacity={isLowPower ? 0.6 : 0.8}
                 sizeAttenuation
                 depthWrite={false}
             />
