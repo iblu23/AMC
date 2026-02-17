@@ -49,7 +49,7 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = ({
                     <p className="text-sm font-medium tracking-wide text-slate-700">
                         Preparing your experience
                     </p>
-                    <p className="text-xs uppercase tracking-[0.3em] text-primary/70">
+                    <p className="text-xs uppercase tracking-[0.1em] text-primary/70">
                         Art Medical Center
                     </p>
                 </div>

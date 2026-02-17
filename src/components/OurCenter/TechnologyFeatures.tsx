@@ -98,7 +98,7 @@ const TechnologyFeatures = () => {
                                         transition={{ duration: 0.8, delay: 0.2 }}
                                     />
 
-                                    <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.3em] text-center group-hover:scale-105 transition-transform duration-300">
+                                    <h2 className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
                                         {t('ourCenter.innovation.tag')}
                                     </h2>
                                     <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
@@ -183,7 +183,7 @@ const TechnologyFeatures = () => {
                             </motion.div>
                         </div>
                         <div>
-                            <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 uppercase tracking-wide">
+                            <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 uppercase tracking-normal">
                                 {t(`ourCenter.innovation.items.${tech.key}.title`)}
                             </h4>
                             <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">

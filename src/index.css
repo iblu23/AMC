@@ -230,34 +230,34 @@ img[width][height] {
         line-height: var(--font-heading-line-height, 1.2);
         color: hsl(var(--heading-color, var(--foreground)));
         text-shadow: var(--barrier-effect, none);
-        @apply font-semibold tracking-tight;
+        @apply font-semibold;
         /* Prevent text inflation on mobile */
         text-size-adjust: 100%;
         -webkit-text-size-adjust: 100%;
     }
 
     h1 {
-        @apply text-4xl md:text-5xl lg:text-6xl font-semibold tracking-tight;
+        @apply text-4xl md:text-5xl lg:text-6xl font-semibold;
     }
 
     h2 {
-        @apply text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight;
+        @apply text-3xl md:text-4xl lg:text-5xl font-semibold;
     }
 
     h3 {
-        @apply text-2xl md:text-3xl lg:text-4xl font-semibold tracking-tight;
+        @apply text-2xl md:text-3xl lg:text-4xl font-semibold;
     }
 
     h4 {
-        @apply text-xl md:text-2xl lg:text-3xl font-medium tracking-tight;
+        @apply text-xl md:text-2xl lg:text-3xl font-medium;
     }
 
     h5 {
-        @apply text-lg md:text-xl lg:text-2xl font-medium tracking-tight;
+        @apply text-lg md:text-xl lg:text-2xl font-medium;
     }
 
     h6 {
-        @apply text-base md:text-lg lg:text-xl font-medium tracking-tight;
+        @apply text-base md:text-lg lg:text-xl font-medium;
     }
 
     /* Body Text: High readability with bold/medium weights for glassmorphism backgrounds */

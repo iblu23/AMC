@@ -107,7 +107,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             )}
                             <h2
                                 id="procedure-modal-title"
-                                className="font-script text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-tight pr-12 tracking-wide"
+                                className="font-script text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white leading-tight pr-12"
                             >
                                 {selectedItem.title}
                             </h2>

@@ -67,7 +67,7 @@ const ProcedureFilters = ({
                                         iconColor={category.iconColor}
                                     />
                                 </div>
-                                <h3 className="text-2xl md:text-3xl font-normal text-slate-900 dark:text-white uppercase tracking-wide">
+                                <h3 className="text-2xl md:text-3xl font-normal text-slate-900 dark:text-white uppercase tracking-normal">
                                     {t(`proceduresDetailed.categories.${category.key}.title`, {
                                         defaultValue: category.name,
                                     })}
@@ -109,7 +109,7 @@ const ProcedureFilters = ({
                                                         className="w-full text-left group/sub"
                                                     >
                                                         <div className="flex items-center justify-between p-4 bg-gradient-to-l from-primary/5 to-transparent rounded-xl hover:from-primary/10 transition-all duration-300">
-                                                            <h4 className="text-xl font-normal text-primary uppercase tracking-widest">
+                                                            <h4 className="text-xl font-normal text-primary uppercase tracking-normal">
                                                                 {t(
                                                                     `proceduresDetailed.categories.${category.key}.subcategories.${sub.key}.title`,
                                                                     { defaultValue: sub.name }

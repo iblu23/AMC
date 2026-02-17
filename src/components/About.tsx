@@ -54,7 +54,7 @@ const About = () => {
                                             />
 
                                             <h2
-                                                className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.25em] sm:tracking-[0.3em]"
+                                                className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.08em]"
                                                 style={{
                                                     transform: 'translateZ(0)',
                                                     WebkitFontSmoothing: 'antialiased',

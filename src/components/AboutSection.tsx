@@ -70,7 +70,7 @@ const AboutSection = () => {
                                             whileInView={{ opacity: 1, y: 0 }}
                                             viewport={{ once: true }}
                                             transition={{ duration: 0.8, delay: 0.1 }}
-                                            className="text-xs font-normal text-primary uppercase tracking-[0.3em] group-hover:scale-105 transition-transform duration-300"
+                                            className="text-xs font-normal text-primary uppercase tracking-[0.08em] group-hover:scale-105 transition-transform duration-300"
                                         >
                                             {t('home.about.tag')}
                                         </motion.h2>

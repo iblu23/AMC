@@ -67,7 +67,7 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     </button>
 
                     <div className="p-6 sm:p-10">
-                        <h2 className="font-script text-2xl sm:text-3xl font-semibold mb-4 text-slate-900 dark:text-white leading-tight pr-12 tracking-wide">
+                        <h2 className="font-script text-2xl sm:text-3xl font-semibold mb-4 text-slate-900 dark:text-white leading-tight pr-12">
                             {selectedItem.name}
                         </h2>
 

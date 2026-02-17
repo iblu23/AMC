@@ -103,7 +103,7 @@ const SafetyPillars = () => {
                                                 </motion.div>
                                             </div>
                                             <div>
-                                                <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 uppercase tracking-wide">
+                                                <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 uppercase tracking-normal">
                                                     {t(
                                                         `ourCenter.safety.pillars.${pillar.key}.title`
                                                     )}
