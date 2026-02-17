@@ -3831,6 +3831,26 @@ button {
         0 0 6px 2px rgba(255, 255, 255, 0.4);
 }
 
+/* Glass Panel CSS Variables - Production Fallbacks */
+:root {
+    --glass-radius: 20px;
+    --glass-panel-max-width: 1600px;
+    --glass-panel-min-height: 0px;
+    --glass-panel-padding: 24px;
+}
+
+/* Glass Panel Base Styles */
+.glass-panel {
+    border-radius: var(--glass-radius, 20px);
+    max-width: var(--glass-panel-max-width, 1600px);
+    min-height: var(--glass-panel-min-height, 0px);
+    padding: var(--glass-panel-padding, 24px);
+}
+
+.glass-panel-inner {
+    border-radius: calc(var(--glass-radius, 20px) * 0.75);
+}
+
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
     .beveled-icon-border {

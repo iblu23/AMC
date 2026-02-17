@@ -32,29 +32,57 @@ export const GlassPanel = ({
             }
             style={{ willChange: 'transform' }}
         >
-            {/* Layer 1: Glow effect — matches Hero */}
-            <div className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: '0.2' }} />
+            {/* Layer 1: Glow effect */}
+            <div
+                className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500"
+                style={{
+                    background:
+                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                    opacity: '0.2',
+                }}
+            />
 
-            {/* Layer 2: Glass Panel Container — matches Hero */}
-            <div className="relative rounded-[2rem] bg-white/40 dark:bg-black/20 backdrop-blur-xl shadow-2xl border border-white/40 dark:border-white/10 transition-all duration-500 overflow-hidden">
+            {/* Layer 2: Gradient border */}
+            <div
+                className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300"
+                style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
+            />
 
-                {/* Inner Shimmer — matches Hero */}
-                <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
+            {/* Layer 3: Main panel */}
+            <div
+                className="relative overflow-hidden bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300"
+                style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
+            >
+                <div className="relative z-10 flex flex-col items-center justify-center p-2">
+                    {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
+                    <div
+                        className="relative bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full"
+                        style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
+                    >
+                        {/* Layer 5: Inner Glass Panel */}
+                        <div
+                            className="w-full bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden"
+                            style={{ borderRadius: 'calc(var(--glass-radius, 2rem) * 0.75)' }}
+                        >
+                            {/* Inner Shimmer */}
+                            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
 
-                <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
+                            <div className="relative z-10 flex flex-col items-center justify-center">
+                                {/* Decorative top accent line */}
+                                {showDecorations && (
+                                    <motion.div
+                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+                                        initial={{ scaleX: 0 }}
+                                        whileInView={{ scaleX: 1 }}
+                                        viewport={{ once: true }}
+                                        transition={{ duration: 1.5, delay: 0.2 }}
+                                    />
+                                )}
 
-                    {/* Decorative top accent line — matches Hero */}
-                    {showDecorations && (
-                        <motion.div
-                            className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
-                            initial={{ scaleX: 0 }}
-                            whileInView={{ scaleX: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 1.5, delay: 0.2 }}
-                        />
-                    )}
-
-                    <div className="relative z-10">{children}</div>
+                                <div className="relative z-10">{children}</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </motion.div>

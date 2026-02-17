@@ -26,7 +26,7 @@ const News = () => {
                     className="group relative mb-6"
                     style={{ willChange: 'transform' }}
                 >
-                    {/* Layer 1: Glow effect — matches Hero */}
+                    {/* Layer 1: Glow effect */}
                     <div
                         className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500"
                         style={{
@@ -36,55 +36,66 @@ const News = () => {
                         }}
                     />
 
-                    {/* Layer 2: Glass Panel Container — matches Hero */}
-                    <div className="relative rounded-[2rem] bg-white/40 dark:bg-black/20 backdrop-blur-xl shadow-2xl border border-white/40 dark:border-white/10 transition-all duration-500 overflow-hidden">
-                        {/* Inner Shimmer — matches Hero */}
-                        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
+                    {/* Layer 2: Gradient border */}
+                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[2rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
 
-                        <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
-                            {/* Decorative top accent line — matches Hero */}
-                            <motion.div
-                                className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
-                                initial={{ scaleX: 0 }}
-                                whileInView={{ scaleX: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 1.5, delay: 0.2 }}
-                            />
+                    {/* Layer 3: Main panel */}
+                    <div className="relative overflow-hidden rounded-[2rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                        <div className="relative z-10 flex flex-col items-center justify-center p-2">
+                            {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
+                            <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
+                                {/* Layer 5: Inner Glass Panel */}
+                                <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
+                                    {/* Inner Shimmer */}
+                                    <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
 
-                            <div className="space-y-8 relative w-full">
-                                {/* Top decorative line */}
-                                <motion.div
-                                    className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                                    initial={{ width: 0, opacity: 0 }}
-                                    whileInView={{ width: 96, opacity: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.8, delay: 0.2 }}
-                                />
+                                    <div className="relative z-10 flex flex-col items-center justify-center">
+                                        {/* Decorative top accent line */}
+                                        <motion.div
+                                            className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+                                            initial={{ scaleX: 0 }}
+                                            whileInView={{ scaleX: 1 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 1.5, delay: 0.2 }}
+                                        />
 
-                                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                    <div className="text-center md:text-left">
-                                        <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                            <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                                {t('news.title')}
-                                            </span>
-                                        </h2>
+                                        <div className="space-y-8 relative w-full">
+                                            {/* Top decorative line */}
+                                            <motion.div
+                                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
+                                                initial={{ width: 0, opacity: 0 }}
+                                                whileInView={{ width: 96, opacity: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{ duration: 0.8, delay: 0.2 }}
+                                            />
+
+                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                                <div className="text-center md:text-left">
+                                                    <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                                        <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                                            {t('news.title')}
+                                                        </span>
+                                                    </h2>
+                                                </div>
+                                                <a
+                                                    href="/aktualnosci"
+                                                    className="btn-premium inline-flex items-center justify-center gap-2 px-6 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                                >
+                                                    {t('news.seeAll')} <ArrowRight size={16} />
+                                                </a>
+                                            </div>
+
+                                            {/* Bottom decorative line */}
+                                            <motion.div
+                                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
+                                                initial={{ width: 0, opacity: 0 }}
+                                                whileInView={{ width: 96, opacity: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{ duration: 0.8, delay: 0.3 }}
+                                            />
+                                        </div>
                                     </div>
-                                    <a
-                                        href="/aktualnosci"
-                                        className="btn-premium inline-flex items-center justify-center gap-2 px-6 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
-                                    >
-                                        {t('news.seeAll')} <ArrowRight size={16} />
-                                    </a>
                                 </div>
-
-                                {/* Bottom decorative line */}
-                                <motion.div
-                                    className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                                    initial={{ width: 0, opacity: 0 }}
-                                    whileInView={{ width: 96, opacity: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.8, delay: 0.3 }}
-                                />
                             </div>
                         </div>
                     </div>

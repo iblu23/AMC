@@ -63,15 +63,29 @@ const OurCenterContent = () => {
                         />
 
                         {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                        <div
+                            className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300"
+                            style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
+                        />
 
                         {/* Layer 3: Main panel */}
-                        <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
+                        <div
+                            className="relative overflow-hidden bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300"
+                            style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
+                        >
                             <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
                                 {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
-                                <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
+                                <div
+                                    className="relative bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full"
+                                    style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
+                                >
                                     {/* Layer 5: Inner Glass Panel */}
-                                    <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
+                                    <div
+                                        className="w-full bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden"
+                                        style={{
+                                            borderRadius: 'calc(var(--glass-radius, 2rem) * 0.75)',
+                                        }}
+                                    >
                                         <div className="relative z-10 space-y-3">
                                             {/* Top decorative line */}
                                             <motion.div
