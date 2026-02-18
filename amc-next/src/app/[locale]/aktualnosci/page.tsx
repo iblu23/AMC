@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Suspense } from 'react';
 import { prisma } from '@/lib/prisma';
+import { buildPageMetadata } from '@/lib/seo';
 import { NewsPagination } from '@/components/news/NewsPagination';
 
 export const revalidate = 600;
@@ -18,19 +19,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('nav.news'),
-        description:
-            'Aktualności i artykuły z Art Medical Center Szczecin — nowości z medycyny estetycznej i chirurgii plastycznej.',
-        alternates: {
-            canonical: `/${locale}/aktualnosci`,
-            languages: {
-                pl: '/pl/aktualnosci',
-                en: '/en/aktualnosci',
-                de: '/de/aktualnosci',
-            },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/aktualnosci',
+        title: t('seo.news.title'),
+        description: t('seo.news.description'),
+        keywords: t('seo.news.keywords'),
+    });
 }
 
 export default async function NewsPage({ params, searchParams }: Props) {

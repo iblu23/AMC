@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
@@ -12,15 +13,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('nav.pricing'),
-        description:
-            'Cennik zabiegów medycyny estetycznej i chirurgii plastycznej w Art Medical Center Szczecin.',
-        alternates: {
-            canonical: `/${locale}/cennik`,
-            languages: { pl: '/pl/cennik', en: '/en/cennik', de: '/de/cennik' },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/cennik',
+        title: t('seo.pricing.title'),
+        description: t('seo.pricing.description'),
+        keywords: t('seo.pricing.keywords'),
+    });
 }
 
 export default async function PriceListPage({ params }: Props) {

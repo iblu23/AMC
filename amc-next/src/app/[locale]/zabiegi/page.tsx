@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { buildPageMetadata } from '@/lib/seo';
 import { ProcedureCategoryFilter } from '@/components/procedures/CategoryFilter';
 
 export const revalidate = 1800;
@@ -13,15 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('nav.procedures'),
-        description:
-            'Zabiegi medycyny estetycznej i chirurgii plastycznej w Art Medical Center Szczecin. Sprawdź naszą ofertę.',
-        alternates: {
-            canonical: `/${locale}/zabiegi`,
-            languages: { pl: '/pl/zabiegi', en: '/en/zabiegi', de: '/de/zabiegi' },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/zabiegi',
+        title: t('seo.procedures.title'),
+        description: t('seo.procedures.description'),
+        keywords: t('seo.procedures.keywords'),
+    });
 }
 
 export default async function ProceduresPage({ params }: Props) {

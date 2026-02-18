@@ -26,9 +26,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             changeFrequency: page.changeFreq,
             priority: page.priority,
             alternates: {
-                languages: Object.fromEntries(
-                    LOCALES.map((l) => [l, `${BASE_URL}/${l}${page.path}`])
-                ),
+                languages: {
+                    ...Object.fromEntries(
+                        LOCALES.map((l) => [l, `${BASE_URL}/${l}${page.path}`])
+                    ),
+                    'x-default': `${BASE_URL}/pl${page.path}`,
+                },
             },
         }))
     );
@@ -48,12 +51,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 changeFrequency: 'weekly' as const,
                 priority: 0.7,
                 alternates: {
-                    languages: Object.fromEntries(
-                        LOCALES.map((l) => [
-                            l,
-                            `${BASE_URL}/${l}/aktualnosci/${article.slug}`,
-                        ])
-                    ),
+                    languages: {
+                        ...Object.fromEntries(
+                            LOCALES.map((l) => [
+                                l,
+                                `${BASE_URL}/${l}/aktualnosci/${article.slug}`,
+                            ])
+                        ),
+                        'x-default': `${BASE_URL}/pl/aktualnosci/${article.slug}`,
+                    },
                 },
             }))
         );
@@ -76,12 +82,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
                 changeFrequency: 'monthly' as const,
                 priority: 0.8,
                 alternates: {
-                    languages: Object.fromEntries(
-                        LOCALES.map((l) => [
-                            l,
-                            `${BASE_URL}/${l}/zabiegi/${proc.slug}`,
-                        ])
-                    ),
+                    languages: {
+                        ...Object.fromEntries(
+                            LOCALES.map((l) => [
+                                l,
+                                `${BASE_URL}/${l}/zabiegi/${proc.slug}`,
+                            ])
+                        ),
+                        'x-default': `${BASE_URL}/pl/zabiegi/${proc.slug}`,
+                    },
                 },
             }))
         );

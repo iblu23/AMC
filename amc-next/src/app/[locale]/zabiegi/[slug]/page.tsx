@@ -1,78 +1,127 @@
-'use client';
-
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
-import { useTranslations, useLocale } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Clock, Banknote } from 'lucide-react';
+import { prisma } from '@/lib/prisma';
+import { buildPageMetadata } from '@/lib/seo';
+import { BreadcrumbJsonLd, MedicalProcedureJsonLd } from '@/components/SeoSchemas';
 
-interface ProcedureDetail {
-    id: number;
-    name: string;
-    slug: string;
-    category: string | null;
-    subcategory: string | null;
-    description: string | null;
-    requirements: string | null;
-    price: number;
-    price_text: string | null;
-    duration_minutes: number;
-    image_url: string | null;
-    steps?: {
-        id: number;
-        title: string | null;
-        instructions: string | null;
-        order_index: number;
-        image_url: string | null;
-        image_alt: string | null;
-    }[];
+export const revalidate = 1800;
+
+interface Props {
+    params: Promise<{ locale: string; slug: string }>;
 }
 
-export default function ProcedureDetailPage() {
-    const params = useParams();
-    const slug = params.slug as string;
-    const locale = useLocale();
-    const t = useTranslations();
-    const [procedure, setProcedure] = useState<ProcedureDetail | null>(null);
-    const [loading, setLoading] = useState(true);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale, slug } = await params;
 
-    useEffect(() => {
-        fetch(`/api/procedures/${slug}?lang=${locale}`)
-            .then((r) => r.json())
-            .then((d) => {
-                if (d.success) setProcedure(d.data);
-            })
-            .catch(() => {})
-            .finally(() => setLoading(false));
-    }, [slug, locale]);
-
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="animate-pulse text-muted-foreground">Ładowanie...</div>
-            </div>
-        );
-    }
+    let procedure: { name: string; description: string | null; category: string | null } | null = null;
+    try {
+        procedure = await prisma.procedure.findUnique({
+            where: { slug },
+            select: { name: true, description: true, category: true },
+        });
+    } catch { /* DB unavailable */ }
 
     if (!procedure) {
-        return (
-            <div className="min-h-screen flex flex-col items-center justify-center gap-4">
-                <h1 className="text-2xl font-semibold">{t('errors.notFound')}</h1>
-                <Link
-                    href={`/${locale}/zabiegi`}
-                    className="text-primary hover:underline flex items-center gap-2"
-                >
-                    <ArrowLeft className="w-4 h-4" />
-                    {t('nav.procedures')}
-                </Link>
-            </div>
-        );
+        return { title: 'Not Found' };
     }
+
+    const plainDesc = procedure.description
+        ? procedure.description.replace(/<[^>]*>/g, '').slice(0, 160)
+        : procedure.name;
+
+    return buildPageMetadata({
+        locale,
+        path: `/zabiegi/${slug}`,
+        title: procedure.name,
+        description: plainDesc,
+        keywords: [procedure.name, procedure.category || '', locale === 'de' ? 'Stettin' : 'Szczecin', 'Art Medical Center'].filter(Boolean).join(', '),
+    });
+}
+
+export default async function ProcedureDetailPage({ params }: Props) {
+    const { locale, slug } = await params;
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale });
+
+    let procedure: {
+        id: number;
+        name: string;
+        slug: string;
+        category: string | null;
+        subcategory: string | null;
+        description: string | null;
+        requirements: string | null;
+        price: number;
+        priceText: string | null;
+        durationMinutes: number | null;
+        imageUrl: string | null;
+        steps: {
+            id: number;
+            title: string | null;
+            instructions: string | null;
+            orderIndex: number;
+            image: { url: string; altText: string | null } | null;
+        }[];
+    } | null = null;
+
+    try {
+        procedure = await prisma.procedure.findUnique({
+            where: { slug },
+            include: {
+                steps: {
+                    orderBy: { orderIndex: 'asc' },
+                    include: { image: { select: { url: true, altText: true } } },
+                },
+            },
+        });
+    } catch { /* DB unavailable */ }
+
+    if (!procedure) {
+        notFound();
+    }
+
+    const breadcrumbs = [
+        { name: t('nav.home'), url: `/${locale}` },
+        { name: t('nav.procedures'), url: `/${locale}/zabiegi` },
+        { name: procedure.name, url: `/${locale}/zabiegi/${slug}` },
+    ];
 
     return (
         <div className="py-32 relative z-10">
+            <BreadcrumbJsonLd items={breadcrumbs} />
+            <MedicalProcedureJsonLd
+                name={procedure.name}
+                description={procedure.description}
+                category={procedure.category}
+                price={procedure.price}
+                currency="PLN"
+                durationMinutes={procedure.durationMinutes}
+                imageUrl={procedure.imageUrl}
+            />
+
             <div className="container mx-auto px-4 max-w-4xl">
+                {/* Visible breadcrumb nav */}
+                <nav aria-label="Breadcrumb" className="mb-8">
+                    <ol className="flex items-center gap-2 text-sm text-muted-foreground">
+                        {breadcrumbs.map((crumb, i) => (
+                            <li key={crumb.url} className="flex items-center gap-2">
+                                {i > 0 && <span>/</span>}
+                                {i < breadcrumbs.length - 1 ? (
+                                    <Link href={crumb.url} className="hover:text-primary transition-colors">
+                                        {crumb.name}
+                                    </Link>
+                                ) : (
+                                    <span className="text-foreground font-medium">{crumb.name}</span>
+                                )}
+                            </li>
+                        ))}
+                    </ol>
+                </nav>
+
                 <Link
                     href={`/${locale}/zabiegi`}
                     className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors mb-8"
@@ -81,14 +130,15 @@ export default function ProcedureDetailPage() {
                     {t('nav.procedures')}
                 </Link>
 
-                {procedure.image_url && (
+                {procedure.imageUrl && (
                     <div className="relative w-full aspect-video rounded-2xl overflow-hidden mb-8">
                         <Image
-                            src={procedure.image_url}
+                            src={procedure.imageUrl}
                             alt={procedure.name}
                             fill
                             className="object-cover"
                             sizes="(max-width: 768px) 100vw, 800px"
+                            priority
                         />
                     </div>
                 )}
@@ -111,13 +161,15 @@ export default function ProcedureDetailPage() {
                 </h1>
 
                 <div className="flex flex-wrap gap-6 mb-8 text-sm text-muted-foreground">
-                    <span className="flex items-center gap-2">
-                        <Clock className="w-4 h-4" />
-                        {procedure.duration_minutes} min
-                    </span>
+                    {procedure.durationMinutes && (
+                        <span className="flex items-center gap-2">
+                            <Clock className="w-4 h-4" />
+                            {procedure.durationMinutes} min
+                        </span>
+                    )}
                     <span className="flex items-center gap-2">
                         <Banknote className="w-4 h-4" />
-                        {procedure.price_text || `${procedure.price} PLN`}
+                        {procedure.priceText || `${procedure.price} PLN`}
                     </span>
                 </div>
 
@@ -140,7 +192,7 @@ export default function ProcedureDetailPage() {
                     </section>
                 )}
 
-                {procedure.steps && procedure.steps.length > 0 && (
+                {procedure.steps.length > 0 && (
                     <section className="mb-12">
                         <h2 className="text-2xl font-semibold mb-6">{t('procedures.steps')}</h2>
                         <div className="space-y-6">
@@ -163,11 +215,11 @@ export default function ProcedureDetailPage() {
                                                 {step.instructions}
                                             </p>
                                         )}
-                                        {step.image_url && (
+                                        {step.image && (
                                             <div className="mt-4 relative w-full aspect-video rounded-xl overflow-hidden">
                                                 <Image
-                                                    src={step.image_url}
-                                                    alt={step.image_alt || step.title || ''}
+                                                    src={step.image.url}
+                                                    alt={step.image.altText || step.title || ''}
                                                     fill
                                                     className="object-cover"
                                                     sizes="(max-width: 768px) 100vw, 600px"

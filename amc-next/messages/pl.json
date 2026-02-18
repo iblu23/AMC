@@ -635,5 +635,99 @@
         "steps": "Etapy zabiegu",
         "duration": "Czas trwania",
         "price": "Cena"
+    },
+    "seo": {
+        "siteName": "Art Medical Center",
+        "city": "Szczecin",
+        "home": {
+            "title": "Art Medical Center — Medycyna Estetyczna i Chirurgia Plastyczna Szczecin",
+            "description": "Art Medical Center — luksusowa klinika medycyny estetycznej i chirurgii plastycznej w Szczecinie. Najwyższy standard opieki, nowoczesne zabiegi, doświadczeni specjaliści.",
+            "keywords": "medycyna estetyczna Szczecin, chirurgia plastyczna Szczecin, klinika estetyczna, zabiegi estetyczne, Art Medical Center, lifting twarzy, powiększanie piersi, liposukcja"
+        },
+        "procedures": {
+            "title": "Zabiegi — Medycyna Estetyczna i Chirurgia Plastyczna",
+            "description": "Pełna oferta zabiegów medycyny estetycznej i chirurgii plastycznej w Art Medical Center Szczecin. Lifting, powiększanie piersi, liposukcja, korekta nosa i więcej.",
+            "keywords": "zabiegi estetyczne Szczecin, chirurgia plastyczna zabiegi, lifting twarzy, powiększanie piersi, liposukcja HD, korekta nosa, plastyka brzucha"
+        },
+        "team": {
+            "title": "Nasz Zespół — Specjaliści Chirurgii Plastycznej",
+            "description": "Poznaj zespół specjalistów Art Medical Center w Szczecinie. Dr Artur Śliwiński — chirurg plastyczny z ponad 30-letnim doświadczeniem. ISAPS, IPRAS, EACS.",
+            "keywords": "chirurg plastyczny Szczecin, dr Artur Śliwiński, specjalista chirurgii plastycznej, zespół medyczny, lekarz medycyny estetycznej"
+        },
+        "news": {
+            "title": "Aktualności — Konferencje i Innowacje Medyczne",
+            "description": "Aktualności z Art Medical Center Szczecin — konferencje, szkolenia, innowacje w chirurgii plastycznej i medycynie estetycznej.",
+            "keywords": "aktualności medycyna estetyczna, konferencje chirurgia plastyczna, ISAPS kongres, innowacje medyczne Szczecin"
+        },
+        "gallery": {
+            "title": "Galeria — Klinika i Efekty Zabiegów",
+            "description": "Galeria zdjęć Art Medical Center Szczecin — wnętrza kliniki, sale operacyjne, efekty zabiegów medycyny estetycznej i chirurgii plastycznej.",
+            "keywords": "galeria klinika estetyczna, zdjęcia kliniki Szczecin, efekty zabiegów, przed i po chirurgia plastyczna"
+        },
+        "pricing": {
+            "title": "Cennik Zabiegów — Medycyna Estetyczna i Chirurgia",
+            "description": "Cennik zabiegów medycyny estetycznej i chirurgii plastycznej w Art Medical Center Szczecin. Lifting, piersi, liposukcja, korekta nosa — sprawdź ceny.",
+            "keywords": "cennik chirurgia plastyczna Szczecin, ceny zabiegów estetycznych, ile kosztuje lifting, cena powiększania piersi, cennik liposukcja"
+        },
+        "contact": {
+            "title": "Kontakt — Umów Wizytę w Art Medical Center",
+            "description": "Skontaktuj się z Art Medical Center w Szczecinie. Adres: ul. Langiewicza 28/U1. Telefon: +48 91 820 20 20. Email: amc@artmedicalcenter.eu.",
+            "keywords": "kontakt Art Medical Center, klinika estetyczna Szczecin adres, telefon chirurg plastyczny Szczecin, umów wizytę"
+        },
+        "ourCenter": {
+            "title": "Nasze Centrum — Nowoczesna Klinika Chirurgii Plastycznej",
+            "description": "Poznaj Art Medical Center — nowoczesna klinika chirurgii plastycznej w Szczecinie. Sale operacyjne INTEGRA, powłoki Biocare, najwyższe standardy bezpieczeństwa.",
+            "keywords": "klinika chirurgii plastycznej Szczecin, nowoczesna klinika estetyczna, sale operacyjne INTEGRA, bezpieczeństwo pacjenta"
+        },
+        "forPatients": {
+            "title": "Dla Pacjentów — Przygotowanie i Opieka Pooperacyjna",
+            "description": "Informacje dla pacjentów Art Medical Center — przygotowanie do zabiegu, opieka pooperacyjna, pobyt w klinice i opcje finansowania.",
+            "keywords": "przygotowanie do zabiegu, opieka pooperacyjna, rekonwalescencja chirurgia plastyczna, finansowanie zabiegów estetycznych"
+        },
+        "booking": {
+            "title": "Rezerwacja Wizyty — Umów Termin Online",
+            "description": "Zarezerwuj wizytę w Art Medical Center Szczecin online. Wybierz usługę, datę i godzinę. Szybka i wygodna rezerwacja.",
+            "keywords": "rezerwacja wizyta chirurg plastyczny, umów wizytę online Szczecin, termin konsultacja medycyna estetyczna"
+        },
+        "consultation": {
+            "title": "Konsultacja — Bezpłatna Rozmowa ze Specjalistą",
+            "description": "Umów bezpłatną konsultację w Art Medical Center Szczecin. Rozmowa online lub telefoniczna z doświadczonym chirurgiem plastycznym.",
+            "keywords": "konsultacja chirurg plastyczny, bezpłatna konsultacja medycyna estetyczna, rozmowa ze specjalistą Szczecin"
+        },
+        "doctor": {
+            "name": "dr n. med. Artur Śliwiński",
+            "jobTitle": "Specjalista Chirurgii Plastycznej, Rekonstrukcyjnej i Estetycznej",
+            "description": "Dr Artur Śliwiński — certyfikowany chirurg plastyczny z ponad 30-letnim doświadczeniem. Założyciel Art Medical Center w Szczecinie."
+        },
+        "services": {
+            "aestheticMedicine": "Medycyna Estetyczna",
+            "plasticSurgery": "Chirurgia Plastyczna",
+            "aestheticGynecology": "Ginekologia Estetyczna",
+            "orthopedics": "Ortopedia",
+            "laryngology": "Laryngologia",
+            "generalSurgery": "Chirurgia Ogólna"
+        },
+        "faq": {
+            "prep": {
+                "q": "Jak przygotować się do zabiegu chirurgii plastycznej?",
+                "a": "Przed zabiegiem wymagana jest konsultacja wstępna z lekarzem specjalistą, badania laboratoryjne i diagnostyczne, omówienie planu leczenia oraz przygotowanie dietetyczne i lekowe zgodnie z zaleceniami."
+            },
+            "recovery": {
+                "q": "Jak wygląda rekonwalescencja po zabiegu?",
+                "a": "Po zabiegu zapewniamy opiekę pooperacyjną, wizyty kontrolne, zalecenia dotyczące rekonwalescencji oraz stały kontakt telefoniczny z lekarzem prowadzącym."
+            },
+            "stay": {
+                "q": "Jak wygląda pobyt w klinice Art Medical Center?",
+                "a": "Zapewniamy najwyższy standard opieki w jednoosobowych salach z pełnym wyposażeniem. Dostępne są prywatne apartamenty z garażem dla pacjentów i osób towarzyszących."
+            },
+            "finance": {
+                "q": "Czy oferujecie finansowanie zabiegów?",
+                "a": "Tak, oferujemy elastyczne formy płatności, w tym system ratalny dopasowany do indywidualnych potrzeb pacjenta. Szczegóły ustalane są podczas konsultacji."
+            },
+            "safety": {
+                "q": "Jakie standardy bezpieczeństwa obowiązują w Art Medical Center?",
+                "a": "Art Medical Center zostało zaprojektowane zgodnie z najnowszymi standardami szpitalnymi. Stosujemy ścisły rygor sanitarny, powłoki Biocare z jonami srebra, system INTEGRA w salach operacyjnych oraz laminarny przepływ powietrza."
+            }
+        }
     }
 }

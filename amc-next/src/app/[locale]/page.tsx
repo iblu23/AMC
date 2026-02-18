@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 
 const TestimonialCarousel = dynamic(() => import('@/components/TestimonialCarousel'));
 
@@ -16,21 +17,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    const localeMap: Record<string, string> = { pl: 'pl_PL', en: 'en_US', de: 'de_DE' };
-
-    return {
-        title: t('hero.tagline') + ' — Art Medical Center',
-        description: t('hero.description'),
-        alternates: {
-            canonical: `/${locale}`,
-            languages: { pl: '/pl', en: '/en', de: '/de' },
-        },
-        openGraph: {
-            title: 'Art Medical Center — ' + t('hero.tagline'),
-            description: t('hero.description'),
-            locale: localeMap[locale] || 'pl_PL',
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '',
+        title: t('seo.home.title'),
+        description: t('seo.home.description'),
+        keywords: t('seo.home.keywords'),
+    });
 }
 
 export default async function HomePage({ params }: Props) {

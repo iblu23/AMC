@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 3600;
 
@@ -13,15 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('home.team.label'),
-        description:
-            'Poznaj zespół specjalistów Art Medical Center w Szczecinie — doświadczeni chirurdzy plastyczni i lekarze medycyny estetycznej.',
-        alternates: {
-            canonical: `/${locale}/zespol`,
-            languages: { pl: '/pl/zespol', en: '/en/zespol', de: '/de/zespol' },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/zespol',
+        title: t('seo.team.title'),
+        description: t('seo.team.description'),
+        keywords: t('seo.team.keywords'),
+    });
 }
 
 export default async function StaffPage({ params }: Props) {

@@ -1,5 +1,6 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
 import { ConsultationForm } from '@/components/contact/ConsultationForm';
 
 export const dynamic = 'force-dynamic';
@@ -12,19 +13,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('buttons.bookConsultation'),
-        description:
-            'Umów bezpłatną konsultację w Art Medical Center Szczecin — online lub telefonicznie z naszym specjalistą.',
-        alternates: {
-            canonical: `/${locale}/konsultacja`,
-            languages: {
-                pl: '/pl/konsultacja',
-                en: '/en/konsultacja',
-                de: '/de/konsultacja',
-            },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/konsultacja',
+        title: t('seo.consultation.title'),
+        description: t('seo.consultation.description'),
+        keywords: t('seo.consultation.keywords'),
+    });
 }
 
 export default async function ConsultationPage({ params }: Props) {

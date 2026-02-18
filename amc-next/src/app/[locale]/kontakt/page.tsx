@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { buildPageMetadata } from '@/lib/seo';
 import { ContactForm } from '@/components/contact/ContactForm';
 
 export const revalidate = 86400;
@@ -13,15 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('nav.contact'),
-        description:
-            'Skontaktuj się z Art Medical Center w Szczecinie. Adres, telefon, email i formularz kontaktowy.',
-        alternates: {
-            canonical: `/${locale}/kontakt`,
-            languages: { pl: '/pl/kontakt', en: '/en/kontakt', de: '/de/kontakt' },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/kontakt',
+        title: t('seo.contact.title'),
+        description: t('seo.contact.description'),
+        keywords: t('seo.contact.keywords'),
+    });
 }
 
 export default async function ContactPage({ params }: Props) {

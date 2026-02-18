@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
+import { buildPageMetadata } from '@/lib/seo';
 
 export const revalidate = 1800;
 
@@ -13,15 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('nav.gallery'),
-        description:
-            'Galeria zdjęć Art Medical Center Szczecin — efekty zabiegów medycyny estetycznej i chirurgii plastycznej.',
-        alternates: {
-            canonical: `/${locale}/galeria`,
-            languages: { pl: '/pl/galeria', en: '/en/galeria', de: '/de/galeria' },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/galeria',
+        title: t('seo.gallery.title'),
+        description: t('seo.gallery.description'),
+        keywords: t('seo.gallery.keywords'),
+    });
 }
 
 export default async function GalleryPage({ params }: Props) {

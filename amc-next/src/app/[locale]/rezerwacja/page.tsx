@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { prisma } from '@/lib/prisma';
+import { buildPageMetadata } from '@/lib/seo';
 import { BookingFormClient } from '@/components/booking/BookingFormClient';
 
 export const dynamic = 'force-dynamic';
@@ -13,19 +14,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('buttons.bookAppointment'),
-        description:
-            'Zarezerwuj wizytę w Art Medical Center Szczecin — wybierz usługę, datę i godzinę.',
-        alternates: {
-            canonical: `/${locale}/rezerwacja`,
-            languages: {
-                pl: '/pl/rezerwacja',
-                en: '/en/rezerwacja',
-                de: '/de/rezerwacja',
-            },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/rezerwacja',
+        title: t('seo.booking.title'),
+        description: t('seo.booking.description'),
+        keywords: t('seo.booking.keywords'),
+    });
 }
 
 export default async function BookingPage({ params }: Props) {

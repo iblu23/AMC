@@ -1,5 +1,7 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
+import { FaqJsonLd, BreadcrumbJsonLd } from '@/components/SeoSchemas';
 
 export const revalidate = 86400;
 
@@ -11,28 +13,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale });
 
-    return {
-        title: t('nav.patients'),
-        description:
-            'Informacje dla pacjentów Art Medical Center — przygotowanie do zabiegu, opieka pooperacyjna i finansowanie.',
-        alternates: {
-            canonical: `/${locale}/dla-pacjentow`,
-            languages: {
-                pl: '/pl/dla-pacjentow',
-                en: '/en/dla-pacjentow',
-                de: '/de/dla-pacjentow',
-            },
-        },
-    };
+    return buildPageMetadata({
+        locale,
+        path: '/dla-pacjentow',
+        title: t('seo.forPatients.title'),
+        description: t('seo.forPatients.description'),
+        keywords: t('seo.forPatients.keywords'),
+    });
 }
+
+const FAQ_KEYS = ['prep', 'recovery', 'stay', 'finance', 'safety'] as const;
 
 export default async function ForPatientsPage({ params }: Props) {
     const { locale } = await params;
     setRequestLocale(locale);
     const t = await getTranslations({ locale });
 
+    const faqItems = FAQ_KEYS.map((key) => ({
+        question: t(`seo.faq.${key}.q`),
+        answer: t(`seo.faq.${key}.a`),
+    }));
+
+    const breadcrumbs = [
+        { name: t('nav.home'), url: `/${locale}` },
+        { name: t('nav.patients'), url: `/${locale}/dla-pacjentow` },
+    ];
+
     return (
         <main className="relative z-10 py-20">
+            <BreadcrumbJsonLd items={breadcrumbs} />
+            <FaqJsonLd items={faqItems} />
+
             <div className="container mx-auto px-4 max-w-4xl">
                 <div className="text-center mb-16">
                     <p className="text-sm uppercase tracking-[0.3em] text-primary/80 mb-4">
@@ -42,35 +53,27 @@ export default async function ForPatientsPage({ params }: Props) {
                 </div>
 
                 <div className="space-y-8">
-                    <div className="panel-glass-hover rounded-2xl p-8 border border-border/30">
-                        <h2 className="text-2xl font-semibold mb-4 text-primary">
-                            Przed zabiegiem
-                        </h2>
-                        <ul className="space-y-3 text-muted-foreground">
-                            <li>Konsultacja wstępna z lekarzem specjalistą</li>
-                            <li>Badania laboratoryjne i diagnostyczne</li>
-                            <li>Omówienie planu leczenia i oczekiwanych rezultatów</li>
-                            <li>Przygotowanie do zabiegu — zalecenia dietetyczne i lekowe</li>
-                        </ul>
-                    </div>
-
-                    <div className="panel-glass-hover rounded-2xl p-8 border border-border/30">
-                        <h2 className="text-2xl font-semibold mb-4 text-primary">Po zabiegu</h2>
-                        <ul className="space-y-3 text-muted-foreground">
-                            <li>Opieka pooperacyjna i kontrole</li>
-                            <li>Zalecenia dotyczące rekonwalescencji</li>
-                            <li>Kontakt telefoniczny z lekarzem prowadzącym</li>
-                            <li>Wizyty kontrolne w wyznaczonych terminach</li>
-                        </ul>
-                    </div>
-
-                    <div className="panel-glass-hover rounded-2xl p-8 border border-border/30">
-                        <h2 className="text-2xl font-semibold mb-4 text-primary">Finansowanie</h2>
-                        <p className="text-muted-foreground">
-                            Oferujemy elastyczne formy płatności, w tym raty. Skontaktuj się z nami,
-                            aby poznać szczegóły.
-                        </p>
-                    </div>
+                    {faqItems.map((item) => (
+                        <details
+                            key={item.question}
+                            className="panel-glass-hover rounded-2xl border border-border/30 group"
+                            open
+                        >
+                            <summary className="p-8 cursor-pointer list-none flex items-center justify-between">
+                                <h2 className="text-xl font-semibold text-primary pr-4">
+                                    {item.question}
+                                </h2>
+                                <span className="text-muted-foreground group-open:rotate-180 transition-transform flex-shrink-0">
+                                    ▼
+                                </span>
+                            </summary>
+                            <div className="px-8 pb-8 -mt-2">
+                                <p className="text-muted-foreground leading-relaxed">
+                                    {item.answer}
+                                </p>
+                            </div>
+                        </details>
+                    ))}
                 </div>
             </div>
         </main>
