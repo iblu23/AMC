@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { adminApi } from '../services/adminApi';
 import SectionIntroBackground from '../components/SectionIntroBackground';
 import PageIntroBackground from '../components/PageIntroBackground';
+import { GlassPanel } from '../components/shared/GlassPanel';
 import { SEO } from '../components/SEO';
 
 type BookingStep = 'specialist' | 'calendar' | 'time' | 'form' | 'confirmation';
@@ -272,51 +273,11 @@ export default function Consultation() {
             />
             <PageIntroBackground />
             <div className="max-w-6xl mx-auto">
-                {/* Header - 4 Layer Panel Style */}
+                {/* Header - Glass Panel Style */}
                 <section className="relative mb-12">
                     <SectionIntroBackground pageKey="consultation" />
-                    <motion.div
-                        className="relative group z-10"
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                        whileHover={{
-                            scale: 1.01,
-                            y: -2,
-                            transition: { duration: 0.3, ease: 'easeOut' },
-                        }}
-                    >
-                        {/* Layer 0: Beige glow (behind purple) */}
-                        <div
-                            className="absolute -inset-6 rounded-[2.5rem] blur-3xl group-hover:blur-[3.5rem] transition-all duration-700"
-                            style={{
-                                background:
-                                    'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
-                                opacity: '0.18',
-                            }}
-                        />
-
-                        {/* Layer 1: Glow effect */}
-                        <div
-                            className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
-                            style={{
-                                background:
-                                    'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
-                                opacity: 'var(--glow-opacity, 0.35)',
-                            }}
-                        />
-
-                        {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
-
-                        {/* Layer 3: Main panel */}
-                        <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
-                            <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                                {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
-                                <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
-                                    {/* Layer 5: Inner Glass Panel */}
-                                    <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
-                                        <div className="relative z-10 space-y-3 text-center">
+                    <GlassPanel className="max-w-4xl mx-auto" showDecorations={false} hoverScale={1.01} hoverY={-2}>
+                        <div className="relative z-10 space-y-3 text-center">
                                             {/* Top decorative line */}
                                             <motion.div
                                                 className="h-[2px] w-20 mx-auto"
@@ -354,28 +315,8 @@ export default function Consultation() {
                                                 animate={{ width: 80, opacity: 1 }}
                                                 transition={{ duration: 0.8, delay: 0.3 }}
                                             />
-                                        </div>
-
-                                        {/* Shimmer effect inside panel */}
-                                        <motion.div
-                                            className="absolute inset-0 pointer-events-none"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.15) 50%, transparent 60%)',
-                                            }}
-                                            initial={{ x: '-100%' }}
-                                            animate={{ x: '200%' }}
-                                            transition={{
-                                                duration: 1.5,
-                                                delay: 0.5,
-                                                ease: 'easeInOut',
-                                            }}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
                         </div>
-                    </motion.div>
+                    </GlassPanel>
                 </section>
 
                 {/* Progress Steps */}

@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
+import { GlassPanel } from './shared/GlassPanel';
 
 // Import partner logos
 const partnerLogos = [
@@ -86,7 +87,6 @@ const PartnerLogo = ({ partner, index }: { partner: (typeof partnerLogos)[0]; in
 const Partners = () => {
     const sectionRef = useRef<HTMLElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
-    const prefersReducedMotion = useReducedMotion();
 
     return (
         <section
@@ -121,64 +121,9 @@ const Partners = () => {
 
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-10">
                 {/* Section Header in Glass Panel */}
-                <motion.div
-                    className="text-center mb-12 md:mb-16"
-                    initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 30 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                >
-                    <motion.div
-                        className="relative group w-full"
-                        whileHover={{
-                            scale: 1.005,
-                            y: -4,
-                            transition: { duration: 0.4, ease: 'easeOut' },
-                        }}
-                        style={{ willChange: 'transform' }}
-                    >
-                        {/* Layer 0: Beige glow (behind purple) */}
-                        <div
-                            className="absolute -inset-6 rounded-[2.5rem] blur-3xl group-hover:blur-[3.5rem] transition-all duration-700"
-                            style={{
-                                background:
-                                    'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
-                                opacity: '0.18',
-                            }}
-                        />
-
-                        {/* Layer 1: Glow effect */}
-                        <div
-                            className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500"
-                            style={{
-                                background:
-                                    'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
-                                opacity: '0.2',
-                            }}
-                        />
-
-                        {/* Layer 2: Gradient border */}
-                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[2rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
-
-                        {/* Layer 3: Main panel */}
-                        <div className="relative overflow-hidden rounded-[2rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
-                            <div className="relative z-10 flex flex-col items-center justify-center p-2">
-                                {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
-                                <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
-                                    {/* Layer 5: Inner Glass Panel */}
-                                    <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
-                                        {/* Inner Shimmer */}
-                                        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
-
-                                        <div className="relative z-10 flex flex-col items-center justify-center">
-                                            {/* Decorative top accent line */}
-                                            <motion.div
-                                                className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
-                                                initial={{ scaleX: 0 }}
-                                                animate={isInView ? { scaleX: 1 } : {}}
-                                                transition={{ duration: 1.5, delay: 0.2 }}
-                                            />
-
-                                            <div className="space-y-8 relative">
+                <GlassPanel className="mb-12 md:mb-16" showDecorations={true} hoverScale={1.01} hoverY={-2}>
+                    <div className="relative z-10 flex flex-col items-center justify-center w-full">
+                        <div className="space-y-8 relative">
                                                 {/* Top decorative line */}
                                                 <motion.div
                                                     className="h-[2px] w-48 mx-auto mb-6"
@@ -237,14 +182,9 @@ const Partners = () => {
                                                         ease: [0.22, 1, 0.36, 1],
                                                     }}
                                                 />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
-                    </motion.div>
-                </motion.div>
+                    </div>
+                </GlassPanel>
 
                 {/* Partners Grid with spectacular animations */}
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">

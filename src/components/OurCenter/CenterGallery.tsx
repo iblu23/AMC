@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGallery } from '../../hooks/useGallery';
 import { getImageUrl } from '../../services/galleryApi';
+import { GlassPanel } from '../shared/GlassPanel';
 
 const CenterGallery = () => {
     const { images, loading } = useGallery();
@@ -53,53 +54,11 @@ const CenterGallery = () => {
     }
 
     return (
-        <motion.div
-            data-bp="center-gallery"
-            initial={{ opacity: 0, x: 40 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="relative group"
-            whileHover={{
-                scale: 1.01,
-                y: -2,
-                transition: { duration: 0.3, ease: 'easeOut' },
-            }}
-        >
-            {/* Layer 0: Beige glow (behind purple) */}
-            <div
-                className="absolute -inset-6 rounded-[2.5rem] blur-3xl group-hover:blur-[3.5rem] transition-all duration-700"
-                style={{
-                    background:
-                        'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
-                    opacity: '0.18',
-                }}
-            />
+        <GlassPanel data-bp="center-gallery" showDecorations={false} hoverScale={1.01} hoverY={-2}>
+            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 blur-[100px] rounded-full" />
 
-            {/* Layer 1: Glow effect */}
-            <div
-                className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
-                style={{
-                    background:
-                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
-                    opacity: 'var(--glow-opacity, 0.35)',
-                }}
-            />
-
-            {/* Layer 2: Gradient border */}
-            <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
-
-            {/* Layer 3: Main panel */}
-            <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
-                <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                    {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
-                    <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
-                        {/* Layer 5: Inner Glass Panel */}
-                        <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
-                            <div className="absolute inset-0 bg-gradient-to-r from-primary/20 to-accent/20 blur-[100px] rounded-full" />
-
-                            {/* Gallery Grid for Innovation — with luxury photo effects */}
-                            <div className="relative z-10 grid grid-cols-2 gap-4">
+            {/* Gallery Grid for Innovation — with luxury photo effects */}
+            <div className="relative z-10 grid grid-cols-2 gap-4">
                                 {/* Large top image */}
                                 <div className="col-span-2 overflow-hidden rounded-[2.5rem] h-80 relative group/img">
                                     <AnimatePresence mode="wait">
@@ -291,12 +250,8 @@ const CenterGallery = () => {
                                     {/* Sparkle particles on hover */}
                                     <div className="photo-fx-sparkles absolute inset-0 pointer-events-none opacity-0 group-hover/img:opacity-100 transition-opacity duration-500" />
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
-        </motion.div>
+        </GlassPanel>
     );
 };
 

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { UserCheck, BedDouble, Stethoscope, Droplets, Microscope } from 'lucide-react';
+import { GlassPanel } from '../shared/GlassPanel';
 
 interface SafetyPillar {
     icon: JSX.Element;
@@ -25,61 +26,8 @@ const SafetyPillars = () => {
 
     return (
         <div className="lg:col-span-5 flex flex-col justify-between">
-            <motion.div
-                initial={{ opacity: 0, x: 40 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                className="relative group h-full"
-                whileHover={{
-                    scale: 1.005,
-                    y: -2,
-                    transition: { duration: 0.3, ease: 'easeOut' },
-                }}
-            >
-                {/* Layer 0: Beige glow (behind purple) */}
-                <div
-                    className="absolute -inset-6 rounded-[2.5rem] blur-3xl group-hover:blur-[3.5rem] transition-all duration-700"
-                    style={{
-                        background:
-                            'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
-                        opacity: '0.18',
-                    }}
-                />
-
-                {/* Layer 1: Glow effect */}
-                <div
-                    className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
-                    style={{
-                        background:
-                            'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
-                        opacity: 'var(--glow-opacity, 0.35)',
-                    }}
-                />
-
-                {/* Layer 2: Gradient border */}
-                <div
-                    className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300"
-                    style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
-                />
-
-                {/* Layer 3: Main panel */}
-                <div
-                    className="relative overflow-hidden bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300 h-full"
-                    style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
-                >
-                    <div className="relative z-10 flex flex-col items-center justify-center p-3">
-                        {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
-                        <div
-                            className="relative bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full h-full"
-                            style={{ borderRadius: 'var(--glass-radius, 2rem)' }}
-                        >
-                            {/* Layer 5: Inner Glass Panel */}
-                            <div
-                                className="w-full h-full bg-white/40 dark:bg-black/20 backdrop-blur-sm p-4 transition-all duration-300 overflow-hidden"
-                                style={{ borderRadius: 'calc(var(--glass-radius, 2rem) * 0.75)' }}
-                            >
-                                <div className="flex flex-col justify-between h-full space-y-2">
+            <GlassPanel className="h-full" showDecorations={false} hoverScale={1.01} hoverY={-2}>
+                <div className="flex flex-col justify-between h-full space-y-2">
                                     {safetyPillars.map((pillar, idx) => (
                                         <motion.div
                                             key={idx}
@@ -127,12 +75,8 @@ const SafetyPillars = () => {
                                             <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                                         </motion.div>
                                     ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-            </motion.div>
+            </GlassPanel>
         </div>
     );
 };
