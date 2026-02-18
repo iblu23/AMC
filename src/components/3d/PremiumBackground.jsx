@@ -250,8 +250,7 @@ export const PremiumBackground = () => {
             <div
                 className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
                 style={{
-                    background:
-                        `linear-gradient(135deg, ${fallbackTo} 0%, ${fallbackVia} 40%, ${fallbackFrom} 70%, ${fallbackVia} 85%, ${fallbackTo} 100%)`,
+                    background: `linear-gradient(135deg, ${fallbackTo} 0%, ${fallbackVia} 40%, ${fallbackFrom} 70%, ${fallbackVia} 85%, ${fallbackTo} 100%)`,
                 }}
             >
                 {/* Animated wave layers using CSS */}
@@ -317,8 +316,7 @@ export const PremiumBackground = () => {
         <div
             className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
             style={{
-                background:
-                    `linear-gradient(135deg, ${fallbackTo} 0%, ${fallbackVia} 30%, ${fallbackFrom} 55%, ${fallbackVia} 80%, ${fallbackTo} 100%)`,
+                background: `linear-gradient(135deg, ${fallbackTo} 0%, ${fallbackVia} 30%, ${fallbackFrom} 55%, ${fallbackVia} 80%, ${fallbackTo} 100%)`,
             }}
         >
             <Canvas
@@ -338,6 +336,7 @@ export const PremiumBackground = () => {
                         console.log('3D Canvas initialized with:', gl.getContextAttributes());
                     }
                 }}
+                onError={handleError}
                 style={{ background: 'transparent' }}
             >
                 <ErrorBoundary fallback={null}>
