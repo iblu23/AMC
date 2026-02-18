@@ -39,7 +39,7 @@ export default function SettingsManager({ token }: { token: string }) {
         { key: 'clinic_hours', label: 'Godziny otwarcia', placeholder: 'Pon-Pt: 8:00-18:00' },
         { key: 'clinic_address', label: 'Adres', placeholder: 'ul. Przykładowa 1, Szczecin' },
         { key: 'clinic_phone', label: 'Telefon', placeholder: '+48 91 XXX XX XX' },
-        { key: 'clinic_email', label: 'Email', placeholder: 'kontakt@artmedicalcenter.pl' },
+        { key: 'clinic_email', label: 'Email', placeholder: 'amc@artmedicalcenter.eu' },
     ];
 
     return (

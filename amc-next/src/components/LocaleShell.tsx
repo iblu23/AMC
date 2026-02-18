@@ -2,9 +2,9 @@
 
 import dynamic from 'next/dynamic';
 import LandingHeader from '@/components/LandingHeader';
-import Footer from '@/components/Footer';
-import Partners from '@/components/Partners';
 
+const Footer = dynamic(() => import('@/components/Footer'));
+const Partners = dynamic(() => import('@/components/Partners'));
 const ChatWidget = dynamic(() => import('@/components/ChatWidget'), { ssr: false });
 const PremiumBackground = dynamic(() => import('@/components/PremiumBackground'), { ssr: false });
 

@@ -1,8 +1,10 @@
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import type { Metadata } from 'next';
-import TestimonialCarousel from '@/components/TestimonialCarousel';
+
+const TestimonialCarousel = dynamic(() => import('@/components/TestimonialCarousel'));
 
 export const revalidate = 3600;
 

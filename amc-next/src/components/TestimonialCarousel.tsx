@@ -37,7 +37,7 @@ function TestimonialJsonLd({ testimonials }: { testimonials: Testimonial[] }) {
     '@context': 'https://schema.org',
     '@type': 'MedicalClinic',
     name: 'Art Medical Center',
-    url: 'https://artmedicalcenter.pl',
+    url: 'https://artmedicalcenter.eu',
     aggregateRating: {
       '@type': 'AggregateRating',
       ratingValue: avgRating.toFixed(1),

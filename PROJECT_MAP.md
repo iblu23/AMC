@@ -10,36 +10,50 @@
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
-│                          USER BROWSER                                 │
+│                          USER BROWSER                                │
 ├──────────────────────────────────────────────────────────────────────┤
-│  Vite SPA (React 18 + TypeScript)                                     │
+│  Next.js 15 App Router (amc-next/ — PRIMARY)                        │
+│  ├── Server Components (11 locale pages, ISR 600s–86400s)           │
+│  │   ├── Prisma ORM → PostgreSQL (Neon) — direct, no API hop        │
+│  │   ├── generateMetadata() — SEO + hreflang alternates             │
+│  │   └── HTML streamed with data pre-rendered                        │
+│  │                                                                   │
+│  ├── Client Islands (minimal JS)                                     │
+│  │   ├── ProcedureCategoryFilter (startTransition)                   │
+│  │   ├── NewsPagination (URL-based)                                  │
+│  │   ├── ContactForm / ConsultationForm (useActionState)             │
+│  │   └── BookingFormClient (service selector)                        │
+│  │                                                                   │
+│  ├── Code Splitting (next/dynamic)                                   │
+│  │   ├── Static: LandingHeader (above-fold)                          │
+│  │   ├── dynamic(): Footer, Partners (below-fold)                    │
+│  │   ├── dynamic(ssr:false): ChatWidget, PremiumBG, Consent          │
+│  │   └── React.lazy(): 10 admin managers (tab-based)                 │
+│  │                                                                   │
+│  ├── next-intl (PL/EN/DE, 630+ keys)                                │
+│  ├── next/font/local (Inter Light/Medium/Bold)                       │
+│  ├── Vercel Analytics + SpeedInsights                                │
+│  └── Framer Motion (header + partners animations only)               │
+├──────────────────────────────────────────────────────────────────────┤
+│  Next.js API Routes (30 files, 18 endpoint groups)                   │
+│  ├── Auth: Clerk + JWT (admin)                                       │
+│  ├── Security: AES-256-GCM encryption, Upstash rate limiting         │
+│  ├── Storage: Cloudflare R2 (AWS Sig V4)                             │
+│  ├── AI: OpenAI chatbot (RAG) + Gemini form-fill                    │
+│  ├── GDPR: consent, data-erasure, audit-logs                        │
+│  └── Prisma ORM → PostgreSQL (Neon) — 26 models                     │
+├──────────────────────────────────────────────────────────────────────┤
+│  SEO & Performance                                                   │
+│  ├── sitemap.ts (dynamic, 33 static + DB-driven)                    │
+│  ├── robots.ts (disallow /admin/ + /api/)                            │
+│  ├── StructuredData.tsx (JSON-LD MedicalClinic)                      │
+│  ├── Image: AVIF > WebP, 1yr cache, optimized sizes                 │
+│  └── First Load JS: ~102 KB shared, 0.2–1.8 KB per page             │
+├──────────────────────────────────────────────────────────────────────┤
+│  Vite + Express SPA (root / — LEGACY)                                │
 │  ├── ThemeConfigContext (read-only, 150+ CSS vars)                   │
-│  │   ├── themeContrast.ts (HSL→CSS/Hex/RGB helpers)                  │
-│  │   ├── themePresets.ts (preset definitions)                         │
-│  │   └── localStorage (persistence, version-gated)                   │
-│  │                                                                    │
 │  ├── visualStylesStore (Zustand + persist)                           │
-│  │   └── Layout sections, typography, animation, photo filters       │
-│  │                                                                    │
-│  ├── TanStack Query 5 (server state cache)                           │
-│  │   └── adminApi.ts / api.ts → Backend /api/*                      │
-│  │                                                                    │
-│  ├── React Router 7 (client-side routing)                            │
-│  ├── Framer Motion 12 (AnimatePresence page transitions)             │
-│  ├── i18next (PL/EN/DE)                                              │
-│  └── Three.js + R3F (PremiumBackground, lazy)                        │
-├──────────────────────────────────────────────────────────────────────┤
-│  Express Backend (Serverless on Vercel)                               │
-│  ├── 23 Controllers / 21 Route files                                  │
-│  ├── Auth: JWT + bcrypt + rate limiting                               │
-│  ├── Upload: Multer + STORAGE_DRIVER (blob | local)                  │
-│  ├── AI: OpenAI chatbot (RAG) + Gemini form-fill                     │
-│  └── PostgreSQL (Neon) — 25+ tables, idempotent DDL                  │
-├──────────────────────────────────────────────────────────────────────┤
-│  Next.js 15 Migration (amc-next/ — in progress)                      │
-│  ├── Prisma ORM (25+ models)                                         │
-│  ├── 18 API route handler groups                                      │
-│  └── 12 i18n pages (skeleton)                                         │
+│  └── 29 lazy-loaded routes via lazyWithChunkRetry                    │
 └──────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -428,24 +442,42 @@ AdminDashboard.tsx
 
 ## 🛠 Build & Bundle Structure
 
+### Next.js (Primary — `amc-next/`)
+```
+npx prisma generate && npx next build
+    ↓
+Next.js processes src/app/
+    ├─→ Server Components rendered at build time (SSG) or request time (ISR/Dynamic)
+    ├─→ Client islands bundled as separate chunks
+    ├─→ next/dynamic splits below-fold components (Footer, Partners, Chat, etc.)
+    ├─→ React.lazy() splits admin managers (10 tab-based chunks)
+    ├─→ optimizePackageImports tree-shakes lucide-react, framer-motion
+    ├─→ Image optimization: AVIF > WebP, 1yr cache
+    └─→ Compression enabled (compress: true)
+    ↓
+Output: .next/
+    ├─→ Static HTML for SSG pages (3 locales × 11 pages)
+    ├─→ ISR cache for data-driven pages
+    ├─→ _next/static/ (immutable JS/CSS chunks)
+    │   ├─→ Shared JS: ~102 KB (First Load)
+    │   └─→ Per-page JS: 0.2–1.8 KB
+    └─→ Serverless functions for API routes + dynamic pages
+
+Route types in build output:
+    ○  (Static)   — prerendered as static content (robots.txt, sitemap.xml)
+    ●  (SSG)      — prerendered with generateStaticParams (locale pages)
+    ƒ  (Dynamic)  — server-rendered on demand (API routes, rezerwacja, konsultacja)
+```
+
+### Vite (Legacy — root `/`)
 ```
 npm run build
     ↓
-Vite processes src/
-    ├─→ Code splitting (lazyWithChunkRetry for all routes)
-    ├─→ Tree shaking (remove unused exports)
-    ├─→ Minification (Terser for JS, Lightning CSS for CSS)
-    ├─→ Compression (vite-plugin-compression2: Gzip + Brotli)
-    └─→ Bundle analysis (rollup-plugin-visualizer, npm run build:analyze)
-    ↓
 Output: dist/
-    ├─→ index.html (entry point)
-    ├─→ assets/
-    │   ├─→ index-[hash].js (main bundle)
-    │   ├─→ vendor-[hash].js (third-party)
-    │   ├─→ [route]-[hash].js (lazy-loaded chunks × 29)
-    │   └─→ index-[hash].css (~110 KB)
-    └─→ [static assets from public/]
+    ├─→ index-[hash].js (main bundle)
+    ├─→ vendor-[hash].js (third-party)
+    ├─→ [route]-[hash].js (lazy-loaded chunks × 29)
+    └─→ index-[hash].css (~110 KB)
 ```
 
 ---

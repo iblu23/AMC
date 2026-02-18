@@ -84,9 +84,10 @@
         "navigationTitle": "Navigation",
         "proceduresTitle": "Popular Procedures",
         "contactTitle": "Contact",
-        "address": "ul. Piękna 12/4\n70-123 Szczecin, Poland",
-        "phone": "+48 91 123 45 67",
-        "email": "recepcja@artmedicalcenter.pl",
+        "address": "ul. Mariana Langiewicza 28/U1\n70-263 Szczecin, Poland",
+        "phone": "+48 91 820 20 20",
+        "phone2": "+48 797 702 401",
+        "email": "amc@artmedicalcenter.eu",
         "privacyPolicy": "Privacy Policy",
         "terms": "Terms of Use",
         "copyright": "© {{year}} Art Medical Center. Crafted with Precision."

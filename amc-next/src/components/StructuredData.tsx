@@ -6,18 +6,20 @@ export function ClinicStructuredData({ locale }: { locale: string }) {
         url: 'https://artmedicalcenter.pl',
         logo: 'https://artmedicalcenter.pl/favicon.png',
         image: 'https://artmedicalcenter.pl/images/brand/og-image.jpg',
-        telephone: '+48-91-XXX-XX-XX',
-        email: 'kontakt@artmedicalcenter.pl',
+        telephone: '+48918202020',
+        email: 'amc@artmedicalcenter.eu',
         address: {
             '@type': 'PostalAddress',
+            streetAddress: 'Mariana Langiewicza 28/U1',
             addressLocality: 'Szczecin',
             addressRegion: 'Zachodniopomorskie',
+            postalCode: '70-263',
             addressCountry: 'PL',
         },
         geo: {
             '@type': 'GeoCoordinates',
-            latitude: 53.4285,
-            longitude: 14.5528,
+            latitude: 53.42266851384889,
+            longitude: 14.540602253328005,
         },
         openingHoursSpecification: [
             {

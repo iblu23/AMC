@@ -91,6 +91,8 @@ export interface SEOConfig {
         email: string;
         phone: string;
         phoneFormatted: string;
+        phone2?: string;
+        phone2Formatted?: string;
         address: ClinicAddress;
         geo: GeoCoordinates;
         openingHours: OpeningHours[];
@@ -658,8 +660,10 @@ export const SEO_CONFIG: SEOConfig = {
         name: 'ART MEDICAL CENTER AMC',
         legalName: 'Art Medical Center AMC',
         email: 'amc@artmedicalcenter.eu',
-        phone: '+48797702401',
-        phoneFormatted: '+48 797 702 401',
+        phone: '+48918202020',
+        phoneFormatted: '+48 91 820 20 20',
+        phone2: '+48797702401',
+        phone2Formatted: '+48 797 702 401',
         address: {
             streetAddress: 'Mariana Langiewicza 28/U1',
             addressLocality: 'Szczecin',

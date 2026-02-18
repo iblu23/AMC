@@ -6,494 +6,376 @@
 
 ---
 
-## 🏗 Dual-App Architecture
+## 🏗 Architecture Overview
 
-AMC-VISION currently operates as **two co-located applications**:
+AMC-VISION operates as **two co-located applications** sharing a Neon PostgreSQL database:
 
-1. **Vite + Express SPA** (`/` root) — Production app, fully functional
-2. **Next.js 15 App Router** (`/amc-next/`) — Migration target, partially complete
+1. **Vite + Express SPA** (`/` root) — Legacy production app
+2. **Next.js 15 App Router** (`/amc-next/`) — Primary production app, fully optimized
 
-Both share the same PostgreSQL database (Neon) and Vercel Blob storage.
+### Next.js App (`amc-next/`) — Primary
+
+| Layer | Technology | Notes |
+|-------|-----------|-------|
+| Framework | Next.js 15 + App Router | Stable (no canary) |
+| ORM | Prisma (26 models) | Direct DB access in Server Components |
+| i18n | next-intl (PL/EN/DE) | Middleware-based locale detection |
+| Auth | Clerk + JWT (admin) | Conditional ClerkProvider |
+| Storage | Cloudflare R2 | AWS Sig V4 via `src/lib/r2.ts` |
+| Fonts | `next/font/local` (Inter) | `--font-inter` CSS variable |
+| Analytics | Vercel Analytics + SpeedInsights | In locale layout |
+| Security | AES-256-GCM encryption, Upstash rate limiting, GDPR consent | Full stack |
+
+### Rendering Strategy
+
+| Route | Mode | Revalidation | Data Source |
+|-------|------|-------------|-------------|
+| `/` (home) | SSG + ISR | 3600s | translations only |
+| `/zabiegi` | ISR | 1800s | `prisma.procedure` |
+| `/zespol` | ISR | 3600s | `prisma.staff` |
+| `/aktualnosci` | ISR | 600s | `prisma.news` + staff (author) |
+| `/galeria` | ISR | 1800s | `prisma.gallerySection` + photos |
+| `/cennik` | ISR | 1800s | `prisma.procedure` |
+| `/kontakt` | SSG | 86400s | static + ContactForm island |
+| `/nasze-centrum` | SSG | 86400s | translations only |
+| `/dla-pacjentow` | SSG | 86400s | translations only |
+| `/rezerwacja` | Dynamic | `force-dynamic` | `prisma.service` → BookingFormClient |
+| `/konsultacja` | Dynamic | `force-dynamic` | ConsultationForm island |
+
+### Code Splitting Strategy
+
+| Component | Loading | Reason |
+|-----------|---------|--------|
+| `LandingHeader` | Static import | Above-fold, critical path |
+| `Footer` | `dynamic()` | Below-fold |
+| `Partners` | `dynamic()` | Below-fold |
+| `ChatWidget` | `dynamic({ ssr: false })` | Client-only, non-critical |
+| `PremiumBackground` | `dynamic({ ssr: false })` | Client-only, decorative |
+| `ConsentBanner` | `dynamic({ ssr: false })` | Client-only, deferred |
+| `TestimonialCarousel` | `dynamic({ ssr: false })` | Below-fold, client carousel |
+| Admin managers (10) | `React.lazy()` | Tab-based, on-demand |
+
+### Route Loading States
+- `src/app/[locale]/loading.tsx` — Spinner for locale pages
+- `src/app/admin/loading.tsx` — Spinner for admin panel
 
 ---
 
 ## 🚨 CRITICAL RULES (NEVER VIOLATE)
 
-### 1. Theme System Integrity (S5 - System Breaking)
+### 1. Server Components First (S5)
+- ✅ All locale pages are **async Server Components** with `generateMetadata`
+- ✅ Data fetched via Prisma directly (no API round-trip)
+- ✅ Client interactivity isolated to **client island** components
+- ❌ DO NOT add `'use client'` to page files — extract interactive parts to separate components
+- **Pattern**: Server Component renders data → passes props to client island
 
-**ThemeConfigContext is Read-Only at Runtime**
+### 2. Theme System Integrity (S5)
 - ✅ Theme loaded from localStorage on mount, CSS vars injected via `useLayoutEffect`
-- ✅ Color math uses HSL helpers in `src/utils/themeContrast.ts` (`hslToCssVar`, `hslToHex`, `hslToRgb`)
-- ❌ DO NOT mutate theme state after initialization (no `setTheme` exposed)
-- ✅ Preset switching requires localStorage update + page reload
-- **File**: `src/contexts/ThemeConfigContext.tsx`
+- ✅ Color math uses HSL helpers in `src/utils/themeContrast.ts`
+- ❌ DO NOT mutate theme state after initialization
+- **File**: `src/contexts/ThemeConfigContext.tsx` (Vite app)
 
-**CSS Variable Injection Must Stay Synchronous**
-- ✅ `injectCSSVariables()` runs in `useLayoutEffect` (before paint)
-- ✅ Generates 150+ CSS custom properties (HSL, RGB, Hex formats)
-- ❌ DO NOT move to `useEffect` (causes theme flash on load)
-- **File**: `src/contexts/ThemeConfigContext.tsx`
-
-**Extended Beige Palette Must Have Fallbacks**
-- ✅ 13-shade beige scale with HSL, RGB, and Hex variants
-- ✅ `BEIGE_DEFAULTS` hardcoded fallback when `extendedPalette` is missing
-- ❌ DO NOT remove fallback — breaks glow/gradient CSS variables
-- **File**: `src/contexts/ThemeConfigContext.tsx`
-
-### 2. Architecture Lock (S5 - System Breaking)
-
-**State Management is Fixed**
-- ✅ Zustand for visual styles & layout (`src/stores/visualStylesStore.ts`)
-- ✅ React Context for global theme (`src/contexts/ThemeConfigContext.tsx`)
-- ✅ React Context for font settings (`src/contexts/FontSettingsContext.tsx`)
+### 3. Architecture Lock (S5)
+- ✅ Zustand for visual styles (`src/stores/visualStylesStore.ts`)
+- ✅ React Context for theme/fonts (Vite app)
 - ❌ FORBIDDEN: Redux, MobX, Recoil, Jotai
-- **Reason**: Prevents unnecessary re-renders; Zustand persists to localStorage
 
-**Storage Driver Pattern Must Persist**
-- ✅ Dual-mode: `STORAGE_DRIVER=blob` OR `STORAGE_DRIVER=local`
-- ❌ DO NOT replace with hardcoded `process.env.VERCEL` checks
-- ✅ Vercel Blob for production, local filesystem for dev
-- **File**: `server/middleware/upload.js`
+### 4. Storage: Cloudflare R2 (S5)
+- ✅ R2 client in `amc-next/src/lib/r2.ts` (AWS Sig V4 via `crypto.subtle`)
+- ✅ Upload routes: images, gallery photos, profile media, section backgrounds
+- ❌ DO NOT use Vercel Blob — migrated to R2
+- **Env vars**: `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_PUBLIC_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
 
-### 3. Type Safety (S4 - Critical)
-
-**No `any` Type in New Code**
+### 5. Type Safety (S4)
 - ❌ FORBIDDEN: `: any`, `as any`
 - ✅ Use `unknown` and type guards
-- ✅ Shared types in `src/types/theme.ts` (ThemeConfig, HSLColor, surfaces, components, etc.)
-- **Exception**: `lazyWithChunkRetry` in `App.tsx` has one approved `any` for dynamic import
+- ✅ Shared types in `src/types/theme.ts`
 
-### 4. Security (S5 - System Breaking)
+### 6. Security (S5)
+- ❌ FORBIDDEN in frontend: `JWT_SECRET`, `DATABASE_URL`, `R2_SECRET_ACCESS_KEY`, `OPENAI_API_KEY`
+- ✅ Server Actions with Zod validation (`src/app/actions/contact.ts`)
+- ✅ Clerk auth + RBAC via `src/lib/secure-api.ts`
+- ✅ AES-256-GCM field encryption via `src/lib/encryption.ts`
+- ✅ Upstash rate limiting via `src/lib/rate-limit.ts`
+- ✅ GDPR consent banner + data erasure API
 
-**Never Expose Server Secrets to Client**
-- ❌ FORBIDDEN in frontend: `JWT_SECRET`, `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `OPENAI_API_KEY`
-- ✅ Only expose via environment-specific runtime checks
-- ✅ Server-side validation ALWAYS required
-- **Files**: `server/index.js`, `api/index.js`
-
-### 5. Accessibility (S5 - System Breaking)
-
-**WCAG 2.1 AA Compliance is Mandatory**
-- ✅ Text contrast ratio ≥ 4.5:1 (normal), ≥ 3:1 (large)
-- ✅ Auto dark/light class toggle based on background lightness (`theme-dark-bg` / `theme-light-bg`)
-- ✅ Skip-to-content link in `App.tsx`
-- ✅ Focus trap hooks: `useFocusTrap.ts`, `useKeyboardNavigation.ts`
-- **File**: `src/utils/accessibility.ts`
+### 7. Accessibility (S5)
+- ✅ WCAG 2.1 AA compliance mandatory
+- ✅ All form inputs have labels
+- ✅ Semantic HTML (`<main>`, `<article>`, `<nav>`, `<time>`)
 
 ---
 
 ## 📋 Coding Conventions
 
-### Component Patterns
+### Next.js Page Pattern (Server Component)
 ```typescript
-// ✅ CORRECT: Default exports for lazy-loaded pages/components
-export default function PageName() { }
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { prisma } from '@/lib/prisma';
 
-// ✅ CORRECT: Named exports for shared utilities
-export function useCustomHook() { }
+export const revalidate = 3600; // ISR interval
 
-// ✅ CORRECT: Functional components only
-export function ComponentName() { }
+interface Props { params: Promise<{ locale: string }>; }
 
-// ❌ WRONG: No class components
-export class ComponentName extends React.Component { }
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale });
+    return {
+        title: t('page.title'),
+        alternates: { canonical: `/${locale}/path`, languages: { pl: '/pl/path', en: '/en/path', de: '/de/path' } },
+    };
+}
+
+export default async function PageName({ params }: Props) {
+    const { locale } = await params;
+    setRequestLocale(locale);
+    const data = await prisma.model.findMany({ where: { isActive: 1 } });
+    return <main>...</main>;
+}
 ```
 
-### File Naming
-- Components: `PascalCase.tsx` (e.g., `LandingHeader.tsx`)
-- Utilities: `camelCase.ts` (e.g., `themeContrast.ts`)
-- Stores: `camelCase.ts` (e.g., `visualStylesStore.ts`)
-- Types: `camelCase.ts` (e.g., `theme.ts`)
-- Constants: `UPPER_SNAKE_CASE` inside files
+### Client Island Pattern
+```typescript
+'use client';
+import { startTransition, useState } from 'react';
+
+export function InteractiveFilter({ items }: { items: Item[] }) {
+    const [filter, setFilter] = useState<string | null>(null);
+    // ... interactive logic
+}
+```
+
+### Server Action Pattern
+```typescript
+'use server';
+import { z } from 'zod';
+
+const Schema = z.object({ name: z.string().min(2), email: z.string().email() });
+
+export async function submitForm(_prev: Result | null, formData: FormData): Promise<Result> {
+    const parsed = Schema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { success: false, error: '...' };
+    // ... process
+    return { success: true };
+}
+```
 
 ### Import Order
 ```typescript
-// 1. React / React Router
-import { useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+// 1. React / Next.js
+import { Suspense } from 'react';
+import { getTranslations } from 'next-intl/server';
 
 // 2. Third-party
-import { motion } from 'framer-motion';
+import { prisma } from '@/lib/prisma';
 
-// 3. Internal - Absolute paths (@/ alias)
-import { useThemeConfig } from '@/contexts/ThemeConfigContext';
-import { useVisualStylesStore } from '@/stores/visualStylesStore';
+// 3. Internal components
+import { ClientIsland } from '@/components/feature/ClientIsland';
 
-// 4. Relative paths
-import { helper } from './utils';
-
-// 5. Types (import type)
-import type { ThemeConfig } from '@/types/theme';
+// 4. Types
+import type { Metadata } from 'next';
 ```
-
-### State Management Rules
-- **Zustand** (`visualStylesStore`): Layout sections, typography scale, animation config, photo filters, tone of voice — persisted to localStorage
-- **Context** (`ThemeConfigContext`): Global theme colors/surfaces/components — persisted to localStorage
-- **Context** (`FontSettingsContext`): Font family settings
-- **TanStack Query**: Server state (API calls with caching)
-- **Local state**: Component-specific UI state
 
 ---
 
-## 🗂 Module Responsibilities
+## 🗂 Next.js Module Map (`amc-next/`)
 
-### Theme System (Current)
-| Module | Responsibility | Do NOT |
-|--------|---------------|---------|
-| `src/contexts/ThemeConfigContext.tsx` | Read-only theme state, CSS var injection, localStorage persistence | Add mutation methods or draft state |
-| `src/stores/visualStylesStore.ts` | Layout sections, typography, animation, photo filters (Zustand + persist) | Mix with theme color logic |
-| `src/utils/themeContrast.ts` | HSL↔CSS, HSL↔Hex, HSL↔RGB conversion helpers | Add OKLCH math (future enhancement) |
-| `src/data/themePresets.ts` | Hardcoded theme presets, `getDefaultTheme()` | Remove — fallback source of truth |
-| `src/types/theme.ts` | ThemeConfig interface, HSLColor, all sub-interfaces | Break backward compatibility |
+### Infrastructure
+| Module | Responsibility |
+|--------|---------------|
+| `src/app/sitemap.ts` | Dynamic sitemap (33 static + DB-driven news/procedures, hreflang) |
+| `src/app/robots.ts` | Disallow /admin/ + /api/, link to sitemap.xml |
+| `src/components/StructuredData.tsx` | JSON-LD MedicalClinic schema |
+| `src/app/actions/contact.ts` | Server Actions: submitContact + submitConsultation (Zod) |
+| `src/lib/prisma.ts` | Singleton PrismaClient |
+| `src/lib/r2.ts` | R2 upload/delete (AWS Sig V4) |
+| `src/lib/encryption.ts` | AES-256-GCM field encryption |
+| `src/lib/audit.ts` | Immutable audit logging |
+| `src/lib/rate-limit.ts` | Upstash Redis rate limiting (6 buckets) |
+| `src/lib/secure-api.ts` | Unified API security wrapper |
+| `src/lib/security-headers.ts` | Full CSP + HSTS headers |
 
-### Backend
-| Module | Responsibility | Do NOT |
-|--------|---------------|---------|
-| `server/config/database.js` | DB init, DDL (idempotent), seeding | Skip migrations on existing schema |
-| `server/middleware/auth.js` | JWT verification, `requireAuth`/`requireAdmin` | Store secrets in localStorage |
-| `server/middleware/upload.js` | Dual-mode storage (blob/local) via `STORAGE_DRIVER` | Hardcode Vercel checks |
-| `server/controllers/themePresetsController.js` | CRUD + active preset | Return preset without validation |
-| `server/controllers/chatbotController.js` | RAG chatbot with OpenAI, clinic context retrieval | Expose API key to client |
+### Client Island Components
+| Component | Location | Purpose |
+|-----------|----------|---------|
+| `ProcedureCategoryFilter` | `src/components/procedures/CategoryFilter.tsx` | Interactive filter with `startTransition` |
+| `NewsPagination` | `src/components/news/NewsPagination.tsx` | URL-based pagination |
+| `ContactForm` | `src/components/contact/ContactForm.tsx` | `useActionState` + Server Action |
+| `ConsultationForm` | `src/components/contact/ConsultationForm.tsx` | `useActionState` + Server Action |
+| `BookingFormClient` | `src/components/booking/BookingFormClient.tsx` | Service selector + booking form |
 
-### Frontend
-| Module | Responsibility | Do NOT |
-|--------|---------------|---------|
-| `src/App.tsx` | Router, providers, lazy loading, page transitions | Add business logic |
-| `src/pages/admin/AdminDashboard.tsx` | Admin UI orchestration (17 manager pages) | Bypass ProtectedRoute |
-| `src/services/adminApi.ts` | API client layer (42KB, all admin endpoints) | Skip error handling |
-| `src/services/api.ts` | Public API client | Mix admin auth logic |
+### Shell Components (in `LocaleShell.tsx`)
+| Component | Import | SSR |
+|-----------|--------|-----|
+| `LandingHeader` | Static | Yes |
+| `Footer` | `dynamic()` | Yes (deferred) |
+| `Partners` | `dynamic()` | Yes (deferred) |
+| `ChatWidget` | `dynamic({ ssr: false })` | No |
+| `PremiumBackground` | `dynamic({ ssr: false })` | No |
 
-### Next.js Migration (`amc-next/`)
-| Module | Responsibility | Status |
-|--------|---------------|--------|
-| `amc-next/prisma/schema.prisma` | Prisma ORM schema (26 models incl. ThemePreset) | ✅ Complete |
-| `amc-next/src/lib/auth.ts` | JWT auth helpers (generate/verify/require/permissions) | ✅ Complete |
-| `amc-next/src/app/api/` | Route handlers (30 route files, 18 endpoint groups) | ✅ Complete |
-| `amc-next/src/app/[locale]/` | i18n pages (12 pages + 2 detail pages) | ✅ Complete |
-| `amc-next/src/components/admin/` | Admin dashboard (10 manager components) | ✅ Complete |
-| `amc-next/src/components/` | Shared components (Header, Footer, Chat, Partners, Background) | ✅ Complete |
+### Admin (10 lazy managers in `AdminShell.tsx`)
+- DashboardOverview, StaffManager, ProceduresManager, NewsManager
+- BookingsManager, PatientsManager, GalleryManager, TestimonialsManager
+- ChatbotManager, SettingsManager
+
+### API Routes (30 route files, 18 endpoint groups)
+- **Auth**: login, register, me
+- **Content**: staff, news, procedures (+ [id] + steps), services, specialties
+- **Bookings**: CRUD + available-slots
+- **Payments**: Stripe
+- **Patients**: CRUD
+- **Gallery**: gallery-sections + [sectionKey]/photos
+- **Media**: images/upload, profiles-media, section-backgrounds
+- **Settings**: site settings + theme-presets CRUD + active
+- **AI**: fill-form, fill-form-multilingual, form-schemas
+- **Chatbot**: message, status, config
+- **Security**: consent, patient-data, audit-logs, data-erasure, security-check
+- **Dashboard**: stats
+- **Translations**: CRUD
+- **Contact**: form submission
 
 ---
 
 ## 🔄 Data Flow Patterns
 
-### Theme Load Flow (Current — Read-Only)
+### Server Component Data Flow
 ```
-App mounts
+Browser requests page
     ↓
-ThemeConfigProvider initializes
+Next.js middleware (locale detection + security headers)
     ↓
-loadThemeFromStorage()
-    ├─→ Check THEME_STORAGE_VERSION (bust stale cache)
-    ├─→ Parse localStorage 'amc-theme-config'
-    ├─→ Validate required fields (colors.primary, colors.background)
-    └─→ Fallback to getDefaultTheme() if invalid
+Server Component renders
+    ├─→ getTranslations({ locale }) — i18n strings
+    ├─→ prisma.model.findMany() — DB data (no API round-trip)
+    └─→ generateMetadata() — SEO meta tags
     ↓
-useLayoutEffect → injectCSSVariables(theme)
-    ├─→ 15 core HSL palette vars
-    ├─→ 8 semantic color vars
-    ├─→ 9 surface token vars
-    ├─→ 20+ component token vars (navbar, footer, sidebar, cards)
-    ├─→ 15 RGB vars for rgba() / Safari opacity modifiers
-    ├─→ 6 Hex vars for gradients
-    ├─→ 39 beige scale vars (HSL + RGB + Hex)
-    ├─→ Decorative line + gradient glow vars
-    ├─→ Hero glass panel + layout positioning vars
-    ├─→ Typography + background effect vars
-    └─→ Auto dark/light class toggle
+HTML streamed to browser (data already in markup)
     ↓
-Theme applied before first paint (no flash)
+Client islands hydrate (only interactive parts)
 ```
 
-### Upload Flow (Dual Storage)
+### Server Action Flow (Contact/Consultation Forms)
 ```
-Admin uploads file
+User submits form
     ↓
-Multer receives multipart/form-data
+useActionState dispatches FormData to Server Action
     ↓
-Check STORAGE_DRIVER env var
+Server Action validates with Zod
+    ├─→ Invalid → return { success: false, error }
+    └─→ Valid → POST to internal API → return { success: true }
     ↓
-If 'blob' → Upload to Vercel Blob → Return CDN URL
-If 'local' → Save to public/uploads → Return /uploads/filename
-    ↓
-Save URL to PostgreSQL
-    ↓
-Return URL to frontend
+Client re-renders with result (no full page reload)
 ```
 
-### Admin Auth Flow
+### R2 Upload Flow
 ```
-POST /api/auth/login
+Admin uploads file (FormData)
     ↓
-Rate limit check (10/15min)
+API route receives multipart
     ↓
-Validate email/password (bcrypt)
+r2Upload(key, buffer, contentType)
+    ├─→ AWS Sig V4 signed PUT to R2
+    └─→ Return public URL (R2_PUBLIC_URL/key)
     ↓
-Generate JWT (expires 24h)
-    ↓
-Return token + user
-    ↓
-Frontend stores in localStorage
-    ↓
-Subsequent requests: Authorization: Bearer <token>
-    ↓
-auth.js middleware verifies JWT
-```
-
-### Lazy Loading Flow
-```
-Route navigation
-    ↓
-lazyWithChunkRetry(importFn)
-    ├─→ Success → Render component
-    └─→ Chunk error (stale deployment)
-        ├─→ Check sessionStorage 'chunk_reload_attempted'
-        ├─→ If not attempted → Hard reload (one-time)
-        └─→ If already attempted → Throw error → ErrorBoundary
+Save URL to PostgreSQL via Prisma
 ```
 
 ---
 
-## 🎯 "If You Need X → Go to Y"
+## 🚀 Performance Budget (Next.js)
 
-### Theme Customization
-- **Change preset** → `src/data/themePresets.ts` → Edit preset config → Bump `THEME_STORAGE_VERSION` in `ThemeConfigContext.tsx`
-- **Add new theme token** → `src/types/theme.ts` (interface) → `ThemeConfigContext.tsx` (`injectCSSVariables`) → `themePresets.ts` (default values)
-- **Adjust CSS variable output** → `src/contexts/ThemeConfigContext.tsx` → `injectCSSVariables()`
-- **Change visual layout/sections** → `src/stores/visualStylesStore.ts`
-- **Color conversion helpers** → `src/utils/themeContrast.ts`
+| Metric | Target | Current |
+|--------|--------|---------|
+| First Load JS (shared) | < 110 KB | ~102 KB |
+| Per-page JS | < 5 KB | 0.2–1.8 KB |
+| ISR revalidation | 600s–86400s | ✅ |
+| Image format | AVIF > WebP | ✅ (next.config.ts) |
+| Image cache | 1 year | ✅ (minimumCacheTTL: 31536000) |
+| Static cache | Immutable | ✅ (/_next/static headers) |
+| New dependency | < 40 KB gzip | Requires approval |
 
-### Content Management
-- **Add news article** → Admin → `src/pages/admin/NewsManager.tsx` → `POST /api/news`
-- **Upload gallery image** → Admin → `src/pages/admin/GallerySectionsManager.tsx` → `POST /api/gallery-sections/:id/images`
-- **Add staff member** → Admin → `src/pages/admin/StaffManager.tsx` → `POST /api/staff`
-- **Change page background** → Admin → `src/pages/admin/SectionBackgroundsManager.tsx` → `POST /api/section-backgrounds/:pageKey`
-- **Manage procedures** → Admin → `src/pages/admin/ProceduresManager.tsx` → `POST /api/procedures`
-- **AI chatbot config** → Admin → `src/pages/admin/ChatbotManager.tsx` → `PUT /api/chatbot/config`
-
-### Database
-- **Add table** → `server/config/database.js` → Add DDL in `initDatabase()` (idempotent)
-- **Seed data** → `server/data/` → Create JSON seed file → Import in `database.js`
-- **Prisma schema (Next.js)** → `amc-next/prisma/schema.prisma` → `npx prisma db push`
-
-### Deployment
-- **Environment variables** → Vercel dashboard → Settings → Environment Variables
-- **Storage mode** → Set `STORAGE_DRIVER=blob` in Vercel, `STORAGE_DRIVER=local` locally
-- **Migrate media** → `npm run migrate:media:blob` (production)
+### `next.config.ts` Optimizations
+- `formats: ['image/avif', 'image/webp']`
+- `minimumCacheTTL: 31536000` (1 year)
+- `optimizePackageImports: ['lucide-react', 'framer-motion', '@tanstack/react-query']`
+- `compress: true`, `productionBrowserSourceMaps: false`
+- Static/image cache headers (immutable, stale-while-revalidate)
 
 ---
 
 ## ⚠️ Common Pitfalls (AVOID)
 
-### 1. Referencing Deleted Files
-```
-❌ These files NO LONGER EXIST:
-  - src/utils/oklchStyleResolver.ts (removed)
-  - src/utils/designTokenSync.ts (removed)
-  - src/store/themeEditorStore.ts (removed — replaced by src/stores/visualStylesStore.ts)
-  - src/data/siteMapHierarchy.ts (removed)
-  - src/components/theme-editor/ (entire directory removed)
-  - src/pages/ThemeEditor.tsx (removed)
-
-✅ Current equivalents:
-  - Color math → src/utils/themeContrast.ts
-  - Theme state → src/contexts/ThemeConfigContext.tsx (read-only)
-  - Layout/visual state → src/stores/visualStylesStore.ts (Zustand)
-  - Presets → src/data/themePresets.ts
-```
-
-### 2. Hardcoding Storage Mode
+### 1. Adding 'use client' to Pages
 ```typescript
-// ❌ WRONG
-if (process.env.VERCEL) { uploadToBlob(); } else { uploadLocal(); }
+// ❌ WRONG — makes entire page client-rendered
+'use client';
+export default function Page() { ... }
 
-// ✅ CORRECT
-if (process.env.STORAGE_DRIVER === 'blob') { uploadToBlob(); }
+// ✅ CORRECT — Server Component + client island
+export default async function Page() {
+    const data = await prisma.model.findMany();
+    return <ClientIsland data={data} />;
+}
 ```
 
-### 3. Skipping Server Validation
+### 2. Fetching Data via API in Server Components
 ```typescript
-// ❌ WRONG (client-only)
-if (isValidEmail(email)) { await api.register(email); }
+// ❌ WRONG — unnecessary network hop
+const res = await fetch('/api/procedures');
 
-// ✅ CORRECT (server validates)
-await api.register(email); // authController.js validates again
+// ✅ CORRECT — direct Prisma access
+const procedures = await prisma.procedure.findMany({ where: { isActive: 1 } });
+```
+
+### 3. Missing try/catch on DB Queries
+```typescript
+// ❌ WRONG — build fails if DB unavailable
+const data = await prisma.news.findMany();
+
+// ✅ CORRECT — graceful fallback
+let data = [];
+try { data = await prisma.news.findMany(); } catch { /* DB unavailable during build */ }
 ```
 
 ### 4. Using `any` Type
 ```typescript
-// ❌ WRONG
+// ❌ FORBIDDEN
 const data: any = await fetch('/api/data');
 
 // ✅ CORRECT
 interface ApiResponse { items: Item[] }
-const data: ApiResponse = await fetch('/api/data');
+const data: ApiResponse = await res.json();
 ```
 
-### 5. Breaking Theme Storage Version
+### 5. Exposing Secrets
 ```typescript
-// ❌ WRONG — changing preset without bumping version
-// Users keep stale localStorage forever
+// ❌ FORBIDDEN in client components
+process.env.DATABASE_URL
+process.env.R2_SECRET_ACCESS_KEY
 
-// ✅ CORRECT — bump THEME_STORAGE_VERSION when presets change
-const THEME_STORAGE_VERSION = 5; // Increment this
+// ✅ Only in Server Components, API routes, Server Actions
 ```
 
 ---
 
-## 🧪 Testing Guidance
+## 🧪 Testing & Verification
 
 ### Before Committing
-- [ ] `npm run typecheck` passes (no TS errors)
-- [ ] `npm run lint` passes (no ESLint errors)
-- [ ] `npm test` passes (Vitest unit tests)
+- [ ] `npx prisma generate && npx next build` passes
 - [ ] No `any` type introduced
-- [ ] Theme CSS variables still inject correctly
 - [ ] WCAG AA contrast maintained
-- [ ] Lazy-loaded routes still resolve
+- [ ] `generateMetadata` present on all pages
+- [ ] DB queries wrapped in try/catch
+- [ ] Client islands have `'use client'` directive
 
-### Manual Testing
-- [ ] Admin auth works (JWT validation)
-- [ ] File uploads work (check STORAGE_DRIVER mode)
-- [ ] Theme loads without flash (useLayoutEffect)
-- [ ] Page transitions animate smoothly (AnimatePresence)
-- [ ] Lighthouse score ≥ 95 (mobile)
-
----
-
-## 🏗 Dependency Graph
-
+### Build Verification
+```bash
+cd amc-next
+npx prisma generate
+npx next build
 ```
-ThemeConfigContext (read-only theme state)
-    ├─→ themeContrast.ts (hslToCssVar, hslToHex, hslToRgb)
-    ├─→ themePresets.ts (preset definitions, getDefaultTheme)
-    ├─→ localStorage (persistence, version-gated)
-    └─→ injectCSSVariables() → document.documentElement.style
-
-visualStylesStore (Zustand + persist)
-    ├─→ Layout sections (order, type, settings)
-    ├─→ Typography scale (golden ratio, fonts, kerning)
-    ├─→ Animation config (scroll reveal, hover states, cursor)
-    ├─→ Photo filter (brightness, saturation, sepia)
-    └─→ localStorage 'amc-visual-styles-v2'
-
-App.tsx (Router + Providers)
-    ├─→ HelmetProvider (SEO)
-    ├─→ ErrorBoundary (global error catching)
-    ├─→ BrowserRouter (client-side routing)
-    ├─→ PremiumBackground (Three.js, lazy)
-    ├─→ LandingHeader (conditional, hidden on admin)
-    ├─→ AnimatedRoutes (AnimatePresence + lazy pages)
-    ├─→ ChatWidget (lazy, hidden on admin)
-    └─→ Partners + Footer (lazy, hidden on admin)
-
-Upload Middleware
-    ├─→ Multer (multipart parsing)
-    ├─→ Vercel Blob SDK (if STORAGE_DRIVER=blob)
-    └─→ Sharp (image processing)
-
-Admin Auth
-    ├─→ bcryptjs (password hashing)
-    ├─→ jsonwebtoken (JWT generation)
-    └─→ express-rate-limit (brute-force protection)
-```
-
----
-
-## 🚀 Performance Budget
-
-| Asset | Max Size | Notes |
-|-------|----------|-------|
-| Main bundle | 350 KB | Route-based code splitting via `lazyWithChunkRetry` |
-| Vendor bundle | 200 KB | Three.js is largest dep (~150KB gzipped) |
-| CSS | 110 KB | `index.css` is large — includes all theme utilities |
-| Images (per) | 200 KB | WebP/AVIF preferred |
-| New dependency | 40 KB gzip | Requires explicit approval |
-
-**Rules**:
-- All pages lazy-loaded via `lazyWithChunkRetry`
-- Heavy shell components (PremiumBackground, Partners, Footer) also lazy
-- Stale chunk detection with one-time hard reload
-- Optimize images (WebP, AVIF)
-
----
-
-## 🔍 File Importance Ranking
-
-### Critical (Never Delete)
-1. `src/contexts/ThemeConfigContext.tsx` — Theme state + 150+ CSS variable injection
-2. `src/types/theme.ts` — ThemeConfig interface (10KB, all sub-types)
-3. `src/data/themePresets.ts` — Preset definitions + `getDefaultTheme()`
-4. `src/utils/themeContrast.ts` — Color conversion helpers
-5. `server/config/database.js` — DB schema + migrations + seeding
-6. `server/middleware/upload.js` — Dual-mode storage driver
-
-### High (Modify Carefully)
-7. `src/App.tsx` — Router, lazy loading, page transitions
-8. `src/stores/visualStylesStore.ts` — Visual layout engine (Zustand)
-9. `src/services/adminApi.ts` — All admin API methods (42KB)
-10. `server/middleware/auth.js` — JWT verification
-
-### Medium (Safe to Modify)
-11. `src/pages/admin/*` — 17 admin manager pages
-12. `server/controllers/*` — 23 API controllers
-13. `src/components/*` — UI components
-14. `src/hooks/*` — 22 custom hooks
-
----
-
-## 📊 Next.js Migration Status — ✅ COMPLETE
-
-### Infrastructure
-- Prisma schema (26 models mapping all existing tables incl. ThemePreset)
-- Auth helpers (JWT generate/verify/require/permissions)
-- Translation helpers (applyTranslationsToRow/Rows)
-- API helpers (success/error/paginated responses)
-- Global CSS with OKLCH theme variables + Safari-compatible rgba() opacity
-- Tailwind config with `withAlpha()` Safari helper
-- Vercel deployment config (`vercel.json` with no-store API headers)
-- Build passes cleanly (`prisma generate && next build`)
-
-### API Routes (30 route files)
-- **Auth**: login, register, me
-- **Content**: staff CRUD, news CRUD, procedures CRUD (incl. [id] detail + steps), services, specialties
-- **Bookings**: CRUD, available-slots
-- **Payments**: Stripe integration
-- **Patients**: CRUD
-- **Gallery**: gallery-sections
-- **Media**: images, profiles-media, section-backgrounds
-- **Settings**: site settings, theme-presets CRUD + active preset
-- **AI**: fill-form, fill-form-multilingual, form-schemas (Gemini)
-- **Chatbot**: message (RAG), status, config
-- **Dashboard**: stats
-- **Translations**: CRUD
-- **Contact**: form submission
-
-### Pages (14 locale pages)
-- Home, Staff, Procedures, News, Price List, Gallery, Contact, Booking, Consultation, Our Center, For Patients
-- **Detail pages**: News `[slug]`, Procedures `[slug]`
-
-### Admin Dashboard
-- Login page + AdminShell with sidebar navigation
-- 10 manager components: Dashboard, Staff, Procedures, News, Bookings, Patients, Gallery, Chatbot, Settings
-
-### Shared Components
-- LandingHeader (responsive, language switcher, mobile menu)
-- Footer (navigation, contact, social links)
-- ChatWidget (floating AI chat bubble, dynamic import)
-- Partners (logo grid with scroll animation)
-- PremiumBackground (gradient background, dynamic import)
-- LocaleShell (layout wrapper with header/footer/chat)
-
-### i18n
-- next-intl middleware (PL/EN/DE locale detection)
-- 3 message files with 630+ translation keys each
-- Request config for dynamic message loading
-
-### Remaining for Production Deploy
-- Connect to existing Neon DB via `DATABASE_URL`
-- Set Vercel environment variables
-- Verify production endpoints
 
 ---
 
@@ -503,10 +385,9 @@ Admin Auth
 - `PROJECT_MAP.md` — Detailed dependency graph and navigation guide
 - `AGENT.md` — Agent capabilities and task patterns
 - `DEPLOYMENT.md` — Production deployment guide
-- `QUICKSTART.md` — Developer onboarding
 
 ---
 
 **Last Updated**: February 18, 2026
 **AI Optimization Level**: Maximum
-**Ruleset Version**: 3.1.0
+**Ruleset Version**: 4.0.0

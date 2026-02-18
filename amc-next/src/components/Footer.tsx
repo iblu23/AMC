@@ -84,13 +84,13 @@ export default function Footer() {
                             <li className="flex items-start gap-3">
                                 <Phone size={18} className="text-primary mt-0.5 flex-shrink-0" />
                                 <span className="text-slate-600 dark:text-slate-400">
-                                    +48 91 XXX XX XX
+                                    +48 91 820 20 20 / +48 797 702 401
                                 </span>
                             </li>
                             <li className="flex items-start gap-3">
                                 <Mail size={18} className="text-primary mt-0.5 flex-shrink-0" />
                                 <span className="text-slate-600 dark:text-slate-400">
-                                    kontakt@artmedicalcenter.pl
+                                    amc@artmedicalcenter.eu
                                 </span>
                             </li>
                         </ul>

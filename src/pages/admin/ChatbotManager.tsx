@@ -696,7 +696,7 @@ export default function ChatbotManager() {
                             type="text"
                             value={clinicPhone}
                             onChange={(e) => setClinicPhone(e.target.value)}
-                            placeholder="e.g., +48 91 123 45 67"
+                            placeholder="e.g., +48 91 820 20 20"
                             className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
                         />
                     </div>

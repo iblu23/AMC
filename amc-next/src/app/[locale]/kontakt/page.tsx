@@ -61,7 +61,8 @@ export default async function ContactPage({ params }: Props) {
                             </div>
                             <div>
                                 <h3 className="font-semibold mb-1">Telefon</h3>
-                                <p className="text-muted-foreground">+48 91 XXX XX XX</p>
+                                <p className="text-muted-foreground">+48 91 820 20 20</p>
+                                <p className="text-muted-foreground">+48 797 702 401</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-4">
@@ -70,7 +71,7 @@ export default async function ContactPage({ params }: Props) {
                             </div>
                             <div>
                                 <h3 className="font-semibold mb-1">Email</h3>
-                                <p className="text-muted-foreground">kontakt@artmedicalcenter.pl</p>
+                                <p className="text-muted-foreground">amc@artmedicalcenter.eu</p>
                             </div>
                         </div>
                         <div className="flex items-start gap-4">
