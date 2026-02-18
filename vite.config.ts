@@ -331,15 +331,12 @@ export default defineConfig({
             'i18next',
             'react-i18next',
             'lucide-react',
-        ],
-        exclude: [
-            '@vercel/analytics',
-            '@vercel/speed-insights',
-            '@sentry/react',
             'three',
             '@react-three/fiber',
             '@react-three/drei',
+            'use-sync-external-store/shim/with-selector',
         ],
+        exclude: ['@vercel/analytics', '@vercel/speed-insights', '@sentry/react'],
         force: false,
         esbuildOptions: {
             target: 'esnext',
