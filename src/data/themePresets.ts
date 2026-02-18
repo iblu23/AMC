@@ -639,16 +639,16 @@ const royalWellnessPreset: ThemeConfig = {
         focus: { ringColor: { h: 280, s: 45, l: 35 }, ringWidth: 2, ringOffset: 2 },
     },
     premiumBackground: {
-        colorLight: { h: 0, s: 0, l: 100 },
-        colorMid: { h: 38, s: 30, l: 88 },
-        colorDark: { h: 0, s: 0, l: 100 },
-        colorWarm: { h: 40, s: 40, l: 72 },
+        colorLight: { h: 38, s: 30, l: 95 }, // Light champagne
+        colorMid: { h: 280, s: 25, l: 85 }, // Medium plum
+        colorDark: { h: 280, s: 45, l: 35 }, // Deep plum
+        colorWarm: { h: 40, s: 50, l: 75 }, // Warm gold
         fallbackGradient: {
-            from: { h: 38, s: 28, l: 90 },
-            via: { h: 35, s: 22, l: 92 },
-            to: { h: 0, s: 0, l: 100 },
+            from: { h: 280, s: 20, l: 85 },
+            via: { h: 38, s: 25, l: 90 },
+            to: { h: 40, s: 20, l: 95 },
         },
-        opacity: 0.65,
+        opacity: 0.8,
     },
     extendedPalette: {
         // Legacy warm taupes

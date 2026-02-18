@@ -244,6 +244,23 @@ export const PremiumBackground = () => {
     const fallbackVia = root.getPropertyValue('--premium-bg-fallback-via').trim() || '#e0d5cc';
     const fallbackTo = root.getPropertyValue('--premium-bg-fallback-to').trim() || '#ffffff';
 
+    // Debug logging
+    if (import.meta.env.DEV) {
+        console.log('PremiumBackground CSS Variables:', {
+            colorLight,
+            colorMid,
+            colorDark,
+            colorWarm,
+            bgOpacity,
+            fallbackFrom,
+            fallbackVia,
+            fallbackTo,
+            hasError,
+            isSupported,
+            mounted,
+        });
+    }
+
     if (hasError || !isSupported) {
         // CSS Fallback with flowing wave pattern using CSS
         return (
@@ -334,6 +351,9 @@ export const PremiumBackground = () => {
                     // Log initialization for debugging purposes
                     if (import.meta.env.DEV) {
                         console.log('3D Canvas initialized with:', gl.getContextAttributes());
+                        console.log('WebGL Renderer:', gl.getParameter(gl.RENDERER));
+                        console.log('WebGL Vendor:', gl.getParameter(gl.VENDOR));
+                        console.log('WebGL Version:', gl.getParameter(gl.VERSION));
                     }
                 }}
                 onError={handleError}
