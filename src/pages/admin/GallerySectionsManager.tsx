@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../../services/adminApi';
-import { Upload, Trash2, ChevronDown, ChevronUp, GripVertical, Image as ImageIcon } from 'lucide-react';
+import { Upload, Trash2, ChevronDown, ChevronUp, GripVertical, Image as ImageIcon, CheckSquare, Square, XCircle } from 'lucide-react';
 import SectionBackgroundsManager from './SectionBackgroundsManager';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
@@ -22,6 +22,9 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     const [uploading, setUploading] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [sectionStatus, setSectionStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [selectMode, setSelectMode] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [deleting, setDeleting] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const loadPhotos = useCallback(async () => {
@@ -72,6 +75,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         try {
             await adminApi.deleteSectionPhoto(section.section_key, photoId);
             setPhotos((prev) => prev.filter((p) => p.id !== photoId));
+            setSelectedIds((prev) => { const next = new Set(prev); next.delete(photoId); return next; });
             onRefresh();
             setSectionStatus({ type: 'success', message: 'Zdjęcie usunięte' });
             setTimeout(() => setSectionStatus(null), 4000);
@@ -79,6 +83,58 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             console.error('Delete failed:', error);
             setSectionStatus({ type: 'error', message: 'Nie udało się usunąć zdjęcia' });
         }
+    };
+
+    const toggleSelect = (photoId: number) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(photoId)) {
+                next.delete(photoId);
+            } else {
+                next.add(photoId);
+            }
+            return next;
+        });
+    };
+
+    const selectAll = () => setSelectedIds(new Set(photos.map((p) => p.id)));
+    const deselectAll = () => setSelectedIds(new Set());
+
+    const handleDeleteSelected = async () => {
+        if (selectedIds.size === 0) return;
+        if (!confirm(`Czy na pewno chcesz usunąć ${selectedIds.size} zaznaczonych zdjęć?`)) return;
+
+        setDeleting(true);
+        let deletedCount = 0;
+        let failedCount = 0;
+
+        for (const photoId of selectedIds) {
+            try {
+                await adminApi.deleteSectionPhoto(section.section_key, photoId);
+                deletedCount++;
+            } catch {
+                failedCount++;
+            }
+        }
+
+        setPhotos((prev) => prev.filter((p) => !selectedIds.has(p.id) || failedCount > 0 ? !selectedIds.has(p.id) || false : true));
+        await loadPhotos();
+        setSelectedIds(new Set());
+        setSelectMode(false);
+        setDeleting(false);
+        onRefresh();
+
+        if (failedCount === 0) {
+            setSectionStatus({ type: 'success', message: `Usunięto ${deletedCount} zdjęć` });
+        } else {
+            setSectionStatus({ type: 'error', message: `Usunięto ${deletedCount}, nie udało się: ${failedCount}` });
+        }
+        setTimeout(() => setSectionStatus(null), 4000);
+    };
+
+    const exitSelectMode = () => {
+        setSelectMode(false);
+        setSelectedIds(new Set());
     };
 
     const movePhoto = async (photoId: number, direction: 'up' | 'down') => {
@@ -125,28 +181,81 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             {/* Expanded Content */}
             {expanded && (
                 <div className="border-t p-5 space-y-4">
-                    {/* Upload Button */}
-                    <div className="flex items-center gap-3">
-                        <input
-                            ref={fileInputRef}
-                            type="file"
-                            accept="image/*"
-                            multiple
-                            onChange={handleUpload}
-                            className="hidden"
-                        />
-                        <button
-                            onClick={() => fileInputRef.current?.click()}
-                            disabled={uploading}
-                            className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
-                        >
-                            <Upload size={16} />
-                            {uploading ? 'Przesyłanie...' : 'Dodaj zdjęcia'}
-                        </button>
-                        <span className="text-sm text-gray-400">
-                            Max 10 plików na raz, JPEG/PNG/WebP
-                        </span>
+                    {/* Upload & Select Controls */}
+                    <div className="flex items-center justify-between flex-wrap gap-3">
+                        <div className="flex items-center gap-3">
+                            <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                onChange={handleUpload}
+                                className="hidden"
+                            />
+                            <button
+                                onClick={() => fileInputRef.current?.click()}
+                                disabled={uploading || selectMode}
+                                className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                            >
+                                <Upload size={16} />
+                                {uploading ? 'Przesyłanie...' : 'Dodaj zdjęcia'}
+                            </button>
+                            <span className="text-sm text-gray-400">
+                                Max 10 plików na raz, JPEG/PNG/WebP
+                            </span>
+                        </div>
+                        {photos.length > 0 && !selectMode && (
+                            <button
+                                onClick={() => setSelectMode(true)}
+                                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            >
+                                <CheckSquare size={15} />
+                                Zaznacz do usunięcia
+                            </button>
+                        )}
                     </div>
+
+                    {/* Multi-select toolbar */}
+                    {selectMode && (
+                        <div className="flex items-center justify-between gap-3 px-4 py-3 bg-red-50 border border-red-200 rounded-lg">
+                            <div className="flex items-center gap-3">
+                                <span className="text-sm font-medium text-red-800">
+                                    Zaznaczono: {selectedIds.size} / {photos.length}
+                                </span>
+                                <button
+                                    onClick={selectAll}
+                                    className="text-xs px-2.5 py-1 bg-white border border-red-200 rounded hover:bg-red-50 text-red-700 transition-colors"
+                                >
+                                    Zaznacz wszystkie
+                                </button>
+                                <button
+                                    onClick={deselectAll}
+                                    disabled={selectedIds.size === 0}
+                                    className="text-xs px-2.5 py-1 bg-white border border-red-200 rounded hover:bg-red-50 text-red-700 transition-colors disabled:opacity-40"
+                                >
+                                    Odznacz wszystkie
+                                </button>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={handleDeleteSelected}
+                                    disabled={selectedIds.size === 0 || deleting}
+                                    className="flex items-center gap-1.5 px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
+                                >
+                                    <Trash2 size={14} />
+                                    {deleting ? 'Usuwanie...' : `Usuń zaznaczone (${selectedIds.size})`}
+                                </button>
+                                <button
+                                    onClick={exitSelectMode}
+                                    disabled={deleting}
+                                    className="p-2 text-gray-500 hover:text-gray-700 hover:bg-white rounded-lg transition-colors disabled:opacity-50"
+                                    title="Anuluj zaznaczanie"
+                                >
+                                    <XCircle size={18} />
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Status feedback */}
                     {sectionStatus && (
@@ -174,40 +283,57 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                             {photos.map((photo, idx) => (
                                 <div
                                     key={photo.id}
-                                    className="group relative aspect-square rounded-lg overflow-hidden bg-gray-100 border border-gray-200"
+                                    className={`group relative aspect-square rounded-lg overflow-hidden bg-gray-100 border-2 cursor-pointer transition-all ${
+                                        selectMode && selectedIds.has(photo.id)
+                                            ? 'border-red-500 ring-2 ring-red-300'
+                                            : 'border-gray-200'
+                                    }`}
+                                    onClick={selectMode ? () => toggleSelect(photo.id) : undefined}
                                 >
                                     <img
                                         src={getPhotoUrl(photo.url)}
                                         alt={photo.alt_text || photo.original_name}
-                                        className="w-full h-full object-cover"
+                                        className={`w-full h-full object-cover transition-opacity ${selectMode && selectedIds.has(photo.id) ? 'opacity-70' : ''}`}
                                         loading="lazy"
                                     />
-                                    {/* Overlay controls */}
-                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200 flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100">
-                                        <button
-                                            onClick={() => movePhoto(photo.id, 'up')}
-                                            disabled={idx === 0}
-                                            className="p-1.5 bg-white/90 rounded-md hover:bg-white disabled:opacity-30 transition-colors"
-                                            title="Przesuń w lewo"
-                                        >
-                                            <GripVertical size={14} className="rotate-90" />
-                                        </button>
-                                        <button
-                                            onClick={() => handleDelete(photo.id)}
-                                            className="p-1.5 bg-red-500/90 text-white rounded-md hover:bg-red-600 transition-colors"
-                                            title="Usuń"
-                                        >
-                                            <Trash2 size={14} />
-                                        </button>
-                                        <button
-                                            onClick={() => movePhoto(photo.id, 'down')}
-                                            disabled={idx === photos.length - 1}
-                                            className="p-1.5 bg-white/90 rounded-md hover:bg-white disabled:opacity-30 transition-colors"
-                                            title="Przesuń w prawo"
-                                        >
-                                            <GripVertical size={14} className="rotate-90" />
-                                        </button>
-                                    </div>
+                                    {/* Select mode checkbox */}
+                                    {selectMode && (
+                                        <div className="absolute top-2 right-2 z-10">
+                                            {selectedIds.has(photo.id) ? (
+                                                <CheckSquare size={22} className="text-red-600 drop-shadow-md" />
+                                            ) : (
+                                                <Square size={22} className="text-white drop-shadow-md" />
+                                            )}
+                                        </div>
+                                    )}
+                                    {/* Overlay controls (hidden in select mode) */}
+                                    {!selectMode && (
+                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200 flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100">
+                                            <button
+                                                onClick={() => movePhoto(photo.id, 'up')}
+                                                disabled={idx === 0}
+                                                className="p-1.5 bg-white/90 rounded-md hover:bg-white disabled:opacity-30 transition-colors"
+                                                title="Przesuń w lewo"
+                                            >
+                                                <GripVertical size={14} className="rotate-90" />
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(photo.id)}
+                                                className="p-1.5 bg-red-500/90 text-white rounded-md hover:bg-red-600 transition-colors"
+                                                title="Usuń"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                            <button
+                                                onClick={() => movePhoto(photo.id, 'down')}
+                                                disabled={idx === photos.length - 1}
+                                                className="p-1.5 bg-white/90 rounded-md hover:bg-white disabled:opacity-30 transition-colors"
+                                                title="Przesuń w prawo"
+                                            >
+                                                <GripVertical size={14} className="rotate-90" />
+                                            </button>
+                                        </div>
+                                    )}
                                     {/* Order badge */}
                                     <div className="absolute top-1 left-1 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded">
                                         {idx + 1}
