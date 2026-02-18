@@ -61,18 +61,18 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
             setLoading(true);
             setError(null);
 
+            let hasPhotos = false;
             try {
                 const response = await adminApi.getSectionPhotos(sectionKey);
                 if (!cancelled && response.data && response.data.length > 0) {
                     setPhotos(response.data);
-                    setLoading(false);
-                    return;
+                    hasPhotos = true;
                 }
             } catch {
                 // API unavailable or section doesn't exist — use fallback
             }
 
-            if (fallback && staticGalleryImages.length > 0 && !cancelled) {
+            if (!hasPhotos && fallback && staticGalleryImages.length > 0 && !cancelled) {
                 setPhotos(toStaticPhotos());
             }
 
