@@ -20,15 +20,7 @@
             "destination": "/api/index.js"
         },
         {
-            "source": "/uploads/(.*)",
-            "destination": "/api/index.js"
-        },
-        {
-            "source": "/media/(.*)",
-            "destination": "/api/index.js"
-        },
-        {
-            "source": "/((?!api|_vercel|assets|images|icons|uploads|media).*)",
+            "source": "/((?!api|_vercel|assets|images|icons).*)",
             "destination": "/index.html"
         }
     ],

@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
-import { put } from '@vercel/blob';
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import db from '../server/config/database.js';
 
 dotenv.config();
@@ -13,6 +13,33 @@ const projectRoot = path.join(__dirname, '..');
 const publicRoot = path.join(projectRoot, 'public');
 
 const isDryRun = process.argv.includes('--dry-run');
+
+// ---------------------------------------------------------------------------
+//  R2 client
+// ---------------------------------------------------------------------------
+function buildR2Client() {
+    const accountId = process.env.R2_ACCOUNT_ID;
+    const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+    if (!accountId || !accessKeyId || !secretAccessKey) {
+        throw new Error(
+            'R2 credentials missing. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY.'
+        );
+    }
+    return new S3Client({
+        region: 'auto',
+        endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+        credentials: { accessKeyId, secretAccessKey },
+    });
+}
+
+function r2PublicUrl(key) {
+    const base = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+    if (base) return `${base}/${key}`;
+    const accountId = process.env.R2_ACCOUNT_ID;
+    const bucket = process.env.R2_BUCKET;
+    return `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${key}`;
+}
 
 const TARGETS = [
     { table: 'images', idColumn: 'id', urlColumn: 'url' },
@@ -38,7 +65,7 @@ function toLocalFilePath(url) {
     return path.join(publicRoot, normalizeUrlPath(url));
 }
 
-async function migrateTarget({ table, idColumn, urlColumn }) {
+async function migrateTarget({ table, idColumn, urlColumn }, r2Client) {
     const result = {
         table,
         urlColumn,
@@ -83,36 +110,48 @@ async function migrateTarget({ table, idColumn, urlColumn }) {
             continue;
         }
 
-        const blobPath = normalizeUrlPath(url);
-        const blob = await put(blobPath, fs.readFileSync(localFilePath), {
-            access: 'public',
-            addRandomSuffix: false,
-        });
+        const key = normalizeUrlPath(url);
+        const fileBuffer = fs.readFileSync(localFilePath);
+        const bucket = process.env.R2_BUCKET;
 
+        await r2Client.send(
+            new PutObjectCommand({
+                Bucket: bucket,
+                Key: key,
+                Body: fileBuffer,
+                ContentLength: fileBuffer.length,
+            })
+        );
+
+        const newUrl = r2PublicUrl(key);
         await db.query(`UPDATE ${table} SET ${urlColumn} = $1 WHERE ${idColumn} = $2`, [
-            blob.url,
+            newUrl,
             id,
         ]);
 
         result.migrated += 1;
-        console.log(`[OK] ${table}.${urlColumn} id=${id} migrated -> ${blob.url}`);
+        console.log(`[OK] ${table}.${urlColumn} id=${id} migrated -> ${newUrl}`);
     }
 
     return result;
 }
 
 async function main() {
-    if (!isDryRun && !process.env.BLOB_READ_WRITE_TOKEN) {
-        throw new Error('BLOB_READ_WRITE_TOKEN is required. Set it before running migration.');
+    if (!isDryRun && (!process.env.R2_ACCOUNT_ID || !process.env.R2_ACCESS_KEY_ID || !process.env.R2_SECRET_ACCESS_KEY || !process.env.R2_BUCKET)) {
+        throw new Error(
+            'R2 credentials required. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET before running migration.'
+        );
     }
 
+    const r2Client = isDryRun ? null : buildR2Client();
+
     console.log(
-        `Starting legacy media migration (${isDryRun ? 'DRY RUN' : 'LIVE'}) from local /uploads|/media to Blob URLs...`
+        `Starting legacy media migration (${isDryRun ? 'DRY RUN' : 'LIVE'}) from local /uploads|/media to Cloudflare R2...`
     );
 
     const summaries = [];
     for (const target of TARGETS) {
-        summaries.push(await migrateTarget(target));
+        summaries.push(await migrateTarget(target, r2Client));
     }
 
     const totals = summaries.reduce(

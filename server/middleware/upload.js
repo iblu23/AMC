@@ -8,14 +8,57 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const isVercelRuntime = !!process.env.VERCEL;
-const storageDriver = (process.env.STORAGE_DRIVER || (isVercelRuntime ? 'blob' : 'local'))
+// Accept 'r2' as the cloud driver; 'blob' is kept as a legacy alias for R2
+// so existing deployments that had STORAGE_DRIVER=blob continue to work.
+const storageDriver = (process.env.STORAGE_DRIVER || (isVercelRuntime ? 'r2' : 'local'))
     .trim()
     .toLowerCase();
-const useBlobStorage = storageDriver === 'blob';
+const useR2Storage = storageDriver === 'r2' || storageDriver === 'blob';
 const uploadDir = path.join(__dirname, '..', '..', 'public', 'uploads');
 
+// ---------------------------------------------------------------------------
+//  Cloudflare R2 client (lazy-initialised on first use)
+// ---------------------------------------------------------------------------
+let _r2Client = null;
+
+async function getR2Client() {
+    if (_r2Client) return _r2Client;
+
+    const accountId = process.env.R2_ACCOUNT_ID;
+    const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+
+    if (!accountId || !accessKeyId || !secretAccessKey) {
+        throw new Error(
+            'R2 credentials missing. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY.'
+        );
+    }
+
+    const { S3Client } = await import('@aws-sdk/client-s3');
+    _r2Client = new S3Client({
+        region: 'auto',
+        endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+        credentials: { accessKeyId, secretAccessKey },
+    });
+    return _r2Client;
+}
+
+/**
+ * Build the public URL for an R2 object.
+ * Uses R2_PUBLIC_URL (custom domain or r2.dev bucket URL) when set,
+ * otherwise falls back to the S3-compatible endpoint URL.
+ */
+function r2PublicUrl(key) {
+    const base = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+    if (base) return `${base}/${key}`;
+    // Fallback: construct from account + bucket (not publicly accessible without custom domain)
+    const accountId = process.env.R2_ACCOUNT_ID;
+    const bucket = process.env.R2_BUCKET;
+    return `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${key}`;
+}
+
 // Ensure upload directories exist for local disk storage mode
-if (!useBlobStorage) {
+if (!useR2Storage) {
     const directories = [
         'images',
         'staff',
@@ -48,8 +91,8 @@ if (!useBlobStorage) {
     }
 }
 
-// Storage configuration — use memory storage for blob uploads
-const storage = useBlobStorage
+// Storage configuration — use memory storage for R2 uploads
+const storage = useR2Storage
     ? multer.memoryStorage()
     : multer.diskStorage({
           destination: (req, file, cb) => {
@@ -156,7 +199,7 @@ export const deleteFile = (filePath) => {
 };
 
 // ---------------------------------------------------------------------------
-//  Unified helpers — work on both Vercel (Blob) and local (disk) seamlessly
+//  Unified helpers — work on both Cloudflare R2 and local (disk) seamlessly
 // ---------------------------------------------------------------------------
 
 /**
@@ -176,48 +219,53 @@ function generateFilename(file) {
 /**
  * Persist a multer file to permanent storage.
  *
- * On Vercel  → uploads the buffer to Vercel Blob and returns the public URL.
- * On local   → moves the file from the temp directory to the category folder
- *              and returns the local URL path.
+ * On Vercel (STORAGE_DRIVER=r2) → uploads the buffer to Cloudflare R2 and returns the public URL.
+ * On local  (STORAGE_DRIVER=local) → moves the file from the temp directory to the category folder
+ *                                     and returns the local URL path.
  *
- * @param {object} file     multer file object (has .buffer on Vercel, .filename/.path locally)
+ * @param {object} file     multer file object (has .buffer on R2, .filename/.path locally)
  * @param {string} category subfolder / category name (e.g. 'staff', 'gallery-sections/team')
  * @returns {Promise<{ url: string, filename: string }>}
  */
 export async function persistFile(file, category) {
-    if (useBlobStorage) {
+    if (useR2Storage) {
         try {
-            if (!process.env.BLOB_READ_WRITE_TOKEN) {
-                throw new Error(
-                    'BLOB_READ_WRITE_TOKEN is missing. Set it to enable STORAGE_DRIVER=blob uploads.'
-                );
-            }
-
             if (!file?.buffer) {
                 throw new Error(
-                    'Upload buffer is missing. Blob uploads require multer memory storage.'
+                    'Upload buffer is missing. R2 uploads require multer memory storage.'
                 );
             }
 
-            const { put } = await import('@vercel/blob');
+            const bucket = process.env.R2_BUCKET;
+            if (!bucket) {
+                throw new Error('R2_BUCKET is missing. Set it to enable STORAGE_DRIVER=r2 uploads.');
+            }
+
+            const { PutObjectCommand } = await import('@aws-sdk/client-s3');
+            const client = await getR2Client();
             const filename = generateFilename(file);
-            const blobPath = `uploads/${category}/${filename}`;
+            const key = `uploads/${category}/${filename}`;
 
-            const blob = await put(blobPath, file.buffer, {
-                access: 'public',
-                addRandomSuffix: false,
-            });
+            await client.send(
+                new PutObjectCommand({
+                    Bucket: bucket,
+                    Key: key,
+                    Body: file.buffer,
+                    ContentType: file.mimetype,
+                    ContentLength: file.buffer.length,
+                })
+            );
 
-            return { url: blob.url, filename };
+            return { url: r2PublicUrl(key), filename };
         } catch (e) {
-            console.error('Blob upload failed:', e);
+            console.error('R2 upload failed:', e);
             throw new Error('File upload failed: ' + e.message);
         }
     }
 
     if (isVercelRuntime) {
         throw new Error(
-            'STORAGE_DRIVER=local is not supported on Vercel. Use STORAGE_DRIVER=blob.'
+            'STORAGE_DRIVER=local is not supported on Vercel. Use STORAGE_DRIVER=r2.'
         );
     }
 
@@ -229,25 +277,45 @@ export async function persistFile(file, category) {
 /**
  * Remove a previously-persisted file.
  *
- * Accepts either a full Vercel Blob URL or a local path/URL.
+ * Accepts either a full R2/CDN URL or a local path/URL.
  *
- * @param {string} urlOrPath  URL (blob or /uploads/…) or relative disk path
+ * @param {string} urlOrPath  URL (R2 or /uploads/…) or relative disk path
  * @returns {Promise<boolean>}
  */
 export async function removeFile(urlOrPath) {
     if (!urlOrPath) return false;
 
-    // Vercel Blob URL
-    if (
-        urlOrPath.includes('.public.blob.vercel-storage.com') ||
-        urlOrPath.includes('.vercel-storage.com')
-    ) {
+    // Detect R2 / CDN URL: either the r2.cloudflarestorage.com endpoint
+    // or a custom R2_PUBLIC_URL domain
+    const r2PublicBase = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+    const isR2Url =
+        urlOrPath.includes('.r2.cloudflarestorage.com') ||
+        (r2PublicBase && urlOrPath.startsWith(r2PublicBase));
+
+    if (isR2Url) {
         try {
-            const { del } = await import('@vercel/blob');
-            await del(urlOrPath);
+            const bucket = process.env.R2_BUCKET;
+            if (!bucket) return false;
+
+            // Extract the object key from the URL
+            let key = urlOrPath;
+            if (r2PublicBase && key.startsWith(r2PublicBase)) {
+                key = key.slice(r2PublicBase.length + 1); // strip base + leading slash
+            } else {
+                // Strip https://<accountId>.r2.cloudflarestorage.com/<bucket>/
+                const bucketPrefix = `/${bucket}/`;
+                const idx = key.indexOf(bucketPrefix);
+                if (idx !== -1) key = key.slice(idx + bucketPrefix.length);
+            }
+            // Strip query string
+            key = key.split('?')[0];
+
+            const { DeleteObjectCommand } = await import('@aws-sdk/client-s3');
+            const client = await getR2Client();
+            await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
             return true;
         } catch (e) {
-            console.warn('Failed to delete from Vercel Blob:', e.message);
+            console.warn('Failed to delete from R2:', e.message);
             return false;
         }
     }
