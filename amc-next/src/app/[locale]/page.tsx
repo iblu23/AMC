@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
+import TestimonialCarousel from '@/components/TestimonialCarousel';
 
 export default function HomePage() {
     const t = useTranslations();
@@ -73,6 +74,9 @@ export default function HomePage() {
                     </div>
                 </div>
             </section>
+
+            {/* Testimonials Section */}
+            <TestimonialCarousel />
         </main>
     );
 }

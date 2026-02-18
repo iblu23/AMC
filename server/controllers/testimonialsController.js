@@ -362,19 +362,15 @@ export const syncTestimonials = async (req, res) => {
                 const ratingInt = Math.min(5, Math.max(1, parseInt(rating) || 5));
                 const reviewDateVal = review_date ? new Date(review_date) : null;
 
-                await db.query(
+                const upsertRes = await db.query(
                     `INSERT INTO testimonials (author, content, rating, source, external_id, procedure_name, is_visible, order_index, review_date)
                      VALUES ($1, $2, $3, $4, $5, $6, 1, 0, $7)
-                     ON CONFLICT (source, external_id) DO UPDATE SET review_date = EXCLUDED.review_date WHERE testimonials.review_date IS NULL`,
+                     ON CONFLICT (source, external_id) DO UPDATE SET review_date = EXCLUDED.review_date WHERE testimonials.review_date IS NULL
+                     RETURNING (xmax = 0) AS was_inserted`,
                     [author, content, ratingInt, source, external_id || null, procedure_name || null, reviewDateVal]
                 );
 
-                const check = await db.query(
-                    'SELECT id FROM testimonials WHERE source = $1 AND external_id = $2',
-                    [source, external_id || null]
-                );
-
-                if (check.rows[0]) {
+                if (upsertRes.rows[0]?.was_inserted) {
                     inserted++;
                 } else {
                     skipped++;

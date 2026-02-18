@@ -13,6 +13,7 @@ import {
     UserCheck,
     Stethoscope,
     Palette,
+    Star,
 } from 'lucide-react';
 
 const StaffManager = lazy(() => import('./StaffManager'));
@@ -24,6 +25,7 @@ const ChatbotManager = lazy(() => import('./ChatbotManager'));
 const PatientsManager = lazy(() => import('./PatientsManager'));
 const SettingsManager = lazy(() => import('./SettingsManager'));
 const DashboardOverview = lazy(() => import('./DashboardOverview'));
+const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 
 interface AdminUser {
     id: number;
@@ -40,6 +42,7 @@ const tabs = [
     { id: 'bookings', label: 'Rezerwacje', icon: Calendar },
     { id: 'patients', label: 'Pacjenci', icon: UserCheck },
     { id: 'gallery', label: 'Galeria', icon: Image },
+    { id: 'testimonials', label: 'Opinie', icon: Star },
     { id: 'chatbot', label: 'AI Chatbot', icon: MessageSquare },
     { id: 'settings', label: 'Ustawienia', icon: Settings },
 ];
@@ -147,6 +150,7 @@ export default function AdminShell() {
                         {activeTab === 'bookings' && <BookingsManager token={getToken()} />}
                         {activeTab === 'patients' && <PatientsManager token={getToken()} />}
                         {activeTab === 'gallery' && <GalleryManager token={getToken()} />}
+                        {activeTab === 'testimonials' && <TestimonialsManager token={getToken()} />}
                         {activeTab === 'chatbot' && <ChatbotManager token={getToken()} />}
                         {activeTab === 'settings' && <SettingsManager token={getToken()} />}
                     </Suspense>

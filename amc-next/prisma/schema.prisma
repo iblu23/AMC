@@ -515,6 +515,28 @@ model ContentTranslation {
 }
 
 // ============================================================
+// TESTIMONIALS (Apify Google Reviews Integration)
+// ============================================================
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  externalId String   @unique @map("external_id")
+  author     String
+  text       String
+  rating     Int
+  source     String   @default("Google")
+  date       DateTime @default(now())
+  isApproved Boolean  @default(false) @map("is_approved")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([isApproved], name: "idx_testimonials_approved")
+  @@index([source], name: "idx_testimonials_source")
+  @@index([rating], name: "idx_testimonials_rating")
+  @@map("testimonials")
+}
+
+// ============================================================
 // SECURITY & COMPLIANCE MODELS (2026 Medical-Grade)
 // ============================================================
 
