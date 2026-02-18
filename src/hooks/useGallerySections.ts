@@ -44,10 +44,10 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
             setLoading(true);
             setError(null);
 
-            // Step 1: Try the dedicated section
+            // Step 1: Try the dedicated section (only use if it has enough photos)
             try {
                 const response = await fetchWithRetry(() => adminApi.getSectionPhotos(sectionKey));
-                if (!cancelled && response.data && response.data.length > 0) {
+                if (!cancelled && response.data && response.data.length >= 3) {
                     setPhotos(response.data);
                     setLoading(false);
                     return;
