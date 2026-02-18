@@ -1,11 +1,11 @@
 {
     "ci": {
         "collect": {
-            "startServerCommand": "npm run preview",
-            "url": ["http://localhost:4173"],
+            "url": ["http://localhost:3000"],
             "numberOfRuns": 3,
             "settings": {
-                "preset": "desktop"
+                "preset": "desktop",
+                "chromeFlags": "--no-sandbox --headless"
             }
         },
         "assert": {
