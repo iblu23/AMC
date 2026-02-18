@@ -103,17 +103,24 @@ self.addEventListener('fetch', (event) => {
     // Bypass SW for API: avoid 3s timeout killing cold-start responses; let app retries work
     if (url.pathname.startsWith('/api/')) return;
 
-    event.respondWith(handleFetch(event.request));
+    event.respondWith(handleFetch(event.request, event));
 });
 
 /**
  * Handle fetch requests with appropriate caching strategy
  */
-async function handleFetch(request) {
+async function handleFetch(request, event) {
     const url = new URL(request.url);
     const path = url.pathname;
 
     try {
+        // Use navigation preload response if available (avoids 'preloadResponse settled' warning)
+        if (event && event.preloadResponse) {
+            const preloadResponse = await event.preloadResponse;
+            if (preloadResponse) {
+                return preloadResponse;
+            }
+        }
         // Hashed chunks are immutable — aggressive cache-first with no revalidation
         if (isHashedChunk(path)) {
             return await immutableCacheFirst(request, STATIC_CACHE);
