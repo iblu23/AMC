@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import AuthProvider from '@/components/auth-provider';
+import ConsentBannerWrapper from '@/components/consent-banner-wrapper';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -11,5 +13,10 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-    return children;
+    return (
+        <AuthProvider>
+            {children}
+            <ConsentBannerWrapper />
+        </AuthProvider>
+    );
 }

@@ -162,7 +162,7 @@ amc-next/
 │   │   │   ├── zabiegi/               # Procedures + [slug] detail
 │   │   │   ├── aktualnosci/           # News + [slug] detail
 │   │   │   ├── cennik/                # Price list
-│   │   │   ├── galeria/               # Gallery
+│   │   │   ├── galeria/               # Gallery2
 │   │   │   ├── kontakt/               # Contact
 │   │   │   ├── rezerwacja/            # Booking
 │   │   │   ├── konsultacja/           # Consultation

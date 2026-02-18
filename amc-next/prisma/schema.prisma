@@ -307,6 +307,7 @@ model Patient {
 
   patientBookings    PatientBooking[]
   communications     PatientCommunication[]
+  encryptedData      PatientEncryptedData[]
 
   @@index([email], name: "idx_patients_email")
   @@index([phone], name: "idx_patients_phone")
@@ -511,4 +512,109 @@ model ContentTranslation {
   @@index([entityType, entityId, lang], name: "idx_content_translations_lang")
   @@index([entityType, entityId, fieldName, lang], name: "idx_content_translations_lookup")
   @@map("content_translations")
+}
+
+// ============================================================
+// SECURITY & COMPLIANCE MODELS (2026 Medical-Grade)
+// ============================================================
+
+/// Immutable audit trail — GDPR Art.30 + HIPAA §164.312(b)
+/// Retention: minimum 2 years, configurable via AUDIT_RETENTION_DAYS
+model AuditLog {
+  id          Int       @id @default(autoincrement())
+  userId      String?   @map("user_id")       // Clerk user ID or system
+  userEmail   String?   @map("user_email")
+  userRole    String?   @map("user_role")
+  action      String                            // e.g. 'patient.create', 'booking.delete'
+  resource    String?                           // e.g. 'patient', 'booking'
+  resourceId  String?   @map("resource_id")
+  ip          String?
+  userAgent   String?   @map("user_agent")
+  geo         String?                           // Country code from edge
+  data        Json?                             // Sanitized action metadata (NO PHI)
+  severity    String    @default("info")        // info | warning | critical
+  timestamp   DateTime  @default(now())
+
+  @@index([userId], name: "idx_audit_log_user")
+  @@index([action], name: "idx_audit_log_action")
+  @@index([resource, resourceId], name: "idx_audit_log_resource")
+  @@index([timestamp], name: "idx_audit_log_timestamp")
+  @@index([severity], name: "idx_audit_log_severity")
+  @@map("audit_logs")
+}
+
+/// Encrypted patient data — field-level AES-256-GCM encryption
+/// The `encryptedData` column stores ciphertext; decryption requires ENCRYPTION_KEY
+model PatientEncryptedData {
+  id          Int       @id @default(autoincrement())
+  patientId   Int       @map("patient_id")
+  dataType    String    @map("data_type")       // 'medical_history' | 'notes' | 'documents'
+  encryptedData String  @map("encrypted_data")  // AES-256-GCM ciphertext (base64)
+  iv          String                             // Initialization vector (base64)
+  authTag     String    @map("auth_tag")         // GCM authentication tag (base64)
+  keyVersion  Int       @default(1) @map("key_version") // For key rotation
+  createdBy   String    @map("created_by")       // Clerk user ID
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")
+
+  patient     Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, dataType], name: "idx_patient_encrypted_data_lookup")
+  @@index([patientId, createdBy], name: "idx_patient_encrypted_data_rls")
+  @@map("patient_encrypted_data")
+}
+
+/// GDPR consent records — Art.7 (conditions for consent)
+model ConsentRecord {
+  id            Int       @id @default(autoincrement())
+  sessionId     String    @map("session_id")     // Anonymous session identifier
+  consentType   String    @map("consent_type")   // 'analytics' | 'functional' | 'medical_data' | 'marketing'
+  granted       Boolean   @default(false)
+  ip            String?
+  userAgent     String?   @map("user_agent")
+  consentText   String?   @map("consent_text")   // Exact text shown to user
+  version       String    @default("1.0")        // Consent banner version
+  grantedAt     DateTime  @default(now()) @map("granted_at")
+  revokedAt     DateTime? @map("revoked_at")
+
+  @@index([sessionId], name: "idx_consent_record_session")
+  @@index([consentType], name: "idx_consent_record_type")
+  @@index([grantedAt], name: "idx_consent_record_granted")
+  @@map("consent_records")
+}
+
+/// Security events — threat detection & monitoring
+model SecurityEvent {
+  id          Int       @id @default(autoincrement())
+  eventType   String    @map("event_type")       // 'rate_limit' | 'geo_block' | 'auth_failure' | 'suspicious_input'
+  ip          String?
+  userId      String?   @map("user_id")
+  path        String?
+  method      String?
+  details     Json?
+  blocked     Boolean   @default(false)
+  timestamp   DateTime  @default(now())
+
+  @@index([eventType], name: "idx_security_event_type")
+  @@index([ip], name: "idx_security_event_ip")
+  @@index([timestamp], name: "idx_security_event_timestamp")
+  @@map("security_events")
+}
+
+/// Data erasure requests — GDPR Art.17 (Right to erasure)
+model DataErasureRequest {
+  id            Int       @id @default(autoincrement())
+  requesterEmail String  @map("requester_email")
+  requesterName  String? @map("requester_name")
+  entityType    String    @map("entity_type")    // 'patient' | 'booking' | 'consent'
+  entityId      Int?      @map("entity_id")
+  status        String    @default("pending")    // 'pending' | 'processing' | 'completed' | 'denied'
+  reason        String?
+  processedBy   String?   @map("processed_by")   // Admin Clerk user ID
+  processedAt   DateTime? @map("processed_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  @@index([status], name: "idx_data_erasure_status")
+  @@index([requesterEmail], name: "idx_data_erasure_email")
+  @@map("data_erasure_requests")
 }
