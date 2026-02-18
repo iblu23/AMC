@@ -178,8 +178,8 @@ img[width][height] {
 
     body {
         @apply bg-transparent text-foreground;
-        font-family: var(--font-body, sans-serif);
-        font-weight: var(--font-body-weight, 400);
+        font-family: var(--font-inter, 'Inter', system-ui, sans-serif);
+        font-weight: 400;
         -webkit-tap-highlight-color: transparent;
         font-feature-settings: 'kern' 1;
         overscroll-behavior-y: contain;
@@ -192,9 +192,9 @@ img[width][height] {
     h4,
     h5,
     h6 {
-        font-family: var(--font-heading, serif);
-        font-weight: var(--font-heading-weight, 600);
-        line-height: var(--font-heading-line-height, 1.2);
+        font-family: var(--font-inter, 'Inter', system-ui, sans-serif);
+        font-weight: 600;
+        line-height: 1.2;
         color: hsl(var(--heading-color, var(--foreground)));
         @apply font-semibold;
         text-size-adjust: 100%;
@@ -221,8 +221,8 @@ img[width][height] {
     }
 
     p {
-        font-weight: var(--font-body-weight, 400);
-        line-height: var(--font-body-line-height, 1.6);
+        font-weight: 400;
+        line-height: 1.6;
         color: hsl(var(--body-color, var(--foreground)));
         @apply font-medium leading-relaxed;
     }

@@ -40,10 +40,12 @@ function applyFontSettings(config: FontConfig) {
     root.style.setProperty('--font-body-name', config.bodyFont);
     root.style.setProperty('--font-accent-name', config.accentFont);
 
-    // Quoted full font-family stacks — consumed by CSS font-family rules
-    root.style.setProperty('--font-heading', `'${config.headingFont}', serif`);
-    root.style.setProperty('--font-body', `'${config.bodyFont}', sans-serif`);
-    root.style.setProperty('--font-accent', `'${config.accentFont}', serif`);
+    // Quoted full font-family stacks with metric-matched fallbacks — consumed by CSS font-family rules.
+    // The fallback fonts (defined in index.html <style>) use size-adjust to match the real
+    // Google Font metrics, preventing visible layout shift during the FOUT swap window.
+    root.style.setProperty('--font-heading', `'${config.headingFont}', '${config.headingFont} Fallback', serif`);
+    root.style.setProperty('--font-body', `'${config.bodyFont}', '${config.bodyFont} Fallback', sans-serif`);
+    root.style.setProperty('--font-accent', `'${config.accentFont}', '${config.accentFont} Fallback', serif`);
 
     // Weights
     root.style.setProperty('--font-heading-weight', config.headingWeight);
@@ -68,7 +70,10 @@ function applyFontSettings(config: FontConfig) {
     root.style.setProperty('--font-body-size', `${base}px`);
     root.style.setProperty('--font-small-size', `${(base * Math.pow(scale, -1)).toFixed(1)}px`);
 
-    // Google Fonts stylesheet — update the dynamic <link> (or the one from index.html)
+    // Google Fonts stylesheet — update the dynamic <link> (or the one from index.html).
+    // Guard: only mutate href when the URL actually changed. Comparing via URL
+    // normalization avoids the browser re-fetching the same stylesheet (which
+    // causes a brief FOUT flash as fonts are re-parsed).
     let link = document.getElementById('google-fonts') as HTMLLinkElement | null;
     if (!link) {
         link = document.createElement('link');
@@ -76,10 +81,18 @@ function applyFontSettings(config: FontConfig) {
         link.rel = 'stylesheet';
         document.head.appendChild(link);
     }
-    // Only set href if it's different from the current one (avoid re-download flicker)
     const targetHref = config.googleFontsUrl;
-    if (link.href !== targetHref && !link.href.endsWith(targetHref)) {
+    // Normalize: link.href is always absolute, targetHref may be relative or absolute
+    const currentNormalized = link.getAttribute('href') || '';
+    if (currentNormalized !== targetHref) {
+        // Ensure the link is active (index.html sets media="print" initially)
+        if (link.media === 'print') {
+            link.media = 'all';
+        }
         link.href = targetHref;
+    } else if (link.media === 'print') {
+        // Same URL but still deferred — activate it
+        link.media = 'all';
     }
 }
 
