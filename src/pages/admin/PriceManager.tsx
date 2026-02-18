@@ -37,6 +37,7 @@ export default function PriceManager() {
         description: '',
         requirements: '',
         price: 0,
+        price_text: '',
         duration_minutes: 60,
         staff_ids: [] as number[],
     });
@@ -77,6 +78,7 @@ export default function PriceManager() {
             description: procedure.description || '',
             requirements: procedure.requirements || '',
             price: procedure.price,
+            price_text: procedure.price_text || '',
             duration_minutes: procedure.duration_minutes,
             staff_ids: procedure.assigned_staff_ids || procedure.staff_ids || [],
         });
@@ -93,6 +95,7 @@ export default function PriceManager() {
             description: '',
             requirements: '',
             price: 0,
+            price_text: '',
             duration_minutes: 60,
             staff_ids: [],
         });
@@ -132,6 +135,7 @@ export default function PriceManager() {
             data.append('description', formData.description);
             data.append('requirements', formData.requirements);
             data.append('price', String(formData.price));
+            data.append('price_text', formData.price_text);
             data.append('duration_minutes', String(formData.duration_minutes));
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             if (imageFile) {
@@ -343,7 +347,8 @@ export default function PriceManager() {
                                         <td className="px-4 py-3 text-right">
                                             <span className="flex items-center justify-end gap-1 text-purple-600 font-semibold">
                                                 <DollarSign size={14} />{' '}
-                                                {procedure.price.toFixed(2)}
+                                                {procedure.price_text ||
+                                                    `${procedure.price.toFixed(2)} PLN`}
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 text-sm text-gray-600">
@@ -528,7 +533,7 @@ export default function PriceManager() {
                                 />
                             </div>
 
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-3 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Cena (PLN) *
@@ -545,6 +550,23 @@ export default function PriceManager() {
                                         min="0"
                                         step="0.01"
                                         required
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Cena (tekst wyświetlany)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.price_text}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                price_text: e.target.value,
+                                            })
+                                        }
+                                        placeholder="np. 39.000 zł + klej tkankowy"
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                                     />
                                 </div>

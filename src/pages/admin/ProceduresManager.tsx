@@ -44,6 +44,7 @@ export default function ProceduresManager() {
         description: '',
         requirements: '',
         price: 0,
+        price_text: '',
         duration_minutes: 60,
         staff_ids: [] as number[],
         is_active: true,
@@ -90,6 +91,7 @@ export default function ProceduresManager() {
             description: procedure.description || '',
             requirements: procedure.requirements || '',
             price: procedure.price,
+            price_text: procedure.price_text || '',
             duration_minutes: procedure.duration_minutes,
             staff_ids: procedure.assigned_staff_ids || procedure.staff_ids || [],
             is_active: Boolean(procedure.is_active),
@@ -108,6 +110,7 @@ export default function ProceduresManager() {
             description: '',
             requirements: '',
             price: 0,
+            price_text: '',
             duration_minutes: 60,
             staff_ids: [],
             is_active: true,
@@ -157,6 +160,7 @@ export default function ProceduresManager() {
             data.append('description', formData.description);
             data.append('requirements', formData.requirements);
             data.append('price', String(formData.price));
+            data.append('price_text', formData.price_text);
             data.append('duration_minutes', String(formData.duration_minutes));
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             data.append('is_active', formData.is_active ? 'true' : 'false');
@@ -411,10 +415,8 @@ export default function ProceduresManager() {
                                                                 </span>
                                                             </div>
                                                             <span className="text-lg font-semibold text-purple-700">
-                                                                {procedure.price.toLocaleString(
-                                                                    'pl-PL'
-                                                                )}{' '}
-                                                                zł
+                                                                {procedure.price_text ||
+                                                                    `${procedure.price.toLocaleString('pl-PL')} zł`}
                                                             </span>
                                                         </div>
                                                     </div>
@@ -620,6 +622,23 @@ export default function ProceduresManager() {
                                         min="0"
                                         step="0.01"
                                         required
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Cena (tekst wyświetlany)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.price_text}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                price_text: e.target.value,
+                                            })
+                                        }
+                                        placeholder="np. 39.000 zł + klej tkankowy"
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                                     />
                                 </div>

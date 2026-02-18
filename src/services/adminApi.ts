@@ -122,6 +122,7 @@ export interface Procedure {
     description?: string;
     requirements?: string;
     price: number;
+    price_text?: string;
     duration_minutes: number;
     image_url?: string;
     staff_ids?: number[];

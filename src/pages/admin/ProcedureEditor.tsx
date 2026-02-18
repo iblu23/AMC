@@ -64,6 +64,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         description: '',
         requirements: '',
         price: 0,
+        price_text: '',
         duration_minutes: 60,
         service_id: '',
         staff_ids: [] as number[],
@@ -110,6 +111,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         description: proc.description || '',
                         requirements: proc.requirements || '',
                         price: proc.price,
+                        price_text: proc.price_text || '',
                         duration_minutes: proc.duration_minutes,
                         service_id: proc.service_id?.toString() || '',
                         staff_ids: proc.assigned_staff_ids || proc.staff_ids || [],
@@ -303,6 +305,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('description', formData.description);
             procedureFormData.append('requirements', formData.requirements);
             procedureFormData.append('price', String(formData.price));
+            procedureFormData.append('price_text', formData.price_text);
             procedureFormData.append('duration_minutes', String(formData.duration_minutes));
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
@@ -602,6 +605,23 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 step="0.01"
                                 readOnly={isLinkedToService} // Lock if linked
                                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${isLinkedToService ? 'bg-gray-100 text-gray-600 cursor-not-allowed' : ''}`}
+                            />
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Cena (tekst)
+                            </label>
+                            <input
+                                type="text"
+                                value={formData.price_text}
+                                onChange={(e) =>
+                                    setFormData({
+                                        ...formData,
+                                        price_text: e.target.value,
+                                    })
+                                }
+                                placeholder="np. 39.000 zł + klej tkankowy"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                             />
                         </div>
                         <div>

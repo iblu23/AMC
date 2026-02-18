@@ -247,6 +247,7 @@ export const createProcedure = async (req, res) => {
             description,
             requirements,
             price,
+            price_text,
             duration_minutes,
             staff_ids,
             service_id,
@@ -274,8 +275,8 @@ export const createProcedure = async (req, res) => {
 
         const { rows: insertRows } = await db.query(
             `
-      INSERT INTO procedures (name, slug, category, subcategory, description, requirements, price, duration_minutes, image_url, staff_ids, service_id, is_active, is_featured)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING *
+      INSERT INTO procedures (name, slug, category, subcategory, description, requirements, price, price_text, duration_minutes, image_url, staff_ids, service_id, is_active, is_featured)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING *
     `,
             [
                 name,
@@ -285,6 +286,7 @@ export const createProcedure = async (req, res) => {
                 description || null,
                 requirements || null,
                 parsedPrice,
+                price_text || null,
                 duration_minutes || 60,
                 image_url,
                 staff_ids
@@ -337,6 +339,7 @@ export const updateProcedure = async (req, res) => {
             description,
             requirements,
             price,
+            price_text,
             duration_minutes,
             is_active,
             is_featured,
@@ -383,13 +386,15 @@ export const updateProcedure = async (req, res) => {
             );
         }
 
+        const newPriceText = price_text !== undefined ? price_text || null : existing.price_text;
+
         await db.query(
             `
       UPDATE procedures SET 
         name = $1, category = $2, subcategory = $3, description = $4, requirements = $5,
-        price = $6, duration_minutes = $7, image_url = $8, is_active = $9, is_featured = $10, staff_ids = $11,
-        service_id = $12, updated_at = CURRENT_TIMESTAMP
-      WHERE id = $13
+        price = $6, price_text = $7, duration_minutes = $8, image_url = $9, is_active = $10, is_featured = $11, staff_ids = $12,
+        service_id = $13, updated_at = CURRENT_TIMESTAMP
+      WHERE id = $14
     `,
             [
                 name || existing.name,
@@ -398,6 +403,7 @@ export const updateProcedure = async (req, res) => {
                 description !== undefined ? description : existing.description,
                 requirements !== undefined ? requirements : existing.requirements,
                 newPrice,
+                newPriceText,
                 duration_minutes || existing.duration_minutes,
                 image_url,
                 newIsActive,
@@ -526,10 +532,10 @@ export const assignStaff = async (req, res) => {
 export const getPriceList = async (req, res) => {
     try {
         const { rows: procedures } = await db.query(`
-      SELECT id, name, category, price, subcategory
+      SELECT id, name, category, subcategory, price, price_text
       FROM procedures
-      WHERE is_active = 1 AND price > 0
-      ORDER BY category, name
+      WHERE is_active = 1 AND (price > 0 OR price_text IS NOT NULL)
+      ORDER BY category, subcategory, name
     `);
 
         // Group by category
@@ -542,6 +548,7 @@ export const getPriceList = async (req, res) => {
                 id: proc.id,
                 name: proc.name,
                 price: proc.price,
+                price_text: proc.price_text,
                 subcategory: proc.subcategory,
             });
             return acc;
@@ -552,7 +559,7 @@ export const getPriceList = async (req, res) => {
             category,
             items: items.map((item) => ({
                 name: item.name,
-                price: `od ${item.price.toLocaleString('pl-PL')} zł`,
+                price: item.price_text || `${item.price.toLocaleString('pl-PL')} zł`,
             })),
         }));
 

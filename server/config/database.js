@@ -286,6 +286,7 @@ export async function initializeDatabase() {
         description TEXT,
         requirements TEXT,
         price REAL NOT NULL DEFAULT 0,
+        price_text TEXT,
         duration_minutes INTEGER DEFAULT 60,
         image_url TEXT,
         staff_ids TEXT,
@@ -500,6 +501,18 @@ export async function initializeDatabase() {
 
         for (const idx of indexes) {
             await client.query(idx);
+        }
+
+        // Idempotent column migrations for existing databases
+        const migrations = [
+            `DO $$ BEGIN
+              IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='procedures' AND column_name='price_text') THEN
+                ALTER TABLE procedures ADD COLUMN price_text TEXT;
+              END IF;
+            END $$;`,
+        ];
+        for (const migration of migrations) {
+            await client.query(migration);
         }
 
         console.log('Database schema synchronized');
@@ -757,6 +770,7 @@ export async function initializeDatabase() {
                     'description',
                     'requirements',
                     'price',
+                    'price_text',
                     'duration_minutes',
                     'image_url',
                     'staff_ids',

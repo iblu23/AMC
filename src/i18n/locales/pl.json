@@ -100,7 +100,16 @@
         "breadcrumb": "Nawigacja okruszkowa",
         "loadingImage": "Ładowanie obrazu",
         "imageLoadFailed": "Błąd ładowania obrazu",
-        "imageUnavailable": "Obraz niedostępny"
+        "imageUnavailable": "Obraz niedostępny",
+        "previous": "Poprzednie",
+        "next": "Następne",
+        "previousImage": "Poprzednie zdjęcie",
+        "nextImage": "Następne zdjęcie",
+        "galleryViewer": "Podgląd galerii zdjęć",
+        "galleryImage": "Zdjęcie galerii",
+        "testimonialsRegion": "Rekomendacje pacjentów",
+        "openMenu": "Otwórz menu",
+        "closeMenu": "Zamknij menu"
     },
     "chatbot": {
         "title": "Asystent AMC",
