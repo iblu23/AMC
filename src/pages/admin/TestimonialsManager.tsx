@@ -61,6 +61,7 @@ const emptyForm = {
     procedure_name: '',
     is_visible: 1,
     order_index: 0,
+    review_date: '',
 };
 
 export default function TestimonialsManager() {
@@ -117,6 +118,7 @@ export default function TestimonialsManager() {
             procedure_name: t.procedure_name || '',
             is_visible: t.is_visible,
             order_index: t.order_index,
+            review_date: t.review_date ? t.review_date.slice(0, 10) : '',
         });
         setShowForm(true);
     };
@@ -409,11 +411,15 @@ export default function TestimonialsManager() {
                                     <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">
                                         {t.content}
                                     </p>
-                                    {t.external_id && (
-                                        <p className="text-xs text-gray-400 mt-1">
-                                            ID: {t.external_id}
-                                        </p>
-                                    )}
+                                    <p className="text-xs text-gray-400 mt-1 flex gap-3">
+                                        {t.review_date && (
+                                            <span>
+                                                📅{' '}
+                                                {new Date(t.review_date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                            </span>
+                                        )}
+                                        {t.external_id && <span>ID: {t.external_id}</span>}
+                                    </p>
                                 </div>
                                 <div className="flex items-center gap-1 shrink-0">
                                     <button
@@ -572,22 +578,40 @@ export default function TestimonialsManager() {
                                 />
                             </div>
 
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    External ID (opcjonalnie)
-                                </label>
-                                <input
-                                    type="text"
-                                    value={formData.external_id}
-                                    onChange={(e) =>
-                                        setFormData((p) => ({
-                                            ...p,
-                                            external_id: e.target.value,
-                                        }))
-                                    }
-                                    placeholder="np. zl-12345"
-                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
-                                />
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Data opinii
+                                    </label>
+                                    <input
+                                        type="date"
+                                        value={formData.review_date}
+                                        onChange={(e) =>
+                                            setFormData((p) => ({
+                                                ...p,
+                                                review_date: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        External ID (opcjonalnie)
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.external_id}
+                                        onChange={(e) =>
+                                            setFormData((p) => ({
+                                                ...p,
+                                                external_id: e.target.value,
+                                            }))
+                                        }
+                                        placeholder="np. zl-12345"
+                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                    />
+                                </div>
                             </div>
 
                             <div className="flex items-center gap-3">

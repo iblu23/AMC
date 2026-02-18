@@ -498,6 +498,7 @@ export async function initializeDatabase() {
         procedure_name TEXT,
         is_visible INTEGER NOT NULL DEFAULT 1,
         order_index INTEGER DEFAULT 0,
+        review_date DATE,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         UNIQUE(source, external_id)
@@ -559,6 +560,11 @@ export async function initializeDatabase() {
             `DO $$ BEGIN
               IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='procedures' AND column_name='price_text') THEN
                 ALTER TABLE procedures ADD COLUMN price_text TEXT;
+              END IF;
+            END $$;`,
+            `DO $$ BEGIN
+              IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='testimonials' AND column_name='review_date') THEN
+                ALTER TABLE testimonials ADD COLUMN review_date DATE;
               END IF;
             END $$;`,
         ];

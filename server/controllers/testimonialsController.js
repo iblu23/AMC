@@ -170,19 +170,20 @@ export const getTestimonial = async (req, res) => {
  */
 export const createTestimonial = async (req, res) => {
     try {
-        const { author, content, rating = 5, source = 'manual', external_id, procedure_name, is_visible = 1, order_index = 0 } = req.body;
+        const { author, content, rating = 5, source = 'manual', external_id, procedure_name, is_visible = 1, order_index = 0, review_date } = req.body;
 
         if (!author || !content) {
             return res.status(400).json({ success: false, error: 'author and content are required' });
         }
 
         const ratingInt = Math.min(5, Math.max(1, parseInt(rating) || 5));
+        const reviewDateVal = review_date ? new Date(review_date) : null;
 
         const { rows } = await db.query(
-            `INSERT INTO testimonials (author, content, rating, source, external_id, procedure_name, is_visible, order_index)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            `INSERT INTO testimonials (author, content, rating, source, external_id, procedure_name, is_visible, order_index, review_date)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
              RETURNING *`,
-            [author, content, ratingInt, source, external_id || null, procedure_name || null, is_visible ? 1 : 0, order_index]
+            [author, content, ratingInt, source, external_id || null, procedure_name || null, is_visible ? 1 : 0, order_index, reviewDateVal]
         );
 
         res.status(201).json({ success: true, data: rows[0] });
@@ -201,20 +202,21 @@ export const createTestimonial = async (req, res) => {
  */
 export const updateTestimonial = async (req, res) => {
     try {
-        const { author, content, rating, source, external_id, procedure_name, is_visible, order_index } = req.body;
+        const { author, content, rating, source, external_id, procedure_name, is_visible, order_index, review_date } = req.body;
 
         const existing = await db.query('SELECT * FROM testimonials WHERE id = $1', [req.params.id]);
         if (!existing.rows[0]) return res.status(404).json({ success: false, error: 'Not found' });
 
         const cur = existing.rows[0];
         const ratingInt = rating !== undefined ? Math.min(5, Math.max(1, parseInt(rating) || 5)) : cur.rating;
+        const reviewDateVal = review_date !== undefined ? (review_date ? new Date(review_date) : null) : cur.review_date;
 
         const { rows } = await db.query(
             `UPDATE testimonials
              SET author = $1, content = $2, rating = $3, source = $4,
                  external_id = $5, procedure_name = $6, is_visible = $7,
-                 order_index = $8, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $9
+                 order_index = $8, review_date = $9, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $10
              RETURNING *`,
             [
                 author ?? cur.author,
@@ -225,6 +227,7 @@ export const updateTestimonial = async (req, res) => {
                 procedure_name !== undefined ? procedure_name : cur.procedure_name,
                 is_visible !== undefined ? (is_visible ? 1 : 0) : cur.is_visible,
                 order_index !== undefined ? order_index : cur.order_index,
+                reviewDateVal,
                 req.params.id,
             ]
         );
@@ -349,7 +352,7 @@ export const syncTestimonials = async (req, res) => {
 
         for (const review of reviews) {
             try {
-                const { author, content, rating = 5, source = 'ZnanyLekarz', external_id, procedure_name } = review;
+                const { author, content, rating = 5, source = 'ZnanyLekarz', external_id, procedure_name, review_date } = review;
 
                 if (!author || !content) {
                     errors.push({ external_id, error: 'Missing author or content' });
@@ -357,12 +360,13 @@ export const syncTestimonials = async (req, res) => {
                 }
 
                 const ratingInt = Math.min(5, Math.max(1, parseInt(rating) || 5));
+                const reviewDateVal = review_date ? new Date(review_date) : null;
 
                 await db.query(
-                    `INSERT INTO testimonials (author, content, rating, source, external_id, procedure_name, is_visible, order_index)
-                     VALUES ($1, $2, $3, $4, $5, $6, 1, 0)
-                     ON CONFLICT (source, external_id) DO NOTHING`,
-                    [author, content, ratingInt, source, external_id || null, procedure_name || null]
+                    `INSERT INTO testimonials (author, content, rating, source, external_id, procedure_name, is_visible, order_index, review_date)
+                     VALUES ($1, $2, $3, $4, $5, $6, 1, 0, $7)
+                     ON CONFLICT (source, external_id) DO UPDATE SET review_date = EXCLUDED.review_date WHERE testimonials.review_date IS NULL`,
+                    [author, content, ratingInt, source, external_id || null, procedure_name || null, reviewDateVal]
                 );
 
                 const check = await db.query(

@@ -13,6 +13,7 @@ interface ApiTestimonial {
     content: string;
     rating: number;
     procedure_name?: string;
+    review_date?: string | null;
     created_at: string;
 }
 
@@ -39,18 +40,29 @@ const Testimonials = () => {
             .catch(() => {});
     }, [lang]);
 
-    const testimonials = apiTestimonials.map((t) => ({
-        id: t.id,
-        text: t.content,
-        author: t.author,
-        procedure: t.procedure_name || '',
-        rating: t.rating,
-        date: new Date(t.created_at).toLocaleDateString('pl-PL', {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-        }),
-    }));
+    const localeMap: Record<string, string> = { pl: 'pl-PL', en: 'en-GB', de: 'de-DE' };
+    const displayLocale = localeMap[lang] || 'pl-PL';
+
+    const testimonials = apiTestimonials.map((t) => {
+        const rawDate = t.review_date || t.created_at;
+        const parsedDate = rawDate ? new Date(rawDate) : null;
+        const formattedDate =
+            parsedDate && !isNaN(parsedDate.getTime())
+                ? parsedDate.toLocaleDateString(displayLocale, {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                  })
+                : '';
+        return {
+            id: t.id,
+            text: t.content,
+            author: t.author,
+            procedure: t.procedure_name || '',
+            rating: t.rating,
+            date: formattedDate,
+        };
+    });
 
     const itemsPerSlide =
         width < BREAKPOINTS.SM ? 1 : width < BREAKPOINTS.LG ? 2 : width < BREAKPOINTS.XL ? 3 : 4;
@@ -162,11 +174,11 @@ const Testimonials = () => {
                                                 dangerouslySetInnerHTML={{
                                                     __html: t('testimonials.title'),
                                                 }}
-                                                className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300"
+                                                className="text-foreground/70 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300"
                                             />
                                         </h3>
                                         <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center">
-                                            <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm font-medium">
+                                            <span className="text-foreground/70 drop-shadow-sm font-medium">
                                                 {t('testimonials.description')}
                                             </span>
                                         </p>
@@ -179,10 +191,10 @@ const Testimonials = () => {
                                                     />
                                                 ))}
                                             </div>
-                                            <span className="text-slate-700 dark:text-slate-300 font-normal group-hover:text-primary transition-colors duration-300">
+                                            <span className="text-foreground/80 font-normal group-hover:text-primary transition-colors duration-300">
                                                 {t('testimonials.ratingLabel')}
                                             </span>
-                                            <span className="text-slate-500 dark:text-slate-400">
+                                            <span className="text-foreground/50">
                                                 • {t('testimonials.reviewCount', { count: 182 })}
                                             </span>
                                         </div>

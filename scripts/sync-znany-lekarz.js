@@ -44,128 +44,179 @@ if (!ADMIN_TOKEN) {
 }
 
 /**
- * Attempt to scrape reviews via Apify Website Content Crawler.
- * Returns array of raw review objects or null if Apify is not configured.
+ * Parse reviews from ZnanyLekarz page text (as returned by Apify crawler).
+ *
+ * Actual page structure per review block:
+ *   <Author first name>          ← single capitalised word (reviewer initial shown as heading)
+ *   Weryfikujemy autentyczność…  ← boilerplate (several lines, always present)
+ *   Wiarygodność tych opinii…    ← last boilerplate line
+ *   <review content text>        ← one or more lines
+ *   <DD month YYYY>              ← date line
+ *   • <doctor name> • <procedure> •  ← metadata line
  */
+function parseReviewsFromText(text) {
+    const reviews = [];
+
+    const BOILERPLATE_END = /Wiarygodno[sś][cć] tych opinii jest szczeg[oó]lnie wysoka/i;
+    const DATE_LINE = /^\d{1,2}\s+(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|wrze[sś]nia|pa[zź]dziernika|listopada|grudnia)\s+\d{4}$/i;
+    const META_LINE = /^•/;
+    const AUTHOR_LINE = /^[A-ZŁŚŻŹĆŃÓĘ][a-złśżźćńóę]{1,30}$/;
+
+    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    const n = lines.length;
+
+    for (let i = 0; i < n; i++) {
+        if (!DATE_LINE.test(lines[i])) continue;
+
+        const dateStr = lines[i];
+        const metaLine = lines[i + 1] || '';
+        if (!META_LINE.test(metaLine)) continue;
+
+        const metaParts = metaLine.split('•').map(s => s.trim()).filter(Boolean);
+        const doctor = metaParts[0] || '';
+        const procedure = metaParts[1] || '';
+
+        // Scan backwards from date line to find the end of the boilerplate block
+        // The content sits between the last boilerplate line and the date line
+        const contentLines = [];
+        let j = i - 1;
+
+        // Collect lines going back until we hit the boilerplate end marker
+        while (j >= 0) {
+            if (BOILERPLATE_END.test(lines[j])) {
+                j--; // skip the boilerplate end line itself
+                break;
+            }
+            contentLines.unshift(lines[j]);
+            j--;
+        }
+
+        // The author name is the first non-empty line before the boilerplate block
+        // (it appears just before "Weryfikujemy autentyczność")
+        let author = 'Pacjent';
+        if (j >= 0 && AUTHOR_LINE.test(lines[j])) {
+            author = lines[j];
+        }
+
+        // Remove any residual boilerplate that slipped in
+        const cleanContent = contentLines
+            .filter(l =>
+                !BOILERPLATE_END.test(l) &&
+                !/Weryfikujemy autentyczno/i.test(l) &&
+                !/Numer telefonu zweryfikowany/i.test(l) &&
+                !/Weryfikacja wizyty/i.test(l) &&
+                !/P[łl]atno[sś][cć] i wizyta/i.test(l) &&
+                !/Wiarygodno[sś][cć]/i.test(l)
+            )
+            .join(' ')
+            .trim();
+
+        if (cleanContent.length >= 15) {
+            const extId = `zl-apify-${Buffer.from(cleanContent.slice(0, 64)).toString('base64').replace(/[^a-zA-Z0-9]/g, '').slice(0, 20)}`;
+            reviews.push({
+                author: author.slice(0, 120),
+                content: cleanContent,
+                rating: 5,
+                external_id: extId,
+                source: 'ZnanyLekarz',
+                procedure_name: procedure || undefined,
+                date: dateStr,
+                doctor,
+            });
+        }
+
+        i += 1; // advance past date; next iteration will skip meta line naturally
+    }
+
+    return reviews;
+}
+
 async function scrapeViaApify(profileUrl) {
     if (!APIFY_TOKEN) return null;
 
     console.log('🤖  Using Apify Website Content Crawler for scraping...');
-    
+
     try {
-        // Use the correct run endpoint (not sync-get-dataset-items)
-        const runResponse = await fetch(`https://api.apify.com/v2/acts/apify/website-content-crawler/runs?token=${APIFY_TOKEN}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                startUrls: [{ url: profileUrl }],
-                crawlerType: 'playwright:adaptive',
-                maxCrawlPages: 1,
-                removeElementsCssSelector: 'nav, footer, script, style, noscript, svg, img[src^="data:"]',
-                htmlTransformer: 'readableText',
-                saveMarkdown: false,
-                saveHtml: false,
-                proxyConfiguration: {
-                    useApifyProxy: true
-                }
-            }),
-        });
+        // Start the actor run
+        const runResponse = await fetch(
+            `https://api.apify.com/v2/acts/apify~website-content-crawler/runs?token=${APIFY_TOKEN}`,
+            {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    startUrls: [{ url: profileUrl }],
+                    crawlerType: 'playwright:firefox',
+                    maxCrawlPages: 1,
+                    htmlTransformer: 'readableText',
+                    saveMarkdown: false,
+                    saveHtml: false,
+                    maxScrollHeightPixels: 10000,
+                    proxyConfiguration: { useApifyProxy: true },
+                }),
+            }
+        );
 
         if (!runResponse.ok) {
-            console.warn(`⚠️  Apify run request returned ${runResponse.status}, falling back to HTML scrape`);
+            const errText = await runResponse.text().catch(() => '');
+            console.warn(`⚠️  Apify run start returned ${runResponse.status}: ${errText.slice(0, 200)}, falling back`);
             return null;
         }
 
-        const runInfo = await runResponse.json();
-        console.log(`📝  Run started: ${runInfo.id}`);
-        
-        // Wait for the run to complete and get results
-        let datasetItems = [];
-        let attempts = 0;
-        const maxAttempts = 30; // Wait up to 30 seconds
-        
-        while (attempts < maxAttempts) {
-            await new Promise(resolve => setTimeout(resolve, 1000)); // Wait 1 second
-            
-            const statusResponse = await fetch(`https://api.apify.com/v2/acts/apify/website-content-crawler/runs/${runInfo.id}?token=${APIFY_TOKEN}`);
-            if (statusResponse.ok) {
-                const status = await statusResponse.json();
-                
-                if (status.status === 'SUCCEEDED') {
-                    // Get the dataset items
-                    const datasetResponse = await fetch(`https://api.apify.com/v2/datasets/${status.defaultDatasetId}/items?token=${APIFY_TOKEN}`);
-                    if (datasetResponse.ok) {
-                        datasetItems = await datasetResponse.json();
-                        break;
-                    }
-                } else if (status.status === 'FAILED') {
-                    console.warn(`⚠️  Apify run failed, falling back to HTML scrape`);
-                    return null;
-                }
-            }
-            attempts++;
-        }
-        
-        if (datasetItems.length === 0) {
-            console.warn(`⚠️  No results from Apify crawler, falling back to HTML scrape`);
+        const runData = await runResponse.json();
+        const runId = runData.data?.id || runData.id;
+        if (!runId) {
+            console.warn('⚠️  Apify run response missing id, falling back');
             return null;
         }
-        
-        // Extract reviews from the crawled content
-        const reviews = [];
-        for (const item of datasetItems) {
-            if (item.text) {
-                // Parse reviews from the text content
-                const reviewsText = item.text;
-                
-                // Split by review patterns - look for dates and doctor names
-                const reviewBlocks = reviewsText.split(/\d+\s+\w+\s+202\d/);
-                
-                for (let i = 1; i < reviewBlocks.length; i++) {
-                    const block = reviewBlocks[i].trim();
-                    if (block.length > 50) { // Only process substantial blocks
-                        
-                        // Extract the date from the previous split
-                        const dateMatch = reviewsText.match(/\d+\s+\w+\s+202\d/g);
-                        const date = dateMatch && dateMatch[i-1] ? dateMatch[i-1] : '';
-                        
-                        // Extract doctor name and procedure
-                        const doctorMatch = block.match(/•\s*([^•]+)•\s*([^•]*)•/);
-                        const doctor = doctorMatch ? doctorMatch[1].trim() : '';
-                        const procedure = doctorMatch ? doctorMatch[2].trim() : '';
-                        
-                        // Extract the main review content (before the next doctor line)
-                        let content = block;
-                        if (doctorMatch) {
-                            content = block.split('•')[0].trim();
-                        }
-                        
-                        // Extract author (usually at the end)
-                        const authorMatch = content.match(/([A-Z][a-z]+)\s*$/);
-                        const author = authorMatch ? authorMatch[1] : 'Pacjent';
-                        
-                        // Clean up the content
-                        content = content.replace(/^[A-Z][a-z]+\s*$/, '').trim();
-                        
-                        if (content.length > 20) {
-                            reviews.push({
-                                author: author.slice(0, 120),
-                                content: content,
-                                rating: 5, // Default to 5 stars as most reviews are positive
-                                external_id: `zl-apify-${Buffer.from(content).toString('base64').slice(0, 16)}`,
-                                source: 'ZnanyLekarz',
-                                procedure_name: procedure || undefined,
-                                date: date
-                            });
-                        }
-                    }
-                }
+        console.log(`📝  Apify run started: ${runId}`);
+
+        // Poll for completion (up to 120 seconds)
+        let datasetId = null;
+        for (let attempt = 0; attempt < 60; attempt++) {
+            await new Promise((r) => setTimeout(r, 2000));
+            const statusRes = await fetch(
+                `https://api.apify.com/v2/actor-runs/${runId}?token=${APIFY_TOKEN}`
+            );
+            if (!statusRes.ok) continue;
+            const statusData = await statusRes.json();
+            const status = statusData.data?.status || statusData.status;
+            if (status === 'SUCCEEDED') {
+                datasetId = statusData.data?.defaultDatasetId || statusData.defaultDatasetId;
+                break;
+            }
+            if (status === 'FAILED' || status === 'ABORTED' || status === 'TIMED-OUT') {
+                console.warn(`⚠️  Apify run ${status}, falling back`);
+                return null;
             }
         }
-        
-        console.log(`✅  Extracted ${reviews.length} reviews via Apify crawler`);
+
+        if (!datasetId) {
+            console.warn('⚠️  Apify run timed out waiting for completion, falling back');
+            return null;
+        }
+
+        // Fetch dataset items
+        const dataRes = await fetch(
+            `https://api.apify.com/v2/datasets/${datasetId}/items?token=${APIFY_TOKEN}&limit=10`
+        );
+        if (!dataRes.ok) {
+            console.warn(`⚠️  Apify dataset fetch returned ${dataRes.status}, falling back`);
+            return null;
+        }
+        const items = await dataRes.json();
+
+        const reviews = [];
+        for (const item of items) {
+            const text = item.text || item.markdown || '';
+            if (text) {
+                const parsed = parseReviewsFromText(text);
+                reviews.push(...parsed);
+            }
+        }
+
+        console.log(`✅  Extracted ${reviews.length} reviews via Apify`);
         return reviews.length > 0 ? reviews : null;
-        
+
     } catch (error) {
         console.warn(`⚠️  Apify error: ${error.message}, falling back to HTML scrape`);
         return null;
@@ -208,6 +259,7 @@ async function scrapeViaHtml(profileUrl) {
                         rating: Math.round(r.reviewRating?.ratingValue || 5),
                         external_id: `zl-jsonld-${Buffer.from(r.reviewBody || '').toString('base64').slice(0, 16)}`,
                         source: 'ZnanyLekarz',
+                        datePublished: r.datePublished || r.dateCreated || null,
                     });
                 }
             }
@@ -238,6 +290,41 @@ async function scrapeViaHtml(profileUrl) {
     return reviews;
 }
 
+const POLISH_MONTHS = {
+    stycznia: '01', lutego: '02', marca: '03', kwietnia: '04',
+    maja: '05', czerwca: '06', lipca: '07', sierpnia: '08',
+    września: '09', października: '10', listopada: '11', grudnia: '12',
+};
+
+/**
+ * Parse a date string into an ISO YYYY-MM-DD string.
+ * Handles: ISO strings, Polish "12 marca 2024", and falls back to null.
+ */
+function parseReviewDate(raw) {
+    if (!raw) return null;
+    const s = String(raw).trim();
+
+    // Already ISO-like: YYYY-MM-DD or full ISO timestamp
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) {
+        return s.slice(0, 10);
+    }
+
+    // Polish: "12 marca 2024" or "12 Marca 2024"
+    const polishMatch = s.match(/^(\d{1,2})\s+(\S+)\s+(\d{4})$/);
+    if (polishMatch) {
+        const day = polishMatch[1].padStart(2, '0');
+        const month = POLISH_MONTHS[polishMatch[2].toLowerCase()];
+        const year = polishMatch[3];
+        if (month) return `${year}-${month}-${day}`;
+    }
+
+    // Try generic Date parse as last resort
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+
+    return null;
+}
+
 /**
  * Normalise raw scraped items into the sync payload format.
  */
@@ -251,6 +338,7 @@ function normalise(rawItems) {
             source: 'ZnanyLekarz',
             external_id: r.external_id || r.id ? `zl-${r.id || i}` : `zl-hash-${i}`,
             procedure_name: (r.procedure || r.specialization || '').trim() || undefined,
+            review_date: parseReviewDate(r.date || r.datePublished || r.reviewDate || null),
         }))
         .filter((r) => r.content.length >= 10);
 }
@@ -287,7 +375,8 @@ async function main() {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            Authorization: `Bearer ${ADMIN_TOKEN}`,
+            'Authorization': `Bearer ${ADMIN_TOKEN}`,
+            'X-Requested-With': 'XMLHttpRequest',
         },
         body: JSON.stringify({ reviews }),
     });
