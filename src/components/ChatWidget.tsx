@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageSquare, X, Send, Bot, User, Loader2, Phone, MapPin } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -17,6 +18,7 @@ interface ChatbotStatus {
 }
 
 export default function ChatWidget() {
+    const { t } = useTranslation();
     const [isOpen, setIsOpen] = useState(false);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState('');
@@ -29,7 +31,8 @@ export default function ChatWidget() {
     const inputRef = useRef<HTMLInputElement>(null);
 
     const aiEnabled = status?.enabled ?? false;
-    const welcomeMessage = status?.welcomeMessage || DEFAULT_WELCOME;
+    const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
+    const welcomeMessage = status?.welcomeMessage || defaultWelcome;
 
     // Check backend status (non-blocking — widget always renders)
     useEffect(() => {
@@ -82,8 +85,10 @@ export default function ChatWidget() {
                 { role: 'user', content: trimmed },
                 {
                     role: 'assistant',
-                    content:
-                        'Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!',
+                    content: t(
+                        'chatbot.fallbackMessage',
+                        'Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!'
+                    ),
                 },
             ]);
             setInput('');
@@ -122,7 +127,11 @@ export default function ChatWidget() {
                     {
                         role: 'assistant',
                         content:
-                            data.error || 'Przepraszam, wystąpił błąd. Proszę spróbować ponownie.',
+                            data.error ||
+                            t(
+                                'chatbot.errors.sendFailed',
+                                'Przepraszam, wystąpił błąd. Proszę spróbować ponownie.'
+                            ),
                     },
                 ]);
             }
@@ -131,8 +140,10 @@ export default function ChatWidget() {
                 ...prev,
                 {
                     role: 'assistant',
-                    content:
-                        'Przepraszam, nie mogę teraz odpowiedzieć. Proszę spróbować później lub skontaktować się z kliniką bezpośrednio.',
+                    content: t(
+                        'chatbot.errors.unavailable',
+                        'Przepraszam, nie mogę teraz odpowiedzieć. Proszę spróbować później lub skontaktować się z kliniką bezpośrednio.'
+                    ),
                 },
             ]);
         } finally {
@@ -166,7 +177,7 @@ export default function ChatWidget() {
                             </div>
                             <div>
                                 <h3 className="text-sm font-semibold text-white leading-tight">
-                                    AMC Assistant
+                                    {t('chatbot.title', 'Asystent AMC')}
                                 </h3>
                                 <div className="flex items-center gap-1">
                                     <span
@@ -174,7 +185,7 @@ export default function ChatWidget() {
                                     />
                                     <p className="text-[11px] text-white/70">
                                         {aiEnabled
-                                            ? `Online${status?.provider === 'gemini' ? ' · Gemini' : status?.provider === 'huggingface' ? ' · HF' : ''}`
+                                            ? `${t('chatbot.status.online', 'Online')}${status?.provider === 'gemini' ? ' · Gemini' : status?.provider === 'huggingface' ? ' · HF' : ''}`
                                             : 'Art Medical Center'}
                                     </p>
                                 </div>
@@ -183,7 +194,7 @@ export default function ChatWidget() {
                         <button
                             onClick={() => setIsOpen(false)}
                             className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors"
-                            aria-label="Close chat"
+                            aria-label={t('chatbot.actions.close', 'Zamknij czat')}
                         >
                             <X size={16} className="text-white" />
                         </button>
@@ -257,7 +268,9 @@ export default function ChatWidget() {
                                             size={14}
                                             className="text-purple-500 animate-spin"
                                         />
-                                        <span className="text-xs text-gray-400">Thinking...</span>
+                                        <span className="text-xs text-gray-400">
+                                            {t('chatbot.status.thinking', 'Myślę...')}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -270,8 +283,14 @@ export default function ChatWidget() {
                     <div className="px-4 py-1.5 text-center border-t border-gray-100">
                         <p className="text-[10px] text-gray-400 leading-tight">
                             {aiEnabled
-                                ? 'AI assistant — for guidance only. Contact the clinic for personalized advice.'
-                                : 'Skontaktuj się z nami telefonicznie lub odwiedź klinikę.'}
+                                ? t(
+                                      'chatbot.disclaimer.ai',
+                                      'Asystent AI ma charakter informacyjny. W sprawie indywidualnych zaleceń skontaktuj się z kliniką.'
+                                  )
+                                : t(
+                                      'chatbot.disclaimer.contactFallback',
+                                      'Skontaktuj się z nami telefonicznie lub odwiedź klinikę.'
+                                  )}
                         </p>
                     </div>
 
@@ -284,7 +303,7 @@ export default function ChatWidget() {
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 onKeyDown={handleKeyDown}
-                                placeholder="Napisz wiadomość..."
+                                placeholder={t('chatbot.placeholder', 'Napisz wiadomość...')}
                                 disabled={loading}
                                 maxLength={2000}
                                 className="flex-1 bg-transparent text-sm text-gray-800 placeholder-gray-400 outline-none py-1.5"
@@ -293,7 +312,7 @@ export default function ChatWidget() {
                                 onClick={sendMessage}
                                 disabled={!input.trim() || loading}
                                 className="w-8 h-8 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center transition-colors shrink-0"
-                                aria-label="Send message"
+                                aria-label={t('chatbot.actions.send', 'Wyślij wiadomość')}
                             >
                                 <Send size={14} className="text-white" />
                             </button>
@@ -306,7 +325,11 @@ export default function ChatWidget() {
             <button
                 onClick={isOpen ? () => setIsOpen(false) : handleOpen}
                 className="fixed bottom-4 right-4 sm:right-6 z-[9999] w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 bg-gradient-to-br from-purple-700 to-purple-600"
-                aria-label={isOpen ? 'Close chat' : 'Open chat'}
+                aria-label={
+                    isOpen
+                        ? t('chatbot.actions.close', 'Zamknij czat')
+                        : t('chatbot.actions.open', 'Otwórz czat')
+                }
             >
                 {isOpen ? (
                     <X size={24} className="text-white" />

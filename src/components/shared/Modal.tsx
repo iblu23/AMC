@@ -123,7 +123,14 @@ const Modal = ({
                         {/* Glass panel with layers */}
                         <div className="relative group">
                             {/* Glow effect */}
-                            <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+                            <div
+                                className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                                    opacity: 'var(--glow-opacity, 0.35)',
+                                }}
+                            />
 
                             {/* Main panel */}
                             <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-medical shadow-2xl border border-primary/10">
@@ -148,7 +155,7 @@ const Modal = ({
                                                         className="ml-auto p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-300"
                                                         whileHover={{ scale: 1.1, rotate: 90 }}
                                                         whileTap={{ scale: 0.9 }}
-                                                        aria-label="Close modal"
+                                                        aria-label="Zamknij"
                                                     >
                                                         <X className="w-6 h-6 text-slate-700 dark:text-slate-300" />
                                                     </motion.button>

@@ -88,14 +88,19 @@ const NewsPage = () => {
                                             <div className="relative z-10 space-y-3">
                                                 {/* Top decorative line */}
                                                 <motion.div
-                                                    className="h-[2px] w-20 mx-auto"
+                                                    className="h-[2px] w-48 mx-auto"
                                                     style={{
                                                         background:
-                                                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 25%, var(--line-color-2-hex) 75%, transparent 100%)',
+                                                        transformOrigin: 'center',
                                                     }}
-                                                    initial={{ width: 0, opacity: 0 }}
-                                                    animate={{ width: 80, opacity: 1 }}
-                                                    transition={{ duration: 0.8, delay: 0.2 }}
+                                                    initial={{ scaleX: 0, opacity: 0 }}
+                                                    animate={{ scaleX: 1, opacity: 1 }}
+                                                    transition={{
+                                                        duration: 0.9,
+                                                        delay: 0.2,
+                                                        ease: [0.22, 1, 0.36, 1],
+                                                    }}
                                                 />
 
                                                 <motion.h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15] text-center group-hover:scale-[1.02] transition-transform duration-300">
@@ -115,14 +120,19 @@ const NewsPage = () => {
 
                                                 {/* Bottom decorative line */}
                                                 <motion.div
-                                                    className="h-[2px] w-20 mx-auto"
+                                                    className="h-[2px] w-48 mx-auto"
                                                     style={{
                                                         background:
-                                                            'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
+                                                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 25%, var(--line-color-2-hex) 75%, transparent 100%)',
+                                                        transformOrigin: 'center',
                                                     }}
-                                                    initial={{ width: 0, opacity: 0 }}
-                                                    animate={{ width: 80, opacity: 1 }}
-                                                    transition={{ duration: 0.8, delay: 0.3 }}
+                                                    initial={{ scaleX: 0, opacity: 0 }}
+                                                    animate={{ scaleX: 1, opacity: 1 }}
+                                                    transition={{
+                                                        duration: 0.9,
+                                                        delay: 0.3,
+                                                        ease: [0.22, 1, 0.36, 1],
+                                                    }}
                                                 />
                                             </div>
 
@@ -156,7 +166,7 @@ const NewsPage = () => {
                     </div>
                 ) : articles.length === 0 ? (
                     <div className="text-center py-12 text-slate-500">
-                        {t('news.noArticles') || 'No articles found'}
+                        {t('news.noArticles', 'Brak artykułów')}
                     </div>
                 ) : (
                     <>

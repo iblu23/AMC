@@ -111,7 +111,7 @@ export const scrollOptimized: CSSProperties = {
 export const textOptimized: CSSProperties = {
     WebkitFontSmoothing: 'antialiased',
     MozOsxFontSmoothing: 'grayscale',
-    textRendering: 'optimizeLegibility',
+    textRendering: 'auto',
 };
 
 /**

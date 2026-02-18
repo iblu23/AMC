@@ -10,7 +10,7 @@ export interface Testimonial {
 export const testimonials: Testimonial[] = [
     {
         id: 1,
-        text: 'Jestem niecale 2 tygodnie po redukcji piersi z liftem u dr.Krajewskiego i nie ma dnia żebym każdego ranka nie zachwycała się swoją płaską klatką piersiową. Operacja miała charakter zarówno estetyczny jak i zdrowotny bo od lat zmagam się z bólami kręgosłupa. Opieka na najwyższym poziomie od dnia przyjęcia do wypisu. Doktor cudowny z poczuciem humoru a przede wszystkim pełen profesjonalizm, dokładność i precyzja. Dziękuję bardzo doktorze!',
+        text: 'Jestem niecałe 2 tygodnie po redukcji piersi z liftem u dr.Krajewskiego i nie ma dnia żebym każdego ranka nie zachwycała się swoją płaską klatką piersiową. Operacja miała charakter zarówno estetyczny jak i zdrowotny bo od lat zmagam się z bólami kręgosłupa. Opieka na najwyższym poziomie od dnia przyjęcia do wypisu. Doktor cudowny z poczuciem humoru a przede wszystkim pełen profesjonalizm, dokładność i precyzja. Dziękuję bardzo doktorze!',
         author: 'M.',
         procedure: 'Redukcja piersi z liftem',
         rating: 5,

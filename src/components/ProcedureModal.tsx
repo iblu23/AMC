@@ -93,7 +93,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         ref={closeButtonRef}
                         onClick={onClose}
                         className="absolute top-6 right-6 z-10 p-2 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-primary/20 text-primary transition-colors border border-primary/10"
-                        aria-label="Close modal"
+                        aria-label="Zamknij"
                     >
                         <X size={24} aria-hidden="true" />
                     </button>

@@ -81,12 +81,13 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                 exit={{ opacity: 0 }}
                 className="fixed inset-0 z-[10000] flex items-center justify-center p-4"
                 style={{
-                    background: 'radial-gradient(ellipse at center, rgba(30,25,22,0.92) 0%, rgba(10,8,6,0.97) 100%)',
+                    background:
+                        'radial-gradient(ellipse at center, rgba(30,25,22,0.92) 0%, rgba(10,8,6,0.97) 100%)',
                     backdropFilter: 'blur(30px) saturate(1.2)',
                 }}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Image gallery viewer"
+                aria-label="Podgląd galerii zdjęć"
             >
                 {/* Ambient rose-gold glow behind image */}
                 <motion.div
@@ -96,7 +97,8 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                     animate={{ opacity: 0.4 }}
                     transition={{ duration: 1.2 }}
                     style={{
-                        background: 'radial-gradient(ellipse at 50% 50%, rgba(201,168,154,0.2) 0%, rgba(178,155,137,0.08) 40%, transparent 70%)',
+                        background:
+                            'radial-gradient(ellipse at 50% 50%, rgba(201,168,154,0.2) 0%, rgba(178,155,137,0.08) 40%, transparent 70%)',
                     }}
                 />
 
@@ -113,9 +115,12 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                         border: '1px solid rgba(178,155,137,0.25)',
                         backdropFilter: 'blur(12px)',
                     }}
-                    aria-label="Close gallery"
+                    aria-label="Zamknij galerię"
                 >
-                    <X size={28} className="text-white/80 group-hover/close:text-white group-hover/close:rotate-90 transition-all duration-300" />
+                    <X
+                        size={28}
+                        className="text-white/80 group-hover/close:text-white group-hover/close:rotate-90 transition-all duration-300"
+                    />
                 </button>
 
                 {/* Navigation Buttons — warm glass morphism */}
@@ -132,7 +137,10 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                         boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
                     }}
                 >
-                    <ChevronLeft size={36} className="text-white/70 group-hover/nav:text-white transition-colors" />
+                    <ChevronLeft
+                        size={36}
+                        className="text-white/70 group-hover/nav:text-white transition-colors"
+                    />
                 </button>
                 <button
                     onClick={(e) => {
@@ -147,7 +155,10 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                         boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
                     }}
                 >
-                    <ChevronRight size={36} className="text-white/70 group-hover/nav:text-white transition-colors" />
+                    <ChevronRight
+                        size={36}
+                        className="text-white/70 group-hover/nav:text-white transition-colors"
+                    />
                 </button>
 
                 {/* Main Image — with luxury frame and effects */}
@@ -196,10 +207,11 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                             {/* The image */}
                             <img
                                 src={images[currentIndex]}
-                                alt={`Gallery Image ${currentIndex + 1}`}
+                                alt={`Zdjęcie galerii ${currentIndex + 1}`}
                                 className="max-w-full max-h-[85vh] object-contain rounded-xl"
                                 style={{
-                                    boxShadow: '0 30px 80px -20px rgba(0,0,0,0.6), 0 0 60px -10px rgba(178,155,137,0.2)',
+                                    boxShadow:
+                                        '0 30px 80px -20px rgba(0,0,0,0.6), 0 0 60px -10px rgba(178,155,137,0.2)',
                                 }}
                                 loading="eager"
                                 decoding="async"
@@ -209,7 +221,8 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                             <div
                                 className="absolute inset-0 rounded-xl pointer-events-none"
                                 style={{
-                                    background: 'radial-gradient(ellipse at center, transparent 60%, rgba(138,117,104,0.15) 100%)',
+                                    background:
+                                        'radial-gradient(ellipse at center, transparent 60%, rgba(138,117,104,0.15) 100%)',
                                 }}
                             />
 
@@ -224,7 +237,8 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                                 <div
                                     className="absolute inset-0"
                                     style={{
-                                        background: 'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.08) 38%, rgba(200,168,130,0.12) 42%, rgba(255,255,255,0.3) 46%, rgba(201,168,154,0.15) 50%, rgba(255,255,255,0.3) 54%, rgba(200,168,130,0.12) 58%, rgba(255,255,255,0.08) 62%, transparent 70%)',
+                                        background:
+                                            'linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.08) 38%, rgba(200,168,130,0.12) 42%, rgba(255,255,255,0.3) 46%, rgba(201,168,154,0.15) 50%, rgba(255,255,255,0.3) 54%, rgba(200,168,130,0.12) 58%, rgba(255,255,255,0.08) 62%, transparent 70%)',
                                         animation: 'photoFxDiamondSweep 1.4s ease-in-out forwards',
                                     }}
                                 />
@@ -237,12 +251,12 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                 <div
                     className="absolute inset-y-0 left-0 w-1/4 z-10 sm:hidden active:bg-white/5"
                     onClick={showPrev}
-                    aria-label="Previous image"
+                    aria-label="Poprzednie zdjęcie"
                 />
                 <div
                     className="absolute inset-y-0 right-0 w-1/4 z-10 sm:hidden active:bg-white/5"
                     onClick={showNext}
-                    aria-label="Next image"
+                    aria-label="Następne zdjęcie"
                 />
 
                 {/* Counter — luxury pill with gold accent */}
@@ -258,10 +272,13 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                     animate={{ y: 0, opacity: 1 }}
                     transition={{ delay: 0.3, duration: 0.5 }}
                 >
-                    <span className="text-white/50 text-xs font-medium tracking-[0.2em] uppercase">Gallery</span>
+                    <span className="text-white/50 text-xs font-medium tracking-[0.2em] uppercase">
+                        Galeria
+                    </span>
                     <div className="w-px h-4 bg-primary/30" />
                     <span className="text-white/90 font-medium tracking-widest text-sm">
-                        {currentIndex + 1} <span className="text-primary/60 mx-0.5">/</span> {images.length}
+                        {currentIndex + 1} <span className="text-primary/60 mx-0.5">/</span>{' '}
+                        {images.length}
                     </span>
                 </motion.div>
             </motion.div>

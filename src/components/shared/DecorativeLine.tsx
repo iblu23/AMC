@@ -1,16 +1,38 @@
 import { motion } from 'framer-motion';
+import { LuxuryDivider } from './LuxuryDivider';
 
 interface DecorativeLineProps {
     variant?: 'primary' | 'secondary';
     delay?: number;
     className?: string;
+    /** Use the new luxury ornamental divider instead of a plain gradient bar */
+    luxury?: boolean;
+    /** LuxuryDivider motif variant (only when luxury=true) */
+    luxuryVariant?: 'diamond' | 'ellipse' | 'crescents' | 'minimal' | 'flourish';
+    /** Use champagne/gold tones (only when luxury=true) */
+    champagne?: boolean;
 }
 
 export const DecorativeLine = ({
     variant = 'primary',
     delay = 0.2,
     className = '',
+    luxury = true,
+    luxuryVariant = 'diamond',
+    champagne = false,
 }: DecorativeLineProps) => {
+    if (luxury) {
+        return (
+            <LuxuryDivider
+                variant={luxuryVariant}
+                delay={delay}
+                className={className}
+                champagne={champagne}
+                width={200}
+            />
+        );
+    }
+
     // 2 color bands — uses dedicated line color tokens (independent from CTA buttons)
     const gradient =
         variant === 'primary'

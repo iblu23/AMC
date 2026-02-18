@@ -7,6 +7,7 @@
         "patients": "Dla Pacjenta",
         "pricing": "Cennik",
         "gallery": "Galeria",
+        "testimonials": "Rekomendacje",
         "questions": "FAQ",
         "news": "Aktualności",
         "contact": "Kontakt",
@@ -94,6 +95,35 @@
         "en": "Angielski",
         "pl": "Polski",
         "de": "Niemiecki"
+    },
+    "a11y": {
+        "breadcrumb": "Nawigacja okruszkowa",
+        "loadingImage": "Ładowanie obrazu",
+        "imageLoadFailed": "Błąd ładowania obrazu",
+        "imageUnavailable": "Obraz niedostępny"
+    },
+    "chatbot": {
+        "title": "Asystent AMC",
+        "welcome": "Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?",
+        "status": {
+            "online": "Online",
+            "thinking": "Myślę..."
+        },
+        "disclaimer": {
+            "ai": "Asystent AI ma charakter informacyjny. W sprawie indywidualnych zaleceń skontaktuj się z kliniką.",
+            "contactFallback": "Skontaktuj się z nami telefonicznie lub odwiedź klinikę."
+        },
+        "actions": {
+            "open": "Otwórz czat",
+            "close": "Zamknij czat",
+            "send": "Wyślij wiadomość"
+        },
+        "placeholder": "Napisz wiadomość...",
+        "fallbackMessage": "Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!",
+        "errors": {
+            "sendFailed": "Przepraszam, wystąpił błąd. Proszę spróbować ponownie.",
+            "unavailable": "Przepraszam, nie mogę teraz odpowiedzieć. Proszę spróbować później lub skontaktować się z kliniką bezpośrednio."
+        }
     },
     "ourCenter": {
         "intro": {

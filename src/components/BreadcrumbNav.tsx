@@ -29,7 +29,7 @@ export const BreadcrumbNav = ({
     showVisual = true,
 }: BreadcrumbNavProps) => {
     const location = useLocation();
-    const { i18n } = useTranslation();
+    const { i18n, t } = useTranslation();
     const lang = i18n.language || DEFAULT_LANGUAGE;
     const labels = ROUTE_LABELS[lang] || ROUTE_LABELS[DEFAULT_LANGUAGE];
 
@@ -54,7 +54,10 @@ export const BreadcrumbNav = ({
 
             {/* Visual Breadcrumb */}
             {showVisual && (
-                <nav aria-label="Breadcrumb" className={`breadcrumb-nav ${className}`}>
+                <nav
+                    aria-label={t('a11y.breadcrumb', 'Nawigacja okruszkowa')}
+                    className={`breadcrumb-nav ${className}`}
+                >
                     <ol
                         className="flex items-center gap-1.5 text-sm text-muted-foreground"
                         itemScope
@@ -117,7 +120,9 @@ function buildBreadcrumbsFromPath(
     pathname: string,
     labels: Record<string, string>
 ): { label: string; path: string }[] {
-    const crumbs: { label: string; path: string }[] = [{ label: labels['/'] || 'Home', path: '/' }];
+    const crumbs: { label: string; path: string }[] = [
+        { label: labels['/'] || 'Start', path: '/' },
+    ];
 
     if (pathname === '/') return crumbs;
 

@@ -260,7 +260,7 @@ export default function AdminDashboard() {
                     <button
                         onClick={() => setSidebarOpen(true)}
                         className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
-                        aria-label="Open menu"
+                        aria-label="Otwórz menu"
                     >
                         <Menu size={24} />
                     </button>
@@ -288,7 +288,7 @@ export default function AdminDashboard() {
                         <button
                             onClick={() => setSidebarOpen(false)}
                             className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
-                            aria-label="Close menu"
+                            aria-label="Zamknij menu"
                         >
                             <X size={20} />
                         </button>

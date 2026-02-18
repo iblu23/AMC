@@ -261,12 +261,12 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
                 <div
                     className="gallery-click-zone left"
                     onClick={handleClickZone}
-                    aria-label="Previous image"
+                    aria-label="Poprzednie zdjęcie"
                 />
                 <div
                     className="gallery-click-zone right"
                     onClick={handleClickZone}
-                    aria-label="Next image"
+                    aria-label="Następne zdjęcie"
                 />
             </div>
         </div>

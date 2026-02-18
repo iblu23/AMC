@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Target, Users, Award } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
@@ -45,42 +46,46 @@ const About = () => {
                                     <div className="w-full rounded-[1rem] border border-white/40 dark:border-white/10 bg-white/40 dark:bg-slate-900/40 p-4 sm:p-5 backdrop-blur-xl shadow-xl group-hover:bg-white/50 dark:group-hover:bg-slate-900/50 transition-all duration-300 overflow-hidden">
                                         <div className="relative z-10 space-y-3 text-center">
                                             {/* Decorative line */}
-                                            <div
-                                                className="h-[2px] w-20 mx-auto"
+                                            <motion.div
+                                                className="h-[2px] w-48 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 25%, var(--line-color-2-hex) 75%, transparent 100%)',
+                                                    transformOrigin: 'center',
+                                                }}
+                                                initial={{ scaleX: 0, opacity: 0 }}
+                                                whileInView={{ scaleX: 1, opacity: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{
+                                                    duration: 0.9,
+                                                    delay: 0.2,
+                                                    ease: [0.22, 1, 0.36, 1],
                                                 }}
                                             />
 
-                                            <p
-                                                className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.08em]"
-                                                style={{
-                                                    transform: 'translateZ(0)',
-                                                    WebkitFontSmoothing: 'antialiased',
-                                                    textRendering: 'optimizeLegibility',
-                                                }}
-                                            >
+                                            <p className="font-sans text-xs sm:text-sm font-semibold text-slate-600 uppercase tracking-[0.08em]">
                                                 O Klinice
                                             </p>
 
-                                            <h3
-                                                className="font-script text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.15]"
-                                                style={{
-                                                    transform: 'translateZ(0)',
-                                                    WebkitFontSmoothing: 'antialiased',
-                                                    textRendering: 'optimizeLegibility',
-                                                }}
-                                            >
+                                            <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-[1.15]">
                                                 Art Medical Center
                                             </h3>
 
                                             {/* Bottom decorative line */}
-                                            <div
-                                                className="h-[2px] w-20 mx-auto"
+                                            <motion.div
+                                                className="h-[2px] w-48 mx-auto"
                                                 style={{
                                                     background:
-                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
+                                                        'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 25%, var(--line-color-2-hex) 75%, transparent 100%)',
+                                                    transformOrigin: 'center',
+                                                }}
+                                                initial={{ scaleX: 0, opacity: 0 }}
+                                                whileInView={{ scaleX: 1, opacity: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{
+                                                    duration: 0.9,
+                                                    delay: 0.35,
+                                                    ease: [0.22, 1, 0.36, 1],
                                                 }}
                                             />
                                         </div>

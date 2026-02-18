@@ -19,13 +19,9 @@
 }
 
 /* Optimize font rendering */
-@layer base {
-    * {
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-        text-rendering: optimizeLegibility;
-    }
-}
+/* Font smoothing & text-rendering are set ONCE on html (inherits to all text).
+   Do NOT use * selector — it overrides mobile optimizeSpeed and forces
+   evaluation on non-text elements (img, svg, canvas, iframe). */
 
 /* GPU-accelerated transforms */
 .gpu-accelerated {
@@ -34,10 +30,9 @@
     backface-visibility: hidden;
 }
 
-/* Optimize image loading */
-img {
-    content-visibility: auto;
-}
+/* content-visibility: auto on img REMOVED — it causes layout shifts when
+   images enter the viewport, triggering adjacent text reflow. Use native
+   loading="lazy" instead (already applied by optimizeInitialImages). */
 
 /* Reduce layout shift */
 img[width][height] {
@@ -197,7 +192,7 @@ img[width][height] {
         scroll-behavior: smooth;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        text-rendering: optimizeLegibility;
+        text-rendering: auto;
         font-variant-ligatures: common-ligatures;
         -webkit-text-size-adjust: 100%;
         -moz-text-size-adjust: 100%;
@@ -485,28 +480,13 @@ img[width][height] {
     }
 }
 
-/* Smooth font rendering for all browsers */
-body,
-input,
-textarea,
-button {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
+/* Font smoothing inherits from html — no need to re-declare on body/inputs */
 
-/* Fix font rendering inside glassmorphic/backdrop-blur containers */
-.backdrop-blur-xl *,
-.backdrop-blur-lg *,
-.backdrop-blur-md *,
-[class*='backdrop-blur'] * {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
-    -webkit-transform: translateZ(0);
-    transform: translateZ(0);
-}
+/* Fix font rendering inside glassmorphic/backdrop-blur containers.
+   REMOVED: translateZ(0) + backface-visibility:hidden on every child element
+   was forcing each text node onto its own GPU layer, disabling subpixel AA
+   in Chrome and causing zoom-level misalignment artifacts.
+   Font smoothing inherits from html — no need to re-declare. */
 
 /* Fix for iOS Safari viewport units */
 .min-h-screen {
@@ -557,23 +537,9 @@ button {
     }
 }
 
-/* Chromium-specific text rendering optimization */
-@supports (-webkit-font-smoothing: antialiased) {
-    body {
-        -webkit-font-smoothing: antialiased;
-        text-rendering: optimizeLegibility;
-    }
-
-    /* Maintain consistent antialiasing during transforms in Chromium */
-    .panel-glass-hover,
-    .btn-premium,
-    .security-pillar-card,
-    [class*='transform'],
-    [class*='scale'],
-    [class*='rotate'] {
-        -webkit-font-smoothing: antialiased;
-    }
-}
+/* Chromium text rendering — font-smoothing inherits from html.
+   Removed redundant body and transform-element declarations that
+   created specificity conflicts with the single html source of truth. */
 
 /* Safari/WebKit specific fixes */
 @supports (-webkit-touch-callout: none) {
@@ -1668,10 +1634,10 @@ button {
             0 2px 4px -1px rgba(0, 0, 0, 0.06);
     }
 
-    /* Optimize text rendering */
-    body {
-        text-rendering: optimizeSpeed;
-    }
+    /* text-rendering: optimizeSpeed REMOVED — it was overridden by the
+       * { text-rendering: optimizeLegibility } rule on children anyway,
+       causing a specificity battle and re-rasterization flicker at 768px.
+       text-rendering: auto on html (inherited) is the correct cross-browser default. */
 
     /* Disable complex gradients on mobile */
     .bg-gradient-medical {

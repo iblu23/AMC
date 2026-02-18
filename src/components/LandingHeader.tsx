@@ -22,8 +22,6 @@ const LandingHeader = memo(() => {
         enableTouchScroll: false,
     });
 
-
-
     // Close menu when route changes
     useEffect(() => {
         setIsMenuOpen(false);
@@ -39,7 +37,8 @@ const LandingHeader = memo(() => {
     ];
 
     const currentLanguage = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
-    const currentLangObj = availableLanguages.find(l => l.code === currentLanguage) || availableLanguages[0];
+    const currentLangObj =
+        availableLanguages.find((l) => l.code === currentLanguage) || availableLanguages[0];
 
     const navItems = [
         { labelKey: 'nav.about', href: '/nasze-centrum' },
@@ -48,7 +47,6 @@ const LandingHeader = memo(() => {
         { labelKey: 'nav.patients', href: '/dla-pacjentow' },
         { labelKey: 'nav.pricing', href: '/cennik' },
         { labelKey: 'nav.news', href: '/aktualnosci' },
-        // { labelKey: 'nav.gallery', href: '/galeria' }, // Removed per user request in previous task? No, user didn't request removal. Keeping it.
         { labelKey: 'nav.gallery', href: '/galeria' },
         { labelKey: 'nav.contact', href: '/kontakt' },
     ];
@@ -61,8 +59,9 @@ const LandingHeader = memo(() => {
 
     return (
         <motion.header
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${scrolled ? 'py-2' : 'py-4 sm:py-6'
-                }`}
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
+                scrolled ? 'py-2' : 'py-4 sm:py-6'
+            }`}
             initial={{ y: -100 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -70,9 +69,10 @@ const LandingHeader = memo(() => {
             <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
                 <div
                     className={`relative mx-auto transition-all duration-500 rounded-full px-4 sm:px-6 py-2 sm:py-3 flex items-center justify-between
-                        ${scrolled
-                            ? 'bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-lg border border-white/20 dark:border-white/10'
-                            : 'bg-white/30 dark:bg-slate-900/30 backdrop-blur-md border border-white/10 dark:border-white/5'
+                        ${
+                            scrolled
+                                ? 'bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-lg border border-white/20 dark:border-white/10'
+                                : 'bg-white/30 dark:bg-slate-900/30 backdrop-blur-md border border-white/10 dark:border-white/5'
                         }`}
                 >
                     {/* Logo Section */}
@@ -85,16 +85,15 @@ const LandingHeader = memo(() => {
                                 whileHover={{ scale: 1.05 }}
                                 transition={{ type: 'spring', stiffness: 400, damping: 10 }}
                             />
-
                         </Link>
                     </div>
 
                     {/* Desktop Navigation */}
-                    <div ref={navBarRef} className="hidden lg:flex items-center flex-1 justify-center px-4">
-                        <nav
-                            ref={desktopNavScroll.navRef}
-                            className="flex items-center space-x-1"
-                        >
+                    <div
+                        ref={navBarRef}
+                        className="hidden lg:flex items-center flex-1 justify-center px-4"
+                    >
+                        <nav ref={desktopNavScroll.navRef} className="flex items-center space-x-1">
                             {navItems.map((item) => {
                                 const isActive = location.pathname === item.href;
                                 return (
@@ -107,20 +106,31 @@ const LandingHeader = memo(() => {
                                             <motion.div
                                                 layoutId="nav-pill"
                                                 className="absolute inset-0 bg-primary/10 dark:bg-primary/20 rounded-full"
-                                                transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+                                                transition={{
+                                                    type: 'spring',
+                                                    bounce: 0.2,
+                                                    duration: 0.6,
+                                                }}
                                             />
                                         )}
-                                        <span className={`relative text-sm font-medium tracking-wide transition-colors duration-200 ${isActive
-                                            ? 'text-primary font-semibold'
-                                            : 'text-foreground/70 group-hover:text-primary'
-                                            }`}>
+                                        <span
+                                            className={`relative text-sm font-medium tracking-wide transition-colors duration-200 ${
+                                                isActive
+                                                    ? 'text-primary font-semibold'
+                                                    : 'text-foreground/70 group-hover:text-primary'
+                                            }`}
+                                        >
                                             {t(item.labelKey)}
                                         </span>
                                         {isActive && (
                                             <motion.span
                                                 layoutId="nav-underline"
                                                 className="absolute bottom-1.5 left-4 right-4 h-0.5 bg-primary rounded-full opacity-60"
-                                                transition={{ type: 'spring', bounce: 0.2, duration: 0.6 }}
+                                                transition={{
+                                                    type: 'spring',
+                                                    bounce: 0.2,
+                                                    duration: 0.6,
+                                                }}
                                             />
                                         )}
                                         <div className="absolute inset-0 rounded-full bg-white/50 dark:bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 scale-95 group-hover:scale-100" />
@@ -139,10 +149,17 @@ const LandingHeader = memo(() => {
                                 className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/40 dark:bg-white/5 backdrop-blur-sm border border-white/20 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
+                                aria-label={t('language.switcherLabel', {
+                                    defaultValue: 'Zmień język na {{language}}',
+                                    language: currentLangObj.label,
+                                })}
                             >
                                 <span className="text-lg leading-none">{currentLangObj.flag}</span>
 
-                                <ChevronDown size={12} className={`text-foreground/60 transition-transform duration-300 ${langOpen ? 'rotate-180' : ''}`} />
+                                <ChevronDown
+                                    size={12}
+                                    className={`text-foreground/60 transition-transform duration-300 ${langOpen ? 'rotate-180' : ''}`}
+                                />
                             </motion.button>
 
                             <AnimatePresence>
@@ -158,11 +175,14 @@ const LandingHeader = memo(() => {
                                             <button
                                                 key={lang.code}
                                                 onClick={() => handleLanguageChange(lang.code)}
-                                                className={`w-full flex items-center gap-3 px-4 py-2 hover:bg-primary/5 transition-colors text-left ${currentLanguage === lang.code ? 'bg-primary/10 text-primary font-medium' : 'text-foreground/80'
-                                                    }`}
+                                                className={`w-full flex items-center gap-3 px-4 py-2 hover:bg-primary/5 transition-colors text-left ${
+                                                    currentLanguage === lang.code
+                                                        ? 'bg-primary/10 text-primary font-medium'
+                                                        : 'text-foreground/80'
+                                                }`}
                                             >
                                                 <span className="text-lg">{lang.flag}</span>
-
+                                                <span className="text-sm">{lang.label}</span>
                                             </button>
                                         ))}
                                     </motion.div>
@@ -192,7 +212,7 @@ const LandingHeader = memo(() => {
                             className="lg:hidden p-2 rounded-full bg-white/40 dark:bg-white/5 backdrop-blur-sm border border-white/20 text-foreground/80"
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.9 }}
-                            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+                            aria-label={isMenuOpen ? 'Zamknij menu' : 'Otwórz menu'}
                         >
                             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
                         </motion.button>
@@ -219,10 +239,11 @@ const LandingHeader = memo(() => {
                                     >
                                         <PrefetchLink
                                             to={item.href}
-                                            className={`block px-4 py-3 rounded-xl text-lg font-medium transition-colors ${location.pathname === item.href
-                                                ? 'bg-primary/10 text-primary'
-                                                : 'text-foreground/80 hover:bg-white/50 dark:hover:bg-white/5'
-                                                }`}
+                                            className={`block px-4 py-3 rounded-xl text-lg font-medium transition-colors ${
+                                                location.pathname === item.href
+                                                    ? 'bg-primary/10 text-primary'
+                                                    : 'text-foreground/80 hover:bg-white/50 dark:hover:bg-white/5'
+                                            }`}
                                         >
                                             {t(item.labelKey)}
                                         </PrefetchLink>

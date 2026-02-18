@@ -44,7 +44,7 @@ const StaffPage = () => {
     };
 
     // Split title segments like in OurCenterContent
-    const introTitleSegments = 'Our Team'
+    const introTitleSegments = `${t('staff.title')} ${t('staff.titleHighlight')}`
         .split(' ')
         .map((segment) => segment.trim())
         .filter(Boolean);

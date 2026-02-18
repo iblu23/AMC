@@ -77,14 +77,14 @@ const TeamPhotosCarousel = memo(() => {
                         <button
                             onClick={showPrev}
                             className="p-2 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/40 transition-colors hover:scale-110 active:scale-95"
-                            aria-label="Previous"
+                            aria-label="Poprzednie"
                         >
                             <ChevronLeft size={18} />
                         </button>
                         <button
                             onClick={showNext}
                             className="p-2 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/40 transition-colors hover:scale-110 active:scale-95"
-                            aria-label="Next"
+                            aria-label="Następne"
                         >
                             <ChevronRight size={18} />
                         </button>
@@ -103,7 +103,7 @@ const TeamPhotosCarousel = memo(() => {
                                         ? 'bg-white scale-125'
                                         : 'bg-white/40 hover:bg-white/60'
                                 }`}
-                                aria-label={`Slide ${i + 1}`}
+                                aria-label={`Slajd ${i + 1}`}
                             />
                         ))}
                     </div>

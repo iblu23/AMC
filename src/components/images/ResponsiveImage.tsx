@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface ResponsiveImageProps {
     src: string;
@@ -45,6 +46,7 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
     objectFit = 'cover',
     aspectRatio,
 }) => {
+    const { t } = useTranslation();
     const [isLoaded, setIsLoaded] = useState(false);
     const [isError, setIsError] = useState(false);
     const [currentSrc, setCurrentSrc] = useState<string>('');
@@ -249,7 +251,7 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
             {isIntersecting && !isLoaded && !isError && (
                 <div
                     className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800"
-                    aria-label="Loading image"
+                    aria-label={t('a11y.loadingImage', 'Ładowanie obrazu')}
                 >
                     <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
@@ -259,7 +261,7 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
             {isError && (
                 <div
                     className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400"
-                    aria-label="Image failed to load"
+                    aria-label={t('a11y.imageLoadFailed', 'Błąd ładowania obrazu')}
                 >
                     <div className="text-center">
                         <svg
@@ -275,7 +277,7 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
                                 d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
                             />
                         </svg>
-                        <p className="text-sm">Image unavailable</p>
+                        <p className="text-sm">{t('a11y.imageUnavailable', 'Obraz niedostępny')}</p>
                     </div>
                 </div>
             )}

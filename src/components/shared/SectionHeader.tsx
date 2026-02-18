@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { ReactNode } from 'react';
+import { LuxuryDivider } from './LuxuryDivider';
 
 interface SectionHeaderProps {
     title: string | ReactNode;
@@ -84,13 +85,13 @@ const SectionHeader = ({
                                 <div className="space-y-8 relative">
                                     {/* Top decorative line */}
                                     {showTopLine && (
-                                        <motion.div
-                                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                                            initial={{ width: 0, opacity: 0 }}
-                                            whileInView={{ width: 96, opacity: 1 }}
-                                            viewport={{ once: true }}
-                                            transition={{ duration: 0.8, delay: 0.2 }}
-                                        />
+                                        <div className="mb-6">
+                                            <LuxuryDivider
+                                                variant="diamond"
+                                                delay={0.2}
+                                                width={200}
+                                            />
+                                        </div>
                                     )}
 
                                     {/* Tag */}
@@ -116,13 +117,13 @@ const SectionHeader = ({
 
                                     {/* Bottom decorative line */}
                                     {showBottomLine && (
-                                        <motion.div
-                                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                                            initial={{ width: 0, opacity: 0 }}
-                                            whileInView={{ width: 96, opacity: 1 }}
-                                            viewport={{ once: true }}
-                                            transition={{ duration: 0.8, delay: 0.3 }}
-                                        />
+                                        <div className="mt-6">
+                                            <LuxuryDivider
+                                                variant="diamond"
+                                                delay={0.3}
+                                                width={200}
+                                            />
+                                        </div>
                                     )}
                                 </div>
                             </div>

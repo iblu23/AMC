@@ -7,6 +7,7 @@
         "patients": "Für Patienten",
         "pricing": "Preisliste",
         "gallery": "Galerie",
+        "testimonials": "Empfehlungen",
         "questions": "FAQ",
         "news": "Aktuelles",
         "contact": "Kontakt",
@@ -94,6 +95,35 @@
         "en": "Englisch",
         "pl": "Polnisch",
         "de": "Deutsch"
+    },
+    "a11y": {
+        "breadcrumb": "Brotkrumen-Navigation",
+        "loadingImage": "Bild wird geladen",
+        "imageLoadFailed": "Bild konnte nicht geladen werden",
+        "imageUnavailable": "Bild nicht verfügbar"
+    },
+    "chatbot": {
+        "title": "AMC Assistent",
+        "welcome": "Hallo! 👋 Ich bin der Assistent des Art Medical Center. Wie kann ich Ihnen helfen?",
+        "status": {
+            "online": "Online",
+            "thinking": "Denke..."
+        },
+        "disclaimer": {
+            "ai": "Der KI-Assistent dient nur zu Informationszwecken. Für individuelle Empfehlungen kontaktieren Sie bitte die Klinik.",
+            "contactFallback": "Bitte kontaktieren Sie uns telefonisch oder besuchen Sie die Klinik."
+        },
+        "actions": {
+            "open": "Chat öffnen",
+            "close": "Chat schließen",
+            "send": "Nachricht senden"
+        },
+        "placeholder": "Nachricht eingeben...",
+        "fallbackMessage": "Vielen Dank für Ihre Nachricht! Unser KI-Assistent wird gerade konfiguriert. In der Zwischenzeit kontaktieren Sie uns bitte:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nWir antworten so schnell wie möglich!",
+        "errors": {
+            "sendFailed": "Entschuldigung, es ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+            "unavailable": "Entschuldigung, ich kann im Moment nicht antworten. Bitte versuchen Sie es später erneut oder kontaktieren Sie die Klinik direkt."
+        }
     },
     "ourCenter": {
         "intro": {

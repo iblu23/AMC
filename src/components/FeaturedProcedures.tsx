@@ -90,11 +90,16 @@ const FeaturedProcedures = () => {
                 <GlassPanel className="mb-6 sm:mb-8">
                     <div className="space-y-8">
                         <motion.div
-                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                            initial={{ width: 0, opacity: 0 }}
-                            whileInView={{ width: 96, opacity: 1 }}
+                            className="h-[2px] w-48 mx-auto mb-6"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 25%, var(--line-color-2-hex) 75%, transparent 100%)',
+                                transformOrigin: 'center',
+                            }}
+                            initial={{ scaleX: 0, opacity: 0 }}
+                            whileInView={{ scaleX: 1, opacity: 1 }}
                             viewport={{ once: true }}
-                            transition={{ duration: 0.8, delay: 0.2 }}
+                            transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                         />
 
                         <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
@@ -113,11 +118,16 @@ const FeaturedProcedures = () => {
                         </p>
 
                         <motion.div
-                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                            initial={{ width: 0, opacity: 0 }}
-                            whileInView={{ width: 96, opacity: 1 }}
+                            className="h-[2px] w-48 mx-auto mt-6"
+                            style={{
+                                background:
+                                    'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 25%, var(--line-color-2-hex) 75%, transparent 100%)',
+                                transformOrigin: 'center',
+                            }}
+                            initial={{ scaleX: 0, opacity: 0 }}
+                            whileInView={{ scaleX: 1, opacity: 1 }}
                             viewport={{ once: true }}
-                            transition={{ duration: 0.8, delay: 0.3 }}
+                            transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
                         />
                     </div>
                 </GlassPanel>
