@@ -48,6 +48,7 @@
         "about": {
             "tag": "About the Clinic",
             "title": "Art Medical Center",
+            "description": "Discover the highest standard of medical care at our modern center for plastic surgery and aesthetic medicine.",
             "paragraph1": "Welcome to AMC Art Medical Center—a private medical center designed and built around the latest hospital standards and international safety guidelines.",
             "paragraph2": "The Plastic Surgery Center AMC ART MEDICAL CENTER in Szczecin is led by Dr. Artur Śliwiński, consultant in plastic and reconstructive surgery at the West Pomeranian Oncology Center."
         },
@@ -614,5 +615,15 @@
             "contact": "Contact",
             "backHome": "Return to Homepage"
         }
+    },
+    "errors": {
+        "notFound": "Page not found",
+        "serverError": "A server error occurred"
+    },
+    "procedures": {
+        "requirements": "Pre-procedure Requirements",
+        "steps": "Procedure Steps",
+        "duration": "Duration",
+        "price": "Price"
     }
 }

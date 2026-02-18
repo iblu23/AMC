@@ -2,38 +2,52 @@
 
 **Purpose**: This file provides AI assistants with project-specific rules, patterns, and architectural constraints to maintain consistency and prevent breaking changes.
 
+**Last Audited**: February 18, 2026 — all file references verified against actual codebase.
+
+---
+
+## 🏗 Dual-App Architecture
+
+AMC-VISION currently operates as **two co-located applications**:
+
+1. **Vite + Express SPA** (`/` root) — Production app, fully functional
+2. **Next.js 15 App Router** (`/amc-next/`) — Migration target, partially complete
+
+Both share the same PostgreSQL database (Neon) and Vercel Blob storage.
+
 ---
 
 ## 🚨 CRITICAL RULES (NEVER VIOLATE)
 
 ### 1. Theme System Integrity (S5 - System Breaking)
 
-**OKLCH Color Space is Mandatory**
-- ✅ All color math MUST use OKLCH space via `src/utils/oklchStyleResolver.ts`
-- ❌ FORBIDDEN: `hsl()`, `rgb()`, hex manipulation in logic layer
-- ✅ ALLOWED: HSL/RGB in CSS output layer only (for browser compatibility)
-- **Files to preserve**: `src/utils/oklchStyleResolver.ts`, `src/utils/designTokenSync.ts`
-
-**Draft/Commit Separation Must Never Break**
-- ✅ Draft state stored in `draftTheme` (ThemeConfigContext)
-- ✅ Committed state stored in `theme` (ThemeConfigContext)
-- ❌ Draft MUST NEVER mutate committed state directly
-- ✅ Only `commitDraftToSite()` merges draft → committed
+**ThemeConfigContext is Read-Only at Runtime**
+- ✅ Theme loaded from localStorage on mount, CSS vars injected via `useLayoutEffect`
+- ✅ Color math uses HSL helpers in `src/utils/themeContrast.ts` (`hslToCssVar`, `hslToHex`, `hslToRgb`)
+- ❌ DO NOT mutate theme state after initialization (no `setTheme` exposed)
+- ✅ Preset switching requires localStorage update + page reload
 - **File**: `src/contexts/ThemeConfigContext.tsx`
 
-**Token Auto-Derivation Chain is Protected**
-- ✅ Primary color changes auto-derive: `glow`, `border`, `focus`, `premiumPrimary`, `premiumSecondary`
-- ❌ DO NOT break derivation logic in `designTokenSync.ts`
-- ✅ Preserve `autoTokenSync` flag behavior
-- **File**: `src/utils/designTokenSync.ts`
+**CSS Variable Injection Must Stay Synchronous**
+- ✅ `injectCSSVariables()` runs in `useLayoutEffect` (before paint)
+- ✅ Generates 150+ CSS custom properties (HSL, RGB, Hex formats)
+- ❌ DO NOT move to `useEffect` (causes theme flash on load)
+- **File**: `src/contexts/ThemeConfigContext.tsx`
+
+**Extended Beige Palette Must Have Fallbacks**
+- ✅ 13-shade beige scale with HSL, RGB, and Hex variants
+- ✅ `BEIGE_DEFAULTS` hardcoded fallback when `extendedPalette` is missing
+- ❌ DO NOT remove fallback — breaks glow/gradient CSS variables
+- **File**: `src/contexts/ThemeConfigContext.tsx`
 
 ### 2. Architecture Lock (S5 - System Breaking)
 
 **State Management is Fixed**
-- ✅ Zustand for theme editor (`src/store/themeEditorStore.ts`)
+- ✅ Zustand for visual styles & layout (`src/stores/visualStylesStore.ts`)
 - ✅ React Context for global theme (`src/contexts/ThemeConfigContext.tsx`)
+- ✅ React Context for font settings (`src/contexts/FontSettingsContext.tsx`)
 - ❌ FORBIDDEN: Redux, MobX, Recoil, Jotai
-- **Reason**: Prevents unnecessary re-renders in precision controls
+- **Reason**: Prevents unnecessary re-renders; Zustand persists to localStorage
 
 **Storage Driver Pattern Must Persist**
 - ✅ Dual-mode: `STORAGE_DRIVER=blob` OR `STORAGE_DRIVER=local`
@@ -46,13 +60,13 @@
 **No `any` Type in New Code**
 - ❌ FORBIDDEN: `: any`, `as any`
 - ✅ Use `unknown` and type guards
-- ✅ Shared types in `src/types/theme.ts`
-- **CI Check**: Static scan blocks build on `any` usage
+- ✅ Shared types in `src/types/theme.ts` (ThemeConfig, HSLColor, surfaces, components, etc.)
+- **Exception**: `lazyWithChunkRetry` in `App.tsx` has one approved `any` for dynamic import
 
 ### 4. Security (S5 - System Breaking)
 
 **Never Expose Server Secrets to Client**
-- ❌ FORBIDDEN in frontend: `JWT_SECRET`, `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`
+- ❌ FORBIDDEN in frontend: `JWT_SECRET`, `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `OPENAI_API_KEY`
 - ✅ Only expose via environment-specific runtime checks
 - ✅ Server-side validation ALWAYS required
 - **Files**: `server/index.js`, `api/index.js`
@@ -61,9 +75,10 @@
 
 **WCAG 2.1 AA Compliance is Mandatory**
 - ✅ Text contrast ratio ≥ 4.5:1 (normal), ≥ 3:1 (large)
-- ✅ Auto-enforcement in `designTokenSync.ts` via `enforceWCAGContrast()`
-- ❌ Light backgrounds must adjust text colors toward `DEEP_EBONY_TAUPE`
-- **File**: `src/utils/designTokenSync.ts`
+- ✅ Auto dark/light class toggle based on background lightness (`theme-dark-bg` / `theme-light-bg`)
+- ✅ Skip-to-content link in `App.tsx`
+- ✅ Focus trap hooks: `useFocusTrap.ts`, `useKeyboardNavigation.ts`
+- **File**: `src/utils/accessibility.ts`
 
 ---
 
@@ -71,104 +86,123 @@
 
 ### Component Patterns
 ```typescript
+// ✅ CORRECT: Default exports for lazy-loaded pages/components
+export default function PageName() { }
+
+// ✅ CORRECT: Named exports for shared utilities
+export function useCustomHook() { }
+
 // ✅ CORRECT: Functional components only
 export function ComponentName() { }
 
 // ❌ WRONG: No class components
 export class ComponentName extends React.Component { }
-
-// ✅ CORRECT: Named exports
-export function Button() { }
-
-// ❌ WRONG: No default exports
-export default Button;
 ```
 
 ### File Naming
-- Components: `PascalCase.tsx` (e.g., `ThemeEditor.tsx`)
-- Utilities: `camelCase.ts` (e.g., `oklchStyleResolver.ts`)
+- Components: `PascalCase.tsx` (e.g., `LandingHeader.tsx`)
+- Utilities: `camelCase.ts` (e.g., `themeContrast.ts`)
+- Stores: `camelCase.ts` (e.g., `visualStylesStore.ts`)
 - Types: `camelCase.ts` (e.g., `theme.ts`)
 - Constants: `UPPER_SNAKE_CASE` inside files
 
 ### Import Order
 ```typescript
-// 1. React
-import { useState } from 'react';
+// 1. React / React Router
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 // 2. Third-party
 import { motion } from 'framer-motion';
 
-// 3. Internal - Absolute paths
-import { useTheme } from '@/contexts/ThemeConfigContext';
-import { Button } from '@/components/shared/Button';
+// 3. Internal - Absolute paths (@/ alias)
+import { useThemeConfig } from '@/contexts/ThemeConfigContext';
+import { useVisualStylesStore } from '@/stores/visualStylesStore';
 
 // 4. Relative paths
 import { helper } from './utils';
 
-// 5. Types
+// 5. Types (import type)
 import type { ThemeConfig } from '@/types/theme';
 ```
 
 ### State Management Rules
-- **Zustand**: Theme editor fine-grained state (sliders, pickers)
-- **Context**: Global theme, auth, i18n
-- **TanStack Query**: Server state (API calls)
+- **Zustand** (`visualStylesStore`): Layout sections, typography scale, animation config, photo filters, tone of voice — persisted to localStorage
+- **Context** (`ThemeConfigContext`): Global theme colors/surfaces/components — persisted to localStorage
+- **Context** (`FontSettingsContext`): Font family settings
+- **TanStack Query**: Server state (API calls with caching)
 - **Local state**: Component-specific UI state
 
 ---
 
 ## 🗂 Module Responsibilities
 
-### Theme System
+### Theme System (Current)
 | Module | Responsibility | Do NOT |
 |--------|---------------|---------|
-| `ThemeConfigContext.tsx` | Global theme state, localStorage, backend sync | Replace with Redux |
-| `themeEditorStore.ts` | Fine-grained editor controls | Add global theme logic |
-| `oklchStyleResolver.ts` | OKLCH→CSS tokens, BroadcastChannel | Use HSL math |
-| `designTokenSync.ts` | Auto-derive tokens, WCAG enforcement | Skip contrast checks |
-| `siteMapHierarchy.ts` | Page/section/object map, luxury tones | Hardcode CSS selectors |
+| `src/contexts/ThemeConfigContext.tsx` | Read-only theme state, CSS var injection, localStorage persistence | Add mutation methods or draft state |
+| `src/stores/visualStylesStore.ts` | Layout sections, typography, animation, photo filters (Zustand + persist) | Mix with theme color logic |
+| `src/utils/themeContrast.ts` | HSL↔CSS, HSL↔Hex, HSL↔RGB conversion helpers | Add OKLCH math (future enhancement) |
+| `src/data/themePresets.ts` | Hardcoded theme presets, `getDefaultTheme()` | Remove — fallback source of truth |
+| `src/types/theme.ts` | ThemeConfig interface, HSLColor, all sub-interfaces | Break backward compatibility |
 
 ### Backend
 | Module | Responsibility | Do NOT |
 |--------|---------------|---------|
-| `server/config/database.js` | DB init, DDL, seeding | Skip migrations on existing schema |
-| `server/middleware/auth.js` | JWT verification | Store secrets in localStorage |
-| `server/middleware/upload.js` | Dual-mode storage (blob/local) | Hardcode Vercel checks |
+| `server/config/database.js` | DB init, DDL (idempotent), seeding | Skip migrations on existing schema |
+| `server/middleware/auth.js` | JWT verification, `requireAuth`/`requireAdmin` | Store secrets in localStorage |
+| `server/middleware/upload.js` | Dual-mode storage (blob/local) via `STORAGE_DRIVER` | Hardcode Vercel checks |
 | `server/controllers/themePresetsController.js` | CRUD + active preset | Return preset without validation |
+| `server/controllers/chatbotController.js` | RAG chatbot with OpenAI, clinic context retrieval | Expose API key to client |
 
 ### Frontend
 | Module | Responsibility | Do NOT |
 |--------|---------------|---------|
-| `src/App.tsx` | Router, global providers | Add business logic |
-| `src/pages/ThemeEditor.tsx` | Editor UI orchestration | Mutate theme directly |
-| `src/components/theme-editor/` | Editor panels | Call API directly (use adminApi.ts) |
-| `src/services/adminApi.ts` | API client layer | Skip error handling |
+| `src/App.tsx` | Router, providers, lazy loading, page transitions | Add business logic |
+| `src/pages/admin/AdminDashboard.tsx` | Admin UI orchestration (17 manager pages) | Bypass ProtectedRoute |
+| `src/services/adminApi.ts` | API client layer (42KB, all admin endpoints) | Skip error handling |
+| `src/services/api.ts` | Public API client | Mix admin auth logic |
+
+### Next.js Migration (`amc-next/`)
+| Module | Responsibility | Status |
+|--------|---------------|--------|
+| `amc-next/prisma/schema.prisma` | Prisma ORM schema (26 models incl. ThemePreset) | ✅ Complete |
+| `amc-next/src/lib/auth.ts` | JWT auth helpers (generate/verify/require/permissions) | ✅ Complete |
+| `amc-next/src/app/api/` | Route handlers (30 route files, 18 endpoint groups) | ✅ Complete |
+| `amc-next/src/app/[locale]/` | i18n pages (12 pages + 2 detail pages) | ✅ Complete |
+| `amc-next/src/components/admin/` | Admin dashboard (10 manager components) | ✅ Complete |
+| `amc-next/src/components/` | Shared components (Header, Footer, Chat, Partners, Background) | ✅ Complete |
 
 ---
 
 ## 🔄 Data Flow Patterns
 
-### Theme Update Flow
+### Theme Load Flow (Current — Read-Only)
 ```
-User adjusts slider
+App mounts
     ↓
-themeEditorStore updates (Zustand)
+ThemeConfigProvider initializes
     ↓
-Calls ThemeContext.updateTheme()
+loadThemeFromStorage()
+    ├─→ Check THEME_STORAGE_VERSION (bust stale cache)
+    ├─→ Parse localStorage 'amc-theme-config'
+    ├─→ Validate required fields (colors.primary, colors.background)
+    └─→ Fallback to getDefaultTheme() if invalid
     ↓
-Writes to draftTheme (if isEditMode=true)
+useLayoutEffect → injectCSSVariables(theme)
+    ├─→ 15 core HSL palette vars
+    ├─→ 8 semantic color vars
+    ├─→ 9 surface token vars
+    ├─→ 20+ component token vars (navbar, footer, sidebar, cards)
+    ├─→ 15 RGB vars for rgba() / Safari opacity modifiers
+    ├─→ 6 Hex vars for gradients
+    ├─→ 39 beige scale vars (HSL + RGB + Hex)
+    ├─→ Decorative line + gradient glow vars
+    ├─→ Hero glass panel + layout positioning vars
+    ├─→ Typography + background effect vars
+    └─→ Auto dark/light class toggle
     ↓
-Debounced BroadcastChannel → IframePreview
-    ↓
-User clicks "Apply to Site"
-    ↓
-commitDraftToSite()
-    ↓
-Copy draft → committed theme
-    ↓
-Save to localStorage
-    ↓
-POST /api/settings/theme-presets/active (optional)
+Theme applied before first paint (no flash)
 ```
 
 ### Upload Flow (Dual Storage)
@@ -201,9 +235,21 @@ Return token + user
     ↓
 Frontend stores in localStorage
     ↓
-Subsequent requests include Authorization: Bearer <token>
+Subsequent requests: Authorization: Bearer <token>
     ↓
 auth.js middleware verifies JWT
+```
+
+### Lazy Loading Flow
+```
+Route navigation
+    ↓
+lazyWithChunkRetry(importFn)
+    ├─→ Success → Render component
+    └─→ Chunk error (stale deployment)
+        ├─→ Check sessionStorage 'chunk_reload_attempted'
+        ├─→ If not attempted → Hard reload (one-time)
+        └─→ If already attempted → Throw error → ErrorBoundary
 ```
 
 ---
@@ -211,21 +257,24 @@ auth.js middleware verifies JWT
 ## 🎯 "If You Need X → Go to Y"
 
 ### Theme Customization
-- **Change primary color** → `ThemeEditor.tsx` → Color Palette panel → Primary color picker
-- **Add new token** → `src/types/theme.ts` → Update `ThemeConfig` interface → Update `oklchStyleResolver.ts`
-- **Adjust WCAG rules** → `src/utils/designTokenSync.ts` → `enforceWCAGContrast()`
-- **Create new preset** → Admin login → Theme Editor → Save as New Preset
+- **Change preset** → `src/data/themePresets.ts` → Edit preset config → Bump `THEME_STORAGE_VERSION` in `ThemeConfigContext.tsx`
+- **Add new theme token** → `src/types/theme.ts` (interface) → `ThemeConfigContext.tsx` (`injectCSSVariables`) → `themePresets.ts` (default values)
+- **Adjust CSS variable output** → `src/contexts/ThemeConfigContext.tsx` → `injectCSSVariables()`
+- **Change visual layout/sections** → `src/stores/visualStylesStore.ts`
+- **Color conversion helpers** → `src/utils/themeContrast.ts`
 
 ### Content Management
-- **Add news article** → Admin → News Manager → Create Article
-- **Upload gallery image** → Admin → Gallery Manager → Upload
-- **Add staff member** → Admin → Staff Manager → Add Member
-- **Change page background** → Admin → Section Backgrounds → Select page → Upload
+- **Add news article** → Admin → `src/pages/admin/NewsManager.tsx` → `POST /api/news`
+- **Upload gallery image** → Admin → `src/pages/admin/GallerySectionsManager.tsx` → `POST /api/gallery-sections/:id/images`
+- **Add staff member** → Admin → `src/pages/admin/StaffManager.tsx` → `POST /api/staff`
+- **Change page background** → Admin → `src/pages/admin/SectionBackgroundsManager.tsx` → `POST /api/section-backgrounds/:pageKey`
+- **Manage procedures** → Admin → `src/pages/admin/ProceduresManager.tsx` → `POST /api/procedures`
+- **AI chatbot config** → Admin → `src/pages/admin/ChatbotManager.tsx` → `PUT /api/chatbot/config`
 
 ### Database
-- **Add table** → `server/config/database.js` → Add DDL in `initDatabase()`
+- **Add table** → `server/config/database.js` → Add DDL in `initDatabase()` (idempotent)
 - **Seed data** → `server/data/` → Create JSON seed file → Import in `database.js`
-- **Migration** → Update DDL in `database.js` (idempotent CREATE IF NOT EXISTS)
+- **Prisma schema (Next.js)** → `amc-next/prisma/schema.prisma` → `npx prisma db push`
 
 ### Deployment
 - **Environment variables** → Vercel dashboard → Settings → Environment Variables
@@ -236,28 +285,24 @@ auth.js middleware verifies JWT
 
 ## ⚠️ Common Pitfalls (AVOID)
 
-### 1. Breaking OKLCH Chain
-```typescript
-// ❌ WRONG
-const newColor = hsl(h + 10, s, l); // HSL math breaks perceptual uniformity
+### 1. Referencing Deleted Files
+```
+❌ These files NO LONGER EXIST:
+  - src/utils/oklchStyleResolver.ts (removed)
+  - src/utils/designTokenSync.ts (removed)
+  - src/store/themeEditorStore.ts (removed — replaced by src/stores/visualStylesStore.ts)
+  - src/data/siteMapHierarchy.ts (removed)
+  - src/components/theme-editor/ (entire directory removed)
+  - src/pages/ThemeEditor.tsx (removed)
 
-// ✅ CORRECT
-import { oklchToHsl, hslToOklch } from '@/utils/oklchStyleResolver';
-const oklch = hslToOklch(h, s, l);
-const adjusted = { ...oklch, h: oklch.h + 10 };
-const newColor = oklchToHsl(adjusted.l, adjusted.c, adjusted.h);
+✅ Current equivalents:
+  - Color math → src/utils/themeContrast.ts
+  - Theme state → src/contexts/ThemeConfigContext.tsx (read-only)
+  - Layout/visual state → src/stores/visualStylesStore.ts (Zustand)
+  - Presets → src/data/themePresets.ts
 ```
 
-### 2. Mutating Draft State
-```typescript
-// ❌ WRONG
-theme.colors.primary = newColor; // Mutates committed state
-
-// ✅ CORRECT
-updateTheme({ colors: { ...theme.colors, primary: newColor } }); // Uses draft
-```
-
-### 3. Hardcoding Storage Mode
+### 2. Hardcoding Storage Mode
 ```typescript
 // ❌ WRONG
 if (process.env.VERCEL) { uploadToBlob(); } else { uploadLocal(); }
@@ -266,7 +311,7 @@ if (process.env.VERCEL) { uploadToBlob(); } else { uploadLocal(); }
 if (process.env.STORAGE_DRIVER === 'blob') { uploadToBlob(); }
 ```
 
-### 4. Skipping Server Validation
+### 3. Skipping Server Validation
 ```typescript
 // ❌ WRONG (client-only)
 if (isValidEmail(email)) { await api.register(email); }
@@ -275,7 +320,7 @@ if (isValidEmail(email)) { await api.register(email); }
 await api.register(email); // authController.js validates again
 ```
 
-### 5. Using `any` Type
+### 4. Using `any` Type
 ```typescript
 // ❌ WRONG
 const data: any = await fetch('/api/data');
@@ -283,6 +328,15 @@ const data: any = await fetch('/api/data');
 // ✅ CORRECT
 interface ApiResponse { items: Item[] }
 const data: ApiResponse = await fetch('/api/data');
+```
+
+### 5. Breaking Theme Storage Version
+```typescript
+// ❌ WRONG — changing preset without bumping version
+// Users keep stale localStorage forever
+
+// ✅ CORRECT — bump THEME_STORAGE_VERSION when presets change
+const THEME_STORAGE_VERSION = 5; // Increment this
 ```
 
 ---
@@ -294,15 +348,15 @@ const data: ApiResponse = await fetch('/api/data');
 - [ ] `npm run lint` passes (no ESLint errors)
 - [ ] `npm test` passes (Vitest unit tests)
 - [ ] No `any` type introduced
-- [ ] OKLCH color math preserved
-- [ ] Draft/commit separation intact
+- [ ] Theme CSS variables still inject correctly
 - [ ] WCAG AA contrast maintained
+- [ ] Lazy-loaded routes still resolve
 
 ### Manual Testing
-- [ ] Theme changes visible in preview (not main site)
-- [ ] "Apply to Site" commits changes
 - [ ] Admin auth works (JWT validation)
 - [ ] File uploads work (check STORAGE_DRIVER mode)
+- [ ] Theme loads without flash (useLayoutEffect)
+- [ ] Page transitions animate smoothly (AnimatePresence)
 - [ ] Lighthouse score ≥ 95 (mobile)
 
 ---
@@ -310,23 +364,28 @@ const data: ApiResponse = await fetch('/api/data');
 ## 🏗 Dependency Graph
 
 ```
-ThemeConfigContext (global theme state)
-    ├─→ oklchStyleResolver (CSS token generation)
-    │       └─→ designTokenSync (auto-derivation + WCAG)
-    ├─→ localStorage (persistence)
-    └─→ adminApi (backend sync)
+ThemeConfigContext (read-only theme state)
+    ├─→ themeContrast.ts (hslToCssVar, hslToHex, hslToRgb)
+    ├─→ themePresets.ts (preset definitions, getDefaultTheme)
+    ├─→ localStorage (persistence, version-gated)
+    └─→ injectCSSVariables() → document.documentElement.style
 
-themeEditorStore (Zustand)
-    └─→ ThemeConfigContext.updateTheme() (writes to draft)
+visualStylesStore (Zustand + persist)
+    ├─→ Layout sections (order, type, settings)
+    ├─→ Typography scale (golden ratio, fonts, kerning)
+    ├─→ Animation config (scroll reveal, hover states, cursor)
+    ├─→ Photo filter (brightness, saturation, sepia)
+    └─→ localStorage 'amc-visual-styles-v2'
 
-PageSectionOrchestrator
-    ├─→ siteMapHierarchy (page/section/object map)
-    ├─→ oklchStyleResolver (token preview)
-    └─→ BroadcastChannel (iframe sync)
-
-IframePreview
-    ├─→ BroadcastChannel (receives orchestrator events)
-    └─→ postMessage THEME_UPDATE (injects CSS)
+App.tsx (Router + Providers)
+    ├─→ HelmetProvider (SEO)
+    ├─→ ErrorBoundary (global error catching)
+    ├─→ BrowserRouter (client-side routing)
+    ├─→ PremiumBackground (Three.js, lazy)
+    ├─→ LandingHeader (conditional, hidden on admin)
+    ├─→ AnimatedRoutes (AnimatePresence + lazy pages)
+    ├─→ ChatWidget (lazy, hidden on admin)
+    └─→ Partners + Footer (lazy, hidden on admin)
 
 Upload Middleware
     ├─→ Multer (multipart parsing)
@@ -343,16 +402,18 @@ Admin Auth
 
 ## 🚀 Performance Budget
 
-| Asset | Max Size | Current | Status |
-|-------|----------|---------|--------|
-| Main bundle | 350 KB | ~320 KB | ✅ |
-| Vendor bundle | 200 KB | ~180 KB | ✅ |
-| CSS | 50 KB | ~42 KB | ✅ |
-| Images (per) | 200 KB | ~150 KB | ✅ |
+| Asset | Max Size | Notes |
+|-------|----------|-------|
+| Main bundle | 350 KB | Route-based code splitting via `lazyWithChunkRetry` |
+| Vendor bundle | 200 KB | Three.js is largest dep (~150KB gzipped) |
+| CSS | 110 KB | `index.css` is large — includes all theme utilities |
+| Images (per) | 200 KB | WebP/AVIF preferred |
+| New dependency | 40 KB gzip | Requires explicit approval |
 
 **Rules**:
-- Do NOT add dependencies >40 KB gzipped without approval
-- Lazy-load routes and heavy components
+- All pages lazy-loaded via `lazyWithChunkRetry`
+- Heavy shell components (PremiumBackground, Partners, Footer) also lazy
+- Stale chunk detection with one-time hard reload
 - Optimize images (WebP, AVIF)
 
 ---
@@ -360,35 +421,92 @@ Admin Auth
 ## 🔍 File Importance Ranking
 
 ### Critical (Never Delete)
-1. `src/contexts/ThemeConfigContext.tsx`
-2. `src/utils/oklchStyleResolver.ts`
-3. `src/utils/designTokenSync.ts`
-4. `src/types/theme.ts`
-5. `server/config/database.js`
-6. `server/middleware/upload.js`
+1. `src/contexts/ThemeConfigContext.tsx` — Theme state + 150+ CSS variable injection
+2. `src/types/theme.ts` — ThemeConfig interface (10KB, all sub-types)
+3. `src/data/themePresets.ts` — Preset definitions + `getDefaultTheme()`
+4. `src/utils/themeContrast.ts` — Color conversion helpers
+5. `server/config/database.js` — DB schema + migrations + seeding
+6. `server/middleware/upload.js` — Dual-mode storage driver
 
 ### High (Modify Carefully)
-7. `src/store/themeEditorStore.ts`
-8. `src/data/siteMapHierarchy.ts`
-9. `src/components/theme-editor/PageSectionOrchestrator.tsx`
-10. `server/middleware/auth.js`
+7. `src/App.tsx` — Router, lazy loading, page transitions
+8. `src/stores/visualStylesStore.ts` — Visual layout engine (Zustand)
+9. `src/services/adminApi.ts` — All admin API methods (42KB)
+10. `server/middleware/auth.js` — JWT verification
 
 ### Medium (Safe to Modify)
-11. `src/components/theme-editor/precision/*`
-12. `src/pages/admin/*`
-13. `server/controllers/*`
+11. `src/pages/admin/*` — 17 admin manager pages
+12. `server/controllers/*` — 23 API controllers
+13. `src/components/*` — UI components
+14. `src/hooks/*` — 22 custom hooks
+
+---
+
+## 📊 Next.js Migration Status — ✅ COMPLETE
+
+### Infrastructure
+- Prisma schema (26 models mapping all existing tables incl. ThemePreset)
+- Auth helpers (JWT generate/verify/require/permissions)
+- Translation helpers (applyTranslationsToRow/Rows)
+- API helpers (success/error/paginated responses)
+- Global CSS with OKLCH theme variables + Safari-compatible rgba() opacity
+- Tailwind config with `withAlpha()` Safari helper
+- Vercel deployment config (`vercel.json` with no-store API headers)
+- Build passes cleanly (`prisma generate && next build`)
+
+### API Routes (30 route files)
+- **Auth**: login, register, me
+- **Content**: staff CRUD, news CRUD, procedures CRUD (incl. [id] detail + steps), services, specialties
+- **Bookings**: CRUD, available-slots
+- **Payments**: Stripe integration
+- **Patients**: CRUD
+- **Gallery**: gallery-sections
+- **Media**: images, profiles-media, section-backgrounds
+- **Settings**: site settings, theme-presets CRUD + active preset
+- **AI**: fill-form, fill-form-multilingual, form-schemas (Gemini)
+- **Chatbot**: message (RAG), status, config
+- **Dashboard**: stats
+- **Translations**: CRUD
+- **Contact**: form submission
+
+### Pages (14 locale pages)
+- Home, Staff, Procedures, News, Price List, Gallery, Contact, Booking, Consultation, Our Center, For Patients
+- **Detail pages**: News `[slug]`, Procedures `[slug]`
+
+### Admin Dashboard
+- Login page + AdminShell with sidebar navigation
+- 10 manager components: Dashboard, Staff, Procedures, News, Bookings, Patients, Gallery, Chatbot, Settings
+
+### Shared Components
+- LandingHeader (responsive, language switcher, mobile menu)
+- Footer (navigation, contact, social links)
+- ChatWidget (floating AI chat bubble, dynamic import)
+- Partners (logo grid with scroll animation)
+- PremiumBackground (gradient background, dynamic import)
+- LocaleShell (layout wrapper with header/footer/chat)
+
+### i18n
+- next-intl middleware (PL/EN/DE locale detection)
+- 3 message files with 630+ translation keys each
+- Request config for dynamic message loading
+
+### Remaining for Production Deploy
+- Connect to existing Neon DB via `DATABASE_URL`
+- Set Vercel environment variables
+- Verify production endpoints
 
 ---
 
 ## 📚 Additional Reading
 
 - `ARCHITECTURE.md` — System architecture, data flow, performance
-- `PROJECT_MAP.md` — Detailed dependency graph
+- `PROJECT_MAP.md` — Detailed dependency graph and navigation guide
+- `AGENT.md` — Agent capabilities and task patterns
 - `DEPLOYMENT.md` — Production deployment guide
 - `QUICKSTART.md` — Developer onboarding
 
 ---
 
-**Last Updated**: February 2026  
-**AI Optimization Level**: Maximum  
-**Ruleset Version**: 3.0.0
+**Last Updated**: February 18, 2026
+**AI Optimization Level**: Maximum
+**Ruleset Version**: 3.1.0

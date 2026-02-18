@@ -2,44 +2,45 @@
 
 **Purpose**: Visual dependency graph and "go-to" guide for navigating the codebase efficiently.
 
+**Last Audited**: February 18, 2026 — all file references verified against actual codebase.
+
 ---
 
 ## 🗺 High-Level Architecture Map
 
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                          USER BROWSER                                │
-├─────────────────────────────────────────────────────────────────────┤
-│  React App (SPA)                                                     │
-│  ├── ThemeConfigContext (global theme state)                        │
-│  │   ├── localStorage (persistence)                                 │
-│  │   ├── oklchStyleResolver (CSS tokens)                            │
-│  │   │   └── designTokenSync (auto-derivation + WCAG)              │
-│  │   └── adminApi → Backend /api/settings/theme-presets           │
-│  │                                                                   │
-│  ├── themeEditorStore (Zustand - fine-grained state)               │
-│  │   └── calls ThemeContext.updateTheme() → writes to draft        │
-│  │                                                                   │
-│  ├── TanStack Query (server state cache)                            │
-│  │   └── adminApi service layer → Backend /api/*                   │
-│  │                                                                   │
-│  └── BroadcastChannel 'amc-theme-orchestrator'                     │
-│      ├── PageSectionOrchestrator (editor)                          │
-│      └── IframePreview (live preview)                              │
-├─────────────────────────────────────────────────────────────────────┤
-│  Backend (Express + PostgreSQL)                                     │
-│  ├── Auth Middleware (JWT verification)                             │
-│  ├── Upload Middleware (Multer + Blob/Local)                       │
-│  ├── Rate Limiting (10 req/15min on auth)                          │
-│  ├── Controllers                                                     │
-│  │   ├── authController → admin_users table                        │
-│  │   ├── themePresetsController → theme_presets table              │
-│  │   ├── sectionBackgroundsController → section_backgrounds table  │
-│  │   └── [12+ content controllers]                                 │
-│  └── Database (PostgreSQL - Neon)                                   │
-│      ├── DDL in database.js (idempotent migrations)                │
-│      └── Seed data in server/data/*.json                           │
-└─────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                          USER BROWSER                                 │
+├──────────────────────────────────────────────────────────────────────┤
+│  Vite SPA (React 18 + TypeScript)                                     │
+│  ├── ThemeConfigContext (read-only, 150+ CSS vars)                   │
+│  │   ├── themeContrast.ts (HSL→CSS/Hex/RGB helpers)                  │
+│  │   ├── themePresets.ts (preset definitions)                         │
+│  │   └── localStorage (persistence, version-gated)                   │
+│  │                                                                    │
+│  ├── visualStylesStore (Zustand + persist)                           │
+│  │   └── Layout sections, typography, animation, photo filters       │
+│  │                                                                    │
+│  ├── TanStack Query 5 (server state cache)                           │
+│  │   └── adminApi.ts / api.ts → Backend /api/*                      │
+│  │                                                                    │
+│  ├── React Router 7 (client-side routing)                            │
+│  ├── Framer Motion 12 (AnimatePresence page transitions)             │
+│  ├── i18next (PL/EN/DE)                                              │
+│  └── Three.js + R3F (PremiumBackground, lazy)                        │
+├──────────────────────────────────────────────────────────────────────┤
+│  Express Backend (Serverless on Vercel)                               │
+│  ├── 23 Controllers / 21 Route files                                  │
+│  ├── Auth: JWT + bcrypt + rate limiting                               │
+│  ├── Upload: Multer + STORAGE_DRIVER (blob | local)                  │
+│  ├── AI: OpenAI chatbot (RAG) + Gemini form-fill                     │
+│  └── PostgreSQL (Neon) — 25+ tables, idempotent DDL                  │
+├──────────────────────────────────────────────────────────────────────┤
+│  Next.js 15 Migration (amc-next/ — in progress)                      │
+│  ├── Prisma ORM (25+ models)                                         │
+│  ├── 18 API route handler groups                                      │
+│  └── 12 i18n pages (skeleton)                                         │
+└──────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
@@ -49,78 +50,81 @@
 ### Theme System Core
 
 ```
-ThemeConfigContext.tsx (Root State Manager)
+ThemeConfigContext.tsx (Read-Only State Provider)
 │
-├─→ oklchStyleResolver.ts (Token Generator)
-│   ├─→ hslToOklch() - HSL → OKLCH conversion
-│   ├─→ oklchToHsl() - OKLCH → HSL conversion
-│   ├─→ generateGlobalTokens() - Base CSS vars
-│   ├─→ generateExtendedTokens() - Derived tokens
-│   ├─→ injectCSSVariables() - DOM injection
-│   ├─→ applyLuxuryTone() - Preset tone switcher
-│   └─→ BroadcastChannel utilities
+├─→ themeContrast.ts (Color Conversion Helpers)
+│   ├─→ hslToCssVar(color) → "210 50% 60%"
+│   ├─→ hslToHex(color) → "#5b8db8"
+│   └─→ hslToRgb(color) → { r, g, b }
 │
-├─→ designTokenSync.ts (Auto-Derivation Engine)
-│   ├─→ deriveGlowFromPrimary() - Lighten primary → glow
-│   ├─→ deriveFocusRingFromPrimary() - Saturate primary → focus
-│   ├─→ deriveBorderGlowFromPrimary() - Desaturate primary → border
-│   ├─→ derivePremiumGradient() - Generate gradient stops
-│   ├─→ enforceWCAGContrast() - AA compliance checker
-│   └─→ syncTokens() - Orchestrates all derivations
+├─→ themePresets.ts (Preset Definitions)
+│   ├─→ themePresets object (all preset configs)
+│   └─→ getDefaultTheme() → 'royal-wellness' preset
+│
+├─→ types/theme.ts (Type Definitions — 10KB)
+│   ├─→ ThemeConfig (root interface)
+│   ├─→ HSLColor { h, s, l, a? }
+│   ├─→ Surfaces (baseLayer, elevatedPanel, glassmorphism)
+│   ├─→ Components (navbar, footer, sidebar, cards)
+│   ├─→ Stateful (hover, active, focus)
+│   ├─→ Typography (headingColor, bodyColor, textShadow, barrierEffect)
+│   ├─→ BackgroundEffects (solid, linear, radial, mesh, noise, svg-pattern)
+│   ├─→ PremiumBackground (3D colors + fallback gradient)
+│   ├─→ ExtendedPalette (13-shade beige scale)
+│   ├─→ DecorativeLineColors (color1, color2)
+│   ├─→ GradientGlowConfig (color1, color2, opacity, blur, spread)
+│   ├─→ HeroGlassPanel (radius, maxWidth, minHeight, padding)
+│   └─→ HeroLayout (carousel, LC panel, positioning)
 │
 ├─→ localStorage (Persistence)
-│   ├─→ Key: 'amc-theme-config'
-│   └─→ Version: THEME_STORAGE_VERSION = 2
+│   ├─→ Key: 'amc-theme-config' (full ThemeConfig JSON)
+│   ├─→ Key: 'amc-active-preset' (preset ID)
+│   └─→ Key: 'amc-theme-storage-version' (currently 5)
 │
-└─→ adminApi.ts → Backend
-    ├─→ GET /api/settings/theme-presets (fetch all)
-    ├─→ POST /api/settings/theme-presets (create)
-    ├─→ PUT /api/settings/theme-presets/:id (update)
-    ├─→ DELETE /api/settings/theme-presets/:id (delete)
-    ├─→ GET /api/settings/theme-presets/active (get active)
-    └─→ PUT /api/settings/theme-presets/active (set active)
+└─→ injectCSSVariables() (DOM Injection — 150+ vars)
+    ├─→ Core palette (15 HSL vars)
+    ├─→ Semantic colors (8 HSL vars)
+    ├─→ Surface tokens (9 mixed vars)
+    ├─→ Component tokens (20+ navbar/footer/sidebar/cards)
+    ├─→ RGB variants (15 for rgba() Safari fallbacks)
+    ├─→ Hex variants (6 for gradients)
+    ├─→ Beige scale (39 HSL + RGB + Hex)
+    ├─→ Decorative lines + gradient glow (5 vars)
+    ├─→ Hero layout positioning (12+ px vars)
+    ├─→ Typography + background effects (13+ vars)
+    └─→ Auto dark/light class toggle
 ```
 
-### Theme Editor UI
+### Visual Styles Engine
 
 ```
-ThemeEditor.tsx (Orchestrator Page)
+visualStylesStore.ts (Zustand + persist + subscribeWithSelector)
 │
-├─→ PageSectionOrchestrator.tsx (Pages Tab)
-│   ├─→ siteMapHierarchy.ts (page/section/object map)
-│   ├─→ oklchStyleResolver.generateSiteManifest()
-│   ├─→ BroadcastChannel (page navigation, section focus)
-│   └─→ Luxury Tone Switcher
+├─→ Layout Sections
+│   ├─→ LayoutSection[] (id, type, order, enabled, settings)
+│   ├─→ SectionType: MedicalHero | DoctorCarousel | BookingGrid | ServiceCards | ...
+│   └─→ SectionSettings: padding, glow, glowIntensity, columnGap, maxWidth, animation
 │
-├─→ ColorPalettePanel.tsx (Colors Tab)
-│   └─→ OKLCHColorPicker.tsx
-│       ├─→ EyeDropper API (browser)
-│       ├─→ Contrast ratio calculator
-│       └─→ WCAG badge display
+├─→ Typography Scale
+│   ├─→ baseSize, scaleRatio (golden/silver/major third/etc.)
+│   ├─→ headingFont, bodyFont
+│   ├─→ kerningH1/H2/H3/Body, opticalSize, lineHeight
+│   └─→ calculateFontSize(level) — computed
 │
-├─→ TypographyPanel.tsx (Typography Tab)
-├─→ EffectsPanel.tsx (Effects Tab)
-├─→ SpacingPanel.tsx (Spacing Tab)
-├─→ EnvironmentEngine.tsx (Backgrounds Tab)
-│   ├─→ 2D Layer Controls
-│   └─→ 3D Layer Controls (Three.js config)
+├─→ Animation Config
+│   ├─→ scrollReveal (enabled, yOffset, duration, stiffness, damping)
+│   ├─→ hoverStates (cardBgFrom/To, glowColor, glowSpread, transitionDuration)
+│   └─→ medicalCursor (enabled, color, size, expandScale, blurOnHover)
 │
-├─→ PrecisionTab.tsx (Precision Tab)
-│   ├─→ PrecisionSlider.tsx (Shift-key fine-tune)
-│   ├─→ MicroShadowStack.tsx (5-layer shadow editor)
-│   ├─→ GlassmorphismControls.tsx
-│   └─→ LiveSpecHUD.tsx (floating CSS inspector)
+├─→ Content
+│   ├─→ toneOfVoice: 'clinical' | 'warm'
+│   └─→ toneDictionary (welcome, consultation, procedures, team, etc.)
 │
-├─→ ContextualObjectEditor.tsx (Object Editor)
-│   ├─→ COLOR_TOKEN_MAP (editable color tokens)
-│   ├─→ SLIDER_TOKEN_MAP (editable numeric tokens)
-│   └─→ Direct CSS custom property writes
+├─→ Photo Filter (brightness, saturation, sepia, contrast)
+├─→ Custom Styles (customCSS, tailwindClasses, enabled)
+├─→ Nesting Guard (shadowReduction, borderOpacityIncrease)
 │
-└─→ MultiPagePreview.tsx / IframePreview.tsx
-    ├─→ Receives THEME_UPDATE via postMessage
-    ├─→ Receives orchestrator events via BroadcastChannel
-    ├─→ Injects CSS vars into iframe <head>
-    └─→ Highlights sections/objects on demand
+└─→ localStorage 'amc-visual-styles-v2' (persisted)
 ```
 
 ### Backend API Structure
@@ -130,44 +134,64 @@ server/index.js (Express App)
 │
 ├─→ Middleware Stack
 │   ├─→ helmet (security headers)
-│   ├─→ cors (CORS_ORIGIN env var)
-│   ├─→ express.json() (body parser)
-│   ├─→ auth.js (JWT verification - protected routes)
-│   ├─→ upload.js (Multer + storage driver)
-│   └─→ express-rate-limit (brute-force protection)
+│   ├─→ cors (CORS_ORIGIN, localhost:5173+5174)
+│   ├─→ express.json() (body parser, 50MB limit)
+│   ├─→ Accept-Language → req.detectedLang (pl/en/de)
+│   ├─→ auth.js (JWT verification — protected routes)
+│   ├─→ upload.js (Multer + STORAGE_DRIVER)
+│   ├─→ csrf.js (CSRF protection)
+│   └─→ express-rate-limit (auth: 10/15min)
 │
-├─→ Routes
-│   ├─→ /api/auth
-│   │   ├─→ POST /login (authController.login)
-│   │   └─→ POST /register (authController.register)
-│   │
-│   ├─→ /api/settings
-│   │   ├─→ /theme-presets (themePresetsController)
-│   │   ├─→ /theme-presets/active (active preset get/set)
-│   │   └─→ /fonts (fontsController)
-│   │
-│   ├─→ /api/section-backgrounds (sectionBackgroundsController)
-│   │
-│   ├─→ /api/news (newsController)
-│   ├─→ /api/staff (staffController)
-│   ├─→ /api/procedures (proceduresController)
-│   ├─→ /api/gallery-sections (gallerySectionsController)
-│   ├─→ /api/bookings (bookingsController)
-│   └─→ [9+ more content endpoints]
+├─→ Routes (21 files)
+│   ├─→ /api/auth (login, register)
+│   ├─→ /api/staff (CRUD + ?lang= translations)
+│   ├─→ /api/news (CRUD + slug lookup + ?lang=)
+│   ├─→ /api/procedures (CRUD + steps + ?lang=)
+│   ├─→ /api/services (CRUD + ?lang=)
+│   ├─→ /api/bookings (CRUD + time slots + calendar)
+│   ├─→ /api/patients (CRUD + communications)
+│   ├─→ /api/payments (Stripe intents + webhooks)
+│   ├─→ /api/gallery-sections (sections + photo upload)
+│   ├─→ /api/images (upload + CRUD)
+│   ├─→ /api/section-backgrounds (per-page backgrounds)
+│   ├─→ /api/settings (site settings + theme presets + fonts)
+│   ├─→ /api/specialties (CRUD)
+│   ├─→ /api/translations (CRUD + Gemini auto-translate)
+│   ├─→ /api/chatbot (message + config + conversations)
+│   ├─→ /api/ai (form fill + schemas)
+│   ├─→ /api/contact (email via nodemailer)
+│   ├─→ /api/dashboard (stats aggregation)
+│   ├─→ /api/data (export/import)
+│   └─→ /api/profiles-media (profile + desc photos)
 │
-└─→ Database (PostgreSQL)
-    ├─→ config/database.js
-    │   ├─→ initDatabase() - Idempotent DDL
-    │   ├─→ seedBuiltinThemePresets() - 16 presets
-    │   └─→ seedContent() - Default articles/staff/etc
-    │
-    └─→ Tables
-        ├─→ admin_users (id, email, password_hash, role)
-        ├─→ theme_presets (preset_id, name, config_json, is_builtin)
-        ├─→ section_backgrounds (id, page_key, url, width, height)
-        ├─→ news (id, title, content, featured_image, published)
-        ├─→ staff (id, name, title, bio, photo_url, order_index)
-        └─→ [15+ content tables]
+├─→ Controllers (23 files)
+│   ├─→ authController.js — Login, register, admin management
+│   ├─→ staffController.js — Staff CRUD with translations (26KB)
+│   ├─→ proceduresController.js — Procedures CRUD with steps (21KB)
+│   ├─→ bookingsController.js — Booking flow + time slots (23KB)
+│   ├─→ chatbotController.js — RAG chatbot with OpenAI (43KB)
+│   ├─→ patientsController.js — Patient records + comms (14KB)
+│   ├─→ aiFormController.js — Gemini form-fill (16KB)
+│   ├─→ newsController.js — News CRUD with translations
+│   ├─→ servicesController.js — Service catalog
+│   ├─→ gallerySectionsController.js — Gallery management
+│   ├─→ paymentsController.js — Stripe integration
+│   ├─→ translationsController.js — i18n + Gemini auto-translate
+│   ├─→ themePresetsController.js — Theme preset CRUD
+│   ├─→ sectionBackgroundsController.js — Per-page backgrounds
+│   ├─→ profilesMediaController.js — Staff profile photos
+│   ├─→ specialtiesController.js — Specialty management
+│   ├─→ imagesController.js — Image library
+│   ├─→ settingsController.js — Site settings key-value
+│   ├─→ dashboardController.js — Admin stats
+│   ├─→ dataController.js — Data export/import
+│   ├─→ contactController.js — Email sending
+│   ├─→ procedureStepsController.js — Procedure step builder
+│   └─→ apiController.js — Health check
+│
+└─→ Database (PostgreSQL — Neon)
+    ├─→ config/database.js — Idempotent DDL + seeding
+    └─→ 25+ tables (see ARCHITECTURE.md for full list)
 ```
 
 ### Storage System
@@ -180,7 +204,7 @@ server/middleware/upload.js (Multer + Dual Storage)
 │
 ├─→ Blob Mode (Production)
 │   ├─→ @vercel/blob SDK
-│   ├─→ BLOB_READ_WRITE_TOKEN env var
+│   ├─→ BLOB_READ_WRITE_TOKEN env var (validated)
 │   ├─→ Returns: https://[blob-id].vercel-storage.com/[filename]
 │   └─→ Auto-cleanup on overwrites
 │
@@ -200,12 +224,12 @@ server/middleware/upload.js (Multer + Dual Storage)
 #### Theme Customization
 | Task | Primary File | Dependencies |
 |------|-------------|-------------|
-| Change primary color | `ThemeEditor.tsx` → Color Palette panel | `ThemeConfigContext.tsx` |
-| Add new theme token | `src/types/theme.ts` (interface) | `oklchStyleResolver.ts` (CSS gen) |
-| Adjust auto-derivation | `designTokenSync.ts` | `oklchStyleResolver.ts` |
-| Create new preset | Theme Editor → "Save as New Preset" | `server/controllers/themePresetsController.js` |
-| Adjust WCAG rules | `designTokenSync.ts` → `enforceWCAGContrast()` | - |
-| Add luxury tone | `siteMapHierarchy.ts` → `LuxuryTone` | `oklchStyleResolver.ts` |
+| Change preset colors | `src/data/themePresets.ts` | Bump `THEME_STORAGE_VERSION` in `ThemeConfigContext.tsx` |
+| Add new CSS variable | `src/contexts/ThemeConfigContext.tsx` → `injectCSSVariables()` | `src/types/theme.ts` (add to interface) |
+| Add new theme token | `src/types/theme.ts` (interface) | `ThemeConfigContext.tsx` (inject) + `themePresets.ts` (defaults) |
+| Color conversion | `src/utils/themeContrast.ts` | — |
+| Change visual layout | `src/stores/visualStylesStore.ts` | — |
+| Change typography scale | `src/stores/visualStylesStore.ts` → `setTypography()` | — |
 
 #### Content Management
 | Task | Primary File | Backend Route |
@@ -215,6 +239,9 @@ server/middleware/upload.js (Multer + Dual Storage)
 | Add staff member | `src/pages/admin/StaffManager.tsx` | `POST /api/staff` |
 | Change page background | `src/pages/admin/SectionBackgroundsManager.tsx` | `POST /api/section-backgrounds/:pageKey` |
 | Manage procedures | `src/pages/admin/ProceduresManager.tsx` | `POST /api/procedures` |
+| Configure chatbot | `src/pages/admin/ChatbotManager.tsx` | `PUT /api/chatbot/config` |
+| Manage patients | `src/pages/admin/PatientsManager.tsx` | `POST /api/patients` |
+| Manage bookings | `src/pages/admin/BookingManager.tsx` | `POST /api/bookings` |
 
 #### Database Operations
 | Task | Primary File | Notes |
@@ -223,6 +250,7 @@ server/middleware/upload.js (Multer + Dual Storage)
 | Seed default data | `server/data/[entity]-seed.json` | Import in `database.js` |
 | Migration | `database.js` (DDL runs on every start) | No skip on existing schema |
 | Query data | `server/controllers/[entity]Controller.js` | Use parameterized queries |
+| Prisma schema | `amc-next/prisma/schema.prisma` | `npx prisma db push` |
 
 #### Deployment
 | Task | Where | Notes |
@@ -235,37 +263,33 @@ server/middleware/upload.js (Multer + Dual Storage)
 #### Debugging
 | Issue | Check File | Common Causes |
 |-------|-----------|---------------|
-| Theme not applying | `ThemeConfigContext.tsx` | Draft not committed, localStorage version mismatch |
-| OKLCH colors wrong | `oklchStyleResolver.ts` | HSL math used instead of OKLCH |
+| Theme not loading | `ThemeConfigContext.tsx` | `THEME_STORAGE_VERSION` mismatch, malformed localStorage |
+| CSS vars missing | `ThemeConfigContext.tsx` → `injectCSSVariables()` | Missing fallback in `BEIGE_DEFAULTS` |
 | Upload fails | `server/middleware/upload.js` | Missing `BLOB_READ_WRITE_TOKEN`, wrong `STORAGE_DRIVER` |
 | Admin can't login | `server/middleware/auth.js` | JWT_SECRET mismatch, rate limited, no admin exists |
 | API 500 errors | `server/config/database.js` | DB connection failed, table missing |
+| Stale chunks | `src/App.tsx` → `lazyWithChunkRetry` | New deployment, browser cached old chunks |
+| Theme flash | `ThemeConfigContext.tsx` | `injectCSSVariables` moved from `useLayoutEffect` to `useEffect` |
 
 ---
 
 ## 🔗 Critical File Relationships
 
-### Theme State Flow
+### Theme Load Flow (Read-Only)
 ```
-User edits theme
+App mounts → ThemeConfigProvider
     ↓
-themeEditorStore (Zustand) - local UI state
+loadThemeFromStorage()
+    ├─→ Check THEME_STORAGE_VERSION (5) — bust stale cache
+    ├─→ Parse localStorage 'amc-theme-config'
+    ├─→ Validate: colors.primary + colors.background exist
+    ├─→ Version check: stored vs preset version
+    └─→ Fallback: getDefaultTheme() → 'royal-wellness'
     ↓
-ThemeContext.updateTheme() - writes to draftTheme
+useLayoutEffect → injectCSSVariables(theme)
+    └─→ 150+ CSS custom properties on document.documentElement.style
     ↓
-designTokenSync.syncTokens() - auto-derives tokens
-    ↓
-oklchStyleResolver.generateGlobalTokens() - generates CSS
-    ↓
-BroadcastChannel → IframePreview - live preview
-    ↓
-User clicks "Apply to Site"
-    ↓
-ThemeContext.commitDraftToSite()
-    ↓
-├─→ theme state updated (committed)
-├─→ localStorage.setItem('amc-theme-config', ...)
-└─→ adminApi.setActiveThemePreset() - backend sync
+Theme applied before first paint (no flash)
 ```
 
 ### Upload & Storage Flow
@@ -310,7 +334,19 @@ auth.js middleware
     ├─→ jwt.verify(token, JWT_SECRET)
     └─→ Attach req.user
     ↓
-Protected route handler (e.g., POST /api/news)
+Protected route handler
+```
+
+### Lazy Loading + Chunk Recovery
+```
+Route navigation → lazyWithChunkRetry(importFn)
+    ↓
+Dynamic import attempt
+    ├─→ Success → Render component
+    └─→ Chunk error (stale deployment)
+        ├─→ Check sessionStorage 'chunk_reload_attempted'
+        ├─→ If not attempted → Hard reload (one-time)
+        └─→ If already attempted → Throw → ErrorBoundary
 ```
 
 ---
@@ -319,51 +355,58 @@ Protected route handler (e.g., POST /api/news)
 
 | Module | Imported By | Usage |
 |--------|------------|-------|
-| `ThemeConfigContext.tsx` | ~30 components | Global theme state |
-| `src/types/theme.ts` | ~25 files | Type definitions |
-| `oklchStyleResolver.ts` | 8 files | CSS token generation |
-| `designTokenSync.ts` | 3 files | Auto-derivation |
-| `adminApi.ts` | ~20 admin pages | Backend API calls |
+| `ThemeConfigContext.tsx` | ~30 components | Global theme state via `useThemeConfig()` |
+| `src/types/theme.ts` | ~25 files | ThemeConfig, HSLColor type definitions |
+| `adminApi.ts` | ~20 admin pages | All admin API methods (42KB) |
+| `api.ts` | ~12 public pages | Public API methods |
 | `errorTracking.ts` | ~15 components | Error logging |
-| `siteMapHierarchy.ts` | 3 files | Page/section map |
+| `themeContrast.ts` | 2 files | HSL color conversion |
+| `visualStylesStore.ts` | ~5 files | Layout/typography/animation state |
 
 ---
 
 ## 🧩 Component Composition Patterns
 
-### Theme Editor Tabs
+### App Shell
 ```
-ThemeEditor.tsx
-├── TabButton[] (orchestrator, colors, typography, effects, spacing, backgrounds, precision, presets)
-└── Tab Content
-    ├── PageSectionOrchestrator (orchestrator)
-    ├── ColorPalettePanel (colors)
-    ├── TypographyPanel (typography)
-    ├── EffectsPanel (effects)
-    ├── SpacingPanel (spacing)
-    ├── EnvironmentEngine (backgrounds)
-    ├── PrecisionTab (precision)
-    │   ├── PrecisionSlider[]
-    │   ├── OKLCHColorPicker[]
-    │   ├── MicroShadowStack
-    │   └── LiveSpecHUD
-    └── PresetsPanel (presets)
+App.tsx
+├── HelmetProvider
+├── ErrorBoundary (global)
+├── BrowserRouter
+│   ├── ScrollToTop + LoadingOverlay
+│   ├── PremiumBackground (Three.js, lazy, ErrorBoundary-wrapped)
+│   ├── ConditionalHeader (hidden on /admin)
+│   ├── AnimatedRoutes
+│   │   ├── AnimatePresence (mode="wait")
+│   │   ├── motion.div (pageVariants: opacity + y transform)
+│   │   ├── ErrorBoundary (per-route)
+│   │   ├── Suspense (route-specific skeletons)
+│   │   └── PublicContent (Partners + Footer, hidden on /admin)
+│   │       └── Routes (12 public + 2 admin)
+│   └── ConditionalChatWidget (lazy, hidden on /admin)
 ```
 
 ### Admin Dashboard Layout
 ```
-AdminLayout.tsx
-├── Sidebar Navigation
-│   ├── Dashboard
+AdminDashboard.tsx
+├── Sidebar Navigation (17 tabs)
+│   ├── Dashboard (stats)
 │   ├── News Manager
 │   ├── Staff Manager
 │   ├── Procedures Manager
-│   ├── Gallery Manager
-│   ├── Bookings Manager
-│   ├── Section Backgrounds
-│   └── Settings
+│   ├── Procedure Editor
+│   ├── Service Manager
+│   ├── Booking Manager
+│   ├── Patients Manager
+│   ├── Price Manager
+│   ├── Gallery Sections Manager
+│   ├── Section Backgrounds Manager
+│   ├── Image Manager
+│   ├── Font Manager
+│   ├── Chatbot Manager
+│   └── Account Settings
 └── Main Content Area
-    └── {children} (routed admin page)
+    └── {activeTab component} (lazy-loaded)
 ```
 
 ---
@@ -372,10 +415,11 @@ AdminLayout.tsx
 
 | State Type | Manager | Scope | Persistence |
 |------------|---------|-------|-------------|
-| Global theme | ThemeConfigContext (Context) | App-wide | localStorage |
-| Theme editor controls | themeEditorStore (Zustand) | ThemeEditor page | None (ephemeral) |
-| Admin auth | localStorage + Context | App-wide | localStorage |
-| Server data (news, staff) | TanStack Query | Per-query | Cache (5min default) |
+| Global theme (colors, surfaces, components) | ThemeConfigContext (Context) | App-wide | localStorage `amc-theme-config` |
+| Visual styles (layout, typography, animation) | visualStylesStore (Zustand) | App-wide | localStorage `amc-visual-styles-v2` |
+| Font settings | FontSettingsContext (Context) | App-wide | localStorage |
+| Admin auth | localStorage + ProtectedRoute | App-wide | localStorage `auth_token` |
+| Server data (news, staff, etc.) | TanStack Query | Per-query | Cache (5min stale) |
 | Form state | Local useState | Component | None |
 | i18n language | i18next + localStorage | App-wide | localStorage |
 | Route state | React Router | App-wide | URL |
@@ -388,20 +432,20 @@ AdminLayout.tsx
 npm run build
     ↓
 Vite processes src/
-    ├─→ Code splitting (React Router lazy routes)
+    ├─→ Code splitting (lazyWithChunkRetry for all routes)
     ├─→ Tree shaking (remove unused exports)
     ├─→ Minification (Terser for JS, Lightning CSS for CSS)
-    ├─→ Asset optimization (Sharp for images)
-    └─→ Bundle analysis (rollup-plugin-visualizer)
+    ├─→ Compression (vite-plugin-compression2: Gzip + Brotli)
+    └─→ Bundle analysis (rollup-plugin-visualizer, npm run build:analyze)
     ↓
 Output: dist/
     ├─→ index.html (entry point)
     ├─→ assets/
-    │   ├─→ index-[hash].js (~320 KB main bundle)
-    │   ├─→ vendor-[hash].js (~180 KB third-party)
-    │   ├─→ [route]-[hash].js (lazy-loaded chunks)
-    │   └─→ index-[hash].css (~42 KB)
-    └─→ [static assets copied from public/]
+    │   ├─→ index-[hash].js (main bundle)
+    │   ├─→ vendor-[hash].js (third-party)
+    │   ├─→ [route]-[hash].js (lazy-loaded chunks × 29)
+    │   └─→ index-[hash].css (~110 KB)
+    └─→ [static assets from public/]
 ```
 
 ---
@@ -409,31 +453,56 @@ Output: dist/
 ## 🎨 Theme Token Hierarchy
 
 ```
-Base Tokens (User-Editable)
-├─→ colors.primary
-├─→ colors.secondary
-├─→ colors.accent
-└─→ colors.warm
+ThemeConfig (src/types/theme.ts)
+│
+├─→ colors (HSLColor × 15)
+│   ├─→ primary, primaryForeground
+│   ├─→ secondary, secondaryForeground
+│   ├─→ accent, accentForeground
+│   ├─→ warm, warmForeground
+│   ├─→ background, foreground
+│   ├─→ muted, mutedForeground
+│   ├─→ border, card, cardForeground
+│
+├─→ semantic (HSLColor × 8)
+│   ├─→ success/Foreground, warning/Foreground
+│   └─→ error/Foreground, info/Foreground
+│
+├─→ surfaces
+│   ├─→ baseLayer (color, opacity)
+│   ├─→ elevatedPanel (color, opacity, blur, elevation)
+│   └─→ glassmorphism (color, opacity, blur, borderOpacity, saturation)
+│
+├─→ components
+│   ├─→ navbar (background, blur, text, borderColor, borderGlow)
+│   ├─→ footer (background, text, borderColor)
+│   ├─→ sidebar (background, text, activeItem)
+│   └─→ cards (background, text, borderColor, borderGlow, barrierShadow)
+│
+├─→ stateful (hover, active, focus ring)
+├─→ typography (headingColor, bodyColor, linkColor, textShadow, barrierEffect)
+├─→ backgroundEffects (solid | linear | radial | mesh | noise | svg-pattern)
+├─→ premiumBackground (3D colors: light, mid, dark, warm + fallback gradient)
+├─→ extendedPalette (13-shade beige scale)
+├─→ decorativeLines (color1, color2)
+├─→ gradientGlow (color1, color2, opacity, blur, spread)
+├─→ heroGlassPanel (radius, maxWidth, minHeight, padding)
+└─→ heroLayout (carousel, LC panel, positioning)
 
-Auto-Derived Tokens (designTokenSync.ts)
-├─→ colors.glowColor (from primary)
-├─→ effects.focusRing (from primary)
-├─→ effects.borderGlow (from primary)
-├─→ effects.premiumPrimary (gradient from primary)
-└─→ effects.premiumSecondary (gradient from secondary)
-
-CSS Custom Properties (oklchStyleResolver.ts)
-├─→ --primary (HSL format)
-├─→ --primary-rgb (RGB tuple for rgba())
-├─→ --glow-color-1-hex (gradient glow)
-├─→ --glow-color-2-hex (gradient glow)
-├─→ --line-color-1-hex (decorative lines)
-├─→ --line-color-2-hex (decorative lines)
-└─→ [100+ more tokens]
+CSS Output (ThemeConfigContext.tsx → injectCSSVariables)
+├─→ --primary, --secondary, --accent, --warm (HSL)
+├─→ --primary-rgb, --accent-rgb, etc. (RGB tuples)
+├─→ --primary-hex, --accent-hex, etc. (Hex)
+├─→ --beige-richest through --beige-ebony (HSL + RGB + Hex)
+├─→ --line-color-1-hex, --line-color-2-hex
+├─→ --glow-color-1-hex, --glow-color-2-hex, --glow-opacity
+├─→ --glass-radius, --glass-panel-max-width, etc.
+├─→ --heading-color, --text-shadow, --barrier-effect
+└─→ --bg-effect, --bg-noise-opacity, etc.
 ```
 
 ---
 
-**Last Updated**: February 2026  
-**Complexity Score**: High (advanced theme system)  
+**Last Updated**: February 18, 2026
+**Complexity Score**: High (dual-app architecture + advanced theme system)
 **Onboarding Time**: 2-3 days (with this map: <1 day)

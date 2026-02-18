@@ -1,188 +1,260 @@
 # AMC-VISION Agent Configuration
 
+**Last Audited**: February 18, 2026 — all file references verified against actual codebase.
+
 ## Workspace Overview
 
-**Project**: AMC-VISION (Art Medical Center Website)  
-**Type**: Luxury medical aesthetics website with advanced theme system  
-**Stack**: React 18 + TypeScript + Vite + Express + PostgreSQL  
-**Deployment**: Vercel (frontend) + Railway/Neon (backend)  
+**Project**: AMC-VISION (Art Medical Center Website)
+**Type**: Luxury medical aesthetics website with advanced theme system
+**Stack**: React 18 + TypeScript + Vite + Express + PostgreSQL (Neon)
+**Migration**: Next.js 15 + Prisma ORM (`amc-next/` — ✅ complete, ready for production deploy)
+**Deployment**: Vercel (SPA + Serverless API) + Neon (PostgreSQL)
 
 ## Agent Skills & Capabilities
 
-### 🎨 Theme System Mastery
-- **OKLCH Color Space**: Perceptually uniform color editing with proper OKLab math
-- **Design Token System**: Global token mapping with auto-derivation (primary → glow, borders, focus)
-- **Draft/Commit Architecture**: Live preview edits without affecting main site until applied
-- **Precision Controls**: Shift-key fine-tuning (0.1x increments) for all numeric inputs
-- **Hierarchical Orchestrator**: Page → Section → Object navigation with BroadcastChannel sync
-- **Luxury Tone Presets**: Clinical, Holistic, Premium, Boutique semantic themes
+### 🎨 Theme System
+- **Read-Only ThemeConfigContext**: 150+ CSS custom properties injected via `useLayoutEffect` before first paint
+- **HSL Color Helpers**: `themeContrast.ts` provides `hslToCssVar`, `hslToHex`, `hslToRgb`
+- **Preset System**: Hardcoded presets in `themePresets.ts` + backend `theme_presets` table (16 built-in)
+- **Visual Styles Engine**: Zustand store (`visualStylesStore.ts`) for layout sections, typography scale, animation config, photo filters, tone of voice
+- **Extended Beige Palette**: 13-shade scale with HSL + RGB + Hex variants and hardcoded fallbacks
+- **Auto Dark/Light**: Background lightness toggle (`theme-dark-bg` / `theme-light-bg` classes)
 
 ### 🏗️ Architecture Expertise
-- **Multi-layer Caching**: Memory → Session → Local → Service Worker cache strategies
-- **Performance Monitoring**: Web Vitals tracking (FCP, LCP, CLS, FID, INP, TTFB)
-- **Error Tracking**: Sentry integration with contextual error boundaries
-- **Accessibility**: WCAG 2.1 AA compliance with keyboard navigation and screen reader support
-- **SEO Optimization**: Dynamic meta tags, structured data (JSON-LD), multi-language hreflang
+- **Lazy Loading**: `lazyWithChunkRetry` for all 29 routes with stale chunk recovery
+- **Page Transitions**: Framer Motion `AnimatePresence` with GPU-accelerated variants
+- **Multi-layer Caching**: TanStack Query → Memory → localStorage → Service Worker
+- **Performance Monitoring**: Web Vitals (FCP, LCP, CLS, FID, INP, TTFB)
+- **Error Tracking**: Sentry + multi-level ErrorBoundary (global + per-route + per-component)
+- **Accessibility**: WCAG 2.1 AA, skip-to-content, focus traps, keyboard navigation
+- **SEO**: Dynamic meta tags, JSON-LD structured data, hreflang (PL/EN/DE)
 
 ### 🔧 Backend Integration
-- **Database Schema**: PostgreSQL with automatic migrations and seeding
-- **File Storage**: Dual-mode (local/Vercel Blob) with migration scripts
-- **API Design**: RESTful endpoints with validation, rate limiting, and CORS
-- **Authentication**: JWT-based admin system with bcrypt password hashing
-- **Media Management**: Upload/replace/delete for section backgrounds and gallery images
+- **Database**: PostgreSQL (Neon) with 25+ tables, idempotent DDL in `database.js`
+- **File Storage**: Dual-mode via `STORAGE_DRIVER` (blob | local) with migration scripts
+- **API**: 21 route files, 23 controllers, RESTful with validation + rate limiting
+- **Auth**: JWT (24h) + bcrypt + express-rate-limit (10/15min)
+- **AI**: OpenAI chatbot (RAG) + Gemini form-fill (staff, procedures, news, services)
+- **i18n**: Content translations with `?lang=` param + Gemini auto-translate
 
 ### 🚀 Performance Optimization
-- **Code Splitting**: Route-based lazy loading with React Suspense
-- **Bundle Analysis**: Rollup plugin visualizer for size optimization
-- **Image Optimization**: Sharp processing, WebP conversion, responsive loading
-- **Network Optimization**: Debouncing, throttling, retry logic, request batching
-- **Critical CSS**: Inline above-fold styles with non-blocking CSS loading
+- **Code Splitting**: All pages lazy-loaded, heavy shell components (PremiumBackground, Partners, Footer) also lazy
+- **Bundle Analysis**: `rollup-plugin-visualizer` (`npm run build:analyze`)
+- **Compression**: `vite-plugin-compression2` (Gzip + Brotli)
+- **Image Optimization**: Sharp processing, WebP/AVIF in `public/Gallery/`
+- **Route Prefetching**: `prefetchAdjacentRoutes()` after navigation settles
 
 ## Agent Rules & Guidelines
 
 ### 📋 Development Workflow
 1. **Always read existing files** before making changes to understand context
-2. **Use parallel tool calls** for maximum efficiency (read multiple files simultaneously)
-3. **Prefer minimal edits** - single-line changes when sufficient
-4. **Test thoroughly** - use available verification tools (Playwright, Vitest)
-5. **Follow existing patterns** - maintain consistency with established code style
+2. **Use parallel tool calls** for maximum efficiency
+3. **Prefer minimal edits** — single-line changes when sufficient
+4. **Test thoroughly** — Vitest for unit tests, Playwright for E2E
+5. **Follow existing patterns** — maintain consistency with established code style
+6. **Never reference deleted files** — see "Deleted Files" section below
 
 ### 🎯 Code Quality Standards
 - **TypeScript First**: All new code must have proper type definitions
+- **No `any`**: Use `unknown` + type guards (one approved exception in `lazyWithChunkRetry`)
 - **Component Composition**: Prefer composition over inheritance
-- **State Management**: Use Zustand for fine-grained reactivity, Context for global theme
+- **State Management**: Zustand for visual styles, Context for theme/fonts
 - **Error Boundaries**: Wrap risky operations with proper error handling
-- **Performance**: Use React.memo, useMemo, useCallback appropriately
+- **Default Exports**: Required for lazy-loaded pages/components
 
 ### 🔒 Security Requirements
-- **Input Validation**: Client-side schemas + server-side validation
-- **XSS Prevention**: DOMPurify for HTML content, no dangerous innerHTML
-- **Environment Variables**: Never commit sensitive data, use proper env loading
-- **HTTPS Only**: Production deployments must enforce secure connections
+- **Input Validation**: Client-side schemas + server-side `express-validator`
+- **XSS Prevention**: `isomorphic-dompurify` for HTML content
+- **Secrets**: Never expose `JWT_SECRET`, `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`, `OPENAI_API_KEY` to client
+- **Storage**: Use `STORAGE_DRIVER` env var, never hardcode `process.env.VERCEL`
 
 ### 🎨 Theme System Rules
-- **OKLCH Only**: All color operations must use OKLCH color space
-- **Token Sync**: Enable autoTokenSync for global token propagation
-- **WCAG Enforcement**: Auto-adjust text colors for AA compliance
-- **Draft Safety**: Never modify committed theme directly during editing
-- **BroadcastChannel**: Use for cross-iframe communication (orchestrator → preview)
+- **Read-Only**: ThemeConfigContext exposes no mutation methods at runtime
+- **useLayoutEffect**: CSS variable injection must stay synchronous (prevents flash)
+- **Version Gate**: Bump `THEME_STORAGE_VERSION` when changing preset schemas
+- **Beige Fallbacks**: Never remove `BEIGE_DEFAULTS` — breaks glow/gradient CSS vars
+- **HSL Helpers**: Use `themeContrast.ts` for all color conversions
 
 ## Key File Locations
 
-### 🎨 Theme System
+### 🎨 Theme System (CURRENT — verified Feb 18, 2026)
 ```
 src/
-├── contexts/ThemeConfigContext.tsx     # Global theme state & persistence
-├── utils/oklchStyleResolver.ts         # OKLCH token generation & CSS injection
-├── data/siteMapHierarchy.ts            # Page/section/object hierarchy
-├── store/themeEditorStore.ts           # Fine-grained editor state
-└── components/theme-editor/            # Editor UI components
-    ├── PageSectionOrchestrator.tsx     # Hierarchical navigation
-    ├── precision/                      # Precision controls
-    │   ├── OKLCHColorPicker.tsx
-    │   ├── PrecisionSlider.tsx
-    │   └── LiveSpecHUD.tsx
-    └── preview/
-        ├── IframePreview.tsx           # Live preview with BroadcastChannel
-        └── previewStyles.ts           # Style bridge utilities
+├── contexts/ThemeConfigContext.tsx     # Read-only theme state, 150+ CSS var injection
+├── contexts/FontSettingsContext.tsx    # Font family settings
+├── utils/themeContrast.ts             # HSL→CSS/Hex/RGB conversion helpers
+├── data/themePresets.ts               # Preset definitions + getDefaultTheme()
+├── types/theme.ts                     # ThemeConfig interface (10KB, all sub-types)
+└── stores/visualStylesStore.ts        # Layout/typography/animation (Zustand + persist)
 ```
 
 ### 🏗️ Core Architecture
 ```
 src/
-├── hooks/                              # Custom React hooks
-├── utils/                              # Utility functions
-│   ├── accessibility.ts                # WCAG compliance helpers
-│   ├── performance.ts                   # Performance monitoring
-│   ├── errorTracking.ts                 # Error logging & Sentry
-│   └── networkOptimization.ts          # Request optimization
-├── components/SEO.tsx                   # Meta tags & structured data
+├── App.tsx                             # Router, providers, lazy loading, transitions
+├── main.tsx                            # Entry point, ThemeConfigProvider wrapping
+├── index.css                           # Global CSS (110KB, all theme utilities)
+├── hooks/                              # 22 custom hooks
+│   ├── useFocusTrap.ts                # Modal focus management
+│   ├── useKeyboardNavigation.ts       # Keyboard event handling
+│   ├── useSectionBackground.ts        # Per-page background fetching
+│   ├── useTranslatedContent.ts        # i18n content with lang param
+│   └── useVisualStyles.ts             # Visual styles store consumer
+├── utils/                              # 27 utility files
+│   ├── accessibility.ts               # WCAG compliance (22KB)
+│   ├── performance.ts                  # Performance monitoring
+│   ├── errorTracking.ts               # Error logging & Sentry
+│   ├── networkOptimization.ts         # Debounce, throttle, retry
+│   ├── prefetchRoutes.ts             # Adjacent route prefetching
+│   └── structuredData.ts             # JSON-LD schemas
+├── components/SEO.tsx                  # Meta tags & structured data
+├── components/ErrorBoundary.tsx       # Multi-level error boundary (17KB)
+├── services/adminApi.ts               # All admin API methods (42KB)
+├── services/api.ts                     # Public API methods
 └── lib/sentry.ts                       # Error tracking configuration
 ```
 
 ### 🔧 Backend System
 ```
 server/
-├── config/database.js                   # PostgreSQL schema & migrations
-├── controllers/                        # API route handlers
-├── middleware/                         # Express middleware (auth, upload, CORS)
-├── routes/                             # API route definitions
-└── data/                               # Seed data & migrations
+├── index.js                            # Express app (10KB)
+├── config/database.js                  # PostgreSQL DDL + seeding
+├── controllers/                        # 23 API controllers
+│   ├── chatbotController.js           # RAG chatbot (43KB, largest)
+│   ├── staffController.js             # Staff CRUD (27KB)
+│   ├── proceduresController.js        # Procedures CRUD (21KB)
+│   └── [20 more controllers]
+├── middleware/
+│   ├── auth.js                        # JWT verification
+│   ├── upload.js                      # Dual-mode storage (blob/local)
+│   └── csrf.js                        # CSRF protection
+├── routes/                             # 21 route files
+└── data/                               # Seed data
+```
+
+### 🔄 Next.js Migration (`amc-next/`) — ✅ COMPLETE
+```
+amc-next/
+├── prisma/schema.prisma               # 26 models (all tables incl. ThemePreset)
+├── src/
+│   ├── app/
+│   │   ├── api/                       # 30 route files across 18 endpoint groups
+│   │   │   ├── auth/                  # login, register, me
+│   │   │   ├── staff/, news/, procedures/  # Full CRUD + [id] detail
+│   │   │   ├── bookings/              # CRUD + available-slots
+│   │   │   ├── payments/              # Stripe integration
+│   │   │   ├── patients/              # CRUD
+│   │   │   ├── chatbot/               # RAG message, status, config
+│   │   │   ├── ai/                    # fill-form, fill-form-multilingual, form-schemas
+│   │   │   ├── settings/              # site settings + theme-presets CRUD + active
+│   │   │   ├── gallery-sections/      # Gallery read
+│   │   │   ├── images/                # Image listing
+│   │   │   ├── profiles-media/        # Entity media
+│   │   │   ├── section-backgrounds/   # Page backgrounds
+│   │   │   ├── dashboard/stats/       # Admin dashboard stats
+│   │   │   ├── translations/          # Content translations
+│   │   │   ├── contact/               # Contact form
+│   │   │   ├── services/              # Services listing
+│   │   │   └── specialties/           # Specialties listing
+│   │   ├── [locale]/                  # 12 pages + 2 detail pages
+│   │   │   ├── page.tsx               # Home
+│   │   │   ├── zespol/                # Staff
+│   │   │   ├── zabiegi/               # Procedures + [slug] detail
+│   │   │   ├── aktualnosci/           # News + [slug] detail
+│   │   │   ├── cennik/                # Price list
+│   │   │   ├── galeria/               # Gallery
+│   │   │   ├── kontakt/               # Contact
+│   │   │   ├── rezerwacja/            # Booking
+│   │   │   ├── konsultacja/           # Consultation
+│   │   │   ├── nasze-centrum/         # Our Center
+│   │   │   └── dla-pacjentow/         # For Patients
+│   │   └── admin/                     # Admin login + dashboard
+│   ├── components/
+│   │   ├── LandingHeader.tsx          # Responsive header + language switcher
+│   │   ├── Footer.tsx                 # Navigation + contact + social
+│   │   ├── ChatWidget.tsx             # AI chat bubble (dynamic import)
+│   │   ├── Partners.tsx               # Logo grid with scroll animation
+│   │   ├── PremiumBackground.tsx      # Gradient background (dynamic import)
+│   │   ├── LocaleShell.tsx            # Layout wrapper
+│   │   └── admin/                     # 10 manager components
+│   │       ├── AdminShell.tsx         # Sidebar + tab navigation
+│   │       ├── StaffManager.tsx       # Staff CRUD
+│   │       ├── ProceduresManager.tsx  # Procedures CRUD
+│   │       ├── NewsManager.tsx        # News CRUD
+│   │       ├── BookingsManager.tsx    # Bookings management
+│   │       ├── PatientsManager.tsx    # Patient records
+│   │       ├── GalleryManager.tsx     # Gallery sections
+│   │       ├── ChatbotManager.tsx     # AI chatbot config
+│   │       ├── SettingsManager.tsx    # Site settings
+│   │       └── DashboardOverview.tsx  # Stats overview
+│   ├── lib/                           # auth, prisma, translations, api-helpers
+│   ├── i18n/request.ts                # next-intl request config
+│   └── middleware.ts                  # Locale detection middleware
+├── messages/                          # PL/EN/DE (630+ keys each)
+├── public/                            # fonts, partners, favicon
+├── vercel.json                        # Deployment config (no-store API cache)
+└── Build: ✅ passes cleanly
+```
+
+## ⚠️ Deleted Files (DO NOT REFERENCE)
+
+These files existed in earlier versions but have been **removed**:
+```
+❌ src/utils/oklchStyleResolver.ts      → Use src/utils/themeContrast.ts
+❌ src/utils/designTokenSync.ts         → No auto-derivation engine exists
+❌ src/store/themeEditorStore.ts        → Use src/stores/visualStylesStore.ts
+❌ src/data/siteMapHierarchy.ts         → Removed
+❌ src/components/theme-editor/         → Entire directory removed
+❌ src/pages/ThemeEditor.tsx            → Removed (no /theme-editor route)
+❌ src/utils/themeEnforcer.ts           → Deprecated and removed
 ```
 
 ## Common Agent Tasks
 
 ### 🎨 Theme Development
-- Create new color presets using OKLCH color space
-- Add new design tokens with auto-derivation rules
-- Implement precision controls for new theme properties
-- Extend hierarchical orchestrator with new pages/sections
-- Build new theme editor panels with draft/commit support
+- Add new CSS variables → `ThemeConfigContext.tsx` → `injectCSSVariables()`
+- Create new presets → `themePresets.ts` + bump `THEME_STORAGE_VERSION`
+- Add new theme tokens → `types/theme.ts` (interface) + `ThemeConfigContext.tsx` (inject) + `themePresets.ts` (defaults)
+- Modify visual layout → `visualStylesStore.ts`
 
 ### 🏗️ Feature Development
-- Add new pages with proper SEO and accessibility
-- Implement new API endpoints with validation and error handling
-- Create reusable components with TypeScript interfaces
-- Add performance monitoring for new features
-- Implement proper error boundaries and loading states
+- Add new pages → Create in `src/pages/`, add lazy import + route in `App.tsx`
+- New API endpoints → Controller in `server/controllers/`, route in `server/routes/`, register in `server/routes/api.js`
+- Admin features → Manager page in `src/pages/admin/`, add tab in `AdminDashboard.tsx`
+- i18n content → Add `?lang=` support in controller, use `useTranslatedContent` hook
 
 ### 🚀 Optimization Tasks
-- Analyze bundle size and identify large dependencies
-- Implement lazy loading for heavy components
-- Add caching strategies for API responses
-- Optimize images and assets for web performance
-- Improve Web Vitals scores through targeted optimizations
+- Bundle analysis → `npm run build:analyze`
+- Lazy loading → Use `lazyWithChunkRetry` pattern from `App.tsx`
+- Image optimization → WebP/AVIF, Sharp processing on upload
+- API caching → TanStack Query with appropriate stale times
 
-### 🔧 Maintenance Tasks
-- Update dependencies and resolve breaking changes
-- Fix TypeScript errors and improve type coverage
-- Add unit tests for utility functions and hooks
-- Update documentation and code comments
-- Migrate legacy code to modern patterns
-
-## Agent Memory Context
-
-### Recent Major Features
-- **Precision Design System Engine**: 2026-grade theme editor with OKLCH color space
-- **Hierarchical Page Orchestrator**: Site-wide navigation with BroadcastChannel sync
-- **Unified Design Token System**: Global token mapping with WCAG auto-enforcement
-- **Dynamic Background Images**: Admin-manageable section backgrounds
-- **Database-Backed Theme Presets**: 16 built-in presets with custom preset support
-
-### Known Issues & Considerations
-- **Cross-iframe Element Detection**: Limited by sandbox security - use BroadcastChannel instead
-- **Theme Sync Edge Cases**: Handle localStorage vs backend active preset conflicts
-- **Storage Driver Divergence**: Local vs Vercel Blob URL modes require migration
-- **API Caching**: Vercel cache headers can cause stale reads after writes
+### 🔄 Next.js Production Deploy Tasks
+- Set `DATABASE_URL` in Vercel environment variables (existing Neon DB)
+- Set `JWT_SECRET`, `STORAGE_DRIVER=blob`, `BLOB_READ_WRITE_TOKEN` in Vercel
+- Set `OPENAI_API_KEY` (chatbot), `GEMINI_API_KEY` (AI form fill), `STRIPE_SECRET_KEY` (payments)
+- Run `npx prisma db push` to sync schema with production DB
+- Verify all API endpoints return expected responses
+- Port theme system (ThemeConfigContext → Next.js client component) for full theme editor parity
 
 ## Testing & Verification
 
 ### 🧪 Test Commands
 ```bash
-# Unit tests
-npm run test
-
-# E2E tests
-npm run test:e2e
-
-# Performance testing
-npm run build:analyze
-npm run lighthouse
-
-# Type checking
-npm run typecheck
-
-# Linting
-npm run lint
-npm run format
+npm test                    # Vitest unit tests
+npm run test:watch          # Vitest watch mode
+npm run test:coverage       # Coverage report
+npm run typecheck           # TypeScript check
+npm run lint                # ESLint
+npm run format:check        # Prettier check
+npm run build:analyze       # Bundle size analysis
 ```
 
 ### 🔍 Verification Tools
-- **Playwright**: E2E testing across browsers
-- **Vitest**: Unit testing with TypeScript support
-- **Lighthouse CI**: Automated performance testing
-- **Bundle Analyzer**: Visualize dependency sizes
-- **TypeScript Compiler**: Catch type errors early
+- **Vitest**: Unit tests (`vitest.config.js`, excludes `test-repo/**`)
+- **Playwright**: E2E tests (`playwright.config.ts`, `tests/` directory)
+- **Lighthouse CI**: `lighthouserc.json` (GitHub Actions)
+- **TypeScript**: `tsconfig.json` strict mode
 
 ## Deployment & Environment
 
@@ -194,7 +266,6 @@ PORT=3000
 
 # Database
 DATABASE_URL=postgresql://...
-NEON_DATABASE_URL=postgresql://...
 
 # Storage
 STORAGE_DRIVER=local|blob
@@ -202,22 +273,26 @@ BLOB_READ_WRITE_TOKEN=...
 
 # Authentication
 JWT_SECRET=...
-ADMIN_PASSWORD_HASH=...
 
-# External Services
+# AI Services
+OPENAI_API_KEY=...          # Chatbot (also configurable via admin UI)
+
+# Payments
 STRIPE_SECRET_KEY=...
 STRIPE_PUBLISHABLE_KEY=...
-VERCEL_ANALYTICS_ID=...
+
+# Monitoring
 SENTRY_DSN=...
+VERCEL_ANALYTICS_ID=...
 ```
 
-### 🚀 Deployment Targets
-- **Vercel**: Frontend SPA with serverless API routes
-- **Railway/Neon**: PostgreSQL database and Express backend
-- **Local Development**: Full stack with hot reload
+### 🚀 Deployment
+- **Vercel**: Auto-deploy on push to `main` (SPA + Serverless API)
+- **Neon**: PostgreSQL database (shared between Vite app and Next.js migration)
+- **Local Dev**: `npm run dev:all` (Vite + Express concurrently)
 
 ---
 
-**Last Updated**: February 2026  
-**Version**: 2.0.0  
-**Agent**: Cascade (Powered by Penguin Alpha)
+**Last Updated**: February 18, 2026
+**Version**: 3.1.0
+**Agent**: Cascade

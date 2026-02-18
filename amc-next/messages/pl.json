@@ -48,6 +48,7 @@
         "about": {
             "tag": "O Klinice",
             "title": "Art Medical Center",
+            "description": "Odkryj najwyższy standard opieki medycznej w naszym nowoczesnym centrum chirurgii plastycznej i medycyny estetycznej.",
             "paragraph1": "Zapraszamy do AMC Art Medical Center – prywatnego centrum medycznego, które w całości zostało zaprojektowane i wykonane zgodnie z najnowszymi standardami szpitalnymi oraz międzynarodowymi standardami bezpieczeństwa.",
             "paragraph2": "Centrum Chirurgii Plastycznej - AMC ART MEDICAL CENTER w Szczecinie prowadzone przez dr n. med. Artura Śliwińskiego. Konsultant w zakresie chirurgii plastycznej i rekonstrukcyjnej w Zachodniopomorskim Centrum Onkologii w Szczecinie."
         },
@@ -623,5 +624,15 @@
             "contact": "Kontakt",
             "backHome": "Wróć na stronę główną"
         }
+    },
+    "errors": {
+        "notFound": "Nie znaleziono strony",
+        "serverError": "Wystąpił błąd serwera"
+    },
+    "procedures": {
+        "requirements": "Wymagania przed zabiegiem",
+        "steps": "Etapy zabiegu",
+        "duration": "Czas trwania",
+        "price": "Cena"
     }
 }

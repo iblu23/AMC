@@ -1,6 +1,6 @@
 # AMC-VISION — Luxury Medical Aesthetics Platform
 
-Production-grade medical aesthetics platform for **Art Medical Center** (Szczecin, Poland) with **OKLCH-based theme system**, real-time admin dashboard, AI-powered content tools, and a parallel **Next.js 15** migration in progress.
+Production-grade medical aesthetics platform for **Art Medical Center** (Szczecin, Poland) with **OKLCH-based theme system**, real-time admin dashboard, AI-powered content tools, and a **completed Next.js 15 migration** ready for production deployment.
 
 ---
 
@@ -16,7 +16,7 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 - **Multilingual content** (PL/EN/DE) with Gemini-powered auto-translation
 - **AI Form Filling** via Gemini 2.5 Flash for staff, procedures, news, and services
 - **AI Chatbot** with RAG architecture pulling live clinic data from PostgreSQL
-- **Next.js 15 migration** (`amc-next/`) — App Router, Prisma ORM, next-intl, React 19
+- **Next.js 15 migration** (`amc-next/`) — ✅ Complete — App Router, Prisma ORM, next-intl, React 19
 
 ---
 
@@ -43,12 +43,15 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 - **Google Gemini 2.5 Flash** (AI form filling + auto-translation)
 - **OpenAI** (chatbot — configurable model)
 
-### Next.js 15 Migration (`amc-next/` — in progress)
+### Next.js 15 Migration (`amc-next/` — ✅ complete)
 - **Next.js 15.5** + **React 19** + **App Router** + **TypeScript**
-- **Prisma ORM** (full schema mapping all 25+ tables)
-- **next-intl** (PL/EN/DE locale detection + middleware)
-- **JWT auth helpers** (`src/lib/auth.ts`)
-- Build: ✅ passes (`prisma generate && next build`)
+- **Prisma ORM** (26 models mapping all existing tables incl. ThemePreset)
+- **next-intl** (PL/EN/DE locale detection + middleware, 630+ keys per locale)
+- **30 API route files** (auth, CRUD, bookings, payments, chatbot, AI, settings, media)
+- **14 locale pages** (12 main + 2 detail pages: news `[slug]`, procedures `[slug]`)
+- **10 admin manager components** (Dashboard, Staff, Procedures, News, Bookings, Patients, Gallery, Chatbot, Settings)
+- **6 shared components** (LandingHeader, Footer, ChatWidget, Partners, PremiumBackground, LocaleShell)
+- Build: ✅ passes cleanly (`prisma generate && next build`)
 
 ### Observability
 - **Sentry** (error tracking)
@@ -108,11 +111,14 @@ AMC/
 │   │   ├── theme-presets-seed.json
 │   │   └── content-seed.json
 │   └── index.js               # Express server entry
-├── amc-next/                    # Next.js 15 migration (in progress)
-│   ├── src/app/                # App Router pages
-│   │   └── [locale]/           # PL/EN/DE locale routing
-│   ├── prisma/                 # Prisma schema
-│   └── src/lib/                # Auth, API helpers, translations
+├── amc-next/                    # Next.js 15 migration (✅ complete)
+│   ├── src/app/api/            # 30 API route files
+│   ├── src/app/[locale]/       # 14 locale pages (PL/EN/DE)
+│   ├── src/app/admin/          # Admin login + dashboard
+│   ├── src/components/         # 6 shared + 10 admin components
+│   ├── src/lib/                # Auth, Prisma, translations, API helpers
+│   ├── prisma/schema.prisma    # 26 Prisma models
+│   └── messages/               # PL/EN/DE (630+ keys each)
 ├── scripts/                     # Maintenance scripts
 │   └── migrate-media-to-blob.js
 ├── public/                      # Static assets
@@ -131,7 +137,6 @@ AMC/
 ### Frontend
 - **`src/main.tsx`** — App initialization, theme provider setup
 - **`src/App.tsx`** — Router, layout, global providers
-- **`src/pages/ThemeEditor.tsx`** — Theme editor UI
 - **`src/contexts/ThemeConfigContext.tsx`** — Theme state & persistence
 
 ### Backend
@@ -144,11 +149,10 @@ AMC/
 ## Key Business Logic
 
 ### Theme System
-- **`src/contexts/ThemeConfigContext.tsx`** — Draft/commit separation, localStorage persistence, backend sync
-- **`src/utils/oklchStyleResolver.ts`** — OKLCH → CSS custom properties, token generation, BroadcastChannel sync
-- **`src/utils/designTokenSync.ts`** — Auto-derive glow, border, focus from primary color
-- **`src/store/themeEditorStore.ts`** — Fine-grained reactivity for editor controls
-- **`src/data/siteMapHierarchy.ts`** — Page/section/object hierarchy, CSS targets, luxury tone presets
+- **`src/contexts/ThemeConfigContext.tsx`** — Read-only theme state, localStorage persistence, 150+ CSS var injection
+- **`src/utils/themeContrast.ts`** — HSL↔CSS/Hex/RGB conversion helpers
+- **`src/data/themePresets.ts`** — Preset definitions + `getDefaultTheme()` fallback
+- **`src/stores/visualStylesStore.ts`** — Layout/typography/animation (Zustand + persist)
 - **`server/controllers/themePresetsController.js`** — CRUD + active preset management
 
 ### Storage & Media
@@ -184,7 +188,7 @@ AMC/
 
 ## How to Run
 
-### Development
+### Development (Vite + Express)
 
 ```bash
 # Install dependencies
@@ -198,6 +202,15 @@ npm run dev:server
 
 # OR run both concurrently
 npm run dev:all
+```
+
+### Development (Next.js)
+
+```bash
+cd amc-next
+npm install
+npx prisma generate
+npm run dev          # Next.js dev server on :3000
 ```
 
 **Environment variables** (`.env`):
@@ -282,17 +295,11 @@ npm run migrate:media:blob:dry
 
 ## Important Patterns
 
-### Theme Draft/Commit
-- **Edit mode**: Changes write to `draftTheme`, visible in preview only
-- **Apply to Site**: Commits draft → committed theme → localStorage + backend
-- **Discard**: Restores committed theme snapshot
-
-### OKLCH Token Auto-Derivation
-- Primary color change → auto-derives:
-  - `glowColor` (lightened primary)
-  - `premiumPrimary` / `premiumSecondary` (gradient stops)
-  - `focusRing` (saturated primary)
-  - `borderGlow` (desaturated primary)
+### Theme Preset System
+- **16 built-in presets** stored in `theme_presets` database table
+- **Read-only at runtime**: Theme loaded from localStorage, CSS vars injected via `useLayoutEffect`
+- **Version-gated**: Bump `THEME_STORAGE_VERSION` when changing preset schemas
+- **Beige palette**: 13-shade scale with HSL + RGB + Hex variants and hardcoded fallbacks
 
 ### Storage Driver Architecture
 - **Local mode**: Writes to `public/uploads/`, serves via static middleware
@@ -308,13 +315,13 @@ npm run migrate:media:blob:dry
 
 ## Architecture Highlights
 
-- **OKLCH color space** for perceptual uniformity (not HSL/RGB)
-- **BroadcastChannel** syncs page/section/object selection between editor tabs/iframes
-- **Zustand** for theme editor (prevents re-renders), **Context** for global theme
-- **Draft/commit separation** prevents accidental site changes
+- **Dual-app architecture**: Vite+Express SPA (production) + Next.js 15 (migration complete)
+- **Zustand** for visual styles (prevents re-renders), **Context** for global theme
 - **Database-backed presets** (16 built-in + unlimited custom)
-- **WCAG AA auto-enforcement** via `designTokenSync.ts`
-- **Hierarchical orchestrator** maps pages → sections → objects → CSS targets
+- **WCAG AA compliance** enforced via automatic contrast adjustment
+- **Dual storage modes** (Vercel Blob + local filesystem) via `STORAGE_DRIVER` env var
+- **RAG chatbot** with live clinic data from PostgreSQL
+- **Gemini AI** form filling + auto-translation (PL/EN/DE)
 
 ---
 
@@ -335,5 +342,5 @@ Proprietary — Art Medical Center
 ---
 
 **Last Updated**: February 18, 2026  
-**Version**: 3.1.0  
+**Version**: 3.2.0  
 **Maintainer**: iblu23

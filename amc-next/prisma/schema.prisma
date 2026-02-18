@@ -481,6 +481,20 @@ model ProfilesMedia {
   @@map("profiles_media")
 }
 
+model ThemePreset {
+  id          Int       @id @default(autoincrement()) @map("preset_id")
+  name        String
+  description String?
+  version     String    @default("1.0")
+  configJson  String    @map("config_json")
+  isBuiltin   Int       @default(0) @map("is_builtin")
+  orderIndex  Int       @default(0) @map("order_index")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")
+
+  @@map("theme_presets")
+}
+
 model ContentTranslation {
   id             Int       @id @default(autoincrement())
   entityType     String    @map("entity_type")

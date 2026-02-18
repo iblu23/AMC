@@ -48,6 +48,7 @@
         "about": {
             "tag": "Über die Klinik",
             "title": "Art Medical Center",
+            "description": "Entdecken Sie den höchsten Standard der medizinischen Versorgung in unserem modernen Zentrum für plastische Chirurgie und ästhetische Medizin.",
             "paragraph1": "Willkommen im AMC Art Medical Center – einem privaten medizinischen Zentrum, das nach neuesten Krankenhausstandards und internationalen Sicherheitsrichtlinien entworfen wurde.",
             "paragraph2": "Das Zentrum für Plastische Chirurgie AMC ART MEDICAL CENTER in Stettin wird von Dr. Artur Śliwiński geleitet, Fachberater für plastische und rekonstruktive Chirurgie am Westpommerschen Onkologiezentrum."
         },
@@ -614,5 +615,15 @@
             "contact": "Kontakt",
             "backHome": "Zurück zur Startseite"
         }
+    },
+    "errors": {
+        "notFound": "Seite nicht gefunden",
+        "serverError": "Ein Serverfehler ist aufgetreten"
+    },
+    "procedures": {
+        "requirements": "Voraussetzungen vor dem Eingriff",
+        "steps": "Behandlungsschritte",
+        "duration": "Dauer",
+        "price": "Preis"
     }
 }
