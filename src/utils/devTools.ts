@@ -40,19 +40,7 @@ class DevToolsManager {
     private setupReactDevTools() {
         if (!this.config.enableReactDevTools) return;
 
-        // Enhanced React DevTools setup (runtime import to avoid Rollup resolution in prod)
-        // eslint-disable-next-line no-new-func
-        const importDevTools = new Function('specifier', 'return import(specifier)');
-        importDevTools('react-devtools')
-            .then((devtools: any) => {
-                if (devtools.default?.connect) {
-                    devtools.default.connect();
-                    console.log('🔧 React DevTools connected');
-                }
-            })
-            .catch(() => {
-                // react-devtools not available in production — expected
-            });
+        // React DevTools is available via browser extension — no standalone package needed
 
         // Add React component names to DOM for easier debugging
         if (this.config.enableComponentHighlighting) {
