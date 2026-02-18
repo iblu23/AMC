@@ -4,6 +4,7 @@ import News from '../components/News';
 import FeaturedGallery from '../components/FeaturedGallery';
 import AboutSection from '../components/AboutSection';
 import FeaturedProcedures from '../components/FeaturedProcedures';
+import Testimonials from '../components/Testimonials';
 import { SEO } from '../components/SEO';
 import {
     buildMedicalClinicSchema,
@@ -73,6 +74,7 @@ const Home = () => {
             <div data-bp="news" style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}>
                 <News />
             </div>
+            <Testimonials />
         </div>
     );
 };
