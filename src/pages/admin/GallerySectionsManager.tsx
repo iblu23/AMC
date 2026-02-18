@@ -353,23 +353,60 @@ export default function GallerySectionsManager() {
             {/* Section Background Images */}
             <SectionBackgroundsManager />
 
-            {/* Home Page Team Section */}
-            {sections.filter(s => s.section_key === 'home_team').map((section) => (
-                <div key={section.section_key} className="space-y-4">
-                    <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
-                        <h3 className="text-lg font-semibold text-purple-900 mb-1">
-                            Zdjęcia Zespołu na Stronie Głównej
-                        </h3>
-                        <p className="text-sm text-purple-700">
-                            Te zdjęcia wyświetlają się w karuzeli na stronie głównej (sekcja "Nasz Zespół")
-                        </p>
-                    </div>
-                    <SectionEditor
-                        section={section}
-                        onRefresh={loadSections}
-                    />
+            {/* Page-Specific Gallery Sections */}
+            <div className="space-y-6">
+                <div className="border-b pb-2">
+                    <h3 className="text-lg font-semibold text-gray-900">Galerie przypisane do stron</h3>
+                    <p className="text-sm text-gray-500 mt-1">
+                        Zdjęcia wyświetlane na konkretnych stronach serwisu
+                    </p>
                 </div>
-            ))}
+
+                {/* Home Page Team Section */}
+                {sections.filter(s => s.section_key === 'home_team').map((section) => (
+                    <div key={section.section_key} className="space-y-4">
+                        <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                            <h3 className="text-lg font-semibold text-purple-900 mb-1">
+                                Zdjęcia Zespołu na Stronie Głównej
+                            </h3>
+                            <p className="text-sm text-purple-700">
+                                Te zdjęcia wyświetlają się w karuzeli na stronie głównej (sekcja &quot;Nasz Zespół&quot;)
+                            </p>
+                        </div>
+                        <SectionEditor section={section} onRefresh={loadSections} />
+                    </div>
+                ))}
+
+                {/* Home Page Featured Gallery */}
+                {sections.filter(s => s.section_key === 'home_featured').map((section) => (
+                    <div key={section.section_key} className="space-y-4">
+                        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                            <h3 className="text-lg font-semibold text-indigo-900 mb-1">
+                                Wyróżniona Galeria — Strona Główna
+                            </h3>
+                            <p className="text-sm text-indigo-700">
+                                Interaktywna galeria zdjęć wyświetlana obok sekcji &quot;O nas&quot; na stronie głównej
+                            </p>
+                        </div>
+                        <SectionEditor section={section} onRefresh={loadSections} />
+                    </div>
+                ))}
+
+                {/* Our Center Gallery */}
+                {sections.filter(s => s.section_key === 'our_center').map((section) => (
+                    <div key={section.section_key} className="space-y-4">
+                        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                            <h3 className="text-lg font-semibold text-emerald-900 mb-1">
+                                Galeria — Nasze Centrum
+                            </h3>
+                            <p className="text-sm text-emerald-700">
+                                Zdjęcia prezentowane na stronie &quot;Nasze Centrum&quot; w sekcji technologii
+                            </p>
+                        </div>
+                        <SectionEditor section={section} onRefresh={loadSections} />
+                    </div>
+                ))}
+            </div>
 
             {/* Gallery Page Sections */}
             <div className="space-y-6">
@@ -380,7 +417,7 @@ export default function GallerySectionsManager() {
                     </p>
                 </div>
                 <div className="space-y-4">
-                    {sections.filter(s => s.section_key !== 'home_team').map((section) => (
+                    {sections.filter(s => !['home_team', 'home_featured', 'our_center'].includes(s.section_key)).map((section) => (
                         <SectionEditor
                             key={section.section_key}
                             section={section}

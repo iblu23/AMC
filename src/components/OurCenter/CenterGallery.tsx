@@ -1,15 +1,17 @@
 import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useGallery } from '../../hooks/useGallery';
-import { getImageUrl } from '../../services/galleryApi';
+import { useSectionPhotos } from '../../hooks/useGallerySections';
 import { GlassPanel } from '../shared/GlassPanel';
 
 const CenterGallery = () => {
-    const { images, loading } = useGallery();
+    const { photos, loading } = useSectionPhotos('our_center');
 
     const galleryImageUrls = useMemo(() => {
-        return images.map((img) => getImageUrl(img.url));
-    }, [images]);
+        return photos.map((photo) => {
+            const url = photo.url;
+            return url.startsWith('/') || url.startsWith('http') ? url : `/${url}`;
+        });
+    }, [photos]);
 
     const [currentSet, setCurrentSet] = useState([0, 1, 2, 3]);
 

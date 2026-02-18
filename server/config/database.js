@@ -618,8 +618,30 @@ export async function initializeDatabase() {
                 'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
                 ['interiors', 'Wnętrza AMC', 'Wnętrza Art Medical Center', 3]
             );
+            await client.query(
+                'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
+                ['home_featured', 'Galeria (Strona główna)', 'Wyróżniona galeria zdjęć na stronie głównej', 4]
+            );
+            await client.query(
+                'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
+                ['our_center', 'Galeria (Nasze Centrum)', 'Zdjęcia prezentowane na stronie Nasze Centrum', 5]
+            );
             console.log('Default gallery sections seeded');
         }
+
+        // Ensure home_featured and our_center sections exist (idempotent for existing DBs)
+        await client.query(
+            `INSERT INTO gallery_sections (section_key, title, description, order_index, is_active)
+             VALUES ($1, $2, $3, $4, 1)
+             ON CONFLICT (section_key) DO NOTHING`,
+            ['home_featured', 'Galeria (Strona główna)', 'Wyróżniona galeria zdjęć na stronie głównej', 4]
+        );
+        await client.query(
+            `INSERT INTO gallery_sections (section_key, title, description, order_index, is_active)
+             VALUES ($1, $2, $3, $4, 1)
+             ON CONFLICT (section_key) DO NOTHING`,
+            ['our_center', 'Galeria (Nasze Centrum)', 'Zdjęcia prezentowane na stronie Nasze Centrum', 5]
+        );
 
         // Seed default specialties if empty
         const specialtiesCount = (await client.query('SELECT COUNT(*) as count FROM specialties'))
