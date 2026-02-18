@@ -19,6 +19,7 @@
  */
 
 import { parseArgs } from 'node:util';
+import { Analytics } from "@vercel/analytics/next";
 
 const {
     values: { 'dry-run': dryRun, url: cliUrl },

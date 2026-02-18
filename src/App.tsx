@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import LandingHeader from './components/LandingHeader';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import LoadingOverlay from './components/LoadingOverlay';
@@ -291,6 +293,8 @@ function App() {
                         <Suspense fallback={null}>
                             <ConditionalChatWidget />
                         </Suspense>
+                        <Analytics />
+                        <SpeedInsights />
                     </div>
                 </BrowserRouter>
             </ErrorBoundary>

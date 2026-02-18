@@ -143,7 +143,7 @@ const Testimonials = () => {
                     />
 
                     {/* Layer 2: Gradient border */}
-                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                    <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-20 group-hover:opacity-50 transition-all duration-300" />
 
                     {/* Layer 3: Main panel */}
                     <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">

@@ -45,6 +45,7 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 - **Stripe** (payments)
 - **Google Gemini 2.5 Flash** (AI form filling + auto-translation)
 - **OpenAI** (chatbot — configurable model)
+- **Vercel Analytics** (page views, performance metrics, user insights)
 
 ### Next.js 15 Migration (`amc-next/` — ✅ complete)
 - **Next.js 15.5** + **React 19** + **App Router** + **TypeScript**
