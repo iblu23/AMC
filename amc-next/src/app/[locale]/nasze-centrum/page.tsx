@@ -1,9 +1,35 @@
-'use client';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 
-import { useTranslations } from 'next-intl';
+export const revalidate = 86400;
 
-export default function OurCenterPage() {
-    const t = useTranslations();
+interface Props {
+    params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale });
+
+    return {
+        title: t('home.about.title'),
+        description:
+            'Poznaj Art Medical Center w Szczecinie — luksusowa klinika medycyny estetycznej. Nasza misja, doświadczenie, technologia i komfort.',
+        alternates: {
+            canonical: `/${locale}/nasze-centrum`,
+            languages: {
+                pl: '/pl/nasze-centrum',
+                en: '/en/nasze-centrum',
+                de: '/de/nasze-centrum',
+            },
+        },
+    };
+}
+
+export default async function OurCenterPage({ params }: Props) {
+    const { locale } = await params;
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale });
 
     return (
         <main className="relative z-10 py-20">

@@ -1,11 +1,49 @@
-'use client';
-
-import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import TestimonialCarousel from '@/components/TestimonialCarousel';
 
-export default function HomePage() {
-    const t = useTranslations();
+export const revalidate = 3600;
+
+interface Props {
+    params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale });
+
+    const localeMap: Record<string, string> = { pl: 'pl_PL', en: 'en_US', de: 'de_DE' };
+
+    return {
+        title: t('hero.tagline') + ' — Art Medical Center',
+        description: t('hero.description'),
+        alternates: {
+            canonical: `/${locale}`,
+            languages: { pl: '/pl', en: '/en', de: '/de' },
+        },
+        openGraph: {
+            title: 'Art Medical Center — ' + t('hero.tagline'),
+            description: t('hero.description'),
+            locale: localeMap[locale] || 'pl_PL',
+        },
+    };
+}
+
+export default async function HomePage({ params }: Props) {
+    const { locale } = await params;
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale });
+
+    const specialties = [
+        { key: 'aestheticMedicine', icon: '✨' },
+        { key: 'cosmeticSurgery', icon: '🏥' },
+        { key: 'generalSurgery', icon: '⚕️' },
+        { key: 'orthopedics', icon: '🦴' },
+        { key: 'aestheticGynecology', icon: '🌸' },
+        { key: 'laryngology', icon: '👂' },
+    ];
 
     return (
         <main className="relative z-10">
@@ -53,14 +91,7 @@ export default function HomePage() {
                         </p>
                     </div>
                     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
-                        {[
-                            { key: 'aestheticMedicine', icon: '✨' },
-                            { key: 'cosmeticSurgery', icon: '🏥' },
-                            { key: 'generalSurgery', icon: '⚕️' },
-                            { key: 'orthopedics', icon: '🦴' },
-                            { key: 'aestheticGynecology', icon: '🌸' },
-                            { key: 'laryngology', icon: '👂' },
-                        ].map((specialty) => (
+                        {specialties.map((specialty) => (
                             <div
                                 key={specialty.key}
                                 className="panel-glass-hover rounded-2xl p-6 text-center border border-border/30"
@@ -75,8 +106,20 @@ export default function HomePage() {
                 </div>
             </section>
 
-            {/* Testimonials Section */}
-            <TestimonialCarousel />
+            {/* Testimonials Section — client component for carousel interactivity */}
+            <Suspense
+                fallback={
+                    <section className="py-20">
+                        <div className="container mx-auto px-4 flex items-center justify-center h-48">
+                            <div className="animate-pulse text-muted-foreground">
+                                Ładowanie opinii...
+                            </div>
+                        </div>
+                    </section>
+                }
+            >
+                <TestimonialCarousel />
+            </Suspense>
         </main>
     );
 }

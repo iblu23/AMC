@@ -1,9 +1,35 @@
-'use client';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 
-import { useTranslations } from 'next-intl';
+export const revalidate = 86400;
 
-export default function ForPatientsPage() {
-    const t = useTranslations();
+interface Props {
+    params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale });
+
+    return {
+        title: t('nav.patients'),
+        description:
+            'Informacje dla pacjentów Art Medical Center — przygotowanie do zabiegu, opieka pooperacyjna i finansowanie.',
+        alternates: {
+            canonical: `/${locale}/dla-pacjentow`,
+            languages: {
+                pl: '/pl/dla-pacjentow',
+                en: '/en/dla-pacjentow',
+                de: '/de/dla-pacjentow',
+            },
+        },
+    };
+}
+
+export default async function ForPatientsPage({ params }: Props) {
+    const { locale } = await params;
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale });
 
     return (
         <main className="relative z-10 py-20">

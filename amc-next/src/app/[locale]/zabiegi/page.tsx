@@ -1,42 +1,71 @@
-'use client';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { prisma } from '@/lib/prisma';
+import { ProcedureCategoryFilter } from '@/components/procedures/CategoryFilter';
 
-import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
-import Image from 'next/image';
+export const revalidate = 1800;
 
-interface Procedure {
-    id: number;
-    name: string;
-    slug: string;
-    category: string | null;
-    description: string | null;
-    price: number;
-    price_text: string | null;
-    duration_minutes: number;
-    image_url: string | null;
-    is_featured: number;
+interface Props {
+    params: Promise<{ locale: string }>;
 }
 
-export default function ProceduresPage() {
-    const t = useTranslations();
-    const [procedures, setProcedures] = useState<Procedure[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale });
 
-    useEffect(() => {
-        fetch('/api/procedures')
-            .then((res) => res.json())
-            .then((data) => {
-                if (data.success) setProcedures(data.data);
-            })
-            .catch(console.error)
-            .finally(() => setLoading(false));
-    }, []);
+    return {
+        title: t('nav.procedures'),
+        description:
+            'Zabiegi medycyny estetycznej i chirurgii plastycznej w Art Medical Center Szczecin. Sprawdź naszą ofertę.',
+        alternates: {
+            canonical: `/${locale}/zabiegi`,
+            languages: { pl: '/pl/zabiegi', en: '/en/zabiegi', de: '/de/zabiegi' },
+        },
+    };
+}
 
-    const categories = [...new Set(procedures.map((p) => p.category).filter(Boolean))] as string[];
-    const filtered = selectedCategory
-        ? procedures.filter((p) => p.category === selectedCategory)
-        : procedures;
+export default async function ProceduresPage({ params }: Props) {
+    const { locale } = await params;
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale });
+
+    let procedures: {
+        id: number;
+        name: string;
+        slug: string;
+        category: string | null;
+        description: string | null;
+        price: number;
+        priceText: string | null;
+        durationMinutes: number | null;
+        imageUrl: string | null;
+        isFeatured: number | null;
+    }[] = [];
+
+    try {
+        procedures = await prisma.procedure.findMany({
+            where: { isActive: 1 },
+            orderBy: [{ isFeatured: 'desc' }, { category: 'asc' }, { name: 'asc' }],
+            select: {
+                id: true,
+                name: true,
+                slug: true,
+                category: true,
+                description: true,
+                price: true,
+                priceText: true,
+                durationMinutes: true,
+                imageUrl: true,
+                isFeatured: true,
+            },
+        });
+    } catch {
+        // DB may not be available during build
+    }
+
+    const categories = [
+        ...new Set(procedures.map((p) => p.category).filter(Boolean)),
+    ] as string[];
 
     return (
         <main className="relative z-10 py-20">
@@ -48,85 +77,10 @@ export default function ProceduresPage() {
                     <h1 className="text-4xl md:text-5xl font-semibold">{t('nav.procedures')}</h1>
                 </div>
 
-                {/* Category Filter */}
-                {categories.length > 0 && (
-                    <div className="flex flex-wrap justify-center gap-3 mb-12">
-                        <button
-                            onClick={() => setSelectedCategory(null)}
-                            className={`px-5 py-2 rounded-full text-sm font-semibold transition-all ${
-                                !selectedCategory
-                                    ? 'bg-primary text-primary-foreground shadow-primary'
-                                    : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-                            }`}
-                        >
-                            Wszystkie
-                        </button>
-                        {categories.map((cat) => (
-                            <button
-                                key={cat}
-                                onClick={() => setSelectedCategory(cat)}
-                                className={`px-5 py-2 rounded-full text-sm font-semibold transition-all ${
-                                    selectedCategory === cat
-                                        ? 'bg-primary text-primary-foreground shadow-primary'
-                                        : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-                                }`}
-                            >
-                                {cat}
-                            </button>
-                        ))}
-                    </div>
-                )}
-
-                {loading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {[1, 2, 3, 4, 5, 6].map((i) => (
-                            <div key={i} className="animate-pulse rounded-2xl bg-muted/30 h-72" />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {filtered.map((proc) => (
-                            <div
-                                key={proc.id}
-                                className="panel-glass-hover rounded-2xl overflow-hidden border border-border/30"
-                            >
-                                {proc.image_url && (
-                                    <div className="relative h-48 w-full">
-                                        <Image
-                                            src={proc.image_url}
-                                            alt={proc.name}
-                                            fill
-                                            className="object-cover"
-                                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                        />
-                                    </div>
-                                )}
-                                <div className="p-6">
-                                    <h3 className="text-lg font-semibold mb-2">{proc.name}</h3>
-                                    {proc.category && (
-                                        <span className="inline-block px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full mb-3">
-                                            {proc.category}
-                                        </span>
-                                    )}
-                                    {proc.description && (
-                                        <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
-                                            {proc.description}
-                                        </p>
-                                    )}
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-lg font-bold text-primary">
-                                            {proc.price_text ||
-                                                `${proc.price.toLocaleString('pl-PL')} PLN`}
-                                        </span>
-                                        <span className="text-sm text-muted-foreground">
-                                            {proc.duration_minutes} min
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                <ProcedureCategoryFilter
+                    procedures={procedures}
+                    categories={categories}
+                />
             </div>
         </main>
     );

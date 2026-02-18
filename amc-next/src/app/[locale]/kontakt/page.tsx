@@ -1,39 +1,33 @@
-'use client';
-
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 import { MapPin, Phone, Mail, Clock } from 'lucide-react';
+import { ContactForm } from '@/components/contact/ContactForm';
 
-export default function ContactPage() {
-    const t = useTranslations();
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        message: '',
-    });
-    const [sending, setSending] = useState(false);
-    const [sent, setSent] = useState(false);
+export const revalidate = 86400;
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setSending(true);
-        try {
-            const res = await fetch('/api/contact', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(formData),
-            });
-            if (res.ok) {
-                setSent(true);
-                setFormData({ name: '', email: '', phone: '', message: '' });
-            }
-        } catch (err) {
-            console.error('Contact form error:', err);
-        } finally {
-            setSending(false);
-        }
+interface Props {
+    params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale });
+
+    return {
+        title: t('nav.contact'),
+        description:
+            'Skontaktuj się z Art Medical Center w Szczecinie. Adres, telefon, email i formularz kontaktowy.',
+        alternates: {
+            canonical: `/${locale}/kontakt`,
+            languages: { pl: '/pl/kontakt', en: '/en/kontakt', de: '/de/kontakt' },
+        },
     };
+}
+
+export default async function ContactPage({ params }: Props) {
+    const { locale } = await params;
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale });
 
     return (
         <main className="relative z-10 py-20">
@@ -46,7 +40,7 @@ export default function ContactPage() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-                    {/* Contact Info */}
+                    {/* Contact Info — fully server-rendered */}
                     <div className="space-y-8">
                         <div className="flex items-start gap-4">
                             <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -94,78 +88,8 @@ export default function ContactPage() {
                         </div>
                     </div>
 
-                    {/* Contact Form */}
-                    <form onSubmit={handleSubmit} className="space-y-6">
-                        {sent && (
-                            <div className="p-4 rounded-xl bg-green-500/10 text-green-700 border border-green-500/20">
-                                Wiadomość została wysłana. Dziękujemy!
-                            </div>
-                        )}
-                        <div>
-                            <label htmlFor="name" className="block text-sm font-semibold mb-2">
-                                Imię i nazwisko
-                            </label>
-                            <input
-                                id="name"
-                                type="text"
-                                required
-                                value={formData.name}
-                                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="w-full px-4 py-3 rounded-xl border border-border/30 bg-white/50 dark:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="email" className="block text-sm font-semibold mb-2">
-                                Email
-                            </label>
-                            <input
-                                id="email"
-                                type="email"
-                                required
-                                value={formData.email}
-                                onChange={(e) =>
-                                    setFormData({ ...formData, email: e.target.value })
-                                }
-                                className="w-full px-4 py-3 rounded-xl border border-border/30 bg-white/50 dark:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="phone" className="block text-sm font-semibold mb-2">
-                                Telefon
-                            </label>
-                            <input
-                                id="phone"
-                                type="tel"
-                                value={formData.phone}
-                                onChange={(e) =>
-                                    setFormData({ ...formData, phone: e.target.value })
-                                }
-                                className="w-full px-4 py-3 rounded-xl border border-border/30 bg-white/50 dark:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="message" className="block text-sm font-semibold mb-2">
-                                Wiadomość
-                            </label>
-                            <textarea
-                                id="message"
-                                required
-                                rows={5}
-                                value={formData.message}
-                                onChange={(e) =>
-                                    setFormData({ ...formData, message: e.target.value })
-                                }
-                                className="w-full px-4 py-3 rounded-xl border border-border/30 bg-white/50 dark:bg-white/5 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-none"
-                            />
-                        </div>
-                        <button
-                            type="submit"
-                            disabled={sending}
-                            className="w-full py-4 bg-primary text-primary-foreground rounded-full font-semibold text-lg shadow-primary hover:shadow-xl transition-all duration-300 disabled:opacity-50"
-                        >
-                            {sending ? 'Wysyłanie...' : 'Wyślij wiadomość'}
-                        </button>
-                    </form>
+                    {/* Contact Form — client island with Server Action */}
+                    <ContactForm />
                 </div>
             </div>
         </main>

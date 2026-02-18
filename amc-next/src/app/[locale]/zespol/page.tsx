@@ -1,34 +1,57 @@
-'use client';
-
-import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 import Image from 'next/image';
+import { prisma } from '@/lib/prisma';
 
-interface StaffMember {
-    id: number;
-    name: string;
-    title: string;
-    specialization: string | null;
-    bio: string | null;
-    image_url: string | null;
-    email: string | null;
-    phone: string | null;
+export const revalidate = 3600;
+
+interface Props {
+    params: Promise<{ locale: string }>;
 }
 
-export default function StaffPage() {
-    const t = useTranslations();
-    const [staff, setStaff] = useState<StaffMember[]>([]);
-    const [loading, setLoading] = useState(true);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale });
 
-    useEffect(() => {
-        fetch('/api/staff')
-            .then((res) => res.json())
-            .then((data) => {
-                if (data.success) setStaff(data.data);
-            })
-            .catch(console.error)
-            .finally(() => setLoading(false));
-    }, []);
+    return {
+        title: t('home.team.label'),
+        description:
+            'Poznaj zespół specjalistów Art Medical Center w Szczecinie — doświadczeni chirurdzy plastyczni i lekarze medycyny estetycznej.',
+        alternates: {
+            canonical: `/${locale}/zespol`,
+            languages: { pl: '/pl/zespol', en: '/en/zespol', de: '/de/zespol' },
+        },
+    };
+}
+
+export default async function StaffPage({ params }: Props) {
+    const { locale } = await params;
+    setRequestLocale(locale);
+    const t = await getTranslations({ locale });
+
+    let staff: {
+        id: number;
+        name: string;
+        title: string;
+        specialization: string | null;
+        imageUrl: string | null;
+    }[] = [];
+
+    try {
+        staff = await prisma.staff.findMany({
+            where: { isActive: 1 },
+            orderBy: { orderIndex: 'asc' },
+            select: {
+                id: true,
+                name: true,
+                title: true,
+                specialization: true,
+                imageUrl: true,
+            },
+        });
+    } catch {
+        // DB may not be available during build
+    }
 
     return (
         <main className="relative z-10 py-20">
@@ -42,43 +65,35 @@ export default function StaffPage() {
                     </h1>
                 </div>
 
-                {loading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {[1, 2, 3].map((i) => (
-                            <div key={i} className="animate-pulse rounded-2xl bg-muted/30 h-96" />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {staff.map((member) => (
-                            <div
-                                key={member.id}
-                                className="panel-glass-hover rounded-2xl overflow-hidden border border-border/30"
-                            >
-                                {member.image_url && (
-                                    <div className="relative h-64 w-full">
-                                        <Image
-                                            src={member.image_url}
-                                            alt={member.name}
-                                            fill
-                                            className="object-cover"
-                                            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                        />
-                                    </div>
-                                )}
-                                <div className="p-6">
-                                    <h3 className="text-xl font-semibold mb-1">{member.name}</h3>
-                                    <p className="text-primary font-medium mb-2">{member.title}</p>
-                                    {member.specialization && (
-                                        <p className="text-sm text-muted-foreground">
-                                            {member.specialization}
-                                        </p>
-                                    )}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    {staff.map((member) => (
+                        <div
+                            key={member.id}
+                            className="panel-glass-hover rounded-2xl overflow-hidden border border-border/30"
+                        >
+                            {member.imageUrl && (
+                                <div className="relative h-64 w-full">
+                                    <Image
+                                        src={member.imageUrl}
+                                        alt={member.name}
+                                        fill
+                                        className="object-cover"
+                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                    />
                                 </div>
+                            )}
+                            <div className="p-6">
+                                <h3 className="text-xl font-semibold mb-1">{member.name}</h3>
+                                <p className="text-primary font-medium mb-2">{member.title}</p>
+                                {member.specialization && (
+                                    <p className="text-sm text-muted-foreground">
+                                        {member.specialization}
+                                    </p>
+                                )}
                             </div>
-                        ))}
-                    </div>
-                )}
+                        </div>
+                    ))}
+                </div>
             </div>
         </main>
     );
