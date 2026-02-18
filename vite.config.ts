@@ -51,13 +51,9 @@ export default defineConfig({
                 dead_code: true,
                 unused: true,
                 pure_getters: true,
-                unsafe_arrows: true,
-                unsafe_methods: true,
                 hoist_funs: true,
             },
-            mangle: {
-                toplevel: true,
-            },
+            mangle: true,
             format: {
                 comments: false,
                 ecma: 2020,
