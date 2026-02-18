@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
 
         const preset = await prisma.themePreset.create({
             data: {
+                presetId: `custom-${Date.now()}`,
                 name,
                 description: description || null,
                 configJson:

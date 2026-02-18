@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
                 where: { id: parseInt(service_id) },
             });
             if (service) {
-                duration = service.durationMinutes;
+                duration = service.durationMinutes ?? 60;
                 amount = service.price;
             }
         }

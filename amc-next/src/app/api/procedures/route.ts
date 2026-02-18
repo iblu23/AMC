@@ -27,15 +27,15 @@ export async function GET(request: NextRequest) {
         const procedures = await prisma.procedure.findMany({
             where,
             include: {
-                staffProcedures: { select: { staffId: true } },
+                staffMembers: { select: { staffId: true } },
             },
             orderBy: [{ category: 'asc' }, { name: 'asc' }],
         });
 
         const result = procedures.map((p) => ({
             ...p,
-            assigned_staff_ids: p.staffProcedures.map((sp) => sp.staffId).join(','),
-            staffProcedures: undefined,
+            assigned_staff_ids: p.staffMembers.map((sp) => sp.staffId).join(','),
+            staffMembers: undefined,
         }));
 
         const translated = await applyTranslationsToRows(

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
         let duration = 60;
         if (serviceId) {
             const service = await prisma.service.findUnique({ where: { id: parseInt(serviceId) } });
-            if (service) duration = service.durationMinutes;
+            if (service) duration = service.durationMinutes ?? 60;
         }
 
         // Check blocked dates

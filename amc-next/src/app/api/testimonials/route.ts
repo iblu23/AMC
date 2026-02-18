@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { successResponse, handleApiError } from '@/lib/api-helpers';
 import { requireAdmin } from '@/lib/auth';
 
-// GET /api/testimonials — Admin: all testimonials; Public: approved only
+// GET /api/testimonials — Admin: all testimonials; Public: visible only
 export async function GET(request: NextRequest) {
   try {
     const isAdmin = request.headers.get('authorization');
@@ -11,15 +11,15 @@ export async function GET(request: NextRequest) {
     if (isAdmin) {
       requireAdmin(request);
       const testimonials = await prisma.testimonial.findMany({
-        orderBy: { date: 'desc' },
+        orderBy: { review_date: 'desc' },
       });
       return successResponse(testimonials);
     }
 
-    // Public: only approved
+    // Public: only visible
     const testimonials = await prisma.testimonial.findMany({
-      where: { isApproved: true },
-      orderBy: { date: 'desc' },
+      where: { is_visible: 1 },
+      orderBy: { review_date: 'desc' },
     });
     return successResponse(testimonials);
   } catch (error) {

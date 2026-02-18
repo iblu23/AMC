@@ -25,7 +25,7 @@ export async function POST(req: NextRequest) {
                 requesterEmail: body.requesterEmail,
                 requesterName: body.requesterName ?? null,
                 entityType: body.entityType,
-                entityId: body.entityId ?? null,
+                entityId: body.entityId != null ? String(body.entityId) : null,
                 reason: body.reason ?? null,
             },
         });
@@ -124,12 +124,13 @@ export async function PUT(req: NextRequest) {
         }
 
         if (status === 'completed' && existing.entityType === 'patient' && existing.entityId) {
+            const patientId = parseInt(existing.entityId, 10);
             await prisma.$transaction([
-                prisma.patientEncryptedData.deleteMany({ where: { patientId: existing.entityId } }),
-                prisma.patientCommunication.deleteMany({ where: { patientId: existing.entityId } }),
-                prisma.patientBooking.deleteMany({ where: { patientId: existing.entityId } }),
+                prisma.patientEncryptedData.deleteMany({ where: { patientId } }),
+                prisma.patientCommunication.deleteMany({ where: { patientId } }),
+                prisma.patientBooking.deleteMany({ where: { patientId } }),
                 prisma.patient.update({
-                    where: { id: existing.entityId },
+                    where: { id: patientId },
                     data: {
                         firstName: '[ERASED]',
                         lastName: '[ERASED]',

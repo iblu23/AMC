@@ -10,11 +10,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         const patient = await prisma.patient.findUnique({
             where: { id: parseInt(id) },
             include: {
-                patientBookings: {
-                    include: {
-                        staff: { select: { name: true } },
-                        procedure: { select: { name: true } },
-                    },
+                bookings: {
                     orderBy: { bookingDate: 'desc' },
                 },
                 communications: { orderBy: { sentAt: 'desc' }, take: 20 },

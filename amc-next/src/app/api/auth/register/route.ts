@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
             select: { id: true, email: true, name: true, role: true },
         });
 
-        const token = generateToken(newUser);
+        const token = generateToken({ ...newUser, role: newUser.role ?? safeRole });
 
         return successResponse({ token, user: newUser }, 201);
     } catch (error) {

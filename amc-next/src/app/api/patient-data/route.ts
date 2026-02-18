@@ -152,7 +152,7 @@ export async function GET(req: NextRequest) {
     const decrypted = records.map((r) => {
         try {
             const data = decryptJson({
-                ciphertext: r.encryptedData,
+                ciphertext: r.encryptedData ?? r.ciphertext ?? '',
                 iv: r.iv,
                 authTag: r.authTag,
                 keyVersion: r.keyVersion,

@@ -15,8 +15,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
             },
             include: {
                 service: { select: { name: true } },
-                staffProcedures: { select: { staffId: true } },
-                procedureSteps: {
+                staffMembers: { select: { staffId: true } },
+                steps: {
                     include: { image: { select: { url: true, altText: true } } },
                     orderBy: { orderIndex: 'asc' },
                 },
@@ -28,8 +28,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         const result = {
             ...procedure,
             service_name: procedure.service?.name || null,
-            assigned_staff_ids: procedure.staffProcedures.map((sp) => sp.staffId).join(','),
-            steps: procedure.procedureSteps.map((s) => ({
+            assigned_staff_ids: procedure.staffMembers.map((sp) => sp.staffId).join(','),
+            steps: procedure.steps.map((s) => ({
                 ...s,
                 image_url: s.image?.url || null,
                 image_alt: s.image?.altText || null,

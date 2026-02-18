@@ -77,21 +77,21 @@ export async function syncTestimonials(): Promise<SyncResult> {
       if (!text || text.trim().length === 0) continue;
 
       await prisma.testimonial.upsert({
-        where: { externalId },
+        where: { source_externalId: { source: 'Google', externalId } },
         update: {
           author,
-          text: text.trim(),
+          content: text.trim(),
           rating,
-          date,
+          review_date: date,
         },
         create: {
           externalId,
           author,
-          text: text.trim(),
+          content: text.trim(),
           rating,
           source: 'Google',
-          date,
-          isApproved: false,
+          review_date: date,
+          is_visible: 0,
         },
       });
 

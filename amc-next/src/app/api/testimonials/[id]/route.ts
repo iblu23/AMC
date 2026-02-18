@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { successResponse, errorResponse, handleApiError } from '@/lib/api-helpers';
 import { requireAdmin } from '@/lib/auth';
 
-// PATCH /api/testimonials/[id] — Toggle approval
+// PATCH /api/testimonials/[id] — Toggle visibility
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -11,17 +11,18 @@ export async function PATCH(
   try {
     requireAdmin(request);
     const { id } = await params;
+    const numId = parseInt(id, 10);
     const body = await request.json();
 
-    const testimonial = await prisma.testimonial.findUnique({ where: { id } });
+    const testimonial = await prisma.testimonial.findUnique({ where: { id: numId } });
     if (!testimonial) {
       return errorResponse('Testimonial not found', 404);
     }
 
     const updated = await prisma.testimonial.update({
-      where: { id },
+      where: { id: numId },
       data: {
-        isApproved: typeof body.isApproved === 'boolean' ? body.isApproved : !testimonial.isApproved,
+        is_visible: body.is_visible !== undefined ? (body.is_visible ? 1 : 0) : (testimonial.is_visible === 1 ? 0 : 1),
       },
     });
 
@@ -39,13 +40,14 @@ export async function DELETE(
   try {
     requireAdmin(request);
     const { id } = await params;
+    const numId = parseInt(id, 10);
 
-    const testimonial = await prisma.testimonial.findUnique({ where: { id } });
+    const testimonial = await prisma.testimonial.findUnique({ where: { id: numId } });
     if (!testimonial) {
       return errorResponse('Testimonial not found', 404);
     }
 
-    await prisma.testimonial.delete({ where: { id } });
+    await prisma.testimonial.delete({ where: { id: numId } });
 
     return successResponse({ deleted: true });
   } catch (error) {

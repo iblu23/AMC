@@ -30,7 +30,7 @@ export async function POST(request: NextRequest) {
             // Non-critical
         }
 
-        const token = generateToken(user);
+        const token = generateToken({ ...user, role: user.role ?? 'admin' });
 
         return successResponse({
             token,
