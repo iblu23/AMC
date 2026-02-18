@@ -165,6 +165,7 @@ async function main() {
         headers: {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${ADMIN_TOKEN}`,
+            'X-Requested-With': 'XMLHttpRequest',
         },
         body: JSON.stringify({ reviews }),
     });
