@@ -3,6 +3,7 @@ import { adminApi, type NewsArticle } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Eye, EyeOff } from 'lucide-react';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
+import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function NewsManager() {
     const [news, setNews] = useState<NewsArticle[]>([]);
@@ -18,6 +19,7 @@ export default function NewsManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
     useEffect(() => {
         loadNews();
@@ -87,9 +89,11 @@ export default function NewsManager() {
 
             setShowForm(false);
             loadNews();
+            setSaveStatus({ type: 'success', message: editingNews ? 'Artykuł zaktualizowany' : 'Artykuł utworzony' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save news:', error);
-            alert('Nie udało się zapisać');
+            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać artykułu' });
         } finally {
             setSaving(false);
         }
@@ -101,9 +105,11 @@ export default function NewsManager() {
         try {
             await adminApi.deleteNews(id);
             loadNews();
+            setSaveStatus({ type: 'success', message: 'Artykuł usunięty' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete news:', error);
-            alert('Nie udało się usunąć');
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć artykułu' });
         }
     };
 
@@ -191,6 +197,14 @@ export default function NewsManager() {
                     </div>
                 )}
             </div>
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={saving}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
 
             {/* Form Modal */}
             {showForm && (

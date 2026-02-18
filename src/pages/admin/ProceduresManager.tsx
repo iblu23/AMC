@@ -20,6 +20,7 @@ import {
 import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
+import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function ProceduresManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -55,6 +56,7 @@ export default function ProceduresManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
     const [selectedStaffIds, setSelectedStaffIds] = useState<number[]>([]);
 
     useEffect(() => {
@@ -179,9 +181,11 @@ export default function ProceduresManager() {
 
             setShowForm(false);
             loadData();
+            setSaveStatus({ type: 'success', message: editingProcedure ? 'Zabieg zaktualizowany' : 'Zabieg utworzony' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save procedure:', error);
-            alert('Nie udało się zapisać');
+            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać zabiegu' });
         } finally {
             setSaving(false);
         }
@@ -193,9 +197,11 @@ export default function ProceduresManager() {
         try {
             await adminApi.deleteProcedure(id);
             loadData();
+            setSaveStatus({ type: 'success', message: 'Zabieg usunięty' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete procedure:', error);
-            alert('Nie udało się usunąć');
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć zabiegu' });
         }
     };
 
@@ -474,6 +480,14 @@ export default function ProceduresManager() {
                         : 'Brak zabiegów. Kliknij "Dodaj zabieg" aby dodać pierwszy.'}
                 </div>
             )}
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={saving}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
 
             {/* Form Modal */}
             {showForm && (

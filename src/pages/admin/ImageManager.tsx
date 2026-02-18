@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { adminApi, type GalleryImage } from '../../services/adminApi';
 import { getImageUrl } from '../../services/galleryApi';
 import { Upload, Trash2, X, Image as ImageIcon, FolderOpen } from 'lucide-react';
+import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function ImageManager() {
     const [images, setImages] = useState<GalleryImage[]>([]);
@@ -11,6 +12,7 @@ export default function ImageManager() {
     const [uploading, setUploading] = useState(false);
     const [dragActive, setDragActive] = useState(false);
     const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
     useEffect(() => {
         loadImages();
@@ -83,9 +85,11 @@ export default function ImageManager() {
             }
             loadImages();
             loadCategories();
+            setSaveStatus({ type: 'success', message: files.length === 1 ? 'Zdjęcie przesłane' : `Przesłano ${files.length} zdjęć` });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to upload images:', error);
-            alert('Nie udało się przesłać zdjęć');
+            setSaveStatus({ type: 'error', message: 'Nie udało się przesłać zdjęć' });
         } finally {
             setUploading(false);
         }
@@ -101,10 +105,11 @@ export default function ImageManager() {
             loadImages();
             loadCategories();
             setSelectedImage(null);
+            setSaveStatus({ type: 'success', message: 'Zdjęcie usunięte' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete image:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-            alert(`Nie udało się usunąć: ${errorMessage}`);
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć zdjęcia' });
         }
     };
 
@@ -214,6 +219,14 @@ export default function ImageManager() {
                     </div>
                 )}
             </div>
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={uploading}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
 
             {/* Image Preview Modal */}
             {selectedImage && (

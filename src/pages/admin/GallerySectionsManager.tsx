@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../../services/adminApi';
 import { Upload, Trash2, ChevronDown, ChevronUp, GripVertical, Image as ImageIcon } from 'lucide-react';
 import SectionBackgroundsManager from './SectionBackgroundsManager';
+import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 function getPhotoUrl(url: string): string {
     if (url.startsWith('http')) return url;
@@ -20,6 +21,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [expanded, setExpanded] = useState(false);
+    const [sectionStatus, setSectionStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const loadPhotos = useCallback(async () => {
@@ -51,9 +53,11 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             await adminApi.uploadSectionPhotos(section.section_key, Array.from(files));
             await loadPhotos();
             onRefresh();
+            setSectionStatus({ type: 'success', message: `Przesłano ${files.length} zdjęć` });
+            setTimeout(() => setSectionStatus(null), 4000);
         } catch (error) {
             console.error('Upload failed:', error);
-            alert('Nie udało się przesłać zdjęć');
+            setSectionStatus({ type: 'error', message: 'Nie udało się przesłać zdjęć' });
         } finally {
             setUploading(false);
             if (fileInputRef.current) {
@@ -69,9 +73,11 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             await adminApi.deleteSectionPhoto(section.section_key, photoId);
             setPhotos((prev) => prev.filter((p) => p.id !== photoId));
             onRefresh();
+            setSectionStatus({ type: 'success', message: 'Zdjęcie usunięte' });
+            setTimeout(() => setSectionStatus(null), 4000);
         } catch (error) {
             console.error('Delete failed:', error);
-            alert('Nie udało się usunąć zdjęcia');
+            setSectionStatus({ type: 'error', message: 'Nie udało się usunąć zdjęcia' });
         }
     };
 
@@ -141,6 +147,17 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                             Max 10 plików na raz, JPEG/PNG/WebP
                         </span>
                     </div>
+
+                    {/* Status feedback */}
+                    {sectionStatus && (
+                        <div className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${
+                            sectionStatus.type === 'success'
+                                ? 'bg-green-50 text-green-700 border border-green-200'
+                                : 'bg-red-50 text-red-700 border border-red-200'
+                        }`}>
+                            {sectionStatus.message}
+                        </div>
+                    )}
 
                     {/* Photo Grid */}
                     {loading ? (
@@ -212,6 +229,7 @@ export default function GallerySectionsManager() {
     const [creating, setCreating] = useState(false);
     const [newSection, setNewSection] = useState({ section_key: '', title: '', description: '' });
     const [createError, setCreateError] = useState('');
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
     const loadSections = async () => {
         try {
@@ -256,6 +274,8 @@ export default function GallerySectionsManager() {
             setNewSection({ section_key: '', title: '', description: '' });
             setShowCreateForm(false);
             await loadSections();
+            setSaveStatus({ type: 'success', message: 'Sekcja utworzona' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (err) {
             setCreateError(err instanceof Error ? err.message : 'Nie udało się utworzyć sekcji');
         } finally {
@@ -432,6 +452,14 @@ export default function GallerySectionsManager() {
                     <p>Brak sekcji galerii. Uruchom serwer, aby zasiać domyślne sekcje.</p>
                 </div>
             )}
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={creating}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
         </div>
     );
 }

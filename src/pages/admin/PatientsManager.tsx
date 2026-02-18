@@ -23,6 +23,7 @@ import {
     Send,
     Clock,
 } from 'lucide-react';
+import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function PatientsManager() {
     const [patients, setPatients] = useState<Patient[]>([]);
@@ -67,6 +68,7 @@ export default function PatientsManager() {
     });
 
     const [saving, setSaving] = useState(false);
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
     useEffect(() => {
         loadData();
@@ -151,9 +153,11 @@ export default function PatientsManager() {
 
             setShowForm(false);
             loadData();
+            setSaveStatus({ type: 'success', message: editingPatient ? 'Pacjent zaktualizowany' : 'Pacjent utworzony' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save patient:', error);
-            alert('Nie udało się zapisać');
+            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać pacjenta' });
         } finally {
             setSaving(false);
         }
@@ -166,9 +170,11 @@ export default function PatientsManager() {
         try {
             await adminApi.deletePatient(id);
             loadData();
+            setSaveStatus({ type: 'success', message: 'Pacjent usunięty' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete patient:', error);
-            alert('Nie udało się usunąć');
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć pacjenta' });
         }
     };
 
@@ -536,6 +542,14 @@ export default function PatientsManager() {
                     </div>
                 )}
             </div>
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={saving}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
 
             {/* Patient Form Modal */}
             {showForm && (

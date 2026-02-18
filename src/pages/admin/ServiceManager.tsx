@@ -3,6 +3,7 @@ import { adminApi, type Service } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Clock, DollarSign } from 'lucide-react';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
+import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function ServiceManager() {
     const [services, setServices] = useState<Service[]>([]);
@@ -20,6 +21,7 @@ export default function ServiceManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
     useEffect(() => {
         loadServices();
@@ -97,9 +99,11 @@ export default function ServiceManager() {
 
             setShowForm(false);
             loadServices();
+            setSaveStatus({ type: 'success', message: editingService ? 'Usługa zaktualizowana' : 'Usługa utworzona' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save service:', error);
-            alert('Nie udało się zapisać');
+            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać usługi' });
         } finally {
             setSaving(false);
         }
@@ -111,9 +115,11 @@ export default function ServiceManager() {
         try {
             await adminApi.deleteService(id);
             loadServices();
+            setSaveStatus({ type: 'success', message: 'Usługa usunięta' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete service:', error);
-            alert('Nie udało się usunąć');
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć usługi' });
         }
     };
 
@@ -220,6 +226,14 @@ export default function ServiceManager() {
                     Brak usług. Kliknij "Dodaj usługę" aby dodać pierwszą.
                 </div>
             )}
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={saving}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
 
             {/* Form Modal */}
             {showForm && (

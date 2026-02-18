@@ -14,7 +14,7 @@ interface InteractiveGalleryProps {
 }
 
 const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' }) => {
-    const { photos: interiorPhotos, loading, error } = useSectionPhotos('home_featured');
+    const { photos: interiorPhotos, loading, error } = useSectionPhotos('home_featured', { fallbackToImages: true });
     const [opened, setOpened] = useState(0);
     const [inPlace, setInPlace] = useState(0);
     const [disabled, setDisabled] = useState(false);

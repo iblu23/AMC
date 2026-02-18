@@ -16,6 +16,7 @@ import {
     ArrowUp,
     ArrowDown,
 } from 'lucide-react';
+import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function BookingManager() {
     const [bookings, setBookings] = useState<Booking[]>([]);
@@ -31,6 +32,7 @@ export default function BookingManager() {
     const [password, setPassword] = useState('');
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState('');
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
     useEffect(() => {
         loadBookings();
@@ -67,9 +69,11 @@ export default function BookingManager() {
             await adminApi.updateBookingStatus(id, status);
             loadBookings();
             setSelectedBooking(null);
+            setSaveStatus({ type: 'success', message: 'Status rezerwacji zaktualizowany' });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to update booking:', error);
-            alert('Nie udało się zaktualizować rezerwacji');
+            setSaveStatus({ type: 'error', message: 'Nie udało się zaktualizować rezerwacji' });
         }
     };
 
@@ -104,6 +108,8 @@ export default function BookingManager() {
             setShowDeleteModal(false);
             setPassword('');
             setSelectedIds([]);
+            setSaveStatus({ type: 'success', message: `Usunięto ${selectedIds.length} rezerwacji` });
+            setTimeout(() => setSaveStatus(null), 4000);
         } catch (error: any) {
             console.error('Bulk delete error:', error);
             setDeleteError(error.message || 'Błąd podczas usuwania. Sprawdź hasło.');
@@ -523,6 +529,14 @@ export default function BookingManager() {
                     </motion.div>
                 </div>
             )}
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={false}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
 
             {/* Booking Detail Modal */}
             {selectedBooking && !showDeleteModal && (

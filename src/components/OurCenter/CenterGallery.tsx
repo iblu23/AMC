@@ -4,7 +4,7 @@ import { useSectionPhotos } from '../../hooks/useGallerySections';
 import { GlassPanel } from '../shared/GlassPanel';
 
 const CenterGallery = () => {
-    const { photos, loading } = useSectionPhotos('our_center');
+    const { photos, loading } = useSectionPhotos('our_center', { fallbackToImages: true });
 
     const galleryImageUrls = useMemo(() => {
         return photos.map((photo) => {
