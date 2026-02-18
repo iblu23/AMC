@@ -84,3 +84,4 @@ pnpm-lock.yaml
 .vercel/
 .vercel
 .env*.local
+.env.vercel-check

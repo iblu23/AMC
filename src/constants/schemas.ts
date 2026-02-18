@@ -51,7 +51,7 @@ export const medicalClinicSchema = {
         'Laryngology',
         'Orthopedics',
     ],
-    image: 'https://artmedicalcenter-vision.vercel.app/images/brand/clinic-exterior.jpg',
+    image: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.webp',
     logo: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
     sameAs: [
         'https://www.facebook.com/AmcArtMedicalCenter',

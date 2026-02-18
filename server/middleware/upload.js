@@ -213,7 +213,13 @@ async function r2Del(key) {
 function r2PublicUrl(key) {
     const base = (process.env.R2_PUBLIC_URL || '').trim().replace(/\/$/, '');
     if (base) return `${base}/${key}`;
-    // Fallback: construct from account + bucket (not publicly accessible without custom domain)
+    // R2_PUBLIC_URL is not set — the private S3 endpoint is NOT publicly accessible.
+    // Images stored with this URL will be broken in the browser.
+    // Set R2_PUBLIC_URL in your Vercel env vars to the r2.dev bucket URL or custom domain.
+    console.error(
+        '[upload] R2_PUBLIC_URL is not set. Uploaded image will have a broken (private) URL. ' +
+            'Set R2_PUBLIC_URL=https://pub-xxxx.r2.dev in your Vercel environment variables.'
+    );
     const accountId = process.env.R2_ACCOUNT_ID;
     const bucket = process.env.R2_BUCKET;
     return `https://${accountId}.r2.cloudflarestorage.com/${bucket}/${key}`;
