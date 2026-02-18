@@ -7,7 +7,7 @@
     "functions": {
         "api/index.js": {
             "maxDuration": 60,
-            "includeFiles": "server/**"
+            "includeFiles": "server/**,node_modules/@aws-sdk/**,node_modules/@smithy/**,node_modules/sharp/**,node_modules/multer/**"
         }
     },
     "rewrites": [

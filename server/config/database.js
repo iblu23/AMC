@@ -27,15 +27,20 @@ const __dirname = path.dirname(__filename);
 
 // PostgreSQL connection configuration
 // Use DATABASE_URL env var (standard for Heroku, Railway, Render, etc.)
-// Or construct from individual env vars
-const connectionConfig = process.env.DATABASE_URL
+// Neon's Vercel integration prefixes vars with "data_" — fall back to that.
+const DATABASE_URL =
+    process.env.DATABASE_URL ||
+    process.env.data_DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.data_POSTGRES_URL;
+
+const connectionConfig = DATABASE_URL
     ? {
-          connectionString: process.env.DATABASE_URL,
+          connectionString: DATABASE_URL,
           ssl:
               process.env.DB_SSL === 'false'
                   ? false
-                  : process.env.DATABASE_URL.includes('localhost') ||
-                      process.env.DATABASE_URL.includes('127.0.0.1')
+                  : DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1')
                     ? false
                     : { rejectUnauthorized: false },
       }
@@ -69,7 +74,7 @@ pool.on('error', (err) => {
 });
 
 console.log(
-    `PostgreSQL connecting to: ${process.env.DATABASE_URL ? '(DATABASE_URL)' : `${connectionConfig.host}:${connectionConfig.port}/${connectionConfig.database}`}`
+    `PostgreSQL connecting to: ${DATABASE_URL ? '(DATABASE_URL)' : `${connectionConfig.host}:${connectionConfig.port}/${connectionConfig.database}`}`
 );
 
 /**
@@ -96,7 +101,7 @@ async function isSchemaReady(client) {
 export async function initializeDatabase() {
     console.log('🔄 Starting database initialization...');
     console.log('Environment:', process.env.VERCEL ? 'Vercel' : 'Local');
-    console.log('DATABASE_URL configured:', !!process.env.DATABASE_URL);
+    console.log('DATABASE_URL configured:', !!DATABASE_URL);
 
     let client;
     try {
@@ -105,7 +110,7 @@ export async function initializeDatabase() {
     } catch (connErr) {
         console.error('❌ Database connection failed:', connErr.message);
         console.error('Connection details:', {
-            hasUrl: !!process.env.DATABASE_URL,
+            hasUrl: !!DATABASE_URL,
             host: connectionConfig.host || 'from URL',
             port: connectionConfig.port || 'from URL',
             database: connectionConfig.database || 'from URL',
@@ -646,11 +651,21 @@ export async function initializeDatabase() {
             );
             await client.query(
                 'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
-                ['home_featured', 'Galeria (Strona główna)', 'Wyróżniona galeria zdjęć na stronie głównej', 4]
+                [
+                    'home_featured',
+                    'Galeria (Strona główna)',
+                    'Wyróżniona galeria zdjęć na stronie głównej',
+                    4,
+                ]
             );
             await client.query(
                 'INSERT INTO gallery_sections (section_key, title, description, order_index, is_active) VALUES ($1, $2, $3, $4, 1)',
-                ['our_center', 'Galeria (Nasze Centrum)', 'Zdjęcia prezentowane na stronie Nasze Centrum', 5]
+                [
+                    'our_center',
+                    'Galeria (Nasze Centrum)',
+                    'Zdjęcia prezentowane na stronie Nasze Centrum',
+                    5,
+                ]
             );
             console.log('Default gallery sections seeded');
         }
@@ -660,13 +675,23 @@ export async function initializeDatabase() {
             `INSERT INTO gallery_sections (section_key, title, description, order_index, is_active)
              VALUES ($1, $2, $3, $4, 1)
              ON CONFLICT (section_key) DO NOTHING`,
-            ['home_featured', 'Galeria (Strona główna)', 'Wyróżniona galeria zdjęć na stronie głównej', 4]
+            [
+                'home_featured',
+                'Galeria (Strona główna)',
+                'Wyróżniona galeria zdjęć na stronie głównej',
+                4,
+            ]
         );
         await client.query(
             `INSERT INTO gallery_sections (section_key, title, description, order_index, is_active)
              VALUES ($1, $2, $3, $4, 1)
              ON CONFLICT (section_key) DO NOTHING`,
-            ['our_center', 'Galeria (Nasze Centrum)', 'Zdjęcia prezentowane na stronie Nasze Centrum', 5]
+            [
+                'our_center',
+                'Galeria (Nasze Centrum)',
+                'Zdjęcia prezentowane na stronie Nasze Centrum',
+                5,
+            ]
         );
 
         // Seed default specialties if empty

@@ -17,30 +17,192 @@ const useR2Storage = storageDriver === 'r2' || storageDriver === 'blob';
 const uploadDir = path.join(__dirname, '..', '..', 'public', 'uploads');
 
 // ---------------------------------------------------------------------------
-//  Cloudflare R2 client (lazy-initialised on first use)
+//  Cloudflare R2 — direct SigV4 signing via Node crypto + https module.
+//  Avoids @aws-sdk/client-s3 entirely because Vercel's patched global fetch
+//  leaks the incoming request's Authorization header into outbound requests.
 // ---------------------------------------------------------------------------
-let _r2Client = null;
 
-async function getR2Client() {
-    if (_r2Client) return _r2Client;
-
-    const accountId = process.env.R2_ACCOUNT_ID;
-    const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
-
-    if (!accountId || !accessKeyId || !secretAccessKey) {
+function getR2Config() {
+    const accountId = (process.env.R2_ACCOUNT_ID || '').trim();
+    const accessKeyId = (process.env.R2_ACCESS_KEY_ID || '').trim();
+    const secretAccessKey = (process.env.R2_SECRET_ACCESS_KEY || '').trim();
+    const bucket = (process.env.R2_BUCKET || '').trim();
+    if (!accountId || !accessKeyId || !secretAccessKey || !bucket) {
         throw new Error(
-            'R2 credentials missing. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, and R2_SECRET_ACCESS_KEY.'
+            'R2 credentials missing. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.'
         );
     }
+    return { accountId, accessKeyId, secretAccessKey, bucket };
+}
 
-    const { S3Client } = await import('@aws-sdk/client-s3');
-    _r2Client = new S3Client({
-        region: 'auto',
-        endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
-        credentials: { accessKeyId, secretAccessKey },
-    });
-    return _r2Client;
+function sha256Hex(data) {
+    return crypto.createHash('sha256').update(data).digest('hex');
+}
+
+function hmacSha256(key, data) {
+    return crypto.createHmac('sha256', key).update(data).digest();
+}
+
+function hmacSha256Hex(key, data) {
+    return crypto.createHmac('sha256', key).update(data).digest('hex');
+}
+
+function sigV4Sign(method, url, headers, bodyBuffer, accessKeyId, secretAccessKey) {
+    const now = new Date();
+    const dateStamp = now
+        .toISOString()
+        .replace(/[:-]|\.\d{3}/g, '')
+        .slice(0, 8);
+    const amzDate =
+        now
+            .toISOString()
+            .replace(/[:-]|\.\d{3}/g, '')
+            .slice(0, 15) + 'Z';
+    const region = 'auto';
+    const service = 's3';
+
+    const payloadHash = bodyBuffer
+        ? sha256Hex(bodyBuffer)
+        : 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+
+    const signedHeaders = {
+        ...headers,
+        'x-amz-date': amzDate,
+        'x-amz-content-sha256': payloadHash,
+    };
+
+    const canonicalHeaders =
+        Object.entries(signedHeaders)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, v]) => `${k.toLowerCase()}:${v.trim()}`)
+            .join('\n') + '\n';
+
+    const signedHeaderNames = Object.keys(signedHeaders)
+        .sort()
+        .map((k) => k.toLowerCase())
+        .join(';');
+
+    const parsedUrl = new URL(url);
+    const canonicalRequest = [
+        method,
+        parsedUrl.pathname,
+        parsedUrl.searchParams.toString(),
+        canonicalHeaders,
+        signedHeaderNames,
+        payloadHash,
+    ].join('\n');
+
+    const credentialScope = `${dateStamp}/${region}/${service}/aws4_request`;
+    const stringToSign = [
+        'AWS4-HMAC-SHA256',
+        amzDate,
+        credentialScope,
+        sha256Hex(canonicalRequest),
+    ].join('\n');
+
+    const kDate = hmacSha256(`AWS4${secretAccessKey}`, dateStamp);
+    const kRegion = hmacSha256(kDate, region);
+    const kService = hmacSha256(kRegion, service);
+    const signingKey = hmacSha256(kService, 'aws4_request');
+    const signature = hmacSha256Hex(signingKey, stringToSign);
+
+    const authorization = [
+        `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${credentialScope}`,
+        `SignedHeaders=${signedHeaderNames}`,
+        `Signature=${signature}`,
+    ].join(', ');
+
+    return { ...signedHeaders, Authorization: authorization };
+}
+
+/**
+ * Upload a buffer to R2 using child_process curl.
+ * This completely bypasses Node's http/https modules which Vercel patches
+ * to inject the incoming request's Authorization header into outbound requests.
+ */
+async function r2Put(key, bodyBuffer, contentType) {
+    const cfg = getR2Config();
+    const hostname = `${cfg.accountId}.r2.cloudflarestorage.com`;
+    const urlPath = `/${cfg.bucket}/${key}`;
+    const url = `https://${hostname}${urlPath}`;
+
+    const headers = {
+        Host: hostname,
+        'Content-Type': contentType,
+        'Content-Length': String(bodyBuffer.length),
+    };
+
+    const signedHeaders = sigV4Sign(
+        'PUT',
+        url,
+        headers,
+        bodyBuffer,
+        cfg.accessKeyId,
+        cfg.secretAccessKey
+    );
+
+    // Write body to a temp file for curl to read
+    const tmpFile = `/tmp/r2-upload-${crypto.randomBytes(8).toString('hex')}`;
+    fs.writeFileSync(tmpFile, bodyBuffer);
+
+    try {
+        const { execFileSync } = await import('child_process');
+        const args = ['-s', '-o', '/dev/null', '-w', '%{http_code}', '-X', 'PUT'];
+        for (const [k, v] of Object.entries(signedHeaders)) {
+            args.push('-H', `${k}: ${v}`);
+        }
+        args.push('--data-binary', `@${tmpFile}`, url);
+
+        const result = execFileSync('curl', args, { timeout: 30000 }).toString().trim();
+        const statusCode = parseInt(result, 10);
+
+        if (statusCode < 200 || statusCode >= 300) {
+            throw new Error(`R2 PUT failed with status ${statusCode}`);
+        }
+    } finally {
+        try {
+            fs.unlinkSync(tmpFile);
+        } catch {
+            /* ignore */
+        }
+    }
+}
+
+/**
+ * Delete an object from R2 using child_process curl.
+ */
+async function r2Del(key) {
+    const cfg = getR2Config();
+    const hostname = `${cfg.accountId}.r2.cloudflarestorage.com`;
+    const urlPath = `/${cfg.bucket}/${key}`;
+    const url = `https://${hostname}${urlPath}`;
+
+    const headers = {
+        Host: hostname,
+    };
+
+    const signedHeaders = sigV4Sign(
+        'DELETE',
+        url,
+        headers,
+        null,
+        cfg.accessKeyId,
+        cfg.secretAccessKey
+    );
+
+    const { execFileSync } = await import('child_process');
+    const args = ['-s', '-o', '/dev/null', '-w', '%{http_code}', '-X', 'DELETE'];
+    for (const [k, v] of Object.entries(signedHeaders)) {
+        args.push('-H', `${k}: ${v}`);
+    }
+    args.push(url);
+
+    const result = execFileSync('curl', args, { timeout: 30000 }).toString().trim();
+    const statusCode = parseInt(result, 10);
+
+    if (!(statusCode >= 200 && statusCode < 300) && statusCode !== 404) {
+        throw new Error(`R2 DELETE failed with status ${statusCode}`);
+    }
 }
 
 /**
@@ -49,7 +211,7 @@ async function getR2Client() {
  * otherwise falls back to the S3-compatible endpoint URL.
  */
 function r2PublicUrl(key) {
-    const base = (process.env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+    const base = (process.env.R2_PUBLIC_URL || '').trim().replace(/\/$/, '');
     if (base) return `${base}/${key}`;
     // Fallback: construct from account + bucket (not publicly accessible without custom domain)
     const accountId = process.env.R2_ACCOUNT_ID;
@@ -238,23 +400,15 @@ export async function persistFile(file, category) {
 
             const bucket = process.env.R2_BUCKET;
             if (!bucket) {
-                throw new Error('R2_BUCKET is missing. Set it to enable STORAGE_DRIVER=r2 uploads.');
+                throw new Error(
+                    'R2_BUCKET is missing. Set it to enable STORAGE_DRIVER=r2 uploads.'
+                );
             }
 
-            const { PutObjectCommand } = await import('@aws-sdk/client-s3');
-            const client = await getR2Client();
             const filename = generateFilename(file);
             const key = `uploads/${category}/${filename}`;
 
-            await client.send(
-                new PutObjectCommand({
-                    Bucket: bucket,
-                    Key: key,
-                    Body: file.buffer,
-                    ContentType: file.mimetype,
-                    ContentLength: file.buffer.length,
-                })
-            );
+            await r2Put(key, file.buffer, file.mimetype);
 
             return { url: r2PublicUrl(key), filename };
         } catch (e) {
@@ -264,9 +418,7 @@ export async function persistFile(file, category) {
     }
 
     if (isVercelRuntime) {
-        throw new Error(
-            'STORAGE_DRIVER=local is not supported on Vercel. Use STORAGE_DRIVER=r2.'
-        );
+        throw new Error('STORAGE_DRIVER=local is not supported on Vercel. Use STORAGE_DRIVER=r2.');
     }
 
     // Local: move from temp to category folder
@@ -310,9 +462,7 @@ export async function removeFile(urlOrPath) {
             // Strip query string
             key = key.split('?')[0];
 
-            const { DeleteObjectCommand } = await import('@aws-sdk/client-s3');
-            const client = await getR2Client();
-            await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+            await r2Del(key);
             return true;
         } catch (e) {
             console.warn('Failed to delete from R2:', e.message);

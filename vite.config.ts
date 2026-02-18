@@ -235,9 +235,9 @@ export default defineConfig({
                 "default-src 'self'",
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com", // unsafe-eval required for Three.js WebGL shader compilation
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-                "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com",
+                "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "font-src 'self' https://fonts.gstatic.com",
-                "connect-src 'self' https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io",
+                "connect-src 'self' https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "frame-src 'self' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com",
                 "frame-ancestors 'self'",
                 "base-uri 'self'",
@@ -282,9 +282,9 @@ export default defineConfig({
                 "default-src 'self'",
                 "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com", // unsafe-eval required for Three.js WebGL shader compilation
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-                "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com",
+                "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "font-src 'self' https://fonts.gstatic.com",
-                "connect-src 'self' ws://localhost:5173 wss://localhost:5173 https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io",
+                "connect-src 'self' ws://localhost:5173 wss://localhost:5173 https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io https://*.r2.cloudflarestorage.com https://*.r2.dev",
                 "frame-src 'self' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com",
                 "frame-ancestors 'self'",
                 "base-uri 'self'",

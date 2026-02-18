@@ -45,6 +45,9 @@ app.use(
                     'blob:',
                     'https://*.vercel-storage.com',
                     'https://*.public.blob.vercel-storage.com',
+                    'https://*.r2.cloudflarestorage.com',
+                    'https://*.r2.dev',
+                    'https://pub-565505291ace4bbfb86082c8367bf66c.r2.dev',
                 ],
                 fontSrc: ["'self'", 'https://fonts.gstatic.com'],
                 connectSrc: [
@@ -52,6 +55,8 @@ app.use(
                     'https://api.stripe.com',
                     'https://*.sentry.io',
                     'https://*.ingest.sentry.io',
+                    'https://*.r2.cloudflarestorage.com',
+                    'https://*.r2.dev',
                 ],
                 frameSrc: [
                     "'self'",
@@ -121,6 +126,12 @@ const limiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 minutes
     max: 1000, // limit each IP to 1000 requests per windowMs (increased for development)
     message: { error: 'Too many requests, please try again later.' },
+    // On Vercel, the Forwarded header is set by the proxy layer.
+    // Provide a custom keyGenerator so express-rate-limit doesn't throw
+    // ERR_ERL_FORWARDED_HEADER validation errors.
+    keyGenerator: (req) =>
+        req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown',
+    validate: false,
 });
 app.use('/api', limiter);
 
