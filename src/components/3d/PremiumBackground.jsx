@@ -348,12 +348,8 @@ export const PremiumBackground = () => {
                     preserveDrawingBuffer: false,
                 }}
                 onCreated={({ gl }) => {
-                    // Log initialization for debugging purposes
                     if (import.meta.env.DEV) {
-                        console.log('3D Canvas initialized with:', gl.getContextAttributes());
-                        console.log('WebGL Renderer:', gl.getParameter(gl.RENDERER));
-                        console.log('WebGL Vendor:', gl.getParameter(gl.VENDOR));
-                        console.log('WebGL Version:', gl.getParameter(gl.VERSION));
+                        console.log('3D Canvas initialized:', gl.info.render);
                     }
                 }}
                 onError={handleError}
