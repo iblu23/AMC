@@ -98,20 +98,6 @@ const PortraitCard = ({
                     className="relative rounded-[1.25rem] overflow-hidden h-full z-10"
                     style={{ background: 'hsl(var(--background))' }}
                 >
-                    {/* Backdrop blur panel at bottom */}
-                    <div
-                        className="absolute bottom-[0.4rem] left-[0.4rem] z-20 pointer-events-none transition-transform duration-300"
-                        style={{
-                            width: 'calc(100% - 0.8rem)',
-                            height: '30%',
-                            maskImage: 'linear-gradient(transparent, rgba(0,0,0,0.9) 80%)',
-                            WebkitMaskImage: 'linear-gradient(transparent, rgba(0,0,0,0.9) 80%)',
-                            backdropFilter: 'blur(0.8rem)',
-                            borderRadius: '0 0 1rem 1rem',
-                            transform: isHovered ? 'translateY(100%)' : 'translateY(0)',
-                        }}
-                    />
-
                     {/* Portrait image with aspect ratio change */}
                     <img
                         src={member.image}
@@ -205,42 +191,6 @@ const PortraitCard = ({
                             </button>
                         </div>
                     </section>
-
-                    {/* Vignette overlay - visible when not hovered */}
-                    <div
-                        className="absolute inset-0 pointer-events-none rounded-[1.1rem] transition-opacity duration-300"
-                        style={{
-                            background:
-                                'radial-gradient(ellipse at center, transparent 40%, rgba(var(--muted-foreground-rgb), 0.38) 100%)',
-                            opacity: isHovered ? 0 : 1,
-                        }}
-                    />
-
-                    {/* Name overlay when not hovered */}
-                    <div
-                        className="absolute bottom-0 left-0 right-0 p-4 text-center transition-opacity duration-300 pointer-events-none"
-                        style={{
-                            background:
-                                'linear-gradient(to top, rgba(var(--muted-foreground-rgb), 0.8) 0%, transparent 100%)',
-                            opacity: isHovered ? 0 : 1,
-                        }}
-                    >
-                        <h3 className="font-script text-lg font-semibold" style={{ color: '#fff' }}>
-                            {member.name}
-                        </h3>
-                        <p
-                            className="text-sm mt-1"
-                            style={{
-                                background:
-                                    'linear-gradient(90deg, hsl(var(--accent)), hsl(var(--primary)))',
-                                WebkitBackgroundClip: 'text',
-                                WebkitTextFillColor: 'transparent',
-                                backgroundClip: 'text',
-                            }}
-                        >
-                            {member.role}
-                        </p>
-                    </div>
                 </div>
 
                 {/* External glow shadow on hover */}
@@ -259,10 +209,7 @@ const PortraitCard = ({
 
 export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps) => {
     return (
-        <div
-            data-bp="team-carousel"
-            className="w-full max-w-[1280px] mx-auto px-4 sm:px-8 relative py-12 bg-transparent"
-        >
+        <div data-bp="team-carousel" className="w-full mx-auto relative py-12 bg-transparent">
             {/* CSS for conic gradient border animation - matching hero icons */}
             <style>{`
                 @property --staff-gradient-angle {
@@ -327,7 +274,7 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                 }
             `}</style>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-9 lg:gap-12 w-full relative z-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-12 lg:gap-16 w-full relative z-10">
                 {specialists.map((member, index) => (
                     <PortraitCard
                         key={`${member.name}-${index}`}
