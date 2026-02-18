@@ -44,21 +44,18 @@ export default defineConfig({
         sourcemap: process.env.NODE_ENV === 'development' ? 'inline' : false, // Inline source maps in dev for better debugging
         terserOptions: {
             compress: {
-                drop_console: false,
+                drop_console: true,
                 drop_debugger: true,
-                passes: 3, // Increased passes for better optimization
-                ecma: 2020, // ES2020 for better compatibility
+                passes: 2,
+                ecma: 2020,
                 dead_code: true,
                 unused: true,
-                pure_funcs: ['console.log', 'console.info', 'console.debug', 'console.warn'],
                 pure_getters: true,
-                unsafe_arrows: false,
-                unsafe_methods: false,
+                unsafe_arrows: true,
+                unsafe_methods: true,
                 hoist_funs: true,
-                hoist_vars: true,
             },
             mangle: {
-                safari10: true,
                 toplevel: true,
             },
             format: {
@@ -238,8 +235,26 @@ export default defineConfig({
     preview: {
         headers: {
             'Cache-Control': 'public, max-age=31536000, immutable',
+            'Content-Security-Policy': [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-inline' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com",
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com",
+                "font-src 'self' https://fonts.gstatic.com",
+                "connect-src 'self' https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io",
+                "frame-src 'self' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com",
+                "frame-ancestors 'self'",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "object-src 'none'",
+            ].join('; '),
+            'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+            'Cross-Origin-Opener-Policy': 'same-origin',
+            'Cross-Origin-Resource-Policy': 'same-origin',
+            'X-Frame-Options': 'SAMEORIGIN',
             'X-Content-Type-Options': 'nosniff',
             'Referrer-Policy': 'strict-origin-when-cross-origin',
+            'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
         },
     },
     css: {
@@ -263,6 +278,28 @@ export default defineConfig({
     server: {
         host: true,
         port: 5173,
+        headers: {
+            'Content-Security-Policy': [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com",
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+                "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com",
+                "font-src 'self' https://fonts.gstatic.com",
+                "connect-src 'self' ws://localhost:5173 wss://localhost:5173 https://api.stripe.com https://*.sentry.io https://*.ingest.sentry.io",
+                "frame-src 'self' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com",
+                "frame-ancestors 'self'",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "object-src 'none'",
+            ].join('; '),
+            'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+            'Cross-Origin-Opener-Policy': 'same-origin',
+            'Cross-Origin-Resource-Policy': 'same-origin',
+            'X-Frame-Options': 'SAMEORIGIN',
+            'X-Content-Type-Options': 'nosniff',
+            'Referrer-Policy': 'strict-origin-when-cross-origin',
+            'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+        },
         proxy: {
             '/uploads': {
                 target: 'http://localhost:3001',
@@ -290,13 +327,16 @@ export default defineConfig({
             'framer-motion',
             'i18next',
             'react-i18next',
-            '@tanstack/react-query',
             'lucide-react',
+        ],
+        exclude: [
+            '@vercel/analytics',
+            '@vercel/speed-insights',
+            '@sentry/react',
             'three',
             '@react-three/fiber',
             '@react-three/drei',
         ],
-        exclude: ['@vercel/analytics', '@vercel/speed-insights', '@sentry/react'],
         force: false,
         esbuildOptions: {
             target: 'esnext',

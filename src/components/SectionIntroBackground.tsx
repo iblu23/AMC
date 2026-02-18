@@ -15,6 +15,10 @@ const SectionIntroBackground = ({ pageKey }: SectionIntroBackgroundProps) => {
                 src={backgroundUrl}
                 alt=""
                 className="w-full h-full object-cover object-center"
+                width={1920}
+                height={1080}
+                loading="lazy"
+                decoding="async"
             />
         </div>
     );

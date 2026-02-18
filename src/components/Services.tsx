@@ -350,7 +350,10 @@ const Services = memo(() => {
                                             alt={t(
                                                 `proceduresDetailed.categories.${service.key}.title`
                                             )}
+                                            width={400}
+                                            height={600}
                                             loading="lazy"
+                                            decoding="async"
                                             draggable={false}
                                         />
                                         <div className="col-scroll__overlay" />

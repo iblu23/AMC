@@ -59,6 +59,10 @@ const TeamPhotosCarousel = memo(() => {
                         exit={{ opacity: 0, scale: 0.98 }}
                         transition={{ duration: 0.5, ease: 'easeOut' }}
                         loading="eager"
+                        fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
+                        decoding={currentIndex === 0 ? 'sync' : 'async'}
+                        width={1200}
+                        height={630}
                     />
                 </AnimatePresence>
 
@@ -213,9 +217,9 @@ const Hero = memo(() => {
                                     />
 
                                     <motion.h1
-                                        initial={{ opacity: 0, filter: 'blur(10px)' }}
-                                        animate={{ opacity: 1, filter: 'blur(0px)' }}
-                                        transition={{ duration: 1, delay: 0.1 }}
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        transition={{ duration: 0.6, delay: 0.1 }}
                                         className="font-script relative text-5xl sm:text-6xl md:text-7xl lg:text-8xl px-2 leading-[0.9] tracking-tight"
                                     >
                                         <span className="block text-foreground drop-shadow-sm mb-2">

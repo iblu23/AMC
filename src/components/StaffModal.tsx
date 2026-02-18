@@ -95,6 +95,10 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                         src={selectedItem.image}
                                         alt={selectedItem.name}
                                         className="w-full h-full object-cover absolute inset-0"
+                                        width={800}
+                                        height={600}
+                                        loading="lazy"
+                                        decoding="async"
                                     />
                                 </div>
                             </div>

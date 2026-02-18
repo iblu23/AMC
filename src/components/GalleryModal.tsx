@@ -213,6 +213,8 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                                     boxShadow:
                                         '0 30px 80px -20px rgba(0,0,0,0.6), 0 0 60px -10px rgba(178,155,137,0.2)',
                                 }}
+                                width={1200}
+                                height={900}
                                 loading="eager"
                                 decoding="async"
                             />

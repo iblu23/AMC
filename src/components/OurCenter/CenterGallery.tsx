@@ -119,7 +119,10 @@ const CenterGallery = () => {
                                                 src={galleryImageUrls[currentSet[0]]}
                                                 alt="Sala Operacyjna AMC"
                                                 className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105"
+                                                width={800}
+                                                height={600}
                                                 loading="eager"
+                                                decoding="async"
                                             />
                                             {/* Diamond shimmer on entry */}
                                             <motion.div
@@ -173,7 +176,10 @@ const CenterGallery = () => {
                                                 src={galleryImageUrls[currentSet[1]]}
                                                 alt="Sprzęt Medyczny"
                                                 className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110"
+                                                width={400}
+                                                height={300}
                                                 loading="eager"
+                                                decoding="async"
                                             />
                                         </motion.div>
                                     </AnimatePresence>
@@ -204,7 +210,10 @@ const CenterGallery = () => {
                                                 src={galleryImageUrls[currentSet[2]]}
                                                 alt="Nowoczesny Sprzęt"
                                                 className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-110"
+                                                width={400}
+                                                height={300}
                                                 loading="eager"
+                                                decoding="async"
                                             />
                                         </motion.div>
                                     </AnimatePresence>
@@ -239,7 +248,10 @@ const CenterGallery = () => {
                                                 src={galleryImageUrls[currentSet[3]]}
                                                 alt="Gabinet Zabiegowy"
                                                 className="w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105"
+                                                width={800}
+                                                height={400}
                                                 loading="eager"
+                                                decoding="async"
                                             />
                                             {/* Diamond shimmer on entry */}
                                             <motion.div

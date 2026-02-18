@@ -24,7 +24,15 @@ const Footer = memo(() => {
                     {/* Brand */}
                     <div className="space-y-6">
                         <Link to="/" className="flex items-center">
-                            <img src={logo} alt="Art Medical Center" className="h-12 w-auto" />
+                            <img
+                                src={logo}
+                                alt="Art Medical Center"
+                                className="h-12 w-auto"
+                                width={160}
+                                height={48}
+                                loading="lazy"
+                                decoding="async"
+                            />
                         </Link>
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                             {t('footer.description')}

@@ -34,6 +34,10 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                     src={article.image_url}
                                     alt={article.title}
                                     className="w-full h-full object-cover"
+                                    width={1200}
+                                    height={630}
+                                    loading="lazy"
+                                    decoding="async"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
                             </div>

@@ -72,6 +72,10 @@ const PartnerLogo = ({ partner, index }: { partner: (typeof partnerLogos)[0]; in
                 src={partner.src}
                 alt={partner.alt}
                 className="max-h-16 w-auto object-contain filter grayscale hover:grayscale-0 transition-all duration-500 group-hover:grayscale-0"
+                width={160}
+                height={64}
+                loading="lazy"
+                decoding="async"
                 initial={{ filter: 'grayscale(100%)' }}
                 whileHover={{ filter: 'grayscale(0%)' }}
             />

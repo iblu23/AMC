@@ -136,6 +136,10 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     src={selectedItem.image}
                                     alt={selectedItem.title}
                                     className="w-full h-full object-cover"
+                                    width={1200}
+                                    height={500}
+                                    loading="lazy"
+                                    decoding="async"
                                 />
                             </div>
                         )}
@@ -178,6 +182,10 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                                 src={step.image_url}
                                                                 alt={step.title || 'Step'}
                                                                 className="w-full h-full object-cover"
+                                                                width={400}
+                                                                height={400}
+                                                                loading="lazy"
+                                                                decoding="async"
                                                             />
                                                         </div>
                                                     )}
@@ -236,6 +244,10 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                                 }
                                                                 alt={staff.name}
                                                                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"
+                                                                width={48}
+                                                                height={48}
+                                                                loading="lazy"
+                                                                decoding="async"
                                                             />
                                                         </div>
                                                         <div>

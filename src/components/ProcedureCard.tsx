@@ -44,6 +44,10 @@ const ProcedureCard = ({
                 src={image || '/images/procedures/default.png'}
                 alt={displayName}
                 className="w-full h-full object-cover transition-transform duration-500 group-hover/grid:scale-110"
+                width={400}
+                height={400}
+                loading="lazy"
+                decoding="async"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent opacity-60 group-hover/grid:opacity-90 transition-opacity duration-300" />
             <div className="absolute bottom-0 left-0 right-0 p-3 text-white">

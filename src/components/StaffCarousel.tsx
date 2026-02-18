@@ -103,6 +103,10 @@ const PortraitCard = ({
                         src={member.image}
                         alt={member.name}
                         className="w-full object-cover rounded-[1.1rem] transition-all duration-300"
+                        width={400}
+                        height={600}
+                        loading="lazy"
+                        decoding="async"
                         style={{
                             aspectRatio: isHovered ? '1 / 1' : '2 / 3',
                             objectPosition: isHovered ? '50% 10%' : '50% 5%',

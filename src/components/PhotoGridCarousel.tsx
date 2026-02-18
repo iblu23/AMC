@@ -277,6 +277,8 @@ const PhotoCarouselRow = memo(
                             <img
                                 src={src}
                                 alt=""
+                                width={200}
+                                height={150}
                                 loading="lazy"
                                 decoding="async"
                                 style={{

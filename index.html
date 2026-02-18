@@ -12,12 +12,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="dns-prefetch" href="https://fonts.googleapis.com">
   <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-  
-  <!-- Logo will be cached by service worker on first load -->
-  
-  <!-- Default Google Fonts — loaded immediately to prevent FOUT.
+
+  <!-- Non-render-blocking Google Fonts: load as print, swap to all on load.
+       Eliminates the render-blocking stylesheet penalty (~160ms).
        FontSettingsContext may override dynamically if backend returns custom fonts. -->
-  <link id="google-fonts" href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cormorant:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+  <link id="google-fonts"
+    href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cormorant:ital,wght@0,300..700;1,300..700&display=swap"
+    rel="stylesheet"
+    media="print"
+    onload="this.media='all'">
+  <noscript>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cormorant:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+  </noscript>
+
+  <!-- Inline font-display:swap for system fonts during FOUT window — prevents CLS -->
+  <style>
+    @font-face { font-family: 'Open Sans'; font-display: swap; src: local('Open Sans'); }
+    @font-face { font-family: 'Playfair Display'; font-display: swap; src: local('Playfair Display'); }
+    @font-face { font-family: 'Cormorant'; font-display: swap; src: local('Cormorant'); }
+    @font-face { font-family: 'PT Serif'; font-display: swap; src: local('PT Serif'); }
+    /* Reserve space for logo to prevent LCP layout shift */
+    #root { min-height: 100vh; }
+  </style>
 
   <!-- Viewport settings for optimal mobile experience -->
   <meta name="viewport"

@@ -236,37 +236,12 @@ function App() {
     const [isInitialLoading, setIsInitialLoading] = useState(true);
 
     useEffect(() => {
-        // Minimum display time to prevent flashing
-        const minDisplayTime = 1500;
-        const startTime = Date.now();
-
-        const handleLoad = () => {
-            const elapsedTime = Date.now() - startTime;
-            const remainingTime = Math.max(0, minDisplayTime - elapsedTime);
-
-            // Ensure minimum display time and wait for document ready
-            window.setTimeout(() => {
-                if (document.readyState === 'complete') {
-                    setIsInitialLoading(false);
-                } else {
-                    // If document not ready, wait for it
-                    window.addEventListener('load', () => setIsInitialLoading(false), {
-                        once: true,
-                    });
-                }
-            }, remainingTime);
-        };
-
-        // Check if already loaded
-        if (document.readyState === 'complete') {
-            handleLoad();
-        } else {
-            window.addEventListener('load', handleLoad, { once: true });
-        }
-
-        return () => {
-            window.removeEventListener('load', handleLoad);
-        };
+        // Hide overlay on next frame after React mounts — no artificial delay.
+        // Using rAF ensures the first meaningful paint has occurred before hiding.
+        const raf = requestAnimationFrame(() => {
+            setIsInitialLoading(false);
+        });
+        return () => cancelAnimationFrame(raf);
     }, []);
 
     return (

@@ -33,6 +33,10 @@ export const RotatingImages = ({
                 src={images[0]}
                 alt={alt}
                 className={`w-full h-full object-contain ${className}`}
+                width={800}
+                height={600}
+                loading="lazy"
+                decoding="async"
             />
         );
     }
@@ -45,6 +49,10 @@ export const RotatingImages = ({
                     src={images[currentIndex]}
                     alt={`${alt} - Image ${currentIndex + 1}`}
                     className={`w-full h-full ${className || 'object-contain'}`}
+                    width={800}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}

@@ -288,9 +288,5 @@ export default {
         'gpu-accelerated',
         'text-shadow',
         'text-shadow-lg',
-        'backdrop-blur-md',
-        'backdrop-blur-lg',
-        'will-change-transform',
-        'will-change-opacity',
     ],
 };
