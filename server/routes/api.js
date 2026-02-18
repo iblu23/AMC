@@ -20,6 +20,8 @@ import sectionBackgroundsRoutes from './sectionBackgrounds.js';
 import specialtiesRoutes from './specialties.js';
 import chatbotRoutes from './chatbot.js';
 import translationsRoutes from './translations.js';
+import aiRoutes from './ai.js';
+import profilesMediaRoutes from './profilesMedia.js';
 
 const router = express.Router();
 
@@ -42,6 +44,8 @@ router.use('/section-backgrounds', sectionBackgroundsRoutes);
 router.use('/specialties', specialtiesRoutes);
 router.use('/chatbot', chatbotRoutes);
 router.use('/translations', translationsRoutes);
+router.use('/ai', aiRoutes);
+router.use('/profiles-media', profilesMediaRoutes);
 
 // API info endpoint
 router.get('/', apiController.getApiInfo);

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { adminApi, type Service } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Clock, DollarSign } from 'lucide-react';
 import TranslationTabs from '../../components/admin/TranslationTabs';
+import AIFormFillButton from '../../components/admin/AIFormFillButton';
 
 export default function ServiceManager() {
     const [services, setServices] = useState<Service[]>([]);
@@ -225,9 +226,28 @@ export default function ServiceManager() {
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
-                            <h3 className="text-xl font-bold">
-                                {editingService ? 'Edytuj usługę' : 'Nowa usługa'}
-                            </h3>
+                            <div className="flex items-center gap-3">
+                                <h3 className="text-xl font-bold">
+                                    {editingService ? 'Edytuj usługę' : 'Nowa usługa'}
+                                </h3>
+                                <AIFormFillButton
+                                    formType="service"
+                                    onFill={(data) => {
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            name: String(data.name || prev.name),
+                                            description: String(
+                                                data.description || prev.description
+                                            ),
+                                            category: String(data.category || prev.category),
+                                            duration_minutes:
+                                                Number(data.duration_minutes) ||
+                                                prev.duration_minutes,
+                                            price: Number(data.price) || prev.price,
+                                        }));
+                                    }}
+                                />
+                            </div>
                             <button
                                 onClick={() => setShowForm(false)}
                                 className="p-2 hover:bg-gray-100 rounded-lg"

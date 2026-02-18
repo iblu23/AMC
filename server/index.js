@@ -128,6 +128,28 @@ app.use(express.urlencoded({ extended: true }));
 // CSRF protection for mutation requests
 app.use('/api', csrfProtection);
 
+// Locale detection middleware — parses Accept-Language header
+// Sets req.detectedLang to 'pl', 'en', or 'de' (fallback: 'pl')
+// Controllers can use req.query.lang || req.detectedLang
+const SUPPORTED_LANGS = ['pl', 'en', 'de'];
+app.use('/api', (req, res, next) => {
+    if (!req.query.lang) {
+        const acceptLang = req.headers['accept-language'] || '';
+        const preferred = acceptLang
+            .split(',')
+            .map((part) => {
+                const [lang, q] = part.trim().split(';q=');
+                return { lang: lang.split('-')[0].toLowerCase(), q: q ? parseFloat(q) : 1 };
+            })
+            .sort((a, b) => b.q - a.q)
+            .find((entry) => SUPPORTED_LANGS.includes(entry.lang));
+        req.detectedLang = preferred ? preferred.lang : 'pl';
+    } else {
+        req.detectedLang = SUPPORTED_LANGS.includes(req.query.lang) ? req.query.lang : 'pl';
+    }
+    next();
+});
+
 // Request logging middleware
 app.use((req, res, next) => {
     console.log(

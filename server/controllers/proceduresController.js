@@ -572,11 +572,16 @@ export const getPriceList = async (req, res) => {
             return acc;
         }, {});
 
-        // Return grouped data with translations applied
-        return res.json({
-            success: true,
-            data: translatedGrouped,
-        });
+        // Convert to array format expected by frontend Pricing component
+        const priceList = Object.entries(translatedGrouped).map(([category, items]) => ({
+            category,
+            items: items.map((item) => ({
+                name: item.name,
+                price: item.price_text || `${item.price.toLocaleString('pl-PL')} zł`,
+            })),
+        }));
+
+        res.json({ success: true, data: priceList });
     } catch (error) {
         console.error('Error fetching price list:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch price list' });

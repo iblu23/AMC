@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
+import AIFormFillButton from '../../components/admin/AIFormFillButton';
 
 export default function ProceduresManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -479,9 +480,35 @@ export default function ProceduresManager() {
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
-                            <h3 className="text-xl font-bold">
-                                {editingProcedure ? 'Edytuj zabieg' : 'Nowy zabieg'}
-                            </h3>
+                            <div className="flex items-center gap-3">
+                                <h3 className="text-xl font-bold">
+                                    {editingProcedure ? 'Edytuj zabieg' : 'Nowy zabieg'}
+                                </h3>
+                                <AIFormFillButton
+                                    formType="procedure"
+                                    onFill={(data) => {
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            name: String(data.name || prev.name),
+                                            category: String(data.category || prev.category),
+                                            subcategory: String(
+                                                data.subcategory || prev.subcategory
+                                            ),
+                                            description: String(
+                                                data.description || prev.description
+                                            ),
+                                            requirements: String(
+                                                data.requirements || prev.requirements
+                                            ),
+                                            price: Number(data.price) || prev.price,
+                                            price_text: String(data.price_text || prev.price_text),
+                                            duration_minutes:
+                                                Number(data.duration_minutes) ||
+                                                prev.duration_minutes,
+                                        }));
+                                    }}
+                                />
+                            </div>
                             <button
                                 onClick={() => setShowForm(false)}
                                 className="p-2 hover:bg-gray-100 rounded-lg"

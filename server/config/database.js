@@ -461,6 +461,18 @@ export async function initializeDatabase() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
 
+      -- Profiles media table (isolated photo storage, NOT linked to galleries)
+      CREATE TABLE IF NOT EXISTS profiles_media (
+        id SERIAL PRIMARY KEY,
+        entity_type TEXT NOT NULL,
+        entity_id INTEGER NOT NULL,
+        media_type TEXT NOT NULL CHECK(media_type IN ('profile', 'desc')),
+        url TEXT NOT NULL,
+        alt_text TEXT,
+        order_index INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
       -- Content translations table (multilingual content for all entities)
       CREATE TABLE IF NOT EXISTS content_translations (
         id SERIAL PRIMARY KEY,
@@ -511,6 +523,8 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_chatbot_conversations_created ON chatbot_conversations(created_at)',
             'CREATE INDEX IF NOT EXISTS idx_chatbot_memory_session ON chatbot_memory(session_id)',
             'CREATE INDEX IF NOT EXISTS idx_chatbot_memory_created ON chatbot_memory(session_id, created_at)',
+            'CREATE INDEX IF NOT EXISTS idx_profiles_media_entity ON profiles_media(entity_type, entity_id)',
+            'CREATE INDEX IF NOT EXISTS idx_profiles_media_type ON profiles_media(entity_type, entity_id, media_type)',
             'CREATE INDEX IF NOT EXISTS idx_content_translations_entity ON content_translations(entity_type, entity_id)',
             'CREATE INDEX IF NOT EXISTS idx_content_translations_lang ON content_translations(entity_type, entity_id, lang)',
             'CREATE INDEX IF NOT EXISTS idx_content_translations_lookup ON content_translations(entity_type, entity_id, field_name, lang)',

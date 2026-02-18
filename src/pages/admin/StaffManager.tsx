@@ -3,6 +3,8 @@ import { adminApi, type Staff } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Calendar } from 'lucide-react';
 import StaffCalendarModal from '../../components/admin/StaffCalendarModal';
 import TranslationTabs from '../../components/admin/TranslationTabs';
+import AIFormFillButton from '../../components/admin/AIFormFillButton';
+import ProfilesMediaUploader from '../../components/admin/ProfilesMediaUploader';
 
 export default function StaffManager() {
     const [staff, setStaff] = useState<Staff[]>([]);
@@ -329,9 +331,29 @@ export default function StaffManager() {
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
-                            <h3 className="text-xl font-bold">
-                                {editingStaff ? 'Edytuj członka zespołu' : 'Nowy członek zespołu'}
-                            </h3>
+                            <div className="flex items-center gap-3">
+                                <h3 className="text-xl font-bold">
+                                    {editingStaff
+                                        ? 'Edytuj członka zespołu'
+                                        : 'Nowy członek zespołu'}
+                                </h3>
+                                <AIFormFillButton
+                                    formType="staff"
+                                    onFill={(data) => {
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            name: String(data.name || prev.name),
+                                            title: String(data.title || prev.title),
+                                            specialization: String(
+                                                data.specialization || prev.specialization
+                                            ),
+                                            bio: String(data.bio || prev.bio),
+                                            email: String(data.email || prev.email),
+                                            phone: String(data.phone || prev.phone),
+                                        }));
+                                    }}
+                                />
+                            </div>
                             <button
                                 onClick={() => setShowForm(false)}
                                 className="p-2 hover:bg-gray-100 rounded-lg"
@@ -459,6 +481,12 @@ export default function StaffManager() {
                                     />
                                 </div>
                             </div>
+
+                            {/* Isolated Media (profile + description photos) */}
+                            <ProfilesMediaUploader
+                                entityType="staff"
+                                entityId={editingStaff?.id ?? null}
+                            />
 
                             {/* Translations */}
                             <TranslationTabs

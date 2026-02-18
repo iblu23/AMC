@@ -382,6 +382,32 @@ export interface TranslatableFieldsConfig {
 
 export type TranslationValues = Record<string, Record<string, string>>;
 
+export interface ProfilesMediaItem {
+    id: number;
+    entity_type: string;
+    entity_id: number;
+    media_type: 'profile' | 'desc';
+    url: string;
+    alt_text: string;
+    order_index: number;
+    created_at: string;
+}
+
+export interface ProfilesMediaResponse {
+    profile: ProfilesMediaItem | null;
+    descPhotos: ProfilesMediaItem[];
+}
+
+export interface AIFormField {
+    name: string;
+    type: string;
+    description: string;
+}
+
+export interface AIFormSchema {
+    fields: AIFormField[];
+}
+
 class AdminApiService {
     private token: string | null = null;
 
@@ -1264,6 +1290,74 @@ class AdminApiService {
             method: 'POST',
             body: JSON.stringify({ entities, lang }),
         });
+    }
+
+    // AI Form Filling
+    async getAIFormSchemas() {
+        return this.request<Record<string, AIFormSchema>>('/ai/form-schemas');
+    }
+
+    async fillFormWithAI(formType: string, text: string, lang = 'pl') {
+        return this.request<Record<string, string | number>>('/ai/fill-form', {
+            method: 'POST',
+            body: JSON.stringify({ formType, text, lang }),
+        });
+    }
+
+    async fillFormMultilingual(formType: string, text: string, sourceLang = 'pl') {
+        return this.request<Record<string, Record<string, string | number>>>(
+            '/ai/fill-form-multilingual',
+            {
+                method: 'POST',
+                body: JSON.stringify({ formType, text, sourceLang }),
+            }
+        );
+    }
+
+    // Profiles Media (isolated photo storage)
+    async getProfilesMedia(entityType: string, entityId: number) {
+        return this.request<ProfilesMediaResponse>(`/profiles-media/${entityType}/${entityId}`);
+    }
+
+    async uploadProfilePhoto(entityType: string, entityId: number, file: File, altText?: string) {
+        const formData = new FormData();
+        formData.append('image', file);
+        if (altText) formData.append('alt_text', altText);
+        return this.request<ProfilesMediaItem>(
+            `/profiles-media/${entityType}/${entityId}/profile`,
+            { method: 'POST', body: formData }
+        );
+    }
+
+    async uploadDescPhotos(entityType: string, entityId: number, files: File[], altText?: string) {
+        const formData = new FormData();
+        files.forEach((f) => formData.append('images', f));
+        if (altText) formData.append('alt_text', altText);
+        return this.request<ProfilesMediaItem[]>(`/profiles-media/${entityType}/${entityId}/desc`, {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
+    async deleteProfilesMedia(id: number) {
+        return this.request<void>(`/profiles-media/${id}`, { method: 'DELETE' });
+    }
+
+    async updateProfilesMedia(id: number, data: { alt_text?: string; order_index?: number }) {
+        return this.request<ProfilesMediaItem>(`/profiles-media/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async reorderDescPhotos(entityType: string, entityId: number, ids: number[]) {
+        return this.request<ProfilesMediaItem[]>(
+            `/profiles-media/${entityType}/${entityId}/reorder`,
+            {
+                method: 'PATCH',
+                body: JSON.stringify({ ids }),
+            }
+        );
     }
 }
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { adminApi, type NewsArticle } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Eye, EyeOff } from 'lucide-react';
 import TranslationTabs from '../../components/admin/TranslationTabs';
+import AIFormFillButton from '../../components/admin/AIFormFillButton';
 
 export default function NewsManager() {
     const [news, setNews] = useState<NewsArticle[]>([]);
@@ -196,9 +197,22 @@ export default function NewsManager() {
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
-                            <h3 className="text-xl font-bold">
-                                {editingNews ? 'Edytuj artykuł' : 'Nowy artykuł'}
-                            </h3>
+                            <div className="flex items-center gap-3">
+                                <h3 className="text-xl font-bold">
+                                    {editingNews ? 'Edytuj artykuł' : 'Nowy artykuł'}
+                                </h3>
+                                <AIFormFillButton
+                                    formType="news"
+                                    onFill={(data) => {
+                                        setFormData((prev) => ({
+                                            ...prev,
+                                            title: String(data.title || prev.title),
+                                            excerpt: String(data.excerpt || prev.excerpt),
+                                            content: String(data.content || prev.content),
+                                        }));
+                                    }}
+                                />
+                            </div>
                             <button
                                 onClick={() => setShowForm(false)}
                                 className="p-2 hover:bg-gray-100 rounded-lg"
