@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type GallerySection, type GallerySectionPhoto, type GalleryImage } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
+import { galleryImages as staticGalleryImages } from '../data/galleryImages';
 
 export type GallerySectionPublic = GallerySection;
 export type { GallerySectionPhoto };
@@ -43,6 +44,7 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
         const load = async () => {
             setLoading(true);
             setError(null);
+            let foundPhotos = false;
 
             // Step 1: Try the dedicated section (only use if it has enough photos)
             try {
@@ -73,7 +75,7 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
                 // Continue to next fallback
             }
 
-            // Step 3: Last resort — try the images table
+            // Step 3: Try the images table
             try {
                 const imgResponse = await fetchWithRetry(() => adminApi.getImages(undefined, 1, 50));
                 if (!cancelled && imgResponse.data && imgResponse.data.length > 0) {
@@ -91,10 +93,32 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
                         height: img.height,
                         created_at: img.created_at || '',
                     }));
-                    if (!cancelled) setPhotos(mapped);
+                    if (!cancelled) {
+                        setPhotos(mapped);
+                        foundPhotos = true;
+                    }
                 }
             } catch (e) {
                 if (!cancelled) setError(e instanceof Error ? e.message : 'Failed to load photos');
+            }
+
+            // Step 4: Last resort — use static gallery images from public/Gallery/
+            if (!cancelled && !foundPhotos && staticGalleryImages.length > 0) {
+                const staticMapped: GallerySectionPhoto[] = staticGalleryImages.map((url, i) => ({
+                    id: -(i + 1),
+                    section_key: sectionKey,
+                    filename: url.split('/').pop() || `gallery-${i}.jpg`,
+                    original_name: url.split('/').pop() || `gallery-${i}.jpg`,
+                    url,
+                    alt_text: undefined,
+                    order_index: i,
+                    size: 0,
+                    mime_type: 'image/jpeg',
+                    width: undefined,
+                    height: undefined,
+                    created_at: '',
+                }));
+                setPhotos(staticMapped);
             }
 
             if (!cancelled) setLoading(false);
