@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, TouchEvent } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { testimonials as staticTestimonials } from '../data/testimonialsData';
 import { Star } from 'lucide-react';
 import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useReducedMotion';
 import { useContentLang } from '../hooks/useTranslatedContent';
@@ -40,21 +39,18 @@ const Testimonials = () => {
             .catch(() => {});
     }, [lang]);
 
-    const testimonials =
-        apiTestimonials.length > 0
-            ? apiTestimonials.map((t) => ({
-                  id: t.id,
-                  text: t.content,
-                  author: t.author,
-                  procedure: t.procedure_name || '',
-                  rating: t.rating,
-                  date: new Date(t.created_at).toLocaleDateString('pl-PL', {
-                      day: 'numeric',
-                      month: 'long',
-                      year: 'numeric',
-                  }),
-              }))
-            : staticTestimonials;
+    const testimonials = apiTestimonials.map((t) => ({
+        id: t.id,
+        text: t.content,
+        author: t.author,
+        procedure: t.procedure_name || '',
+        rating: t.rating,
+        date: new Date(t.created_at).toLocaleDateString('pl-PL', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+        }),
+    }));
 
     const itemsPerSlide =
         width < BREAKPOINTS.SM ? 1 : width < BREAKPOINTS.LG ? 2 : width < BREAKPOINTS.XL ? 3 : 4;
