@@ -25,6 +25,8 @@ if (!useBlobStorage) {
         'gallery-sections/team',
         'gallery-sections/academy',
         'gallery-sections/interiors',
+        'gallery-sections/home_featured',
+        'gallery-sections/our_center',
         'section-backgrounds',
         'specialties',
     ];

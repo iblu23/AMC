@@ -13,20 +13,29 @@ const CenterGallery = () => {
         });
     }, [photos]);
 
-    const [currentSet, setCurrentSet] = useState([0, 1, 2, 3]);
+    const slotCount = 4;
+    const safeLength = galleryImageUrls.length;
+    const [currentSet, setCurrentSet] = useState(() => {
+        return Array.from({ length: slotCount }, (_, i) => Math.min(i, Math.max(safeLength - 1, 0)));
+    });
 
     useEffect(() => {
-        if (galleryImageUrls.length <= 4) return;
+        // Re-initialize when photo count changes so indices stay in bounds
+        setCurrentSet(Array.from({ length: slotCount }, (_, i) => Math.min(i, Math.max(safeLength - 1, 0))));
+    }, [safeLength]);
+
+    useEffect(() => {
+        if (safeLength <= slotCount) return;
 
         const interval = setInterval(() => {
             setCurrentSet((prev) => {
                 const currentSetIndices = new Set(prev);
                 const availableIndices = Array.from(
-                    { length: galleryImageUrls.length },
+                    { length: safeLength },
                     (_, i) => i
                 ).filter((i) => !currentSetIndices.has(i));
 
-                if (availableIndices.length < 4) return prev;
+                if (availableIndices.length < slotCount) return prev;
 
                 for (let i = availableIndices.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
@@ -36,12 +45,12 @@ const CenterGallery = () => {
                     ];
                 }
 
-                return availableIndices.slice(0, 4);
+                return availableIndices.slice(0, slotCount);
             });
         }, 5000);
 
         return () => clearInterval(interval);
-    }, [galleryImageUrls.length]);
+    }, [safeLength]);
 
     if (loading) {
         return (
