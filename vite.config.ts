@@ -278,6 +278,9 @@ export default defineConfig({
     server: {
         host: true,
         port: 5173,
+        watch: {
+            ignored: ['**/.mcp-servers/**', '**/node_modules/**', '**/.git/**'],
+        },
         headers: {
             'Content-Security-Policy': [
                 "default-src 'self'",

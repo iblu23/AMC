@@ -258,6 +258,14 @@ function App() {
                     </a>
                     <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
                         <ErrorBoundary
+                            onError={(error, errorInfo) => {
+                                console.error(
+                                    '🔴 PremiumBackground crashed:',
+                                    error.message,
+                                    error.stack,
+                                    errorInfo.componentStack
+                                );
+                            }}
                             fallback={
                                 <div className="fixed inset-0 -z-10 bg-gradient-to-br from-accent via-muted to-background overflow-hidden">
                                     <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary))_0%,transparent_50%)] opacity-30"></div>
