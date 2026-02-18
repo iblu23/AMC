@@ -13,8 +13,8 @@ const basePremiumBg: ThemeConfig['premiumBackground'] = {
     colorLight: { h: 48, s: 100, l: 96 },
     // Warm Beige (Mid)
     colorMid: { h: 35, s: 60, l: 85 },
-    // Amber-900 (Dark Accent)
-    colorDark: { h: 22, s: 78, l: 26 },
+    // Matches colorLight — no purple contrast
+    colorDark: { h: 48, s: 100, l: 96 },
     // Golden Amber (Warm Accent)
     colorWarm: { h: 35, s: 80, l: 70 },
     fallbackGradient: {
@@ -641,7 +641,7 @@ const royalWellnessPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 0, s: 0, l: 100 },
         colorMid: { h: 38, s: 30, l: 88 },
-        colorDark: { h: 280, s: 25, l: 45 },
+        colorDark: { h: 0, s: 0, l: 100 },
         colorWarm: { h: 40, s: 40, l: 72 },
         fallbackGradient: {
             from: { h: 38, s: 28, l: 90 },
@@ -784,7 +784,7 @@ const clinicalCalmPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 0, s: 0, l: 100 },
         colorMid: { h: 40, s: 18, l: 92 },
-        colorDark: { h: 270, s: 20, l: 60 },
+        colorDark: { h: 0, s: 0, l: 100 },
         colorWarm: { h: 270, s: 18, l: 78 },
         fallbackGradient: {
             from: { h: 40, s: 20, l: 94 },
@@ -905,7 +905,7 @@ const digitalHealthPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 0, s: 0, l: 98 },
         colorMid: { h: 30, s: 8, l: 85 },
-        colorDark: { h: 270, s: 50, l: 45 },
+        colorDark: { h: 0, s: 0, l: 98 },
         colorWarm: { h: 270, s: 35, l: 70 },
         fallbackGradient: {
             from: { h: 30, s: 8, l: 88 },
@@ -1025,7 +1025,7 @@ const holisticEarthPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 30, s: 22, l: 95 },
         colorMid: { h: 25, s: 35, l: 78 },
-        colorDark: { h: 290, s: 25, l: 35 },
+        colorDark: { h: 30, s: 22, l: 95 },
         colorWarm: { h: 25, s: 40, l: 60 },
         fallbackGradient: {
             from: { h: 30, s: 22, l: 88 },
@@ -1148,7 +1148,7 @@ const velvetSuitePreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 280, s: 18, l: 18 },
         colorMid: { h: 280, s: 22, l: 10 },
-        colorDark: { h: 280, s: 28, l: 4 },
+        colorDark: { h: 280, s: 18, l: 18 },
         colorWarm: { h: 42, s: 35, l: 15 },
         fallbackGradient: {
             from: { h: 280, s: 22, l: 14 },
@@ -1271,7 +1271,7 @@ const amethystAlabasterPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 0, s: 0, l: 100 },
         colorMid: { h: 262, s: 15, l: 92 },
-        colorDark: { h: 262, s: 22, l: 55 },
+        colorDark: { h: 0, s: 0, l: 100 },
         colorWarm: { h: 262, s: 18, l: 80 },
         fallbackGradient: {
             from: { h: 40, s: 25, l: 95 },
@@ -1392,7 +1392,7 @@ const obsidianOrchidPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 35, s: 18, l: 95 },
         colorMid: { h: 35, s: 22, l: 80 },
-        colorDark: { h: 330, s: 55, l: 22 },
+        colorDark: { h: 35, s: 18, l: 95 },
         colorWarm: { h: 35, s: 30, l: 65 },
         fallbackGradient: {
             from: { h: 35, s: 16, l: 89 },
@@ -1508,7 +1508,7 @@ const imperialWellnessPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 42, s: 35, l: 95 },
         colorMid: { h: 42, s: 40, l: 85 },
-        colorDark: { h: 310, s: 22, l: 28 },
+        colorDark: { h: 42, s: 35, l: 95 },
         colorWarm: { h: 42, s: 38, l: 72 },
         fallbackGradient: {
             from: { h: 42, s: 38, l: 90 },
@@ -1636,7 +1636,7 @@ const gildedOrchidPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 47, s: 45, l: 92 },
         colorMid: { h: 47, s: 55, l: 82 },
-        colorDark: { h: 275, s: 60, l: 22 },
+        colorDark: { h: 47, s: 45, l: 92 },
         colorWarm: { h: 43, s: 55, l: 60 },
         fallbackGradient: {
             from: { h: 47, s: 48, l: 89 },
@@ -1762,7 +1762,7 @@ const etherealSanctuaryPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 43, s: 22, l: 96 },
         colorMid: { h: 268, s: 15, l: 90 },
-        colorDark: { h: 268, s: 22, l: 55 },
+        colorDark: { h: 43, s: 22, l: 96 },
         colorWarm: { h: 268, s: 15, l: 80 },
         fallbackGradient: {
             from: { h: 43, s: 22, l: 93 },
@@ -1887,7 +1887,7 @@ const nightClinicPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 290, s: 18, l: 16 },
         colorMid: { h: 290, s: 25, l: 9 },
-        colorDark: { h: 290, s: 30, l: 3 },
+        colorDark: { h: 290, s: 18, l: 16 },
         colorWarm: { h: 33, s: 20, l: 12 },
         fallbackGradient: {
             from: { h: 290, s: 25, l: 12 },
@@ -2004,7 +2004,7 @@ const imperialSilkPreset: ThemeConfig = {
     premiumBackground: {
         colorLight: { h: 42, s: 60, l: 97 },
         colorMid: { h: 42, s: 50, l: 88 },
-        colorDark: { h: 310, s: 22, l: 28 },
+        colorDark: { h: 42, s: 60, l: 97 },
         colorWarm: { h: 42, s: 42, l: 75 },
         fallbackGradient: {
             from: { h: 42, s: 70, l: 93 },

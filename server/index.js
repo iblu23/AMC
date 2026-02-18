@@ -32,6 +32,8 @@ app.use(
                 scriptSrc: [
                     "'self'",
                     "'unsafe-inline'",
+                    // Required for Three.js WebGL shader compilation (GLSL)
+                    "'unsafe-eval'",
                     'https://js.stripe.com',
                     'https://newassets.hcaptcha.com',
                     'https://hcaptcha.com',
@@ -57,6 +59,10 @@ app.use(
                     'https://newassets.hcaptcha.com',
                     'https://hcaptcha.com',
                 ],
+                // Disabled: causes Chrome to redirect HTTP→HTTPS on localhost,
+                // triggering CHROME_INTERSTITIAL_ERROR in Lighthouse CI.
+                // Production HTTPS enforcement is handled by Vercel/hosting layer.
+                upgradeInsecureRequests: null,
             },
         },
     })

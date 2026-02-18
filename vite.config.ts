@@ -281,7 +281,7 @@ export default defineConfig({
         headers: {
             'Content-Security-Policy': [
                 "default-src 'self'",
-                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com",
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://js.stripe.com https://newassets.hcaptcha.com https://hcaptcha.com", // unsafe-eval required for Three.js WebGL shader compilation
                 "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
                 "img-src 'self' data: blob: https://*.vercel-storage.com https://*.public.blob.vercel-storage.com",
                 "font-src 'self' https://fonts.gstatic.com",
