@@ -1,35 +1,38 @@
 # AMC-VISION — Luxury Medical Aesthetics Platform
 
-Production-grade medical aesthetics platform for **Art Medical Center** (Szczecin, Poland) with **OKLCH-based theme system**, real-time admin dashboard, AI-powered content tools, and a **completed Next.js 15 migration** ready for production deployment.
+Production-grade medical aesthetics platform for **Art Medical Center** (Szczecin, Poland) with real-time admin dashboard, AI-powered content tools, and a **completed Next.js 15 migration** with full security stack.
 
 ---
 
 ## Purpose
 
 **AMC-VISION** is a production-grade medical aesthetics platform featuring:
-- **Precision Theme Editor** with OKLCH color space, draft/commit separation, and live preview
 - **Admin Dashboard** for content, bookings, staff, gallery, and dynamic section backgrounds
-- **Hierarchical Page & Section Orchestrator** with BroadcastChannel sync
 - **Database-backed theme presets** with 16 built-in luxury presets
+- **GlassPanel UI system** — consistent frosted-glass styling across all section headers
+- **Dynamic section backgrounds** — per-page hero images managed via admin
+- **3D animated backgrounds** — Three.js waves via `@react-three/fiber` (hardware-accelerated)
+- **Gallery fallback system** — 3-step cascade (section photos → all photos → static images)
 - **Dual storage modes** (Vercel Blob + local filesystem) with migration tooling
 - **WCAG AA compliance** enforced via automatic contrast adjustment
 - **Multilingual content** (PL/EN/DE) with Gemini-powered auto-translation
 - **AI Form Filling** via Gemini 2.5 Flash for staff, procedures, news, and services
 - **AI Chatbot** with RAG architecture pulling live clinic data from PostgreSQL
-- **Next.js 15 migration** (`amc-next/`) — ✅ Complete — App Router, Prisma ORM, next-intl, React 19
+- **Next.js 15 migration** (`amc-next/`) — ✅ Complete — App Router, Prisma ORM, next-intl, security stack
 
 ---
 
 ## Tech Stack
 
 ### Frontend (Vite app — current production)
-- **React 18.2** + **TypeScript 5.9**
+- **React 18.3.1** + **TypeScript 5.9**
 - **Vite 7.3** (build) + **TailwindCSS 3.4** (styling)
-- **Zustand 5.0** (theme editor state) + **React Context** (global theme)
+- **Zustand 5.0** (visual styles state) + **React Context** (global theme)
 - **TanStack Query 5.90** (server state)
 - **Framer Motion 12.29** (animations)
 - **React Router 7.13** (routing)
-- **Three.js/React Three Fiber** (3D backgrounds)
+- **@react-three/fiber 8.17.10** + **@react-three/drei 9.122.0** (3D backgrounds, pinned)
+- **GSAP** (gallery animations)
 - **i18next** (internationalization — PL/EN/DE)
 
 ### Backend (Express — current production)
@@ -51,6 +54,7 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 - **14 locale pages** (12 main + 2 detail pages: news `[slug]`, procedures `[slug]`)
 - **10 admin manager components** (Dashboard, Staff, Procedures, News, Bookings, Patients, Gallery, Chatbot, Settings)
 - **6 shared components** (LandingHeader, Footer, ChatWidget, Partners, PremiumBackground, LocaleShell)
+- **Security stack**: AES-256-GCM encryption, GDPR Art.17 erasure, audit logging, Upstash rate limiting, Clerk auth, EU geo-blocking
 - Build: ✅ passes cleanly (`prisma generate && next build`)
 
 ### Observability
@@ -72,25 +76,31 @@ AMC/
 │   │   │   ├── AIFormFillButton.tsx    # Gemini AI form filling
 │   │   │   ├── TranslationTabs.tsx     # EN/DE translation editor
 │   │   │   └── ProfilesMediaUploader.tsx
-│   │   └── shared/             # Reusable UI components
+│   │   ├── shared/             # Reusable UI components
+│   │   │   └── GlassPanel.tsx  # Frosted-glass section header
+│   │   ├── InteractiveGallery.tsx  # GSAP gallery (3-step fallback)
+│   │   ├── SectionIntroBackground.tsx  # Per-page dynamic backgrounds
+│   │   └── ChatWidget.tsx      # Floating AI chat bubble
 │   ├── pages/                   # Route pages
 │   │   └── admin/              # Admin pages (protected)
 │   │       └── ChatbotManager.tsx      # AI chatbot config
 │   ├── contexts/               # React contexts
-│   │   ├── ThemeConfigContext.tsx  # Global theme state
+│   │   ├── ThemeConfigContext.tsx  # Global theme state (read-only)
 │   │   └── FontSettingsContext.tsx
+│   ├── stores/                  # Zustand stores
+│   │   └── visualStylesStore.ts    # Layout/typography/animation
 │   ├── hooks/                   # Custom hooks
 │   │   ├── useTranslatedContent.ts # Multilingual content hook
-│   │   └── useSectionBackground.ts # Dynamic page backgrounds
+│   │   ├── useSectionBackground.ts # Dynamic page backgrounds
+│   │   └── useGallerySections.ts   # Gallery with fallback chain
 │   ├── utils/                   # Utilities
-│   │   ├── oklchStyleResolver.ts   # OKLCH CSS token generator
-│   │   └── designTokenSync.ts      # Token auto-derivation
+│   │   └── themeContrast.ts        # HSL↔CSS/Hex/RGB helpers
 │   ├── data/                    # Static data & configs
-│   │   └── themePresets.ts         # Fallback presets
+│   │   └── themePresets.ts         # Fallback presets + getDefaultTheme()
 │   ├── services/               # API clients
 │   │   └── adminApi.ts
 │   ├── types/                   # TypeScript types
-│   │   └── theme.ts            # Theme config interface
+│   │   └── theme.ts            # ThemeConfig interface
 │   └── App.tsx                  # Root component
 ├── server/                      # Backend API (Express)
 │   ├── controllers/            # Request handlers
@@ -116,13 +126,17 @@ AMC/
 │   ├── src/app/[locale]/       # 14 locale pages (PL/EN/DE)
 │   ├── src/app/admin/          # Admin login + dashboard
 │   ├── src/components/         # 6 shared + 10 admin components
-│   ├── src/lib/                # Auth, Prisma, translations, API helpers
+│   ├── src/lib/                # Auth, Prisma, security, rate-limit
+│   │   ├── encryption.ts       # AES-256-GCM field-level encryption
+│   │   ├── audit.ts            # Immutable audit logging
+│   │   ├── rate-limit.ts       # Upstash Redis (6 rate-limit buckets)
+│   │   └── secure-api.ts       # Unified security wrapper
 │   ├── prisma/schema.prisma    # 26 Prisma models
 │   └── messages/               # PL/EN/DE (630+ keys each)
 ├── scripts/                     # Maintenance scripts
 │   └── migrate-media-to-blob.js
 ├── public/                      # Static assets
-│   ├── Gallery/                # Gallery images
+│   ├── Gallery/                # Gallery images (WebP/AVIF/JPG)
 │   ├── icons/                  # Service icons
 │   └── images/                 # Brand assets
 ├── docs/                        # Documentation
@@ -149,16 +163,33 @@ AMC/
 ## Key Business Logic
 
 ### Theme System
-- **`src/contexts/ThemeConfigContext.tsx`** — Read-only theme state, localStorage persistence, 150+ CSS var injection
+- **`src/contexts/ThemeConfigContext.tsx`** — Read-only theme state, localStorage persistence, 150+ CSS var injection via `useLayoutEffect` (before paint, no flash)
 - **`src/utils/themeContrast.ts`** — HSL↔CSS/Hex/RGB conversion helpers
 - **`src/data/themePresets.ts`** — Preset definitions + `getDefaultTheme()` fallback
-- **`src/stores/visualStylesStore.ts`** — Layout/typography/animation (Zustand + persist)
+- **`src/stores/visualStylesStore.ts`** — Layout/typography/animation (Zustand + persist, `amc-visual-styles-v2`)
 - **`server/controllers/themePresetsController.js`** — CRUD + active preset management
+- **Version**: `THEME_STORAGE_VERSION = 5` — stale localStorage auto-cleared on bump
+- **Safari-compatible**: All opacity modifiers use `rgba(var(--x-rgb), alpha)` — no `hsl(var(--x) / alpha)`
+
+### Gallery System
+- **`src/components/InteractiveGallery.tsx`** — GSAP-powered gallery, capped at 12 images to prevent animation crashes
+- **`src/hooks/useGallerySections.ts`** — 3-step fallback: section photos → all gallery photos → static `/public/Gallery` images
+- **`src/components/OurCenter/CenterGallery.tsx`** — Our Center gallery with same fallback logic
+
+### UI System
+- **`src/components/shared/GlassPanel.tsx`** — Frosted-glass panel used consistently across all section intro headers
+- **`src/components/SectionIntroBackground.tsx`** — Absolute-positioned background image (95% opacity, rounded corners)
+- **`src/hooks/useSectionBackground.ts`** — Fetches per-page background URL from `/api/section-backgrounds/:pageKey`
+
+### 3D Background
+- **`src/components/3d/PremiumBackground.tsx`** — Three.js animated waves, lazy-loaded, hardware-accelerated
+- Uses `@react-three/fiber 8.17.10` + `@react-three/drei 9.122.0` (pinned — React 19 + fiber v9 reverted due to compatibility issues)
+- CSP configured to allow WebGL in production (`vercel.json`)
 
 ### Storage & Media
-- **`server/middleware/upload.js`** — Dual-mode storage (Vercel Blob OR local `/uploads`)
+- **`server/middleware/upload.js`** — Dual-mode storage (Vercel Blob OR local `/uploads`) via `STORAGE_DRIVER` env
 - **`scripts/migrate-media-to-blob.js`** — Legacy URL migration tool
-- **`server/controllers/sectionBackgroundsController.js`** — Dynamic page backgrounds
+- **`server/controllers/sectionBackgroundsController.js`** — Dynamic page backgrounds (10 page keys)
 
 ### Authentication
 - **`server/middleware/auth.js`** — JWT verification
@@ -183,6 +214,13 @@ AMC/
 
 ### Admin Content
 - **`server/controllers/`** — News, staff, procedures, bookings, gallery sections
+
+### Security (Next.js app)
+- **`amc-next/src/lib/encryption.ts`** — AES-256-GCM field-level encryption with key rotation
+- **`amc-next/src/lib/audit.ts`** — Immutable audit logging with PHI stripping
+- **`amc-next/src/lib/rate-limit.ts`** — Upstash Redis rate limiting (6 buckets: api, auth, contact, chatbot, patientData, upload)
+- **`amc-next/src/lib/secure-api.ts`** — Unified handler: rate limit → Clerk auth → RBAC → Zod validation → audit log
+- **`amc-next/src/lib/geo-block.ts`** — EU/EEA + UK + CH geo-blocking for patient data endpoints
 
 ---
 
@@ -298,8 +336,16 @@ npm run migrate:media:blob:dry
 ### Theme Preset System
 - **16 built-in presets** stored in `theme_presets` database table
 - **Read-only at runtime**: Theme loaded from localStorage, CSS vars injected via `useLayoutEffect`
-- **Version-gated**: Bump `THEME_STORAGE_VERSION` when changing preset schemas
+- **Version-gated**: `THEME_STORAGE_VERSION = 5` — bump when changing preset schemas
 - **Beige palette**: 13-shade scale with HSL + RGB + Hex variants and hardcoded fallbacks
+- **Safari-compatible**: All opacity modifiers use `rgba(var(--x-rgb), alpha)` — no `hsl(var(--x) / alpha)`
+
+### Gallery Fallback Chain
+1. Section-specific photos from `gallery_sections` table
+2. All photos from any gallery section
+3. Static images from `/public/Gallery/` (always available)
+- Images capped at **12 per gallery** to prevent GSAP animation crashes
+- No minimum photo threshold — any number of photos is valid
 
 ### Storage Driver Architecture
 - **Local mode**: Writes to `public/uploads/`, serves via static middleware
@@ -316,12 +362,16 @@ npm run migrate:media:blob:dry
 ## Architecture Highlights
 
 - **Dual-app architecture**: Vite+Express SPA (production) + Next.js 15 (migration complete)
-- **Zustand** for visual styles (prevents re-renders), **Context** for global theme
+- **Zustand** for visual styles (prevents re-renders), **Context** for global theme (read-only)
 - **Database-backed presets** (16 built-in + unlimited custom)
 - **WCAG AA compliance** enforced via automatic contrast adjustment
 - **Dual storage modes** (Vercel Blob + local filesystem) via `STORAGE_DRIVER` env var
 - **RAG chatbot** with live clinic data from PostgreSQL
 - **Gemini AI** form filling + auto-translation (PL/EN/DE)
+- **GlassPanel** unified frosted-glass UI across all section headers
+- **Gallery 3-step fallback** — never shows empty gallery
+- **3D waves** via pinned `@react-three/fiber 8.17.10` (stable, hardware-accelerated)
+- **Security stack** in `amc-next/`: AES-256-GCM, GDPR Art.17, Clerk auth, Upstash rate limiting
 
 ---
 
@@ -342,5 +392,5 @@ Proprietary — Art Medical Center
 ---
 
 **Last Updated**: February 18, 2026  
-**Version**: 3.2.0  
+**Version**: 3.3.0  
 **Maintainer**: iblu23
