@@ -59,7 +59,7 @@ const TeamPhotosCarousel = memo(() => {
                         exit={{ opacity: 0, scale: 0.98 }}
                         transition={{ duration: 0.5, ease: 'easeOut' }}
                         loading="eager"
-                        fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
+                        {...({ fetchpriority: currentIndex === 0 ? 'high' : 'auto' } as object)}
                         decoding={currentIndex === 0 ? 'sync' : 'async'}
                         width={1200}
                         height={630}
