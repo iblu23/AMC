@@ -1,18 +1,60 @@
 import { useState, useEffect, useRef, TouchEvent } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { testimonials } from '../data/testimonialsData';
+import { testimonials as staticTestimonials } from '../data/testimonialsData';
 import { Star } from 'lucide-react';
 import { usePerformanceMode, useBreakpoint, BREAKPOINTS } from '../hooks/useReducedMotion';
+import { useContentLang } from '../hooks/useTranslatedContent';
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
+interface ApiTestimonial {
+    id: number;
+    author: string;
+    content: string;
+    rating: number;
+    procedure_name?: string;
+    created_at: string;
+}
 
 const Testimonials = () => {
     const { t } = useTranslation();
+    const lang = useContentLang();
     const { isMobile, prefersReducedMotion } = usePerformanceMode();
     const { width } = useBreakpoint();
     const [currentIndex, setCurrentIndex] = useState(0);
     const carouselRef = useRef<HTMLDivElement>(null);
     const touchStartX = useRef(0);
     const touchEndX = useRef(0);
+    const [apiTestimonials, setApiTestimonials] = useState<ApiTestimonial[]>([]);
+
+    useEffect(() => {
+        const langParam = lang && lang !== 'pl' ? `&lang=${lang}` : '';
+        fetch(`${API_BASE_URL}/testimonials?limit=30${langParam}`)
+            .then((r) => r.json())
+            .then((json) => {
+                if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+                    setApiTestimonials(json.data);
+                }
+            })
+            .catch(() => {});
+    }, [lang]);
+
+    const testimonials =
+        apiTestimonials.length > 0
+            ? apiTestimonials.map((t) => ({
+                  id: t.id,
+                  text: t.content,
+                  author: t.author,
+                  procedure: t.procedure_name || '',
+                  rating: t.rating,
+                  date: new Date(t.created_at).toLocaleDateString('pl-PL', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                  }),
+              }))
+            : staticTestimonials;
 
     const itemsPerSlide =
         width < BREAKPOINTS.SM ? 1 : width < BREAKPOINTS.LG ? 2 : width < BREAKPOINTS.XL ? 3 : 4;

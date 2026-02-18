@@ -486,6 +486,22 @@ export async function initializeDatabase() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         UNIQUE(entity_type, entity_id, field_name, lang)
       );
+
+      -- Testimonials table (patient reviews from ZnanyLekarz + manual entries)
+      CREATE TABLE IF NOT EXISTS testimonials (
+        id SERIAL PRIMARY KEY,
+        author TEXT NOT NULL,
+        content TEXT NOT NULL,
+        rating INTEGER NOT NULL DEFAULT 5 CHECK(rating >= 1 AND rating <= 5),
+        source TEXT NOT NULL DEFAULT 'manual' CHECK(source IN ('ZnanyLekarz', 'Google', 'manual', 'staff')),
+        external_id TEXT,
+        procedure_name TEXT,
+        is_visible INTEGER NOT NULL DEFAULT 1,
+        order_index INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(source, external_id)
+      );
     `);
 
         // Create indexes (separate statements for PostgreSQL)
@@ -528,6 +544,10 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_content_translations_entity ON content_translations(entity_type, entity_id)',
             'CREATE INDEX IF NOT EXISTS idx_content_translations_lang ON content_translations(entity_type, entity_id, lang)',
             'CREATE INDEX IF NOT EXISTS idx_content_translations_lookup ON content_translations(entity_type, entity_id, field_name, lang)',
+            'CREATE INDEX IF NOT EXISTS idx_testimonials_visible ON testimonials(is_visible)',
+            'CREATE INDEX IF NOT EXISTS idx_testimonials_source ON testimonials(source)',
+            'CREATE INDEX IF NOT EXISTS idx_testimonials_order ON testimonials(order_index)',
+            'CREATE INDEX IF NOT EXISTS idx_testimonials_external ON testimonials(source, external_id)',
         ];
 
         for (const idx of indexes) {

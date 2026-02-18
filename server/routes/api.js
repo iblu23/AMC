@@ -22,6 +22,7 @@ import chatbotRoutes from './chatbot.js';
 import translationsRoutes from './translations.js';
 import aiRoutes from './ai.js';
 import profilesMediaRoutes from './profilesMedia.js';
+import testimonialsRoutes from './testimonials.js';
 
 const router = express.Router();
 
@@ -46,6 +47,7 @@ router.use('/chatbot', chatbotRoutes);
 router.use('/translations', translationsRoutes);
 router.use('/ai', aiRoutes);
 router.use('/profiles-media', profilesMediaRoutes);
+router.use('/testimonials', testimonialsRoutes);
 
 // API info endpoint
 router.get('/', apiController.getApiInfo);

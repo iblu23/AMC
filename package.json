@@ -15,6 +15,8 @@
         "dev:all": "concurrently \"npm:dev\" \"npm:dev:server\"",
         "migrate:media:blob": "node scripts/migrate-media-to-blob.js",
         "migrate:media:blob:dry": "node scripts/migrate-media-to-blob.js --dry-run",
+        "sync:znany-lekarz": "node scripts/sync-znany-lekarz.js",
+        "sync:znany-lekarz:dry": "node scripts/sync-znany-lekarz.js --dry-run",
         "lint": "eslint . --ext .js,.ts,.jsx,.tsx",
         "format": "prettier --write .",
         "format:check": "prettier --check .",

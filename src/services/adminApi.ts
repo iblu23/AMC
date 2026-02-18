@@ -247,6 +247,31 @@ export interface TimeSlot {
     available: boolean;
 }
 
+export interface Testimonial {
+    id: number;
+    author: string;
+    content: string;
+    rating: number;
+    source: 'ZnanyLekarz' | 'Google' | 'manual' | 'staff';
+    external_id?: string;
+    procedure_name?: string;
+    is_visible: number;
+    order_index: number;
+    created_at: string;
+    updated_at: string;
+}
+
+export interface TestimonialSyncResult {
+    inserted: number;
+    skipped: number;
+    errors: { external_id?: string; error: string }[];
+}
+
+export interface TestimonialTranslations {
+    en?: { content: string; author: string; procedure_name: string };
+    de?: { content: string; author: string; procedure_name: string };
+}
+
 export interface ApiResponse<T> {
     success: boolean;
     data?: T;
@@ -1358,6 +1383,53 @@ class AdminApiService {
                 body: JSON.stringify({ ids }),
             }
         );
+    }
+
+    // Testimonials
+    async getTestimonials(page = 1, limit = 50, all = false, source?: string) {
+        const params = new URLSearchParams({ page: String(page), limit: String(limit) });
+        if (all) params.set('all', 'true');
+        if (source) params.set('source', source);
+        return this.request<Testimonial[]>(`/testimonials?${params}`);
+    }
+
+    async getTestimonial(id: number) {
+        return this.request<Testimonial>(`/testimonials/${id}`);
+    }
+
+    async createTestimonial(data: Partial<Testimonial>) {
+        return this.request<Testimonial>('/testimonials', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updateTestimonial(id: number, data: Partial<Testimonial>) {
+        return this.request<Testimonial>(`/testimonials/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteTestimonial(id: number) {
+        return this.request<void>(`/testimonials/${id}`, { method: 'DELETE' });
+    }
+
+    async translateTestimonial(id: number) {
+        return this.request<TestimonialTranslations>(`/testimonials/${id}/translate`, {
+            method: 'POST',
+        });
+    }
+
+    async syncTestimonials(reviews: Partial<Testimonial>[]) {
+        return this.request<TestimonialSyncResult>('/testimonials/sync', {
+            method: 'POST',
+            body: JSON.stringify({ reviews }),
+        });
+    }
+
+    async toggleTestimonialVisibility(id: number) {
+        return this.request<Testimonial>(`/testimonials/${id}/visibility`, { method: 'PATCH' });
     }
 }
 
