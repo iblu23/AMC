@@ -51,11 +51,16 @@ jobs:
 
             - name: Run Lighthouse CI
               run: |
+                  PRESET_FLAG=""
+                  if [ "${{ matrix.device }}" = "desktop" ]; then
+                    PRESET_FLAG="--collect.settings.preset=desktop"
+                  fi
                   lhci autorun \
                     --config=lighthouserc.json \
                     --upload.target=temporary-public-storage \
                     --collect.settings.chromeFlags="--no-sandbox --headless" \
-                    --collect.settings.preset="${{ matrix.device }}" \
+                    --collect.settings.emulatedFormFactor="${{ matrix.device }}" \
+                    $PRESET_FLAG \
                     --collect.url="http://localhost:3000"
               env:
                   LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
