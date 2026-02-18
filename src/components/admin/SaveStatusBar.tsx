@@ -1,9 +1,8 @@
-import { Save, Check, AlertCircle, Loader2 } from 'lucide-react';
+import { Save, Check, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
 
 interface SaveStatusBarProps {
     hasChanges: boolean;
     saving: boolean;
-    lastSaved?: Date | null;
     onSave: () => void;
     onDiscard?: () => void;
     successMessage?: string;
@@ -13,16 +12,13 @@ interface SaveStatusBarProps {
 export default function SaveStatusBar({
     hasChanges,
     saving,
-    lastSaved,
     onSave,
     onDiscard,
     successMessage,
     errorMessage,
 }: SaveStatusBarProps) {
-    if (!hasChanges && !successMessage && !errorMessage && !lastSaved) return null;
-
     return (
-        <div className="sticky bottom-0 z-30 -mx-4 lg:-mx-8 px-4 lg:px-8">
+        <div className="sticky bottom-0 z-30 mt-6 -mx-4 lg:-mx-8 px-4 lg:px-8">
             <div
                 className={`flex items-center justify-between gap-3 px-5 py-3 rounded-t-xl shadow-lg border-t transition-colors ${
                     errorMessage
@@ -31,33 +27,31 @@ export default function SaveStatusBar({
                           ? 'bg-amber-50 border-amber-200'
                           : successMessage
                             ? 'bg-green-50 border-green-200'
-                            : 'bg-gray-50 border-gray-200'
+                            : 'bg-white border-gray-200'
                 }`}
             >
                 <div className="flex items-center gap-2 text-sm">
                     {errorMessage ? (
                         <>
-                            <AlertCircle size={16} className="text-red-500" />
+                            <AlertCircle size={16} className="text-red-500 flex-shrink-0" />
                             <span className="text-red-700">{errorMessage}</span>
                         </>
                     ) : hasChanges ? (
                         <>
-                            <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+                            <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
                             <span className="text-amber-700">Masz niezapisane zmiany</span>
                         </>
                     ) : successMessage ? (
                         <>
-                            <Check size={16} className="text-green-500" />
+                            <Check size={16} className="text-green-500 flex-shrink-0" />
                             <span className="text-green-700">{successMessage}</span>
                         </>
-                    ) : lastSaved ? (
+                    ) : (
                         <>
-                            <Check size={16} className="text-gray-400" />
-                            <span className="text-gray-500">
-                                Zapisano {lastSaved.toLocaleTimeString('pl-PL')}
-                            </span>
+                            <CheckCircle2 size={16} className="text-gray-400 flex-shrink-0" />
+                            <span className="text-gray-500">Wszystkie zmiany zapisane</span>
                         </>
-                    ) : null}
+                    )}
                 </div>
 
                 <div className="flex items-center gap-2">
