@@ -1,6 +1,6 @@
 # AMC-VISION — Luxury Medical Aesthetics Platform
 
-Advanced medical aesthetics website with **OKLCH-based theme system**, real-time admin dashboard, and 2026-grade design token architecture.
+Production-grade medical aesthetics platform for **Art Medical Center** (Szczecin, Poland) with **OKLCH-based theme system**, real-time admin dashboard, AI-powered content tools, and a parallel **Next.js 15** migration in progress.
 
 ---
 
@@ -13,12 +13,16 @@ Advanced medical aesthetics website with **OKLCH-based theme system**, real-time
 - **Database-backed theme presets** with 16 built-in luxury presets
 - **Dual storage modes** (Vercel Blob + local filesystem) with migration tooling
 - **WCAG AA compliance** enforced via automatic contrast adjustment
+- **Multilingual content** (PL/EN/DE) with Gemini-powered auto-translation
+- **AI Form Filling** via Gemini 2.5 Flash for staff, procedures, news, and services
+- **AI Chatbot** with RAG architecture pulling live clinic data from PostgreSQL
+- **Next.js 15 migration** (`amc-next/`) — App Router, Prisma ORM, next-intl, React 19
 
 ---
 
 ## Tech Stack
 
-### Frontend
+### Frontend (Vite app — current production)
 - **React 18.2** + **TypeScript 5.9**
 - **Vite 7.3** (build) + **TailwindCSS 3.4** (styling)
 - **Zustand 5.0** (theme editor state) + **React Context** (global theme)
@@ -26,16 +30,25 @@ Advanced medical aesthetics website with **OKLCH-based theme system**, real-time
 - **Framer Motion 12.29** (animations)
 - **React Router 7.13** (routing)
 - **Three.js/React Three Fiber** (3D backgrounds)
-- **i18next** (internationalization)
+- **i18next** (internationalization — PL/EN/DE)
 
-### Backend
+### Backend (Express — current production)
 - **Express 4.21** (Node.js server)
-- **PostgreSQL** (Neon serverless)
+- **PostgreSQL** (Neon serverless, 25+ tables)
 - **Vercel Blob** (production uploads)
 - **JWT** (admin auth)
 - **Multer** (file uploads)
 - **Nodemailer** (email)
 - **Stripe** (payments)
+- **Google Gemini 2.5 Flash** (AI form filling + auto-translation)
+- **OpenAI** (chatbot — configurable model)
+
+### Next.js 15 Migration (`amc-next/` — in progress)
+- **Next.js 15.5** + **React 19** + **App Router** + **TypeScript**
+- **Prisma ORM** (full schema mapping all 25+ tables)
+- **next-intl** (PL/EN/DE locale detection + middleware)
+- **JWT auth helpers** (`src/lib/auth.ts`)
+- Build: ✅ passes (`prisma generate && next build`)
 
 ### Observability
 - **Sentry** (error tracking)
@@ -50,51 +63,56 @@ Advanced medical aesthetics website with **OKLCH-based theme system**, real-time
 
 ```
 AMC/
-├── src/                          # Frontend application
+├── src/                          # Frontend application (Vite)
 │   ├── components/              # React components
-│   │   ├── theme-editor/       # Theme editor modules
-│   │   │   ├── PageSectionOrchestrator.tsx
-│   │   │   ├── ContextualObjectEditor.tsx
-│   │   │   ├── precision/      # Precision design tools
-│   │   │   └── preview/        # Live preview components
 │   │   ├── admin/              # Admin dashboard layouts
+│   │   │   ├── AIFormFillButton.tsx    # Gemini AI form filling
+│   │   │   ├── TranslationTabs.tsx     # EN/DE translation editor
+│   │   │   └── ProfilesMediaUploader.tsx
 │   │   └── shared/             # Reusable UI components
 │   ├── pages/                   # Route pages
-│   │   ├── admin/              # Admin pages (protected)
-│   │   └── ThemeEditor.tsx     # Theme editor page
+│   │   └── admin/              # Admin pages (protected)
+│   │       └── ChatbotManager.tsx      # AI chatbot config
 │   ├── contexts/               # React contexts
 │   │   ├── ThemeConfigContext.tsx  # Global theme state
 │   │   └── FontSettingsContext.tsx
-│   ├── store/                   # Zustand stores
-│   │   └── themeEditorStore.ts # Theme editor fine-grained state
 │   ├── hooks/                   # Custom hooks
+│   │   ├── useTranslatedContent.ts # Multilingual content hook
+│   │   └── useSectionBackground.ts # Dynamic page backgrounds
 │   ├── utils/                   # Utilities
 │   │   ├── oklchStyleResolver.ts   # OKLCH CSS token generator
-│   │   ├── designTokenSync.ts      # Token auto-derivation
-│   │   └── errorTracking.ts
+│   │   └── designTokenSync.ts      # Token auto-derivation
 │   ├── data/                    # Static data & configs
-│   │   ├── siteMapHierarchy.ts     # Page/section/object map
 │   │   └── themePresets.ts         # Fallback presets
 │   ├── services/               # API clients
 │   │   └── adminApi.ts
 │   ├── types/                   # TypeScript types
 │   │   └── theme.ts            # Theme config interface
 │   └── App.tsx                  # Root component
-├── server/                      # Backend API
+├── server/                      # Backend API (Express)
 │   ├── controllers/            # Request handlers
 │   │   ├── authController.js
+│   │   ├── aiFormController.js         # Gemini AI form filling
+│   │   ├── chatbotController.js        # RAG chatbot
+│   │   ├── translationsController.js   # Multilingual CRUD + Gemini
 │   │   ├── themePresetsController.js
-│   │   └── sectionBackgroundsController.js
+│   │   ├── sectionBackgroundsController.js
+│   │   └── profilesMediaController.js
 │   ├── middleware/             # Express middleware
 │   │   ├── auth.js            # JWT verification
 │   │   └── upload.js          # Multer + Blob/local storage
 │   ├── routes/                 # API routes
 │   ├── config/                 # Configuration
-│   │   └── database.js        # DB init + DDL + seeding
+│   │   └── database.js        # DB init + DDL + seeding (25+ tables)
 │   ├── data/                   # Seed data
 │   │   ├── theme-presets-seed.json
 │   │   └── content-seed.json
 │   └── index.js               # Express server entry
+├── amc-next/                    # Next.js 15 migration (in progress)
+│   ├── src/app/                # App Router pages
+│   │   └── [locale]/           # PL/EN/DE locale routing
+│   ├── prisma/                 # Prisma schema
+│   └── src/lib/                # Auth, API helpers, translations
 ├── scripts/                     # Maintenance scripts
 │   └── migrate-media-to-blob.js
 ├── public/                      # Static assets
@@ -141,6 +159,23 @@ AMC/
 ### Authentication
 - **`server/middleware/auth.js`** — JWT verification
 - **`server/controllers/authController.js`** — Login, registration (blocked after first admin)
+
+### Multilingual Content (PL/EN/DE)
+- **`server/controllers/translationsController.js`** — CRUD + Gemini auto-translate
+- **`src/hooks/useTranslatedContent.ts`** — `useContentLang()`, `useApiUrlWithLang()`
+- **`src/components/admin/TranslationTabs.tsx`** — EN/DE tab editor with auto-translate button
+- All public pages pass `?lang=` to API and re-fetch on language change
+
+### AI Features
+- **`server/controllers/aiFormController.js`** — Gemini 2.5 Flash form filling (staff, procedure, news, service)
+- **`server/controllers/chatbotController.js`** — RAG chatbot: queries staff/procedures/services/settings by keyword, injects context into system prompt
+- **`src/components/admin/AIFormFillButton.tsx`** — Modal: single or multilingual fill mode
+- **`src/pages/admin/ChatbotManager.tsx`** — Enable/disable, model, API key, conversation logs
+- **`src/components/ChatWidget.tsx`** — Floating chat bubble, auto-checks `/api/chatbot/status`
+
+### Profiles Media
+- **`server/controllers/profilesMediaController.js`** — Profile photo (single) + description photos (up to 10)
+- **`src/components/admin/ProfilesMediaUploader.tsx`** — Drag-drop upload, preview grid
 
 ### Admin Content
 - **`server/controllers/`** — News, staff, procedures, bookings, gallery sections
@@ -299,6 +334,6 @@ Proprietary — Art Medical Center
 
 ---
 
-**Last Updated**: February 2026  
-**Version**: 3.0.0  
+**Last Updated**: February 18, 2026  
+**Version**: 3.1.0  
 **Maintainer**: iblu23
