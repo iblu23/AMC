@@ -251,32 +251,52 @@ const Testimonials = () => {
                                     aria-roledescription="slide"
                                     aria-label={`Opinia ${index + 1} z ${testimonials.length}`}
                                 >
-                                    <div className="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow duration-300 p-6 h-full flex flex-col border border-gray-100">
-                                        <div className="flex gap-1 mb-4">
-                                            {[...Array(testimonial.rating)].map((_, i) => (
-                                                <Star
-                                                    key={i}
-                                                    className="w-4 h-4 fill-yellow-400 text-yellow-400"
-                                                />
-                                            ))}
-                                        </div>
+                                    <div className="relative group/card h-full">
+                                        {/* Layer 1: Glow effect */}
+                                        <div
+                                            className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover/card:blur-xl transition-all duration-300"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
+                                                opacity: 'var(--glow-opacity, 0.35)',
+                                            }}
+                                        />
+                                        {/* Layer 2: Gradient border */}
+                                        <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-20 group-hover/card:opacity-50 transition-all duration-300" />
+                                        {/* Layer 3: Main panel */}
+                                        <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-lg border border-primary/10 group-hover/card:shadow-xl transition-all duration-300 h-full">
+                                            {/* Layer 4: Outer glass */}
+                                            <div className="relative rounded-[1rem] bg-white/30 dark:bg-white/5 backdrop-blur-md border border-white/20 p-2 m-2 h-[calc(100%-1rem)]">
+                                                {/* Layer 5: Inner glass */}
+                                                <div className="w-full h-full rounded-[0.75rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-5 flex flex-col transition-all duration-300">
+                                                    <div className="flex gap-1 mb-4">
+                                                        {[...Array(testimonial.rating)].map((_, i) => (
+                                                            <Star
+                                                                key={i}
+                                                                className="w-4 h-4 fill-yellow-400 text-yellow-400"
+                                                            />
+                                                        ))}
+                                                    </div>
 
-                                        <blockquote className="flex-grow mb-4">
-                                            <p className="text-gray-700 leading-relaxed text-sm md:text-base line-clamp-6">
-                                                &ldquo;{testimonial.text}&rdquo;
-                                            </p>
-                                        </blockquote>
+                                                    <blockquote className="flex-grow mb-4">
+                                                        <p className="text-foreground/80 leading-relaxed text-sm md:text-base line-clamp-6">
+                                                            &ldquo;{testimonial.text}&rdquo;
+                                                        </p>
+                                                    </blockquote>
 
-                                        <div className="border-t border-gray-100 pt-4 mt-auto">
-                                            <p className="font-normal text-gray-900 mb-1">
-                                                {testimonial.author}
-                                            </p>
-                                            <p className="text-sm text-primary font-medium mb-1">
-                                                {testimonial.procedure}
-                                            </p>
-                                            <p className="text-xs text-gray-500">
-                                                {testimonial.date}
-                                            </p>
+                                                    <div className="border-t border-primary/10 pt-4 mt-auto">
+                                                        <p className="font-normal text-foreground mb-1">
+                                                            {testimonial.author}
+                                                        </p>
+                                                        <p className="text-sm text-primary font-medium mb-1">
+                                                            {testimonial.procedure}
+                                                        </p>
+                                                        <p className="text-xs text-foreground/50">
+                                                            {testimonial.date}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
