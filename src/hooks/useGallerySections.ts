@@ -63,7 +63,7 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
 
             let hasPhotos = false;
             try {
-                const response = await adminApi.getSectionPhotos(sectionKey);
+                const response = await fetchWithRetry(() => adminApi.getSectionPhotos(sectionKey));
                 if (!cancelled && response.data && response.data.length > 0) {
                     setPhotos(response.data);
                     hasPhotos = true;
@@ -72,7 +72,7 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
                 // API unavailable or section doesn't exist — use fallback
             }
 
-            if (!hasPhotos && fallback && staticGalleryImages.length > 0 && !cancelled) {
+            if (!cancelled && !hasPhotos && fallback && staticGalleryImages.length > 0) {
                 setPhotos(toStaticPhotos());
             }
 
