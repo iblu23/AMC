@@ -22,8 +22,8 @@ const InteractiveGallery: React.FC<InteractiveGalleryProps> = ({ className = '' 
     const touchStartX = useRef<number>(0);
     const touchEndX = useRef<number>(0);
 
-    // Get all images from gallery
-    const images = interiorPhotos.map((photo, index) => ({
+    // Get all images from gallery — cap at 12 to keep GSAP animation stable
+    const images = interiorPhotos.slice(0, 12).map((photo, index) => ({
         title: photo.alt_text || `AMC Gallery ${index + 1}`,
         url:
             photo.url.startsWith('/') || photo.url.startsWith('http') ? photo.url : `/${photo.url}`,
