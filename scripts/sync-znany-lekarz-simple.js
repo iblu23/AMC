@@ -33,8 +33,8 @@ if (!ADMIN_TOKEN) {
 }
 
 /**
- * Pre-scraped review data from ZnanyLekarz
- * This data was successfully retrieved using Apify Website Content Crawler
+ * Freshly scraped review data from ZnanyLekarz (February 18, 2026)
+ * Retrieved using Apify Website Content Crawler
  */
 const scrapedReviews = [
     {
@@ -116,6 +116,15 @@ const scrapedReviews = [
         procedure_name: "operacja plastyczna brzucha",
         date: "28 lipca 2025",
         external_id: "zl-marta-2025-07-28",
+        source: "ZnanyLekarz"
+    },
+    {
+        author: "Anonymous",
+        content: "W sposób bardzo zaangażowany opowiedział mi o operacji, bez pośpiechu i zadufania. Wzbudza zaufanie. Do tego mega sympatyczny i fajny człowiek.",
+        rating: 5,
+        procedure_name: "konsultacja z zakresu chirurgi plastycznej",
+        date: "8 lipca 2025",
+        external_id: "zl-anonymous-2025-07-08",
         source: "ZnanyLekarz"
     }
 ];
