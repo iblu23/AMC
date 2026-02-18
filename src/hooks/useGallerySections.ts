@@ -40,6 +40,13 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
         if (!sectionKey) return;
 
         const loadFallbackImages = async () => {
+            // Try all gallery section photos first (where uploads actually live)
+            const allResponse = await fetchWithRetry(() => adminApi.getAllGallerySectionPhotos());
+            if (allResponse.data && allResponse.data.length > 0) {
+                setPhotos(allResponse.data);
+                return;
+            }
+            // Last resort: try the images table
             const imgResponse = await fetchWithRetry(() => adminApi.getImages(undefined, 1, 50));
             if (imgResponse.data && imgResponse.data.length > 0) {
                 const mapped: GallerySectionPhoto[] = imgResponse.data.map((img: GalleryImage) => ({
