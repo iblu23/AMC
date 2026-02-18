@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { adminApi } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 
@@ -22,13 +23,17 @@ export function useNews(page = 1, limit = 50) {
     const [error, setError] = useState<string | null>(null);
     const [total, setTotal] = useState(0);
     const [totalPages, setTotalPages] = useState(0);
+    const { i18n } = useTranslation();
+    const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     useEffect(() => {
         const load = async () => {
             setLoading(true);
             setError(null);
             try {
-                const response = await fetchWithRetry(() => adminApi.getNews(page, limit, true));
+                const response = await fetchWithRetry(() =>
+                    adminApi.getNews(page, limit, true, lang)
+                );
                 setArticles((response.data as NewsArticlePublic[]) || []);
                 setTotal(response.pagination?.total || 0);
                 setTotalPages(response.pagination?.totalPages || 0);
@@ -40,7 +45,7 @@ export function useNews(page = 1, limit = 50) {
             }
         };
         load();
-    }, [page, limit]);
+    }, [page, limit, lang]);
 
     return { articles, loading, error, total, totalPages };
 }

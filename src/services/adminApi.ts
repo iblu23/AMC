@@ -368,6 +368,20 @@ export interface ChatbotConversation {
     created_at: string;
 }
 
+export interface TranslationFieldValue {
+    value: string;
+    auto_translated: boolean;
+}
+
+export type TranslationsByLang = Record<string, Record<string, TranslationFieldValue>>;
+
+export interface TranslatableFieldsConfig {
+    supported_languages: { code: string; name: string }[];
+    translatable_fields: Record<string, string[]>;
+}
+
+export type TranslationValues = Record<string, Record<string, string>>;
+
 class AdminApiService {
     private token: string | null = null;
 
@@ -491,12 +505,15 @@ class AdminApiService {
     }
 
     // Staff
-    async getStaff(activeOnly = true) {
-        return this.request<Staff[]>(`/staff?active_only=${activeOnly}`);
+    async getStaff(activeOnly = true, lang?: string) {
+        const params = new URLSearchParams({ active_only: activeOnly.toString() });
+        if (lang && lang !== 'pl') params.append('lang', lang);
+        return this.request<Staff[]>(`/staff?${params}`);
     }
 
-    async getStaffMember(id: number) {
-        return this.request<Staff>(`/staff/${id}`);
+    async getStaffMember(id: number, lang?: string) {
+        const params = lang && lang !== 'pl' ? `?lang=${lang}` : '';
+        return this.request<Staff>(`/staff/${id}${params}`);
     }
 
     async createStaff(data: FormData) {
@@ -580,14 +597,19 @@ class AdminApiService {
     }
 
     // News
-    async getNews(page = 1, limit = 10, publishedOnly = false) {
-        return this.request<NewsArticle[]>(
-            `/news?page=${page}&limit=${limit}&published_only=${publishedOnly}`
-        );
+    async getNews(page = 1, limit = 10, publishedOnly = false, lang?: string) {
+        const params = new URLSearchParams({
+            page: page.toString(),
+            limit: limit.toString(),
+            published_only: publishedOnly.toString(),
+        });
+        if (lang && lang !== 'pl') params.append('lang', lang);
+        return this.request<NewsArticle[]>(`/news?${params}`);
     }
 
-    async getNewsArticle(slug: string) {
-        return this.request<NewsArticle>(`/news/${slug}`);
+    async getNewsArticle(slug: string, lang?: string) {
+        const params = lang && lang !== 'pl' ? `?lang=${lang}` : '';
+        return this.request<NewsArticle>(`/news/${slug}${params}`);
     }
 
     async createNews(data: FormData) {
@@ -671,14 +693,16 @@ class AdminApiService {
     }
 
     // Services
-    async getServices(category?: string, activeOnly = true) {
+    async getServices(category?: string, activeOnly = true, lang?: string) {
         const params = new URLSearchParams({ active_only: activeOnly.toString() });
         if (category) params.append('category', category);
+        if (lang && lang !== 'pl') params.append('lang', lang);
         return this.request<Service[]>(`/services?${params}`);
     }
 
-    async getService(slug: string) {
-        return this.request<Service>(`/services/${slug}`);
+    async getService(slug: string, lang?: string) {
+        const params = lang && lang !== 'pl' ? `?lang=${lang}` : '';
+        return this.request<Service>(`/services/${slug}${params}`);
     }
 
     async createService(data: FormData) {
@@ -821,6 +845,7 @@ class AdminApiService {
         subcategory?: string;
         search?: string;
         activeOnly?: boolean;
+        lang?: string;
     }) {
         const searchParams = new URLSearchParams();
         if (params?.category) searchParams.append('category', params.category);
@@ -828,15 +853,19 @@ class AdminApiService {
         if (params?.search) searchParams.append('search', params.search);
         if (params?.activeOnly !== undefined)
             searchParams.append('active_only', params.activeOnly.toString());
+        if (params?.lang && params.lang !== 'pl') searchParams.append('lang', params.lang);
         return this.request<Procedure[]>(`/procedures?${searchParams}`);
     }
 
-    async getFeaturedProcedures(limit = 4) {
-        return this.request<Procedure[]>(`/procedures/featured?limit=${limit}`);
+    async getFeaturedProcedures(limit = 4, lang?: string) {
+        const params = new URLSearchParams({ limit: limit.toString() });
+        if (lang && lang !== 'pl') params.append('lang', lang);
+        return this.request<Procedure[]>(`/procedures/featured?${params}`);
     }
 
-    async getProcedure(slugOrId: string | number) {
-        return this.request<Procedure>(`/procedures/${slugOrId}`);
+    async getProcedure(slugOrId: string | number, lang?: string) {
+        const params = lang && lang !== 'pl' ? `?lang=${lang}` : '';
+        return this.request<Procedure>(`/procedures/${slugOrId}${params}`);
     }
 
     async getProcedureCategories() {
@@ -1187,6 +1216,54 @@ class AdminApiService {
 
     async clearChatbotConversations() {
         return this.request<void>('/chatbot/conversations', { method: 'DELETE' });
+    }
+
+    // Translations
+    async getTranslatableFieldsConfig() {
+        return this.request<TranslatableFieldsConfig>('/translations/config');
+    }
+
+    async getTranslations(entityType: string, entityId: number, lang?: string) {
+        const params = lang ? `?lang=${lang}` : '';
+        return this.request<TranslationsByLang>(`/translations/${entityType}/${entityId}${params}`);
+    }
+
+    async saveTranslations(entityType: string, entityId: number, translations: TranslationValues) {
+        return this.request<void>(`/translations/${entityType}/${entityId}`, {
+            method: 'PUT',
+            body: JSON.stringify({ translations }),
+        });
+    }
+
+    async autoTranslate(
+        entityType: string,
+        entityId: number,
+        sourceLang: string,
+        fields: Record<string, string>
+    ) {
+        return this.request<Record<string, Record<string, string>>>(
+            '/translations/auto-translate',
+            {
+                method: 'POST',
+                body: JSON.stringify({ entityType, entityId, sourceLang, fields }),
+            }
+        );
+    }
+
+    async deleteTranslations(entityType: string, entityId: number) {
+        return this.request<void>(`/translations/${entityType}/${entityId}`, {
+            method: 'DELETE',
+        });
+    }
+
+    async getBatchTranslations(
+        entities: { entity_type: string; entity_id: number }[],
+        lang: string
+    ) {
+        return this.request<Record<string, Record<string, string>>>('/translations/batch', {
+            method: 'POST',
+            body: JSON.stringify({ entities, lang }),
+        });
     }
 }
 

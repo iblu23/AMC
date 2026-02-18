@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { adminApi, type Staff } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Calendar } from 'lucide-react';
 import StaffCalendarModal from '../../components/admin/StaffCalendarModal';
+import TranslationTabs from '../../components/admin/TranslationTabs';
 
 export default function StaffManager() {
     const [staff, setStaff] = useState<Staff[]>([]);
@@ -458,6 +459,24 @@ export default function StaffManager() {
                                     />
                                 </div>
                             </div>
+
+                            {/* Translations */}
+                            <TranslationTabs
+                                entityType="staff"
+                                entityId={editingStaff?.id ?? null}
+                                fields={[
+                                    { key: 'name', label: 'Imię i nazwisko', type: 'text' },
+                                    { key: 'title', label: 'Stanowisko', type: 'text' },
+                                    { key: 'specialization', label: 'Specjalizacja', type: 'text' },
+                                    { key: 'bio', label: 'Bio', type: 'textarea' },
+                                ]}
+                                sourceValues={{
+                                    name: formData.name,
+                                    title: formData.title,
+                                    specialization: formData.specialization,
+                                    bio: formData.bio,
+                                }}
+                            />
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">

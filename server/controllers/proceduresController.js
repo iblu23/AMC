@@ -1,5 +1,6 @@
 import db from '../config/database.js';
 import { persistFile, removeFile } from '../middleware/upload.js';
+import { applyTranslationsToRows, applyTranslationsToRow } from './translationsController.js';
 
 const generateSlug = (name) => {
     return name
@@ -77,7 +78,13 @@ export const getAllProcedures = async (req, res) => {
             staff_ids: p.staff_ids ? JSON.parse(p.staff_ids) : [],
         }));
 
-        res.json({ success: true, data: processedProcedures });
+        const lang = req.query.lang;
+        const translatedProcedures = await applyTranslationsToRows(
+            processedProcedures,
+            'procedures',
+            lang
+        );
+        res.json({ success: true, data: translatedProcedures });
     } catch (error) {
         console.error('Error fetching procedures:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch procedures' });
@@ -103,6 +110,8 @@ export const getFeaturedProcedures = async (req, res) => {
             [limit]
         );
 
+        const lang = req.query.lang;
+
         // If no featured procedures, fall back to latest active procedures with images
         if (procedures.length === 0) {
             const { rows: fallback } = await db.query(
@@ -115,10 +124,12 @@ export const getFeaturedProcedures = async (req, res) => {
       `,
                 [limit]
             );
-            return res.json({ success: true, data: fallback });
+            const translatedFallback = await applyTranslationsToRows(fallback, 'procedures', lang);
+            return res.json({ success: true, data: translatedFallback });
         }
 
-        res.json({ success: true, data: procedures });
+        const translatedProcedures = await applyTranslationsToRows(procedures, 'procedures', lang);
+        res.json({ success: true, data: translatedProcedures });
     } catch (error) {
         console.error('Error fetching featured procedures:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch featured procedures' });
@@ -191,16 +202,20 @@ export const getProcedure = async (req, res) => {
             [procedure.id]
         );
 
+        const lang = req.query.lang;
+        const translatedProcedure = await applyTranslationsToRow(procedure, 'procedures', lang);
+        const translatedSteps = await applyTranslationsToRows(steps, 'procedure_steps', lang);
+
         res.json({
             success: true,
             data: {
-                ...procedure,
+                ...translatedProcedure,
                 assigned_staff_ids: procedure.assigned_staff_ids
                     ? procedure.assigned_staff_ids.split(',').map(Number)
                     : [],
                 staff_ids: procedure.staff_ids ? JSON.parse(procedure.staff_ids) : [],
                 assigned_staff: assignedStaff,
-                steps: steps,
+                steps: translatedSteps,
             },
         });
     } catch (error) {
@@ -538,8 +553,11 @@ export const getPriceList = async (req, res) => {
       ORDER BY category, subcategory, name
     `);
 
-        // Group by category
-        const grouped = procedures.reduce((acc, proc) => {
+        const lang = req.query.lang;
+        const translatedProcs = await applyTranslationsToRows(procedures, 'procedures', lang);
+
+        // Group translated procedures by category
+        const translatedGrouped = translatedProcs.reduce((acc, proc) => {
             const category = proc.category || 'Inne';
             if (!acc[category]) {
                 acc[category] = [];
@@ -554,16 +572,11 @@ export const getPriceList = async (req, res) => {
             return acc;
         }, {});
 
-        // Convert to array format expected by frontend
-        const priceList = Object.entries(grouped).map(([category, items]) => ({
-            category,
-            items: items.map((item) => ({
-                name: item.name,
-                price: item.price_text || `${item.price.toLocaleString('pl-PL')} zł`,
-            })),
-        }));
-
-        res.json({ success: true, data: priceList });
+        // Return grouped data with translations applied
+        return res.json({
+            success: true,
+            data: translatedGrouped,
+        });
     } catch (error) {
         console.error('Error fetching price list:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch price list' });

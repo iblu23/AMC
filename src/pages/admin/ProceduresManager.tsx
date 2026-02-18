@@ -18,6 +18,7 @@ import {
     Layers,
 } from 'lucide-react';
 import ProcedureEditor from './ProcedureEditor';
+import TranslationTabs from '../../components/admin/TranslationTabs';
 
 export default function ProceduresManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -739,6 +740,28 @@ export default function ProceduresManager() {
                                     ))}
                                 </div>
                             </div>
+
+                            {/* Translations */}
+                            <TranslationTabs
+                                entityType="procedures"
+                                entityId={editingProcedure?.id ?? null}
+                                fields={[
+                                    { key: 'name', label: 'Nazwa zabiegu', type: 'text' },
+                                    { key: 'category', label: 'Kategoria', type: 'text' },
+                                    { key: 'subcategory', label: 'Podkategoria', type: 'text' },
+                                    { key: 'description', label: 'Opis', type: 'textarea' },
+                                    { key: 'requirements', label: 'Wymagania', type: 'text' },
+                                    { key: 'price_text', label: 'Cena (tekst)', type: 'text' },
+                                ]}
+                                sourceValues={{
+                                    name: formData.name,
+                                    category: formData.category,
+                                    subcategory: formData.subcategory,
+                                    description: formData.description,
+                                    requirements: formData.requirements,
+                                    price_text: formData.price_text,
+                                }}
+                            />
 
                             <div className="flex justify-end gap-3 pt-4">
                                 <button

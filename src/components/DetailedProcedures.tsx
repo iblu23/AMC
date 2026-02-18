@@ -34,7 +34,8 @@ type ProcedureItemView = {
 };
 
 const DetailedProcedures = memo(() => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -64,12 +65,12 @@ const DetailedProcedures = memo(() => {
 
     useEffect(() => {
         loadProcedures();
-    }, []);
+    }, [currentLang]);
 
     const loadProcedures = async () => {
         try {
             setLoading(true);
-            const response = await adminApi.getProcedures({ activeOnly: true });
+            const response = await adminApi.getProcedures({ activeOnly: true, lang: currentLang });
 
             if (response.data) {
                 const formattedCategories = formatProceduresToCategories(response.data);

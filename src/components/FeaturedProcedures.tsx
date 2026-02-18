@@ -23,20 +23,23 @@ const ProcedureSkeletonCard = () => (
 );
 
 const FeaturedProcedures = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const [procedures, setProcedures] = useState<Procedure[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
 
     useEffect(() => {
         loadFeaturedProcedures();
-    }, []);
+    }, [currentLang]);
 
     const loadFeaturedProcedures = async () => {
         setLoadError(false);
         setLoading(true);
         try {
-            const response = await fetchWithRetry(() => adminApi.getFeaturedProcedures(4));
+            const response = await fetchWithRetry(() =>
+                adminApi.getFeaturedProcedures(4, currentLang)
+            );
             setProcedures(response.data || []);
         } catch (error) {
             console.error('Failed to load featured procedures:', error);

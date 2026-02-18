@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
     apiService,
     type ContactFormData,
@@ -138,12 +139,14 @@ export function usePriceList() {
         loading: false,
         error: null,
     });
+    const { i18n } = useTranslation();
+    const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
 
     const fetchPriceList = useCallback(async () => {
         setState((prev) => ({ ...prev, loading: true, error: null }));
 
         try {
-            const response = await apiService.getPriceList();
+            const response = await apiService.getPriceList(lang);
             setState({
                 data: response.data || null,
                 loading: false,
@@ -156,9 +159,9 @@ export function usePriceList() {
             setState((prev) => ({ ...prev, loading: false, error: errorMessage }));
             throw error;
         }
-    }, []);
+    }, [lang]);
 
-    // Auto-fetch on mount
+    // Auto-fetch on mount and when language changes
     useEffect(() => {
         fetchPriceList();
     }, [fetchPriceList]);

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type NewsArticle } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Eye, EyeOff } from 'lucide-react';
+import TranslationTabs from '../../components/admin/TranslationTabs';
 
 export default function NewsManager() {
     const [news, setNews] = useState<NewsArticle[]>([]);
@@ -303,6 +304,22 @@ export default function NewsManager() {
                                     Opublikuj artykuł
                                 </label>
                             </div>
+
+                            {/* Translations */}
+                            <TranslationTabs
+                                entityType="news"
+                                entityId={editingNews?.id ?? null}
+                                fields={[
+                                    { key: 'title', label: 'Tytuł', type: 'text' },
+                                    { key: 'excerpt', label: 'Krótki opis', type: 'textarea' },
+                                    { key: 'content', label: 'Treść', type: 'textarea' },
+                                ]}
+                                sourceValues={{
+                                    title: formData.title,
+                                    excerpt: formData.excerpt,
+                                    content: formData.content,
+                                }}
+                            />
 
                             <div className="flex justify-end gap-3 pt-4">
                                 <button

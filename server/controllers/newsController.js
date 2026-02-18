@@ -1,5 +1,6 @@
 import db from '../config/database.js';
 import { persistFile, removeFile } from '../middleware/upload.js';
+import { applyTranslationsToRows, applyTranslationsToRow } from './translationsController.js';
 
 // Generate slug from title
 const generateSlug = (title) => {
@@ -49,9 +50,12 @@ export const getAllNews = async (req, res) => {
             [parseInt(limit), offset]
         );
 
+        const lang = req.query.lang;
+        const translatedNews = await applyTranslationsToRows(news, 'news', lang);
+
         res.json({
             success: true,
-            data: news,
+            data: translatedNews,
             pagination: {
                 page: parseInt(page),
                 limit: parseInt(limit),
@@ -84,7 +88,9 @@ export const getNewsBySlug = async (req, res) => {
         if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Article not found' });
         }
-        res.json({ success: true, data: rows[0] });
+        const lang = req.query.lang;
+        const translatedRow = await applyTranslationsToRow(rows[0], 'news', lang);
+        res.json({ success: true, data: translatedRow });
     } catch (error) {
         console.error('Error fetching article:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch article' });

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type Service } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Clock, DollarSign } from 'lucide-react';
+import TranslationTabs from '../../components/admin/TranslationTabs';
 
 export default function ServiceManager() {
     const [services, setServices] = useState<Service[]>([]);
@@ -370,6 +371,22 @@ export default function ServiceManager() {
                                     Wymaga wcześniejszej konsultacji
                                 </label>
                             </div>
+
+                            {/* Translations */}
+                            <TranslationTabs
+                                entityType="services"
+                                entityId={editingService?.id ?? null}
+                                fields={[
+                                    { key: 'name', label: 'Nazwa usługi', type: 'text' },
+                                    { key: 'description', label: 'Opis', type: 'textarea' },
+                                    { key: 'category', label: 'Kategoria', type: 'text' },
+                                ]}
+                                sourceValues={{
+                                    name: formData.name,
+                                    description: formData.description,
+                                    category: formData.category,
+                                }}
+                            />
 
                             <div className="flex justify-end gap-3 pt-4">
                                 <button

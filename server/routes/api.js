@@ -19,6 +19,7 @@ import gallerySectionsRoutes from './gallerySections.js';
 import sectionBackgroundsRoutes from './sectionBackgrounds.js';
 import specialtiesRoutes from './specialties.js';
 import chatbotRoutes from './chatbot.js';
+import translationsRoutes from './translations.js';
 
 const router = express.Router();
 
@@ -40,6 +41,7 @@ router.use('/gallery-sections', gallerySectionsRoutes);
 router.use('/section-backgrounds', sectionBackgroundsRoutes);
 router.use('/specialties', specialtiesRoutes);
 router.use('/chatbot', chatbotRoutes);
+router.use('/translations', translationsRoutes);
 
 // API info endpoint
 router.get('/', apiController.getApiInfo);

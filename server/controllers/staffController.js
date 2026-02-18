@@ -1,5 +1,6 @@
 import db from '../config/database.js';
 import { persistFile, removeFile } from '../middleware/upload.js';
+import { applyTranslationsToRows, applyTranslationsToRow } from './translationsController.js';
 
 /**
  * Get all staff members
@@ -15,7 +16,9 @@ export const getAllStaff = async (req, res) => {
         query += ' ORDER BY order_index ASC, name ASC';
 
         const { rows } = await db.query(query);
-        res.json({ success: true, data: rows });
+        const lang = req.query.lang;
+        const translatedRows = await applyTranslationsToRows(rows, 'staff', lang);
+        res.json({ success: true, data: translatedRows });
     } catch (error) {
         console.error('Error fetching staff:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch staff' });
@@ -32,7 +35,9 @@ export const getStaffById = async (req, res) => {
         if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
-        res.json({ success: true, data: rows[0] });
+        const lang = req.query.lang;
+        const translatedRow = await applyTranslationsToRow(rows[0], 'staff', lang);
+        res.json({ success: true, data: translatedRow });
     } catch (error) {
         console.error('Error fetching staff member:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch staff member' });

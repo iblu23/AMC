@@ -1,5 +1,6 @@
 import db from '../config/database.js';
 import { persistFile, removeFile } from '../middleware/upload.js';
+import { applyTranslationsToRows, applyTranslationsToRow } from './translationsController.js';
 
 // Generate slug from name
 const generateSlug = (name) => {
@@ -53,7 +54,9 @@ export const getAllServices = async (req, res) => {
             params
         );
 
-        res.json({ success: true, data: rows });
+        const lang = req.query.lang;
+        const translatedRows = await applyTranslationsToRows(rows, 'services', lang);
+        res.json({ success: true, data: translatedRows });
     } catch (error) {
         console.error('Error fetching services:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch services' });
@@ -95,7 +98,9 @@ export const getServiceBySlug = async (req, res) => {
         if (!rows[0]) {
             return res.status(404).json({ success: false, error: 'Service not found' });
         }
-        res.json({ success: true, data: rows[0] });
+        const lang = req.query.lang;
+        const translatedRow = await applyTranslationsToRow(rows[0], 'services', lang);
+        res.json({ success: true, data: translatedRow });
     } catch (error) {
         console.error('Error fetching service:', error);
         res.status(500).json({ success: false, error: 'Failed to fetch service' });

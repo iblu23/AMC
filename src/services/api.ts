@@ -154,8 +154,9 @@ class ApiService {
     }
 
     // Price list
-    async getPriceList(): Promise<ApiResponse<PriceCategory[]>> {
-        return this.request('/procedures/price-list');
+    async getPriceList(lang?: string): Promise<ApiResponse<PriceCategory[]>> {
+        const params = lang && lang !== 'pl' ? `?lang=${lang}` : '';
+        return this.request(`/procedures/price-list${params}`);
     }
 }
 

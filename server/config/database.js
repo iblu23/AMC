@@ -460,6 +460,20 @@ export async function initializeDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
+
+      -- Content translations table (multilingual content for all entities)
+      CREATE TABLE IF NOT EXISTS content_translations (
+        id SERIAL PRIMARY KEY,
+        entity_type TEXT NOT NULL,
+        entity_id INTEGER NOT NULL,
+        field_name TEXT NOT NULL,
+        lang TEXT NOT NULL CHECK(lang IN ('pl', 'en', 'de')),
+        value TEXT NOT NULL,
+        auto_translated INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(entity_type, entity_id, field_name, lang)
+      );
     `);
 
         // Create indexes (separate statements for PostgreSQL)
@@ -497,6 +511,9 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_chatbot_conversations_created ON chatbot_conversations(created_at)',
             'CREATE INDEX IF NOT EXISTS idx_chatbot_memory_session ON chatbot_memory(session_id)',
             'CREATE INDEX IF NOT EXISTS idx_chatbot_memory_created ON chatbot_memory(session_id, created_at)',
+            'CREATE INDEX IF NOT EXISTS idx_content_translations_entity ON content_translations(entity_type, entity_id)',
+            'CREATE INDEX IF NOT EXISTS idx_content_translations_lang ON content_translations(entity_type, entity_id, lang)',
+            'CREATE INDEX IF NOT EXISTS idx_content_translations_lookup ON content_translations(entity_type, entity_id, field_name, lang)',
         ];
 
         for (const idx of indexes) {

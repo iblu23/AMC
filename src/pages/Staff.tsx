@@ -25,15 +25,18 @@ const StaffPage = () => {
     const [loadError, setLoadError] = useState(false);
     const [loading, setLoading] = useState(true);
 
+    const { i18n } = useTranslation();
+    const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+
     useEffect(() => {
         loadStaff();
-    }, []);
+    }, [currentLang]);
 
     const loadStaff = async () => {
         setLoadError(false);
         setLoading(true);
         try {
-            const response = await adminApi.getStaff(true);
+            const response = await adminApi.getStaff(true, currentLang);
             setStaffFromApi(response.data || []);
         } catch (error) {
             console.error('Failed to load staff:', error);
