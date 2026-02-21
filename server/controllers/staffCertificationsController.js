@@ -1,333 +1,114 @@
 import db from '../config/database.js';
 import { persistFile, removeFile } from '../middleware/upload.js';
-import { applyTranslationsToRows, applyTranslationsToRow } from './translationsController.js';
 
 /**
- * Get all certifications for a staff member
- * GET /api/staff/:staffId/certifications
+ * Get all certification photos for a staff member (flat structure, no certification groups)
+ * GET /api/staff/:staffId/certifications/photos
  */
-export const getStaffCertifications = async (req, res) => {
+export const getStaffCertificationPhotos = async (req, res) => {
     try {
         const { staffId } = req.params;
-        const { active_only = 'true', lang } = req.query;
 
-        let query = `
-            SELECT sc.*, 
-                   COALESCE(
-                       json_agg(
-                           json_build_object(
-                               'id', cp.id,
-                               'url', cp.url,
-                               'alt_text', cp.alt_text,
-                               'filename', cp.filename,
-                               'order_index', cp.order_index,
-                               'size', cp.size,
-                               'mime_type', cp.mime_type,
-                               'width', cp.width,
-                               'height', cp.height
-                           ) ORDER BY cp.order_index ASC
-                       ) FILTER (WHERE cp.id IS NOT NULL),
-                       '[]'
-                   ) as photos
-            FROM staff_certifications sc
-            LEFT JOIN certification_photos cp ON sc.id = cp.certification_id
-            WHERE sc.staff_id = $1
-        `;
+        const { rows } = await db.query(
+            `SELECT id, filename, original_name, url, alt_text, order_index, size, mime_type, width, height, created_at
+             FROM certification_photos 
+             WHERE staff_id = $1 
+             ORDER BY order_index ASC, created_at ASC`,
+            [staffId]
+        );
 
-        if (active_only === 'true') {
-            query += ' AND sc.is_active = 1';
-        }
-
-        query += ' GROUP BY sc.id ORDER BY sc.order_index ASC, sc.year DESC';
-
-        const { rows } = await db.query(query, [staffId]);
-
-        // Apply translations for name and institution fields
-        const translatedRows = await applyTranslationsToRows(rows, 'staff_certification', lang);
-
-        res.json({ success: true, data: translatedRows });
+        res.json({ success: true, data: rows });
     } catch (error) {
-        console.error('Error fetching staff certifications:', error);
-        res.status(500).json({ success: false, error: 'Failed to fetch certifications' });
+        console.error('Error fetching certification photos:', error);
+        res.status(500).json({ success: false, error: 'Failed to fetch certification photos' });
     }
 };
 
 /**
- * Get single certification by ID
- * GET /api/staff/:staffId/certifications/:id
+ * Upload certification photos (flat structure - no certification metadata needed)
+ * POST /api/staff/:staffId/certifications/photos
  */
-export const getCertificationById = async (req, res) => {
-    try {
-        const { staffId, id } = req.params;
-        const { lang } = req.query;
-
-        const query = `
-            SELECT sc.*, 
-                   COALESCE(
-                       json_agg(
-                           json_build_object(
-                               'id', cp.id,
-                               'url', cp.url,
-                               'alt_text', cp.alt_text,
-                               'filename', cp.filename,
-                               'order_index', cp.order_index,
-                               'size', cp.size,
-                               'mime_type', cp.mime_type,
-                               'width', cp.width,
-                               'height', cp.height
-                           ) ORDER BY cp.order_index ASC
-                       ) FILTER (WHERE cp.id IS NOT NULL),
-                       '[]'
-                   ) as photos
-            FROM staff_certifications sc
-            LEFT JOIN certification_photos cp ON sc.id = cp.certification_id
-            WHERE sc.id = $1 AND sc.staff_id = $2
-            GROUP BY sc.id
-        `;
-
-        const { rows } = await db.query(query, [id, staffId]);
-
-        if (!rows[0]) {
-            return res.status(404).json({ success: false, error: 'Certification not found' });
-        }
-
-        const translatedRow = await applyTranslationsToRow(rows[0], 'staff_certification', lang);
-
-        res.json({ success: true, data: translatedRow });
-    } catch (error) {
-        console.error('Error fetching certification:', error);
-        res.status(500).json({ success: false, error: 'Failed to fetch certification' });
-    }
-};
-
-/**
- * Create certification (admin only)
- * POST /api/staff/:staffId/certifications
- */
-export const createCertification = async (req, res) => {
+export const uploadStaffCertificationPhotos = async (req, res) => {
     try {
         const { staffId } = req.params;
-        const { name, institution, year, order_index } = req.body;
 
-        if (!name) {
-            return res
-                .status(400)
-                .json({ success: false, error: 'Certification name is required' });
-        }
-
-        // Verify staff exists
-        const { rows: staffRows } = await db.query('SELECT id FROM staff WHERE id = $1', [staffId]);
-        if (!staffRows[0]) {
-            return res.status(404).json({ success: false, error: 'Staff member not found' });
-        }
-
-        const { rows } = await db.query(
-            `
-            INSERT INTO staff_certifications (staff_id, name, institution, year, order_index)
-            VALUES ($1, $2, $3, $4, $5) RETURNING *
-        `,
-            [staffId, name, institution || null, year || null, order_index || 0]
-        );
-
-        res.status(201).json({ success: true, data: rows[0] });
-    } catch (error) {
-        console.error('Error creating certification:', error);
-        res.status(500).json({ success: false, error: 'Failed to create certification' });
-    }
-};
-
-/**
- * Update certification (admin only)
- * PUT /api/staff/:staffId/certifications/:id
- */
-export const updateCertification = async (req, res) => {
-    try {
-        const { staffId, id } = req.params;
-        const { name, institution, year, order_index, is_active } = req.body;
-
-        const { rows: existingRows } = await db.query(
-            'SELECT * FROM staff_certifications WHERE id = $1 AND staff_id = $2',
-            [id, staffId]
-        );
-
-        if (!existingRows[0]) {
-            return res.status(404).json({ success: false, error: 'Certification not found' });
-        }
-
-        const existing = existingRows[0];
-        const newIsActive =
-            is_active !== undefined
-                ? is_active === 'false' || is_active === false
-                    ? 0
-                    : 1
-                : existing.is_active;
-
-        await db.query(
-            `
-            UPDATE staff_certifications SET 
-                name = $1, 
-                institution = $2, 
-                year = $3, 
-                order_index = $4,
-                is_active = $5,
-                updated_at = CURRENT_TIMESTAMP
-            WHERE id = $6
-        `,
-            [
-                name !== undefined ? name : existing.name,
-                institution !== undefined ? institution : existing.institution,
-                year !== undefined ? year : existing.year,
-                order_index !== undefined ? order_index : existing.order_index,
-                newIsActive,
-                id,
-            ]
-        );
-
-        const { rows } = await db.query('SELECT * FROM staff_certifications WHERE id = $1', [id]);
-        res.json({ success: true, data: rows[0] });
-    } catch (error) {
-        console.error('Error updating certification:', error);
-        res.status(500).json({ success: false, error: 'Failed to update certification' });
-    }
-};
-
-/**
- * Delete certification (admin only)
- * DELETE /api/staff/:staffId/certifications/:id
- */
-export const deleteCertification = async (req, res) => {
-    try {
-        const { staffId, id } = req.params;
-
-        const { rows } = await db.query(
-            'SELECT * FROM staff_certifications WHERE id = $1 AND staff_id = $2',
-            [id, staffId]
-        );
-
-        if (!rows[0]) {
-            return res.status(404).json({ success: false, error: 'Certification not found' });
-        }
-
-        // Get all photos for this certification
-        const { rows: photos } = await db.query(
-            'SELECT url FROM certification_photos WHERE certification_id = $1',
-            [id]
-        );
-
-        // Delete photo files
-        for (const photo of photos) {
-            await removeFile(photo.url);
-        }
-
-        // Delete certification photos (CASCADE will handle this, but being explicit)
-        await db.query('DELETE FROM certification_photos WHERE certification_id = $1', [id]);
-
-        // Delete translations
-        await db.query(
-            'DELETE FROM content_translations WHERE entity_type = $1 AND entity_id = $2',
-            ['staff_certification', id]
-        );
-
-        // Delete certification
-        await db.query('DELETE FROM staff_certifications WHERE id = $1', [id]);
-
-        res.json({ success: true, message: 'Certification deleted successfully' });
-    } catch (error) {
-        console.error('Error deleting certification:', error);
-        res.status(500).json({ success: false, error: 'Failed to delete certification' });
-    }
-};
-
-/**
- * Upload certification photo (admin only)
- * POST /api/staff/:staffId/certifications/:id/photos
- */
-export const uploadCertificationPhoto = async (req, res) => {
-    try {
-        const { staffId, id } = req.params;
-        const { alt_text } = req.body;
-
-        if (!req.file) {
-            return res.status(400).json({ success: false, error: 'No file uploaded' });
-        }
-
-        // Verify certification exists
-        const { rows: certRows } = await db.query(
-            'SELECT * FROM staff_certifications WHERE id = $1 AND staff_id = $2',
-            [id, staffId]
-        );
-
-        if (!certRows[0]) {
-            return res.status(404).json({ success: false, error: 'Certification not found' });
+        if (!req.files || req.files.length === 0) {
+            return res.status(400).json({ success: false, error: 'No photos uploaded' });
         }
 
         // Get current max order_index
         const { rows: orderRows } = await db.query(
-            'SELECT COALESCE(MAX(order_index), -1) as max_order FROM certification_photos WHERE certification_id = $1',
-            [id]
+            'SELECT COALESCE(MAX(order_index), -1) as max_order FROM certification_photos WHERE staff_id = $1',
+            [staffId]
         );
-        const nextOrder = orderRows[0].max_order + 1;
+        let nextOrder = orderRows[0].max_order + 1;
 
-        // Persist file to storage
-        const fileData = await persistFile(req.file, 'certifications');
+        const uploaded = [];
 
-        // Save to database
-        const { rows } = await db.query(
-            `
-            INSERT INTO certification_photos 
-            (certification_id, filename, original_name, url, alt_text, order_index, size, mime_type, width, height)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *
-        `,
-            [
-                id,
-                fileData.filename,
-                req.file.originalname,
-                fileData.url,
-                alt_text || null,
-                nextOrder,
-                req.file.size,
-                req.file.mimetype,
-                fileData.width || null,
-                fileData.height || null,
-            ]
-        );
+        for (const file of req.files) {
+            // Persist file to storage
+            const fileData = await persistFile(file, 'certifications');
 
-        res.status(201).json({ success: true, data: rows[0] });
+            // Get image dimensions
+            let width = null;
+            let height = null;
+            try {
+                const { default: sharp } = await import('sharp');
+                const metadata = await sharp(file.buffer || file.path).metadata();
+                width = metadata.width || null;
+                height = metadata.height || null;
+            } catch (e) {
+                console.warn('Could not read image metadata:', e.message);
+            }
+
+            // Save to database with staff_id directly (no certification_id)
+            const { rows } = await db.query(
+                `INSERT INTO certification_photos 
+                (staff_id, filename, original_name, url, alt_text, order_index, size, mime_type, width, height)
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING *`,
+                [
+                    staffId,
+                    fileData.filename,
+                    file.originalname,
+                    fileData.url,
+                    req.body.alt_text || null,
+                    nextOrder++,
+                    file.size,
+                    file.mimetype,
+                    width,
+                    height,
+                ]
+            );
+
+            uploaded.push(rows[0]);
+        }
+
+        res.status(201).json({ success: true, data: uploaded });
     } catch (error) {
-        console.error('Error uploading certification photo:', error);
-        res.status(500).json({ success: false, error: 'Failed to upload photo' });
+        console.error('Error uploading certification photos:', error);
+        res.status(500).json({ success: false, error: 'Failed to upload photos' });
     }
 };
 
 /**
- * Delete certification photo (admin only)
- * DELETE /api/staff/:staffId/certifications/:id/photos/:photoId
+ * Delete a certification photo
+ * DELETE /api/staff/:staffId/certifications/photos/:photoId
  */
-export const deleteCertificationPhoto = async (req, res) => {
+export const deleteStaffCertificationPhoto = async (req, res) => {
     try {
-        const { staffId, id, photoId } = req.params;
+        const { staffId, photoId } = req.params;
 
-        // Verify certification exists and belongs to staff
-        const { rows: certRows } = await db.query(
-            'SELECT * FROM staff_certifications WHERE id = $1 AND staff_id = $2',
-            [id, staffId]
-        );
-
-        if (!certRows[0]) {
-            return res.status(404).json({ success: false, error: 'Certification not found' });
-        }
-
-        // Get photo
+        // Get photo to find file URL
         const { rows: photoRows } = await db.query(
-            'SELECT * FROM certification_photos WHERE id = $1 AND certification_id = $2',
-            [photoId, id]
+            'SELECT * FROM certification_photos WHERE id = $1 AND staff_id = $2',
+            [photoId, staffId]
         );
 
         if (!photoRows[0]) {
             return res.status(404).json({ success: false, error: 'Photo not found' });
         }
 
-        // Delete file
+        // Delete file from storage
         await removeFile(photoRows[0].url);
 
         // Delete from database
@@ -340,70 +121,58 @@ export const deleteCertificationPhoto = async (req, res) => {
     }
 };
 
-/**
- * Reorder certification photos (admin only)
- * PATCH /api/staff/:staffId/certifications/:id/photos/reorder
- */
-export const reorderCertificationPhotos = async (req, res) => {
+// Legacy exports - keeping for backwards compatibility
+export const getStaffCertifications = getStaffCertificationPhotos;
+export const getCertificationById = async (req, res) => {
+    res.status(410).json({ success: false, error: 'Deprecated. Use /photos endpoint.' });
+};
+export const createCertification = async (req, res) => {
+    res.status(410).json({ success: false, error: 'Deprecated. Upload photos directly.' });
+};
+export const updateCertification = async (req, res) => {
+    res.status(410).json({ success: false, error: 'Deprecated.' });
+};
+export const deleteCertification = async (req, res) => {
+    // Clear all photos for this staff member
     try {
-        const { staffId, id } = req.params;
-        const { order } = req.body;
-
-        if (!Array.isArray(order)) {
-            return res.status(400).json({ success: false, error: 'Order must be an array' });
-        }
-
-        // Verify certification exists
-        const { rows: certRows } = await db.query(
-            'SELECT * FROM staff_certifications WHERE id = $1 AND staff_id = $2',
-            [id, staffId]
+        const { staffId } = req.params;
+        const { rows: photos } = await db.query(
+            'SELECT url FROM certification_photos WHERE staff_id = $1',
+            [staffId]
         );
-
-        if (!certRows[0]) {
-            return res.status(404).json({ success: false, error: 'Certification not found' });
+        for (const photo of photos) {
+            await removeFile(photo.url);
         }
-
-        // Update order_index for each photo
-        for (let i = 0; i < order.length; i++) {
-            const photoId = order[i];
-            await db.query(
-                'UPDATE certification_photos SET order_index = $1 WHERE id = $2 AND certification_id = $3',
-                [i, photoId, id]
-            );
-        }
-
-        res.json({ success: true, message: 'Photos reordered successfully' });
+        await db.query('DELETE FROM certification_photos WHERE staff_id = $1', [staffId]);
+        res.json({ success: true, message: 'All certification photos deleted' });
     } catch (error) {
-        console.error('Error reordering certification photos:', error);
-        res.status(500).json({ success: false, error: 'Failed to reorder photos' });
+        console.error('Error deleting all photos:', error);
+        res.status(500).json({ success: false, error: 'Failed to delete photos' });
     }
 };
-
-/**
- * Reorder certifications (admin only)
- * PATCH /api/staff/:staffId/certifications/reorder
- */
-export const reorderCertifications = async (req, res) => {
+export const uploadCertificationPhoto = async (req, res) => {
+    req.files = req.file ? [req.file] : [];
+    return uploadStaffCertificationPhotos(req, res);
+};
+export const deleteCertificationPhoto = deleteStaffCertificationPhoto;
+export const reorderCertificationPhotos = async (req, res) => {
     try {
         const { staffId } = req.params;
         const { order } = req.body;
-
         if (!Array.isArray(order)) {
             return res.status(400).json({ success: false, error: 'Order must be an array' });
         }
-
-        // Update order_index for each certification
         for (let i = 0; i < order.length; i++) {
-            const certId = order[i];
             await db.query(
-                'UPDATE staff_certifications SET order_index = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND staff_id = $3',
-                [i, certId, staffId]
+                'UPDATE certification_photos SET order_index = $1 WHERE id = $2 AND staff_id = $3',
+                [i, order[i], staffId]
             );
         }
-
-        res.json({ success: true, message: 'Certifications reordered successfully' });
-    } catch (error) {
-        console.error('Error reordering certifications:', error);
-        res.status(500).json({ success: false, error: 'Failed to reorder certifications' });
+        res.json({ success: true, message: 'Photos reordered' });
+    } catch {
+        res.status(500).json({ success: false, error: 'Failed to reorder photos' });
     }
+};
+export const reorderCertifications = async (req, res) => {
+    res.status(410).json({ success: false, error: 'Deprecated.' });
 };

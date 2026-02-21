@@ -525,7 +525,8 @@ export async function initializeDatabase() {
       -- Certification photos table (isolated storage, NOT shared with gallery/profiles)
       CREATE TABLE IF NOT EXISTS certification_photos (
         id SERIAL PRIMARY KEY,
-        certification_id INTEGER NOT NULL REFERENCES staff_certifications(id) ON DELETE CASCADE,
+        staff_id INTEGER REFERENCES staff(id) ON DELETE CASCADE,
+        certification_id INTEGER REFERENCES staff_certifications(id) ON DELETE CASCADE,
         filename TEXT NOT NULL,
         original_name TEXT NOT NULL,
         url TEXT NOT NULL,
@@ -586,7 +587,8 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_staff_certifications_staff ON staff_certifications(staff_id)',
             'CREATE INDEX IF NOT EXISTS idx_staff_certifications_order ON staff_certifications(staff_id, order_index)',
             'CREATE INDEX IF NOT EXISTS idx_certification_photos_cert ON certification_photos(certification_id)',
-            'CREATE INDEX IF NOT EXISTS idx_certification_photos_order ON certification_photos(certification_id, order_index)',
+            'CREATE INDEX IF NOT EXISTS idx_certification_photos_staff ON certification_photos(staff_id)',
+            'CREATE INDEX IF NOT EXISTS idx_certification_photos_order ON certification_photos(staff_id, order_index)',
         ];
 
         for (const idx of indexes) {
@@ -603,6 +605,11 @@ export async function initializeDatabase() {
             `DO $$ BEGIN
               IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='testimonials' AND column_name='review_date') THEN
                 ALTER TABLE testimonials ADD COLUMN review_date DATE;
+              END IF;
+            END $$;`,
+            `DO $$ BEGIN
+              IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='certification_photos' AND column_name='staff_id') THEN
+                ALTER TABLE certification_photos ADD COLUMN staff_id INTEGER REFERENCES staff(id) ON DELETE CASCADE;
               END IF;
             END $$;`,
         ];

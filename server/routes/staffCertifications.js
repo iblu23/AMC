@@ -2,39 +2,31 @@ import express from 'express';
 import multer from 'multer';
 import {
     getStaffCertifications,
-    getCertificationById,
-    createCertification,
-    updateCertification,
-    deleteCertification,
-    uploadCertificationPhoto,
-    deleteCertificationPhoto,
+    uploadStaffCertificationPhotos,
+    deleteStaffCertificationPhoto,
     reorderCertificationPhotos,
-    reorderCertifications,
 } from '../controllers/staffCertificationsController.js';
-import { authMiddleware, adminOnly } from '../middleware/auth.js';
+import { authMiddleware, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
 
 const router = express.Router({ mergeParams: true });
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
-// Public routes
-router.get('/', getStaffCertifications);
-router.get('/:id', getCertificationById);
+const authorizeAdmin = [authMiddleware, grant(PERMISSIONS.CONTENT_MANAGE)];
 
-// Admin routes
-router.post('/', authMiddleware, adminOnly, createCertification);
-router.put('/:id', authMiddleware, adminOnly, updateCertification);
-router.delete('/:id', authMiddleware, adminOnly, deleteCertification);
-router.patch('/reorder', authMiddleware, adminOnly, reorderCertifications);
+// Public routes - flat photo list (no certification metadata)
+router.get('/photos', getStaffCertifications);
 
-// Photo management routes
+// Admin routes - photo management only
 router.post(
-    '/:id/photos',
-    authMiddleware,
-    adminOnly,
-    upload.single('photo'),
-    uploadCertificationPhoto
+    '/photos',
+    authorizeAdmin,
+    enforceAuth,
+    upload.array('photos', 10),
+    uploadStaffCertificationPhotos
 );
-router.delete('/:id/photos/:photoId', authMiddleware, adminOnly, deleteCertificationPhoto);
-router.patch('/:id/photos/reorder', authMiddleware, adminOnly, reorderCertificationPhotos);
+
+router.delete('/photos/:photoId', authorizeAdmin, enforceAuth, deleteStaffCertificationPhoto);
+
+router.patch('/photos/reorder', authorizeAdmin, enforceAuth, reorderCertificationPhotos);
 
 export default router;
