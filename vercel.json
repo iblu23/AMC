@@ -7,7 +7,7 @@
     "functions": {
         "api/index.js": {
             "maxDuration": 60,
-            "includeFiles": "server/**,node_modules/@aws-sdk/**,node_modules/@smithy/**,node_modules/sharp/**,node_modules/multer/**"
+            "includeFiles": "server/**,node_modules/@aws-sdk/**,node_modules/@smithy/**,node_modules/@neondatabase/**,node_modules/ws/**,node_modules/bcryptjs/**,node_modules/sharp/**,node_modules/multer/**,node_modules/pg/**"
         }
     },
     "rewrites": [
