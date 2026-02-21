@@ -59,7 +59,7 @@ export default function ImageUploadTest() {
                 <div className="text-sm text-gray-500">
                     <p>
                         Current token:{' '}
-                        {localStorage.getItem('admin_token') ? '✅ Set' : '❌ Not set'}
+                        {typeof window !== 'undefined' && localStorage.getItem('admin_token') ? '✅ Set' : '❌ Not set'}
                     </p>
                     <p>API URL: {process.env.NEXT_PUBLIC_API_URL || '/api'}</p>
                 </div>

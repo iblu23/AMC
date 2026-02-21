@@ -8,13 +8,19 @@ interface CacheItem<T> {
 }
 
 export class StorageCache {
-    private storage: Storage;
+    private storage: Storage | null;
 
     constructor(type: 'local' | 'session' = 'local') {
-        this.storage = type === 'local' ? localStorage : sessionStorage;
+        // SSR safety: localStorage/sessionStorage only exist in browser
+        if (typeof window === 'undefined') {
+            this.storage = null;
+        } else {
+            this.storage = type === 'local' ? localStorage : sessionStorage;
+        }
     }
 
     set<T>(key: string, data: T): void {
+        if (!this.storage) return;
         try {
             const item = {
                 data,
@@ -28,6 +34,7 @@ export class StorageCache {
     }
 
     get<T>(key: string): T | null {
+        if (!this.storage) return null;
         try {
             const item = this.storage.getItem(key);
             if (!item) return null;
@@ -52,10 +59,12 @@ export class StorageCache {
     }
 
     remove(key: string): void {
+        if (!this.storage) return;
         this.storage.removeItem(key);
     }
 
     clear(): void {
+        if (!this.storage) return;
         this.storage.clear();
     }
 

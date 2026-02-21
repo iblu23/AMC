@@ -343,7 +343,8 @@ export class WebVitalsMonitor {
         // Send to analytics or monitoring service
         this.sendToAnalytics('performance_alert', alert);
 
-        // Store in localStorage for later analysis
+        // Store in localStorage for later analysis (SSR-safe)
+        if (typeof window === 'undefined') return;
         const alerts = JSON.parse(localStorage.getItem('performance_alerts') || '[]');
         alerts.push(alert);
 
@@ -352,7 +353,9 @@ export class WebVitalsMonitor {
             alerts.splice(0, alerts.length - 50);
         }
 
-        localStorage.setItem('performance_alerts', JSON.stringify(alerts));
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('performance_alerts', JSON.stringify(alerts));
+        }
     }
 
     /**
@@ -459,7 +462,10 @@ export class WebVitalsMonitor {
         };
         budgetViolations: PerformanceAlert[];
     } {
-        const alerts = JSON.parse(localStorage.getItem('performance_alerts') || '[]');
+        // SSR safety: localStorage only exists in browser
+        const alerts = typeof window !== 'undefined' 
+            ? JSON.parse(localStorage.getItem('performance_alerts') || '[]')
+            : [];
         const recentAlerts = alerts.filter(
             (alert: PerformanceAlert) => Date.now() - alert.timestamp < 24 * 60 * 60 * 1000 // Last 24 hours
         );

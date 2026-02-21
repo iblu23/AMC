@@ -441,17 +441,22 @@ class AdminApiService {
     private token: string | null = null;
 
     constructor() {
-        this.token = localStorage.getItem('admin_token');
+        // SSR safety: localStorage only exists in browser
+        this.token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
     }
 
     setToken(token: string) {
         this.token = token;
-        localStorage.setItem('admin_token', token);
+        if (typeof window !== 'undefined') {
+            localStorage.setItem('admin_token', token);
+        }
     }
 
     clearToken() {
         this.token = null;
-        localStorage.removeItem('admin_token');
+        if (typeof window !== 'undefined') {
+            localStorage.removeItem('admin_token');
+        }
     }
 
     /**

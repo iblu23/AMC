@@ -18,6 +18,11 @@ const THEME_STORAGE_VERSION = 5;
 const THEME_STORAGE_VERSION_KEY = 'amc-theme-storage-version';
 
 function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
+    // SSR safety: localStorage only exists in browser
+    if (typeof window === 'undefined') {
+        return { theme: getDefaultTheme(), presetId: 'royal-wellness' };
+    }
+
     try {
         // Bust stale localStorage from old themeEnforcer or schema changes
         const storedVersion = Number(localStorage.getItem(THEME_STORAGE_VERSION_KEY) || '0');
@@ -61,6 +66,9 @@ function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
 }
 
 function saveThemeToStorage(theme: ThemeConfig, presetId: string) {
+    // SSR safety: localStorage only exists in browser
+    if (typeof window === 'undefined') return;
+
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(theme));
         localStorage.setItem(ACTIVE_PRESET_KEY, presetId);
@@ -72,6 +80,9 @@ function saveThemeToStorage(theme: ThemeConfig, presetId: string) {
 
 // Inject CSS variables into :root
 function injectCSSVariables(theme: ThemeConfig) {
+    // SSR safety: document only exists in browser
+    if (typeof window === 'undefined') return;
+
     const root = document.documentElement;
     const s = root.style;
 
