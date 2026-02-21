@@ -629,24 +629,19 @@ export const bulkDeleteProcedures = async (req, res) => {
             [ids]
         );
 
-        const client = await db.connect();
-        try {
-            await client.query('BEGIN');
-
-            for (const proc of rows) {
-                if (proc.image_url) {
+        // Clean up image files (best-effort)
+        for (const proc of rows) {
+            if (proc.image_url) {
+                try {
                     await removeFile(proc.image_url);
+                } catch (fileErr) {
+                    console.warn(`Failed to remove file ${proc.image_url}:`, fileErr.message);
                 }
             }
-
-            await client.query('DELETE FROM procedures WHERE id = ANY($1::int[])', [ids]);
-            await client.query('COMMIT');
-        } catch (txErr) {
-            await client.query('ROLLBACK');
-            throw txErr;
-        } finally {
-            client.release();
         }
+
+        // Delete procedures — child records cleaned up via ON DELETE CASCADE
+        await db.query('DELETE FROM procedures WHERE id = ANY($1::int[])', [ids]);
 
         res.json({ success: true, message: `Deleted ${rows.length} procedures` });
     } catch (error) {
@@ -687,24 +682,20 @@ export const deleteCategory = async (req, res) => {
                 .json({ success: false, error: 'No procedures found in this category' });
         }
 
-        const client = await db.connect();
-        try {
-            await client.query('BEGIN');
-
-            for (const proc of rows) {
-                if (proc.image_url) {
+        // Clean up image files (best-effort, don't block deletion on file errors)
+        for (const proc of rows) {
+            if (proc.image_url) {
+                try {
                     await removeFile(proc.image_url);
+                } catch (fileErr) {
+                    console.warn(`Failed to remove file ${proc.image_url}:`, fileErr.message);
                 }
             }
-
-            await client.query(`DELETE FROM procedures WHERE ${whereClause}`, params);
-            await client.query('COMMIT');
-        } catch (txErr) {
-            await client.query('ROLLBACK');
-            throw txErr;
-        } finally {
-            client.release();
         }
+
+        // Delete procedures — child records (procedure_steps, staff_procedures, price_history)
+        // are cleaned up automatically via ON DELETE CASCADE
+        await db.query(`DELETE FROM procedures WHERE ${whereClause}`, params);
 
         res.json({ success: true, message: `Deleted ${rows.length} procedures from category` });
     } catch (error) {

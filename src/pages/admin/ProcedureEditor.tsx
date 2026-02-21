@@ -69,6 +69,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         service_id: '',
         staff_ids: [] as number[],
         is_active: true,
+        is_featured: false,
     });
     const [mainImage, setMainImage] = useState<File | null>(null);
     const [mainImagePreview, setMainImagePreview] = useState<string | null>(null);
@@ -116,6 +117,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         service_id: proc.service_id?.toString() || '',
                         staff_ids: proc.assigned_staff_ids || proc.staff_ids || [],
                         is_active: Boolean(proc.is_active),
+                        is_featured: Boolean(proc.is_featured),
                     });
                     setMainImagePreview(proc.image_url || null);
                 }
@@ -309,6 +311,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('duration_minutes', String(formData.duration_minutes));
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
+            procedureFormData.append('is_featured', formData.is_featured ? 'true' : 'false');
             if (formData.service_id) {
                 procedureFormData.append('service_id', formData.service_id);
             }
@@ -642,7 +645,7 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                             />
                         </div>
-                        <div className="flex items-end">
+                        <div className="flex items-end gap-4">
                             <label className="flex items-center gap-2 p-2">
                                 <input
                                     type="checkbox"
@@ -653,6 +656,17 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
                                 />
                                 <span className="text-sm font-medium text-gray-700">Aktywny</span>
+                            </label>
+                            <label className="flex items-center gap-2 p-2">
+                                <input
+                                    type="checkbox"
+                                    checked={formData.is_featured}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, is_featured: e.target.checked })
+                                    }
+                                    className="w-4 h-4 text-amber-500 rounded focus:ring-amber-500"
+                                />
+                                <span className="text-sm font-medium text-gray-700">Wyróżniony</span>
                             </label>
                         </div>
                     </div>
@@ -729,15 +743,13 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     onDragLeave={handleDragLeave}
                                     onDrop={(e) => handleDrop(e, step.tempId)}
                                     onDragEnd={handleDragEnd}
-                                    className={`bg-white rounded-lg p-4 shadow-sm border transition-all ${
-                                        draggedStep === step.tempId
+                                    className={`bg-white rounded-lg p-4 shadow-sm border transition-all ${draggedStep === step.tempId
                                             ? 'opacity-50 border-purple-400'
                                             : ''
-                                    } ${
-                                        dragOverStep === step.tempId
+                                        } ${dragOverStep === step.tempId
                                             ? 'border-purple-500 bg-purple-50'
                                             : 'border-gray-200'
-                                    }`}
+                                        }`}
                                 >
                                     <div className="flex items-start gap-4">
                                         {/* Drag Handle */}
