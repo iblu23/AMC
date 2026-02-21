@@ -1,5 +1,4 @@
 import express from 'express';
-import multer from 'multer';
 import {
     getAllCategories,
     getCategory,
@@ -11,36 +10,38 @@ import {
     deleteCategoryIcon,
     deleteCategoryBackground,
 } from '../controllers/procedureCategoriesController.js';
-import { authenticateToken, requireAdmin } from '../middleware/auth.js';
+import { authMiddleware, adminOnly, publicRoute, enforceAuth } from '../middleware/auth.js';
+import { upload } from '../middleware/upload.js';
 
 const router = express.Router();
-const upload = multer({ storage: multer.memoryStorage() });
 
 // Public routes
-router.get('/', getAllCategories);
-router.get('/:id', getCategory);
+router.get('/', publicRoute, enforceAuth, getAllCategories);
+router.get('/:id', publicRoute, enforceAuth, getCategory);
 
 // Admin routes
-router.post('/', authenticateToken, requireAdmin, createCategory);
-router.put('/:id', authenticateToken, requireAdmin, updateCategory);
-router.delete('/:id', authenticateToken, requireAdmin, deleteCategory);
+router.post('/', authMiddleware, adminOnly, enforceAuth, createCategory);
+router.put('/:id', authMiddleware, adminOnly, enforceAuth, updateCategory);
+router.delete('/:id', authMiddleware, adminOnly, enforceAuth, deleteCategory);
 
 // Image upload routes
 router.post(
     '/:id/icon',
-    authenticateToken,
-    requireAdmin,
+    authMiddleware,
+    adminOnly,
+    enforceAuth,
     upload.single('icon'),
     uploadCategoryIcon
 );
 router.post(
     '/:id/background',
-    authenticateToken,
-    requireAdmin,
+    authMiddleware,
+    adminOnly,
+    enforceAuth,
     upload.single('background'),
     uploadCategoryBackground
 );
-router.delete('/:id/icon', authenticateToken, requireAdmin, deleteCategoryIcon);
-router.delete('/:id/background', authenticateToken, requireAdmin, deleteCategoryBackground);
+router.delete('/:id/icon', authMiddleware, adminOnly, enforceAuth, deleteCategoryIcon);
+router.delete('/:id/background', authMiddleware, adminOnly, enforceAuth, deleteCategoryBackground);
 
 export default router;
