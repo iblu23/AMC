@@ -1,6 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX] — 'use client' required
- * BLOCKERS: Link (react-router-dom→next/link), useTranslation→useTranslations
- */
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';

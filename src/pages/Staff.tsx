@@ -1,8 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX] — app/[locale]/zespol/page.tsx
- * 'use client' required — framer-motion, useState, useEffect, useTranslation.
- * BLOCKERS: useTranslation→useTranslations, fetch staff from Prisma server-side.
- * Consider: Server Component wrapper with client StaffCarousel/StaffModal islands.
- */
 import { useMemo, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';

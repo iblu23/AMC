@@ -1,7 +1,3 @@
-/** NEXT.JS PREP: [Status: REPLACE]
- * Replace with next/link which auto-prefetches on viewport entry.
- * ACTION: Replace all <PrefetchLink to="..."> with <Link href="..."> from next/link.
- */
 import { memo, useCallback, useRef, type ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router-dom';
 

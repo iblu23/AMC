@@ -1,8 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX] — dynamic({ ssr: false }) required
- * Raw WebGL canvas — crashes on SSR (no canvas/WebGL context).
- * ACTION: dynamic(() => import('./PrismWebGLBackground'), { ssr: false })
- * Add 'use client' directive.
- */
 import { useEffect, useRef, useCallback, memo, useMemo } from 'react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 

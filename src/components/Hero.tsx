@@ -1,7 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX] — 'use client' required
- * Uses: framer-motion, useState, useEffect, useCallback, useTranslation (i18next→next-intl)
- * BLOCKERS: useTranslation() → useTranslations(), useNavigate → useRouter
- */
 import { motion, AnimatePresence } from 'framer-motion';
 import { memo, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';

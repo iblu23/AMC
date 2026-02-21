@@ -1,17 +1,3 @@
-/** NEXT.JS PREP: [Status: REPLACE]
- * Replace entirely with generateMetadata() in each page.tsx.
- * react-helmet-async is not needed in Next.js — metadata API is built-in.
- * 
- * BLOCKERS:
- * - react-helmet-async <Helmet> → export async function generateMetadata()
- * - useTranslation() → getTranslations() from next-intl/server
- * - import.meta.env.VITE_SITE_URL → process.env.NEXT_PUBLIC_SITE_URL
- * - hreflang tags → metadata.alternates.languages in generateMetadata
- * - Structured data → JSON-LD in layout.tsx or page.tsx
- * 
- * SEE: next-skeletons/src/app/[locale]/page.tsx for generateMetadata example.
- * SEE: amc-next/src/lib/seo.ts for buildPageMetadata() helper (already built).
- */
 /**
  * SEO Component — Art Medical Center AMC
  *

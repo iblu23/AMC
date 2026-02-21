@@ -1,15 +1,3 @@
-/** NEXT.JS PREP: [Status: REPLACE]
- * Replace i18next with next-intl. Translation JSON files are compatible.
- * 
- * BLOCKERS:
- * - i18next + react-i18next + LanguageDetector → next-intl
- * - localStorage language cache → next-intl middleware handles locale detection
- * - useTranslation() → useTranslations() from next-intl
- * - t('key') → t('key') (same pattern, different import)
- * 
- * ACTION: Copy src/i18n/locales/*.json → messages/*.json
- * Create src/i18n.ts for next-intl config, middleware.ts for locale routing.
- */
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';

@@ -1,14 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX]
- * 'use client' required — uses localStorage, document.documentElement, useLayoutEffect.
- * 
- * BLOCKERS:
- * - localStorage access at module scope (loadThemeFromStorage) → guard with typeof window
- * - document.documentElement.style in injectCSSVariables → guard with typeof window
- * - useLayoutEffect → works in 'use client' components, but logs SSR warning
- * 
- * ACTION: Add 'use client' directive. Wrap in ClientOnly provider in app/layout.tsx.
- * The theme system is 100% client-side — no server rendering needed.
- */
 import { createContext, useContext, useLayoutEffect, useState } from 'react';
 import type { ThemeConfig } from '@/types/theme';
 import { themePresets, getDefaultTheme } from '@/data/themePresets';

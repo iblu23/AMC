@@ -1,9 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX] — app/admin/page.tsx
- * 'use client' required — useState, useEffect, lazy imports, localStorage auth.
- * All 18 admin sub-managers are lazy-loaded client components.
- * ACTION: Create app/admin/layout.tsx with sidebar nav + auth check.
- * Each manager tab can become its own route: app/admin/staff/page.tsx, etc.
- */
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { adminApi } from '../../services/adminApi';
 import {

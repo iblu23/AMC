@@ -1,13 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX]
- * Base API service. Used by all public-facing data fetches.
- * 
- * BLOCKERS:
- * - import.meta.env.VITE_API_URL → process.env.NEXT_PUBLIC_API_URL (or just '/api')
- * - In Next.js, API routes are same-origin — VITE_API_URL is likely unnecessary
- * 
- * ACTION: Replace import.meta.env.VITE_API_URL with process.env.NEXT_PUBLIC_API_URL || '/api'
- * This file works in 'use client' components as-is after the env fix.
- */
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 interface ApiResponse<T> {

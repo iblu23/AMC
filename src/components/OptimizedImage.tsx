@@ -1,8 +1,3 @@
-/** NEXT.JS PREP: [Status: REPLACE]
- * Replace with next/image which provides automatic optimization, lazy loading,
- * blur placeholder, AVIF/WebP, responsive srcset, and priority loading.
- * ACTION: Replace all <OptimizedImage> usages with <Image> from next/image.
- */
 import { useState, useEffect, useRef, ImgHTMLAttributes, forwardRef } from 'react';
 
 interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src' | 'alt'> {

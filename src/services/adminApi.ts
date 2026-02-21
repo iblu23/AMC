@@ -1,13 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX]
- * Admin API service (48K). Used by all admin dashboard managers.
- * 
- * BLOCKERS:
- * - import.meta.env.VITE_API_URL → process.env.NEXT_PUBLIC_API_URL || '/api'
- * - localStorage.getItem('admin_token') for auth → consider httpOnly cookie
- * 
- * ACTION: Fix env var. Consider converting admin mutations to Server Actions.
- * For now, this file works in 'use client' admin pages after env fix.
- */
 import type { FontConfig } from '../config/fonts';
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';

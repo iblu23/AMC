@@ -1,8 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX] — 'use client' required
- * BLOCKERS: import.meta.env.VITE_API_URL → process.env.NEXT_PUBLIC_API_URL
- *           useTranslation → useTranslations from next-intl
- * ACTION: Add 'use client', fix env var. Load with dynamic({ ssr: false }) in layout.
- */
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageSquare, X, Send, Bot, User, Loader2, Phone, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';

@@ -1,8 +1,3 @@
-/** NEXT.JS PREP: [Status: NEEDS_FIX] — dynamic({ ssr: false }) required
- * Three.js + @react-three/fiber + Canvas — crashes on SSR (no WebGL context).
- * ACTION: In Next.js layout, import with: dynamic(() => import('./3d/PremiumBackground'), { ssr: false })
- * Also add 'use client' directive to this file.
- */
 import React, { useRef, useMemo, Suspense, useEffect, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
