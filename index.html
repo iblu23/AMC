@@ -62,12 +62,15 @@
     }
     /* Reserve space for logo to prevent LCP layout shift */
     #root { min-height: 100vh; }
-    /* Pre-set font stacks with metric-matched fallbacks to prevent FOUT flash */
-    h1, h2, h3, h4, h5, h6 {
-      font-family: 'Playfair Display', 'Playfair Display Fallback', serif;
-    }
-    body {
-      font-family: 'Open Sans', 'Open Sans Fallback', sans-serif;
+    /* Set CSS variable defaults so index.css rules work immediately without waiting for React */
+    :root {
+      --font-heading: 'Playfair Display', 'Playfair Display Fallback', serif;
+      --font-body: 'Open Sans', 'Open Sans Fallback', sans-serif;
+      --font-accent: 'Cormorant', 'Cormorant Fallback', serif;
+      --font-heading-weight: 600;
+      --font-body-weight: 400;
+      --font-heading-line-height: 1.2;
+      --font-body-line-height: 1.6;
     }
   </style>
 
