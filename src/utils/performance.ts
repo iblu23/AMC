@@ -148,7 +148,7 @@ export class PerformanceMonitor {
             });
         }
 
-        if (import.meta.env.DEV) {
+        if (process.env.NODE_ENV === 'development') {
             console.log(`[Performance] ${metric.name}:`, {
                 value: `${Math.round(metric.value)}ms`,
                 rating: metric.rating,
@@ -206,7 +206,7 @@ export const measureFunction = async <T>(name: string, fn: () => Promise<T>): Pr
         const result = await fn();
         const duration = performance.now() - start;
 
-        if (import.meta.env.DEV) {
+        if (process.env.NODE_ENV === 'development') {
             console.log(`[Performance] ${name}: ${duration.toFixed(2)}ms`);
         }
 
@@ -230,7 +230,7 @@ export const measurePerformance = (name: string, startMark: string, endMark: str
             performance.measure(name, startMark, endMark);
             const measure = performance.getEntriesByName(name)[0];
 
-            if (import.meta.env.DEV) {
+            if (process.env.NODE_ENV === 'development') {
                 console.log(`[Performance] ${name}: ${measure.duration.toFixed(2)}ms`);
             }
 

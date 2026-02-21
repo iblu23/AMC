@@ -4,7 +4,7 @@ import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-
 import { adminApi } from '../../services/adminApi';
 import { formatDate, type PaymentStepProps } from './types';
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY || 'pk_test_placeholder');
+const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY || 'pk_test_placeholder');
 
 function PaymentForm({ amount, onSuccess }: { amount: number; onSuccess: () => void }) {
     const stripe = useStripe();

@@ -91,7 +91,7 @@ export const SEO = ({
 
     // Enforce description length warning in dev
     if (
-        import.meta.env.DEV &&
+        process.env.NODE_ENV === 'development' &&
         description &&
         (description.length < 100 || description.length > 165)
     ) {

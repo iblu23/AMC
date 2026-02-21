@@ -38,7 +38,7 @@ class ErrorTracker {
             this.errors.shift();
         }
 
-        if (import.meta.env.DEV) {
+        if (process.env.NODE_ENV === 'development') {
             console.error('[Error Tracker]', errorLog);
         }
 
@@ -55,7 +55,7 @@ class ErrorTracker {
 
         this.errors.push(warningLog);
 
-        if (import.meta.env.DEV) {
+        if (process.env.NODE_ENV === 'development') {
             console.warn('[Warning Tracker]', warningLog);
         }
     }
@@ -68,7 +68,7 @@ class ErrorTracker {
             level: 'info',
         };
 
-        if (import.meta.env.DEV) {
+        if (process.env.NODE_ENV === 'development') {
             console.info('[Info Tracker]', infoLog);
         }
     }

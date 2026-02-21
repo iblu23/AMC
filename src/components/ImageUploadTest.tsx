@@ -61,7 +61,7 @@ export default function ImageUploadTest() {
                         Current token:{' '}
                         {localStorage.getItem('admin_token') ? '✅ Set' : '❌ Not set'}
                     </p>
-                    <p>API URL: {import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}</p>
+                    <p>API URL: {process.env.NEXT_PUBLIC_API_URL || '/api'}</p>
                 </div>
             </div>
         </div>

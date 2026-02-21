@@ -84,7 +84,7 @@ function setupPerformanceMonitoring(): void {
                 const entries = list.getEntries();
                 const lastEntry = entries[entries.length - 1] as any;
 
-                if (import.meta.env.DEV) {
+                if (process.env.NODE_ENV === 'development') {
                     console.log('LCP:', lastEntry.renderTime || lastEntry.loadTime);
                 }
             });
@@ -98,7 +98,7 @@ function setupPerformanceMonitoring(): void {
             const fidObserver = new PerformanceObserver((list) => {
                 const entries = list.getEntries();
                 entries.forEach((entry: any) => {
-                    if (import.meta.env.DEV) {
+                    if (process.env.NODE_ENV === 'development') {
                         console.log('FID:', entry.processingStart - entry.startTime);
                     }
                 });
@@ -119,7 +119,7 @@ function setupPerformanceMonitoring(): void {
                     }
                 });
 
-                if (import.meta.env.DEV) {
+                if (process.env.NODE_ENV === 'development') {
                     console.log('CLS:', clsScore);
                 }
             });
@@ -232,12 +232,12 @@ export function optimizeInitialImages(): void {
  * Setup service worker for caching
  */
 export function setupServiceWorker(): void {
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
         window.addEventListener('load', () => {
             navigator.serviceWorker
                 .register('/sw.js')
                 .then((registration) => {
-                    if (import.meta.env.DEV) {
+                    if (process.env.NODE_ENV === 'development') {
                         console.log('SW registered:', registration);
                     }
                 })

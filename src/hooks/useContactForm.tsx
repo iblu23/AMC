@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { FormData, FormErrors, validateFormData, sanitizeFormData } from '../utils/formValidation';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 export const useContactForm = () => {
     const { t } = useTranslation();
@@ -87,13 +87,13 @@ export const useContactForm = () => {
             setCaptchaToken(null);
             captchaRef.current?.resetCaptcha();
         } catch (error) {
-            if (import.meta.env.DEV) {
+            if (process.env.NODE_ENV === 'development') {
                 console.error('Form submission error:', error);
             }
             setSubmitStatus('error');
 
             // Report to error tracking in production
-            if (import.meta.env.PROD && window.Sentry) {
+            if (process.env.NODE_ENV === 'production' && window.Sentry) {
                 window.Sentry.captureException(error);
             }
         } finally {

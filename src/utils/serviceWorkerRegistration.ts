@@ -1,5 +1,5 @@
 export const registerServiceWorker = async () => {
-    if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
         try {
             const registration = await navigator.serviceWorker.register('/sw.js', {
                 scope: '/',

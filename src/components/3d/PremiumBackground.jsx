@@ -245,7 +245,8 @@ export const PremiumBackground = () => {
     const fallbackTo = root.getPropertyValue('--premium-bg-fallback-to').trim() || '#ffffff';
 
     // Debug logging
-    if (import.meta.env.DEV) {
+    // eslint-disable-next-line no-undef
+    if (process.env.NODE_ENV === 'development') {
         console.log('PremiumBackground CSS Variables:', {
             colorLight,
             colorMid,
@@ -348,7 +349,8 @@ export const PremiumBackground = () => {
                     preserveDrawingBuffer: false,
                 }}
                 onCreated={({ gl }) => {
-                    if (import.meta.env.DEV) {
+                    // eslint-disable-next-line no-undef
+                    if (process.env.NODE_ENV === 'development') {
                         console.log('3D Canvas initialized:', gl.info.render);
                     }
                 }}

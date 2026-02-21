@@ -138,7 +138,7 @@ const ContactForm = () => {
                     <HCaptcha
                         ref={captchaRef}
                         sitekey={
-                            import.meta.env.VITE_HCAPTCHA_SITE_KEY ||
+                            process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ||
                             '10000000-ffff-ffff-ffff-000000000001'
                         }
                         onVerify={(token) => {

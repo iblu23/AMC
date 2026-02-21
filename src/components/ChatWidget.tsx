@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { MessageSquare, X, Send, Bot, User, Loader2, Phone, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
 const DEFAULT_WELCOME = 'Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?';
 

@@ -179,7 +179,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 return this.props.fallback;
             }
 
-            const isProduction = import.meta.env.PROD;
+            const isProduction = process.env.NODE_ENV === 'production';
             const { error, errorInfo, eventId } = this.state;
 
             // Minimal fallback for production

@@ -28,7 +28,7 @@ class DevToolsManager {
     }
 
     private init() {
-        if (import.meta.env.DEV) {
+        if (process.env.NODE_ENV === 'development') {
             this.setupReactDevTools();
             this.setupErrorHandling();
             this.setupPerformanceMonitoring();
@@ -355,7 +355,7 @@ class DevToolsManager {
 // Initialize dev tools in development
 let devTools: DevToolsManager | null = null;
 
-if (import.meta.env.DEV) {
+if (process.env.NODE_ENV === 'development') {
     devTools = new DevToolsManager({
         enableReactDevTools: true,
         enableComponentHighlighting: false, // Disabled by default to avoid performance impact
