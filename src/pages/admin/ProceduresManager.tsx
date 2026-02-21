@@ -1,5 +1,10 @@
 import { useState, useEffect } from 'react';
-import { adminApi, type Procedure, type Staff } from '../../services/adminApi';
+import {
+    adminApi,
+    type Procedure,
+    type Staff,
+    type ProcedureCategory,
+} from '../../services/adminApi';
 import {
     Plus,
     Edit2,
@@ -24,6 +29,7 @@ import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
+import CategoryEditor from '../../components/admin/CategoryEditor';
 
 export default function ProceduresManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -69,6 +75,9 @@ export default function ProceduresManager() {
     const [uploadingMedia, setUploadingMedia] = useState(false);
     const [mediaUploadType, setMediaUploadType] = useState<'icon' | 'card'>('card');
     const [mediaUploadProcedure, setMediaUploadProcedure] = useState<Procedure | null>(null);
+    const [showCategoryEditor, setShowCategoryEditor] = useState(false);
+    const [editingCategory, setEditingCategory] = useState<ProcedureCategory | null>(null);
+    const [managedCategories, setManagedCategories] = useState<ProcedureCategory[]>([]);
 
     useEffect(() => {
         loadData();
@@ -76,14 +85,17 @@ export default function ProceduresManager() {
 
     const loadData = async () => {
         try {
-            const [proceduresRes, staffRes, categoriesRes] = await Promise.all([
-                adminApi.getProcedures({ activeOnly: false }),
-                adminApi.getStaff(false),
-                adminApi.getProcedureCategories(),
-            ]);
+            const [proceduresRes, staffRes, categoriesRes, managedCategoriesRes] =
+                await Promise.all([
+                    adminApi.getProcedures({ activeOnly: false }),
+                    adminApi.getStaff(false),
+                    adminApi.getProcedureCategoryStats(),
+                    adminApi.getProcedureCategories(false),
+                ]);
             setProcedures(proceduresRes.data || []);
             setStaff(staffRes.data || []);
             setCategories(categoriesRes.data || []);
+            setManagedCategories(managedCategoriesRes.data || []);
 
             // Expand all categories by default
             const allCategories = new Set(
@@ -254,6 +266,28 @@ export default function ProceduresManager() {
         }
     };
 
+    const handleEditCategory = (categoryName: string) => {
+        const category = managedCategories.find((c) => c.name === categoryName);
+        setEditingCategory(category || null);
+        setShowCategoryEditor(true);
+    };
+
+    const handleNewCategory = () => {
+        setEditingCategory(null);
+        setShowCategoryEditor(true);
+    };
+
+    const handleCategoryEditorClose = () => {
+        setShowCategoryEditor(false);
+        setEditingCategory(null);
+    };
+
+    const handleCategoryEditorSave = () => {
+        loadData();
+        setSaveStatus({ type: 'success', message: 'Kategoria zapisana' });
+        setTimeout(() => setSaveStatus(null), 4000);
+    };
+
     const handleMediaUpload = (procedure: Procedure, type: 'icon' | 'card') => {
         setMediaUploadProcedure(procedure);
         setMediaUploadType(type);
@@ -398,6 +432,13 @@ export default function ProceduresManager() {
                         )}
                     </button>
                     <button
+                        onClick={handleNewCategory}
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm sm:text-base"
+                        title="Dodaj nową kategorię z ikoną i tłem"
+                    >
+                        <Plus size={18} /> Kategoria
+                    </button>
+                    <button
                         onClick={() => setEditorView({ show: true })}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm sm:text-base"
                     >
@@ -408,7 +449,7 @@ export default function ProceduresManager() {
                         onClick={handleNew}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
                     >
-                        <Plus size={18} /> Dodaj
+                        <Plus size={18} /> Zabieg
                     </button>
                 </div>
             </div>
@@ -465,6 +506,13 @@ export default function ProceduresManager() {
                             <span className="text-sm text-gray-500">
                                 ({Object.values(subcategories).flat().length} zabiegów)
                             </span>
+                        </button>
+                        <button
+                            onClick={() => handleEditCategory(category)}
+                            className="p-3 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                            title="Edytuj kategorię (ikona i tło)"
+                        >
+                            <Edit2 size={20} />
                         </button>
                         <button
                             onClick={() => handleDeleteCategory(category)}
@@ -1167,6 +1215,15 @@ export default function ProceduresManager() {
                         </form>
                     </div>
                 </div>
+            )}
+
+            {/* Category Editor Modal */}
+            {showCategoryEditor && (
+                <CategoryEditor
+                    category={editingCategory}
+                    onClose={handleCategoryEditorClose}
+                    onSave={handleCategoryEditorSave}
+                />
             )}
         </div>
     );

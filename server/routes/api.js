@@ -23,6 +23,7 @@ import translationsRoutes from './translations.js';
 import aiRoutes from './ai.js';
 import profilesMediaRoutes from './profilesMedia.js';
 import testimonialsRoutes from './testimonials.js';
+import procedureCategoriesRoutes from './procedureCategories.js';
 
 const router = express.Router();
 
@@ -48,6 +49,7 @@ router.use('/translations', translationsRoutes);
 router.use('/ai', aiRoutes);
 router.use('/profiles-media', profilesMediaRoutes);
 router.use('/testimonials', testimonialsRoutes);
+router.use('/procedure-categories', procedureCategoriesRoutes);
 
 // API info endpoint
 router.get('/', apiController.getApiInfo);

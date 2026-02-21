@@ -142,6 +142,19 @@ export interface Procedure {
     updated_at: string;
 }
 
+export interface ProcedureCategory {
+    id: number;
+    name: string;
+    slug: string;
+    description?: string;
+    icon_url?: string;
+    background_image_url?: string;
+    order_index: number;
+    is_active: boolean;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface PriceHistory {
     id: number;
     procedure_id: number;
@@ -916,7 +929,7 @@ class AdminApiService {
         return this.request<Procedure>(`/procedures/${slugOrId}${params}`);
     }
 
-    async getProcedureCategories() {
+    async getProcedureCategoryStats() {
         return this.request<{ category: string; subcategory: string; count: number }[]>(
             '/procedures/categories'
         );
@@ -1459,6 +1472,78 @@ class AdminApiService {
 
     async toggleTestimonialVisibility(id: number) {
         return this.request<Testimonial>(`/testimonials/${id}/visibility`, { method: 'PATCH' });
+    }
+
+    // Procedure Categories
+    async getProcedureCategories(activeOnly = false) {
+        const params = new URLSearchParams();
+        if (activeOnly) params.set('activeOnly', 'true');
+        return this.request<ProcedureCategory[]>(`/procedure-categories?${params}`);
+    }
+
+    async getProcedureCategory(id: number) {
+        return this.request<ProcedureCategory>(`/procedure-categories/${id}`);
+    }
+
+    async createProcedureCategory(data: {
+        name: string;
+        description?: string;
+        order_index?: number;
+        is_active?: boolean;
+    }) {
+        return this.request<ProcedureCategory>('/procedure-categories', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updateProcedureCategory(
+        id: number,
+        data: {
+            name?: string;
+            description?: string;
+            order_index?: number;
+            is_active?: boolean;
+        }
+    ) {
+        return this.request<ProcedureCategory>(`/procedure-categories/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteProcedureCategory(id: number) {
+        return this.request<void>(`/procedure-categories/${id}`, { method: 'DELETE' });
+    }
+
+    async uploadCategoryIcon(id: number, file: File) {
+        const formData = new FormData();
+        formData.append('icon', file);
+        return this.request<ProcedureCategory>(`/procedure-categories/${id}/icon`, {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
+    async uploadCategoryBackground(id: number, file: File) {
+        const formData = new FormData();
+        formData.append('background', file);
+        return this.request<ProcedureCategory>(`/procedure-categories/${id}/background`, {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
+    async deleteCategoryIcon(id: number) {
+        return this.request<ProcedureCategory>(`/procedure-categories/${id}/icon`, {
+            method: 'DELETE',
+        });
+    }
+
+    async deleteCategoryBackground(id: number) {
+        return this.request<ProcedureCategory>(`/procedure-categories/${id}/background`, {
+            method: 'DELETE',
+        });
     }
 }
 
