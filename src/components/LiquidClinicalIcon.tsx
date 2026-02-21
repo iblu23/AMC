@@ -1,5 +1,5 @@
 import { useRef, useCallback, useEffect, memo } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import gsap from 'gsap';
 
@@ -90,7 +90,7 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
             style={{ perspective: '600px', opacity: 0 }}
             onClick={handleClick}
         >
-            <Link to="/zabiegi" className="block">
+            <Link href="/zabiegi" className="block">
                 {/* Ghost ripple container */}
                 <div
                     ref={ghostContainerRef}

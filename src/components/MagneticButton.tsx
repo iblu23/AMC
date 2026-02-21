@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { useRef, useState, useEffect, useCallback, memo, ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useIsMobile } from '../hooks/useReducedMotion';
 
 interface Particle {
@@ -65,7 +65,7 @@ export const MagneticButton = memo(
             <motion.div className="relative inline-block w-full sm:w-auto">
                 <Link
                     ref={buttonRef}
-                    to={to}
+                    href={to}
                     className={`btn-premium ${className}`}
                     style={{
                         // Disable magnetic transform completely

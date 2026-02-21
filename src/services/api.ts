@@ -1,4 +1,6 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+import { runtimeEnv } from '../lib/runtimeEnv';
+
+const API_BASE_URL = runtimeEnv.apiUrl;
 
 interface ApiResponse<T> {
     success: boolean;

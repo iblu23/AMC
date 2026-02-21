@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { usePathname, useRouter } from 'next/navigation';
 import {
     optimizedTransition,
     getRouteTransition,
@@ -17,7 +17,7 @@ interface UseViewTransitionsOptions {
 }
 
 interface UseViewTransitionsReturn {
-    navigate: (to: string, options?: { replace?: boolean; state?: any }) => Promise<void>;
+    navigate: (to: string, options?: { replace?: boolean }) => Promise<void>;
     isTransitioning: boolean;
     supportsTransitions: boolean;
     transitionTo: (callback: () => void | Promise<void>, type?: TransitionType) => Promise<void>;
@@ -37,10 +37,10 @@ export const useViewTransitions = (
         loaderText = 'Loading...',
     } = options;
 
-    const location = useLocation();
-    const navigate = useNavigate();
+    const pathname = usePathname();
+    const router = useRouter();
     const isTransitioningRef = useRef(false);
-    const previousLocationRef = useRef(location.pathname);
+    const previousLocationRef = useRef(pathname ?? '/');
 
     const supportsTransitions = supportsViewTransitions();
 
@@ -58,14 +58,18 @@ export const useViewTransitions = (
 
     // Update previous location ref when location changes
     useEffect(() => {
-        previousLocationRef.current = location.pathname;
-    }, [location.pathname]);
+        previousLocationRef.current = pathname ?? '/';
+    }, [pathname]);
 
     // Enhanced navigate function with transitions
     const navigateWithTransition = useCallback(
-        async (to: string, navigateOptions?: { replace?: boolean; state?: any }): Promise<void> => {
+        async (to: string, navigateOptions?: { replace?: boolean }): Promise<void> => {
             if (!enabled || isTransitioningRef.current) {
-                navigate(to, navigateOptions);
+                if (navigateOptions?.replace) {
+                    router.replace(to);
+                } else {
+                    router.push(to);
+                }
                 return;
             }
 
@@ -77,7 +81,11 @@ export const useViewTransitions = (
 
                 await optimizedTransition(
                     () => {
-                        navigate(to, navigateOptions);
+                        if (navigateOptions?.replace) {
+                            router.replace(to);
+                        } else {
+                            router.push(to);
+                        }
                     },
                     {
                         type: transitionType,
@@ -87,7 +95,11 @@ export const useViewTransitions = (
                 );
             } catch (error) {
                 console.warn('Navigation transition failed:', error);
-                navigate(to, navigateOptions);
+                if (navigateOptions?.replace) {
+                    router.replace(to);
+                } else {
+                    router.push(to);
+                }
             } finally {
                 // Reset transition state after a brief delay
                 setTimeout(() => {
@@ -95,7 +107,7 @@ export const useViewTransitions = (
                 }, 100);
             }
         },
-        [enabled, navigate, showLoader, loaderText]
+        [enabled, router, showLoader, loaderText]
     );
 
     // Generic transition wrapper
@@ -142,7 +154,6 @@ export const useTransitionLink = (
     to: string,
     options?: {
         replace?: boolean;
-        state?: any;
         transitionType?: TransitionType;
     }
 ) => {
@@ -156,7 +167,6 @@ export const useTransitionLink = (
 
             await navigate(to, {
                 replace: options?.replace,
-                state: options?.state,
             });
         },
         [navigate, to, options, isTransitioning]

@@ -148,7 +148,7 @@ export default function TestimonialsManager() {
                 }
             }
             setShowForm(false);
-        } catch (err) {
+        } catch {
             setSaveStatus({ type: 'error', message: 'Failed to save testimonial' });
         } finally {
             setSaving(false);
@@ -300,7 +300,7 @@ export default function TestimonialsManager() {
                         </p>
                     </div>
                     <div className="bg-white rounded-lg p-3 border border-blue-200 text-xs text-gray-500 font-mono">
-                        {`[{ "author": "Anna K.", "content": "Świetna klinika...", "rating": 5, "source": "ZnanyLekarz", "external_id": "zl-12345", "procedure_name": "Botoks" }]`}
+                        {`[{ 'author': 'Anna K.', 'content': 'Świetna klinika...', 'rating': 5, 'source': 'ZnanyLekarz', 'external_id': 'zl-12345', 'procedure_name': 'Botoks' }]`}
                     </div>
                     <textarea
                         value={syncJson}

@@ -1,20 +1,9 @@
 {
     "version": 2,
-    "framework": "vite",
+    "framework": "nextjs",
     "installCommand": "npm install --legacy-peer-deps",
     "buildCommand": "npm run build",
-    "outputDirectory": "dist",
     "regions": ["fra1", "cdg1"],
-    "rewrites": [
-        {
-            "source": "/api/(.*)",
-            "destination": "/api/index.js"
-        },
-        {
-            "source": "/((?!assets|fonts|images|icons|partners|Gallery|favicon\\.png|manifest\\.json|robots\\.txt|sitemap\\.xml).*)",
-            "destination": "/index.html"
-        }
-    ],
     "headers": [
         {
             "source": "/fonts/(.*)",
@@ -30,7 +19,7 @@
             ]
         },
         {
-            "source": "/images/(.*)",
+            "source": "/_next/static/(.*)",
             "headers": [
                 {
                     "key": "Cache-Control",

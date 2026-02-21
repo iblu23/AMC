@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { memo, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
@@ -249,7 +249,7 @@ const Hero = memo(() => {
                                         className="pt-6 relative flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center"
                                     >
                                         <Link
-                                            to="/kontakt"
+                                            href="/kontakt"
                                             className="group relative px-8 py-4 rounded-full bg-primary text-white font-medium tracking-widest text-sm uppercase overflow-hidden shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-300 hover:-translate-y-1"
                                         >
                                             <span className="relative z-10 flex items-center gap-2">
@@ -263,7 +263,7 @@ const Hero = memo(() => {
                                         </Link>
 
                                         <Link
-                                            to="/nasze-centrum"
+                                            href="/nasze-centrum"
                                             className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300"
                                         >
                                             <span className="relative z-10">

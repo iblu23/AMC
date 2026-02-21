@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom';
+import { useRouter } from 'next/navigation';
 import {
     Calendar,
     ArrowRight,
@@ -73,7 +73,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ stats, revenueReport }: DashboardProps) {
-    const navigate = useNavigate();
+    const router = useRouter();
 
     const statCards = [
         {
@@ -116,7 +116,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
     const handleCardClick = (route: string) => {
         const [path, hash] = route.split('#');
-        navigate(path);
+        router.push(path);
         if (hash) {
             // Trigger tab change after navigation
             setTimeout(() => {

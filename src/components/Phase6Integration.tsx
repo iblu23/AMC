@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { usePathname } from 'next/navigation';
 import { initializePerformanceMonitoring } from '../utils/performanceMonitoring';
 import { createSkipLink, liveRegionManager, announceToScreenReader } from '../utils/accessibility';
 import {
@@ -12,7 +12,7 @@ import {
  * Initializes all modern web features and future-proofing enhancements
  */
 export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-    const location = useLocation();
+    const pathname = usePathname();
 
     useEffect(() => {
         // Initialize Performance Monitoring
@@ -136,14 +136,14 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
 
         // Track page views for performance monitoring
         if (window.__performanceMonitoring?.rum) {
-            window.__performanceMonitoring.rum.trackPageView(location.pathname);
+            window.__performanceMonitoring.rum.trackPageView(pathname ?? '/');
         }
 
         // Update document title for better accessibility
         if (pageTitle) {
             document.title = `${pageTitle} - AMC Medical Center`;
         }
-    }, [location.pathname]);
+    }, [pathname]);
 
     // Add global error boundary for Phase 6 features
     useEffect(() => {

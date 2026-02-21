@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, memo } from 'react';
 import { motion } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse, Ear, Bone, Users } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -252,19 +252,19 @@ const Services = memo(() => {
                                         {/* Buttons */}
                                         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                                             <Link
-                                                to="/price-list"
+                                                href="/price-list"
                                                 className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
                                             >
                                                 {t('services.section.priceListButton')}
                                             </Link>
                                             <Link
-                                                to="/gallery"
+                                                href="/gallery"
                                                 className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
                                             >
                                                 {t('services.section.galleryButton')}
                                             </Link>
                                             <Link
-                                                to="/zabiegi"
+                                                href="/zabiegi"
                                                 className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
                                             >
                                                 {t('services.section.allButton')}
@@ -293,7 +293,7 @@ const Services = memo(() => {
                                     key={`${service.key}-${colIndex}-${itemIndex}`}
                                     className="col-scroll__item"
                                 >
-                                    <Link to={`/zabiegi#${service.key}`}>
+                                    <Link href={`/zabiegi#${service.key}`}>
                                         <img
                                             className="col-scroll__img"
                                             src={

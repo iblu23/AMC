@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OptimizedImage } from './OptimizedImage';
@@ -145,7 +145,7 @@ const FeaturedProcedures = () => {
                             transition={{ delay: index * 0.1 }}
                         >
                             <Link
-                                to={`/zabiegi#${procedure.slug}`}
+                                href={`/zabiegi#${procedure.slug}`}
                                 className="group block bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 active:border-primary/30 sm:hover:border-primary/30 transition-all duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
                             >
                                 <div className="relative h-48 sm:h-64 overflow-hidden">

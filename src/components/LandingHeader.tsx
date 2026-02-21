@@ -1,17 +1,18 @@
 import { useState, useEffect, useRef, memo } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useOptimizedScroll } from '../hooks/useOptimizedScroll';
 import { useNavigationScroll } from '../hooks/useNavigationScroll';
-import PrefetchLink from './PrefetchLink';
-import logo from '../../icons/logo.png';
+import _logo from '../../icons/logo.png';
+const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
 
 const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const scrolled = useOptimizedScroll(20);
-    const location = useLocation();
+    const pathname = usePathname();
     const { t, i18n } = useTranslation();
     const [langOpen, setLangOpen] = useState(false);
 
@@ -26,7 +27,7 @@ const LandingHeader = memo(() => {
     useEffect(() => {
         setIsMenuOpen(false);
         setLangOpen(false);
-    }, [location]);
+    }, [pathname]);
 
     const navBarRef = useRef<HTMLDivElement>(null);
 
@@ -77,7 +78,7 @@ const LandingHeader = memo(() => {
                 >
                     {/* Logo Section */}
                     <div className="flex-shrink-0 relative z-50">
-                        <Link to="/" className="flex items-center gap-2 group">
+                        <Link href="/" className="flex items-center gap-2 group">
                             <motion.img
                                 src={logo}
                                 alt="Art Medical Center"
@@ -97,11 +98,11 @@ const LandingHeader = memo(() => {
                     >
                         <nav ref={desktopNavScroll.navRef} className="flex items-center space-x-1">
                             {navItems.map((item) => {
-                                const isActive = location.pathname === item.href;
+                                const isActive = pathname === item.href;
                                 return (
-                                    <PrefetchLink
+                                    <Link
                                         key={item.href}
-                                        to={item.href}
+                                        href={item.href}
                                         className="relative px-4 py-2 rounded-full group outline-none"
                                     >
                                         {isActive && (
@@ -136,7 +137,7 @@ const LandingHeader = memo(() => {
                                             />
                                         )}
                                         <div className="absolute inset-0 rounded-full bg-white/50 dark:bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 scale-95 group-hover:scale-100" />
-                                    </PrefetchLink>
+                                    </Link>
                                 );
                             })}
                         </nav>
@@ -194,7 +195,7 @@ const LandingHeader = memo(() => {
 
                         {/* CTA Button */}
                         <div className="hidden md:block">
-                            <Link to="/konsultacje">
+                            <Link href="/konsultacje">
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
@@ -239,16 +240,16 @@ const LandingHeader = memo(() => {
                                         animate={{ opacity: 1, x: 0 }}
                                         transition={{ delay: i * 0.05 }}
                                     >
-                                        <PrefetchLink
-                                            to={item.href}
+                                        <Link
+                                            href={item.href}
                                             className={`block px-4 py-3 rounded-xl text-lg font-medium transition-colors ${
-                                                location.pathname === item.href
+                                                pathname === item.href
                                                     ? 'bg-primary/10 text-primary'
                                                     : 'text-foreground/80 hover:bg-white/50 dark:hover:bg-white/5'
                                             }`}
                                         >
                                             {t(item.labelKey)}
-                                        </PrefetchLink>
+                                        </Link>
                                     </motion.div>
                                 ))}
                                 <motion.div
@@ -258,7 +259,7 @@ const LandingHeader = memo(() => {
                                     className="pt-4 mt-2 border-t border-white/10"
                                 >
                                     <Link
-                                        to="/konsultacje"
+                                        href="/konsultacje"
                                         className="block w-full py-3.5 bg-primary text-white rounded-xl text-center font-medium shadow-lg shadow-primary/20"
                                     >
                                         {t('buttons.bookAppointment')}

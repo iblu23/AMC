@@ -1,15 +1,19 @@
 import React, { forwardRef } from 'react';
-import { Link, LinkProps } from 'react-router-dom';
+import Link from 'next/link';
 import { useTransitionLink } from '../hooks/useViewTransitions';
 import { TransitionType } from '../utils/transitions/pageTransitions';
 
-interface TransitionLinkProps extends Omit<LinkProps, 'to'> {
+interface TransitionLinkProps {
     to: string;
     transitionType?: TransitionType;
     showLoader?: boolean;
     loaderText?: string;
     disabled?: boolean;
     children: React.ReactNode;
+    className?: string;
+    replace?: boolean;
+    state?: Record<string, unknown>;
+    onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 /**
@@ -27,7 +31,7 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
             className = '',
             children,
             replace,
-            state,
+            state: _state,
             onClick,
             ...props
         },
@@ -35,7 +39,6 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
     ) => {
         const linkProps = useTransitionLink(to, {
             replace,
-            state,
             transitionType,
         });
 
@@ -64,13 +67,12 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
         return (
             <Link
                 ref={ref}
-                to={to}
+                href={to}
                 className={combinedClassName}
                 onClick={handleClick}
                 aria-disabled={disabled || linkProps['aria-disabled']}
                 data-transitioning={linkProps['data-transitioning']}
                 replace={replace}
-                state={state}
                 {...props}
             >
                 {children}

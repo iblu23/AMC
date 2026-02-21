@@ -1,5 +1,4 @@
 import { useEffect, memo, useState, useCallback, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ProcedureModal } from './ProcedureModal';
@@ -53,7 +52,7 @@ const DetailedProcedures = memo(() => {
         setExpandedCategory,
     } = useProcedureFiltering();
 
-    const { hash } = useLocation();
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
 
     useEffect(() => {
         if (hash) {

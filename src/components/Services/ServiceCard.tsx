@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { ServiceItem } from '../../data/servicesData';
 
@@ -83,7 +83,7 @@ const ServiceCard = ({
             }}
         >
             <Link
-                to="/zabiegi"
+                href="/zabiegi"
                 className="relative group block w-full max-w-sm"
                 tabIndex={isActive ? 0 : -1}
                 aria-hidden={!isActive}

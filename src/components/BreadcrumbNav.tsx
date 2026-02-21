@@ -7,7 +7,8 @@
  * - Automatic route-to-label mapping with i18n support
  */
 
-import { useLocation, Link } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, Home } from 'lucide-react';
 import { SEO_CONFIG, ROUTE_LABELS, DEFAULT_LANGUAGE } from '@/lib/seoConfig';
@@ -28,7 +29,7 @@ export const BreadcrumbNav = ({
     className = '',
     showVisual = true,
 }: BreadcrumbNavProps) => {
-    const location = useLocation();
+    const pathname = usePathname();
     const { i18n, t } = useTranslation();
     const lang = i18n.language || DEFAULT_LANGUAGE;
     const labels = ROUTE_LABELS[lang] || ROUTE_LABELS[DEFAULT_LANGUAGE];
@@ -36,7 +37,7 @@ export const BreadcrumbNav = ({
     // Build breadcrumb items from the current route
     const breadcrumbItems = customItems
         ? customItems.map((item) => ({ label: item.label, path: item.path }))
-        : buildBreadcrumbsFromPath(location.pathname, labels);
+        : buildBreadcrumbsFromPath(pathname ?? '/', labels);
 
     // Build JSON-LD data
     const schemaItems = breadcrumbItems.map((item) => ({
@@ -45,7 +46,7 @@ export const BreadcrumbNav = ({
     }));
 
     // Don't render on homepage
-    if (location.pathname === '/' && !customItems) return null;
+    if (pathname === '/' && !customItems) return null;
 
     return (
         <>
@@ -92,7 +93,7 @@ export const BreadcrumbNav = ({
                                         </span>
                                     ) : (
                                         <Link
-                                            to={item.path}
+                                            href={item.path}
                                             className="hover:text-primary transition-colors truncate max-w-[200px] inline-flex items-center gap-1"
                                             itemProp="item"
                                         >

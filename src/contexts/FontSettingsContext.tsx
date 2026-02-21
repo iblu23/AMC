@@ -1,8 +1,9 @@
 import { createContext, useContext, useEffect, useState, useLayoutEffect, ReactNode } from 'react';
 import { DEFAULT_FONT_CONFIG, FontConfig, calculateTypeScale } from '../config/fonts';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
+import { runtimeEnv } from '../lib/runtimeEnv';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+const API_BASE_URL = runtimeEnv.apiUrl;
 
 export type { FontConfig };
 

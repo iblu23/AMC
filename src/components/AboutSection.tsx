@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { GlassPanel } from './shared/GlassPanel';
@@ -63,7 +63,7 @@ const AboutSection = () => {
                                         transition={{ duration: 0.8, delay: 0.4 }}
                                     >
                                         <Link
-                                            to="/nasze-centrum"
+                                            href="/nasze-centrum"
                                             className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-3 text-xs font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/30 hover:scale-105 transform group-hover:bg-primary/90 group-hover:shadow-primary/30"
                                         >
                                             {t('buttons.readMore')} <ArrowRight size={16} />

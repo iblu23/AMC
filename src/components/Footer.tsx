@@ -1,8 +1,9 @@
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { memo } from 'react';
-import logo from '../../icons/logo.png';
+import _logo from '../../icons/logo.png';
+const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
 
 const Footer = memo(() => {
     const { t } = useTranslation();
@@ -23,7 +24,7 @@ const Footer = memo(() => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                     {/* Brand */}
                     <div className="space-y-6">
-                        <Link to="/" className="flex items-center">
+                        <Link href="/" className="flex items-center">
                             <img
                                 src={logo}
                                 alt="Art Medical Center"
@@ -66,7 +67,7 @@ const Footer = memo(() => {
                             {navigationLinks.map((item) => (
                                 <li key={item.to}>
                                     <Link
-                                        to={item.to}
+                                        href={item.to}
                                         className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
                                     >
                                         {t(item.labelKey)}
@@ -85,7 +86,7 @@ const Footer = memo(() => {
                             {popularProcedures.map((key) => (
                                 <li key={key}>
                                     <Link
-                                        to="/zabiegi"
+                                        href="/zabiegi"
                                         className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
                                     >
                                         {t(`home.recommended.procedures.${key}.title`)}

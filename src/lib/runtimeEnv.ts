@@ -1,0 +1,33 @@
+const nodeEnv = process.env.NODE_ENV || 'development';
+
+export const isProd = nodeEnv === 'production';
+export const isDev = !isProd;
+
+export const runtimeEnv = {
+    apiUrl: process.env.NEXT_PUBLIC_API_URL || process.env.VITE_API_URL || '/api',
+    siteUrl:
+        process.env.NEXT_PUBLIC_SITE_URL ||
+        process.env.VITE_SITE_URL ||
+        'https://artmedicalcenter-vision.vercel.app',
+    siteName: process.env.NEXT_PUBLIC_SITE_NAME || process.env.VITE_SITE_NAME || 'Art Medical Center',
+    googleSiteVerification:
+        process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.VITE_GOOGLE_SITE_VERIFICATION,
+    sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.VITE_SENTRY_DSN,
+    sentryEnvironment:
+        process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||
+        process.env.VITE_SENTRY_ENVIRONMENT ||
+        'production',
+    appVersion: process.env.NEXT_PUBLIC_APP_VERSION || process.env.VITE_APP_VERSION || 'unknown',
+    enableErrorTracking:
+        (process.env.NEXT_PUBLIC_ENABLE_ERROR_TRACKING ||
+            process.env.VITE_ENABLE_ERROR_TRACKING ||
+            'true') === 'true',
+    stripePublicKey:
+        process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY ||
+        process.env.VITE_STRIPE_PUBLIC_KEY ||
+        'pk_test_placeholder',
+    hcaptchaSiteKey:
+        process.env.NEXT_PUBLIC_HCAPTCHA_SITE_KEY ||
+        process.env.VITE_HCAPTCHA_SITE_KEY ||
+        '10000000-ffff-ffff-ffff-000000000001',
+} as const;
