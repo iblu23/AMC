@@ -1,5 +1,0 @@
-# This project deploys to Vercel, not Netlify.
-# This file exists only to satisfy deployment tooling requirements.
-[build]
-  command = "prisma generate && next build"
-  publish = ".next"
