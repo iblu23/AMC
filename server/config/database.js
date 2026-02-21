@@ -118,11 +118,12 @@ export async function initializeDatabase() {
         const schemaExists = await isSchemaReady(client);
 
         if (schemaExists) {
-            console.log('Database schema already exists — running idempotent DDL sync');
+            console.log(
+                '✅ Database schema already exists — skipping DDL, running migrations only'
+            );
         } else {
-            console.log('Running initial schema creation...');
-        }
-        await client.query(`
+            console.log('🔨 Running initial schema creation...');
+            await client.query(`
       -- Staff table
       CREATE TABLE IF NOT EXISTS staff (
         id SERIAL PRIMARY KEY,
@@ -548,8 +549,9 @@ export async function initializeDatabase() {
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
+        }
 
-        // Create indexes (separate statements for PostgreSQL)
+        // Create indexes (separate statements for PostgreSQL) - always run for idempotency
         const indexes = [
             'CREATE INDEX IF NOT EXISTS idx_staff_calendar_staff ON staff_calendar(staff_id)',
             'CREATE INDEX IF NOT EXISTS idx_staff_calendar_day ON staff_calendar(day_of_week)',
