@@ -85,6 +85,7 @@ export default function ProceduresManager() {
 
     const loadData = async () => {
         try {
+            console.log('[ProceduresManager] Loading data...');
             const [proceduresRes, staffRes, categoriesRes, managedCategoriesRes] =
                 await Promise.all([
                     adminApi.getProcedures({ activeOnly: false }),
@@ -92,6 +93,11 @@ export default function ProceduresManager() {
                     adminApi.getProcedureCategoryStats(),
                     adminApi.getProcedureCategories(false),
                 ]);
+
+            console.log('[ProceduresManager] Procedures response:', proceduresRes);
+            console.log('[ProceduresManager] Procedures count:', proceduresRes.data?.length || 0);
+            console.log('[ProceduresManager] First procedure:', proceduresRes.data?.[0]);
+
             setProcedures(proceduresRes.data || []);
             setStaff(staffRes.data || []);
             setCategories(categoriesRes.data || []);
@@ -101,9 +107,13 @@ export default function ProceduresManager() {
             const allCategories = new Set(
                 (proceduresRes.data || []).map((p) => p.category || 'Inne')
             );
+            console.log('[ProceduresManager] Categories to expand:', Array.from(allCategories));
             setExpandedCategories(allCategories);
         } catch (error) {
-            console.error('Failed to load data:', error);
+            console.error('[ProceduresManager] Failed to load data:', error);
+            if (error instanceof Error) {
+                console.error('[ProceduresManager] Error details:', error.message, error.stack);
+            }
         } finally {
             setLoading(false);
         }
