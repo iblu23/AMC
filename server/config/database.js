@@ -55,9 +55,9 @@ const isVercel = !!process.env.VERCEL;
 
 const pool = new Pool({
     ...connectionConfig,
-    max: isVercel ? 3 : 20,
-    idleTimeoutMillis: isVercel ? 10000 : 30000,
-    connectionTimeoutMillis: isVercel ? 15000 : 5000,
+    max: isVercel ? 1 : 20,
+    idleTimeoutMillis: isVercel ? 5000 : 30000,
+    connectionTimeoutMillis: isVercel ? 10000 : 5000,
 });
 
 pool.on('connect', () => {
