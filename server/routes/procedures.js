@@ -31,6 +31,25 @@ router.get('/price-list', proceduresController.getPriceList);
 // GET /api/procedures/featured - Get featured procedures for homepage
 router.get('/featured', proceduresController.getFeaturedProcedures);
 
+// PATCH /api/procedures/bulk-price-update - Bulk update prices (admin only)
+router.patch(
+    '/bulk-price-update',
+    authorizeBulkPrice,
+    enforceAuth,
+    proceduresController.bulkPriceUpdate
+);
+
+// DELETE /api/procedures/bulk - Bulk delete procedures (admin only)
+router.delete('/bulk', authorizeDelete, enforceAuth, proceduresController.bulkDeleteProcedures);
+
+// DELETE /api/procedures/categories/:category - Delete category (admin only)
+router.delete(
+    '/categories/:category',
+    authorizeDelete,
+    enforceAuth,
+    proceduresController.deleteCategory
+);
+
 // ---- Procedure Steps Routes ----
 
 // GET /api/procedures/:procedureId/steps - Get all steps for a procedure
@@ -102,31 +121,12 @@ router.put(
     proceduresController.updateProcedure
 );
 
-// PATCH /api/procedures/bulk-price-update - Bulk update prices (admin only)
-router.patch(
-    '/bulk-price-update',
-    authorizeBulkPrice,
-    enforceAuth,
-    proceduresController.bulkPriceUpdate
-);
-
 // PATCH /api/procedures/:id/assign-staff - Assign staff to procedure (admin only)
 router.patch(
     '/:id/assign-staff',
     authorizeAssignStaff,
     enforceAuth,
     proceduresController.assignStaff
-);
-
-// DELETE /api/procedures/bulk - Bulk delete procedures (admin only)
-router.delete('/bulk', authorizeDelete, enforceAuth, proceduresController.bulkDeleteProcedures);
-
-// DELETE /api/procedures/categories/:category - Delete category (admin only)
-router.delete(
-    '/categories/:category',
-    authorizeDelete,
-    enforceAuth,
-    proceduresController.deleteCategory
 );
 
 // POST /api/procedures/:id/upload-icon - Upload procedure icon (admin only)

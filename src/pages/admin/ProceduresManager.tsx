@@ -617,6 +617,19 @@ export default function ProceduresManager() {
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
+                                                                setEditorView({
+                                                                    show: true,
+                                                                    procedureId: procedure.id,
+                                                                });
+                                                            }}
+                                                            className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                                            title="Edytuj szczegółowo (kroki, zdjęcia)"
+                                                        >
+                                                            <FileEdit size={18} />
+                                                        </button>
+                                                        <button
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
                                                                 handleMediaUpload(
                                                                     procedure,
                                                                     'card'
