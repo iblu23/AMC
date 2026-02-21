@@ -349,8 +349,8 @@ export async function initializeDatabase() {
       CREATE TABLE IF NOT EXISTS patient_bookings (
         id SERIAL PRIMARY KEY,
         patient_id INTEGER NOT NULL REFERENCES patients(id) ON DELETE CASCADE,
-        staff_id INTEGER REFERENCES staff(id),
-        procedure_id INTEGER REFERENCES procedures(id),
+        staff_id INTEGER REFERENCES staff(id) ON DELETE SET NULL,
+        procedure_id INTEGER REFERENCES procedures(id) ON DELETE SET NULL,
         booking_date TIMESTAMP NOT NULL,
         status TEXT DEFAULT 'pending' CHECK(status IN ('pending', 'confirmed', 'completed', 'cancelled', 'no-show')),
         notes TEXT,
