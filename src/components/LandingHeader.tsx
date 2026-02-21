@@ -1,3 +1,9 @@
+/** NEXT.JS PREP: [Status: NEEDS_FIX] — 'use client' required
+ * Uses: useState, useEffect, useRef, window.scrollY, useLocation, Link
+ * BLOCKERS: Link from react-router-dom → Link from next/link (href instead of to)
+ *           useLocation() → usePathname() from next/navigation
+ *           useTranslation() → useTranslations() from next-intl
+ */
 import { useState, useEffect, useRef, memo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, ChevronDown } from 'lucide-react';

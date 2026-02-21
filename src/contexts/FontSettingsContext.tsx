@@ -1,3 +1,14 @@
+/** NEXT.JS PREP: [Status: NEEDS_FIX]
+ * 'use client' required — uses localStorage, document.head, link elements, useEffect.
+ * 
+ * BLOCKERS:
+ * - Google Fonts loaded via DOM link injection → replace with next/font/google
+ * - localStorage for font settings cache → guard with typeof window
+ * - document.head manipulation → guard with typeof window
+ * 
+ * ACTION: In Next.js, use next/font/google in app/layout.tsx for font loading.
+ * This context can be simplified to just CSS variable injection.
+ */
 import { createContext, useContext, useEffect, useState, useLayoutEffect, ReactNode } from 'react';
 import { DEFAULT_FONT_CONFIG, FontConfig, calculateTypeScale } from '../config/fonts';
 import { fetchWithRetry } from '../utils/fetchWithRetry';

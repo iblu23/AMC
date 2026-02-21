@@ -54,6 +54,9 @@ temp/
 *.db-shm
 *.db-wal
 
+# Next.js
+.next/
+
 # Vite
 .vite/
 

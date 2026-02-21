@@ -1,3 +1,8 @@
+/** NEXT.JS PREP: [Status: NEEDS_FIX] — app/[locale]/page.tsx
+ * Composes client islands (Hero, News, FeaturedGallery, etc.)
+ * Page wrapper can be Server Component; child components need 'use client'.
+ * Replace SEO component with generateMetadata() export.
+ */
 import { useEffect } from 'react';
 import Hero from '../components/Hero';
 import News from '../components/News';

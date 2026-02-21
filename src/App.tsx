@@ -1,3 +1,39 @@
+/** NEXT.JS PREP: [Status: REPLACE]
+ * This file is the Vite SPA router. In Next.js, it is replaced by:
+ * - File-based routing in app/[locale]/*.tsx
+ * - app/[locale]/layout.tsx (header, footer, partners, chat widget)
+ * - app/layout.tsx (providers, error boundary, analytics)
+ * 
+ * BLOCKERS:
+ * - BrowserRouter → REMOVE (Next.js handles routing)
+ * - Routes/Route → REMOVE (file-based routing)
+ * - useLocation → usePathname() from next/navigation
+ * - useNavigate → useRouter() from next/navigation
+ * - AnimatePresence page transitions → app/template.tsx or client wrapper
+ * - lazyWithChunkRetry → REMOVE (Next.js auto-splits and retries)
+ * - ScrollToTop → REMOVE (Next.js scrolls to top by default)
+ * - HelmetProvider → REMOVE (use generateMetadata())
+ * - ConditionalHeader → Move to app/[locale]/layout.tsx
+ * - PublicContent (Partners+Footer) → Move to app/[locale]/layout.tsx
+ * - ConditionalChatWidget → Move to app/[locale]/layout.tsx
+ * - PremiumBackground → dynamic(() => import(...), { ssr: false }) in layout
+ * - Analytics/SpeedInsights → Keep in app/layout.tsx
+ * 
+ * ROUTE MAP (current → Next.js):
+ * / → app/[locale]/page.tsx
+ * /nasze-centrum → app/[locale]/nasze-centrum/page.tsx
+ * /zespol → app/[locale]/zespol/page.tsx
+ * /zabiegi → app/[locale]/zabiegi/page.tsx
+ * /dla-pacjentow → app/[locale]/dla-pacjentow/page.tsx
+ * /cennik → app/[locale]/cennik/page.tsx
+ * /aktualnosci → app/[locale]/aktualnosci/page.tsx
+ * /galeria → app/[locale]/galeria/page.tsx
+ * /kontakt → app/[locale]/kontakt/page.tsx
+ * /rezerwacja → app/[locale]/rezerwacja/page.tsx
+ * /konsultacja → app/[locale]/konsultacja/page.tsx
+ * /admin/login → app/admin/login/page.tsx
+ * /admin → app/admin/page.tsx (with layout auth check)
+ */
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { HelmetProvider } from 'react-helmet-async';

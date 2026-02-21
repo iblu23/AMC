@@ -1,3 +1,8 @@
+/** NEXT.JS PREP: [Status: REPLACE]
+ * Replace with middleware.ts auth check for /admin/* routes.
+ * Or use app/admin/layout.tsx with server-side JWT verification.
+ * SEE: next-skeletons/src/app/admin/layout.tsx
+ */
 import { useState, useEffect } from 'react';
 import { adminApi } from '../services/adminApi';
 

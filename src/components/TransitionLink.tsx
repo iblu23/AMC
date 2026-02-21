@@ -1,3 +1,7 @@
+/** NEXT.JS PREP: [Status: REPLACE]
+ * Replace with next/link. View Transitions API can be used via next/navigation useRouter().
+ * ACTION: Replace all <TransitionLink> with <Link> from next/link.
+ */
 import React, { forwardRef } from 'react';
 import { Link, LinkProps } from 'react-router-dom';
 import { useTransitionLink } from '../hooks/useViewTransitions';

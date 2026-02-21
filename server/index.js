@@ -1,3 +1,22 @@
+/** NEXT.JS PREP: [Status: REPLACE]
+ * This entire Express server is replaced by Next.js Route Handlers + middleware.
+ * 
+ * MAPPING:
+ * - helmet() CSP/HSTS → next.config.ts headers() + middleware.ts
+ * - cors() → Not needed (same-origin in Next.js)
+ * - express-rate-limit → Upstash @upstash/ratelimit or custom middleware
+ * - express.json() → Built-in (NextRequest.json())
+ * - multer (file upload) → formData parsing in route handlers
+ * - CSRF middleware → Not needed (Next.js uses SameSite cookies)
+ * - Locale detection → next-intl middleware
+ * - DB init gate → Prisma client auto-connects
+ * - Static file serving → Next.js public/ directory
+ * - SPA fallback → Not needed (file-based routing)
+ * - api/index.js Vercel wrapper → Not needed (native Next.js serverless)
+ * 
+ * SEE: next-skeletons/src/middleware.ts for Next.js middleware template
+ * SEE: next-skeletons/next.config.ts for headers/security config
+ */
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';

@@ -1,0 +1,310 @@
+{
+  "project": "AMC-VISION",
+  "migrationTarget": "Next.js 15 (App Router)",
+  "prepBranch": "nextjs-prep",
+  "prepDate": "2026-02-21",
+  "estimatedMigrationDays": 2,
+  "phases": [
+    {
+      "id": "A",
+      "name": "Foundation",
+      "estimatedHours": 4,
+      "tasks": [
+        {
+          "id": "A1",
+          "task": "Initialize Next.js 15 project at root (alongside existing Vite)",
+          "command": "npx create-next-app@latest . --typescript --tailwind --app --src-dir --import-alias '@/*'",
+          "blockers": [],
+          "status": "pending"
+        },
+        {
+          "id": "A2",
+          "task": "Copy tailwind.config.js — update content paths only",
+          "files": ["tailwind.config.js"],
+          "changes": "content: ['./src/app/**/*.{js,ts,jsx,tsx}', './src/components/**/*.{js,ts,jsx,tsx}']",
+          "status": "pending"
+        },
+        {
+          "id": "A3",
+          "task": "Copy src/index.css → src/app/globals.css",
+          "files": ["src/index.css"],
+          "notes": "109K file — all custom CSS vars, animations, utilities. Copy verbatim.",
+          "status": "pending"
+        },
+        {
+          "id": "A4",
+          "task": "Set up next-intl with existing translation JSONs",
+          "files": ["src/i18n/locales/pl.json", "src/i18n/locales/en.json", "src/i18n/locales/de.json"],
+          "target": "messages/pl.json, messages/en.json, messages/de.json",
+          "notes": "Copy translation files. Create src/i18n.ts config, middleware.ts for locale detection.",
+          "status": "pending"
+        },
+        {
+          "id": "A5",
+          "task": "Set up Prisma schema",
+          "files": ["amc-next/prisma/schema.prisma"],
+          "notes": "Schema already exists in amc-next/. Copy to prisma/schema.prisma at root.",
+          "status": "pending"
+        },
+        {
+          "id": "A6",
+          "task": "Create app/layout.tsx with providers",
+          "providers": ["ThemeConfigProvider", "FontSettingsProvider", "QueryClientProvider", "NextIntlClientProvider"],
+          "notes": "Port from src/main.tsx provider tree. Add 'use client' wrapper for client providers.",
+          "status": "pending"
+        },
+        {
+          "id": "A7",
+          "task": "Create next.config.ts",
+          "mappings": {
+            "vite_aliases": {
+              "@": "./src",
+              "@components": "./src/components",
+              "@pages": "./src/pages",
+              "@utils": "./src/utils",
+              "@hooks": "./src/hooks"
+            },
+            "images": {
+              "remotePatterns": [
+                "*.r2.cloudflarestorage.com",
+                "*.r2.dev",
+                "pub-565505291ace4bbfb86082c8367bf66c.r2.dev"
+              ]
+            }
+          },
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "B",
+      "name": "API Routes",
+      "estimatedHours": 6,
+      "tasks": [
+        {
+          "id": "B1",
+          "task": "Port auth system (JWT middleware → Next.js middleware)",
+          "source": ["server/middleware/auth.js", "server/controllers/authController.js"],
+          "target": ["src/middleware.ts", "src/app/api/auth/login/route.ts", "src/app/api/auth/register/route.ts"],
+          "status": "pending"
+        },
+        {
+          "id": "B2",
+          "task": "Port CRUD routes — staff, news, procedures, services",
+          "source": ["server/controllers/staffController.js", "server/controllers/newsController.js", "server/controllers/proceduresController.js", "server/controllers/servicesController.js"],
+          "target": ["src/app/api/staff/route.ts", "src/app/api/news/route.ts", "src/app/api/procedures/route.ts", "src/app/api/services/route.ts"],
+          "notes": "Replace raw pg queries with Prisma. Port applyTranslationsToRow.",
+          "status": "pending"
+        },
+        {
+          "id": "B3",
+          "task": "Port file upload routes (R2 storage)",
+          "source": ["server/middleware/upload.js", "server/controllers/imagesController.js", "server/controllers/gallerySectionsController.js", "server/controllers/profilesMediaController.js", "server/controllers/sectionBackgroundsController.js"],
+          "notes": "R2 upload logic already ported in amc-next/src/lib/r2.ts. Reuse.",
+          "status": "pending"
+        },
+        {
+          "id": "B4",
+          "task": "Port booking, payments, patients, dashboard routes",
+          "source": ["server/controllers/bookingsController.js", "server/controllers/paymentsController.js", "server/controllers/patientsController.js", "server/controllers/dashboardController.js"],
+          "notes": "Stripe webhook needs export const runtime = 'nodejs' and raw body parsing.",
+          "status": "pending"
+        },
+        {
+          "id": "B5",
+          "task": "Port chatbot and AI routes",
+          "source": ["server/controllers/chatbotController.js", "server/controllers/aiFormController.js"],
+          "notes": "OpenAI/Gemini calls. Server-only, no client exposure of API keys.",
+          "status": "pending"
+        },
+        {
+          "id": "B6",
+          "task": "Port settings, specialties, translations, testimonials, procedure-categories",
+          "source": ["server/controllers/settingsController.js", "server/controllers/specialtiesController.js", "server/controllers/translationsController.js", "server/controllers/testimonialsController.js", "server/controllers/procedureCategoriesController.js", "server/controllers/staffCertificationsController.js"],
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "C",
+      "name": "Pages & Components",
+      "estimatedHours": 6,
+      "tasks": [
+        {
+          "id": "C1",
+          "task": "Create public page routes with generateMetadata",
+          "pages": [
+            { "current": "/", "next": "app/[locale]/page.tsx" },
+            { "current": "/nasze-centrum", "next": "app/[locale]/nasze-centrum/page.tsx" },
+            { "current": "/zespol", "next": "app/[locale]/zespol/page.tsx" },
+            { "current": "/zabiegi", "next": "app/[locale]/zabiegi/page.tsx" },
+            { "current": "/dla-pacjentow", "next": "app/[locale]/dla-pacjentow/page.tsx" },
+            { "current": "/cennik", "next": "app/[locale]/cennik/page.tsx" },
+            { "current": "/aktualnosci", "next": "app/[locale]/aktualnosci/page.tsx" },
+            { "current": "/galeria", "next": "app/[locale]/galeria/page.tsx" },
+            { "current": "/kontakt", "next": "app/[locale]/kontakt/page.tsx" },
+            { "current": "/rezerwacja", "next": "app/[locale]/rezerwacja/page.tsx" },
+            { "current": "/konsultacja", "next": "app/[locale]/konsultacja/page.tsx" }
+          ],
+          "status": "pending"
+        },
+        {
+          "id": "C2",
+          "task": "Add 'use client' to all interactive components",
+          "count": 55,
+          "notes": "Every component using useState, useEffect, useRef, event handlers, framer-motion, or browser APIs.",
+          "status": "pending"
+        },
+        {
+          "id": "C3",
+          "task": "Replace react-router-dom with next/link and next/navigation",
+          "replacements": {
+            "useNavigate()": "useRouter() from next/navigation",
+            "useLocation()": "usePathname() + useSearchParams() from next/navigation",
+            "<Link to=...>": "<Link href=...> from next/link",
+            "BrowserRouter": "REMOVE",
+            "Routes/Route": "REMOVE (file-based routing)"
+          },
+          "filesAffected": 19,
+          "status": "pending"
+        },
+        {
+          "id": "C4",
+          "task": "Replace OptimizedImage with next/image",
+          "source": "src/components/OptimizedImage.tsx",
+          "notes": "next/image provides automatic optimization, lazy loading, blur placeholder.",
+          "status": "pending"
+        },
+        {
+          "id": "C5",
+          "task": "Replace SEO.tsx with generateMetadata()",
+          "source": "src/components/SEO.tsx",
+          "notes": "Move all meta tags to generateMetadata() in each page.tsx. Remove react-helmet-async.",
+          "status": "pending"
+        },
+        {
+          "id": "C6",
+          "task": "Port admin pages to app/admin/*/page.tsx",
+          "pages": 18,
+          "notes": "All admin pages are 'use client'. Create app/admin/layout.tsx with auth check.",
+          "status": "pending"
+        },
+        {
+          "id": "C7",
+          "task": "Replace import.meta.env with process.env",
+          "count": 44,
+          "pattern": "import.meta.env.VITE_X → process.env.NEXT_PUBLIC_X",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "D",
+      "name": "Polish & Deploy",
+      "estimatedHours": 4,
+      "tasks": [
+        {
+          "id": "D1",
+          "task": "Port 3D components with dynamic({ ssr: false })",
+          "files": ["PremiumBackground.tsx", "PrismWebGLBackground.tsx", "SlideTransition.tsx"],
+          "status": "pending"
+        },
+        {
+          "id": "D2",
+          "task": "Port ThemeConfigContext and FontSettingsContext",
+          "notes": "Both are client-only. Wrap in 'use client' provider components.",
+          "status": "pending"
+        },
+        {
+          "id": "D3",
+          "task": "Port ChatWidget with 'use client'",
+          "status": "pending"
+        },
+        {
+          "id": "D4",
+          "task": "Configure Vercel deployment",
+          "changes": {
+            "framework": "nextjs (auto-detected)",
+            "regions": ["fra1", "cdg1"],
+            "env": "Copy all env vars, rename VITE_ to NEXT_PUBLIC_"
+          },
+          "status": "pending"
+        },
+        {
+          "id": "D5",
+          "task": "Full test pass — all routes, forms, uploads, i18n",
+          "status": "pending"
+        },
+        {
+          "id": "D6",
+          "task": "Lighthouse audit — target 95+ on all metrics",
+          "status": "pending"
+        },
+        {
+          "id": "D7",
+          "task": "Remove old Vite files (vite.config.ts, index.html, api/index.js, server/)",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "dependenciestoAdd": [
+    "next@15",
+    "next-intl",
+    "@next/bundle-analyzer",
+    "prisma",
+    "@prisma/client",
+    "@sentry/nextjs"
+  ],
+  "dependenciesToRemove": [
+    "vite",
+    "@vitejs/plugin-react",
+    "vite-plugin-compression2",
+    "rollup-plugin-visualizer",
+    "react-router-dom",
+    "react-helmet-async",
+    "i18next",
+    "react-i18next",
+    "i18next-browser-languagedetector",
+    "express",
+    "express-rate-limit",
+    "express-validator",
+    "helmet",
+    "cors",
+    "multer",
+    "pg",
+    "@neondatabase/serverless",
+    "concurrently"
+  ],
+  "dependenciesToKeep": [
+    "react",
+    "react-dom",
+    "framer-motion",
+    "gsap",
+    "three",
+    "@react-three/fiber",
+    "@react-three/drei",
+    "zustand",
+    "@tanstack/react-query",
+    "tailwindcss",
+    "lucide-react",
+    "@aws-sdk/client-s3",
+    "@aws-sdk/lib-storage",
+    "stripe",
+    "@stripe/react-stripe-js",
+    "@stripe/stripe-js",
+    "sharp",
+    "bcryptjs",
+    "jsonwebtoken",
+    "isomorphic-dompurify",
+    "@vercel/analytics",
+    "@vercel/speed-insights",
+    "@hcaptcha/react-hcaptcha",
+    "@dnd-kit/core",
+    "@dnd-kit/sortable",
+    "colord",
+    "oklch",
+    "nodemailer",
+    "ws"
+  ]
+}
