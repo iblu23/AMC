@@ -1,20 +1,11 @@
 import { memo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import {
-    Sparkles,
-    Shield,
-    HeartPulse,
-    Stethoscope,
-    Bone,
-    Users,
-    type LucideIcon,
-} from 'lucide-react';
 
 interface CategoryConfig {
     name: string;
     key: string;
-    icon: LucideIcon;
+    iconImage: string;
     image: string;
     accent: string;
 }
@@ -23,43 +14,43 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
     {
         name: 'Chirurgia Plastyczna',
         key: 'chirurgia-plastyczna',
-        icon: Sparkles,
-        image: '/images/procedures/face.webp',
+        iconImage: '/icons/cosmetic surgery.png',
+        image: '/icons/plastic surgery.jpg',
         accent: 'from-purple-600/80 via-purple-500/60 to-fuchsia-400/40',
     },
     {
         name: 'Chirurgia Ogólna',
         key: 'chirurgia-ogólna',
-        icon: Shield,
-        image: '/images/procedures/general.webp',
+        iconImage: '/icons/general surgery.png',
+        image: '/icons/general surgery.jpg',
         accent: 'from-blue-600/80 via-blue-500/60 to-sky-400/40',
     },
     {
         name: 'Medycyna Estetyczna',
         key: 'medycyna-estetyczna',
-        icon: HeartPulse,
-        image: '/images/procedures/aesthetic.webp',
+        iconImage: '/icons/aesthetic medicine.png',
+        image: '/icons/aesthetic surgery.jpg',
         accent: 'from-rose-600/80 via-rose-500/60 to-pink-400/40',
     },
     {
         name: 'Laryngologia',
         key: 'laryngologia',
-        icon: Stethoscope,
-        image: '/icons/laryngology.webp',
+        iconImage: '/icons/laryngology.png',
+        image: '/icons/laryngology.jpg',
         accent: 'from-teal-600/80 via-teal-500/60 to-emerald-400/40',
     },
     {
         name: 'Ortopedia',
         key: 'ortopedia',
-        icon: Bone,
-        image: '/icons/orthopedics.webp',
+        iconImage: '/icons/orthopedics.png',
+        image: '/icons/orthopedy.jpg',
         accent: 'from-amber-600/80 via-amber-500/60 to-yellow-400/40',
     },
     {
         name: 'Ginekologia Estetyczna',
         key: 'ginekologia-estetyczna',
-        icon: Users,
-        image: '/icons/aesthetic gynecology.webp',
+        iconImage: '/icons/aesthetic gynecology.png',
+        image: '/icons/reconstructive gynekology.jpg',
         accent: 'from-pink-600/80 via-pink-500/60 to-rose-400/40',
     },
 ];
@@ -88,7 +79,6 @@ const CategoryCard = memo(
         const { t } = useTranslation();
         const cardRef = useRef<HTMLDivElement>(null);
         const isInView = useInView(cardRef, { once: true, amount: 0.2 });
-        const Icon = config.icon;
 
         return (
             <motion.div
@@ -182,7 +172,15 @@ const CategoryCard = memo(
                                 }
                             `}
                                 >
-                                    <Icon className="text-white" size={24} />
+                                    <img
+                                        src={config.iconImage}
+                                        alt=""
+                                        className="w-6 h-6 object-contain brightness-0 invert"
+                                        width={24}
+                                        height={24}
+                                        loading="lazy"
+                                        decoding="async"
+                                    />
                                 </div>
                                 {count > 0 && (
                                     <span

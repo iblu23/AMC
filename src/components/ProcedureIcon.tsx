@@ -1,27 +1,35 @@
-import { Sparkles, Shield, HeartPulse, Stethoscope, Bone, Users, LucideIcon } from 'lucide-react';
-
 interface ProcedureIconProps {
     iconName: string;
     iconColor: string;
 }
 
-const iconMap: Record<string, LucideIcon> = {
-    Sparkles,
-    Shield,
-    HeartPulse,
-    Stethoscope,
-    Bone,
-    Users,
+const iconImageMap: Record<string, string> = {
+    'cosmetic-surgery': '/icons/cosmetic surgery.png',
+    'general-surgery': '/icons/general surgery.png',
+    'aesthetic-medicine': '/icons/aesthetic medicine.png',
+    laryngology: '/icons/laryngology.png',
+    orthopedics: '/icons/orthopedics.png',
+    'aesthetic-gynecology': '/icons/aesthetic gynecology.png',
 };
 
 const ProcedureIcon = ({ iconName, iconColor }: ProcedureIconProps) => {
-    const IconComponent = iconMap[iconName];
+    const iconImage = iconImageMap[iconName];
 
-    if (!IconComponent) {
+    if (!iconImage) {
         return null;
     }
 
-    return <IconComponent className={iconColor} size={28} />;
+    return (
+        <img
+            src={iconImage}
+            alt=""
+            className={`w-7 h-7 object-contain ${iconColor === 'text-white' ? 'brightness-0 invert' : ''}`}
+            width={28}
+            height={28}
+            loading="lazy"
+            decoding="async"
+        />
+    );
 };
 
 export default ProcedureIcon;

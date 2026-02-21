@@ -90,21 +90,29 @@ const DetailedProcedures = memo(() => {
     const formatProceduresToCategories = (procedures: Procedure[]): ProcedureCategoryView[] => {
         const categoryMap = new Map<string, ProcedureCategoryView>();
         const iconMap: Record<string, { iconName: string; iconColor: string }> = {
-            'Chirurgia Plastyczna': { iconName: 'Sparkles', iconColor: 'text-primary' },
-            'Chirurgia Ogólna': { iconName: 'Shield', iconColor: 'text-blue-500' },
-            'Medycyna Estetyczna': { iconName: 'HeartPulse', iconColor: 'text-rose-500' },
-            Laryngologia: { iconName: 'Stethoscope', iconColor: 'text-teal-500' },
-            Ortopedia: { iconName: 'Bone', iconColor: 'text-amber-500' },
-            'Ginekologia Estetyczna': { iconName: 'Users', iconColor: 'text-pink-500' },
+            'Chirurgia Plastyczna': { iconName: 'cosmetic-surgery', iconColor: 'text-primary' },
+            'Chirurgia Ogólna': { iconName: 'general-surgery', iconColor: 'text-blue-500' },
+            'Medycyna Estetyczna': { iconName: 'aesthetic-medicine', iconColor: 'text-rose-500' },
+            Laryngologia: { iconName: 'laryngology', iconColor: 'text-teal-500' },
+            Ortopedia: { iconName: 'orthopedics', iconColor: 'text-amber-500' },
+            'Ginekologia Estetyczna': {
+                iconName: 'aesthetic-gynecology',
+                iconColor: 'text-pink-500',
+            },
         };
 
         procedures.forEach((procedure) => {
             const categoryKey = procedure.category || 'Inne';
             const subcategoryKey = procedure.subcategory;
 
+            // Skip konsultacje category
+            if (categoryKey.toLowerCase() === 'konsultacje') {
+                return;
+            }
+
             if (!categoryMap.has(categoryKey)) {
                 const iconConfig = iconMap[categoryKey] || {
-                    iconName: 'Sparkles',
+                    iconName: 'cosmetic-surgery',
                     iconColor: 'text-gray-500',
                 };
                 categoryMap.set(categoryKey, {
@@ -148,7 +156,10 @@ const DetailedProcedures = memo(() => {
         return Array.from(categoryMap.values());
     };
 
-    const availableCategories = useMemo(() => categories.map((cat) => cat.key), [categories]);
+    const availableCategories = useMemo(
+        () => categories.map((cat) => cat.key).filter((key) => key !== 'konsultacje'),
+        [categories]
+    );
 
     const procedureCounts = useMemo(() => {
         const counts: Record<string, number> = {};
