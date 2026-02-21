@@ -257,6 +257,8 @@ if (!useR2Storage) {
         'section-backgrounds',
         'specialties',
         'certifications',
+        'category-icons',
+        'category-backgrounds',
     ];
     directories.forEach((dir) => {
         const dirPath = path.join(uploadDir, dir);
