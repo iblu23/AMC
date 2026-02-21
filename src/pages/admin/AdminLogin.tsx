@@ -1,3 +1,8 @@
+/** NEXT.JS PREP: [Status: NEEDS_FIX] — app/admin/login/page.tsx
+ * 'use client' required — form state, fetch, localStorage.
+ * BLOCKERS: localStorage token → consider httpOnly cookie for better security.
+ * window.location redirect → useRouter().push() from next/navigation.
+ */
 import { useState, useEffect } from 'react';
 import { adminApi } from '../../services/adminApi';
 import { Eye, EyeOff, LogIn } from 'lucide-react';

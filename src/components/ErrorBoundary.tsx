@@ -1,3 +1,8 @@
+/** NEXT.JS PREP: [Status: READY] — 'use client' required (class component)
+ * Works as-is in Next.js with 'use client'. Also create app/error.tsx for
+ * Next.js error boundary integration (catches route-level errors).
+ * Next.js also has app/global-error.tsx for root layout errors.
+ */
 import { Component, ErrorInfo, ReactNode } from 'react';
 
 interface ErrorBoundaryProps {

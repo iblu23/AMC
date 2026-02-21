@@ -1,3 +1,22 @@
+/** NEXT.JS PREP: [Status: REPLACE]
+ * This file is the Vite SPA entry point. In Next.js, it is replaced by:
+ * - app/layout.tsx (providers, global CSS, fonts)
+ * - app/[locale]/layout.tsx (i18n provider, header/footer)
+ * 
+ * BLOCKERS:
+ * - import.meta.env → process.env.NEXT_PUBLIC_*
+ * - window.requestIdleCallback → not needed (Next.js handles scheduling)
+ * - document.getElementById('root') → not needed (Next.js manages DOM)
+ * - ReactDOM.createRoot → not needed (Next.js handles hydration)
+ * - Service worker registration → consider next-pwa or remove
+ * - Sentry init → use @sentry/nextjs instrumentation.ts
+ * 
+ * PROVIDERS TO PORT (to app/layout.tsx Providers wrapper):
+ * - QueryClientProvider (keep)
+ * - ThemeConfigProvider (keep, add 'use client')
+ * - FontSettingsProvider (keep, add 'use client')
+ * - ErrorBoundary (keep, add 'use client')
+ */
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClientProvider } from '@tanstack/react-query';
