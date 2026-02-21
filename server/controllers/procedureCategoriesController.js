@@ -1,5 +1,5 @@
 import pool from '../config/database.js';
-import { uploadToStorage, deleteFromStorage } from '../middleware/upload.js';
+import { persistFile, removeFile } from '../middleware/upload.js';
 
 function generateSlug(name) {
     return name
@@ -152,10 +152,10 @@ export const deleteCategory = async (req, res) => {
 
         // Delete associated images from storage
         if (category.icon_url) {
-            await deleteFromStorage(category.icon_url);
+            await removeFile(category.icon_url);
         }
         if (category.background_image_url) {
-            await deleteFromStorage(category.background_image_url);
+            await removeFile(category.background_image_url);
         }
 
         await pool.query('DELETE FROM procedure_categories WHERE id = $1', [id]);
@@ -185,11 +185,11 @@ export const uploadCategoryIcon = async (req, res) => {
 
         // Delete old icon if exists
         if (category.icon_url) {
-            await deleteFromStorage(category.icon_url);
+            await removeFile(category.icon_url);
         }
 
         // Upload new icon
-        const iconUrl = await uploadToStorage(req.file, 'category-icons');
+        const { url: iconUrl } = await persistFile(req.file, 'category-icons');
 
         // Update database
         const result = await pool.query(
@@ -222,11 +222,11 @@ export const uploadCategoryBackground = async (req, res) => {
 
         // Delete old background if exists
         if (category.background_image_url) {
-            await deleteFromStorage(category.background_image_url);
+            await removeFile(category.background_image_url);
         }
 
         // Upload new background
-        const backgroundUrl = await uploadToStorage(req.file, 'category-backgrounds');
+        const { url: backgroundUrl } = await persistFile(req.file, 'category-backgrounds');
 
         // Update database
         const result = await pool.query(
@@ -254,7 +254,7 @@ export const deleteCategoryIcon = async (req, res) => {
         const category = existing.rows[0];
 
         if (category.icon_url) {
-            await deleteFromStorage(category.icon_url);
+            await removeFile(category.icon_url);
         }
 
         const result = await pool.query(
@@ -282,7 +282,7 @@ export const deleteCategoryBackground = async (req, res) => {
         const category = existing.rows[0];
 
         if (category.background_image_url) {
-            await deleteFromStorage(category.background_image_url);
+            await removeFile(category.background_image_url);
         }
 
         const result = await pool.query(
