@@ -48,7 +48,6 @@
         "about": {
             "tag": "Über die Klinik",
             "title": "Art Medical Center",
-            "description": "Entdecken Sie den höchsten Standard der medizinischen Versorgung in unserem modernen Zentrum für plastische Chirurgie und ästhetische Medizin.",
             "paragraph1": "Willkommen im AMC Art Medical Center – einem privaten medizinischen Zentrum, das nach neuesten Krankenhausstandards und internationalen Sicherheitsrichtlinien entworfen wurde.",
             "paragraph2": "Das Zentrum für Plastische Chirurgie AMC ART MEDICAL CENTER in Stettin wird von Dr. Artur Śliwiński geleitet, Fachberater für plastische und rekonstruktive Chirurgie am Westpommerschen Onkologiezentrum."
         },
@@ -615,110 +614,6 @@
             "time": "Uhrzeit",
             "contact": "Kontakt",
             "backHome": "Zurück zur Startseite"
-        }
-    },
-    "errors": {
-        "notFound": "Seite nicht gefunden",
-        "serverError": "Ein Serverfehler ist aufgetreten"
-    },
-    "procedures": {
-        "requirements": "Voraussetzungen vor dem Eingriff",
-        "steps": "Behandlungsschritte",
-        "duration": "Dauer",
-        "price": "Preis"
-    },
-    "seo": {
-        "siteName": "Art Medical Center",
-        "city": "Stettin",
-        "home": {
-            "title": "Art Medical Center — Ästhetische Medizin & Plastische Chirurgie Stettin",
-            "description": "Art Medical Center — Luxusklinik für ästhetische Medizin und plastische Chirurgie in Stettin (Szczecin), Polen. Höchste Pflegestandards, modernste Eingriffe, erfahrene Spezialisten.",
-            "keywords": "Plastische Chirurgie Stettin, Schönheitschirurgie Polen, ästhetische Medizin Stettin, Schönheitsklinik Szczecin, Art Medical Center, Facelift, Brustvergrößerung, Fettabsaugung"
-        },
-        "procedures": {
-            "title": "Eingriffe — Ästhetische Medizin & Plastische Chirurgie",
-            "description": "Vollständiges Angebot an ästhetischen und plastisch-chirurgischen Eingriffen im Art Medical Center Stettin. Facelift, Brustvergrößerung, Fettabsaugung, Nasenkorrektur und mehr.",
-            "keywords": "ästhetische Eingriffe Stettin, plastische Chirurgie Behandlungen, Facelift Polen, Brustvergrößerung Stettin, HD Liposuktion, Nasenkorrektur, Bauchstraffung"
-        },
-        "team": {
-            "title": "Unser Team — Spezialisten für Plastische Chirurgie",
-            "description": "Lernen Sie das Spezialistenteam des Art Medical Center in Stettin kennen. Dr. Artur Śliwiński — plastischer Chirurg mit über 30 Jahren Erfahrung. ISAPS, IPRAS, EACS.",
-            "keywords": "plastischer Chirurg Stettin, Dr. Artur Śliwiński, Spezialist plastische Chirurgie, medizinisches Team, Schönheitschirurg Polen"
-        },
-        "news": {
-            "title": "Aktuelles — Konferenzen & Medizinische Innovationen",
-            "description": "Neuigkeiten aus dem Art Medical Center Stettin — Konferenzen, Fortbildungen, Innovationen in plastischer Chirurgie und ästhetischer Medizin.",
-            "keywords": "Neuigkeiten ästhetische Medizin, Konferenzen plastische Chirurgie, ISAPS Kongress, medizinische Innovationen Stettin"
-        },
-        "gallery": {
-            "title": "Galerie — Klinik & Behandlungsergebnisse",
-            "description": "Fotogalerie des Art Medical Center Stettin — Klinikräume, Operationssäle, Ergebnisse ästhetischer und plastisch-chirurgischer Eingriffe.",
-            "keywords": "Galerie Schönheitsklinik, Klinikfotos Stettin, Behandlungsergebnisse, Vorher-Nachher plastische Chirurgie"
-        },
-        "pricing": {
-            "title": "Preisliste — Ästhetische Medizin & Chirurgie",
-            "description": "Preisliste für ästhetische und plastisch-chirurgische Eingriffe im Art Medical Center Stettin. Facelift, Brust-OP, Fettabsaugung, Nasenkorrektur — Preise prüfen.",
-            "keywords": "Preise plastische Chirurgie Stettin, Kosten Schönheits-OP Polen, Facelift Preis, Brustvergrößerung Kosten, Fettabsaugung Preise"
-        },
-        "contact": {
-            "title": "Kontakt — Termin im Art Medical Center vereinbaren",
-            "description": "Kontaktieren Sie das Art Medical Center in Stettin. Adresse: ul. Langiewicza 28/U1. Telefon: +48 91 820 20 20. E-Mail: amc@artmedicalcenter.eu.",
-            "keywords": "Kontakt Art Medical Center, Schönheitsklinik Stettin Adresse, Telefon plastischer Chirurg Stettin, Termin vereinbaren"
-        },
-        "ourCenter": {
-            "title": "Unser Zentrum — Moderne Klinik für Plastische Chirurgie",
-            "description": "Entdecken Sie das Art Medical Center — moderne Klinik für plastische Chirurgie in Stettin. INTEGRA-Operationssäle, Biocare-Beschichtungen, höchste Sicherheitsstandards.",
-            "keywords": "Klinik plastische Chirurgie Stettin, moderne Schönheitsklinik, INTEGRA Operationssäle, Patientensicherheit"
-        },
-        "forPatients": {
-            "title": "Für Patienten — Vorbereitung & Nachsorge",
-            "description": "Informationen für Patienten des Art Medical Center — Vorbereitung auf den Eingriff, postoperative Pflege, Klinikaufenthalt und Finanzierungsmöglichkeiten.",
-            "keywords": "Vorbereitung auf Eingriff, postoperative Pflege, Genesung plastische Chirurgie, Finanzierung Schönheits-OP"
-        },
-        "booking": {
-            "title": "Terminbuchung — Online Termin vereinbaren",
-            "description": "Buchen Sie einen Termin im Art Medical Center Stettin online. Wählen Sie Behandlung, Datum und Uhrzeit. Schnelle und bequeme Buchung.",
-            "keywords": "Termin plastischer Chirurg buchen, Online-Termin Stettin, Beratung ästhetische Medizin"
-        },
-        "consultation": {
-            "title": "Beratung — Kostenfreies Gespräch mit einem Spezialisten",
-            "description": "Vereinbaren Sie eine kostenfreie Beratung im Art Medical Center Stettin. Online- oder Telefongespräch mit einem erfahrenen plastischen Chirurgen.",
-            "keywords": "Beratung plastischer Chirurg, kostenlose Beratung ästhetische Medizin, Gespräch mit Spezialist Stettin"
-        },
-        "doctor": {
-            "name": "Dr. med. Artur Śliwiński",
-            "jobTitle": "Facharzt für Plastische, Rekonstruktive und Ästhetische Chirurgie",
-            "description": "Dr. Artur Śliwiński — zertifizierter plastischer Chirurg mit über 30 Jahren Erfahrung. Gründer des Art Medical Center in Stettin."
-        },
-        "services": {
-            "aestheticMedicine": "Ästhetische Medizin",
-            "plasticSurgery": "Plastische Chirurgie",
-            "aestheticGynecology": "Ästhetische Gynäkologie",
-            "orthopedics": "Orthopädie",
-            "laryngology": "Laryngologie",
-            "generalSurgery": "Allgemeinchirurgie"
-        },
-        "faq": {
-            "prep": {
-                "q": "Wie bereite ich mich auf eine plastische Operation vor?",
-                "a": "Vor dem Eingriff ist eine Erstberatung mit einem Facharzt erforderlich, einschließlich Labor- und Diagnostiktests, Besprechung des Behandlungsplans sowie diätetischer und medikamentöser Vorbereitung gemäß den Empfehlungen."
-            },
-            "recovery": {
-                "q": "Wie verläuft die Genesung nach dem Eingriff?",
-                "a": "Nach dem Eingriff bieten wir postoperative Betreuung, Kontrolltermine, Genesungsempfehlungen und ständigen telefonischen Kontakt mit dem behandelnden Arzt."
-            },
-            "stay": {
-                "q": "Wie sieht der Aufenthalt im Art Medical Center aus?",
-                "a": "Wir gewährleisten höchsten Pflegestandard in Einzelzimmern mit voller Ausstattung. Private Apartments mit Garage stehen für Patienten und Begleitpersonen zur Verfügung."
-            },
-            "finance": {
-                "q": "Bieten Sie Finanzierungsmöglichkeiten für Eingriffe an?",
-                "a": "Ja, wir bieten flexible Zahlungsmöglichkeiten, einschließlich Ratensysteme, die auf die individuellen Bedürfnisse des Patienten zugeschnitten sind. Details werden während der Beratung besprochen."
-            },
-            "safety": {
-                "q": "Welche Sicherheitsstandards gelten im Art Medical Center?",
-                "a": "Das Art Medical Center wurde nach neuesten Krankenhausstandards konzipiert. Wir verwenden strenge sanitäre Disziplin, Biocare-Beschichtungen mit Silberionen, INTEGRA-System in Operationssälen und laminaren Luftstrom."
-            }
         }
     }
 }

@@ -1,44 +1,41 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
-import { successResponse, errorResponse, handleApiError } from '@/lib/api-helpers';
-import { r2Upload, generateR2Key } from '@/lib/r2';
-
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
-const MAX_SIZE = 10 * 1024 * 1024; // 10MB
+import { uploadToR2, parseFormDataFile } from '@/lib/r2';
 
 export async function POST(request: NextRequest) {
-    try {
-        requireAdmin(request);
+  try {
+    await requireAdmin(request);
+    const formData = await request.formData();
+    const file = await parseFormDataFile(formData, 'image');
 
-        const formData = await request.formData();
-        const file = formData.get('file') as File | null;
-        const category = (formData.get('category') as string) || 'general';
-        const altText = (formData.get('altText') as string) || '';
-
-        if (!file) return errorResponse('No file provided', 400);
-        if (!ALLOWED_TYPES.includes(file.type)) {
-            return errorResponse(`Invalid file type. Allowed: ${ALLOWED_TYPES.join(', ')}`, 400);
-        }
-        if (file.size > MAX_SIZE) return errorResponse('File too large (max 10MB)', 400);
-
-        const key = generateR2Key(`images/${category}`, file.name);
-        const result = await r2Upload(key, file, file.type);
-
-        const image = await prisma.image.create({
-            data: {
-                filename: key.split('/').pop()!,
-                originalName: file.name,
-                url: result.url,
-                altText: altText || null,
-                category,
-                size: result.size,
-                mimeType: file.type,
-            },
-        });
-
-        return successResponse(image, 201);
-    } catch (error) {
-        return handleApiError(error);
+    if (!file) {
+      return NextResponse.json({ success: false, error: 'No image file provided' }, { status: 400 });
     }
+
+    const folder = (formData.get('folder') as string) || 'uploads';
+    const altText = (formData.get('alt_text') as string) || null;
+    const category = (formData.get('category') as string) || null;
+
+    const uploaded = await uploadToR2(file.buffer, file.originalName, folder, file.mimeType);
+
+    const image = await prisma.image.create({
+      data: {
+        filename: uploaded.filename,
+        originalName: file.originalName,
+        url: uploaded.url,
+        altText,
+        category,
+        size: file.size,
+        mimeType: file.mimeType,
+      },
+    });
+
+    return NextResponse.json({ success: true, data: image }, { status: 201 });
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === 'Unauthorized') return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    if (error instanceof Error && error.message === 'Forbidden') return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 });
+    console.error('Error uploading image:', error);
+    return NextResponse.json({ success: false, error: 'Failed to upload image' }, { status: 500 });
+  }
 }

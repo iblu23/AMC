@@ -14,7 +14,7 @@ function withAlpha(rgbVar, fallback) {
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-    content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
+    content: ['./src/**/*.{js,ts,jsx,tsx}'],
     darkMode: 'class',
     theme: {
         extend: {
@@ -24,17 +24,11 @@ module.exports = {
                 foreground: withAlpha('--foreground-rgb', 'hsl(var(--foreground))'),
                 primary: {
                     DEFAULT: withAlpha('--primary-rgb', 'hsl(var(--primary))'),
-                    foreground: withAlpha(
-                        '--primary-foreground-rgb',
-                        'hsl(var(--primary-foreground))'
-                    ),
+                    foreground: withAlpha('--primary-foreground-rgb', 'hsl(var(--primary-foreground))'),
                 },
                 secondary: {
                     DEFAULT: withAlpha('--secondary-rgb', 'hsl(var(--secondary))'),
-                    foreground: withAlpha(
-                        '--secondary-foreground-rgb',
-                        'hsl(var(--secondary-foreground))'
-                    ),
+                    foreground: withAlpha('--secondary-foreground-rgb', 'hsl(var(--secondary-foreground))'),
                 },
                 muted: {
                     DEFAULT: withAlpha('--muted-rgb', 'hsl(var(--muted))'),
@@ -42,10 +36,7 @@ module.exports = {
                 },
                 accent: {
                     DEFAULT: withAlpha('--accent-rgb', 'hsl(var(--accent))'),
-                    foreground: withAlpha(
-                        '--accent-foreground-rgb',
-                        'hsl(var(--accent-foreground))'
-                    ),
+                    foreground: withAlpha('--accent-foreground-rgb', 'hsl(var(--accent-foreground))'),
                 },
                 card: {
                     DEFAULT: withAlpha('--card-rgb', 'hsl(var(--card))'),
@@ -70,9 +61,9 @@ module.exports = {
                 },
             },
             fontFamily: {
-                sans: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
-                serif: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
-                display: ['var(--font-inter)', 'Inter', 'system-ui', 'sans-serif'],
+                sans: ['var(--font-body-name)', 'sans-serif'],
+                serif: ['var(--font-heading-name)', 'serif'],
+                display: ['var(--font-heading-name)', 'serif'],
             },
             fontSize: {
                 xs: ['0.75rem', { lineHeight: '1rem' }],
@@ -86,8 +77,6 @@ module.exports = {
                 '5xl': ['3rem', { lineHeight: '1.1' }],
                 '6xl': ['3.75rem', { lineHeight: '1.1' }],
                 '7xl': ['4.5rem', { lineHeight: '1.1' }],
-                '8xl': ['6rem', { lineHeight: '1.1' }],
-                '9xl': ['8rem', { lineHeight: '1.1' }],
             },
             spacing: {
                 18: '4.5rem',
@@ -103,8 +92,6 @@ module.exports = {
                 scroll: 'scroll 2s ease-in-out infinite',
                 gradient: 'gradient 8s linear infinite',
                 'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                'bounce-slow': 'bounce 3s infinite',
-                'spin-slow': 'spin 3s linear infinite',
             },
             keyframes: {
                 fadeIn: {
@@ -129,22 +116,17 @@ module.exports = {
                     '100%': { transform: 'translateY(24px)', opacity: '0' },
                 },
                 gradient: {
-                    '0%, 100%': {
-                        'background-size': '200% 200%',
-                        'background-position': 'left center',
-                    },
-                    '50%': {
-                        'background-size': '200% 200%',
-                        'background-position': 'right center',
-                    },
+                    '0%, 100%': { 'background-size': '200% 200%', 'background-position': 'left center' },
+                    '50%': { 'background-size': '200% 200%', 'background-position': 'right center' },
                 },
             },
-            backdropBlur: { xs: '2px' },
-            borderRadius: { '4xl': '2rem', '5xl': '2.5rem' },
+            borderRadius: {
+                '4xl': '2rem',
+                '5xl': '2.5rem',
+            },
             boxShadow: {
                 '3xl': '0 35px 60px -15px rgba(0, 0, 0, 0.3)',
                 '4xl': '0 45px 100px -20px rgba(0, 0, 0, 0.25)',
-                'inner-lg': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
                 primary: '0 10px 40px -10px rgba(var(--primary-rgb), 0.4)',
                 accent: '0 10px 40px -10px rgba(var(--accent-rgb), 0.4)',
                 warm: '0 10px 40px -10px rgba(var(--warm-rgb), 0.4)',
@@ -154,14 +136,13 @@ module.exports = {
                 '3xl': '1680px',
                 '4xl': '2048px',
             },
-            zIndex: { 60: '60', 70: '70', 80: '80', 90: '90', 100: '100' },
-            aspectRatio: {
-                video: '16 / 9',
-                portrait: '3 / 4',
-                square: '1 / 1',
-                golden: '1.618 / 1',
+            zIndex: {
+                60: '60',
+                70: '70',
+                80: '80',
+                90: '90',
+                100: '100',
             },
-            blur: { xs: '2px', '4xl': '72px' },
             container: {
                 center: true,
                 padding: {
@@ -179,22 +160,10 @@ module.exports = {
         function ({ addUtilities }) {
             addUtilities({
                 '.text-shadow-sm': { textShadow: '0 1px 2px rgba(0, 0, 0, 0.05)' },
-                '.text-shadow': {
-                    textShadow: '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)',
-                },
-                '.text-shadow-md': {
-                    textShadow: '0 4px 6px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06)',
-                },
-                '.text-shadow-lg': {
-                    textShadow: '0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05)',
-                },
+                '.text-shadow': { textShadow: '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)' },
+                '.text-shadow-lg': { textShadow: '0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05)' },
                 '.text-shadow-none': { textShadow: 'none' },
-                '.gpu-accelerated': {
-                    transform: 'translateZ(0)',
-                    willChange: 'transform, opacity',
-                },
-                '.perspective-1000': { perspective: '1000px' },
-                '.preserve-3d': { transformStyle: 'preserve-3d' },
+                '.gpu-accelerated': { transform: 'translateZ(0)', willChange: 'transform, opacity' },
                 '.backface-hidden': { backfaceVisibility: 'hidden' },
             });
         },
@@ -206,9 +175,5 @@ module.exports = {
         'animate-float',
         'animate-gradient',
         'gpu-accelerated',
-        'text-shadow',
-        'text-shadow-lg',
-        'backdrop-blur-md',
-        'backdrop-blur-lg',
     ],
 };

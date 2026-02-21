@@ -1,72 +1,40 @@
-import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/auth';
-import { successResponse, errorResponse, handleApiError } from '@/lib/api-helpers';
-import Stripe from 'stripe';
-
-const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;
-const stripe = STRIPE_SECRET_KEY ? new Stripe(STRIPE_SECRET_KEY) : null;
+import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
-    try {
-        if (!stripe) return errorResponse('Payment system not configured', 503);
+  try {
+    const body = await request.json();
+    const { amount, booking_id, description } = body;
 
-        const { booking_id } = await request.json();
-        if (!booking_id) return errorResponse('booking_id is required', 400);
-
-        const booking = await prisma.booking.findUnique({ where: { id: parseInt(booking_id) } });
-        if (!booking) return errorResponse('Booking not found', 404);
-        if (booking.paymentStatus === 'paid') return errorResponse('Already paid', 400);
-
-        const paymentIntent = await stripe.paymentIntents.create({
-            amount: Math.round(booking.amount * 100),
-            currency: 'pln',
-            metadata: {
-                booking_id: String(booking.id),
-                booking_reference: booking.bookingReference,
-            },
-        });
-
-        await prisma.payment.create({
-            data: {
-                bookingId: booking.id,
-                stripePaymentIntentId: paymentIntent.id,
-                amount: booking.amount,
-                currency: 'pln',
-                status: 'pending',
-            },
-        });
-
-        await prisma.booking.update({
-            where: { id: booking.id },
-            data: { paymentIntentId: paymentIntent.id },
-        });
-
-        return successResponse({
-            clientSecret: paymentIntent.client_secret,
-            amount: booking.amount,
-        });
-    } catch (error) {
-        return handleApiError(error);
+    if (!amount || !booking_id) {
+      return NextResponse.json({ success: false, error: 'Amount and booking_id required' }, { status: 400 });
     }
-}
 
-export async function GET(request: NextRequest) {
-    try {
-        requireAdmin(request);
-        const { searchParams } = request.nextUrl;
-        const bookingId = searchParams.get('booking_id');
-
-        const where = bookingId ? { bookingId: parseInt(bookingId) } : {};
-        const payments = await prisma.payment.findMany({
-            where,
-            include: { booking: { select: { bookingReference: true, customerName: true } } },
-            orderBy: { createdAt: 'desc' },
-            take: 50,
-        });
-
-        return successResponse(payments);
-    } catch (error) {
-        return handleApiError(error);
+    if (!process.env.STRIPE_SECRET_KEY) {
+      return NextResponse.json({ success: false, error: 'Payment processing not configured' }, { status: 503 });
     }
+
+    const stripe = (await import('stripe')).default;
+    const stripeClient = new stripe(process.env.STRIPE_SECRET_KEY);
+
+    const session = await stripeClient.checkout.sessions.create({
+      payment_method_types: ['card', 'blik', 'p24'],
+      line_items: [{
+        price_data: {
+          currency: 'pln',
+          product_data: { name: description || `Rezerwacja AMC #${booking_id}` },
+          unit_amount: Math.round(amount * 100),
+        },
+        quantity: 1,
+      }],
+      mode: 'payment',
+      success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/rezerwacja/sukces?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/rezerwacja`,
+      metadata: { booking_id: String(booking_id) },
+    });
+
+    return NextResponse.json({ success: true, data: { sessionId: session.id, url: session.url } });
+  } catch (error) {
+    console.error('Payment error:', error);
+    return NextResponse.json({ success: false, error: 'Payment processing failed' }, { status: 500 });
+  }
 }

@@ -1,109 +1,63 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
-import { prisma } from '@/lib/prisma';
 import { buildPageMetadata } from '@/lib/seo';
+import { prisma } from '@/lib/prisma';
+import Link from 'next/link';
 
-export const revalidate = 1800;
+export const dynamic = 'force-dynamic';
 
-interface Props {
-    params: Promise<{ locale: string }>;
-}
+interface Props { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { locale } = await params;
-    const t = await getTranslations({ locale });
-
-    return buildPageMetadata({
-        locale,
-        path: '/cennik',
-        title: t('seo.pricing.title'),
-        description: t('seo.pricing.description'),
-        keywords: t('seo.pricing.keywords'),
-    });
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
+  return buildPageMetadata({ locale, path: 'cennik', title: t('seo.pricing.title'), description: t('seo.pricing.description') });
 }
 
 export default async function PriceListPage({ params }: Props) {
-    const { locale } = await params;
-    setRequestLocale(locale);
-    const t = await getTranslations({ locale });
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale });
 
-    let procedures: {
-        id: number;
-        name: string;
-        category: string | null;
-        price: number;
-        priceText: string | null;
-        durationMinutes: number | null;
-    }[] = [];
+  const procedures = await prisma.procedure.findMany({
+    where: { isActive: 1 },
+    orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    select: { id: true, name: true, slug: true, category: true, price: true, priceText: true, durationMinutes: true },
+  });
 
-    try {
-        procedures = await prisma.procedure.findMany({
-            where: { isActive: 1 },
-            orderBy: [{ category: 'asc' }, { name: 'asc' }],
-            select: {
-                id: true,
-                name: true,
-                category: true,
-                price: true,
-                priceText: true,
-                durationMinutes: true,
-            },
-        });
-    } catch {
-        // DB may not be available during build
-    }
+  const categories = [...new Set(procedures.map((p) => p.category).filter(Boolean))] as string[];
 
-    const grouped = procedures.reduce(
-        (acc, proc) => {
-            const cat = proc.category || 'Inne';
-            if (!acc[cat]) acc[cat] = [];
-            acc[cat].push(proc);
-            return acc;
-        },
-        {} as Record<string, typeof procedures>
-    );
+  return (
+    <main className="relative z-10 py-20">
+      <div className="container mx-auto px-4 max-w-4xl">
+        <div className="text-center mb-16">
+          <h1 className="text-4xl md:text-5xl font-semibold mb-4">{t('nav.pricing')}</h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto">{t('seo.pricing.description')}</p>
+        </div>
 
-    return (
-        <main className="relative z-10 py-20">
-            <div className="container mx-auto px-4 max-w-4xl">
-                <div className="text-center mb-16">
-                    <p className="text-sm uppercase tracking-[0.3em] text-primary/80 mb-4">
-                        {t('nav.pricing')}
-                    </p>
-                    <h1 className="text-4xl md:text-5xl font-semibold">{t('nav.pricing')}</h1>
-                </div>
-
-                <div className="space-y-12">
-                    {Object.entries(grouped).map(([category, procs]) => (
-                        <div key={category}>
-                            <h2 className="text-2xl font-semibold mb-6 text-primary">
-                                {category}
-                            </h2>
-                            <div className="space-y-3">
-                                {procs.map((proc) => (
-                                    <div
-                                        key={proc.id}
-                                        className="flex items-center justify-between p-4 rounded-xl bg-white/40 dark:bg-white/5 border border-border/20 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
-                                    >
-                                        <div>
-                                            <h3 className="font-semibold">{proc.name}</h3>
-                                            {proc.durationMinutes && (
-                                                <p className="text-sm text-muted-foreground">
-                                                    {proc.durationMinutes} min
-                                                </p>
-                                            )}
-                                        </div>
-                                        <span className="text-lg font-bold text-primary whitespace-nowrap ml-4">
-                                            {proc.priceText ||
-                                                `${proc.price.toLocaleString('pl-PL')} PLN`}
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                </div>
+        {categories.map((category) => (
+          <div key={category} className="mb-10">
+            <h2 className="text-xl font-semibold mb-4 text-primary border-b border-border/30 pb-2">{category}</h2>
+            <div className="space-y-2">
+              {procedures.filter((p) => p.category === category).map((proc) => (
+                <Link key={proc.id} href={`/${locale}/zabiegi/${proc.slug}`} className="flex items-center justify-between py-3 px-4 rounded-xl hover:bg-card/50 transition-colors group">
+                  <div>
+                    <span className="font-medium group-hover:text-primary transition-colors">{proc.name}</span>
+                    {proc.durationMinutes && <span className="text-xs text-muted-foreground ml-2">({proc.durationMinutes} min)</span>}
+                  </div>
+                  <span className="font-semibold text-primary whitespace-nowrap">
+                    {proc.priceText || (proc.price > 0 ? `od ${proc.price.toLocaleString('pl-PL')} PLN` : 'Bezpłatnie')}
+                  </span>
+                </Link>
+              ))}
             </div>
-        </main>
-    );
+          </div>
+        ))}
+
+        <p className="text-xs text-muted-foreground text-center mt-8">
+          * Podane ceny mają charakter orientacyjny. Ostateczna cena ustalana jest podczas konsultacji.
+        </p>
+      </div>
+    </main>
+  );
 }

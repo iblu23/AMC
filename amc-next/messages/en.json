@@ -48,7 +48,6 @@
         "about": {
             "tag": "About the Clinic",
             "title": "Art Medical Center",
-            "description": "Discover the highest standard of medical care at our modern center for plastic surgery and aesthetic medicine.",
             "paragraph1": "Welcome to AMC Art Medical Center—a private medical center designed and built around the latest hospital standards and international safety guidelines.",
             "paragraph2": "The Plastic Surgery Center AMC ART MEDICAL CENTER in Szczecin is led by Dr. Artur Śliwiński, consultant in plastic and reconstructive surgery at the West Pomeranian Oncology Center."
         },
@@ -615,110 +614,6 @@
             "time": "Time",
             "contact": "Contact",
             "backHome": "Return to Homepage"
-        }
-    },
-    "errors": {
-        "notFound": "Page not found",
-        "serverError": "A server error occurred"
-    },
-    "procedures": {
-        "requirements": "Pre-procedure Requirements",
-        "steps": "Procedure Steps",
-        "duration": "Duration",
-        "price": "Price"
-    },
-    "seo": {
-        "siteName": "Art Medical Center",
-        "city": "Szczecin",
-        "home": {
-            "title": "Art Medical Center — Aesthetic Medicine & Plastic Surgery Szczecin, Poland",
-            "description": "Art Medical Center — luxury aesthetic medicine and plastic surgery clinic in Szczecin, Poland. Highest care standards, modern procedures, experienced specialists.",
-            "keywords": "plastic surgery Poland, aesthetic medicine Szczecin, beauty clinic Poland, cosmetic surgery, Art Medical Center, facelift, breast augmentation, liposuction"
-        },
-        "procedures": {
-            "title": "Procedures — Aesthetic Medicine & Plastic Surgery",
-            "description": "Full range of aesthetic medicine and plastic surgery procedures at Art Medical Center Szczecin. Facelift, breast augmentation, liposuction, rhinoplasty and more.",
-            "keywords": "aesthetic procedures Poland, plastic surgery treatments, facelift Poland, breast augmentation Szczecin, HD liposuction, rhinoplasty, tummy tuck"
-        },
-        "team": {
-            "title": "Our Team — Plastic Surgery Specialists",
-            "description": "Meet the specialist team at Art Medical Center in Szczecin. Dr. Artur Śliwiński — plastic surgeon with over 30 years of experience. ISAPS, IPRAS, EACS member.",
-            "keywords": "plastic surgeon Szczecin, Dr Artur Śliwiński, plastic surgery specialist, medical team, aesthetic medicine doctor Poland"
-        },
-        "news": {
-            "title": "News — Conferences & Medical Innovations",
-            "description": "News from Art Medical Center Szczecin — conferences, training, innovations in plastic surgery and aesthetic medicine.",
-            "keywords": "aesthetic medicine news, plastic surgery conferences, ISAPS congress, medical innovations Szczecin"
-        },
-        "gallery": {
-            "title": "Gallery — Clinic & Treatment Results",
-            "description": "Photo gallery of Art Medical Center Szczecin — clinic interiors, operating rooms, aesthetic medicine and plastic surgery results.",
-            "keywords": "beauty clinic gallery, clinic photos Szczecin, treatment results, before and after plastic surgery"
-        },
-        "pricing": {
-            "title": "Price List — Aesthetic Medicine & Surgery",
-            "description": "Price list for aesthetic medicine and plastic surgery procedures at Art Medical Center Szczecin. Facelift, breast surgery, liposuction, rhinoplasty — check prices.",
-            "keywords": "plastic surgery prices Poland, cosmetic surgery costs, facelift price, breast augmentation cost, liposuction prices Szczecin"
-        },
-        "contact": {
-            "title": "Contact — Book an Appointment at Art Medical Center",
-            "description": "Contact Art Medical Center in Szczecin, Poland. Address: ul. Langiewicza 28/U1. Phone: +48 91 820 20 20. Email: amc@artmedicalcenter.eu.",
-            "keywords": "contact Art Medical Center, beauty clinic Szczecin address, phone plastic surgeon Szczecin, book appointment"
-        },
-        "ourCenter": {
-            "title": "Our Center — Modern Plastic Surgery Clinic",
-            "description": "Discover Art Medical Center — a modern plastic surgery clinic in Szczecin, Poland. INTEGRA operating rooms, Biocare coatings, highest safety standards.",
-            "keywords": "plastic surgery clinic Szczecin, modern beauty clinic, INTEGRA operating rooms, patient safety"
-        },
-        "forPatients": {
-            "title": "For Patients — Preparation & Aftercare",
-            "description": "Information for Art Medical Center patients — procedure preparation, postoperative care, clinic stay and financing options.",
-            "keywords": "procedure preparation, postoperative care, plastic surgery recovery, cosmetic surgery financing"
-        },
-        "booking": {
-            "title": "Book an Appointment — Schedule Online",
-            "description": "Book an appointment at Art Medical Center Szczecin online. Choose your treatment, date and time. Quick and convenient booking.",
-            "keywords": "book plastic surgeon appointment, online booking Szczecin, aesthetic medicine consultation"
-        },
-        "consultation": {
-            "title": "Consultation — Free Specialist Consultation",
-            "description": "Schedule a free consultation at Art Medical Center Szczecin. Online or phone consultation with an experienced plastic surgeon.",
-            "keywords": "plastic surgeon consultation, free aesthetic medicine consultation, specialist consultation Szczecin"
-        },
-        "doctor": {
-            "name": "Artur Śliwiński, MD, PhD",
-            "jobTitle": "Specialist in Plastic, Reconstructive and Aesthetic Surgery",
-            "description": "Dr. Artur Śliwiński — board-certified plastic surgeon with over 30 years of experience. Founder of Art Medical Center in Szczecin, Poland."
-        },
-        "services": {
-            "aestheticMedicine": "Aesthetic Medicine",
-            "plasticSurgery": "Plastic Surgery",
-            "aestheticGynecology": "Aesthetic Gynecology",
-            "orthopedics": "Orthopedics",
-            "laryngology": "Laryngology",
-            "generalSurgery": "General Surgery"
-        },
-        "faq": {
-            "prep": {
-                "q": "How do I prepare for a plastic surgery procedure?",
-                "a": "Before the procedure, an initial consultation with a specialist is required, including laboratory and diagnostic tests, discussion of the treatment plan, and dietary and medication preparation according to recommendations."
-            },
-            "recovery": {
-                "q": "What does recovery after the procedure look like?",
-                "a": "After the procedure, we provide postoperative care, follow-up visits, recovery recommendations, and constant phone contact with the attending physician."
-            },
-            "stay": {
-                "q": "What is the stay at Art Medical Center like?",
-                "a": "We ensure the highest standard of care in single rooms with full amenities. Private apartments with garage are available for patients and accompanying persons."
-            },
-            "finance": {
-                "q": "Do you offer financing for procedures?",
-                "a": "Yes, we offer flexible payment options, including installment plans tailored to individual patient needs. Details are discussed during the consultation."
-            },
-            "safety": {
-                "q": "What safety standards apply at Art Medical Center?",
-                "a": "Art Medical Center was designed according to the latest hospital standards. We use strict sanitary discipline, Biocare coatings with silver ions, INTEGRA system in operating rooms, and laminar airflow."
-            }
         }
     }
 }

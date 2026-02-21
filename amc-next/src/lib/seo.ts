@@ -1,68 +1,55 @@
 import type { Metadata } from 'next';
 
-const LOCALE_OG_MAP: Record<string, string> = {
-    pl: 'pl_PL',
-    en: 'en_US',
-    de: 'de_DE',
-};
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl';
+const SITE_NAME = 'Art Medical Center';
 
-const BASE_URL = 'https://artmedicalcenter.pl';
-
-interface SeoParams {
-    locale: string;
-    path: string;
-    title: string;
-    description: string;
-    keywords: string;
-    ogImageAlt?: string;
+interface PageMetadataOptions {
+  locale: string;
+  path: string;
+  title: string;
+  description: string;
+  keywords?: string;
+  image?: string;
 }
 
 export function buildPageMetadata({
-    locale,
-    path,
+  locale,
+  path,
+  title,
+  description,
+  keywords,
+  image,
+}: PageMetadataOptions): Metadata {
+  const url = `${SITE_URL}/${locale}${path ? `/${path}` : ''}`;
+  const ogImage = image || `${SITE_URL}/images/brand/og-image.jpg`;
+
+  return {
     title,
     description,
-    keywords,
-    ogImageAlt,
-}: SeoParams): Metadata {
-    const canonical = path ? `/${locale}${path}` : `/${locale}`;
-    const locales = ['pl', 'en', 'de'] as const;
-
-    return {
-        title,
-        description,
-        keywords: keywords.split(',').map((k) => k.trim()),
-        alternates: {
-            canonical,
-            languages: {
-                ...Object.fromEntries(
-                    locales.map((l) => [l, path ? `/${l}${path}` : `/${l}`])
-                ),
-                'x-default': path ? `/pl${path}` : '/pl',
-            },
-        },
-        openGraph: {
-            title,
-            description,
-            locale: LOCALE_OG_MAP[locale] || 'pl_PL',
-            alternateLocale: locales
-                .filter((l) => l !== locale)
-                .map((l) => LOCALE_OG_MAP[l]),
-            url: `${BASE_URL}${canonical}`,
-            siteName: 'Art Medical Center',
-            images: [
-                {
-                    url: '/images/brand/og-image.jpg',
-                    width: 1200,
-                    height: 630,
-                    alt: ogImageAlt || title,
-                },
-            ],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title,
-            description,
-        },
-    };
+    keywords: keywords || undefined,
+    alternates: {
+      canonical: url,
+      languages: {
+        pl: `${SITE_URL}/pl${path ? `/${path}` : ''}`,
+        en: `${SITE_URL}/en${path ? `/${path}` : ''}`,
+        de: `${SITE_URL}/de${path ? `/${path}` : ''}`,
+        'x-default': `${SITE_URL}/pl${path ? `/${path}` : ''}`,
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      url,
+      siteName: SITE_NAME,
+      locale: locale === 'pl' ? 'pl_PL' : locale === 'de' ? 'de_DE' : 'en_US',
+      type: 'website',
+      images: [{ url: ogImage, width: 1200, height: 630 }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
 }

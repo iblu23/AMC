@@ -27,6 +27,8 @@ model Staff {
   blockedTimes                StaffBlockedTime[]
   procedures                  StaffProcedure[]
   news                        News[]
+  certifications              StaffCertification[]
+  certificationPhotos         CertificationPhoto[]
 
   @@map("staff")
 }
@@ -51,17 +53,17 @@ model News {
 }
 
 model Image {
-  id             Int             @id @default(autoincrement())
-  filename       String
-  originalName   String          @map("original_name")
-  url            String
-  altText        String?         @map("alt_text")
-  category       String?
-  size           Int?
-  mimeType       String?         @map("mime_type")
-  width          Int?
-  height         Int?
-  createdAt      DateTime?       @default(now()) @map("created_at") @db.Timestamp(6)
+  id           Int             @id @default(autoincrement())
+  filename     String
+  originalName String          @map("original_name")
+  url          String
+  altText      String?         @map("alt_text")
+  category     String?
+  size         Int?
+  mimeType     String?         @map("mime_type")
+  width        Int?
+  height       Int?
+  createdAt    DateTime?       @default(now()) @map("created_at") @db.Timestamp(6)
   procedureSteps ProcedureStep[]
 
   @@index([category], map: "idx_images_category")
@@ -69,20 +71,20 @@ model Image {
 }
 
 model Service {
-  id                   Int       @id @default(autoincrement())
-  name                 String
-  slug                 String    @unique
-  description          String?
-  durationMinutes      Int?      @default(60) @map("duration_minutes")
-  price                Float     @db.Real
-  category             String?
-  imageUrl             String?   @map("image_url")
-  isActive             Int?      @default(1) @map("is_active")
-  requiresConsultation Int?      @default(0) @map("requires_consultation")
-  createdAt            DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt            DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
-  bookings             Booking[]
-  procedures           Procedure[]
+  id                  Int       @id @default(autoincrement())
+  name                String
+  slug                String    @unique
+  description         String?
+  durationMinutes     Int?      @default(60) @map("duration_minutes")
+  price               Float
+  category            String?
+  imageUrl            String?   @map("image_url")
+  isActive            Int?      @default(1) @map("is_active")
+  requiresConsultation Int?     @default(0) @map("requires_consultation")
+  createdAt           DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+  bookings            Booking[]
+  procedures          Procedure[]
 
   @@index([slug], map: "idx_services_slug")
   @@map("services")
@@ -103,7 +105,7 @@ model Booking {
   status           String?   @default("pending")
   paymentStatus    String?   @default("unpaid") @map("payment_status")
   paymentIntentId  String?   @map("payment_intent_id")
-  amount           Float     @db.Real
+  amount           Float
   createdAt        DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt        DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
   service          Service?  @relation(fields: [serviceId], references: [id])
@@ -121,29 +123,18 @@ model Payment {
   bookingId             Int       @map("booking_id")
   stripePaymentIntentId String?   @unique @map("stripe_payment_intent_id")
   stripeChargeId        String?   @map("stripe_charge_id")
-  amount                Float     @db.Real
+  amount                Float
   currency              String?   @default("pln")
   status                String?   @default("pending")
   paymentMethod         String?   @map("payment_method")
   receiptUrl            String?   @map("receipt_url")
   refundId              String?   @map("refund_id")
-  refundAmount          Float?    @map("refund_amount") @db.Real
+  refundAmount          Float?    @map("refund_amount")
   createdAt             DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt             DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
   booking               Booking   @relation(fields: [bookingId], references: [id])
 
   @@map("payments")
-}
-
-model TimeSlot {
-  id          Int      @id @default(autoincrement())
-  staffId     Int?     @map("staff_id")
-  dayOfWeek   Int      @map("day_of_week")
-  startTime   DateTime @map("start_time") @db.Time(6)
-  endTime     DateTime @map("end_time") @db.Time(6)
-  isAvailable Int?     @default(1) @map("is_available")
-
-  @@map("time_slots")
 }
 
 model StaffCalendar {
@@ -154,7 +145,7 @@ model StaffCalendar {
   endTime     DateTime  @map("end_time") @db.Time(6)
   isRecurring Int?      @default(1) @map("is_recurring")
   createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  staff       Staff     @relation(fields: [staffId], references: [id])
+  staff       Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@index([staffId], map: "idx_staff_calendar_staff")
   @@index([dayOfWeek], map: "idx_staff_calendar_day")
@@ -168,20 +159,11 @@ model StaffBlockedTime {
   endDatetime   DateTime  @map("end_datetime") @db.Timestamp(6)
   reason        String?
   createdAt     DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  staff         Staff     @relation(fields: [staffId], references: [id])
+  staff         Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
 
   @@index([staffId], map: "idx_staff_blocked_times_staff")
   @@index([startDatetime, endDatetime], map: "idx_staff_blocked_times_dates")
   @@map("staff_blocked_times")
-}
-
-model BlockedDate {
-  id          Int      @id @default(autoincrement())
-  staffId     Int?     @map("staff_id")
-  blockedDate DateTime @map("blocked_date") @db.Date
-  reason      String?
-
-  @@map("blocked_dates")
 }
 
 model AdminUser {
@@ -205,7 +187,8 @@ model Procedure {
   subcategory     String?
   description     String?
   requirements    String?
-  price           Float            @default(0) @db.Real
+  price           Float            @default(0)
+  priceText       String?          @map("price_text")
   durationMinutes Int?             @default(60) @map("duration_minutes")
   imageUrl        String?          @map("image_url")
   staffIds        String?          @map("staff_ids")
@@ -214,10 +197,10 @@ model Procedure {
   isFeatured      Int?             @default(0) @map("is_featured")
   createdAt       DateTime?        @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt       DateTime?        @default(now()) @map("updated_at") @db.Timestamp(6)
-  priceText       String?          @map("price_text")
-  staffMembers    StaffProcedure[]
+  service         Service?         @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   steps           ProcedureStep[]
-  service         Service?         @relation(fields: [serviceId], references: [id])
+  priceHistory    PriceHistory[]
+  staffProcedures StaffProcedure[]
 
   @@index([slug], map: "idx_procedures_slug")
   @@index([category], map: "idx_procedures_category")
@@ -225,13 +208,31 @@ model Procedure {
   @@map("procedures")
 }
 
+model ProcedureCategory {
+  id               Int       @id @default(autoincrement())
+  name             String    @unique
+  slug             String    @unique
+  description      String?
+  iconUrl          String?   @map("icon_url")
+  backgroundImageUrl String? @map("background_image_url")
+  orderIndex       Int?      @default(0) @map("order_index")
+  isActive         Int?      @default(1) @map("is_active")
+  createdAt        DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt        DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@index([slug], map: "idx_procedure_categories_slug")
+  @@index([isActive], map: "idx_procedure_categories_active")
+  @@map("procedure_categories")
+}
+
 model PriceHistory {
   id          Int       @id @default(autoincrement())
   procedureId Int       @map("procedure_id")
-  oldPrice    Float     @map("old_price") @db.Real
-  newPrice    Float     @map("new_price") @db.Real
+  oldPrice    Float     @map("old_price")
+  newPrice    Float     @map("new_price")
   changedBy   Int?      @map("changed_by")
   changedAt   DateTime? @default(now()) @map("changed_at") @db.Timestamp(6)
+  procedure   Procedure @relation(fields: [procedureId], references: [id], onDelete: Cascade)
 
   @@index([procedureId], map: "idx_price_history_procedure")
   @@map("price_history")
@@ -242,24 +243,24 @@ model StaffProcedure {
   staffId     Int       @map("staff_id")
   procedureId Int       @map("procedure_id")
   createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  staff       Staff     @relation(fields: [staffId], references: [id])
-  procedure   Procedure @relation(fields: [procedureId], references: [id])
+  staff       Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  procedure   Procedure @relation(fields: [procedureId], references: [id], onDelete: Cascade)
 
   @@unique([staffId, procedureId])
   @@map("staff_procedures")
 }
 
 model ProcedureStep {
-  id           Int        @id @default(autoincrement())
-  procedureId  Int        @map("procedure_id")
-  orderIndex   Int        @default(0) @map("order_index")
-  title        String?
+  id          Int       @id @default(autoincrement())
+  procedureId Int       @map("procedure_id")
+  orderIndex  Int       @default(0) @map("order_index")
+  title       String?
   instructions String?
-  imageId      Int?       @map("image_id")
-  createdAt    DateTime?  @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt    DateTime?  @default(now()) @map("updated_at") @db.Timestamp(6)
-  procedure    Procedure  @relation(fields: [procedureId], references: [id])
-  image        Image?     @relation(fields: [imageId], references: [id])
+  imageId     Int?      @map("image_id")
+  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+  procedure   Procedure @relation(fields: [procedureId], references: [id], onDelete: Cascade)
+  image       Image?    @relation(fields: [imageId], references: [id], onDelete: SetNull)
 
   @@index([procedureId], map: "idx_procedure_steps_procedure")
   @@index([procedureId, orderIndex], map: "idx_procedure_steps_order")
@@ -280,8 +281,8 @@ model Patient {
   isActive       Int?                   @default(1) @map("is_active")
   createdAt      DateTime?              @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt      DateTime?              @default(now()) @map("updated_at") @db.Timestamp(6)
-  bookings       PatientBooking[]
-  communications PatientCommunication[]
+  patientBookings PatientBooking[]
+  communications  PatientCommunication[]
 
   @@index([email], map: "idx_patients_email")
   @@index([phone], map: "idx_patients_phone")
@@ -298,7 +299,7 @@ model PatientBooking {
   notes       String?
   createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
   updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
-  patient     Patient   @relation(fields: [patientId], references: [id])
+  patient     Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
   @@index([patientId], map: "idx_patient_bookings_patient")
   @@index([bookingDate], map: "idx_patient_bookings_date")
@@ -313,7 +314,7 @@ model PatientCommunication {
   content   String
   sentBy    Int?      @map("sent_by")
   sentAt    DateTime? @default(now()) @map("sent_at") @db.Timestamp(6)
-  patient   Patient   @relation(fields: [patientId], references: [id])
+  patient   Patient   @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
   @@index([patientId], map: "idx_patient_communications_patient")
   @@map("patient_communications")
@@ -345,19 +346,19 @@ model GallerySection {
 }
 
 model GallerySectionPhoto {
-  id           Int           @id @default(autoincrement())
-  sectionKey   String        @map("section_key")
+  id           Int            @id @default(autoincrement())
+  sectionKey   String         @map("section_key")
   filename     String
-  originalName String        @map("original_name")
+  originalName String         @map("original_name")
   url          String
-  altText      String?       @map("alt_text")
-  orderIndex   Int?          @default(0) @map("order_index")
+  altText      String?        @map("alt_text")
+  orderIndex   Int?           @default(0) @map("order_index")
   size         Int?
-  mimeType     String?       @map("mime_type")
+  mimeType     String?        @map("mime_type")
   width        Int?
   height       Int?
-  createdAt    DateTime?     @default(now()) @map("created_at") @db.Timestamp(6)
-  section      GallerySection @relation(fields: [sectionKey], references: [sectionKey])
+  createdAt    DateTime?      @default(now()) @map("created_at") @db.Timestamp(6)
+  section      GallerySection @relation(fields: [sectionKey], references: [sectionKey], onDelete: Cascade)
 
   @@index([sectionKey], map: "idx_gallery_section_photos_section")
   @@index([sectionKey, orderIndex], map: "idx_gallery_section_photos_order")
@@ -381,33 +382,73 @@ model SectionBackground {
   @@map("section_backgrounds")
 }
 
-model HeroSpecialty {
-  id         Int       @id @default(autoincrement())
-  labelKey   String    @unique @map("label_key")
-  imageUrl   String    @map("image_url")
-  orderIndex Int?      @default(0) @map("order_index")
-  isActive   Int?      @default(1) @map("is_active")
-  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt  DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
-
-  @@index([orderIndex], map: "idx_hero_specialties_order")
-  @@index([isActive], map: "idx_hero_specialties_active")
-  @@map("hero_specialties")
-}
-
 model Specialty {
-  id            Int       @id @default(autoincrement())
-  labelKey      String    @map("label_key")
-  imageUrl      String?   @map("image_url")
-  panelImageUrl String?   @map("panel_image_url")
-  orderIndex    Int?      @default(0) @map("order_index")
-  isActive      Int?      @default(1) @map("is_active")
-  createdAt     DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt     DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+  id           Int       @id @default(autoincrement())
+  labelKey     String    @map("label_key")
+  imageUrl     String?   @map("image_url")
+  panelImageUrl String?  @map("panel_image_url")
+  orderIndex   Int?      @default(0) @map("order_index")
+  isActive     Int?      @default(1) @map("is_active")
+  createdAt    DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt    DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
 
   @@index([orderIndex], map: "idx_specialties_order")
   @@index([isActive], map: "idx_specialties_active")
   @@map("specialties")
+}
+
+model ProfilesMedia {
+  id         Int       @id @default(autoincrement())
+  entityType String    @map("entity_type")
+  entityId   Int       @map("entity_id")
+  mediaType  String    @map("media_type")
+  url        String
+  altText    String?   @map("alt_text")
+  orderIndex Int?      @default(0) @map("order_index")
+  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@index([entityType, entityId], map: "idx_profiles_media_entity")
+  @@index([entityType, entityId, mediaType], map: "idx_profiles_media_type")
+  @@map("profiles_media")
+}
+
+model ContentTranslation {
+  id             Int       @id @default(autoincrement())
+  entityType     String    @map("entity_type")
+  entityId       Int       @map("entity_id")
+  fieldName      String    @map("field_name")
+  lang           String
+  value          String
+  autoTranslated Int?      @default(0) @map("auto_translated")
+  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@unique([entityType, entityId, fieldName, lang])
+  @@index([entityType, entityId], map: "idx_content_translations_entity")
+  @@index([entityType, entityId, lang], map: "idx_content_translations_lang")
+  @@index([entityType, entityId, fieldName, lang], map: "idx_content_translations_lookup")
+  @@map("content_translations")
+}
+
+model Testimonial {
+  id            Int       @id @default(autoincrement())
+  author        String
+  content       String
+  rating        Int       @default(5)
+  source        String    @default("manual")
+  externalId    String?   @map("external_id")
+  procedureName String?   @map("procedure_name")
+  isVisible     Int       @default(1) @map("is_visible")
+  orderIndex    Int?      @default(0) @map("order_index")
+  reviewDate    DateTime? @map("review_date") @db.Date
+  createdAt     DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt     DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+
+  @@unique([source, externalId])
+  @@index([isVisible], map: "idx_testimonials_visible")
+  @@index([source], map: "idx_testimonials_source")
+  @@index([orderIndex], map: "idx_testimonials_order")
+  @@map("testimonials")
 }
 
 model ChatbotConversation {
@@ -432,167 +473,43 @@ model ChatbotMemory {
   @@map("chatbot_memory")
 }
 
-model ProfilesMedia {
-  id         Int       @id @default(autoincrement())
-  entityType String    @map("entity_type")
-  entityId   Int       @map("entity_id")
-  mediaType  String    @map("media_type")
-  url        String
-  altText    String?   @map("alt_text")
-  orderIndex Int?      @default(0) @map("order_index")
-  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-
-  @@index([entityType, entityId], map: "idx_profiles_media_entity")
-  @@index([entityType, entityId, mediaType], map: "idx_profiles_media_type")
-  @@map("profiles_media")
-}
-
-model ThemePreset {
-  id          Int       @id @default(autoincrement())
-  presetId    String    @unique @map("preset_id")
+model StaffCertification {
+  id          Int                @id @default(autoincrement())
+  staffId     Int                @map("staff_id")
   name        String
-  description String?
-  version     String?   @default("1.0.0")
-  configJson  String    @map("config_json")
-  isBuiltin   Int?      @default(0) @map("is_builtin")
-  isActive    Int?      @default(1) @map("is_active")
-  orderIndex  Int?      @default(0) @map("order_index")
-  createdAt   DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt   DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+  institution String?
+  year        Int?
+  orderIndex  Int?               @default(0) @map("order_index")
+  isActive    Int?               @default(1) @map("is_active")
+  createdAt   DateTime?          @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt   DateTime?          @default(now()) @map("updated_at") @db.Timestamp(6)
+  staff       Staff              @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  photos      CertificationPhoto[]
 
-  @@index([isActive], map: "idx_theme_presets_active")
-  @@index([presetId], map: "idx_theme_presets_preset_id")
-  @@map("theme_presets")
+  @@index([staffId], map: "idx_staff_certifications_staff")
+  @@index([staffId, orderIndex], map: "idx_staff_certifications_order")
+  @@map("staff_certifications")
 }
 
-model ContentTranslation {
-  id             Int       @id @default(autoincrement())
-  entityType     String    @map("entity_type")
-  entityId       Int       @map("entity_id")
-  fieldName      String    @map("field_name")
-  lang           String
-  value          String
-  autoTranslated Int?      @default(0) @map("auto_translated")
-  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt      DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
+model CertificationPhoto {
+  id              Int                 @id @default(autoincrement())
+  staffId         Int?                @map("staff_id")
+  certificationId Int?                @map("certification_id")
+  filename        String
+  originalName    String              @map("original_name")
+  url             String
+  altText         String?             @map("alt_text")
+  orderIndex      Int?                @default(0) @map("order_index")
+  size            Int?
+  mimeType        String?             @map("mime_type")
+  width           Int?
+  height          Int?
+  createdAt       DateTime?           @default(now()) @map("created_at") @db.Timestamp(6)
+  staff           Staff?              @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  certification   StaffCertification? @relation(fields: [certificationId], references: [id], onDelete: Cascade)
 
-  @@unique([entityType, entityId, fieldName, lang])
-  @@index([entityType, entityId], map: "idx_content_translations_entity")
-  @@index([entityType, entityId, lang], map: "idx_content_translations_lang")
-  @@index([entityType, entityId, fieldName, lang], map: "idx_content_translations_lookup")
-  @@map("content_translations")
-}
-
-model Testimonial {
-  id             Int       @id @default(autoincrement())
-  author         String
-  content        String
-  rating         Int       @default(5)
-  source         String    @default("manual")
-  externalId     String?   @map("external_id")
-  procedure_name String?
-  is_visible     Int       @default(1)
-  order_index    Int?      @default(0)
-  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt      DateTime? @default(now()) @updatedAt @map("updated_at") @db.Timestamp(6)
-  review_date    DateTime? @db.Date
-
-  @@unique([source, externalId])
-  @@index([source], map: "idx_testimonials_source")
-  @@map("testimonials")
-}
-
-model AuditLog {
-  id         Int       @id @default(autoincrement())
-  userId     String?   @map("user_id")
-  userEmail  String?   @map("user_email")
-  userRole   String?   @map("user_role")
-  action     String
-  resource   String?
-  resourceId String?   @map("resource_id")
-  ip         String?
-  userAgent  String?   @map("user_agent")
-  geo        String?
-  data       Json?
-  severity   String?   @default("info")
-  timestamp  DateTime? @default(now()) @db.Timestamp(6)
-  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-
-  @@index([userId], map: "idx_audit_logs_user")
-  @@index([action], map: "idx_audit_logs_action")
-  @@index([createdAt], map: "idx_audit_logs_created")
-  @@map("audit_logs")
-}
-
-model PatientEncryptedData {
-  id             Int       @id @default(autoincrement())
-  patientId      Int?      @map("patient_id")
-  dataType       String?   @map("data_type")
-  encryptedData  String?   @map("encrypted_data")
-  ciphertext     String?
-  iv             String
-  authTag        String    @map("auth_tag")
-  keyVersion     Int       @default(1) @map("key_version")
-  createdBy      String?   @map("created_by")
-  createdAt      DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-
-  @@index([patientId], map: "idx_patient_encrypted_data_patient")
-  @@map("patient_encrypted_data")
-}
-
-model SecurityEvent {
-  id        Int       @id @default(autoincrement())
-  eventType String    @map("event_type")
-  ip        String?
-  path      String?
-  method    String?
-  blocked   Boolean   @default(false)
-  details   Json?
-  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-
-  @@index([eventType], map: "idx_security_events_type")
-  @@index([ip], map: "idx_security_events_ip")
-  @@map("security_events")
-}
-
-model DataErasureRequest {
-  id              Int       @id @default(autoincrement())
-  requesterEmail  String    @map("requester_email")
-  requesterName   String?   @map("requester_name")
-  entityType      String    @map("entity_type")
-  entityId        String?   @map("entity_id")
-  reason          String?
-  status          String    @default("pending")
-  processedBy     String?   @map("processed_by")
-  processedAt     DateTime? @map("processed_at") @db.Timestamp(6)
-  notes           String?
-  createdAt       DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
-  updatedAt       DateTime? @default(now()) @map("updated_at") @db.Timestamp(6)
-
-  @@index([requesterEmail], map: "idx_data_erasure_email")
-  @@index([status], map: "idx_data_erasure_status")
-  @@map("data_erasure_requests")
-}
-
-model ConsentRecord {
-  id          Int       @id @default(autoincrement())
-  sessionId   String    @map("session_id")
-  consentType String    @map("consent_type")
-  granted     Boolean
-  ip          String?
-  userAgent   String?   @map("user_agent")
-  consentText String?   @map("consent_text")
-  version     String?   @default("1.0")
-  grantedAt   DateTime? @default(now()) @map("granted_at") @db.Timestamp(6)
-  revokedAt   DateTime? @map("revoked_at") @db.Timestamp(6)
-
-  @@index([sessionId], map: "idx_consent_records_session")
-  @@index([sessionId, consentType], map: "idx_consent_records_type")
-  @@map("consent_records")
-}
-
-model playing_with_neon {
-  id    Int    @id @default(autoincrement())
-  name  String
-  value Float? @db.Real
+  @@index([certificationId], map: "idx_certification_photos_cert")
+  @@index([staffId], map: "idx_certification_photos_staff")
+  @@index([staffId, orderIndex], map: "idx_certification_photos_order")
+  @@map("certification_photos")
 }

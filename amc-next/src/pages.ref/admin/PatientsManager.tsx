@@ -1,0 +1,1164 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import {
+    adminApi,
+    type Patient,
+    type PatientBooking,
+    type PatientCommunication,
+    type Procedure,
+    type Staff,
+} from '@/services/adminApi';
+import {
+    Plus,
+    Edit2,
+    Trash2,
+    X,
+    Save,
+    Search,
+    Phone,
+    Mail,
+    Calendar,
+    MessageSquare,
+    User,
+    FileText,
+    Send,
+    Clock,
+} from 'lucide-react';
+import SaveStatusBar from '@/components/admin/SaveStatusBar';
+
+export default function PatientsManager() {
+    const [patients, setPatients] = useState<Patient[]>([]);
+    const [staff, setStaff] = useState<Staff[]>([]);
+    const [procedures, setProcedures] = useState<Procedure[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [showForm, setShowForm] = useState(false);
+    const [showDetails, setShowDetails] = useState(false);
+    const [showBookingForm, setShowBookingForm] = useState(false);
+    const [showCommunicationForm, setShowCommunicationForm] = useState(false);
+    const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
+    const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+    const [patientBookings, setPatientBookings] = useState<PatientBooking[]>([]);
+    const [patientCommunications, setPatientCommunications] = useState<PatientCommunication[]>([]);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [activeTab, setActiveTab] = useState<'bookings' | 'communications' | 'history'>(
+        'bookings'
+    );
+
+    const [formData, setFormData] = useState({
+        first_name: '',
+        last_name: '',
+        email: '',
+        phone: '',
+        date_of_birth: '',
+        pesel: '',
+        address: '',
+        notes: '',
+    });
+
+    const [bookingFormData, setBookingFormData] = useState({
+        staff_id: '',
+        procedure_id: '',
+        booking_date: '',
+        notes: '',
+    });
+
+    const [communicationFormData, setCommunicationFormData] = useState({
+        type: 'note' as 'email' | 'sms' | 'call' | 'note',
+        subject: '',
+        content: '',
+    });
+
+    const [saving, setSaving] = useState(false);
+    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+
+    useEffect(() => {
+        loadData();
+    }, []);
+
+    const loadData = async () => {
+        try {
+            const PAGE_SIZE = 50;
+            const [allPatients, staffRes, proceduresRes] = await Promise.all([
+                adminApi.fetchAllPages<Patient>((page) =>
+                    adminApi.getPatients({ activeOnly: false, page, limit: PAGE_SIZE })
+                ),
+                adminApi.getStaff(false),
+                adminApi.getProcedures({ activeOnly: true }),
+            ]);
+            setPatients(allPatients);
+            setStaff(staffRes.data || []);
+            setProcedures(proceduresRes.data || []);
+        } catch (error) {
+            console.error('Failed to load data:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleEdit = (patient: Patient) => {
+        setEditingPatient(patient);
+        setFormData({
+            first_name: patient.first_name,
+            last_name: patient.last_name,
+            email: patient.email || '',
+            phone: patient.phone || '',
+            date_of_birth: patient.date_of_birth || '',
+            pesel: patient.pesel || '',
+            address: patient.address || '',
+            notes: patient.notes || '',
+        });
+        setShowForm(true);
+    };
+
+    const handleNew = () => {
+        setEditingPatient(null);
+        setFormData({
+            first_name: '',
+            last_name: '',
+            email: '',
+            phone: '',
+            date_of_birth: '',
+            pesel: '',
+            address: '',
+            notes: '',
+        });
+        setShowForm(true);
+    };
+
+    const handleViewDetails = async (patient: Patient) => {
+        setSelectedPatient(patient);
+        setActiveTab('bookings');
+        try {
+            const [bookingsRes, communicationsRes] = await Promise.all([
+                adminApi.getPatientBookings(patient.id),
+                adminApi.getPatientCommunications(patient.id),
+            ]);
+            setPatientBookings(bookingsRes.data || []);
+            setPatientCommunications(communicationsRes.data || []);
+            setShowDetails(true);
+        } catch (error) {
+            console.error('Failed to load patient details:', error);
+        }
+    };
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setSaving(true);
+
+        try {
+            if (editingPatient) {
+                await adminApi.updatePatient(editingPatient.id, formData);
+            } else {
+                await adminApi.createPatient(formData);
+            }
+
+            setShowForm(false);
+            loadData();
+            setSaveStatus({ type: 'success', message: editingPatient ? 'Pacjent zaktualizowany' : 'Pacjent utworzony' });
+            setTimeout(() => setSaveStatus(null), 4000);
+        } catch (error) {
+            console.error('Failed to save patient:', error);
+            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać pacjenta' });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleDelete = async (id: number) => {
+        if (!confirm('Czy na pewno chcesz usunąć tego pacjenta? Ta operacja jest nieodwracalna.'))
+            return;
+
+        try {
+            await adminApi.deletePatient(id);
+            loadData();
+            setSaveStatus({ type: 'success', message: 'Pacjent usunięty' });
+            setTimeout(() => setSaveStatus(null), 4000);
+        } catch (error) {
+            console.error('Failed to delete patient:', error);
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć pacjenta' });
+        }
+    };
+
+    const handleCreateBooking = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedPatient) return;
+        setSaving(true);
+
+        try {
+            await adminApi.createPatientBooking(selectedPatient.id, {
+                staff_id: bookingFormData.staff_id ? parseInt(bookingFormData.staff_id) : undefined,
+                procedure_id: bookingFormData.procedure_id
+                    ? parseInt(bookingFormData.procedure_id)
+                    : undefined,
+                booking_date: bookingFormData.booking_date,
+                notes: bookingFormData.notes || undefined,
+            });
+
+            const bookingsRes = await adminApi.getPatientBookings(selectedPatient.id);
+            setPatientBookings(bookingsRes.data || []);
+            setShowBookingForm(false);
+            setBookingFormData({ staff_id: '', procedure_id: '', booking_date: '', notes: '' });
+        } catch (error) {
+            console.error('Failed to create booking:', error);
+            alert('Nie udało się utworzyć rezerwacji');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleUpdateBookingStatus = async (bookingId: number, status: string) => {
+        if (!selectedPatient) return;
+
+        try {
+            await adminApi.updatePatientBooking(selectedPatient.id, bookingId, { status });
+            const bookingsRes = await adminApi.getPatientBookings(selectedPatient.id);
+            setPatientBookings(bookingsRes.data || []);
+        } catch (error) {
+            console.error('Failed to update booking:', error);
+        }
+    };
+
+    const handleAddCommunication = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedPatient) return;
+        setSaving(true);
+
+        try {
+            await adminApi.addPatientCommunication(selectedPatient.id, communicationFormData);
+
+            const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
+            setPatientCommunications(communicationsRes.data || []);
+            setShowCommunicationForm(false);
+            setCommunicationFormData({ type: 'note', subject: '', content: '' });
+        } catch (error) {
+            console.error('Failed to add communication:', error);
+            alert('Nie udało się dodać wpisu');
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    const handleSendSms = async () => {
+        if (!selectedPatient?.phone) {
+            alert('Pacjent nie ma numeru telefonu');
+            return;
+        }
+
+        const message = prompt('Wpisz treść wiadomości SMS:');
+        if (!message) return;
+
+        try {
+            await adminApi.sendPatientSms(selectedPatient.id, message);
+            alert('SMS został zalogowany (integracja w toku)');
+            const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
+            setPatientCommunications(communicationsRes.data || []);
+        } catch (error) {
+            console.error('Failed to send SMS:', error);
+            alert('Nie udało się wysłać SMS');
+        }
+    };
+
+    const handleSendEmail = async () => {
+        if (!selectedPatient?.email) {
+            alert('Pacjent nie ma adresu email');
+            return;
+        }
+
+        const subject = prompt('Temat wiadomości:');
+        if (!subject) return;
+        const message = prompt('Treść wiadomości:');
+        if (!message) return;
+
+        try {
+            await adminApi.sendPatientEmail(selectedPatient.id, subject, message);
+            alert('Email został zalogowany (integracja w toku)');
+            const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
+            setPatientCommunications(communicationsRes.data || []);
+        } catch (error) {
+            console.error('Failed to send email:', error);
+            alert('Nie udało się wysłać email');
+        }
+    };
+
+    const filteredPatients = patients.filter((p) => {
+        if (!searchQuery) return true;
+        const query = searchQuery.toLowerCase();
+        return (
+            p.first_name.toLowerCase().includes(query) ||
+            p.last_name.toLowerCase().includes(query) ||
+            p.email?.toLowerCase().includes(query) ||
+            p.phone?.includes(query)
+        );
+    });
+
+    const getStatusColor = (status: string) => {
+        switch (status) {
+            case 'confirmed':
+                return 'bg-green-100 text-green-700';
+            case 'completed':
+                return 'bg-blue-100 text-blue-700';
+            case 'cancelled':
+                return 'bg-red-100 text-red-700';
+            case 'no-show':
+                return 'bg-orange-100 text-orange-700';
+            default:
+                return 'bg-yellow-100 text-yellow-700';
+        }
+    };
+
+    const getStatusLabel = (status: string) => {
+        switch (status) {
+            case 'pending':
+                return 'Oczekująca';
+            case 'confirmed':
+                return 'Potwierdzona';
+            case 'completed':
+                return 'Zakończona';
+            case 'cancelled':
+                return 'Anulowana';
+            case 'no-show':
+                return 'Nieobecność';
+            default:
+                return status;
+        }
+    };
+
+    const getCommunicationIcon = (type: string) => {
+        switch (type) {
+            case 'email':
+                return <Mail size={16} className="text-blue-500" />;
+            case 'sms':
+                return <Phone size={16} className="text-green-500" />;
+            case 'call':
+                return <Phone size={16} className="text-purple-500" />;
+            default:
+                return <FileText size={16} className="text-gray-500" />;
+        }
+    };
+
+    if (loading) {
+        return (
+            <div className="flex justify-center py-12">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+            </div>
+        );
+    }
+
+    return (
+        <div>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    Zarządzanie pacjentami
+                </h2>
+                <button
+                    onClick={handleNew}
+                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
+                >
+                    <Plus size={18} /> Dodaj pacjenta
+                </button>
+            </div>
+
+            {/* Search */}
+            <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
+                <div className="relative">
+                    <Search
+                        size={18}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    />
+                    <input
+                        type="text"
+                        placeholder="Szukaj pacjenta (imię, nazwisko, email, telefon)..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                </div>
+            </div>
+
+            {/* Patients List - Mobile Cards */}
+            <div className="lg:hidden space-y-3">
+                {filteredPatients.map((patient) => (
+                    <div key={patient.id} className="bg-white rounded-xl shadow-sm p-4">
+                        <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold flex-shrink-0">
+                                {patient.first_name.charAt(0)}
+                                {patient.last_name.charAt(0)}
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <div className="font-medium text-gray-900">
+                                    {patient.first_name} {patient.last_name}
+                                </div>
+                                {patient.phone && (
+                                    <div className="flex items-center gap-1 text-sm text-gray-600 mt-1">
+                                        <Phone size={14} /> {patient.phone}
+                                    </div>
+                                )}
+                                {patient.email && (
+                                    <div className="flex items-center gap-1 text-xs text-gray-500 truncate">
+                                        <Mail size={12} /> {patient.email}
+                                    </div>
+                                )}
+                            </div>
+                            <span
+                                className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${patient.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                            >
+                                {patient.is_active ? 'Aktywny' : 'Nieaktywny'}
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-3 pt-3 border-t">
+                            <button
+                                onClick={() => handleViewDetails(patient)}
+                                className="flex-1 flex items-center justify-center gap-1 p-2 text-blue-600 bg-blue-50 rounded-lg text-sm"
+                            >
+                                <User size={16} /> Szczegóły
+                            </button>
+                            <button
+                                onClick={() => handleEdit(patient)}
+                                className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg"
+                            >
+                                <Edit2 size={18} />
+                            </button>
+                            <button
+                                onClick={() => handleDelete(patient.id)}
+                                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
+                            >
+                                <Trash2 size={18} />
+                            </button>
+                        </div>
+                    </div>
+                ))}
+                {filteredPatients.length === 0 && (
+                    <div className="text-center py-12 text-gray-500 bg-white rounded-xl shadow-sm">
+                        {searchQuery ? 'Brak wyników' : 'Brak pacjentów'}
+                    </div>
+                )}
+            </div>
+
+            {/* Patients List - Desktop Table */}
+            <div className="hidden lg:block bg-white rounded-xl shadow-sm overflow-hidden">
+                <table className="w-full">
+                    <thead className="bg-gray-50">
+                        <tr>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                                Pacjent
+                            </th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                                Kontakt
+                            </th>
+                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                                Data urodzenia
+                            </th>
+                            <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">
+                                Status
+                            </th>
+                            <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">
+                                Akcje
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                        {filteredPatients.map((patient) => (
+                            <tr key={patient.id} className="hover:bg-gray-50">
+                                <td className="px-4 py-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold">
+                                            {patient.first_name.charAt(0)}
+                                            {patient.last_name.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <span className="font-medium text-gray-900">
+                                                {patient.first_name} {patient.last_name}
+                                            </span>
+                                            {patient.pesel && (
+                                                <span className="text-xs text-gray-500 block">
+                                                    PESEL: {patient.pesel}
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td className="px-4 py-3">
+                                    <div className="text-sm">
+                                        {patient.phone && (
+                                            <div className="flex items-center gap-1 text-gray-600">
+                                                <Phone size={14} /> {patient.phone}
+                                            </div>
+                                        )}
+                                        {patient.email && (
+                                            <div className="flex items-center gap-1 text-gray-500 text-xs">
+                                                <Mail size={12} /> {patient.email}
+                                            </div>
+                                        )}
+                                    </div>
+                                </td>
+                                <td className="px-4 py-3 text-sm text-gray-600">
+                                    {patient.date_of_birth
+                                        ? new Date(patient.date_of_birth).toLocaleDateString(
+                                              'pl-PL'
+                                          )
+                                        : '-'}
+                                </td>
+                                <td className="px-4 py-3 text-center">
+                                    <span
+                                        className={`px-2 py-1 text-xs rounded-full ${patient.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                                    >
+                                        {patient.is_active ? 'Aktywny' : 'Nieaktywny'}
+                                    </span>
+                                </td>
+                                <td className="px-4 py-3">
+                                    <div className="flex items-center justify-end gap-1">
+                                        <button
+                                            onClick={() => handleViewDetails(patient)}
+                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                            title="Szczegóły"
+                                        >
+                                            <User size={18} />
+                                        </button>
+                                        <button
+                                            onClick={() => handleEdit(patient)}
+                                            className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                            title="Edytuj"
+                                        >
+                                            <Edit2 size={18} />
+                                        </button>
+                                        <button
+                                            onClick={() => handleDelete(patient.id)}
+                                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                            title="Usuń"
+                                        >
+                                            <Trash2 size={18} />
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+
+                {filteredPatients.length === 0 && (
+                    <div className="text-center py-12 text-gray-500">
+                        {searchQuery
+                            ? 'Brak wyników dla podanego wyszukiwania'
+                            : 'Brak pacjentów. Kliknij "Dodaj pacjenta" aby dodać pierwszego.'}
+                    </div>
+                )}
+            </div>
+
+            <SaveStatusBar
+                hasChanges={false}
+                saving={saving}
+                onSave={() => {}}
+                successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
+                errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}
+            />
+
+            {/* Patient Form Modal */}
+            {showForm && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
+                            <h3 className="text-xl font-bold">
+                                {editingPatient ? 'Edytuj pacjenta' : 'Nowy pacjent'}
+                            </h3>
+                            <button
+                                onClick={() => setShowForm(false)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Imię *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.first_name}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, first_name: e.target.value })
+                                        }
+                                        required
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Nazwisko *
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.last_name}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, last_name: e.target.value })
+                                        }
+                                        required
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Email
+                                    </label>
+                                    <input
+                                        type="email"
+                                        value={formData.email}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, email: e.target.value })
+                                        }
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Telefon
+                                    </label>
+                                    <input
+                                        type="tel"
+                                        value={formData.phone}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, phone: e.target.value })
+                                        }
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        Data urodzenia
+                                    </label>
+                                    <input
+                                        type="date"
+                                        value={formData.date_of_birth}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                date_of_birth: e.target.value,
+                                            })
+                                        }
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        PESEL
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.pesel}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, pesel: e.target.value })
+                                        }
+                                        maxLength={11}
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Adres
+                                </label>
+                                <textarea
+                                    value={formData.address}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, address: e.target.value })
+                                    }
+                                    rows={2}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Notatki
+                                </label>
+                                <textarea
+                                    value={formData.notes}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, notes: e.target.value })
+                                    }
+                                    rows={3}
+                                    placeholder="Dodatkowe informacje o pacjencie..."
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-3 pt-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowForm(false)}
+                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    Anuluj
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                >
+                                    <Save size={18} />
+                                    {saving ? 'Zapisywanie...' : 'Zapisz'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Patient Details Modal */}
+            {showDetails && selectedPatient && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+                        <div className="p-6 border-b flex justify-between items-center">
+                            <div className="flex items-center gap-4">
+                                <div className="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-xl font-bold">
+                                    {selectedPatient.first_name.charAt(0)}
+                                    {selectedPatient.last_name.charAt(0)}
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-bold">
+                                        {selectedPatient.first_name} {selectedPatient.last_name}
+                                    </h3>
+                                    <div className="flex items-center gap-4 text-sm text-gray-500">
+                                        {selectedPatient.phone && (
+                                            <span className="flex items-center gap-1">
+                                                <Phone size={14} /> {selectedPatient.phone}
+                                            </span>
+                                        )}
+                                        {selectedPatient.email && (
+                                            <span className="flex items-center gap-1">
+                                                <Mail size={14} /> {selectedPatient.email}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={handleSendSms}
+                                    className="flex items-center gap-1 px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm"
+                                >
+                                    <Phone size={16} /> SMS
+                                </button>
+                                <button
+                                    onClick={handleSendEmail}
+                                    className="flex items-center gap-1 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm"
+                                >
+                                    <Mail size={16} /> Email
+                                </button>
+                                <button
+                                    onClick={() => setShowDetails(false)}
+                                    className="p-2 hover:bg-gray-100 rounded-lg"
+                                >
+                                    <X size={20} />
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="border-b flex">
+                            <button
+                                onClick={() => setActiveTab('bookings')}
+                                className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'bookings' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-500 hover:text-gray-700'}`}
+                            >
+                                <Calendar size={16} className="inline mr-2" />
+                                Rezerwacje ({patientBookings.length})
+                            </button>
+                            <button
+                                onClick={() => setActiveTab('communications')}
+                                className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'communications' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-500 hover:text-gray-700'}`}
+                            >
+                                <MessageSquare size={16} className="inline mr-2" />
+                                Komunikacja ({patientCommunications.length})
+                            </button>
+                        </div>
+
+                        {/* Tab Content */}
+                        <div className="flex-1 overflow-y-auto p-6">
+                            {activeTab === 'bookings' && (
+                                <div>
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h4 className="font-semibold text-gray-800">
+                                            Historia rezerwacji
+                                        </h4>
+                                        <button
+                                            onClick={() => setShowBookingForm(true)}
+                                            className="flex items-center gap-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
+                                        >
+                                            <Plus size={16} /> Nowa rezerwacja
+                                        </button>
+                                    </div>
+
+                                    {patientBookings.length === 0 ? (
+                                        <p className="text-center py-8 text-gray-500">
+                                            Brak rezerwacji
+                                        </p>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {patientBookings.map((booking) => (
+                                                <div
+                                                    key={booking.id}
+                                                    className="bg-gray-50 rounded-lg p-4 flex items-center justify-between"
+                                                >
+                                                    <div>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="font-medium">
+                                                                {booking.procedure_name ||
+                                                                    'Konsultacja'}
+                                                            </span>
+                                                            <span
+                                                                className={`px-2 py-0.5 text-xs rounded-full ${getStatusColor(booking.status)}`}
+                                                            >
+                                                                {getStatusLabel(booking.status)}
+                                                            </span>
+                                                        </div>
+                                                        <div className="text-sm text-gray-500 mt-1">
+                                                            <span className="flex items-center gap-1">
+                                                                <Clock size={14} />
+                                                                {new Date(
+                                                                    booking.booking_date
+                                                                ).toLocaleDateString('pl-PL', {
+                                                                    weekday: 'long',
+                                                                    day: 'numeric',
+                                                                    month: 'long',
+                                                                    year: 'numeric',
+                                                                })}
+                                                            </span>
+                                                            {booking.staff_name && (
+                                                                <span className="ml-4">
+                                                                    Lekarz: {booking.staff_name}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {booking.notes && (
+                                                            <p className="text-sm text-gray-600 mt-1">
+                                                                {booking.notes}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        <select
+                                                            value={booking.status}
+                                                            onChange={(e) =>
+                                                                handleUpdateBookingStatus(
+                                                                    booking.id,
+                                                                    e.target.value
+                                                                )
+                                                            }
+                                                            className="text-sm border rounded-lg px-2 py-1 focus:ring-2 focus:ring-purple-500"
+                                                        >
+                                                            <option value="pending">
+                                                                Oczekująca
+                                                            </option>
+                                                            <option value="confirmed">
+                                                                Potwierdzona
+                                                            </option>
+                                                            <option value="completed">
+                                                                Zakończona
+                                                            </option>
+                                                            <option value="cancelled">
+                                                                Anulowana
+                                                            </option>
+                                                            <option value="no-show">
+                                                                Nieobecność
+                                                            </option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+
+                            {activeTab === 'communications' && (
+                                <div>
+                                    <div className="flex justify-between items-center mb-4">
+                                        <h4 className="font-semibold text-gray-800">
+                                            Historia komunikacji
+                                        </h4>
+                                        <button
+                                            onClick={() => setShowCommunicationForm(true)}
+                                            className="flex items-center gap-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
+                                        >
+                                            <Plus size={16} /> Dodaj wpis
+                                        </button>
+                                    </div>
+
+                                    {patientCommunications.length === 0 ? (
+                                        <p className="text-center py-8 text-gray-500">
+                                            Brak wpisów komunikacji
+                                        </p>
+                                    ) : (
+                                        <div className="space-y-3">
+                                            {patientCommunications.map((comm) => (
+                                                <div
+                                                    key={comm.id}
+                                                    className="bg-gray-50 rounded-lg p-4"
+                                                >
+                                                    <div className="flex items-center gap-2 mb-2">
+                                                        {getCommunicationIcon(comm.type)}
+                                                        <span className="font-medium capitalize">
+                                                            {comm.type}
+                                                        </span>
+                                                        {comm.subject && (
+                                                            <span className="text-gray-500">
+                                                                - {comm.subject}
+                                                            </span>
+                                                        )}
+                                                        <span className="text-xs text-gray-400 ml-auto">
+                                                            {new Date(
+                                                                comm.sent_at
+                                                            ).toLocaleDateString('pl-PL', {
+                                                                day: 'numeric',
+                                                                month: 'short',
+                                                                hour: '2-digit',
+                                                                minute: '2-digit',
+                                                            })}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-sm text-gray-700">
+                                                        {comm.content}
+                                                    </p>
+                                                    {comm.sent_by_name && (
+                                                        <p className="text-xs text-gray-400 mt-2">
+                                                            przez {comm.sent_by_name}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* New Booking Form Modal */}
+            {showBookingForm && selectedPatient && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+                        <div className="p-6 border-b flex justify-between items-center">
+                            <h3 className="text-lg font-bold">Nowa rezerwacja</h3>
+                            <button
+                                onClick={() => setShowBookingForm(false)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleCreateBooking} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Zabieg
+                                </label>
+                                <select
+                                    value={bookingFormData.procedure_id}
+                                    onChange={(e) =>
+                                        setBookingFormData({
+                                            ...bookingFormData,
+                                            procedure_id: e.target.value,
+                                        })
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                >
+                                    <option value="">Wybierz zabieg...</option>
+                                    {procedures.map((p) => (
+                                        <option key={p.id} value={p.id}>
+                                            {p.name} ({p.price.toFixed(2)} PLN)
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Lekarz
+                                </label>
+                                <select
+                                    value={bookingFormData.staff_id}
+                                    onChange={(e) =>
+                                        setBookingFormData({
+                                            ...bookingFormData,
+                                            staff_id: e.target.value,
+                                        })
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                >
+                                    <option value="">Wybierz lekarza...</option>
+                                    {staff.map((s) => (
+                                        <option key={s.id} value={s.id}>
+                                            {s.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Data i godzina *
+                                </label>
+                                <input
+                                    type="datetime-local"
+                                    value={bookingFormData.booking_date}
+                                    onChange={(e) =>
+                                        setBookingFormData({
+                                            ...bookingFormData,
+                                            booking_date: e.target.value,
+                                        })
+                                    }
+                                    required
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Notatki
+                                </label>
+                                <textarea
+                                    value={bookingFormData.notes}
+                                    onChange={(e) =>
+                                        setBookingFormData({
+                                            ...bookingFormData,
+                                            notes: e.target.value,
+                                        })
+                                    }
+                                    rows={2}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-3 pt-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowBookingForm(false)}
+                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    Anuluj
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                >
+                                    <Save size={18} />
+                                    {saving ? 'Zapisywanie...' : 'Utwórz'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Communication Form Modal */}
+            {showCommunicationForm && selectedPatient && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+                        <div className="p-6 border-b flex justify-between items-center">
+                            <h3 className="text-lg font-bold">Dodaj wpis komunikacji</h3>
+                            <button
+                                onClick={() => setShowCommunicationForm(false)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleAddCommunication} className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Typ
+                                </label>
+                                <select
+                                    value={communicationFormData.type}
+                                    onChange={(e) =>
+                                        setCommunicationFormData({
+                                            ...communicationFormData,
+                                            type: e.target.value as
+                                                | 'email'
+                                                | 'sms'
+                                                | 'call'
+                                                | 'note',
+                                        })
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                >
+                                    <option value="note">Notatka</option>
+                                    <option value="call">Rozmowa telefoniczna</option>
+                                    <option value="email">Email</option>
+                                    <option value="sms">SMS</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Temat
+                                </label>
+                                <input
+                                    type="text"
+                                    value={communicationFormData.subject}
+                                    onChange={(e) =>
+                                        setCommunicationFormData({
+                                            ...communicationFormData,
+                                            subject: e.target.value,
+                                        })
+                                    }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Treść *
+                                </label>
+                                <textarea
+                                    value={communicationFormData.content}
+                                    onChange={(e) =>
+                                        setCommunicationFormData({
+                                            ...communicationFormData,
+                                            content: e.target.value,
+                                        })
+                                    }
+                                    required
+                                    rows={4}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-3 pt-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowCommunicationForm(false)}
+                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    Anuluj
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                >
+                                    <Send size={18} />
+                                    {saving ? 'Zapisywanie...' : 'Dodaj'}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

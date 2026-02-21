@@ -1,41 +1,51 @@
-'use client';
-
-import Link from 'next/link';
+/** NEXT.JS PREP: [Status: NEEDS_FIX] — 'use client' required
+ * BLOCKERS: Link (react-router-dom→next/link), useTranslation→useTranslations
+ */
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
-import { useTranslations, useLocale } from 'next-intl';
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { memo } from 'react';
+const logo = '/images/brand/logo.png';
 
-const navigationLinks = [
-    { href: '/nasze-centrum', labelKey: 'nav.about' },
-    { href: '/zabiegi', labelKey: 'nav.procedures' },
-    { href: '/dla-pacjentow', labelKey: 'nav.patients' },
-    { href: '/cennik', labelKey: 'nav.pricing' },
-    { href: '/kontakt', labelKey: 'nav.contact' },
-];
-
-export default function Footer() {
+const Footer = memo(() => {
     const t = useTranslations();
-    const locale = useLocale();
+
+    const navigationLinks = [
+        { to: '/nasze-centrum', labelKey: 'nav.about' },
+        { to: '/zabiegi', labelKey: 'nav.procedures' },
+        { to: '/dla-pacjentow', labelKey: 'nav.patients' },
+        { to: '/cennik', labelKey: 'nav.pricing' },
+        { to: '/kontakt', labelKey: 'nav.contact' },
+    ];
+
+    const popularProcedures = ['augmentation', 'liposuction', 'rhinoplasty', 'facelift'];
 
     return (
-        <footer className="bg-transparent border-none pt-6 pb-4 mt-auto relative z-10">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16">
+        <footer className="bg-transparent border-none pt-6 pb-4 mt-auto relative z-10 theme-footer">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                     {/* Brand */}
                     <div className="space-y-6">
-                        <Link href={`/${locale}`} className="flex items-center">
-                            <span className="text-2xl font-bold text-primary">
-                                Art Medical Center
-                            </span>
+                        <Link href="/" className="flex items-center">
+                            <img
+                                src={logo}
+                                alt="Art Medical Center"
+                                className="h-12 w-auto"
+                                width={160}
+                                height={48}
+                                loading="lazy"
+                                decoding="async"
+                            />
                         </Link>
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            {t('hero.description')}
+                            {t('footer.description')}
                         </p>
                         <div className="flex gap-4">
                             <a
                                 href="https://www.facebook.com/AmcArtMedicalCenter"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 hover:text-primary hover:scale-110 transition-all shadow-sm"
+                                className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm"
                             >
                                 <Facebook size={20} />
                             </a>
@@ -43,23 +53,23 @@ export default function Footer() {
                                 href="https://www.instagram.com/amcartmedicalcenter"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 hover:text-primary hover:scale-110 transition-all shadow-sm"
+                                className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm"
                             >
                                 <Instagram size={20} />
                             </a>
                         </div>
                     </div>
 
-                    {/* Navigation */}
+                    {/* Links */}
                     <div>
                         <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">
-                            Nawigacja
+                            {t('footer.navigationTitle')}
                         </h3>
                         <ul className="space-y-4">
                             {navigationLinks.map((item) => (
-                                <li key={item.href}>
+                                <li key={item.to}>
                                     <Link
-                                        href={`/${locale}${item.href}`}
+                                        href={item.to}
                                         className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
                                     >
                                         {t(item.labelKey)}
@@ -69,52 +79,83 @@ export default function Footer() {
                         </ul>
                     </div>
 
-                    {/* Contact */}
+                    {/* Procedures */}
                     <div>
                         <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">
-                            Kontakt
+                            {t('footer.proceduresTitle')}
                         </h3>
                         <ul className="space-y-4">
-                            <li className="flex items-start gap-3">
-                                <MapPin size={18} className="text-primary mt-0.5 flex-shrink-0" />
-                                <span className="text-slate-600 dark:text-slate-400">
-                                    Art Medical Center, Szczecin
-                                </span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                                <Phone size={18} className="text-primary mt-0.5 flex-shrink-0" />
-                                <span className="text-slate-600 dark:text-slate-400">
-                                    +48 91 820 20 20 / +48 797 702 401
-                                </span>
-                            </li>
-                            <li className="flex items-start gap-3">
-                                <Mail size={18} className="text-primary mt-0.5 flex-shrink-0" />
-                                <span className="text-slate-600 dark:text-slate-400">
-                                    amc@artmedicalcenter.eu
-                                </span>
-                            </li>
+                            {popularProcedures.map((key) => (
+                                <li key={key}>
+                                    <Link
+                                        href="/zabiegi"
+                                        className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
+                                    >
+                                        {t(`home.recommended.procedures.${key}.title`)}
+                                    </Link>
+                                </li>
+                            ))}
                         </ul>
                     </div>
 
-                    {/* Hours */}
+                    {/* Contact */}
                     <div>
                         <h3 className="text-slate-900 dark:text-white font-medium uppercase tracking-widest text-sm mb-8">
-                            Godziny otwarcia
+                            {t('footer.contactTitle')}
                         </h3>
-                        <ul className="space-y-4 text-slate-600 dark:text-slate-400">
-                            <li>Poniedziałek - Piątek: 8:00 - 18:00</li>
-                            <li>Sobota: 9:00 - 14:00</li>
-                            <li>Niedziela: Zamknięte</li>
+                        <ul className="space-y-6">
+                            <li className="flex items-start gap-4">
+                                <div className="text-primary mt-1">
+                                    <MapPin size={20} />
+                                </div>
+                                <span className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                                    {t('footer.address')}
+                                </span>
+                            </li>
+                            <li className="flex items-center gap-4">
+                                <div className="text-primary">
+                                    <Phone size={20} />
+                                </div>
+                                <span className="text-slate-600 dark:text-slate-400 font-medium">
+                                    {t('footer.phone')}
+                                </span>
+                            </li>
+                            <li className="flex items-center gap-4">
+                                <div className="text-primary">
+                                    <Mail size={20} />
+                                </div>
+                                <span className="text-slate-600 dark:text-slate-400 text-sm">
+                                    {t('footer.email')}
+                                </span>
+                            </li>
                         </ul>
                     </div>
                 </div>
 
-                <div className="border-t border-border/20 pt-6 text-center">
-                    <p className="text-sm text-slate-500">
-                        © {new Date().getFullYear()} Art Medical Center. Wszelkie prawa zastrzeżone.
+                <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p className="text-slate-500 dark:text-slate-500 text-sm">
+                        {t('footer.copyright', { year: new Date().getFullYear() })}
                     </p>
+                    <div className="flex gap-8">
+                        <a
+                            href="#"
+                            className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
+                        >
+                            {t('footer.privacyPolicy')}
+                        </a>
+                        <a
+                            href="#"
+                            className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
+                        >
+                            {t('footer.terms')}
+                        </a>
+                    </div>
                 </div>
             </div>
         </footer>
     );
-}
+});
+
+Footer.displayName = 'Footer';
+
+export default Footer;

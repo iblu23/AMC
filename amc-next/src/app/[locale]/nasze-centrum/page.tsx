@@ -2,82 +2,32 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { Metadata } from 'next';
 import { buildPageMetadata } from '@/lib/seo';
 
-export const revalidate = 86400;
+export const revalidate = 3600;
 
-interface Props {
-    params: Promise<{ locale: string }>;
-}
+interface Props { params: Promise<{ locale: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const { locale } = await params;
-    const t = await getTranslations({ locale });
-
-    return buildPageMetadata({
-        locale,
-        path: '/nasze-centrum',
-        title: t('seo.ourCenter.title'),
-        description: t('seo.ourCenter.description'),
-        keywords: t('seo.ourCenter.keywords'),
-    });
+  const { locale } = await params;
+  const t = await getTranslations({ locale });
+  return buildPageMetadata({ locale, path: 'nasze-centrum', title: t('seo.ourCenter.title'), description: t('seo.ourCenter.description') });
 }
 
 export default async function OurCenterPage({ params }: Props) {
-    const { locale } = await params;
-    setRequestLocale(locale);
-    const t = await getTranslations({ locale });
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations({ locale });
 
-    return (
-        <main className="relative z-10 py-20">
-            <div className="container mx-auto px-4">
-                <div className="text-center mb-16">
-                    <p className="text-sm uppercase tracking-[0.3em] text-primary/80 mb-4">
-                        {t('nav.about')}
-                    </p>
-                    <h1 className="text-4xl md:text-5xl font-semibold">{t('home.about.title')}</h1>
-                    <p className="text-muted-foreground mt-4 max-w-2xl mx-auto">
-                        {t('home.about.description')}
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 max-w-5xl mx-auto">
-                    <div className="space-y-6">
-                        <div className="panel-glass-hover rounded-2xl p-8 border border-border/30">
-                            <h3 className="text-xl font-semibold mb-3 text-primary">Nasza Misja</h3>
-                            <p className="text-muted-foreground">
-                                Art Medical Center to miejsce, gdzie luksus spotyka się z nauką.
-                                Naszą misją jest zapewnienie najwyższego standardu opieki medycznej
-                                w dziedzinie chirurgii plastycznej i medycyny estetycznej.
-                            </p>
-                        </div>
-                        <div className="panel-glass-hover rounded-2xl p-8 border border-border/30">
-                            <h3 className="text-xl font-semibold mb-3 text-primary">
-                                Doświadczenie
-                            </h3>
-                            <p className="text-muted-foreground">
-                                Nasz zespół składa się z doświadczonych specjalistów z wieloletnim
-                                doświadczeniem w chirurgii plastycznej, medycynie estetycznej i
-                                pokrewnych dziedzinach.
-                            </p>
-                        </div>
-                    </div>
-                    <div className="space-y-6">
-                        <div className="panel-glass-hover rounded-2xl p-8 border border-border/30">
-                            <h3 className="text-xl font-semibold mb-3 text-primary">Technologia</h3>
-                            <p className="text-muted-foreground">
-                                Korzystamy z najnowocześniejszego sprzętu i technologii, aby
-                                zapewnić bezpieczeństwo i najlepsze rezultaty dla naszych pacjentów.
-                            </p>
-                        </div>
-                        <div className="panel-glass-hover rounded-2xl p-8 border border-border/30">
-                            <h3 className="text-xl font-semibold mb-3 text-primary">Komfort</h3>
-                            <p className="text-muted-foreground">
-                                Nasze wnętrza zostały zaprojektowane z myślą o komforcie pacjentów,
-                                tworząc atmosferę spokoju i luksusu.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </main>
-    );
+  return (
+    <main className="relative z-10 py-20">
+      <div className="container mx-auto px-4 max-w-4xl">
+        <div className="text-center mb-16">
+          <h1 className="text-4xl md:text-5xl font-semibold mb-4">{t('seo.ourCenter.title')}</h1>
+          <p className="text-muted-foreground max-w-2xl mx-auto">{t('seo.ourCenter.description')}</p>
+        </div>
+        <div className="prose prose-lg max-w-none">
+          <p className="text-muted-foreground leading-relaxed mb-6">{t('ourCenter.intro.mission')}</p>
+        </div>
+      </div>
+    </main>
+  );
 }
