@@ -209,9 +209,10 @@ export default function StaffManager() {
         try {
             await adminApi.deleteStaff(id);
             loadStaff();
-        } catch (error) {
+        } catch (error: any) {
             console.error('Failed to delete staff:', error);
-            alert('Nie udało się usunąć');
+            const errorMessage = error?.message || 'Nie udało się usunąć';
+            alert(`Błąd usuwania: ${errorMessage}`);
         }
     };
 

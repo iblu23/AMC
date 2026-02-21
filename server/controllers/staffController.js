@@ -188,16 +188,46 @@ export const deleteStaff = async (req, res) => {
             return res.status(404).json({ success: false, error: 'Staff member not found' });
         }
 
-        // Delete associated image
+        // Clean up related records in correct order (respecting foreign keys)
+        // 1. Delete translations for this staff member
+        await db.query(
+            'DELETE FROM content_translations WHERE entity_type = $1 AND entity_id = $2',
+            ['staff', req.params.id]
+        );
+
+        // 2. Delete profiles_media for this staff member
+        await db.query('DELETE FROM profiles_media WHERE entity_type = $1 AND entity_id = $2', [
+            'staff',
+            req.params.id,
+        ]);
+
+        // 3. Delete staff_calendar (has ON DELETE CASCADE but being explicit)
+        await db.query('DELETE FROM staff_calendar WHERE staff_id = $1', [req.params.id]);
+
+        // 4. Delete staff_blocked_times (has ON DELETE CASCADE but being explicit)
+        await db.query('DELETE FROM staff_blocked_times WHERE staff_id = $1', [req.params.id]);
+
+        // 5. Delete staff_procedures links
+        await db.query('DELETE FROM staff_procedures WHERE staff_id = $1', [req.params.id]);
+
+        // 6. Set author_id to NULL for news articles by this staff member
+        await db.query('UPDATE news SET author_id = NULL WHERE author_id = $1', [req.params.id]);
+
+        // 7. Delete associated image file
         if (existing.image_url) {
             await removeFile(existing.image_url);
         }
 
+        // 8. Finally delete the staff member
         await db.query('DELETE FROM staff WHERE id = $1', [req.params.id]);
+
         res.json({ success: true, message: 'Staff member deleted successfully' });
     } catch (error) {
         console.error('Error deleting staff member:', error);
-        res.status(500).json({ success: false, error: 'Failed to delete staff member' });
+        res.status(500).json({
+            success: false,
+            error: 'Failed to delete staff member: ' + error.message,
+        });
     }
 };
 
