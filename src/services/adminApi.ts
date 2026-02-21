@@ -511,8 +511,9 @@ class AdminApiService {
         if (!response.ok) {
             if (response.status === 401) {
                 this.clearToken();
+                throw new Error(`401 Unauthorized: ${data.error || 'Authentication required'}`);
             }
-            throw new Error(data.error || 'Request failed');
+            throw new Error(`${response.status} ${data.error || 'Request failed'}`);
         }
 
         return data;

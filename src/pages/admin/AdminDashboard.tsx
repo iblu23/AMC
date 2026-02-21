@@ -209,8 +209,19 @@ export default function AdminDashboard() {
                 upcomingToday: [],
                 bookingsByCategory: [],
             });
-            // Don't redirect, allow user to see error and retry
-            alert('Failed to load dashboard data. Backend may be unavailable.');
+
+            // Provide specific error message based on error type
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+            if (errorMessage.includes('401') || errorMessage.includes('Unauthorized')) {
+                alert('Session expired. Please log in again.');
+                adminApi.clearToken();
+                window.location.href = '/admin/login';
+            } else {
+                alert(
+                    'Failed to load dashboard data. Backend may be unavailable.\n\nError: ' +
+                        errorMessage
+                );
+            }
         } finally {
             setLoading(false);
         }
