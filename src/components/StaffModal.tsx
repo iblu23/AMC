@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { X, Award } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { RotatingImages } from './RotatingImages';
+import { CertificationsModal } from './CertificationsModal';
 
 export interface StaffMember {
     name: string;
@@ -11,6 +12,7 @@ export interface StaffMember {
     image?: string;
     bio?: string;
     isArturSliwinski?: boolean;
+    id?: number;
 }
 
 interface StaffModalProps {
@@ -21,16 +23,31 @@ interface StaffModalProps {
 export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
+    const [showCertifications, setShowCertifications] = useState(false);
+    const [rotatingImages, setRotatingImages] = useState<string[]>([]);
 
-    // Artur Śliwiński's rotating images
-    const arturImages = [
-        '/portrait rotation images/artur sliwinski2.jpg',
-        '/portrait rotation images/artursliwinski3.jpg',
-        '/portrait rotation images/artursliwinski4.jpg',
-        '/portrait rotation images/artursliwinski5.jpg',
-        '/portrait rotation images/artursliwinski7.jpg',
-        '/portrait rotation images/artursliwinski36.jpg',
-    ];
+    // Load rotating images from profiles_media (desc photos) if staff has ID
+    useEffect(() => {
+        const loadRotatingImages = async () => {
+            if (!selectedItem?.id) return;
+
+            try {
+                const response = await fetch(`/api/profiles-media/staff/${selectedItem.id}`);
+                const data = await response.json();
+
+                if (data.success && data.data?.descPhotos) {
+                    const imageUrls = data.data.descPhotos
+                        .sort((a: any, b: any) => a.order_index - b.order_index)
+                        .map((photo: any) => photo.url);
+                    setRotatingImages(imageUrls);
+                }
+            } catch (error) {
+                console.error('Failed to load rotating images:', error);
+            }
+        };
+
+        loadRotatingImages();
+    }, [selectedItem?.id]);
 
     useEffect(() => {
         setMounted(true);
@@ -77,11 +94,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
                         <div className="h-1 w-20 bg-primary/40 rounded-full mb-6" />
 
-                        {selectedItem.isArturSliwinski ? (
+                        {rotatingImages.length > 0 ? (
                             <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 w-full max-w-2xl mx-auto bg-slate-100 dark:bg-slate-800">
                                 <div className="aspect-[4/3] relative">
                                     <RotatingImages
-                                        images={arturImages}
+                                        images={rotatingImages}
                                         alt={selectedItem.name}
                                         interval={3000}
                                         className="object-cover"
@@ -110,10 +127,19 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                             </div>
                         </div>
 
-                        <div className="mt-8 flex justify-end">
+                        <div className="mt-8 flex justify-between items-center gap-4">
+                            {selectedItem.id && (
+                                <button
+                                    onClick={() => setShowCertifications(true)}
+                                    className="flex items-center gap-2 px-6 py-3 bg-accent/80 text-accent-foreground rounded-full font-normal hover:bg-accent transition-all border border-accent/10"
+                                >
+                                    <Award className="w-5 h-5" />
+                                    {t('staff.viewCertifications', 'View Certifications')}
+                                </button>
+                            )}
                             <button
                                 onClick={onClose}
-                                className="px-8 py-3 bg-primary/80 text-white rounded-full font-normal hover:bg-primary transition-all border border-primary/10"
+                                className="px-8 py-3 bg-primary/80 text-white rounded-full font-normal hover:bg-primary transition-all border border-primary/10 ml-auto"
                             >
                                 {t('buttons.close')}
                             </button>
@@ -121,6 +147,16 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     </div>
                 </motion.div>
             </div>
+
+            {/* Certifications Modal */}
+            {selectedItem.id && (
+                <CertificationsModal
+                    staffId={selectedItem.id}
+                    staffName={selectedItem.name}
+                    isOpen={showCertifications}
+                    onClose={() => setShowCertifications(false)}
+                />
+            )}
         </AnimatePresence>,
         document.body
     );

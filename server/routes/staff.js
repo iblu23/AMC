@@ -2,6 +2,7 @@ import express from 'express';
 import * as staffController from '../controllers/staffController.js';
 import { upload } from '../middleware/upload.js';
 import { authMiddleware, grant, PERMISSIONS, enforceAuth } from '../middleware/auth.js';
+import staffCertificationsRoutes from './staffCertifications.js';
 
 const router = express.Router();
 const authorizeCreateStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
@@ -11,6 +12,9 @@ const authorizeUpdateCalendar = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)
 const authorizeManageBlockedTimes = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
 const authorizeDeleteStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
 const authorizeReorderStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
+
+// Mount certifications sub-routes
+router.use('/:staffId/certifications', staffCertificationsRoutes);
 
 // GET /api/staff - Get all staff members
 router.get('/', staffController.getAllStaff);

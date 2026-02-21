@@ -5,6 +5,7 @@ import StaffCalendarModal from '../../components/admin/StaffCalendarModal';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import ProfilesMediaUploader from '../../components/admin/ProfilesMediaUploader';
+import { StaffCertificationsManager } from '../../components/admin/StaffCertificationsManager';
 import {
     DndContext,
     closestCenter,
@@ -472,6 +473,16 @@ export default function StaffManager() {
                                     bio: formData.bio,
                                 }}
                             />
+
+                            {/* Certifications Manager */}
+                            {editingStaff?.id && (
+                                <div className="border-t pt-6">
+                                    <StaffCertificationsManager
+                                        staffId={editingStaff.id}
+                                        staffName={editingStaff.name}
+                                    />
+                                </div>
+                            )}
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">

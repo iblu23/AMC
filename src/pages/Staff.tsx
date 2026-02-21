@@ -11,6 +11,7 @@ import { DOCTORS } from '../lib/seoConfig';
 import { buildPhysicianSchema, buildMedicalClinicSchema } from '../lib/medicalSchema';
 
 interface StaffMember {
+    id?: number;
     name: string;
     role: string;
     image: string;
@@ -58,6 +59,7 @@ const StaffPage = () => {
             .filter((member) => member.is_active)
             .sort((a, b) => a.order_index - b.order_index)
             .map((member) => ({
+                id: member.id,
                 name: member.name,
                 role: member.title + (member.specialization ? ` - ${member.specialization}` : ''),
                 image: member.image_url || '/team/artursliwinski.jpg',

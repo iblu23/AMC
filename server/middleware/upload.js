@@ -240,6 +240,7 @@ if (!useR2Storage) {
         'gallery-sections/our_center',
         'section-backgrounds',
         'specialties',
+        'certifications',
     ];
     directories.forEach((dir) => {
         const dirPath = path.join(uploadDir, dir);

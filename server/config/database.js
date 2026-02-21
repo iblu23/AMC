@@ -508,6 +508,35 @@ export async function initializeDatabase() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         UNIQUE(source, external_id)
       );
+
+      -- Staff certifications table (separate from profiles_media)
+      CREATE TABLE IF NOT EXISTS staff_certifications (
+        id SERIAL PRIMARY KEY,
+        staff_id INTEGER NOT NULL REFERENCES staff(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        institution TEXT,
+        year INTEGER,
+        order_index INTEGER DEFAULT 0,
+        is_active INTEGER DEFAULT 1,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+
+      -- Certification photos table (isolated storage, NOT shared with gallery/profiles)
+      CREATE TABLE IF NOT EXISTS certification_photos (
+        id SERIAL PRIMARY KEY,
+        certification_id INTEGER NOT NULL REFERENCES staff_certifications(id) ON DELETE CASCADE,
+        filename TEXT NOT NULL,
+        original_name TEXT NOT NULL,
+        url TEXT NOT NULL,
+        alt_text TEXT,
+        order_index INTEGER DEFAULT 0,
+        size INTEGER,
+        mime_type TEXT,
+        width INTEGER,
+        height INTEGER,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
     `);
 
         // Create indexes (separate statements for PostgreSQL)
@@ -554,6 +583,10 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_testimonials_source ON testimonials(source)',
             'CREATE INDEX IF NOT EXISTS idx_testimonials_order ON testimonials(order_index)',
             'CREATE INDEX IF NOT EXISTS idx_testimonials_external ON testimonials(source, external_id)',
+            'CREATE INDEX IF NOT EXISTS idx_staff_certifications_staff ON staff_certifications(staff_id)',
+            'CREATE INDEX IF NOT EXISTS idx_staff_certifications_order ON staff_certifications(staff_id, order_index)',
+            'CREATE INDEX IF NOT EXISTS idx_certification_photos_cert ON certification_photos(certification_id)',
+            'CREATE INDEX IF NOT EXISTS idx_certification_photos_order ON certification_photos(certification_id, order_index)',
         ];
 
         for (const idx of indexes) {
