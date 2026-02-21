@@ -19,6 +19,15 @@ function validatePassword(password) {
  * POST /api/auth/login
  */
 export const login = async (req, res) => {
+    // Defensive: ensure JWT is configured before processing
+    if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+        console.error('Login attempted but JWT_SECRET not configured');
+        return res.status(500).json({
+            success: false,
+            error: 'Server configuration error: JWT_SECRET not set',
+        });
+    }
+
     try {
         const { email, password } = req.body;
 
@@ -28,10 +37,22 @@ export const login = async (req, res) => {
                 .json({ success: false, error: 'Email and password are required' });
         }
 
-        const { rows } = await db.query(
-            'SELECT * FROM admin_users WHERE email = $1 AND is_active = 1',
-            [email]
-        );
+        let rows;
+        try {
+            const result = await db.query(
+                'SELECT * FROM admin_users WHERE email = $1 AND is_active = 1',
+                [email]
+            );
+            rows = result.rows;
+        } catch (dbError) {
+            console.error('Database query failed:', dbError.message);
+            return res.status(500).json({
+                success: false,
+                error: 'Database connection failed',
+                detail: process.env.NODE_ENV === 'production' ? undefined : dbError.message,
+            });
+        }
+
         const user = rows[0];
 
         if (!user) {
@@ -59,13 +80,11 @@ export const login = async (req, res) => {
         } catch (tokenError) {
             console.error('Token generation failed:', tokenError.message);
             console.error('JWT_SECRET defined:', !!process.env.JWT_SECRET);
-            return res
-                .status(500)
-                .json({
-                    success: false,
-                    error: 'Token generation failed',
-                    detail: tokenError.message,
-                });
+            return res.status(500).json({
+                success: false,
+                error: 'Token generation failed',
+                detail: tokenError.message,
+            });
         }
 
         res.json({
