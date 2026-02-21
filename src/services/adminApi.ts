@@ -952,6 +952,38 @@ class AdminApiService {
         return this.request<void>(`/procedures/${id}`, { method: 'DELETE' });
     }
 
+    async bulkDeleteProcedures(ids: number[]) {
+        return this.request<void>('/procedures/bulk', {
+            method: 'DELETE',
+            body: JSON.stringify({ ids }),
+        });
+    }
+
+    async deleteCategory(category: string, subcategory?: string) {
+        const url = subcategory
+            ? `/procedures/categories/${encodeURIComponent(category)}?subcategory=${encodeURIComponent(subcategory)}`
+            : `/procedures/categories/${encodeURIComponent(category)}`;
+        return this.request<void>(url, { method: 'DELETE' });
+    }
+
+    async uploadProcedureIcon(procedureId: number, file: File) {
+        const formData = new FormData();
+        formData.append('icon', file);
+        return this.request<{ icon_url: string }>(`/procedures/${procedureId}/upload-icon`, {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
+    async uploadProcedureCardPhoto(procedureId: number, file: File) {
+        const formData = new FormData();
+        formData.append('image', file);
+        return this.request<{ image_url: string }>(`/procedures/${procedureId}/upload-card-photo`, {
+            method: 'POST',
+            body: formData,
+        });
+    }
+
     /*
 ### 4. Full Procedure Editor (Admin)
 - **Drag-and-Drop**: Reorder steps easily.

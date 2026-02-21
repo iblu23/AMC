@@ -611,3 +611,172 @@ export const deleteProcedure = async (req, res) => {
         res.status(500).json({ success: false, error: 'Failed to delete procedure' });
     }
 };
+
+/**
+ * Bulk delete procedures (admin only)
+ * DELETE /api/procedures/bulk
+ */
+export const bulkDeleteProcedures = async (req, res) => {
+    try {
+        const { ids } = req.body;
+
+        if (!Array.isArray(ids) || ids.length === 0) {
+            return res.status(400).json({ success: false, error: 'IDs array is required' });
+        }
+
+        const { rows } = await db.query(
+            'SELECT id, image_url FROM procedures WHERE id = ANY($1::int[])',
+            [ids]
+        );
+
+        const client = await db.connect();
+        try {
+            await client.query('BEGIN');
+
+            for (const proc of rows) {
+                if (proc.image_url) {
+                    await removeFile(proc.image_url);
+                }
+            }
+
+            await client.query('DELETE FROM procedures WHERE id = ANY($1::int[])', [ids]);
+            await client.query('COMMIT');
+        } catch (txErr) {
+            await client.query('ROLLBACK');
+            throw txErr;
+        } finally {
+            client.release();
+        }
+
+        res.json({ success: true, message: `Deleted ${rows.length} procedures` });
+    } catch (error) {
+        console.error('Error bulk deleting procedures:', error);
+        res.status(500).json({ success: false, error: 'Failed to bulk delete procedures' });
+    }
+};
+
+/**
+ * Delete category (admin only)
+ * DELETE /api/procedures/categories/:category
+ */
+export const deleteCategory = async (req, res) => {
+    try {
+        const { category } = req.params;
+        const { subcategory } = req.query;
+
+        if (!category) {
+            return res.status(400).json({ success: false, error: 'Category is required' });
+        }
+
+        let whereClause = 'category = $1';
+        const params = [category];
+
+        if (subcategory) {
+            whereClause += ' AND subcategory = $2';
+            params.push(subcategory);
+        }
+
+        const { rows } = await db.query(
+            `SELECT id, image_url FROM procedures WHERE ${whereClause}`,
+            params
+        );
+
+        if (rows.length === 0) {
+            return res
+                .status(404)
+                .json({ success: false, error: 'No procedures found in this category' });
+        }
+
+        const client = await db.connect();
+        try {
+            await client.query('BEGIN');
+
+            for (const proc of rows) {
+                if (proc.image_url) {
+                    await removeFile(proc.image_url);
+                }
+            }
+
+            await client.query(`DELETE FROM procedures WHERE ${whereClause}`, params);
+            await client.query('COMMIT');
+        } catch (txErr) {
+            await client.query('ROLLBACK');
+            throw txErr;
+        } finally {
+            client.release();
+        }
+
+        res.json({ success: true, message: `Deleted ${rows.length} procedures from category` });
+    } catch (error) {
+        console.error('Error deleting category:', error);
+        res.status(500).json({ success: false, error: 'Failed to delete category' });
+    }
+};
+
+/**
+ * Upload procedure icon (admin only)
+ * POST /api/procedures/:id/upload-icon
+ */
+export const uploadIcon = async (req, res) => {
+    try {
+        const { rows } = await db.query('SELECT * FROM procedures WHERE id = $1', [req.params.id]);
+        const existing = rows[0];
+        if (!existing) {
+            return res.status(404).json({ success: false, error: 'Procedure not found' });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ success: false, error: 'No file uploaded' });
+        }
+
+        if (existing.icon_url) {
+            await removeFile(existing.icon_url);
+        }
+
+        const icon_url = (await persistFile(req.file, 'procedure-icons')).url;
+
+        await db.query(
+            'UPDATE procedures SET icon_url = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+            [icon_url, req.params.id]
+        );
+
+        res.json({ success: true, data: { icon_url } });
+    } catch (error) {
+        console.error('Error uploading icon:', error);
+        res.status(500).json({ success: false, error: 'Failed to upload icon' });
+    }
+};
+
+/**
+ * Upload procedure card photo (admin only)
+ * POST /api/procedures/:id/upload-card-photo
+ */
+export const uploadCardPhoto = async (req, res) => {
+    try {
+        const { rows } = await db.query('SELECT * FROM procedures WHERE id = $1', [req.params.id]);
+        const existing = rows[0];
+        if (!existing) {
+            return res.status(404).json({ success: false, error: 'Procedure not found' });
+        }
+
+        if (!req.file) {
+            return res.status(400).json({ success: false, error: 'No file uploaded' });
+        }
+
+        if (existing.image_url) {
+            await removeFile(existing.image_url);
+        }
+
+        const image_url = (await persistFile(req.file, 'procedures')).url;
+
+        await db.query(
+            'UPDATE procedures SET image_url = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+            [image_url, req.params.id]
+        );
+
+        res.json({ success: true, data: { image_url } });
+    } catch (error) {
+        console.error('Error uploading card photo:', error);
+        res.status(500).json({ success: false, error: 'Failed to upload card photo' });
+    }
+};

@@ -16,6 +16,9 @@ import {
     FileEdit,
     Image as ImageIcon,
     Layers,
+    CheckSquare,
+    Square,
+    FolderX,
 } from 'lucide-react';
 import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
@@ -56,8 +59,16 @@ export default function ProceduresManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
-    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
     const [selectedStaffIds, setSelectedStaffIds] = useState<number[]>([]);
+    const [selectedProcedureIds, setSelectedProcedureIds] = useState<number[]>([]);
+    const [showMediaUpload, setShowMediaUpload] = useState(false);
+    const [uploadingMedia, setUploadingMedia] = useState(false);
+    const [mediaUploadType, setMediaUploadType] = useState<'icon' | 'card'>('card');
+    const [mediaUploadProcedure, setMediaUploadProcedure] = useState<Procedure | null>(null);
 
     useEffect(() => {
         loadData();
@@ -181,7 +192,10 @@ export default function ProceduresManager() {
 
             setShowForm(false);
             loadData();
-            setSaveStatus({ type: 'success', message: editingProcedure ? 'Zabieg zaktualizowany' : 'Zabieg utworzony' });
+            setSaveStatus({
+                type: 'success',
+                message: editingProcedure ? 'Zabieg zaktualizowany' : 'Zabieg utworzony',
+            });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save procedure:', error);
@@ -203,6 +217,91 @@ export default function ProceduresManager() {
             console.error('Failed to delete procedure:', error);
             setSaveStatus({ type: 'error', message: 'Nie udało się usunąć zabiegu' });
         }
+    };
+
+    const handleBulkDelete = async () => {
+        if (selectedProcedureIds.length === 0) return;
+        if (!confirm(`Czy na pewno chcesz usunąć ${selectedProcedureIds.length} zabiegów?`)) return;
+
+        try {
+            await adminApi.bulkDeleteProcedures(selectedProcedureIds);
+            setSelectedProcedureIds([]);
+            loadData();
+            setSaveStatus({
+                type: 'success',
+                message: `Usunięto ${selectedProcedureIds.length} zabiegów`,
+            });
+            setTimeout(() => setSaveStatus(null), 4000);
+        } catch (error) {
+            console.error('Failed to bulk delete procedures:', error);
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć zabiegów' });
+        }
+    };
+
+    const handleDeleteCategory = async (category: string, subcategory?: string) => {
+        const categoryName = subcategory ? `${category} > ${subcategory}` : category;
+        if (!confirm(`Czy na pewno chcesz usunąć wszystkie zabiegi z kategorii "${categoryName}"?`))
+            return;
+
+        try {
+            await adminApi.deleteCategory(category, subcategory);
+            loadData();
+            setSaveStatus({ type: 'success', message: `Usunięto kategorię "${categoryName}"` });
+            setTimeout(() => setSaveStatus(null), 4000);
+        } catch (error) {
+            console.error('Failed to delete category:', error);
+            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć kategorii' });
+        }
+    };
+
+    const handleMediaUpload = (procedure: Procedure, type: 'icon' | 'card') => {
+        setMediaUploadProcedure(procedure);
+        setMediaUploadType(type);
+        setShowMediaUpload(true);
+    };
+
+    const handleMediaUploadSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (!mediaUploadProcedure) return;
+
+        const formData = new FormData(e.currentTarget);
+        const file = formData.get('media') as File;
+        if (!file) return;
+
+        setUploadingMedia(true);
+        try {
+            if (mediaUploadType === 'icon') {
+                await adminApi.uploadProcedureIcon(mediaUploadProcedure.id, file);
+            } else {
+                await adminApi.uploadProcedureCardPhoto(mediaUploadProcedure.id, file);
+            }
+            setShowMediaUpload(false);
+            loadData();
+            setSaveStatus({
+                type: 'success',
+                message: `${mediaUploadType === 'icon' ? 'Ikona' : 'Zdjęcie karty'} przesłane`,
+            });
+            setTimeout(() => setSaveStatus(null), 4000);
+        } catch (error) {
+            console.error('Failed to upload media:', error);
+            setSaveStatus({ type: 'error', message: 'Nie udało się przesłać pliku' });
+        } finally {
+            setUploadingMedia(false);
+        }
+    };
+
+    const toggleSelectAll = () => {
+        if (selectedProcedureIds.length === filteredProcedures.length) {
+            setSelectedProcedureIds([]);
+        } else {
+            setSelectedProcedureIds(filteredProcedures.map((p) => p.id));
+        }
+    };
+
+    const toggleSelectProcedure = (id: number) => {
+        setSelectedProcedureIds((prev) =>
+            prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
+        );
     };
 
     const toggleCategory = (category: string) => {
@@ -264,10 +363,40 @@ export default function ProceduresManager() {
     return (
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-                    Zarządzanie zabiegami
-                </h2>
+                <div>
+                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                        Zarządzanie zabiegami
+                    </h2>
+                    {selectedProcedureIds.length > 0 && (
+                        <p className="text-sm text-purple-600 mt-1">
+                            Zaznaczono: {selectedProcedureIds.length}
+                        </p>
+                    )}
+                </div>
                 <div className="flex flex-wrap gap-2">
+                    {selectedProcedureIds.length > 0 && (
+                        <button
+                            onClick={handleBulkDelete}
+                            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm sm:text-base"
+                        >
+                            <Trash2 size={18} /> Usuń zaznaczone ({selectedProcedureIds.length})
+                        </button>
+                    )}
+                    <button
+                        onClick={toggleSelectAll}
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm sm:text-base"
+                    >
+                        {selectedProcedureIds.length === filteredProcedures.length &&
+                        filteredProcedures.length > 0 ? (
+                            <>
+                                <CheckSquare size={18} /> Odznacz wszystkie
+                            </>
+                        ) : (
+                            <>
+                                <Square size={18} /> Zaznacz wszystkie
+                            </>
+                        )}
+                    </button>
                     <button
                         onClick={() => setEditorView({ show: true })}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm sm:text-base"
@@ -322,20 +451,29 @@ export default function ProceduresManager() {
             {/* Procedures by Category */}
             {Object.entries(groupedProcedures).map(([category, subcategories]) => (
                 <div key={category} className="mb-6">
-                    <button
-                        onClick={() => toggleCategory(category)}
-                        className="flex items-center gap-2 w-full text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors mb-2"
-                    >
-                        {expandedCategories.has(category) ? (
-                            <ChevronDown size={20} />
-                        ) : (
-                            <ChevronRight size={20} />
-                        )}
-                        <span className="font-semibold text-gray-800">{category}</span>
-                        <span className="text-sm text-gray-500">
-                            ({Object.values(subcategories).flat().length} zabiegów)
-                        </span>
-                    </button>
+                    <div className="flex items-center gap-2 mb-2">
+                        <button
+                            onClick={() => toggleCategory(category)}
+                            className="flex items-center gap-2 flex-1 text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                        >
+                            {expandedCategories.has(category) ? (
+                                <ChevronDown size={20} />
+                            ) : (
+                                <ChevronRight size={20} />
+                            )}
+                            <span className="font-semibold text-gray-800">{category}</span>
+                            <span className="text-sm text-gray-500">
+                                ({Object.values(subcategories).flat().length} zabiegów)
+                            </span>
+                        </button>
+                        <button
+                            onClick={() => handleDeleteCategory(category)}
+                            className="p-3 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                            title="Usuń całą kategorię"
+                        >
+                            <FolderX size={20} />
+                        </button>
+                    </div>
 
                     {expandedCategories.has(category) && (
                         <div className="ml-4 space-y-4">
@@ -343,24 +481,61 @@ export default function ProceduresManager() {
                                 ([subcategory, subcategoryProcedures]) => (
                                     <div key={subcategory}>
                                         {subcategory !== 'Ogólne' && (
-                                            <h4 className="text-sm font-medium text-gray-600 mb-2 ml-2">
-                                                {subcategory}
-                                            </h4>
+                                            <div className="flex items-center justify-between mb-2 ml-2">
+                                                <h4 className="text-sm font-medium text-gray-600">
+                                                    {subcategory}
+                                                </h4>
+                                                <button
+                                                    onClick={() =>
+                                                        handleDeleteCategory(category, subcategory)
+                                                    }
+                                                    className="p-1 text-red-500 hover:bg-red-50 rounded transition-colors text-xs"
+                                                    title="Usuń podkategorię"
+                                                >
+                                                    <FolderX size={16} />
+                                                </button>
+                                            </div>
                                         )}
                                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
                                             {subcategoryProcedures.map((procedure) => (
                                                 <div
                                                     key={procedure.id}
-                                                    onClick={() =>
-                                                        setEditorView({
-                                                            show: true,
-                                                            procedureId: procedure.id,
-                                                        })
-                                                    }
-                                                    className="bg-white rounded-lg shadow-sm hover:shadow-md transition-all cursor-pointer border border-transparent hover:border-purple-200 group flex flex-col overflow-hidden"
+                                                    className="bg-white rounded-lg shadow-sm hover:shadow-md transition-all border border-transparent hover:border-purple-200 group flex flex-col overflow-hidden relative"
                                                 >
+                                                    {/* Selection Checkbox */}
+                                                    <div className="absolute top-2 left-2 z-10">
+                                                        <button
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                toggleSelectProcedure(procedure.id);
+                                                            }}
+                                                            className="p-1.5 bg-white/90 backdrop-blur-sm rounded-lg shadow-sm hover:bg-white transition-colors"
+                                                        >
+                                                            {selectedProcedureIds.includes(
+                                                                procedure.id
+                                                            ) ? (
+                                                                <CheckSquare
+                                                                    size={18}
+                                                                    className="text-purple-600"
+                                                                />
+                                                            ) : (
+                                                                <Square
+                                                                    size={18}
+                                                                    className="text-gray-400"
+                                                                />
+                                                            )}
+                                                        </button>
+                                                    </div>
                                                     {/* Card Image Area */}
-                                                    <div className="h-48 bg-gray-100 relative overflow-hidden">
+                                                    <div
+                                                        onClick={() =>
+                                                            setEditorView({
+                                                                show: true,
+                                                                procedureId: procedure.id,
+                                                            })
+                                                        }
+                                                        className="h-48 bg-gray-100 relative overflow-hidden cursor-pointer"
+                                                    >
                                                         {procedure.image_url ? (
                                                             <img
                                                                 src={procedure.image_url}
@@ -392,7 +567,15 @@ export default function ProceduresManager() {
                                                     </div>
 
                                                     {/* Card Content */}
-                                                    <div className="p-5 flex-1 flex flex-col">
+                                                    <div
+                                                        onClick={() =>
+                                                            setEditorView({
+                                                                show: true,
+                                                                procedureId: procedure.id,
+                                                            })
+                                                        }
+                                                        className="p-5 flex-1 flex flex-col cursor-pointer"
+                                                    >
                                                         <h4 className="font-semibold text-lg text-gray-900 mb-2 line-clamp-1 group-hover:text-purple-700 transition-colors">
                                                             {procedure.name}
                                                         </h4>
@@ -431,6 +614,19 @@ export default function ProceduresManager() {
 
                                                     {/* Hover Actions Overlay */}
                                                     <div className="px-5 pb-4 pt-0 md:opacity-0 md:group-hover:opacity-100 transition-opacity flex justify-end gap-2">
+                                                        <button
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleMediaUpload(
+                                                                    procedure,
+                                                                    'card'
+                                                                );
+                                                            }}
+                                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                            title="Prześlij zdjęcie karty"
+                                                        >
+                                                            <ImageIcon size={18} />
+                                                        </button>
                                                         <button
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
@@ -899,6 +1095,63 @@ export default function ProceduresManager() {
                                 </button>
                             </div>
                         </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Media Upload Modal */}
+            {showMediaUpload && mediaUploadProcedure && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+                        <div className="p-6 border-b flex justify-between items-center">
+                            <div>
+                                <h3 className="text-xl font-bold">
+                                    {mediaUploadType === 'icon'
+                                        ? 'Prześlij ikonę'
+                                        : 'Prześlij zdjęcie karty'}
+                                </h3>
+                                <p className="text-sm text-gray-500">{mediaUploadProcedure.name}</p>
+                            </div>
+                            <button
+                                onClick={() => setShowMediaUpload(false)}
+                                className="p-2 hover:bg-gray-100 rounded-lg"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <form onSubmit={handleMediaUploadSubmit} className="p-6">
+                            <div className="mb-4">
+                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    Wybierz plik
+                                </label>
+                                <input
+                                    type="file"
+                                    name="media"
+                                    accept="image/*"
+                                    required
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                />
+                            </div>
+
+                            <div className="flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowMediaUpload(false)}
+                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                >
+                                    Anuluj
+                                </button>
+                                <button
+                                    type="submit"
+                                    disabled={uploadingMedia}
+                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                >
+                                    <Upload size={18} />
+                                    {uploadingMedia ? 'Przesyłanie...' : 'Prześlij'}
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             )}
