@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { adminApi, FontConfig } from '../../services/adminApi';
+import { adminApi } from '../../services/adminApi';
 import {
     Type,
     RotateCcw,
@@ -10,94 +10,15 @@ import {
     AlertCircle,
     Check,
 } from 'lucide-react';
-
-const GOOGLE_FONTS = [
-    'Open Sans',
-    'Inter',
-    'Playfair Display',
-    'PT Serif',
-    'Cormorant',
-    'Roboto',
-    'Lato',
-    'Montserrat',
-    'Poppins',
-    'Raleway',
-    'Merriweather',
-    'Source Sans 3',
-    'Nunito',
-    'Work Sans',
-    'DM Sans',
-    'Outfit',
-    'Plus Jakarta Sans',
-    'Crimson Text',
-    'Libre Baskerville',
-    'EB Garamond',
-    'Lora',
-    'Bitter',
-    'Josefin Sans',
-    'Quicksand',
-    'Cabin',
-    'Karla',
-    'Rubik',
-    'Manrope',
-    'Space Grotesk',
-    'Sora',
-];
-
-const FONT_WEIGHTS = [
-    { value: '300', label: 'Light (300)' },
-    { value: '400', label: 'Regular (400)' },
-    { value: '500', label: 'Medium (500)' },
-    { value: '600', label: 'Semi Bold (600)' },
-    { value: '700', label: 'Bold (700)' },
-    { value: '800', label: 'Extra Bold (800)' },
-    { value: '900', label: 'Black (900)' },
-];
-
-const LETTER_SPACING_OPTIONS = [
-    { value: '-0.05em', label: 'Tight (-0.05em)' },
-    { value: '-0.025em', label: 'Slightly Tight (-0.025em)' },
-    { value: '0', label: 'Normal (0)' },
-    { value: '0.025em', label: 'Slightly Wide (0.025em)' },
-    { value: '0.05em', label: 'Wide (0.05em)' },
-    { value: '0.1em', label: 'Very Wide (0.1em)' },
-];
-
-const LINE_HEIGHT_OPTIONS = [
-    { value: '1', label: 'Tight (1.0)' },
-    { value: '1.1', label: 'Compact (1.1)' },
-    { value: '1.2', label: 'Heading (1.2)' },
-    { value: '1.3', label: 'Snug (1.3)' },
-    { value: '1.4', label: 'Normal (1.4)' },
-    { value: '1.5', label: 'Relaxed (1.5)' },
-    { value: '1.6', label: 'Loose (1.6)' },
-    { value: '1.75', label: 'Very Loose (1.75)' },
-    { value: '2', label: 'Double (2.0)' },
-];
-
-const DEFAULT_CONFIG: FontConfig = {
-    headingFont: 'Playfair Display',
-    bodyFont: 'Open Sans',
-    accentFont: 'Cormorant',
-    headingWeight: '600',
-    bodyWeight: '400',
-    headingLetterSpacing: '-0.025em',
-    bodyLetterSpacing: '0',
-    headingLineHeight: '1.2',
-    bodyLineHeight: '1.6',
-    baseFontSize: '16',
-    scaleRatio: '1.25',
-    googleFontsUrl:
-        'https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&family=PT+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cormorant:ital,wght@0,300..700;1,300..700&display=swap',
-};
-
-function buildGoogleFontsUrl(config: FontConfig): string {
-    const fonts = new Set([config.headingFont, config.bodyFont, config.accentFont]);
-    const families = Array.from(fonts)
-        .map((f) => `family=${f.replace(/ /g, '+')}:wght@300;400;500;600;700;800;900`)
-        .join('&');
-    return `https://fonts.googleapis.com/css2?${families}&display=swap`;
-}
+import {
+    FontConfig,
+    DEFAULT_FONT_CONFIG,
+    GOOGLE_FONTS,
+    FONT_WEIGHTS,
+    LINE_HEIGHT_OPTIONS,
+    buildGoogleFontsUrl,
+    calculateTypeScale,
+} from '../../config/fonts';
 
 interface SectionProps {
     title: string;
@@ -199,8 +120,8 @@ function RangeField({ label, value, min, max, step, unit = '', onChange }: Range
 }
 
 export default function FontManager() {
-    const [config, setConfig] = useState<FontConfig>(DEFAULT_CONFIG);
-    const [savedConfig, setSavedConfig] = useState<FontConfig>(DEFAULT_CONFIG);
+    const [config, setConfig] = useState<FontConfig>(DEFAULT_FONT_CONFIG);
+    const [savedConfig, setSavedConfig] = useState<FontConfig>(DEFAULT_FONT_CONFIG);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [showPreview, setShowPreview] = useState(true);
@@ -232,7 +153,7 @@ export default function FontManager() {
 
     // Load Google Fonts for preview
     useEffect(() => {
-        const url = buildGoogleFontsUrl(config);
+        const url = buildGoogleFontsUrl(config.headingFont, config.bodyFont, config.accentFont);
         const existingLink = document.getElementById('font-manager-preview-fonts');
         if (existingLink) {
             (existingLink as HTMLLinkElement).href = url;
@@ -250,7 +171,11 @@ export default function FontManager() {
             const updated = { ...prev, [key]: value };
             // Auto-update Google Fonts URL when fonts change
             if (key === 'headingFont' || key === 'bodyFont' || key === 'accentFont') {
-                updated.googleFontsUrl = buildGoogleFontsUrl(updated);
+                updated.googleFontsUrl = buildGoogleFontsUrl(
+                    key === 'headingFont' ? value : prev.headingFont,
+                    key === 'bodyFont' ? value : prev.bodyFont,
+                    key === 'accentFont' ? value : prev.accentFont
+                );
             }
             return updated;
         });
@@ -311,17 +236,7 @@ export default function FontManager() {
         );
     }
 
-    const scale = parseFloat(config.scaleRatio);
-    const base = parseFloat(config.baseFontSize);
-    const sizes = {
-        h1: (base * Math.pow(scale, 5)).toFixed(1),
-        h2: (base * Math.pow(scale, 4)).toFixed(1),
-        h3: (base * Math.pow(scale, 3)).toFixed(1),
-        h4: (base * Math.pow(scale, 2)).toFixed(1),
-        h5: (base * Math.pow(scale, 1)).toFixed(1),
-        body: base.toFixed(1),
-        small: (base * Math.pow(scale, -1)).toFixed(1),
-    };
+    const sizes = calculateTypeScale(config.baseFontSize, config.scaleRatio);
 
     return (
         <div>
@@ -453,18 +368,6 @@ export default function FontManager() {
                     >
                         <div className="space-y-4">
                             <SelectField
-                                label="Odstęp liter nagłówków"
-                                value={config.headingLetterSpacing}
-                                options={LETTER_SPACING_OPTIONS}
-                                onChange={(v) => updateConfig('headingLetterSpacing', v)}
-                            />
-                            <SelectField
-                                label="Odstęp liter tekstu"
-                                value={config.bodyLetterSpacing}
-                                options={LETTER_SPACING_OPTIONS}
-                                onChange={(v) => updateConfig('bodyLetterSpacing', v)}
-                            />
-                            <SelectField
                                 label="Interlinia nagłówków"
                                 value={config.headingLineHeight}
                                 options={LINE_HEIGHT_OPTIONS}
@@ -517,14 +420,10 @@ export default function FontManager() {
                                     <span className="font-mono text-gray-900">{sizes.h3}px</span>
                                     <span className="text-gray-600">H4:</span>
                                     <span className="font-mono text-gray-900">{sizes.h4}px</span>
-                                    <span className="text-gray-600">H5:</span>
-                                    <span className="font-mono text-gray-900">{sizes.h5}px</span>
                                     <span className="text-gray-600">Body:</span>
                                     <span className="font-mono text-gray-900">{sizes.body}px</span>
                                     <span className="text-gray-600">Small:</span>
-                                    <span className="font-mono text-gray-900">
-                                        {sizes.small}px
-                                    </span>
+                                    <span className="font-mono text-gray-900">{sizes.small}px</span>
                                 </div>
                             </div>
                         </div>
@@ -568,7 +467,6 @@ export default function FontManager() {
                                     style={{
                                         fontFamily: `'${config.headingFont}', serif`,
                                         fontWeight: parseInt(config.headingWeight),
-                                        letterSpacing: config.headingLetterSpacing,
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h1}px`,
                                     }}
@@ -580,7 +478,6 @@ export default function FontManager() {
                                     style={{
                                         fontFamily: `'${config.headingFont}', serif`,
                                         fontWeight: parseInt(config.headingWeight),
-                                        letterSpacing: config.headingLetterSpacing,
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h2}px`,
                                     }}
@@ -592,7 +489,6 @@ export default function FontManager() {
                                     style={{
                                         fontFamily: `'${config.headingFont}', serif`,
                                         fontWeight: parseInt(config.headingWeight),
-                                        letterSpacing: config.headingLetterSpacing,
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h3}px`,
                                     }}
@@ -608,7 +504,6 @@ export default function FontManager() {
                                     style={{
                                         fontFamily: `'${config.bodyFont}', sans-serif`,
                                         fontWeight: parseInt(config.bodyWeight),
-                                        letterSpacing: config.bodyLetterSpacing,
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.body}px`,
                                     }}
@@ -622,7 +517,6 @@ export default function FontManager() {
                                     style={{
                                         fontFamily: `'${config.bodyFont}', sans-serif`,
                                         fontWeight: parseInt(config.bodyWeight),
-                                        letterSpacing: config.bodyLetterSpacing,
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.small}px`,
                                     }}

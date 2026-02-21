@@ -1,4 +1,8 @@
+import type { FontConfig } from '../config/fonts';
+
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+
+export type { FontConfig };
 
 // Types
 export interface Staff {
@@ -284,21 +288,6 @@ export interface ApiResponse<T> {
         total: number;
         totalPages: number;
     };
-}
-
-export interface FontConfig {
-    headingFont: string;
-    bodyFont: string;
-    accentFont: string;
-    headingWeight: string;
-    bodyWeight: string;
-    headingLetterSpacing: string;
-    bodyLetterSpacing: string;
-    headingLineHeight: string;
-    bodyLineHeight: string;
-    baseFontSize: string;
-    scaleRatio: string;
-    googleFontsUrl: string;
 }
 
 export interface GallerySection {

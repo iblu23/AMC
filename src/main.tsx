@@ -12,7 +12,7 @@ import './i18n';
 // themeEnforcer removed — its MutationObserver was overwriting dynamic theme
 // with hardcoded Royal Wellness colors, breaking Chrome/Safari theme rendering.
 // ThemeConfigContext.useLayoutEffect handles CSS variable injection correctly.
-import './utils/fontFix';
+// fontFix.ts removed — was only logging in dev mode, provided no actual functionality.
 import { initializePerformanceOptimizations } from './utils/fastLoadInit';
 
 // Lazy devtools — only loaded in dev, never enters production bundle
