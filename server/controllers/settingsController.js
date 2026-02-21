@@ -23,20 +23,50 @@ const DEFAULT_FONT_CONFIG = {
  * GET /api/settings/fonts
  */
 export const getFontSettings = async (req, res) => {
+    // Defensive: ensure DB is available
+    if (!db || typeof db.query !== 'function') {
+        console.error('Database not initialized');
+        return res.status(500).json({
+            success: false,
+            error: 'Database not available',
+            data: DEFAULT_FONT_CONFIG,
+        });
+    }
+
     try {
-        const { rows } = await db.query(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'font_config'"
-        );
+        let rows;
+        try {
+            const result = await db.query(
+                "SELECT setting_value FROM site_settings WHERE setting_key = 'font_config'"
+            );
+            rows = result.rows;
+        } catch (dbError) {
+            console.error('Database query failed:', dbError.message);
+            return res.status(500).json({
+                success: false,
+                error: 'Database query failed',
+                data: DEFAULT_FONT_CONFIG,
+            });
+        }
 
         if (rows[0]) {
-            const config = JSON.parse(rows[0].setting_value);
-            return res.json({ success: true, data: config });
+            try {
+                const config = JSON.parse(rows[0].setting_value);
+                return res.json({ success: true, data: config });
+            } catch (parseError) {
+                console.error('Failed to parse font config:', parseError.message);
+                return res.json({ success: true, data: DEFAULT_FONT_CONFIG });
+            }
         }
 
         return res.json({ success: true, data: DEFAULT_FONT_CONFIG });
     } catch (error) {
         console.error('Error fetching font settings:', error);
-        res.status(500).json({ success: false, error: 'Failed to fetch font settings' });
+        res.status(500).json({
+            success: false,
+            error: 'Failed to fetch font settings',
+            data: DEFAULT_FONT_CONFIG,
+        });
     }
 };
 
