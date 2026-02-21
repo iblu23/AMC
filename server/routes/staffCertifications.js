@@ -11,7 +11,7 @@ import {
     reorderCertificationPhotos,
     reorderCertifications,
 } from '../controllers/staffCertificationsController.js';
-import { requireAuth, requireAdmin } from '../middleware/auth.js';
+import { authMiddleware, adminOnly } from '../middleware/auth.js';
 
 const router = express.Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage() });
@@ -21,20 +21,20 @@ router.get('/', getStaffCertifications);
 router.get('/:id', getCertificationById);
 
 // Admin routes
-router.post('/', requireAuth, requireAdmin, createCertification);
-router.put('/:id', requireAuth, requireAdmin, updateCertification);
-router.delete('/:id', requireAuth, requireAdmin, deleteCertification);
-router.patch('/reorder', requireAuth, requireAdmin, reorderCertifications);
+router.post('/', authMiddleware, adminOnly, createCertification);
+router.put('/:id', authMiddleware, adminOnly, updateCertification);
+router.delete('/:id', authMiddleware, adminOnly, deleteCertification);
+router.patch('/reorder', authMiddleware, adminOnly, reorderCertifications);
 
 // Photo management routes
 router.post(
     '/:id/photos',
-    requireAuth,
-    requireAdmin,
+    authMiddleware,
+    adminOnly,
     upload.single('photo'),
     uploadCertificationPhoto
 );
-router.delete('/:id/photos/:photoId', requireAuth, requireAdmin, deleteCertificationPhoto);
-router.patch('/:id/photos/reorder', requireAuth, requireAdmin, reorderCertificationPhotos);
+router.delete('/:id/photos/:photoId', authMiddleware, adminOnly, deleteCertificationPhoto);
+router.patch('/:id/photos/reorder', authMiddleware, adminOnly, reorderCertificationPhotos);
 
 export default router;
