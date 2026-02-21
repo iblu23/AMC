@@ -28,9 +28,18 @@ function getR2Config() {
     const secretAccessKey = (process.env.R2_SECRET_ACCESS_KEY || '').trim();
     const bucket = (process.env.R2_BUCKET || '').trim();
     if (!accountId || !accessKeyId || !secretAccessKey || !bucket) {
-        throw new Error(
-            'R2 credentials missing. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET.'
+        const missing = [
+            !accountId && 'R2_ACCOUNT_ID',
+            !accessKeyId && 'R2_ACCESS_KEY_ID',
+            !secretAccessKey && 'R2_SECRET_ACCESS_KEY',
+            !bucket && 'R2_BUCKET',
+        ].filter(Boolean);
+        console.error(
+            `[upload] R2 credentials incomplete (${missing.join(', ')}). ` +
+                'File uploads will fail until credentials are configured.'
         );
+        // Return null to indicate R2 is not available - caller must check
+        return null;
     }
     return { accountId, accessKeyId, secretAccessKey, bucket };
 }
@@ -122,6 +131,9 @@ function sigV4Sign(method, url, headers, bodyBuffer, accessKeyId, secretAccessKe
  */
 async function r2Put(key, bodyBuffer, contentType) {
     const cfg = getR2Config();
+    if (!cfg) {
+        throw new Error('R2 is not configured. File uploads are disabled.');
+    }
     const hostname = `${cfg.accountId}.r2.cloudflarestorage.com`;
     const urlPath = `/${cfg.bucket}/${key}`;
     const url = `https://${hostname}${urlPath}`;
@@ -173,6 +185,10 @@ async function r2Put(key, bodyBuffer, contentType) {
  */
 async function r2Del(key) {
     const cfg = getR2Config();
+    if (!cfg) {
+        console.warn('[upload] R2 delete skipped: R2 not configured');
+        return false;
+    }
     const hostname = `${cfg.accountId}.r2.cloudflarestorage.com`;
     const urlPath = `/${cfg.bucket}/${key}`;
     const url = `https://${hostname}${urlPath}`;
