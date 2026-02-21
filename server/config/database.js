@@ -582,8 +582,6 @@ export async function initializeDatabase() {
             'CREATE INDEX IF NOT EXISTS idx_staff_certifications_staff ON staff_certifications(staff_id)',
             'CREATE INDEX IF NOT EXISTS idx_staff_certifications_order ON staff_certifications(staff_id, order_index)',
             'CREATE INDEX IF NOT EXISTS idx_certification_photos_cert ON certification_photos(certification_id)',
-            'CREATE INDEX IF NOT EXISTS idx_certification_photos_staff ON certification_photos(staff_id)',
-            'CREATE INDEX IF NOT EXISTS idx_certification_photos_order ON certification_photos(staff_id, order_index)',
         ];
 
         for (const idx of indexes) {
@@ -591,6 +589,7 @@ export async function initializeDatabase() {
         }
 
         // Idempotent column migrations for existing databases
+        // MUST run before indexes that depend on migrated columns
         const migrations = [
             `DO $$
             BEGIN
@@ -617,6 +616,15 @@ export async function initializeDatabase() {
         ];
         for (const migration of migrations) {
             await client.query(migration);
+        }
+
+        // Post-migration indexes (depend on columns added by migrations above)
+        const postMigrationIndexes = [
+            'CREATE INDEX IF NOT EXISTS idx_certification_photos_staff ON certification_photos(staff_id)',
+            'CREATE INDEX IF NOT EXISTS idx_certification_photos_order ON certification_photos(staff_id, order_index)',
+        ];
+        for (const idx of postMigrationIndexes) {
+            await client.query(idx);
         }
 
         console.log('Database schema synchronized');
