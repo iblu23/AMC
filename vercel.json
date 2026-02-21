@@ -1,6 +1,9 @@
 {
     "version": 2,
-    "framework": "nextjs",
+    "framework": "vite",
+    "installCommand": "npm install --legacy-peer-deps",
+    "buildCommand": "npm run build",
+    "outputDirectory": "dist",
     "regions": ["fra1", "cdg1"],
     "headers": [
         {
