@@ -597,20 +597,27 @@ export async function initializeDatabase() {
 
         // Idempotent column migrations for existing databases
         const migrations = [
-            `DO $$ BEGIN
+            `DO $$
+            BEGIN
               IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='procedures' AND column_name='price_text') THEN
                 ALTER TABLE procedures ADD COLUMN price_text TEXT;
               END IF;
             END $$;`,
-            `DO $$ BEGIN
+            `DO $$
+            BEGIN
               IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='testimonials' AND column_name='review_date') THEN
                 ALTER TABLE testimonials ADD COLUMN review_date DATE;
               END IF;
             END $$;`,
-            `DO $$ BEGIN
-              IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='certification_photos' AND column_name='staff_id') THEN
-                ALTER TABLE certification_photos ADD COLUMN staff_id INTEGER REFERENCES staff(id) ON DELETE CASCADE;
-              END IF;
+            `DO $$
+            BEGIN
+              BEGIN
+                IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='certification_photos' AND column_name='staff_id') THEN
+                  ALTER TABLE certification_photos ADD COLUMN staff_id INTEGER REFERENCES staff(id) ON DELETE CASCADE;
+                END IF;
+              EXCEPTION WHEN OTHERS THEN
+                RAISE NOTICE 'certification_photos.staff_id migration skipped: %', SQLERRM;
+              END;
             END $$;`,
         ];
         for (const migration of migrations) {
