@@ -1,6 +1,6 @@
 # AMC-VISION — Luxury Medical Aesthetics Platform
 
-Production-grade medical aesthetics platform for **Art Medical Center** (Szczecin, Poland) with real-time admin dashboard, AI-powered content tools, and a **completed Next.js 15 migration** with full security stack.
+Production-grade medical aesthetics platform for **Art Medical Center** (Szczecin, Poland) built with **Next.js 15**, featuring real-time admin dashboard, AI-powered content tools, enterprise security stack, and R2 cloud storage.
 
 ---
 
@@ -18,45 +18,48 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 - **Multilingual content** (PL/EN/DE) with Gemini-powered auto-translation
 - **AI Form Filling** via Gemini 2.5 Flash for staff, procedures, news, and services
 - **AI Chatbot** with RAG architecture pulling live clinic data from PostgreSQL
-- **Next.js 15 migration** (`amc-next/`) — ✅ Complete — App Router, Prisma ORM, next-intl, security stack
+- **Enterprise Security** — AES-256-GCM encryption, GDPR Art.17 erasure, Clerk auth, Upstash rate limiting, EU geo-blocking
 
 ---
 
 ## Tech Stack
 
-### Frontend (Vite app — current production)
-- **React 18.3.1** + **TypeScript 5.9**
-- **Vite 7.3** (build) + **TailwindCSS 3.4** (styling)
-- **Zustand 5.0** (visual styles state) + **React Context** (global theme)
-- **TanStack Query 5.90** (server state)
+### Framework
+- **Next.js 15.5** + **React 19** + **App Router** + **TypeScript 5.9**
+- **Prisma ORM** (26 models, 25+ tables)
+- **TailwindCSS 3.4** (styling with custom beige palette)
 - **Framer Motion 12.29** (animations)
-- **React Router 7.13** (routing)
-- **@react-three/fiber 8.17.10** + **@react-three/drei 9.122.0** (3D backgrounds, pinned)
-- **GSAP** (gallery animations)
-- **i18next** (internationalization — PL/EN/DE)
+- **next-intl** (PL/EN/DE locale detection + middleware, 630+ keys per locale)
 
-### Backend (Express — current production)
-- **Express 4.21** (Node.js server)
-- **PostgreSQL** (Neon serverless, 25+ tables)
-- **Vercel Blob** (production uploads)
-- **JWT** (admin auth)
-- **Multer** (file uploads)
-- **Nodemailer** (email)
-- **Stripe** (payments)
+### Database & Storage
+- **PostgreSQL** (Neon serverless)
+- **Cloudflare R2** (media storage with AWS S3-compatible API)
+- **Upstash Redis** (rate limiting)
+
+### Authentication & Security
+- **Clerk** (authentication provider)
+- **AES-256-GCM** (field-level encryption with key rotation)
+- **JWT** (API tokens)
+- **GDPR Art.17** (data erasure requests)
+- **EU Geo-blocking** (patient data endpoints)
+- **Upstash Rate Limiting** (6 buckets: api, auth, contact, chatbot, patientData, upload)
+
+### AI & Integrations
 - **Google Gemini 2.5 Flash** (AI form filling + auto-translation)
 - **OpenAI** (chatbot — configurable model)
-- **Vercel Analytics** (page views, performance metrics, user insights)
+- **Stripe** (payments)
+- **Nodemailer** (email)
 
-### Next.js 15 Migration (`amc-next/` — ✅ complete)
-- **Next.js 15.5** + **React 19** + **App Router** + **TypeScript**
-- **Prisma ORM** (26 models mapping all existing tables incl. ThemePreset)
-- **next-intl** (PL/EN/DE locale detection + middleware, 630+ keys per locale)
-- **30 API route files** (auth, CRUD, bookings, payments, chatbot, AI, settings, media)
-- **14 locale pages** (12 main + 2 detail pages: news `[slug]`, procedures `[slug]`)
-- **10 admin manager components** (Dashboard, Staff, Procedures, News, Bookings, Patients, Gallery, Chatbot, Settings)
-- **6 shared components** (LandingHeader, Footer, ChatWidget, Partners, PremiumBackground, LocaleShell)
-- **Security stack**: AES-256-GCM encryption, GDPR Art.17 erasure, audit logging, Upstash rate limiting, Clerk auth, EU geo-blocking
-- Build: ✅ passes cleanly (`prisma generate && next build`)
+### API Architecture
+- **30 API Route Handlers** (auth, CRUD, bookings, payments, chatbot, AI, settings, media)
+- **14 Locale Pages** (12 main + 2 dynamic: news/[slug], procedures/[slug])
+- **10 Admin Managers** (Dashboard, Staff, Procedures, News, Bookings, Patients, Gallery, Chatbot, Settings, Theme)
+- **Unified Security Wrapper** (rate limit → auth → RBAC → validation → audit)
+
+### Legacy Vite App (deprecated, in root `/`)
+- **React 18.3.1** + **Vite 7.3** + **Express 4.21**
+- Still functional for reference but not actively maintained
+- Migration to Next.js complete as of Feb 2026
 
 ### Observability
 - **Sentry** (error tracking)
@@ -71,93 +74,100 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 
 ```
 AMC/
-├── src/                          # Frontend application (Vite)
-│   ├── components/              # React components
-│   │   ├── admin/              # Admin dashboard layouts
-│   │   │   ├── AIFormFillButton.tsx    # Gemini AI form filling
-│   │   │   ├── TranslationTabs.tsx     # EN/DE translation editor
-│   │   │   └── ProfilesMediaUploader.tsx
-│   │   ├── shared/             # Reusable UI components
-│   │   │   └── GlassPanel.tsx  # Frosted-glass section header
-│   │   ├── InteractiveGallery.tsx  # GSAP gallery (3-step fallback)
-│   │   ├── SectionIntroBackground.tsx  # Per-page dynamic backgrounds
-│   │   └── ChatWidget.tsx      # Floating AI chat bubble
-│   ├── pages/                   # Route pages
-│   │   └── admin/              # Admin pages (protected)
-│   │       └── ChatbotManager.tsx      # AI chatbot config
-│   ├── contexts/               # React contexts
-│   │   ├── ThemeConfigContext.tsx  # Global theme state (read-only)
-│   │   └── FontSettingsContext.tsx
-│   ├── stores/                  # Zustand stores
-│   │   └── visualStylesStore.ts    # Layout/typography/animation
-│   ├── hooks/                   # Custom hooks
-│   │   ├── useTranslatedContent.ts # Multilingual content hook
-│   │   ├── useSectionBackground.ts # Dynamic page backgrounds
-│   │   └── useGallerySections.ts   # Gallery with fallback chain
-│   ├── utils/                   # Utilities
-│   │   └── themeContrast.ts        # HSL↔CSS/Hex/RGB helpers
-│   ├── data/                    # Static data & configs
-│   │   └── themePresets.ts         # Fallback presets + getDefaultTheme()
-│   ├── services/               # API clients
-│   │   └── adminApi.ts
-│   ├── types/                   # TypeScript types
-│   │   └── theme.ts            # ThemeConfig interface
-│   └── App.tsx                  # Root component
-├── server/                      # Backend API (Express)
-│   ├── controllers/            # Request handlers
-│   │   ├── authController.js
-│   │   ├── aiFormController.js         # Gemini AI form filling
-│   │   ├── chatbotController.js        # RAG chatbot
-│   │   ├── translationsController.js   # Multilingual CRUD + Gemini
-│   │   ├── themePresetsController.js
-│   │   ├── sectionBackgroundsController.js
-│   │   └── profilesMediaController.js
-│   ├── middleware/             # Express middleware
-│   │   ├── auth.js            # JWT verification
-│   │   └── upload.js          # Multer + Blob/local storage
-│   ├── routes/                 # API routes
-│   ├── config/                 # Configuration
-│   │   └── database.js        # DB init + DDL + seeding (25+ tables)
-│   ├── data/                   # Seed data
-│   │   ├── theme-presets-seed.json
-│   │   └── content-seed.json
-│   └── index.js               # Express server entry
-├── amc-next/                    # Next.js 15 migration (✅ complete)
-│   ├── src/app/api/            # 30 API route files
-│   ├── src/app/[locale]/       # 14 locale pages (PL/EN/DE)
-│   ├── src/app/admin/          # Admin login + dashboard
-│   ├── src/components/         # 6 shared + 10 admin components
-│   ├── src/lib/                # Auth, Prisma, security, rate-limit
-│   │   ├── encryption.ts       # AES-256-GCM field-level encryption
-│   │   ├── audit.ts            # Immutable audit logging
-│   │   ├── rate-limit.ts       # Upstash Redis (6 rate-limit buckets)
-│   │   └── secure-api.ts       # Unified security wrapper
-│   ├── prisma/schema.prisma    # 26 Prisma models
-│   └── messages/               # PL/EN/DE (630+ keys each)
-├── scripts/                     # Maintenance scripts
-│   └── migrate-media-to-blob.js
-├── public/                      # Static assets
-│   ├── Gallery/                # Gallery images (WebP/AVIF/JPG)
-│   ├── icons/                  # Service icons
-│   └── images/                 # Brand assets
-├── docs/                        # Documentation
-├── tests/                       # Playwright E2E tests
-└── api/                         # Vercel serverless entry
+├── amc-next/                    # Next.js 15 Application (PRIMARY)
+│   ├── src/app/
+│   │   ├── api/                # 30 API Route Handlers
+│   │   │   ├── auth/          # Login, register, me
+│   │   │   ├── staff/         # Staff CRUD + translations
+│   │   │   ├── procedures/    # Procedures CRUD + steps
+│   │   │   ├── news/          # News CRUD + translations
+│   │   │   ├── bookings/      # Booking management
+│   │   │   ├── chatbot/       # RAG chatbot endpoints
+│   │   │   ├── ai/            # Gemini form filling
+│   │   │   ├── settings/      # Theme presets, fonts, site settings
+│   │   │   ├── images/        # R2 image upload
+│   │   │   ├── patient-data/  # Encrypted patient data
+│   │   │   ├── audit-logs/    # Audit trail
+│   │   │   └── data-erasure/  # GDPR Art.17
+│   │   ├── [locale]/          # Locale-aware pages (PL/EN/DE)
+│   │   │   ├── page.tsx       # Home
+│   │   │   ├── zespol/        # Staff
+│   │   │   ├── zabiegi/       # Procedures + [slug]
+│   │   │   ├── aktualnosci/   # News + [slug]
+│   │   │   ├── galeria/       # Gallery
+│   │   │   ├── cennik/        # Price list
+│   │   │   ├── kontakt/       # Contact
+│   │   │   ├── rezerwacja/    # Booking
+│   │   │   ├── konsultacja/   # Consultation
+│   │   │   ├── nasze-centrum/ # Our center
+│   │   │   └── dla-pacjentow/ # For patients
+│   │   ├── admin/             # Admin dashboard
+│   │   │   ├── login/         # Admin login
+│   │   │   └── page.tsx       # Dashboard with managers
+│   │   ├── layout.tsx         # Root layout
+│   │   ├── sitemap.ts         # Dynamic sitemap
+│   │   └── robots.ts          # robots.txt
+│   ├── src/components/
+│   │   ├── admin/             # 10 Admin Managers
+│   │   │   ├── StaffManager.tsx
+│   │   │   ├── ProceduresManager.tsx
+│   │   │   ├── NewsManager.tsx
+│   │   │   ├── BookingsManager.tsx
+│   │   │   ├── PatientsManager.tsx
+│   │   │   ├── GallerySectionsManager.tsx
+│   │   │   ├── ChatbotManager.tsx
+│   │   │   ├── SettingsManager.tsx
+│   │   │   └── ThemePresetsManager.tsx
+│   │   ├── LandingHeader.tsx  # Main navigation
+│   │   ├── Footer.tsx         # Footer with links
+│   │   ├── ChatWidget.tsx     # AI chatbot bubble
+│   │   └── StructuredData.tsx # JSON-LD schemas
+│   ├── src/lib/
+│   │   ├── prisma.ts          # Prisma client singleton
+│   │   ├── auth.ts            # JWT + Clerk helpers
+│   │   ├── encryption.ts      # AES-256-GCM encryption
+│   │   ├── audit.ts           # Audit logging
+│   │   ├── rate-limit.ts      # Upstash rate limiting
+│   │   ├── secure-api.ts      # Unified security wrapper
+│   │   ├── r2.ts              # Cloudflare R2 client
+│   │   └── seo.ts             # SEO metadata builder
+│   ├── prisma/
+│   │   └── schema.prisma      # 26 Prisma models
+│   ├── messages/              # i18n translations
+│   │   ├── pl.json            # Polish (630+ keys)
+│   │   ├── en.json            # English
+│   │   └── de.json            # German
+│   ├── public/                # Static assets
+│   │   ├── fonts/             # Inter font files
+│   │   └── partners/          # Partner logos
+│   ├── next.config.ts         # Next.js config
+│   ├── tailwind.config.js     # Tailwind + beige palette
+│   └── package.json           # Dependencies
+├── src/                        # Legacy Vite App (deprecated)
+├── server/                     # Legacy Express API (deprecated)
+├── scripts/                    # Maintenance scripts
+│   └── export-seed-data.js    # Export DB to seed file
+├── public/                     # Legacy static assets
+├── docs/                       # Documentation
+└── tests/                      # Playwright E2E tests
 ```
 
 ---
 
 ## Entry Points
 
-### Frontend
-- **`src/main.tsx`** — App initialization, theme provider setup
-- **`src/App.tsx`** — Router, layout, global providers
-- **`src/contexts/ThemeConfigContext.tsx`** — Theme state & persistence
+### Application
+- **`amc-next/src/app/layout.tsx`** — Root layout with providers (Clerk, next-intl, theme)
+- **`amc-next/src/app/[locale]/layout.tsx`** — Locale layout with structured data
+- **`amc-next/src/middleware.ts`** — Clerk auth + locale detection + security headers + EU geo-blocking
 
-### Backend
-- **`server/index.js`** — Express server (local dev)
-- **`api/index.js`** — Vercel serverless wrapper (production)
-- **`server/config/database.js`** — DB initialization & migrations
+### Database
+- **`amc-next/prisma/schema.prisma`** — Database schema (26 models)
+- **`amc-next/src/lib/prisma.ts`** — Prisma client singleton
+
+### API
+- **`amc-next/src/app/api/*/route.ts`** — 30 API route handlers
+- **`amc-next/src/lib/secure-api.ts`** — Unified security wrapper for all API routes
 
 ---
 
@@ -213,8 +223,12 @@ AMC/
 - **`server/controllers/profilesMediaController.js`** — Profile photo (single) + description photos (up to 10)
 - **`src/components/admin/ProfilesMediaUploader.tsx`** — Drag-drop upload, preview grid
 
-### Admin Content
+### Admin Content & Seed Data Management
 - **`server/controllers/`** — News, staff, procedures, bookings, gallery sections
+- **`server/data/content-seed.json`** — Auto-loaded on fresh deployments when tables are empty
+- **`scripts/export-seed-data.js`** — Export current DB state to seed file after admin changes
+- **Workflow**: Make admin changes → Export seed data → Commit → Deploy
+- See **[SEED_DATA_WORKFLOW.md](./SEED_DATA_WORKFLOW.md)** for complete documentation
 
 ### Security (Next.js app)
 - **`amc-next/src/lib/encryption.ts`** — AES-256-GCM field-level encryption with key rotation
@@ -227,89 +241,109 @@ AMC/
 
 ## How to Run
 
-### Development (Vite + Express)
-
-```bash
-# Install dependencies
-npm install
-
-# Start frontend (Vite dev server on :5173)
-npm run dev
-
-# Start backend (Express on :3001) — separate terminal
-npm run dev:server
-
-# OR run both concurrently
-npm run dev:all
-```
-
-### Development (Next.js)
+### Development
 
 ```bash
 cd amc-next
+
+# Install dependencies
 npm install
+
+# Generate Prisma client
 npx prisma generate
-npm run dev          # Next.js dev server on :3000
+
+# Push schema to database (first time)
+npx prisma db push
+
+# Start Next.js dev server on :3000
+npm run dev
 ```
 
-**Environment variables** (`.env`):
+**Environment variables** (`.env.local`):
 ```env
-# Frontend
-VITE_API_URL=/api                     # Use /api for Vercel proxy
-
-# Backend
+# Database
 DATABASE_URL=postgresql://...          # Neon PostgreSQL
-JWT_SECRET=your-secret-key
-STORAGE_DRIVER=local                   # 'local' or 'blob'
-BLOB_READ_WRITE_TOKEN=vercel_blob_...  # Required if STORAGE_DRIVER=blob
-CORS_ORIGIN=http://localhost:5173,http://localhost:5174
+
+# Authentication
+JWT_SECRET=your-secret-key-min-32-chars
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+
+# Cloudflare R2 Storage
+R2_ACCOUNT_ID=your-account-id
+R2_BUCKET=amc-uploads
+R2_ACCESS_KEY_ID=your-access-key
+R2_SECRET_ACCESS_KEY=your-secret-key
+R2_PUBLIC_URL=https://pub-....r2.dev
+
+# Rate Limiting (Upstash Redis)
+UPSTASH_REDIS_REST_URL=https://...
+UPSTASH_REDIS_REST_TOKEN=...
+
+# Encryption
+ENCRYPTION_KEY=your-32-byte-hex-key
+
+# AI Services
+GEMINI_API_KEY=your-gemini-key         # AI form filling + translation
+OPENAI_API_KEY=your-openai-key         # Chatbot
+
+# Email
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASS=your-app-password
+
+# Payments
+STRIPE_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_...
+
+# Monitoring (optional)
+SENTRY_DSN=https://...
 ```
 
-### Production (Vercel)
+### Production Build
 
 ```bash
-# Build
+cd amc-next
+
+# Build for production
 npm run build
 
-# Preview production build
-npm run preview
+# Start production server locally
+npm start
 ```
 
-**Vercel environment variables**:
-```env
-DATABASE_URL=postgresql://...
-JWT_SECRET=...
-STORAGE_DRIVER=blob
-BLOB_READ_WRITE_TOKEN=vercel_blob_...
-```
+**Vercel Deployment**:
+1. Set all environment variables in Vercel dashboard
+2. Push to `main` branch → auto-deploys
+3. Vercel regions: `fra1,cdg1` (EU only)
 
-**Deploy**: Push to `main` → auto-deploys to Vercel
+**Required Vercel Environment Variables**:
+- All variables from `.env.local` above
+- Set for both **Production** and **Preview** environments
 
 ---
 
 ## Testing
 
 ```bash
+cd amc-next
+
 # TypeScript type check
 npm run typecheck
-
-# Vitest unit tests
-npm test
-
-# Vitest watch mode
-npm run test:watch
-
-# Coverage report
-npm run test:coverage
-
-# Playwright E2E tests
-npx playwright test
 
 # Linting
 npm run lint
 
-# Format check
-npm run format:check
+# Prisma validation
+npx prisma validate
+
+# Security check
+npm run security-check
+
+# Playwright E2E tests (from root)
+cd ..
+npx playwright test
 ```
 
 ---
@@ -317,17 +351,25 @@ npm run format:check
 ## Build & Deploy
 
 ```bash
+cd amc-next
+
 # Production build
 npm run build
 
-# Analyze bundle size
-npm run build:analyze
+# Database migrations
+npx prisma migrate dev          # Create migration
+npx prisma migrate deploy       # Apply migrations (production)
+npx prisma db push              # Push schema without migration
 
-# Migrate legacy media to Blob (production)
-npm run migrate:media:blob
+# Prisma Studio (database GUI)
+npx prisma studio
 
-# Dry-run migration
-npm run migrate:media:blob:dry
+# Export current DB state to seed data (from root)
+cd ..
+npm run export:seed
+
+# Export from production database
+DATABASE_URL="postgresql://..." npm run export:seed
 ```
 
 ---
@@ -362,17 +404,20 @@ npm run migrate:media:blob:dry
 
 ## Architecture Highlights
 
-- **Dual-app architecture**: Vite+Express SPA (production) + Next.js 15 (migration complete)
-- **Zustand** for visual styles (prevents re-renders), **Context** for global theme (read-only)
-- **Database-backed presets** (16 built-in + unlimited custom)
-- **WCAG AA compliance** enforced via automatic contrast adjustment
-- **Dual storage modes** (Vercel Blob + local filesystem) via `STORAGE_DRIVER` env var
+- **Next.js 15 App Router** with React Server Components and Server Actions
+- **Prisma ORM** with 26 models mapping 25+ PostgreSQL tables
+- **next-intl** for locale detection (PL/EN/DE) with 630+ translation keys per language
+- **Cloudflare R2** for media storage (AWS S3-compatible, cost-effective)
+- **Clerk** for authentication with RBAC and session management
+- **AES-256-GCM encryption** with key rotation for sensitive patient data
+- **Upstash Redis** rate limiting with 6 granular buckets
+- **GDPR Art.17** compliant data erasure with audit trail
+- **EU geo-blocking** for patient data endpoints
 - **RAG chatbot** with live clinic data from PostgreSQL
 - **Gemini AI** form filling + auto-translation (PL/EN/DE)
-- **GlassPanel** unified frosted-glass UI across all section headers
-- **Gallery 3-step fallback** — never shows empty gallery
-- **3D waves** via pinned `@react-three/fiber 8.17.10` (stable, hardware-accelerated)
-- **Security stack** in `amc-next/`: AES-256-GCM, GDPR Art.17, Clerk auth, Upstash rate limiting
+- **Unified security wrapper** for all API routes (rate limit → auth → RBAC → validation → audit)
+- **SEO optimized** with dynamic metadata, JSON-LD schemas, sitemap, hreflang tags
+- **ISR (Incremental Static Regeneration)** for procedure and news detail pages
 
 ---
 
@@ -382,7 +427,10 @@ npm run migrate:media:blob:dry
 - **FCP**: <1.2s
 - **LCP**: <2.0s
 - **CLS**: <0.1
-- **Bundle size**: ~320KB gzipped (main chunk)
+- **First Load JS**: ~103KB shared chunks
+- **Per-page JS**: 0.2–1.8KB (excellent code splitting)
+- **Image optimization**: AVIF > WebP with 1-year cache
+- **Font loading**: next/font/local with metric-matched fallbacks
 
 ---
 
@@ -392,6 +440,6 @@ Proprietary — Art Medical Center
 
 ---
 
-**Last Updated**: February 18, 2026  
-**Version**: 3.3.0  
+**Last Updated**: February 21, 2026  
+**Version**: 4.0.0 (Next.js Migration Complete)  
 **Maintainer**: iblu23

@@ -18,6 +18,8 @@
         "migrate:procedure-deletion": "node scripts/fix-procedure-deletion.js",
         "sync:znany-lekarz": "node scripts/sync-znany-lekarz.js",
         "sync:znany-lekarz:dry": "node scripts/sync-znany-lekarz.js --dry-run",
+        "export:seed": "node scripts/export-seed-data.js",
+        "export:seed:production": "DATABASE_URL=$DATABASE_URL node scripts/export-seed-data.js",
         "lint": "eslint . --ext .js,.ts,.jsx,.tsx",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
