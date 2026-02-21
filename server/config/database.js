@@ -6,8 +6,11 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import bcrypt from 'bcryptjs';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 // Ensure environment variables are loaded even if callers import before running dotenv
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
 
 // Neon serverless driver requires a WebSocket constructor in Node.js runtimes.
 // Vercel Serverless Functions run Node.js (not Edge), so we must provide one.
@@ -19,9 +22,6 @@ if (process.env.VERCEL) {
         console.warn('Could not load ws for Neon WebSocket:', e.message);
     }
 }
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 // Connection pool setup logic below
 
