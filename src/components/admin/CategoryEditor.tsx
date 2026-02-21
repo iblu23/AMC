@@ -83,7 +83,8 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
             onClose();
         } catch (err) {
             console.error('Failed to save category:', err);
-            setError('Nie udało się zapisać kategorii');
+            const message = err instanceof Error ? err.message : 'Nieznany błąd';
+            setError(`Nie udało się zapisać kategorii: ${message}`);
         } finally {
             setSaving(false);
         }
