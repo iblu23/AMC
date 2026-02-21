@@ -86,13 +86,13 @@ export default function ProceduresManager() {
     const loadData = async () => {
         try {
             console.log('[ProceduresManager] Loading data...');
-            const [proceduresRes, staffRes, categoriesRes, managedCategoriesRes] =
-                await Promise.all([
-                    adminApi.getProcedures({ activeOnly: false }),
-                    adminApi.getStaff(false),
-                    adminApi.getProcedureCategoryStats(),
-                    adminApi.getProcedureCategories(false),
-                ]);
+
+            // Load procedures and staff (critical)
+            const [proceduresRes, staffRes, categoriesRes] = await Promise.all([
+                adminApi.getProcedures({ activeOnly: false }),
+                adminApi.getStaff(false),
+                adminApi.getProcedureCategoryStats(),
+            ]);
 
             console.log('[ProceduresManager] Procedures response:', proceduresRes);
             console.log('[ProceduresManager] Procedures count:', proceduresRes.data?.length || 0);
@@ -101,7 +101,18 @@ export default function ProceduresManager() {
             setProcedures(proceduresRes.data || []);
             setStaff(staffRes.data || []);
             setCategories(categoriesRes.data || []);
-            setManagedCategories(managedCategoriesRes.data || []);
+
+            // Load managed categories (optional - don't block if table doesn't exist)
+            try {
+                const managedCategoriesRes = await adminApi.getProcedureCategories(false);
+                setManagedCategories(managedCategoriesRes.data || []);
+            } catch (catError) {
+                console.warn(
+                    '[ProceduresManager] Failed to load managed categories (table may not exist):',
+                    catError
+                );
+                setManagedCategories([]);
+            }
 
             // Expand all categories by default
             const allCategories = new Set(
