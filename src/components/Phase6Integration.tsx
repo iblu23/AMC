@@ -135,8 +135,8 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         liveRegionManager.announce('route-announcements', `Navigated to ${pageTitle}`, true);
 
         // Track page views for performance monitoring
-        if (window.__performanceMonitoring?.rum) {
-            window.__performanceMonitoring.rum.trackPageView(pathname ?? '/');
+        if ((window as any).__performanceMonitoring?.rum) {
+            (window as any).__performanceMonitoring.rum.trackPageView(pathname ?? '/');
         }
 
         // Update document title for better accessibility
@@ -149,8 +149,8 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
     useEffect(() => {
         const handleError = (event: ErrorEvent) => {
             // Track JavaScript errors
-            if (window.__performanceMonitoring?.rum) {
-                window.__performanceMonitoring.rum.trackCustomEvent('javascript_error', {
+            if ((window as any).__performanceMonitoring?.rum) {
+                (window as any).__performanceMonitoring.rum.trackCustomEvent('javascript_error', {
                     message: event.message,
                     filename: event.filename,
                     lineno: event.lineno,
@@ -162,8 +162,8 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
 
         const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
             // Track promise rejections
-            if (window.__performanceMonitoring?.rum) {
-                window.__performanceMonitoring.rum.trackCustomEvent('unhandled_rejection', {
+            if ((window as any).__performanceMonitoring?.rum) {
+                (window as any).__performanceMonitoring.rum.trackCustomEvent('unhandled_rejection', {
                     reason: event.reason,
                 });
             }
@@ -184,8 +184,8 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
             announceToScreenReader('Connection restored', 'assertive');
             liveRegionManager.announce('status-updates', 'Back online', true);
 
-            if (window.__performanceMonitoring?.rum) {
-                window.__performanceMonitoring.rum.trackCustomEvent('connection_restored');
+            if ((window as any).__performanceMonitoring?.rum) {
+                (window as any).__performanceMonitoring.rum.trackCustomEvent('connection_restored');
             }
         };
 
@@ -193,8 +193,8 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
             announceToScreenReader('Connection lost', 'assertive');
             liveRegionManager.announce('status-updates', 'You are now offline', true);
 
-            if (window.__performanceMonitoring?.rum) {
-                window.__performanceMonitoring.rum.trackCustomEvent('connection_lost');
+            if ((window as any).__performanceMonitoring?.rum) {
+                (window as any).__performanceMonitoring.rum.trackCustomEvent('connection_lost');
             }
         };
 
@@ -212,13 +212,13 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         const handleVisibilityChange = () => {
             if (document.hidden) {
                 // Page hidden - pause non-critical operations
-                if (window.__performanceMonitoring?.rum) {
-                    window.__performanceMonitoring.rum.trackCustomEvent('page_hidden');
+                if ((window as any).__performanceMonitoring?.rum) {
+                    (window as any).__performanceMonitoring.rum.trackCustomEvent('page_hidden');
                 }
             } else {
                 // Page visible - resume operations
-                if (window.__performanceMonitoring?.rum) {
-                    window.__performanceMonitoring.rum.trackCustomEvent('page_visible');
+                if ((window as any).__performanceMonitoring?.rum) {
+                    (window as any).__performanceMonitoring.rum.trackCustomEvent('page_visible');
                 }
             }
         };

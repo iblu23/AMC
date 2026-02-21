@@ -16,7 +16,7 @@ import './i18n';
 import { initializePerformanceOptimizations } from './utils/fastLoadInit';
 
 // Lazy devtools — only loaded in dev, never enters production bundle
-const LazyDevtools = import.meta.env.DEV
+const LazyDevtools = (typeof process !== 'undefined' && process.env.NODE_ENV === 'development')
     ? React.lazy(() =>
           import('@tanstack/react-query-devtools').then((m) => ({ default: m.ReactQueryDevtools }))
       )
@@ -39,12 +39,12 @@ idleInit(() => {
 });
 
 // Sentry — production only, deferred
-if (import.meta.env.PROD && import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true') {
+if (typeof process !== 'undefined' && process.env.NODE_ENV === 'production' && process.env.NEXT_PUBLIC_ENABLE_ERROR_TRACKING === 'true') {
     import('./lib/sentry').then(({ initSentry }) => initSentry());
 }
 
 // Service worker — production only, deferred until after load
-if (import.meta.env.PROD) {
+if (typeof process !== 'undefined' && process.env.NODE_ENV === 'production') {
     window.addEventListener(
         'load',
         () => {

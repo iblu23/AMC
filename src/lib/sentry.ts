@@ -1,9 +1,9 @@
 import * as Sentry from '@sentry/react';
 
 export const initSentry = () => {
-    const dsn = import.meta.env.VITE_SENTRY_DSN;
-    const environment = import.meta.env.VITE_SENTRY_ENVIRONMENT || 'production';
-    const enableErrorTracking = import.meta.env.VITE_ENABLE_ERROR_TRACKING === 'true';
+    const dsn = typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SENTRY_DSN;
+    const environment = (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT) || 'production';
+    const enableErrorTracking = typeof process !== 'undefined' && process.env.NEXT_PUBLIC_ENABLE_ERROR_TRACKING === 'true';
 
     if (enableErrorTracking && dsn && environment === 'production') {
         Sentry.init({
@@ -12,10 +12,10 @@ export const initSentry = () => {
 
             tracesSampleRate: 0.1,
 
-            release: import.meta.env.VITE_APP_VERSION || 'unknown',
+            release: (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_APP_VERSION) || 'unknown',
 
             beforeSend(event, hint) {
-                if (import.meta.env.DEV) {
+                if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
                     console.error('Sentry event (dev mode):', event, hint);
                     return null;
                 }
@@ -44,7 +44,7 @@ export const initSentry = () => {
                 'ResizeObserver loop completed with undelivered notifications',
             ],
         });
-    } else if (import.meta.env.DEV) {
+    } else if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
         console.log('Sentry disabled in development mode');
     }
 };

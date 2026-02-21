@@ -137,7 +137,7 @@ function optimizeFontLoading(): void {
     // Add font-display: swap to all @font-face rules
     if (document.fonts && 'ready' in document.fonts) {
         document.fonts.ready.then(() => {
-            if (import.meta.env.DEV) {
+            if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
                 console.log('Fonts loaded:', document.fonts.size);
             }
         });
@@ -207,7 +207,7 @@ export function setupCodeSplitting(): void {
     if ('requestIdleCallback' in window) {
         requestIdleCallback(() => {
             // Preload non-critical routes during idle time
-            if (import.meta.env.DEV) {
+            if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
                 console.log('Preloading non-critical routes...');
             }
         });

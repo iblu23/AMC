@@ -643,11 +643,11 @@ export const PROCEDURES: ProcedureDefinition[] = [
 // ─── Main Configuration ─────────────────────────────────────────────────────────
 
 const siteUrl =
-    (import.meta.env.VITE_SITE_URL as string) || 'https://artmedicalcenter-vision.vercel.app';
+    (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL) || 'https://artmedicalcenter-vision.vercel.app';
 
 export const SEO_CONFIG: SEOConfig = {
     siteUrl: siteUrl.replace(/\/$/, ''), // strip trailing slash
-    siteName: (import.meta.env.VITE_SITE_NAME as string) || 'Art Medical Center',
+    siteName: (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_NAME) || 'Art Medical Center',
     siteNameShort: 'AMC',
     defaultTitle: 'Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine Szczecin',
     defaultDescription:
@@ -705,7 +705,7 @@ export const SEO_CONFIG: SEOConfig = {
         ],
     },
     verification: {
-        google: import.meta.env.VITE_GOOGLE_SITE_VERIFICATION as string | undefined,
+        google: (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) || undefined,
     },
 };
 

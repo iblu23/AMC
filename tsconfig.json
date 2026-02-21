@@ -39,6 +39,7 @@
     ".next",
     "server",
     "api",
-    "scripts"
+    "scripts",
+    "legacy"
   ]
 }

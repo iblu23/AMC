@@ -363,8 +363,8 @@ export class WebVitalsMonitor {
      */
     private sendToAnalytics(event: string, data: any): void {
         // Integration with analytics services (Google Analytics, etc.)
-        if (typeof gtag !== 'undefined') {
-            gtag('event', event, data);
+        if (typeof (window as any).gtag !== 'undefined') {
+            (window as any).gtag('event', event, data);
         }
 
         // Send to custom analytics endpoint
