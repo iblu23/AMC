@@ -11,7 +11,7 @@ import { authMiddleware, grant, PERMISSIONS, enforceAuth } from '../middleware/a
 const router = express.Router({ mergeParams: true });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024 } });
 
-const authorizeAdmin = [authMiddleware, grant(PERMISSIONS.CONTENT_MANAGE)];
+const authorizeAdmin = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
 
 // Public routes - flat photo list (no certification metadata)
 router.get('/photos', getStaffCertifications);

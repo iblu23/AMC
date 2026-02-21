@@ -1,5 +1,6 @@
 import pg from 'pg';
 import { Pool as NeonPool, neonConfig } from '@neondatabase/serverless';
+import ws from 'ws';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
@@ -13,15 +14,9 @@ const __dirname = path.dirname(__filename);
 dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
 
 // Neon serverless driver requires a WebSocket constructor in Node.js runtimes.
-// Vercel Serverless Functions run Node.js (not Edge), so we must provide one.
-if (process.env.VERCEL) {
-    try {
-        const ws = await import('ws');
-        neonConfig.webSocketConstructor = ws.default;
-    } catch (e) {
-        console.warn('Could not load ws for Neon WebSocket:', e.message);
-    }
-}
+// Static import ensures Vercel's bundler (nft) always includes ws in the bundle.
+// Setting this unconditionally is harmless — it's only used when NeonPool is active.
+neonConfig.webSocketConstructor = ws;
 
 // Connection pool setup logic below
 
