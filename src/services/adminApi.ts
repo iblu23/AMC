@@ -569,6 +569,13 @@ class AdminApiService {
         return this.request<void>(`/staff/${id}`, { method: 'DELETE' });
     }
 
+    async reorderStaff(order: number[]) {
+        return this.request<void>('/staff/reorder', {
+            method: 'PATCH',
+            body: JSON.stringify({ order }),
+        });
+    }
+
     async getAvailableStaff() {
         return this.request<Staff[]>('/staff/available');
     }

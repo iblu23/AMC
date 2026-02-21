@@ -10,6 +10,7 @@ const authorizeUpdateConsultationStatus = [authMiddleware, grant(PERMISSIONS.STA
 const authorizeUpdateCalendar = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
 const authorizeManageBlockedTimes = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
 const authorizeDeleteStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
+const authorizeReorderStaff = [authMiddleware, grant(PERMISSIONS.STAFF_MANAGE)];
 
 // GET /api/staff - Get all staff members
 router.get('/', staffController.getAllStaff);
@@ -33,24 +34,59 @@ router.get('/:id/available-slots', staffController.getStaffAvailableSlots);
 router.get('/:id/available-dates', staffController.getStaffAvailableDates);
 
 // POST /api/staff - Create staff member (admin only)
-router.post('/', authorizeCreateStaff, enforceAuth, upload.single('image'), staffController.createStaff);
+router.post(
+    '/',
+    authorizeCreateStaff,
+    enforceAuth,
+    upload.single('image'),
+    staffController.createStaff
+);
 
 // POST /api/staff/:id/blocked-times - Add blocked time period (admin only)
-router.post('/:id/blocked-times', authorizeManageBlockedTimes, enforceAuth, staffController.addBlockedTime);
+router.post(
+    '/:id/blocked-times',
+    authorizeManageBlockedTimes,
+    enforceAuth,
+    staffController.addBlockedTime
+);
 
 // PUT /api/staff/:id - Update staff member (admin only)
-router.put('/:id', authorizeUpdateStaff, enforceAuth, upload.single('image'), staffController.updateStaff);
+router.put(
+    '/:id',
+    authorizeUpdateStaff,
+    enforceAuth,
+    upload.single('image'),
+    staffController.updateStaff
+);
 
 // PATCH /api/staff/:id/consultation-status - Update consultation status (admin only)
-router.patch('/:id/consultation-status', authorizeUpdateConsultationStatus, enforceAuth, staffController.updateConsultationStatus);
+router.patch(
+    '/:id/consultation-status',
+    authorizeUpdateConsultationStatus,
+    enforceAuth,
+    staffController.updateConsultationStatus
+);
 
 // PATCH /api/staff/:id/calendar-availability - Update calendar availability (admin only)
-router.patch('/:id/calendar-availability', authorizeUpdateCalendar, enforceAuth, staffController.updateStaffCalendar);
+router.patch(
+    '/:id/calendar-availability',
+    authorizeUpdateCalendar,
+    enforceAuth,
+    staffController.updateStaffCalendar
+);
+
+// PATCH /api/staff/reorder - Reorder staff members (admin only)
+router.patch('/reorder', authorizeReorderStaff, enforceAuth, staffController.reorderStaff);
 
 // DELETE /api/staff/:id - Delete staff member (admin only)
 router.delete('/:id', authorizeDeleteStaff, enforceAuth, staffController.deleteStaff);
 
 // DELETE /api/staff/:id/blocked-times/:blockedTimeId - Delete blocked time (admin only)
-router.delete('/:id/blocked-times/:blockedTimeId', authorizeManageBlockedTimes, enforceAuth, staffController.deleteBlockedTime);
+router.delete(
+    '/:id/blocked-times/:blockedTimeId',
+    authorizeManageBlockedTimes,
+    enforceAuth,
+    staffController.deleteBlockedTime
+);
 
 export default router;

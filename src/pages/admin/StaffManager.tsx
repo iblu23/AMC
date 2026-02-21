@@ -1,10 +1,27 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type Staff } from '../../services/adminApi';
-import { Plus, Edit2, Trash2, X, Save, Upload, Calendar } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Save, Upload, Calendar, GripVertical } from 'lucide-react';
 import StaffCalendarModal from '../../components/admin/StaffCalendarModal';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import ProfilesMediaUploader from '../../components/admin/ProfilesMediaUploader';
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
+} from '@dnd-kit/core';
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    useSortable,
+    verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 
 export default function StaffManager() {
     const [staff, setStaff] = useState<Staff[]>([]);
@@ -27,6 +44,13 @@ export default function StaffManager() {
     const [hasChanges, setHasChanges] = useState(false);
     const [originalStaff, setOriginalStaff] = useState<Staff[]>([]);
     const [calendarStaff, setCalendarStaff] = useState<Staff | null>(null);
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
 
     useEffect(() => {
         loadStaff();
@@ -86,6 +110,19 @@ export default function StaffManager() {
     const handleSaveAllChanges = async () => {
         setSaving(true);
         try {
+            // Check if order changed
+            const orderChanged = staff.some((member, index) => {
+                const originalIndex = originalStaff.findIndex((orig) => orig.id === member.id);
+                return originalIndex !== index;
+            });
+
+            // Save order if changed
+            if (orderChanged) {
+                const order = staff.map((member) => member.id);
+                await adminApi.reorderStaff(order);
+            }
+
+            // Save field changes
             const updatedStaff = staff.filter((member) => {
                 const original = originalStaff.find((orig) => orig.id === member.id);
                 return original && JSON.stringify(original) !== JSON.stringify(member);
@@ -178,6 +215,18 @@ export default function StaffManager() {
         }
     };
 
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+
+        if (over && active.id !== over.id) {
+            setStaff((items) => {
+                const oldIndex = items.findIndex((item) => item.id === active.id);
+                const newIndex = items.findIndex((item) => item.id === over.id);
+                return arrayMove(items, oldIndex, newIndex);
+            });
+        }
+    };
+
     if (loading) {
         return (
             <div className="flex justify-center py-12">
@@ -213,118 +262,35 @@ export default function StaffManager() {
             </div>
 
             {/* Staff List */}
-            <div className="grid gap-4">
-                {staff.map((member) => (
-                    <div key={member.id} className="bg-white rounded-xl shadow-sm p-4">
-                        <div className="flex items-start gap-4">
-                            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
-                                {member.image_url ? (
-                                    <img
-                                        src={member.image_url}
-                                        alt={member.name}
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-xl font-bold">
-                                        {member.name.charAt(0)}
-                                    </div>
-                                )}
-                            </div>
-                            <div className="flex-1 min-w-0">
-                                <input
-                                    type="text"
-                                    value={member.name}
-                                    onChange={(e) =>
-                                        handleInlineEdit(member.id, 'name', e.target.value)
-                                    }
-                                    className="font-semibold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full text-sm sm:text-base focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
-                                />
-                                <input
-                                    type="text"
-                                    value={member.title}
-                                    onChange={(e) =>
-                                        handleInlineEdit(member.id, 'title', e.target.value)
-                                    }
-                                    className="text-xs sm:text-sm text-gray-600 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
-                                />
-                                <input
-                                    type="text"
-                                    value={member.specialization || ''}
-                                    onChange={(e) =>
-                                        handleInlineEdit(
-                                            member.id,
-                                            'specialization',
-                                            e.target.value
-                                        )
-                                    }
-                                    placeholder="Specjalizacja"
-                                    className="text-xs text-purple-600 bg-white border border-gray-200 rounded px-2 py-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
-                                />
-                            </div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">
-                            <button
-                                onClick={() =>
-                                    handleInlineEdit(member.id, 'is_active', !member.is_active)
-                                }
-                                className={`px-2 py-1 text-xs rounded-full transition-colors ${
-                                    member.is_active
-                                        ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
-                                }`}
-                            >
-                                {member.is_active ? 'Aktywny' : 'Nieaktywny'}
-                            </button>
-                            <button
-                                onClick={() =>
-                                    handleInlineEdit(
-                                        member.id,
-                                        'consultation_status',
-                                        member.consultation_status === 'available'
-                                            ? 'unavailable'
-                                            : 'available'
-                                    )
-                                }
-                                className={`px-2 py-1 text-xs rounded-full transition-colors ${
-                                    member.consultation_status === 'available'
-                                        ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                                        : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
-                                }`}
-                                title="Dostępność do konsultacji"
-                            >
-                                {member.consultation_status === 'available'
-                                    ? '✓ Konsultacje'
-                                    : '✗ Konsultacje'}
-                            </button>
-                            <button
-                                onClick={() => setCalendarStaff(member)}
-                                className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
-                                title="Kalendarz dostępności"
-                            >
-                                <Calendar size={18} />
-                            </button>
-                            <button
-                                onClick={() => handleEdit(member)}
-                                className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                            >
-                                <Edit2 size={18} />
-                            </button>
-                            <button
-                                onClick={() => handleDelete(member.id)}
-                                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            >
-                                <Trash2 size={18} />
-                            </button>
-                        </div>
-                    </div>
-                ))}
+            <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+            >
+                <SortableContext
+                    items={staff.map((m) => m.id)}
+                    strategy={verticalListSortingStrategy}
+                >
+                    <div className="grid gap-4">
+                        {staff.map((member) => (
+                            <SortableStaffItem
+                                key={member.id}
+                                member={member}
+                                onEdit={handleEdit}
+                                onDelete={handleDelete}
+                                onInlineEdit={handleInlineEdit}
+                                onCalendar={setCalendarStaff}
+                            />
+                        ))}
 
-                {staff.length === 0 && (
-                    <div className="text-center py-12 text-gray-500">
-                        Brak członków zespołu. Kliknij "Dodaj członka" aby dodać pierwszego.
+                        {staff.length === 0 && (
+                            <div className="text-center py-12 text-gray-500">
+                                Brak członków zespołu. Kliknij "Dodaj członka" aby dodać pierwszego.
+                            </div>
+                        )}
                     </div>
-                )}
-            </div>
+                </SortableContext>
+            </DndContext>
 
             {/* Form Modal */}
             {showForm && (
@@ -582,6 +548,133 @@ export default function StaffManager() {
                     }}
                 />
             )}
+        </div>
+    );
+}
+
+interface SortableStaffItemProps {
+    member: Staff;
+    onEdit: (member: Staff) => void;
+    onDelete: (id: number) => void;
+    onInlineEdit: (id: number, field: keyof Staff, value: any) => void;
+    onCalendar: (member: Staff) => void;
+}
+
+function SortableStaffItem({
+    member,
+    onEdit,
+    onDelete,
+    onInlineEdit,
+    onCalendar,
+}: SortableStaffItemProps) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id: member.id,
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className="bg-white rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow"
+        >
+            <div className="flex items-start gap-4">
+                <button
+                    {...attributes}
+                    {...listeners}
+                    className="cursor-grab active:cursor-grabbing p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
+                    title="Przeciągnij aby zmienić kolejność"
+                >
+                    <GripVertical size={20} />
+                </button>
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
+                    {member.image_url ? (
+                        <img
+                            src={member.image_url}
+                            alt={member.name}
+                            className="w-full h-full object-cover"
+                        />
+                    ) : (
+                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xl font-bold">
+                            {member.name.charAt(0)}
+                        </div>
+                    )}
+                </div>
+                <div className="flex-1 min-w-0">
+                    <input
+                        type="text"
+                        value={member.name}
+                        onChange={(e) => onInlineEdit(member.id, 'name', e.target.value)}
+                        className="font-semibold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full text-sm sm:text-base focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    />
+                    <input
+                        type="text"
+                        value={member.title}
+                        onChange={(e) => onInlineEdit(member.id, 'title', e.target.value)}
+                        className="text-xs sm:text-sm text-gray-600 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    />
+                    <input
+                        type="text"
+                        value={member.specialization || ''}
+                        onChange={(e) => onInlineEdit(member.id, 'specialization', e.target.value)}
+                        placeholder="Specjalizacja"
+                        className="text-xs text-purple-600 bg-white border border-gray-200 rounded px-2 py-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                    />
+                </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">
+                <button
+                    onClick={() => onInlineEdit(member.id, 'is_active', !member.is_active)}
+                    className={`px-2 py-1 text-xs rounded-full transition-colors ${
+                        member.is_active
+                            ? 'bg-green-100 text-green-700 hover:bg-green-200'
+                            : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                    }`}
+                >
+                    {member.is_active ? 'Aktywny' : 'Nieaktywny'}
+                </button>
+                <button
+                    onClick={() =>
+                        onInlineEdit(
+                            member.id,
+                            'consultation_status',
+                            member.consultation_status === 'available' ? 'unavailable' : 'available'
+                        )
+                    }
+                    className={`px-2 py-1 text-xs rounded-full transition-colors ${
+                        member.consultation_status === 'available'
+                            ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
+                            : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
+                    }`}
+                    title="Dostępność do konsultacji"
+                >
+                    {member.consultation_status === 'available' ? '✓ Konsultacje' : '✗ Konsultacje'}
+                </button>
+                <button
+                    onClick={() => onCalendar(member)}
+                    className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                    title="Kalendarz dostępności"
+                >
+                    <Calendar size={18} />
+                </button>
+                <button
+                    onClick={() => onEdit(member)}
+                    className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                >
+                    <Edit2 size={18} />
+                </button>
+                <button
+                    onClick={() => onDelete(member.id)}
+                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                >
+                    <Trash2 size={18} />
+                </button>
+            </div>
         </div>
     );
 }

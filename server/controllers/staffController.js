@@ -149,6 +149,34 @@ export const updateStaff = async (req, res) => {
 };
 
 /**
+ * Reorder staff members (admin only)
+ * PATCH /api/staff/reorder
+ */
+export const reorderStaff = async (req, res) => {
+    try {
+        const { order } = req.body;
+
+        if (!Array.isArray(order)) {
+            return res.status(400).json({ success: false, error: 'Order must be an array' });
+        }
+
+        // Update order_index for each staff member
+        for (let i = 0; i < order.length; i++) {
+            const staffId = order[i];
+            await db.query(
+                'UPDATE staff SET order_index = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+                [i, staffId]
+            );
+        }
+
+        res.json({ success: true, message: 'Staff order updated successfully' });
+    } catch (error) {
+        console.error('Error reordering staff:', error);
+        res.status(500).json({ success: false, error: 'Failed to reorder staff' });
+    }
+};
+
+/**
  * Delete staff member (admin only)
  * DELETE /api/staff/:id
  */
