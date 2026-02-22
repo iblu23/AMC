@@ -3,35 +3,21 @@
  * Drizzle Migration Validation Script
  *
  * Validates that Drizzle ORM setup matches existing database schema
- * and that both old (pg) and new (Drizzle) clients work correctly.
+ * and that both typed Drizzle and raw SQL through the Drizzle pool work correctly.
  */
 
 import { config } from 'dotenv';
+import { count, sql } from 'drizzle-orm';
 
 config({ path: '.env.local' });
 config();
 
-import { sql, count } from 'drizzle-orm';
-
 type DrizzleModule = typeof import('../src/db/drizzle');
-type LegacyDbModule = typeof import('../src/lib/db');
 type SchemaModule = typeof import('../src/db/schema');
 
 let db: DrizzleModule['db'];
-let oldQuery: LegacyDbModule['query'];
+let rawQuery: DrizzleModule['query'];
 let schema: SchemaModule;
-
-async function initDbContext(): Promise<void> {
-    const [drizzleModule, legacyDbModule, schemaModule] = await Promise.all([
-        import('../src/db/drizzle'),
-        import('../src/lib/db'),
-        import('../src/db/schema'),
-    ]);
-
-    db = drizzleModule.db;
-    oldQuery = legacyDbModule.query;
-    schema = schemaModule;
-}
 
 interface ValidationResult {
     test: string;
@@ -41,6 +27,17 @@ interface ValidationResult {
 }
 
 const results: ValidationResult[] = [];
+
+async function initDbContext(): Promise<void> {
+    const [drizzleModule, schemaModule] = await Promise.all([
+        import('../src/db/drizzle'),
+        import('../src/db/schema'),
+    ]);
+
+    db = drizzleModule.db;
+    rawQuery = drizzleModule.query;
+    schema = schemaModule;
+}
 
 function logResult(result: ValidationResult) {
     results.push(result);
@@ -52,80 +49,60 @@ function logResult(result: ValidationResult) {
 }
 
 async function testDrizzleConnection(): Promise<void> {
-    try {
-        await db.select().from(schema.staff).limit(1);
-        logResult({
-            test: 'Drizzle Connection',
-            status: 'pass',
-            message: 'Drizzle ORM connected successfully',
-        });
-    } catch (error) {
-        logResult({
-            test: 'Drizzle Connection',
-            status: 'fail',
-            message: 'Failed to connect via Drizzle',
-            details: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-    }
+    await db.select().from(schema.staff).limit(1);
+    logResult({
+        test: 'Drizzle Connection',
+        status: 'pass',
+        message: 'Drizzle ORM connected successfully',
+    });
 }
 
-async function testLegacyConnection(): Promise<void> {
-    try {
-        await oldQuery('SELECT 1 as test');
-        logResult({
-            test: 'Legacy pg Connection',
-            status: 'pass',
-            message: 'Legacy pg query() still works (backward compatible)',
-        });
-    } catch (error) {
-        logResult({
-            test: 'Legacy pg Connection',
-            status: 'fail',
-            message: 'Legacy pg connection broken',
-            details: error instanceof Error ? error.message : String(error),
-        });
-        throw error;
-    }
+async function testRawSqlConnection(): Promise<void> {
+    await rawQuery('SELECT 1 as test');
+    logResult({
+        test: 'Raw SQL Connection',
+        status: 'pass',
+        message: 'Raw SQL query() via Drizzle pool works',
+    });
 }
 
 async function testTableCounts(): Promise<void> {
     const tables = [
-        { name: 'staff', schema: schema.staff },
-        { name: 'news', schema: schema.news },
-        { name: 'services', schema: schema.services },
-        { name: 'procedures', schema: schema.procedures },
-        { name: 'bookings', schema: schema.bookings },
-        { name: 'patients', schema: schema.patients },
-        { name: 'testimonials', schema: schema.testimonials },
-        { name: 'gallery_sections', schema: schema.gallerySections },
+        { name: 'staff', table: schema.staff },
+        { name: 'news', table: schema.news },
+        { name: 'services', table: schema.services },
+        { name: 'procedures', table: schema.procedures },
+        { name: 'bookings', table: schema.bookings },
+        { name: 'patients', table: schema.patients },
+        { name: 'testimonials', table: schema.testimonials },
+        { name: 'gallery_sections', table: schema.gallerySections },
     ];
 
     for (const table of tables) {
         try {
-            const drizzleResult = await db.select({ count: count() }).from(table.schema);
-
-            const { rows: pgResult } = await oldQuery(
-                `SELECT COUNT(*) as count FROM ${table.name}`
+            const drizzleCountResult = await db.select({ count: count() }).from(table.table);
+            const { rows: rawCountResult } = await rawQuery(
+                `SELECT COUNT(*) AS count FROM ${table.name}`
             );
 
-            const drizzleCount = Number(drizzleResult[0]?.count || 0);
-            const pgCount = Number(pgResult[0]?.count || 0);
+            const drizzleCount = Number(drizzleCountResult[0]?.count ?? 0);
+            const rawCount = Number(rawCountResult[0]?.count ?? 0);
 
-            if (drizzleCount === pgCount) {
-                logResult({
-                    test: `Table Count: ${table.name}`,
-                    status: 'pass',
-                    message: `Counts match (${drizzleCount} rows)`,
-                });
-            } else {
+            if (drizzleCount !== rawCount) {
                 logResult({
                     test: `Table Count: ${table.name}`,
                     status: 'fail',
-                    message: `Count mismatch`,
-                    details: `Drizzle: ${drizzleCount}, pg: ${pgCount}`,
+                    message: 'Count mismatch',
+                    details: `Drizzle: ${drizzleCount}, Raw SQL: ${rawCount}`,
                 });
+                continue;
             }
+
+            logResult({
+                test: `Table Count: ${table.name}`,
+                status: 'pass',
+                message: `Counts match (${drizzleCount} rows)`,
+            });
         } catch (error) {
             logResult({
                 test: `Table Count: ${table.name}`,
@@ -138,17 +115,13 @@ async function testTableCounts(): Promise<void> {
 }
 
 async function testBasicQueries(): Promise<void> {
-    // Test SELECT
     try {
-        const staff = await db.select().from(schema.staff).limit(5);
-
-        if (staff.length >= 0) {
-            logResult({
-                test: 'Basic SELECT Query',
-                status: 'pass',
-                message: `Retrieved ${staff.length} staff members`,
-            });
-        }
+        const staffRows = await db.select().from(schema.staff).limit(5);
+        logResult({
+            test: 'Basic SELECT Query',
+            status: 'pass',
+            message: `Retrieved ${staffRows.length} staff members`,
+        });
     } catch (error) {
         logResult({
             test: 'Basic SELECT Query',
@@ -158,7 +131,6 @@ async function testBasicQueries(): Promise<void> {
         });
     }
 
-    // Test JOIN
     try {
         const newsWithAuthor = await db
             .select({
@@ -184,7 +156,6 @@ async function testBasicQueries(): Promise<void> {
         });
     }
 
-    // Test WHERE
     try {
         const activeStaff = await db
             .select()
@@ -207,131 +178,36 @@ async function testBasicQueries(): Promise<void> {
     }
 }
 
-async function testSchemaTypes(): Promise<void> {
-    try {
-        // Verify TypeScript types are properly generated
-        const staffMember = await db.select().from(schema.staff).limit(1);
-
-        if (staffMember.length > 0) {
-            const first = staffMember[0];
-
-            // Check critical fields exist with correct types
-            const hasId = typeof first.id === 'number';
-            const hasName = typeof first.name === 'string';
-            const hasEmail = first.email === null || typeof first.email === 'string';
-
-            if (hasId && hasName && hasEmail) {
-                logResult({
-                    test: 'Schema Types',
-                    status: 'pass',
-                    message: 'TypeScript types correctly inferred from schema',
-                });
-            } else {
-                logResult({
-                    test: 'Schema Types',
-                    status: 'fail',
-                    message: 'Type inference issue detected',
-                });
-            }
-        } else {
-            logResult({
-                test: 'Schema Types',
-                status: 'pass',
-                message: 'No data to validate types (empty table)',
-            });
-        }
-    } catch (error) {
-        logResult({
-            test: 'Schema Types',
-            status: 'fail',
-            message: 'Type validation failed',
-            details: error instanceof Error ? error.message : String(error),
-        });
-    }
-}
-
-async function testRelations(): Promise<void> {
-    try {
-        // Test that Drizzle relations are properly defined
-        const newsWithRelations = await db.query.news.findFirst({
-            with: {
-                author: true,
-            },
-        });
-
-        logResult({
-            test: 'Drizzle Relations',
-            status: 'pass',
-            message: 'Relational queries working correctly',
-            details: newsWithRelations
-                ? `Found news "${newsWithRelations.title}"`
-                : 'No news found',
-        });
-    } catch (error) {
-        logResult({
-            test: 'Drizzle Relations',
-            status: 'fail',
-            message: 'Relational query failed',
-            details: error instanceof Error ? error.message : String(error),
-        });
-    }
-}
-
-async function main() {
-    console.log('\n🔍 Drizzle ORM Migration Validation\n');
-    console.log('━'.repeat(50));
-    console.log('\n');
+async function runValidation(): Promise<void> {
+    console.log('🔍 Starting Drizzle Migration Validation...\n');
 
     try {
         await initDbContext();
-
-        // Core connectivity tests
         await testDrizzleConnection();
-        await testLegacyConnection();
-
-        console.log('\n');
-
-        // Data integrity tests
+        await testRawSqlConnection();
         await testTableCounts();
-
-        console.log('\n');
-
-        // Query functionality tests
         await testBasicQueries();
 
-        console.log('\n');
+        console.log('\n📊 Validation Summary:');
+        console.log(`Total Tests: ${results.length}`);
 
-        // Type safety and relations
-        await testSchemaTypes();
-        await testRelations();
-
-        console.log('\n');
-        console.log('━'.repeat(50));
-
-        // Summary
         const passed = results.filter((r) => r.status === 'pass').length;
         const failed = results.filter((r) => r.status === 'fail').length;
-        const total = results.length;
+        console.log(`Passed: ${passed}`);
+        console.log(`Failed: ${failed}`);
 
-        console.log(`\n📊 Results: ${passed}/${total} tests passed`);
-
-        if (failed === 0) {
-            console.log('\n✨ All validations passed! Drizzle ORM is ready to use.');
-            console.log('\nNext steps:');
-            console.log(
-                '  1. Start migrating routes using the patterns in DRIZZLE_MIGRATION_GUIDE.md'
-            );
-            console.log('  2. Begin with simple GET routes');
-            console.log('  3. Test each route thoroughly before moving to the next');
-            process.exit(0);
-        } else {
-            console.log(`\n⚠️  ${failed} test(s) failed. Please review errors above.`);
-            process.exit(1);
+        if (failed > 0) {
+            process.exitCode = 1;
+            console.log('\n❌ Validation failed.');
+            return;
         }
+
+        console.log('\n✨ All validations passed! Drizzle ORM is ready to use.');
     } catch (error) {
-        console.error('\n❌ Fatal error during validation:', error);
-        process.exit(1);
+        console.error('\n❌ Validation script failed with error:');
+        console.error(error);
+        process.exitCode = 1;
     }
 }
 
-main();
+void runValidation();

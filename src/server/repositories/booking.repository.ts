@@ -1,4 +1,4 @@
-import { query } from '@/server/db/query';
+import { query } from '@/db/drizzle';
 
 export interface ServiceRecord {
     id: number;

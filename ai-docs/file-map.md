@@ -21,6 +21,10 @@ Note: repository also includes `ai-docs/` (agent guidance & architecture notes),
 - `middleware.ts` — locale + request-id middleware.
 - `next.config.ts` — build/runtime tuning + security headers.
 - `src/app/providers/index.tsx` — app-level client providers.
+- `.github/copilot-instructions.md` — canonical Copilot/agent operating rules.
+- `ai-docs/agent-rules.md` — AI-docs-first workflow contract.
+- `.claude/agents/AMC AGENT.agent.md` — Claude agent profile aligned to repo constraints.
+- `scripts/sync-copilot-rules.js` — sync/check helper for external rules mirror.
 
 - `tests/` — Playwright E2E and unit test specs (uses `vitest` + `@playwright/test`).
 - Storybook tooling is present via dependencies/scripts in `package.json`; check workspace config before relying on Storybook tasks.

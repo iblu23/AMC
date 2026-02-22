@@ -43,11 +43,11 @@ State:
 
 Backend:
 • Next route handlers (App Router)
-• Express server for raw SQL APIs only
+• `src/server` controllers/services/repositories for domain logic
 
 Database:
 • PostgreSQL via Neon + pg + Drizzle
-• Prefer existing data access patterns (`src/lib/db.ts`, `src/db/drizzle.ts`)
+• Prefer existing data access patterns (`src/db/drizzle.ts`, `src/db/schema.ts`)
 • Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
 
 ❌ NEVER use Prisma
@@ -237,8 +237,6 @@ middleware.ts
 next.config.js
 lib/logger.ts
 lib/withErrorHandling.ts
-server/config/database.js
-src/lib/db.ts
 src/db/drizzle.ts
 src/db/schema.ts
 

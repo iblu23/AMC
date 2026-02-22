@@ -109,12 +109,16 @@ export const procedures = pgTable(
         description: text('description'),
         detailedDescription: text('detailed_description'),
         category: text('category'),
+        subcategory: text('subcategory'),
+        requirements: text('requirements'),
         serviceId: integer('service_id').references(() => services.id, { onDelete: 'set null' }),
         duration: text('duration'),
+        durationMinutes: integer('duration_minutes'),
         recoveryTime: text('recovery_time'),
         results: text('results'),
         price: decimal('price', { precision: 10, scale: 2 }),
         priceRange: text('price_range'),
+        priceText: text('price_text'),
         imageUrl: text('image_url'),
         beforeAfterImages: json('before_after_images'),
         isActive: integer('is_active').default(1).notNull(),
@@ -160,8 +164,8 @@ export const procedureSteps = pgTable(
         procedureId: integer('procedure_id')
             .references(() => procedures.id, { onDelete: 'cascade' })
             .notNull(),
-        title: text('title').notNull(),
-        description: text('description'),
+        title: text('title'),
+        instructions: text('instructions'),
         imageId: integer('image_id').references(() => images.id, { onDelete: 'set null' }),
         orderIndex: integer('order_index').default(0).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -302,9 +306,10 @@ export const adminUsers = pgTable(
         id: serial('id').primaryKey(),
         name: text('name').notNull(),
         email: text('email').notNull(),
-        password: text('password').notNull(),
+        passwordHash: text('password_hash').notNull(),
         role: text('role').default('admin').notNull(),
         isActive: integer('is_active').default(1).notNull(),
+        lastLogin: timestamp('last_login'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
@@ -489,6 +494,44 @@ export const chatbotConversations = pgTable('chatbot_conversations', {
     createdAt: timestamp('created_at').defaultNow().notNull(),
 });
 
+// Staff Calendar Table
+export const staffCalendar = pgTable(
+    'staff_calendar',
+    {
+        id: serial('id').primaryKey(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        dayOfWeek: integer('day_of_week').notNull(),
+        startTime: text('start_time').notNull(),
+        endTime: text('end_time').notNull(),
+        isRecurring: integer('is_recurring').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        staffIdx: index('staff_calendar_staff_idx').on(table.staffId),
+        dayIdx: index('staff_calendar_day_idx').on(table.dayOfWeek),
+    })
+);
+
+// Price History Table
+export const priceHistory = pgTable(
+    'price_history',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        oldPrice: decimal('old_price', { precision: 10, scale: 2 }),
+        newPrice: decimal('new_price', { precision: 10, scale: 2 }),
+        changedBy: integer('changed_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        changedAt: timestamp('changed_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        procedureIdx: index('price_history_procedure_idx').on(table.procedureId),
+    })
+);
+
 // Staff Blocked Times Table
 export const staffBlockedTimes = pgTable(
     'staff_blocked_times',
@@ -533,6 +576,7 @@ export const staffRelations = relations(staff, ({ many }) => ({
     bookings: many(bookings),
     patientBookings: many(patientBookings),
     blockedTimes: many(staffBlockedTimes),
+    calendar: many(staffCalendar),
 }));
 
 export const newsRelations = relations(news, ({ one }) => ({
@@ -555,6 +599,7 @@ export const proceduresRelations = relations(procedures, ({ one, many }) => ({
     staffProcedures: many(staffProcedures),
     procedureSteps: many(procedureSteps),
     patientBookings: many(patientBookings),
+    priceHistory: many(priceHistory),
 }));
 
 export const procedureStepsRelations = relations(procedureSteps, ({ one }) => ({
@@ -636,5 +681,23 @@ export const staffBlockedTimesRelations = relations(staffBlockedTimes, ({ one })
     staff: one(staff, {
         fields: [staffBlockedTimes.staffId],
         references: [staff.id],
+    }),
+}));
+
+export const staffCalendarRelations = relations(staffCalendar, ({ one }) => ({
+    staff: one(staff, {
+        fields: [staffCalendar.staffId],
+        references: [staff.id],
+    }),
+}));
+
+export const priceHistoryRelations = relations(priceHistory, ({ one }) => ({
+    procedure: one(procedures, {
+        fields: [priceHistory.procedureId],
+        references: [procedures.id],
+    }),
+    changedByAdmin: one(adminUsers, {
+        fields: [priceHistory.changedBy],
+        references: [adminUsers.id],
     }),
 }));

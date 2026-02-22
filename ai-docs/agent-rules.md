@@ -32,6 +32,15 @@ ALWAYS read these `ai-docs/*` files first (in this order when present):
 - Data layer: PostgreSQL via `pg` and Drizzle (`src/db/*`, `drizzle.config.ts`)
 - API: Next route handlers in `src/app/api/**/route.ts`, with domain logic in `src/server/**`
 
+## Rules Source of Truth
+
+- Canonical agent rule file: `.github/copilot-instructions.md`
+- Local mirror sync/check is managed by:
+    - `npm run rules:sync`
+    - `npm run rules:check`
+    - `scripts/sync-copilot-rules.js`
+- If behavior guidance drifts, update the canonical file first, then re-sync mirrors
+
 ## Usage
 
 Include a short line in your response stating which `ai-docs/*` files you consulted before proceeding.

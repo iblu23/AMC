@@ -47,7 +47,7 @@ Backend:
 
 Database:
 • PostgreSQL via Neon + pg + Drizzle
-• Prefer existing data access patterns (`src/lib/db.ts`, `src/db/drizzle.ts`)
+• Prefer existing data access patterns (`src/db/drizzle.ts`, `src/db/schema.ts`)
 • Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
 
 ❌ NEVER use Prisma
@@ -100,9 +100,6 @@ NEVER:
 Next APIs:
 src/app/api/\*\*/route.ts
 
-Express:
-server/routes + controllers only when raw SQL required
-
 ALWAYS:
 • use `lib/withErrorHandling.ts` where the domain already follows that pattern
 • use `lib/logger.ts` / `src/lib/logger.ts` (existing module in that area)
@@ -111,6 +108,11 @@ ALWAYS:
 
 Return:
 { success, data?, error? }
+
+Rules sync:
+• canonical source is this file (`.github/copilot-instructions.md`)
+• run `npm run rules:sync` to mirror externally
+• run `npm run rules:check` to detect drift
 
 ---
 
@@ -238,7 +240,6 @@ middleware.ts
 next.config.ts
 lib/logger.ts
 lib/withErrorHandling.ts
-src/lib/db.ts
 src/db/drizzle.ts
 src/db/schema.ts
 

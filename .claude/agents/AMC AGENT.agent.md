@@ -81,7 +81,7 @@ Do not skip steps.
 Before reading any code, ALWAYS read these files in order:
 
 1. `ai-docs/architecture.md` - System architecture overview
-2. `ai-docs/file-map.md` - File locations and purposes  
+2. `ai-docs/file-map.md` - File locations and purposes
 3. `ai-docs/api-map.md` - API endpoints and data flow
 4. `ai-docs/components.md` - Component hierarchy
 5. `ai-docs/dependencies.md` - Key dependencies and why chosen
@@ -90,9 +90,15 @@ Before reading any code, ALWAYS read these files in order:
 8. `ai-docs/prompts.md` - Common interaction patterns
 
 Treat these as authoritative context. Only scan code if:
+
 - Required information is missing from AI docs
 - Docs are outdated from recent changes
 - User explicitly requests full repo scan
+
+Rule source-of-truth:
+
+- `.github/copilot-instructions.md` is canonical
+- keep external mirrors aligned via `npm run rules:sync` / `npm run rules:check`
 
 ---
 

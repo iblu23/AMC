@@ -33,14 +33,14 @@ DATABASE_URL=postgresql://user:password@host/database?sslmode=verify-full
 
 ### Approach: **Gradual Parallel Migration**
 
-1. **Keep existing `/src/lib/db.ts` untouched** (backward compatibility)
+1. **Use `query`/`db` from `/src/db/drizzle.ts` as the single DB entry point**
 2. **Create new Drizzle-based routes** alongside existing ones
 3. **Migrate route-by-route** with full testing between each migration
-4. **Remove old code only after validation**
+4. **Remove obsolete wrappers only after validation**
 
 ### Safety Net
 
-- Existing `query()` function remains available
+- Existing `query()` from `@/db/drizzle` remains available for raw SQL parity
 - All current API routes continue working
 - No breaking changes to current behavior
 - Easy rollback if issues arise
@@ -66,25 +66,29 @@ DATABASE_URL=postgresql://user:password@host/database?sslmode=verify-full
 ### Phase 1: Setup & Validation (No Code Changes)
 
 1. **Install dependencies**
-   ```bash
-   npm install drizzle-orm drizzle-kit
-   ```
+
+    ```bash
+    npm install drizzle-orm drizzle-kit
+    ```
 
 2. **Pull existing schema from database**
-   ```bash
-   npx drizzle-kit pull
-   ```
-   This validates that Drizzle schema matches your actual PostgreSQL database.
+
+    ```bash
+    npx drizzle-kit pull
+    ```
+
+    This validates that Drizzle schema matches your actual PostgreSQL database.
 
 3. **Verify schema alignment**
-   ```bash
-   npx drizzle-kit check
-   ```
+
+    ```bash
+    npx drizzle-kit check
+    ```
 
 4. **Run type checking**
-   ```bash
-   npm run typecheck
-   ```
+    ```bash
+    npm run typecheck
+    ```
 
 ### Phase 2: Migrate Simple Routes (Low Risk)
 
@@ -93,8 +97,9 @@ Start with read-only GET endpoints that don't have complex joins.
 **Example: Testimonials Route**
 
 Before (raw pg):
+
 ```typescript
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 const { rows } = await query(
     `SELECT * FROM testimonials WHERE is_visible = 1 ORDER BY created_at DESC LIMIT $1`,
@@ -103,6 +108,7 @@ const { rows } = await query(
 ```
 
 After (Drizzle):
+
 ```typescript
 import { db } from '@/db/drizzle';
 import { testimonials } from '@/db/schema';
@@ -123,6 +129,7 @@ Routes with `JOIN` clauses benefit from Drizzle's type-safe joins.
 **Example: News with Author**
 
 Before:
+
 ```typescript
 const { rows } = await query(
     `SELECT n.*, s.name as author_name
@@ -134,6 +141,7 @@ const { rows } = await query(
 ```
 
 After:
+
 ```typescript
 import { news, staff } from '@/db/schema';
 
@@ -163,8 +171,13 @@ import { bookings } from '@/db/schema';
 const stats = await db
     .select({
         total: sql<number>`count(*)`.as('total'),
-        pending: sql<number>`sum(case when ${bookings.status} = 'pending' then 1 else 0 end)`.as('pending'),
-        confirmed: sql<number>`sum(case when ${bookings.status} = 'confirmed' then 1 else 0 end)`.as('confirmed'),
+        pending: sql<number>`sum(case when ${bookings.status} = 'pending' then 1 else 0 end)`.as(
+            'pending'
+        ),
+        confirmed:
+            sql<number>`sum(case when ${bookings.status} = 'confirmed' then 1 else 0 end)`.as(
+                'confirmed'
+            ),
     })
     .from(bookings);
 ```
@@ -176,6 +189,7 @@ INSERT, UPDATE, DELETE operations.
 **Example: Create News**
 
 Before:
+
 ```typescript
 const { rows } = await query(
     `INSERT INTO news (title, slug, content, author_id, is_published)
@@ -186,6 +200,7 @@ const { rows } = await query(
 ```
 
 After:
+
 ```typescript
 const [created] = await db
     .insert(news)
@@ -204,6 +219,7 @@ const [created] = await db
 Use the `applyTranslations` helper from `src/db/helpers.ts`:
 
 Before:
+
 ```typescript
 if (lang && lang !== 'pl') {
     const { rows: translations } = await query(
@@ -216,6 +232,7 @@ if (lang && lang !== 'pl') {
 ```
 
 After:
+
 ```typescript
 import { applyTranslations } from '@/db/helpers';
 
@@ -265,7 +282,7 @@ describe('GET /api/testimonials', () => {
         const request = new Request('http://localhost:3000/api/testimonials?limit=5');
         const response = await GET(request);
         const data = await response.json();
-        
+
         expect(data.success).toBe(true);
         expect(Array.isArray(data.data)).toBe(true);
     });
@@ -308,10 +325,10 @@ expect(newResult).toEqual(oldResult);
 const { rows } = await query('SELECT * FROM staff WHERE is_active = 1 AND id = $1', [staffId]);
 
 // NEW
-const result = await db.select().from(staff).where(and(
-    eq(staff.isActive, 1),
-    eq(staff.id, staffId)
-));
+const result = await db
+    .select()
+    .from(staff)
+    .where(and(eq(staff.isActive, 1), eq(staff.id, staffId)));
 ```
 
 ### Pattern 2: COUNT queries
@@ -323,14 +340,20 @@ const total = parseInt(rows[0].count);
 
 // NEW
 import { count } from 'drizzle-orm';
-const [{ total }] = await db.select({ total: count() }).from(bookings).where(eq(bookings.status, status));
+const [{ total }] = await db
+    .select({ total: count() })
+    .from(bookings)
+    .where(eq(bookings.status, status));
 ```
 
 ### Pattern 3: INSERT with RETURNING
 
 ```typescript
 // OLD
-const { rows } = await query('INSERT INTO services (name, price) VALUES ($1, $2) RETURNING *', [name, price]);
+const { rows } = await query('INSERT INTO services (name, price) VALUES ($1, $2) RETURNING *', [
+    name,
+    price,
+]);
 const created = rows[0];
 
 // NEW
@@ -341,7 +364,10 @@ const [created] = await db.insert(services).values({ name, price }).returning();
 
 ```typescript
 // OLD
-await query('UPDATE staff SET is_active = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [0, staffId]);
+await query('UPDATE staff SET is_active = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [
+    0,
+    staffId,
+]);
 
 // NEW
 await db.update(staff).set({ isActive: 0, updatedAt: new Date() }).where(eq(staff.id, staffId));
@@ -361,13 +387,16 @@ await db.delete(specialties).where(eq(specialties.id, id));
 
 ```typescript
 // OLD
-const { rows } = await query(`
+const { rows } = await query(
+    `
     SELECT b.*, s.name as service_name, st.name as staff_name
     FROM bookings b
     LEFT JOIN services s ON b.service_id = s.id
     LEFT JOIN staff st ON b.staff_id = st.id
     WHERE b.id = $1
-`, [bookingId]);
+`,
+    [bookingId]
+);
 
 // NEW
 const result = await db
@@ -434,24 +463,31 @@ await transaction(async (tx) => {
 **File:** `src/app/api/specialties/route.ts`
 
 ### Before (raw pg):
+
 ```typescript
 import { NextRequest } from 'next/server';
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 export async function GET(request: NextRequest) {
     try {
         const activeOnly = request.nextUrl.searchParams.get('active_only') ?? 'true';
         const whereClause = activeOnly === 'true' ? 'WHERE is_active = 1' : '';
-        
-        const { rows } = await query(`SELECT * FROM specialties ${whereClause} ORDER BY order_index ASC`);
+
+        const { rows } = await query(
+            `SELECT * FROM specialties ${whereClause} ORDER BY order_index ASC`
+        );
         return Response.json({ success: true, data: rows });
     } catch (error) {
-        return Response.json({ success: false, error: 'Failed to fetch specialties' }, { status: 500 });
+        return Response.json(
+            { success: false, error: 'Failed to fetch specialties' },
+            { status: 500 }
+        );
     }
 }
 ```
 
 ### After (Drizzle):
+
 ```typescript
 import { NextRequest } from 'next/server';
 import { db, success, error } from '@/db/drizzle';
@@ -461,13 +497,12 @@ import { eq, asc } from 'drizzle-orm';
 export async function GET(request: NextRequest) {
     try {
         const activeOnly = request.nextUrl.searchParams.get('active_only') ?? 'true';
-        
+
         const query = db.select().from(specialties).orderBy(asc(specialties.orderIndex));
-        
-        const rows = activeOnly === 'true' 
-            ? await query.where(eq(specialties.isActive, 1))
-            : await query;
-        
+
+        const rows =
+            activeOnly === 'true' ? await query.where(eq(specialties.isActive, 1)) : await query;
+
         return success(rows);
     } catch (err) {
         console.error('Error fetching specialties:', err);
@@ -477,7 +512,8 @@ export async function GET(request: NextRequest) {
 ```
 
 **Changes:**
-- Import `db` from `@/db/drizzle` instead of `query` from `@/lib/db`
+
+- Import `db` from `@/db/drizzle` and use typed schema operations
 - Import table schema: `specialties` from `@/db/schema`
 - Import operators: `eq`, `asc` from `drizzle-orm`
 - Use `.select().from()` pattern instead of raw SQL
@@ -492,12 +528,14 @@ export async function GET(request: NextRequest) {
 If issues arise during migration:
 
 ### Quick Rollback (per route)
+
 1. Revert the specific route file to previous version
 2. Remove Drizzle imports
 3. Restore original `query()` function calls
 4. Deploy immediately
 
 ### Full Rollback
+
 ```bash
 git revert <migration-commit-hash>
 git push
@@ -510,24 +548,29 @@ The Drizzle files can remain in the codebase without affecting existing routes.
 ## Performance Optimization
 
 ### Connection Pooling
+
 Drizzle uses the same Neon serverless pool as current implementation:
+
 - **Vercel:** 3 connections max
 - **Local:** 10 connections max
 - Auto-reconnect on connection errors
 
 ### Query Optimization
+
 Drizzle generates optimized SQL with:
+
 - Prepared statements (prevents SQL injection)
 - Efficient joins (only selected columns)
 - Index hints support
 - Query result caching
 
 ### Monitoring
+
 ```typescript
 // Enable query logging in development
-export const db = drizzle(pool, { 
-    schema, 
-    logger: process.env.NODE_ENV === 'development' 
+export const db = drizzle(pool, {
+    schema,
+    logger: process.env.NODE_ENV === 'development',
 });
 ```
 
@@ -539,12 +582,12 @@ Create `scripts/validate-drizzle-migration.ts`:
 
 ```typescript
 import { db } from '@/db/drizzle';
-import { query as oldQuery } from '@/lib/db';
+import { query } from '@/db/drizzle';
 import { staff } from '@/db/schema';
 
 async function validate() {
     console.log('🔍 Validating Drizzle migration...\n');
-    
+
     // Test 1: Connection
     try {
         await db.select().from(staff).limit(1);
@@ -553,27 +596,27 @@ async function validate() {
         console.error('❌ Drizzle connection failed:', e);
         return false;
     }
-    
-    // Test 2: Old connection still works
+
+    // Test 2: Raw SQL via Drizzle pool still works
     try {
-        await oldQuery('SELECT 1');
-        console.log('✅ Legacy pg connection still works');
+        await query('SELECT 1');
+        console.log('✅ Raw SQL connection via Drizzle works');
     } catch (e) {
-        console.error('❌ Legacy pg connection broken:', e);
+        console.error('❌ Raw SQL connection failed:', e);
         return false;
     }
-    
+
     // Test 3: Data integrity
     const drizzleCount = await db.select({ count: sql`count(*)` }).from(staff);
-    const { rows: oldCount } = await oldQuery('SELECT COUNT(*) as count FROM staff');
-    
-    if (drizzleCount[0].count === parseInt(oldCount[0].count)) {
+    const { rows: rawCount } = await query('SELECT COUNT(*) as count FROM staff');
+
+    if (drizzleCount[0].count === parseInt(rawCount[0].count)) {
         console.log('✅ Data integrity validated');
     } else {
         console.error('❌ Data count mismatch');
         return false;
     }
-    
+
     console.log('\n✨ All validations passed!');
     return true;
 }
@@ -586,6 +629,7 @@ validate();
 ## Timeline & Phases
 
 ### Week 1: Foundation
+
 - Install dependencies
 - Run `drizzle-kit pull` to validate schema
 - Migrate 3-5 simple GET routes
@@ -593,17 +637,20 @@ validate();
 - Monitor for issues
 
 ### Week 2: Core Routes
+
 - Migrate bookings API
 - Migrate staff API
 - Migrate procedures API
 - Full regression testing
 
 ### Week 3: Complex Routes
+
 - Migrate dashboard/stats (complex aggregations)
 - Migrate translation routes
 - Migrate chatbot API
 
 ### Week 4: Cleanup & Optimization
+
 - Remove unused `query()` calls
 - Add query performance monitoring
 - Update documentation

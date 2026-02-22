@@ -1,4 +1,4 @@
-import { query } from '@/server/db/query';
+import { query } from '@/db/drizzle';
 
 export async function listStaff(activeOnly: boolean) {
     let sql = 'SELECT * FROM staff';

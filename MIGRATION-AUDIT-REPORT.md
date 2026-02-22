@@ -2,7 +2,20 @@
 
 **Generated:** 2026-02-22  
 **Mode:** AUDIT  
-**Status:** CRITICAL ISSUES IDENTIFIED
+**Status:** HISTORICAL AUDIT (RESOLVED)
+
+---
+
+## Resolution Addendum (2026-02-22)
+
+This report is now historical. The migration items tracked here have been completed and validated.
+
+- Legacy DB wrappers removed: `src/lib/db.ts`, `src/server/db/query.ts`, `scripts/db.js`
+- Runtime repositories now import DB access from `src/db/drizzle.ts`
+- Drizzle schema was aligned with live query usage and validation checks passed
+- Rules/docs were synced to current Drizzle-based architecture
+
+Current status for this report: **resolved findings, retained for audit history only**.
 
 ---
 

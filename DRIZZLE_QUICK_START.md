@@ -32,9 +32,10 @@ npx tsx scripts/validate-drizzle-migration.ts
 ```
 
 Expected output:
+
 ```
 ✅ Drizzle Connection: Drizzle ORM connected successfully
-✅ Legacy pg Connection: Legacy pg query() still works
+✅ Raw SQL Connection: Raw SQL query() via Drizzle pool works
 ✅ Table Count: staff: Counts match
 ✅ Table Count: news: Counts match
 ...
@@ -58,11 +59,13 @@ Should pass with zero errors after installation.
 Migrate these routes first - they're simple read-only GET endpoints:
 
 **Priority 1 (Easiest):**
+
 - [ ] `src/app/api/specialties/route.ts` - Simple SELECT with WHERE
 - [ ] `src/app/api/testimonials/route.ts` - SELECT with ORDER BY
 - [ ] `src/app/api/gallery-sections/route.ts` - SELECT with subquery
 
 **Priority 2 (Medium):**
+
 - [ ] `src/app/api/services/route.ts` - SELECT with translations
 - [ ] `src/app/api/procedures/route.ts` - SELECT with translations
 - [ ] `src/app/api/news/route.ts` - Paginated SELECT with translations
@@ -92,25 +95,32 @@ Migrate these routes first - they're simple read-only GET endpoints:
 Let's migrate `src/app/api/specialties/route.ts` as the first example.
 
 ### Current Code:
+
 ```typescript
 // src/app/api/specialties/route.ts
 import { NextRequest } from 'next/server';
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 export async function GET(request: NextRequest) {
     try {
         const activeOnly = request.nextUrl.searchParams.get('active_only') ?? 'true';
         const whereClause = activeOnly === 'true' ? 'WHERE is_active = 1' : '';
-        
-        const { rows } = await query(`SELECT * FROM specialties ${whereClause} ORDER BY order_index ASC`);
+
+        const { rows } = await query(
+            `SELECT * FROM specialties ${whereClause} ORDER BY order_index ASC`
+        );
         return Response.json({ success: true, data: rows });
     } catch (error) {
-        return Response.json({ success: false, error: 'Failed to fetch specialties' }, { status: 500 });
+        return Response.json(
+            { success: false, error: 'Failed to fetch specialties' },
+            { status: 500 }
+        );
     }
 }
 ```
 
 ### Migrated Code:
+
 ```typescript
 // src/app/api/specialties/route.ts
 import { NextRequest } from 'next/server';
@@ -121,13 +131,12 @@ import { eq, asc } from 'drizzle-orm';
 export async function GET(request: NextRequest) {
     try {
         const activeOnly = request.nextUrl.searchParams.get('active_only') ?? 'true';
-        
+
         let query = db.select().from(specialties).orderBy(asc(specialties.orderIndex));
-        
-        const rows = activeOnly === 'true' 
-            ? await query.where(eq(specialties.isActive, 1))
-            : await query;
-        
+
+        const rows =
+            activeOnly === 'true' ? await query.where(eq(specialties.isActive, 1)) : await query;
+
         return success(rows);
     } catch (err) {
         console.error('Error fetching specialties:', err);
@@ -137,13 +146,15 @@ export async function GET(request: NextRequest) {
 ```
 
 **Changes Made:**
-1. Import `db` from `@/db/drizzle` instead of `query` from `@/lib/db`
+
+1. Import `db` from `@/db/drizzle` and use Drizzle schema/operators
 2. Import `specialties` table schema
 3. Import `eq`, `asc` operators from `drizzle-orm`
 4. Replace raw SQL with type-safe query builder
-5. Use `success()` and `error()` helpers (backward compatible)
+5. Use `success()` and `error()` helpers from `@/db/drizzle`
 
 **Test:**
+
 ```bash
 curl http://localhost:3000/api/specialties?active_only=true
 ```
@@ -183,6 +194,7 @@ curl http://localhost:3000/api/[your-route]
 4. Git revert available for any commit
 
 **Rollback command:**
+
 ```bash
 git checkout HEAD -- src/app/api/[route-file].ts
 ```
@@ -192,18 +204,21 @@ git checkout HEAD -- src/app/api/[route-file].ts
 ## Files Created
 
 ### Core Infrastructure
+
 - ✅ `src/db/schema.ts` - Complete database schema (25+ tables)
 - ✅ `src/db/drizzle.ts` - Database client configuration
 - ✅ `src/db/helpers.ts` - Reusable query utilities
 - ✅ `drizzle.config.ts` - Drizzle Kit configuration
 
 ### Documentation
+
 - ✅ `DRIZZLE_MIGRATION_GUIDE.md` - Comprehensive migration guide
 - ✅ `DRIZZLE_PACKAGE_UPDATES.md` - Package.json changes needed
 - ✅ `DRIZZLE_QUICK_START.md` - This file
 - ✅ `scripts/validate-drizzle-migration.ts` - Validation script
 
 ### Example Migrations (Reference)
+
 - See `DRIZZLE_MIGRATION_GUIDE.md` for 8+ detailed examples
 
 ---
@@ -214,10 +229,10 @@ Add these to your `package.json` scripts section:
 
 ```json
 {
-  "db:pull": "drizzle-kit pull",
-  "db:push": "drizzle-kit push",
-  "db:studio": "drizzle-kit studio",
-  "db:validate": "tsx scripts/validate-drizzle-migration.ts"
+    "db:pull": "drizzle-kit pull",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:validate": "tsx scripts/validate-drizzle-migration.ts"
 }
 ```
 
@@ -226,6 +241,7 @@ Add these to your `package.json` scripts section:
 ## When You're Ready
 
 ### Option A: Start Now ⚡
+
 ```bash
 # Install
 npm install drizzle-orm
@@ -244,12 +260,14 @@ curl http://localhost:3000/api/specialties
 ```
 
 ### Option B: Review First 📖
+
 1. Read `DRIZZLE_MIGRATION_GUIDE.md`
 2. Review `src/db/schema.ts` to verify all tables
 3. Check `src/db/helpers.ts` for available utilities
 4. Examine example migrations in the guide
 
 ### Option C: Staged Rollout 🎯
+
 1. Install dependencies on a feature branch
 2. Migrate 1-2 routes
 3. Deploy to preview environment
@@ -261,10 +279,12 @@ curl http://localhost:3000/api/specialties
 ## Support
 
 **Documentation:**
+
 - Local: `DRIZZLE_MIGRATION_GUIDE.md` (comprehensive guide)
 - Drizzle Docs: https://orm.drizzle.team/docs/overview
 
 **Need Help?**
+
 - Check example migrations in `DRIZZLE_MIGRATION_GUIDE.md`
 - Run validation: `npm run db:validate`
 - Open Drizzle Studio: `npm run db:studio` (visual DB browser)
