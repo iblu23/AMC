@@ -5,7 +5,6 @@ import { queryClient } from '@/lib/queryClient';
 import { ThemeConfigProvider } from '@/contexts/ThemeConfigContext';
 import { FontSettingsProvider } from '@/contexts/FontSettingsContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import '@/i18n'; // Initialize react-i18next for legacy components
 import type { ReactNode } from 'react';
 
 export function Providers({ children }: { children: ReactNode }) {
