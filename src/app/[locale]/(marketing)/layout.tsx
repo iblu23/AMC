@@ -5,10 +5,16 @@ import dynamic from 'next/dynamic';
 import LandingHeader from '@/components/LandingHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
-// Use SafePremiumBackground to guard against React reconciler issues with Next.js 15 + React 18
-const SafePremiumBackground = dynamic(
-    () => import('@/components/SafePremiumBackground').then((mod) => mod.SafePremiumBackground),
-    { ssr: false }
+// Direct dynamic import of PremiumBackground with SSR disabled to prevent reconciler errors
+// @react-three/fiber has SSR issues with React 18 - must be client-only
+const PremiumBackground = dynamic(
+    () => import('@/components/3d/PremiumBackground').then((mod) => mod.PremiumBackground || mod.default),
+    { ssr: false, loading: () => (
+        <div className="fixed inset-0 -z-10 bg-gradient-to-br from-accent via-muted to-background overflow-hidden">
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary))_0%,transparent_50%)] opacity-30" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40" />
+        </div>
+    )}
 );
 
 const Partners = lazy(() => import('@/components/Partners'));
@@ -35,16 +41,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                     </div>
                 }
             >
-                <Suspense
-                    fallback={
-                        <div className="fixed inset-0 -z-10 bg-gradient-to-br from-accent via-muted to-background overflow-hidden">
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,hsl(var(--primary))_0%,transparent_50%)] opacity-30" />
-                            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40" />
-                        </div>
-                    }
-                >
-                    <SafePremiumBackground />
-                </Suspense>
+                <PremiumBackground />
             </ErrorBoundary>
             <LandingHeader />
             <main id="main-content" tabIndex={-1} className="relative z-10">

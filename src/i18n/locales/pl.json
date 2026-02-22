@@ -89,10 +89,10 @@
         "email": "amc@artmedicalcenter.eu",
         "privacyPolicy": "Polityka Prywatności",
         "terms": "Warunki Korzystania",
-        "copyright": "© {{year}} Art Medical Center. Stworzone z precyzją."
+        "copyright": "© {year} Art Medical Center. Stworzone z precyzją."
     },
     "language": {
-        "switcherLabel": "Zmień język na {{language}}",
+        "switcherLabel": "Zmień język na {language}",
         "en": "Angielski",
         "pl": "Polski",
         "de": "Niemiecki"
@@ -269,7 +269,7 @@
         "title": "Rekomendacje <span class=\"text-gradient\">pacjentów</span>",
         "description": "Autentyczne opinie ZnanyLekarz opisujące profesjonalizm, jakość opieki i satysfakcję pacjentów.",
         "ratingLabel": "5,0 / 5,0",
-        "reviewCount": "{{count}} opinii",
+        "reviewCount": "{count} opinii",
         "cta": "Zobacz wszystkie rekomendacje na ZnanyLekarz"
     },
     "pricing": {

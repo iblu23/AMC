@@ -89,10 +89,10 @@
         "email": "amc@artmedicalcenter.eu",
         "privacyPolicy": "Privacy Policy",
         "terms": "Terms of Use",
-        "copyright": "© {{year}} Art Medical Center. Crafted with Precision."
+        "copyright": "© {year} Art Medical Center. Crafted with Precision."
     },
     "language": {
-        "switcherLabel": "Change language to {{language}}",
+        "switcherLabel": "Change language to {language}",
         "en": "English",
         "pl": "Polish",
         "de": "German"
@@ -260,7 +260,7 @@
         "title": "Patient <span class=\"text-gradient\">Recommendations</span>",
         "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
         "ratingLabel": "5.0 / 5.0",
-        "reviewCount": "{{count}} reviews",
+        "reviewCount": "{count} reviews",
         "cta": "See all testimonials on ZnanyLekarz"
     },
     "pricing": {
