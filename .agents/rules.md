@@ -6,23 +6,23 @@ These rules are STRICT. Prefer small, safe, incremental changes. Never introduce
 This is a production luxury medical platform. Every change must be: secure, fast, minimal, maintainable, backwards compatible. Do not prototype or hack.
 
 ## STACK (DO NOT CHANGE)
-- **Frontend**: Next.js 15 App Router, TypeScript (strict), TailwindCSS, React 19
+- **Frontend**: Next.js 15 App Router, TypeScript (strict), TailwindCSS, React 19.x
 - **State**: @tanstack/react-query, zustand, Context
 - **3D**: three + @react-three/fiber + drei
-- **Backend**: Next route handlers (App Router), Express for legacy raw SQL
-- **Database**: PostgreSQL via Neon + Drizzle ORM.
+- **Backend**: Next route handlers (App Router), `src/server` (controllers/services/repositories)
+- **Database**: PostgreSQL via Neon + pg + Drizzle ORM.
 - ❌ NEVER use Prisma or other ORMs not specified.
 
 ## ARCHITECTURE RULES
-- **ALWAYS**: Use `src/app` (App Router), prefer Server Components, kept components small.
+- **ALWAYS**: Use `src/app` (App Router), prefer Server Components, keep components small.
 - **NEVER**: Add pages router, new backend framework, duplicate business logic. `src/pages` and `legacy/` are deprecated.
 
 ## DATABASE & API
-- **Database**: Write idempotent SQL via Drizzle. Backward compatible migrations.
+- **Database**: Write idempotent SQL via Drizzle. Backward compatible migrations. Schema: `src/db/schema.ts`
 - **API**: `src/app/api/**/route.ts`. Use `lib/withErrorHandling.ts`, `lib/logger.ts`. Return `{ success, data?, error? }`.
 
 ## SECURITY & PERFORMANCE
-- **Security**: Validate inputs, sanitize outputs. `middleware.ts`, `next.config.js`, `lib/logger.ts` must remain intact.
+- **Security**: Validate inputs, sanitize outputs. `middleware.ts`, `next.config.ts`, `lib/logger.ts` must remain intact.
 - **Performance**: Lighthouse ≥ 90, load < 2s. Prefer SSR, lazy load, caching.
 - **i18n**: `next-intl`. Locales: `pl`, `en`, `de`.
 - **Theme**: `src/data/themePresets.ts`. Safari-safe colors.

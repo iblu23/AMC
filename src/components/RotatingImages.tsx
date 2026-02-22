@@ -43,7 +43,7 @@ export const RotatingImages = ({
 
     return (
         <div className="relative w-full h-full">
-            <AnimatePresence mode="wait">
+            <AnimatePresence>
                 <motion.img
                     key={currentIndex}
                     src={images[currentIndex]}

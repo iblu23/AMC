@@ -165,7 +165,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
 
                 {/* Main Image — with luxury frame and effects */}
                 <div className="relative w-full h-full flex items-center justify-center pointer-events-none">
-                    <AnimatePresence mode="wait" custom={direction}>
+                    <AnimatePresence custom={direction}>
                         <motion.div
                             key={currentIndex}
                             custom={direction}

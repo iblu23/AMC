@@ -46,7 +46,12 @@ export default function NewsPage() {
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroBackground pageKey="news" />
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                        <GlassPanel className="max-w-4xl mx-auto" showDecorations={false} hoverScale={1.01} hoverY={-2}>
+                        <GlassPanel
+                            className="max-w-4xl mx-auto"
+                            showDecorations={false}
+                            hoverScale={1.01}
+                            hoverY={-2}
+                        >
                             <div className="relative z-10 space-y-3">
                                 <motion.div
                                     className="h-[2px] w-48 mx-auto"
@@ -57,7 +62,11 @@ export default function NewsPage() {
                                     }}
                                     initial={{ scaleX: 0, opacity: 0 }}
                                     animate={{ scaleX: 1, opacity: 1 }}
-                                    transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                                    transition={{
+                                        duration: 0.9,
+                                        delay: 0.2,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
                                 />
                                 <motion.h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.15] text-center group-hover:scale-[1.02] transition-transform duration-300">
                                     <span
@@ -79,7 +88,11 @@ export default function NewsPage() {
                                     }}
                                     initial={{ scaleX: 0, opacity: 0 }}
                                     animate={{ scaleX: 1, opacity: 1 }}
-                                    transition={{ duration: 0.9, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                                    transition={{
+                                        duration: 0.9,
+                                        delay: 0.3,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
                                 />
                             </div>
                         </GlassPanel>
@@ -97,7 +110,7 @@ export default function NewsPage() {
                 ) : (
                     <>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            <AnimatePresence mode="wait">
+                            <AnimatePresence>
                                 {articles.map((article, index) => (
                                     <motion.article
                                         key={`${currentPage}-${article.id}`}
@@ -120,7 +133,9 @@ export default function NewsPage() {
                                             <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-normal text-primary flex items-center gap-2 shadow-sm border border-white/20">
                                                 <Calendar size={14} />
                                                 {article.published_at
-                                                    ? new Date(article.published_at).toLocaleDateString('pl-PL', {
+                                                    ? new Date(
+                                                          article.published_at
+                                                      ).toLocaleDateString('pl-PL', {
                                                           day: '2-digit',
                                                           month: 'short',
                                                           year: 'numeric',

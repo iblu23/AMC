@@ -111,7 +111,7 @@ const CenterGallery = () => {
                                 key={slotIdx}
                                 className={`${cfg.colSpan} overflow-hidden ${cfg.radius} ${cfg.height} relative group/img`}
                             >
-                                <AnimatePresence mode="wait">
+                                <AnimatePresence>
                                     <motion.img
                                         key={imgIdx}
                                         src={img.url}

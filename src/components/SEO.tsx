@@ -10,6 +10,7 @@
 
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import { usePathname } from 'next/navigation';
 import {
     SEO_CONFIG,
     LOCALE_MAP,
@@ -75,6 +76,7 @@ export const SEO = ({
     medical,
 }: SEOProps) => {
     const { i18n } = useTranslation();
+    const pathname = usePathname();
     const currentLang = i18n.language || DEFAULT_LANGUAGE;
     const localeInfo = LOCALE_MAP[currentLang] || LOCALE_MAP[DEFAULT_LANGUAGE];
 
@@ -84,23 +86,10 @@ export const SEO = ({
     // Resolve canonical URL
     const canonicalUrl = canonical
         ? buildCanonicalUrl(canonical)
-        : typeof window !== 'undefined'
-          ? `${SEO_CONFIG.siteUrl}${window.location.pathname}`
-          : SEO_CONFIG.siteUrl;
+        : `${SEO_CONFIG.siteUrl}${pathname || ''}`;
 
     // Resolve image URL
     const imageUrl = image ? buildImageUrl(image) : SEO_CONFIG.defaultImage;
-
-    // Enforce description length warning in dev
-    if (
-        process.env.NODE_ENV === 'development' &&
-        description &&
-        (description.length < 100 || description.length > 165)
-    ) {
-        console.warn(
-            `[SEO] Description length (${description.length}) outside recommended 100–165 chars for: "${title}"`
-        );
-    }
 
     // Use meta description or default
     const metaDescription = description || SEO_CONFIG.defaultDescription;
@@ -115,7 +104,7 @@ export const SEO = ({
         alternateLanguages ||
         SUPPORTED_LANGUAGES.map((lang) => {
             const langPath = lang === DEFAULT_LANGUAGE ? '' : `/${lang}`;
-            const pagePath = typeof window !== 'undefined' ? window.location.pathname : '/';
+            const pagePath = pathname || '/';
             return {
                 lang: LOCALE_MAP[lang].hreflang,
                 url: `${SEO_CONFIG.siteUrl}${langPath}${pagePath === '/' ? '' : pagePath}`,

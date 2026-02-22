@@ -56,7 +56,7 @@ const TeamPhotosCarousel = memo(() => {
                 className="relative rounded-2xl overflow-hidden shadow-2xl group border border-white/20"
                 style={{ aspectRatio: '16/8.4' }}
             >
-                <AnimatePresence mode="wait">
+                <AnimatePresence>
                     <motion.div
                         key={currentIndex}
                         className="w-full h-full absolute inset-0"

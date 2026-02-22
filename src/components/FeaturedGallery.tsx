@@ -84,7 +84,7 @@ const FeaturedGallery = () => {
 
                 {!loading && count > 0 && (
                     <>
-                        <AnimatePresence mode="wait">
+                        <AnimatePresence>
                             <motion.div
                                 key={current}
                                 className="absolute inset-0 w-full h-full"

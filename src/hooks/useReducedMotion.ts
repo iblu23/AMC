@@ -65,13 +65,11 @@ export const useIsMobile = (): boolean => {
  * Uses the shared BREAKPOINTS constants for consistency with CSS media queries.
  */
 export const useBreakpoint = () => {
-    const [width, setWidth] = useState(() => {
-        if (typeof window === 'undefined') return 1024;
-        return window.innerWidth;
-    });
+    const [width, setWidth] = useState<number>(BREAKPOINTS.LG);
 
     useEffect(() => {
         const handleResize = () => setWidth(window.innerWidth);
+        handleResize();
         window.addEventListener('resize', handleResize, { passive: true });
         window.addEventListener('orientationchange', handleResize, { passive: true });
         return () => {

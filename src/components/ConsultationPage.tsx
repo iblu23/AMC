@@ -1,11 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    ChevronLeft,
-    ChevronRight,
-    Check,
-    ArrowRight,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight, Check, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '../services/adminApi';
 import SectionIntroBackground from '../components/SectionIntroBackground';
@@ -240,7 +235,9 @@ export default function Consultation() {
 
             if (response.success) {
                 if (response.data && response.data.id) {
-                    setBookingId(`AMC-${new Date().getFullYear()}-${response.data.id.toString().padStart(4, '0')}`);
+                    setBookingId(
+                        `AMC-${new Date().getFullYear()}-${response.data.id.toString().padStart(4, '0')}`
+                    );
                 }
                 setStep('confirmation');
             } else {
@@ -275,7 +272,12 @@ export default function Consultation() {
                 {/* Header - Glass Panel Style */}
                 <section className="relative mb-12">
                     <SectionIntroBackground pageKey="consultation" />
-                    <GlassPanel className="max-w-4xl mx-auto" showDecorations={false} hoverScale={1.01} hoverY={-2}>
+                    <GlassPanel
+                        className="max-w-4xl mx-auto"
+                        showDecorations={false}
+                        hoverScale={1.01}
+                        hoverY={-2}
+                    >
                         <div className="relative z-10 space-y-3 text-center">
                             {/* Top decorative line */}
                             <motion.div
@@ -322,14 +324,15 @@ export default function Consultation() {
                 <div className="max-w-2xl mx-auto relative group">
                     {/* Ambient Background Glow Effect */}
                     <div className="absolute -inset-4 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none rounded-[3rem]" />
-                    
+
                     <div className="surface-glass rounded-3xl overflow-hidden border border-[hsl(var(--border)/0.5)] shadow-[0_8px_32px_-4px_rgba(0,0,0,0.1)] backdrop-blur-2xl relative z-10 transition-all duration-500">
                         {/* Top accent line */}
                         <div
                             className="h-[2px] w-full"
                             style={{
-                                background: 'linear-gradient(90deg, transparent 0%, hsl(var(--primary) / 0.5) 30%, hsl(var(--primary) / 0.8) 50%, hsl(var(--primary) / 0.5) 70%, transparent 100%)',
-                                boxShadow: '0 1px 10px 0 hsl(var(--primary) / 0.3)'
+                                background:
+                                    'linear-gradient(90deg, transparent 0%, hsl(var(--primary) / 0.5) 30%, hsl(var(--primary) / 0.8) 50%, hsl(var(--primary) / 0.5) 70%, transparent 100%)',
+                                boxShadow: '0 1px 10px 0 hsl(var(--primary) / 0.3)',
                             }}
                         />
 
@@ -341,12 +344,18 @@ export default function Consultation() {
                                         key: 'specialist',
                                         label: t('consultation.steps.specialist', 'Specjalista'),
                                     },
-                                    { key: 'calendar', label: t('consultation.steps.date', 'Data') },
+                                    {
+                                        key: 'calendar',
+                                        label: t('consultation.steps.date', 'Data'),
+                                    },
                                     { key: 'time', label: t('consultation.steps.time', 'Godzina') },
                                     { key: 'form', label: t('consultation.steps.data', 'Dane') },
                                     {
                                         key: 'confirmation',
-                                        label: t('consultation.steps.confirmation', 'Potwierdzenie'),
+                                        label: t(
+                                            'consultation.steps.confirmation',
+                                            'Potwierdzenie'
+                                        ),
                                     },
                                 ].map((stepItem, i, arr) => {
                                     const stepOrder = [
@@ -362,18 +371,22 @@ export default function Consultation() {
                                     const isCompleted = currentIdx > itemIdx;
 
                                     return (
-                                        <div key={stepItem.key} className="flex items-center flex-1 last:flex-none">
+                                        <div
+                                            key={stepItem.key}
+                                            className="flex items-center flex-1 last:flex-none"
+                                        >
                                             {/* Step indicator */}
                                             <div className="flex flex-col items-center gap-2">
                                                 <div
                                                     className={`
                                                         w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium
                                                         transition-all duration-500 ease-out relative z-10
-                                                        ${isCurrent
-                                                            ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_0_20px_hsl(var(--primary)/0.4)] scale-110'
-                                                            : isCompleted
-                                                            ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] border border-[hsl(var(--primary)/0.4)] shadow-[inset_0_0_10px_hsl(var(--primary)/0.1)]'
-                                                            : 'bg-[hsl(var(--secondary)/0.3)] text-[hsl(var(--muted-foreground)/0.7)] border border-[hsl(var(--border))] backdrop-blur-md'
+                                                        ${
+                                                            isCurrent
+                                                                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_0_20px_hsl(var(--primary)/0.4)] scale-110'
+                                                                : isCompleted
+                                                                  ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] border border-[hsl(var(--primary)/0.4)] shadow-[inset_0_0_10px_hsl(var(--primary)/0.1)]'
+                                                                  : 'bg-[hsl(var(--secondary)/0.3)] text-[hsl(var(--muted-foreground)/0.7)] border border-[hsl(var(--border))] backdrop-blur-md'
                                                         }
                                                     `}
                                                 >
@@ -387,11 +400,12 @@ export default function Consultation() {
                                                     className={`
                                                         text-[10px] uppercase tracking-[0.15em] font-medium hidden sm:block
                                                         transition-all duration-500
-                                                        ${isCurrent
-                                                            ? 'text-[hsl(var(--foreground))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
-                                                            : isCompleted
-                                                            ? 'text-[hsl(var(--muted-foreground))]'
-                                                            : 'text-[hsl(var(--muted-foreground)/0.5)]'
+                                                        ${
+                                                            isCurrent
+                                                                ? 'text-[hsl(var(--foreground))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
+                                                                : isCompleted
+                                                                  ? 'text-[hsl(var(--muted-foreground))]'
+                                                                  : 'text-[hsl(var(--muted-foreground)/0.5)]'
                                                         }
                                                     `}
                                                 >
@@ -405,9 +419,10 @@ export default function Consultation() {
                                                     <div
                                                         className={`
                                                             h-[2px] w-full transition-all duration-500 rounded-full
-                                                            ${isCompleted
-                                                                ? 'bg-[hsl(var(--primary)/0.5)] shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
-                                                                : 'bg-[hsl(var(--border)/0.5)]'
+                                                            ${
+                                                                isCompleted
+                                                                    ? 'bg-[hsl(var(--primary)/0.5)] shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
+                                                                    : 'bg-[hsl(var(--border)/0.5)]'
                                                             }
                                                         `}
                                                     />
@@ -424,40 +439,52 @@ export default function Consultation() {
 
                         {/* Content area */}
                         <div className="p-6 sm:p-8">
+                            <AnimatePresence>
+                                {step === 'specialist' && (
+                                    <motion.div
+                                        key="specialist"
+                                        initial={{ opacity: 0, x: 20 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                    >
+                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                                            {t(
+                                                'consultation.specialist.title',
+                                                'Wybierz specjalistę AMC'
+                                            )}
+                                        </h2>
+                                        <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
+                                            {t(
+                                                'consultation.specialist.subtitle',
+                                                'Wybierz lekarza, z którym chcesz się skonsultować'
+                                            )}
+                                        </p>
 
-                <AnimatePresence mode="wait">
-                    {step === 'specialist' && (
-                        <motion.div
-                            key="specialist"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                        >
-                            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
-                                {t('consultation.specialist.title', 'Wybierz specjalistę AMC')}
-                            </h2>
-                            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
-                                {t('consultation.specialist.subtitle', 'Wybierz lekarza, z którym chcesz się skonsultować')}
-                            </p>
-
-                            <div className="space-y-3">
-                                {loadingStaff ? (
-                                    <div className="flex justify-center py-12">
-                                        <div className="relative w-10 h-10">
-                                            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-                                            <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
-                                        </div>
-                                    </div>
-                                ) : availableStaff.length === 0 ? (
-                                    <p className="text-[hsl(var(--error,0_84%_60%))] text-sm tracking-wide">
-                                        {t('consultation.specialist.noAvailable', 'Brak dostępnych specjalistów. Prosimy spróbować później.')}
-                                    </p>
-                                ) : (
-                                    availableStaff.map((staffMember) => (
-                                        <button
-                                            key={staffMember.id}
-                                            onClick={() => handleSpecialistSelect(String(staffMember.id))}
-                                            className={`
+                                        <div className="space-y-3">
+                                            {loadingStaff ? (
+                                                <div className="flex justify-center py-12">
+                                                    <div className="relative w-10 h-10">
+                                                        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
+                                                        <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
+                                                    </div>
+                                                </div>
+                                            ) : availableStaff.length === 0 ? (
+                                                <p className="text-[hsl(var(--error,0_84%_60%))] text-sm tracking-wide">
+                                                    {t(
+                                                        'consultation.specialist.noAvailable',
+                                                        'Brak dostępnych specjalistów. Prosimy spróbować później.'
+                                                    )}
+                                                </p>
+                                            ) : (
+                                                availableStaff.map((staffMember) => (
+                                                    <button
+                                                        key={staffMember.id}
+                                                        onClick={() =>
+                                                            handleSpecialistSelect(
+                                                                String(staffMember.id)
+                                                            )
+                                                        }
+                                                        className={`
                                                 w-full relative group text-left
                                                 rounded-2xl border border-[hsl(var(--border)/0.5)]
                                                 bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md
@@ -468,46 +495,58 @@ export default function Consultation() {
                                                 overflow-hidden
                                                 ${consultationData.staff_id === String(staffMember.id) ? 'border-[hsl(var(--primary)/0.4)] shadow-[0_8px_30px_hsl(var(--primary)/0.12)] -translate-y-1' : ''}
                                             `}
-                                        >
-                                            {/* Ambient inner glow on hover */}
-                                            <div className={`absolute inset-0 bg-gradient-to-r from-[hsl(var(--primary)/0.03)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${consultationData.staff_id === String(staffMember.id) ? 'opacity-100' : ''}`} />
+                                                    >
+                                                        {/* Ambient inner glow on hover */}
+                                                        <div
+                                                            className={`absolute inset-0 bg-gradient-to-r from-[hsl(var(--primary)/0.03)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${consultationData.staff_id === String(staffMember.id) ? 'opacity-100' : ''}`}
+                                                        />
 
-                                            {/* Top inner gradient border for metallic feel */}
-                                            <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.2)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${consultationData.staff_id === String(staffMember.id) ? 'opacity-100' : ''}`} />
+                                                        {/* Top inner gradient border for metallic feel */}
+                                                        <div
+                                                            className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.2)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none ${consultationData.staff_id === String(staffMember.id) ? 'opacity-100' : ''}`}
+                                                        />
 
-                                            <div className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl transition-all duration-300 ${consultationData.staff_id === String(staffMember.id) ? 'bg-[hsl(var(--primary))] shadow-[0_0_12px_hsl(var(--primary)/0.6)]' : 'bg-[hsl(var(--primary)/0.2)] group-hover:bg-[hsl(var(--primary))] group-hover:shadow-[0_0_12px_hsl(var(--primary)/0.6)]'}`} />
+                                                        <div
+                                                            className={`absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl transition-all duration-300 ${consultationData.staff_id === String(staffMember.id) ? 'bg-[hsl(var(--primary))] shadow-[0_0_12px_hsl(var(--primary)/0.6)]' : 'bg-[hsl(var(--primary)/0.2)] group-hover:bg-[hsl(var(--primary))] group-hover:shadow-[0_0_12px_hsl(var(--primary)/0.6)]'}`}
+                                                        />
 
-                                            <div className="flex items-center gap-4 px-6 py-5 pl-7 relative z-10">
-                                                <div className="w-12 h-12 rounded-full bg-[hsl(var(--secondary)/0.5)] backdrop-blur-sm flex items-center justify-center text-[hsl(var(--primary))] text-lg font-semibold flex-shrink-0 border border-[hsl(var(--border)/0.5)]">
-                                                    {staffMember.name.charAt(0)}
-                                                </div>
-                                                <div className="flex-1">
-                                                    <h3 className={`font-medium tracking-tight transition-colors duration-200 ${consultationData.staff_id === String(staffMember.id) ? 'text-[hsl(var(--primary))]' : 'text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))]'}`}>
-                                                        {staffMember.name}
-                                                    </h3>
-                                                    <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-1 uppercase tracking-widest">
-                                                        {staffMember.title}
-                                                    </p>
-                                                    {staffMember.specialization && (
-                                                        <p className="text-[10px] text-[hsl(var(--primary)/0.8)] mt-0.5 uppercase tracking-widest">
-                                                            {staffMember.specialization}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                                {consultationData.staff_id === String(staffMember.id) && (
-                                                    <Check size={20} className="text-[hsl(var(--primary))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.4)]" />
-                                                )}
-                                            </div>
-                                        </button>
-                                    ))
-                                )}
-                            </div>
+                                                        <div className="flex items-center gap-4 px-6 py-5 pl-7 relative z-10">
+                                                            <div className="w-12 h-12 rounded-full bg-[hsl(var(--secondary)/0.5)] backdrop-blur-sm flex items-center justify-center text-[hsl(var(--primary))] text-lg font-semibold flex-shrink-0 border border-[hsl(var(--border)/0.5)]">
+                                                                {staffMember.name.charAt(0)}
+                                                            </div>
+                                                            <div className="flex-1">
+                                                                <h3
+                                                                    className={`font-medium tracking-tight transition-colors duration-200 ${consultationData.staff_id === String(staffMember.id) ? 'text-[hsl(var(--primary))]' : 'text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))]'}`}
+                                                                >
+                                                                    {staffMember.name}
+                                                                </h3>
+                                                                <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-1 uppercase tracking-widest">
+                                                                    {staffMember.title}
+                                                                </p>
+                                                                {staffMember.specialization && (
+                                                                    <p className="text-[10px] text-[hsl(var(--primary)/0.8)] mt-0.5 uppercase tracking-widest">
+                                                                        {staffMember.specialization}
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                            {consultationData.staff_id ===
+                                                                String(staffMember.id) && (
+                                                                <Check
+                                                                    size={20}
+                                                                    className="text-[hsl(var(--primary))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.4)]"
+                                                                />
+                                                            )}
+                                                        </div>
+                                                    </button>
+                                                ))
+                                            )}
+                                        </div>
 
-                            <div className="mt-8">
-                                <button
-                                    onClick={handleContinueToCalendar}
-                                    disabled={!consultationData.staff_id}
-                                    className="
+                                        <div className="mt-8">
+                                            <button
+                                                onClick={handleContinueToCalendar}
+                                                disabled={!consultationData.staff_id}
+                                                className="
                                         w-full py-3.5 rounded-2xl font-medium tracking-wide
                                         bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
                                         hover:opacity-90 transition-all duration-200
@@ -516,128 +555,187 @@ export default function Consultation() {
                                         shadow-lg shadow-[hsl(var(--primary)/0.15)]
                                         font-display
                                     "
-                                >
-                                    {consultationData.staff_id ? (
-                                        <>
-                                            {t('consultation.specialist.continue', 'Dalej - Wybierz datę')}
-                                            <ArrowRight size={17} />
-                                        </>
-                                    ) : (
-                                        t('consultation.specialist.selectPrompt', 'Wybierz specjalistę aby kontynuować')
-                                    )}
-                                </button>
-                            </div>
-                        </motion.div>
-                    )}
-
-                    {/* Step 2: Calendar (Date Selection) */}
-                    {step === 'calendar' && (
-                        <motion.div
-                            key="calendar"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                        >
-                            <button
-                                onClick={() => setStep('specialist')}
-                                className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
-                            >
-                                <ChevronLeft size={15} /> {t('consultation.calendar.changeSpecialist', 'Zmień specjalistę')}
-                            </button>
-
-                            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
-                                {t('consultation.calendar.selectDate', 'Wybierz datę')}
-                            </h2>
-                            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
-                                {getSelectedStaff()?.name} - {getSelectedStaff()?.title}
-                            </p>
-
-                            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] p-5 sm:p-6 mb-8">
-                                {/* Month Navigation */}
-                                <div className="flex items-center justify-between mb-5">
-                                    <button
-                                        onClick={() => setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
-                                        className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
-                                    >
-                                        <ChevronLeft size={18} />
-                                    </button>
-                                    <span className="font-display font-medium text-[hsl(var(--foreground))] tracking-tight capitalize">
-                                        {currentMonth.toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' })}
-                                    </span>
-                                    <button
-                                        onClick={() => setCurrentMonth(prev => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
-                                        className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
-                                    >
-                                        <ChevronRight size={18} />
-                                    </button>
-                                </div>
-
-                                {loadingDates ? (
-                                    <div className="flex justify-center py-12">
-                                        <div className="relative w-10 h-10">
-                                            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-                                            <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
+                                            >
+                                                {consultationData.staff_id ? (
+                                                    <>
+                                                        {t(
+                                                            'consultation.specialist.continue',
+                                                            'Dalej - Wybierz datę'
+                                                        )}
+                                                        <ArrowRight size={17} />
+                                                    </>
+                                                ) : (
+                                                    t(
+                                                        'consultation.specialist.selectPrompt',
+                                                        'Wybierz specjalistę aby kontynuować'
+                                                    )
+                                                )}
+                                            </button>
                                         </div>
-                                    </div>
-                                ) : (
-                                    <>
-                                        {/* Weekday Headers */}
-                                        <div className="grid grid-cols-7 gap-1 mb-2">
-                                            {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'].map((day) => (
-                                                <div key={day} className="text-center text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] py-2">
-                                                    {day}
+                                    </motion.div>
+                                )}
+
+                                {/* Step 2: Calendar (Date Selection) */}
+                                {step === 'calendar' && (
+                                    <motion.div
+                                        key="calendar"
+                                        initial={{ opacity: 0, x: 20 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                    >
+                                        <button
+                                            onClick={() => setStep('specialist')}
+                                            className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
+                                        >
+                                            <ChevronLeft size={15} />{' '}
+                                            {t(
+                                                'consultation.calendar.changeSpecialist',
+                                                'Zmień specjalistę'
+                                            )}
+                                        </button>
+
+                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                                            {t('consultation.calendar.selectDate', 'Wybierz datę')}
+                                        </h2>
+                                        <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
+                                            {getSelectedStaff()?.name} - {getSelectedStaff()?.title}
+                                        </p>
+
+                                        <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] p-5 sm:p-6 mb-8">
+                                            {/* Month Navigation */}
+                                            <div className="flex items-center justify-between mb-5">
+                                                <button
+                                                    onClick={() =>
+                                                        setCurrentMonth(
+                                                            (prev) =>
+                                                                new Date(
+                                                                    prev.getFullYear(),
+                                                                    prev.getMonth() - 1,
+                                                                    1
+                                                                )
+                                                        )
+                                                    }
+                                                    className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
+                                                >
+                                                    <ChevronLeft size={18} />
+                                                </button>
+                                                <span className="font-display font-medium text-[hsl(var(--foreground))] tracking-tight capitalize">
+                                                    {currentMonth.toLocaleDateString(
+                                                        i18n.language,
+                                                        { month: 'long', year: 'numeric' }
+                                                    )}
+                                                </span>
+                                                <button
+                                                    onClick={() =>
+                                                        setCurrentMonth(
+                                                            (prev) =>
+                                                                new Date(
+                                                                    prev.getFullYear(),
+                                                                    prev.getMonth() + 1,
+                                                                    1
+                                                                )
+                                                        )
+                                                    }
+                                                    className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
+                                                >
+                                                    <ChevronRight size={18} />
+                                                </button>
+                                            </div>
+
+                                            {loadingDates ? (
+                                                <div className="flex justify-center py-12">
+                                                    <div className="relative w-10 h-10">
+                                                        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
+                                                        <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
+                                                    </div>
                                                 </div>
-                                            ))}
-                                        </div>
+                                            ) : (
+                                                <>
+                                                    {/* Weekday Headers */}
+                                                    <div className="grid grid-cols-7 gap-1 mb-2">
+                                                        {[
+                                                            'Pon',
+                                                            'Wt',
+                                                            'Śr',
+                                                            'Czw',
+                                                            'Pt',
+                                                            'Sob',
+                                                            'Nd',
+                                                        ].map((day) => (
+                                                            <div
+                                                                key={day}
+                                                                className="text-center text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] py-2"
+                                                            >
+                                                                {day}
+                                                            </div>
+                                                        ))}
+                                                    </div>
 
-                                        {/* Calendar Grid */}
-                                        <div className="grid grid-cols-7 gap-1 relative z-10">
-                                            {/* Ambient calendar glow */}
-                                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.03)_0%,transparent_70%)] pointer-events-none" />
+                                                    {/* Calendar Grid */}
+                                                    <div className="grid grid-cols-7 gap-1 relative z-10">
+                                                        {/* Ambient calendar glow */}
+                                                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.03)_0%,transparent_70%)] pointer-events-none" />
 
-                                            {getMonthDays().map((date, i) => {
-                                                if (!date) return <div key={`empty-${i}`} className="p-3" />;
+                                                        {getMonthDays().map((date, i) => {
+                                                            if (!date)
+                                                                return (
+                                                                    <div
+                                                                        key={`empty-${i}`}
+                                                                        className="p-3"
+                                                                    />
+                                                                );
 
-                                                const dateStr = date.toISOString().split('T')[0];
-                                                const isAvailable = isDateAvailable(date);
-                                                const isSelected = consultationData.date === dateStr;
+                                                            const dateStr = date
+                                                                .toISOString()
+                                                                .split('T')[0];
+                                                            const isAvailable =
+                                                                isDateAvailable(date);
+                                                            const isSelected =
+                                                                consultationData.date === dateStr;
 
-                                                return (
-                                                    <button
-                                                        key={dateStr}
-                                                        onClick={() => isAvailable && handleDateSelect(dateStr)}
-                                                        disabled={!isAvailable}
-                                                        className={`
+                                                            return (
+                                                                <button
+                                                                    key={dateStr}
+                                                                    onClick={() =>
+                                                                        isAvailable &&
+                                                                        handleDateSelect(dateStr)
+                                                                    }
+                                                                    disabled={!isAvailable}
+                                                                    className={`
                                                             relative h-10 w-full rounded-xl flex items-center justify-center text-sm transition-all duration-300
-                                                            ${!isAvailable
-                                                                ? 'text-[hsl(var(--muted-foreground))] opacity-20 cursor-not-allowed'
-                                                                : isSelected
-                                                                    ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] font-medium scale-105 z-10'
-                                                                    : 'text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary)/0.5)] hover:text-[hsl(var(--primary))] hover:shadow-[0_2px_8px_hsl(var(--primary)/0.1)]'
+                                                            ${
+                                                                !isAvailable
+                                                                    ? 'text-[hsl(var(--muted-foreground))] opacity-20 cursor-not-allowed'
+                                                                    : isSelected
+                                                                      ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] font-medium scale-105 z-10'
+                                                                      : 'text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary)/0.5)] hover:text-[hsl(var(--primary))] hover:shadow-[0_2px_8px_hsl(var(--primary)/0.1)]'
                                                             }
                                                         `}
-                                                    >
-                                                        {date.getDate()}
-                                                        {isSelected && (
-                                                            <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
-                                                        )}
-                                                    </button>
-                                                );
-                                            })}
+                                                                >
+                                                                    {date.getDate()}
+                                                                    {isSelected && (
+                                                                        <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
+                                                                    )}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                    {availableDates.length === 0 && (
+                                                        <p className="text-center text-[hsl(var(--muted-foreground))] py-4 text-xs tracking-wide">
+                                                            {t(
+                                                                'consultation.calendar.noAvailableDates',
+                                                                'Brak dostępnych terminów. Specjalista nie ma ustawionego harmonogramu.'
+                                                            )}
+                                                        </p>
+                                                    )}
+                                                </>
+                                            )}
                                         </div>
-                                        {availableDates.length === 0 && (
-                                            <p className="text-center text-[hsl(var(--muted-foreground))] py-4 text-xs tracking-wide">
-                                                {t('consultation.calendar.noAvailableDates', 'Brak dostępnych terminów. Specjalista nie ma ustawionego harmonogramu.')}
-                                            </p>
-                                        )}
-                                    </>
-                                )}
-                            </div>
 
-                            <button
-                                onClick={handleContinueToTime}
-                                disabled={!consultationData.date}
-                                className="
+                                        <button
+                                            onClick={handleContinueToTime}
+                                            disabled={!consultationData.date}
+                                            className="
                                     w-full py-3.5 rounded-2xl font-medium tracking-wide
                                     bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
                                     hover:opacity-90 transition-all duration-200
@@ -646,93 +744,108 @@ export default function Consultation() {
                                     shadow-lg shadow-[hsl(var(--primary)/0.15)]
                                     font-display
                                 "
-                            >
-                                {consultationData.date ? (
-                                    <>
-                                        {t('consultation.calendar.continue', 'Dalej')} - {formatFullDate(consultationData.date)}
-                                        <ArrowRight size={17} />
-                                    </>
-                                ) : (
-                                    t('consultation.calendar.selectPrompt', 'Wybierz datę aby kontynuować')
+                                        >
+                                            {consultationData.date ? (
+                                                <>
+                                                    {t('consultation.calendar.continue', 'Dalej')} -{' '}
+                                                    {formatFullDate(consultationData.date)}
+                                                    <ArrowRight size={17} />
+                                                </>
+                                            ) : (
+                                                t(
+                                                    'consultation.calendar.selectPrompt',
+                                                    'Wybierz datę aby kontynuować'
+                                                )
+                                            )}
+                                        </button>
+                                    </motion.div>
                                 )}
-                            </button>
-                        </motion.div>
-                    )}
 
-                    {/* Step 3: Time Slot Selection */}
-                    {step === 'time' && (
-                        <motion.div
-                            key="time"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                        >
-                            <button
-                                onClick={() => setStep('calendar')}
-                                className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
-                            >
-                                <ChevronLeft size={15} /> {t('consultation.time.changeDate', 'Zmień datę')}
-                            </button>
+                                {/* Step 3: Time Slot Selection */}
+                                {step === 'time' && (
+                                    <motion.div
+                                        key="time"
+                                        initial={{ opacity: 0, x: 20 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                    >
+                                        <button
+                                            onClick={() => setStep('calendar')}
+                                            className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
+                                        >
+                                            <ChevronLeft size={15} />{' '}
+                                            {t('consultation.time.changeDate', 'Zmień datę')}
+                                        </button>
 
-                            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
-                                {t('consultation.time.selectTime', 'Wybierz godzinę')}
-                            </h2>
-                            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
-                                {getSelectedStaff()?.name} • {formatFullDate(consultationData.date)}
-                            </p>
+                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                                            {t('consultation.time.selectTime', 'Wybierz godzinę')}
+                                        </h2>
+                                        <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
+                                            {getSelectedStaff()?.name} •{' '}
+                                            {formatFullDate(consultationData.date)}
+                                        </p>
 
-                            <div className="mb-8">
-                                {loadingSlots ? (
-                                    <div className="flex justify-center py-12">
-                                        <div className="relative w-10 h-10">
-                                            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-                                            <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
-                                        </div>
-                                    </div>
-                                ) : availableSlots.length === 0 ? (
-                                    <p className="text-center text-[hsl(var(--muted-foreground))] py-8 text-sm tracking-wide">
-                                        {t('consultation.time.noSlots', 'Brak dostępnych godzin w tym dniu.')}
-                                    </p>
-                                ) : (
-                                        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                            {availableSlots.map((slot) => {
-                                                const isActive = consultationData.time === slot.time;
-                                                return (
-                                                    <button
-                                                        key={slot.time}
-                                                        onClick={() => handleTimeSelect(slot.time)}
-                                                        className={`
+                                        <div className="mb-8">
+                                            {loadingSlots ? (
+                                                <div className="flex justify-center py-12">
+                                                    <div className="relative w-10 h-10">
+                                                        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
+                                                        <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
+                                                    </div>
+                                                </div>
+                                            ) : availableSlots.length === 0 ? (
+                                                <p className="text-center text-[hsl(var(--muted-foreground))] py-8 text-sm tracking-wide">
+                                                    {t(
+                                                        'consultation.time.noSlots',
+                                                        'Brak dostępnych godzin w tym dniu.'
+                                                    )}
+                                                </p>
+                                            ) : (
+                                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                                                    {availableSlots.map((slot) => {
+                                                        const isActive =
+                                                            consultationData.time === slot.time;
+                                                        return (
+                                                            <button
+                                                                key={slot.time}
+                                                                onClick={() =>
+                                                                    handleTimeSelect(slot.time)
+                                                                }
+                                                                className={`
                                                             relative py-2.5 px-3 rounded-xl text-center tabular-nums
                                                             transition-all duration-300 overflow-hidden group
-                                                            ${isActive
-                                                                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] scale-105 z-10'
-                                                                : 'border border-[hsl(var(--border)/0.5)] text-[hsl(var(--foreground))] hover:border-[hsl(var(--primary)/0.4)] hover:shadow-[0_4px_12px_hsl(var(--primary)/0.08)] bg-[hsl(var(--card)/0.3)] backdrop-blur-sm'
+                                                            ${
+                                                                isActive
+                                                                    ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] scale-105 z-10'
+                                                                    : 'border border-[hsl(var(--border)/0.5)] text-[hsl(var(--foreground))] hover:border-[hsl(var(--primary)/0.4)] hover:shadow-[0_4px_12px_hsl(var(--primary)/0.08)] bg-[hsl(var(--card)/0.3)] backdrop-blur-sm'
                                                             }
                                                         `}
-                                                    >
-                                                        {/* Inner ambient glow on hover for inactive slots */}
-                                                        {!isActive && (
-                                                            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.05)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                                                        )}
-                                                        <span className="relative z-10 text-sm font-medium block">{slot.time}</span>
-                                                        <span className="relative z-10 block text-[10px] mt-0.5 opacity-70">
-                                                            - {slot.end_time}
-                                                        </span>
-                                                        
-                                                        {isActive && (
-                                                            <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
-                                                        )}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-                                )}
-                            </div>
+                                                            >
+                                                                {/* Inner ambient glow on hover for inactive slots */}
+                                                                {!isActive && (
+                                                                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.05)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                                                                )}
+                                                                <span className="relative z-10 text-sm font-medium block">
+                                                                    {slot.time}
+                                                                </span>
+                                                                <span className="relative z-10 block text-[10px] mt-0.5 opacity-70">
+                                                                    - {slot.end_time}
+                                                                </span>
 
-                            <button
-                                onClick={handleContinueToForm}
-                                disabled={!consultationData.time}
-                                className="
+                                                                {isActive && (
+                                                                    <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
+                                                                )}
+                                                            </button>
+                                                        );
+                                                    })}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <button
+                                            onClick={handleContinueToForm}
+                                            disabled={!consultationData.time}
+                                            className="
                                     w-full py-3.5 rounded-2xl font-medium tracking-wide
                                     bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
                                     hover:opacity-90 transition-all duration-200
@@ -741,107 +854,149 @@ export default function Consultation() {
                                     shadow-lg shadow-[hsl(var(--primary)/0.15)]
                                     font-display
                                 "
-                            >
-                                {consultationData.time ? (
-                                    <>
-                                        {t('consultation.time.continue', 'Dalej - Podaj swoje dane')}
-                                        <ArrowRight size={17} />
-                                    </>
-                                ) : (
-                                    t('consultation.time.selectPrompt', 'Wybierz godzinę aby kontynuować')
-                                )}
-                            </button>
-                        </motion.div>
-                    )}
-
-                    {/* Step 4: Contact Form */}
-                    {step === 'form' && (
-                        <motion.div
-                            key="form"
-                            initial={{ opacity: 0, x: 20 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -20 }}
-                        >
-                            <button
-                                onClick={() => setStep('time')}
-                                className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
-                            >
-                                <ChevronLeft size={15} /> {t('consultation.form.changeTime', 'Zmień godzinę')}
-                            </button>
-
-                            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
-                                {t('consultation.form.yourDetails')}
-                            </h2>
-                            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
-                                {getSelectedStaff()?.name} • {formatFullDate(consultationData.date)} {t('consultation.form.at')} {consultationData.time}
-                            </p>
-
-                            <form onSubmit={handleSubmit} className="space-y-4 mb-8">
-                                {error && (
-                                    <div className="p-3 bg-[hsl(var(--error,0_84%_60%)/0.1)] border border-[hsl(var(--error,0_84%_60%)/0.2)] rounded-xl text-[hsl(var(--error,0_84%_60%))] text-sm">
-                                        {error}
-                                    </div>
+                                        >
+                                            {consultationData.time ? (
+                                                <>
+                                                    {t(
+                                                        'consultation.time.continue',
+                                                        'Dalej - Podaj swoje dane'
+                                                    )}
+                                                    <ArrowRight size={17} />
+                                                </>
+                                            ) : (
+                                                t(
+                                                    'consultation.time.selectPrompt',
+                                                    'Wybierz godzinę aby kontynuować'
+                                                )
+                                            )}
+                                        </button>
+                                    </motion.div>
                                 )}
 
-                                <div className="group/input relative">
-                                    <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
-                                        {t('consultation.form.name')} *
-                                    </label>
-                                    <input
-                                        type="text"
-                                        value={consultationData.name}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, name: e.target.value }))}
-                                        required
-                                        placeholder={t('consultation.form.namePlaceholder')}
-                                        className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
-                                    />
-                                </div>
+                                {/* Step 4: Contact Form */}
+                                {step === 'form' && (
+                                    <motion.div
+                                        key="form"
+                                        initial={{ opacity: 0, x: 20 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: -20 }}
+                                    >
+                                        <button
+                                            onClick={() => setStep('time')}
+                                            className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
+                                        >
+                                            <ChevronLeft size={15} />{' '}
+                                            {t('consultation.form.changeTime', 'Zmień godzinę')}
+                                        </button>
 
-                                <div className="group/input relative">
-                                    <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
-                                        {t('consultation.form.email')} *
-                                    </label>
-                                    <input
-                                        type="email"
-                                        value={consultationData.email}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, email: e.target.value }))}
-                                        required
-                                        placeholder={t('consultation.form.emailPlaceholder')}
-                                        className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
-                                    />
-                                </div>
+                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                                            {t('consultation.form.yourDetails')}
+                                        </h2>
+                                        <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
+                                            {getSelectedStaff()?.name} •{' '}
+                                            {formatFullDate(consultationData.date)}{' '}
+                                            {t('consultation.form.at')} {consultationData.time}
+                                        </p>
 
-                                <div className="group/input relative">
-                                    <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
-                                        {t('consultation.form.phone')} *
-                                    </label>
-                                    <input
-                                        type="tel"
-                                        value={consultationData.phone}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, phone: e.target.value }))}
-                                        required
-                                        placeholder={t('consultation.form.phonePlaceholder')}
-                                        className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
-                                    />
-                                </div>
+                                        <form onSubmit={handleSubmit} className="space-y-4 mb-8">
+                                            {error && (
+                                                <div className="p-3 bg-[hsl(var(--error,0_84%_60%)/0.1)] border border-[hsl(var(--error,0_84%_60%)/0.2)] rounded-xl text-[hsl(var(--error,0_84%_60%))] text-sm">
+                                                    {error}
+                                                </div>
+                                            )}
 
-                                <div className="group/input relative">
-                                    <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
-                                        {t('consultation.form.notes')}
-                                    </label>
-                                    <textarea
-                                        value={consultationData.notes}
-                                        onChange={(e) => setConsultationData(prev => ({ ...prev, notes: e.target.value }))}
-                                        rows={3}
-                                        placeholder={t('consultation.form.notesPlaceholder')}
-                                        className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 resize-none text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
-                                    />
-                                </div>
+                                            <div className="group/input relative">
+                                                <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
+                                                    {t('consultation.form.name')} *
+                                                </label>
+                                                <input
+                                                    type="text"
+                                                    value={consultationData.name}
+                                                    onChange={(e) =>
+                                                        setConsultationData((prev) => ({
+                                                            ...prev,
+                                                            name: e.target.value,
+                                                        }))
+                                                    }
+                                                    required
+                                                    placeholder={t(
+                                                        'consultation.form.namePlaceholder'
+                                                    )}
+                                                    className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
+                                                />
+                                            </div>
 
-                                <button
-                                    type="submit"
-                                    disabled={loading || !consultationData.name || !consultationData.email || !consultationData.phone}
-                                    className="
+                                            <div className="group/input relative">
+                                                <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
+                                                    {t('consultation.form.email')} *
+                                                </label>
+                                                <input
+                                                    type="email"
+                                                    value={consultationData.email}
+                                                    onChange={(e) =>
+                                                        setConsultationData((prev) => ({
+                                                            ...prev,
+                                                            email: e.target.value,
+                                                        }))
+                                                    }
+                                                    required
+                                                    placeholder={t(
+                                                        'consultation.form.emailPlaceholder'
+                                                    )}
+                                                    className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
+                                                />
+                                            </div>
+
+                                            <div className="group/input relative">
+                                                <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
+                                                    {t('consultation.form.phone')} *
+                                                </label>
+                                                <input
+                                                    type="tel"
+                                                    value={consultationData.phone}
+                                                    onChange={(e) =>
+                                                        setConsultationData((prev) => ({
+                                                            ...prev,
+                                                            phone: e.target.value,
+                                                        }))
+                                                    }
+                                                    required
+                                                    placeholder={t(
+                                                        'consultation.form.phonePlaceholder'
+                                                    )}
+                                                    className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
+                                                />
+                                            </div>
+
+                                            <div className="group/input relative">
+                                                <label className="block text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-1.5 pl-1">
+                                                    {t('consultation.form.notes')}
+                                                </label>
+                                                <textarea
+                                                    value={consultationData.notes}
+                                                    onChange={(e) =>
+                                                        setConsultationData((prev) => ({
+                                                            ...prev,
+                                                            notes: e.target.value,
+                                                        }))
+                                                    }
+                                                    rows={3}
+                                                    placeholder={t(
+                                                        'consultation.form.notesPlaceholder'
+                                                    )}
+                                                    className="w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 resize-none text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]"
+                                                />
+                                            </div>
+
+                                            <button
+                                                type="submit"
+                                                disabled={
+                                                    loading ||
+                                                    !consultationData.name ||
+                                                    !consultationData.email ||
+                                                    !consultationData.phone
+                                                }
+                                                className="
                                         w-full py-3.5 rounded-2xl font-medium tracking-wide mt-6
                                         bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
                                         hover:opacity-90 transition-all duration-200
@@ -850,118 +1005,151 @@ export default function Consultation() {
                                         shadow-lg shadow-[hsl(var(--primary)/0.15)]
                                         font-display
                                     "
-                                >
-                                    {loading ? (
-                                        <div className="w-5 h-5 border-2 border-[hsl(var(--primary-foreground))] border-t-transparent rounded-full animate-spin" />
-                                    ) : (
-                                        <>
-                                            {t('consultation.form.confirmBooking')}
-                                            <Check size={17} />
-                                        </>
-                                    )}
-                                </button>
-                                {(!consultationData.name || !consultationData.email || !consultationData.phone) && (
-                                    <p className="text-[11px] text-[hsl(var(--muted-foreground))] text-center mt-3 tracking-wide">
-                                        {t('consultation.form.fillRequired', 'Wypełnij wszystkie wymagane pola aby kontynuować')}
-                                    </p>
+                                            >
+                                                {loading ? (
+                                                    <div className="w-5 h-5 border-2 border-[hsl(var(--primary-foreground))] border-t-transparent rounded-full animate-spin" />
+                                                ) : (
+                                                    <>
+                                                        {t('consultation.form.confirmBooking')}
+                                                        <Check size={17} />
+                                                    </>
+                                                )}
+                                            </button>
+                                            {(!consultationData.name ||
+                                                !consultationData.email ||
+                                                !consultationData.phone) && (
+                                                <p className="text-[11px] text-[hsl(var(--muted-foreground))] text-center mt-3 tracking-wide">
+                                                    {t(
+                                                        'consultation.form.fillRequired',
+                                                        'Wypełnij wszystkie wymagane pola aby kontynuować'
+                                                    )}
+                                                </p>
+                                            )}
+                                        </form>
+                                    </motion.div>
                                 )}
-                            </form>
-                        </motion.div>
-                    )}
 
-                    {/* Step 5: Confirmation */}
-                    {step === 'confirmation' && (
-                        <motion.div
-                            key="confirmation"
-                            initial={{ opacity: 0, scale: 0.95 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            className="text-center py-8"
-                        >
-                            <div className="relative w-24 h-24 mx-auto mb-8">
-                                <motion.div
-                                    initial={{ scale: 0 }}
-                                    animate={{ scale: 1 }}
-                                    transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-                                    className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary)/0.8)] rounded-full flex items-center justify-center shadow-[0_0_30px_hsl(var(--primary)/0.5)] z-10"
-                                >
-                                    <Check size={36} className="text-[hsl(var(--primary-foreground))] drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]" strokeWidth={3} />
-                                </motion.div>
-                                <motion.div
-                                    initial={{ scale: 0 }}
-                                    animate={{ scale: 1.5, opacity: 0 }}
-                                    transition={{ delay: 0.3, duration: 1.5, repeat: Infinity, repeatDelay: 1 }}
-                                    className="absolute inset-0 border-2 border-[hsl(var(--primary)/0.6)] rounded-full z-0"
-                                />
-                                <motion.div
-                                    initial={{ scale: 0 }}
-                                    animate={{ scale: 2, opacity: 0 }}
-                                    transition={{ delay: 0.5, duration: 2, repeat: Infinity, repeatDelay: 0.5 }}
-                                    className="absolute inset-0 border border-[hsl(var(--primary)/0.3)] rounded-full z-0"
-                                />
-                            </div>
-
-                            <h2 className="text-2xl font-semibold text-[hsl(var(--foreground))] mb-2 font-display tracking-tight drop-shadow-sm">
-                                {t('consultation.confirmation.title')}
-                            </h2>
-                            <p className="text-base text-[hsl(var(--muted-foreground))] mb-8 leading-relaxed max-w-md mx-auto">
-                                {t('consultation.confirmation.message')}
-                            </p>
-
-                            <div className="rounded-2xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md p-6 max-w-sm mx-auto shadow-xl relative overflow-hidden group mb-8 text-left">
-                                {/* Ambient inner glow */}
-                                <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--primary)/0.03)] to-transparent pointer-events-none" />
-                                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.3)] to-transparent" />
-
-                                <div className="text-center mb-6 pb-6 border-b border-[hsl(var(--border)/0.5)] relative z-10">
-                                    <div className="text-[10px] text-[hsl(var(--muted-foreground))] mb-1.5 uppercase tracking-[0.2em] font-medium">
-                                        {t('consultation.confirmation.referenceNr')}
-                                    </div>
-                                    <div className="text-2xl font-mono font-semibold text-[hsl(var(--primary))] tracking-widest drop-shadow-[0_0_10px_hsl(var(--primary)/0.2)]">
-                                        {bookingId || 'AMC-XXX-YYY'}
-                                    </div>
-                                </div>
-
-                                <div className="space-y-4 relative z-10">
-                                    <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
-                                        <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
-                                            {t('consultation.confirmation.date')}
-                                        </span>
-                                        <span className="text-sm font-medium text-[hsl(var(--foreground))] tracking-wide">
-                                            {formatFullDate(consultationData.date)}
-                                        </span>
-                                    </div>
-                                    <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
-                                        <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
-                                            {t('consultation.confirmation.time')}
-                                        </span>
-                                        <span className="text-sm font-medium text-[hsl(var(--foreground))] tabular-nums">
-                                            {consultationData.time}
-                                        </span>
-                                    </div>
-                                    {consultationData.staff_id && availableStaff.length > 0 && (
-                                        <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
-                                            <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
-                                                {t('consultation.confirmation.specialist', 'Specjalista')}
-                                            </span>
-                                            <span className="text-sm font-medium text-[hsl(var(--foreground))] text-right tracking-wide">
-                                                {availableStaff.find(s => s.id === parseInt(consultationData.staff_id))?.name || 'N/A'}
-                                            </span>
+                                {/* Step 5: Confirmation */}
+                                {step === 'confirmation' && (
+                                    <motion.div
+                                        key="confirmation"
+                                        initial={{ opacity: 0, scale: 0.95 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        className="text-center py-8"
+                                    >
+                                        <div className="relative w-24 h-24 mx-auto mb-8">
+                                            <motion.div
+                                                initial={{ scale: 0 }}
+                                                animate={{ scale: 1 }}
+                                                transition={{
+                                                    delay: 0.2,
+                                                    type: 'spring',
+                                                    stiffness: 200,
+                                                }}
+                                                className="absolute inset-0 bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--primary)/0.8)] rounded-full flex items-center justify-center shadow-[0_0_30px_hsl(var(--primary)/0.5)] z-10"
+                                            >
+                                                <Check
+                                                    size={36}
+                                                    className="text-[hsl(var(--primary-foreground))] drop-shadow-[0_2px_4px_rgba(0,0,0,0.2)]"
+                                                    strokeWidth={3}
+                                                />
+                                            </motion.div>
+                                            <motion.div
+                                                initial={{ scale: 0 }}
+                                                animate={{ scale: 1.5, opacity: 0 }}
+                                                transition={{
+                                                    delay: 0.3,
+                                                    duration: 1.5,
+                                                    repeat: Infinity,
+                                                    repeatDelay: 1,
+                                                }}
+                                                className="absolute inset-0 border-2 border-[hsl(var(--primary)/0.6)] rounded-full z-0"
+                                            />
+                                            <motion.div
+                                                initial={{ scale: 0 }}
+                                                animate={{ scale: 2, opacity: 0 }}
+                                                transition={{
+                                                    delay: 0.5,
+                                                    duration: 2,
+                                                    repeat: Infinity,
+                                                    repeatDelay: 0.5,
+                                                }}
+                                                className="absolute inset-0 border border-[hsl(var(--primary)/0.3)] rounded-full z-0"
+                                            />
                                         </div>
-                                    )}
-                                    <div className="flex justify-between items-center">
-                                        <span className="text-[11px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
-                                            {t('consultation.confirmation.contact')}
-                                        </span>
-                                        <span className="text-sm font-medium text-[hsl(var(--foreground))]">
-                                            {consultationData.email}
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
 
-                            <a
-                                href="/"
-                                className="
+                                        <h2 className="text-2xl font-semibold text-[hsl(var(--foreground))] mb-2 font-display tracking-tight drop-shadow-sm">
+                                            {t('consultation.confirmation.title')}
+                                        </h2>
+                                        <p className="text-base text-[hsl(var(--muted-foreground))] mb-8 leading-relaxed max-w-md mx-auto">
+                                            {t('consultation.confirmation.message')}
+                                        </p>
+
+                                        <div className="rounded-2xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md p-6 max-w-sm mx-auto shadow-xl relative overflow-hidden group mb-8 text-left">
+                                            {/* Ambient inner glow */}
+                                            <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--primary)/0.03)] to-transparent pointer-events-none" />
+                                            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.3)] to-transparent" />
+
+                                            <div className="text-center mb-6 pb-6 border-b border-[hsl(var(--border)/0.5)] relative z-10">
+                                                <div className="text-[10px] text-[hsl(var(--muted-foreground))] mb-1.5 uppercase tracking-[0.2em] font-medium">
+                                                    {t('consultation.confirmation.referenceNr')}
+                                                </div>
+                                                <div className="text-2xl font-mono font-semibold text-[hsl(var(--primary))] tracking-widest drop-shadow-[0_0_10px_hsl(var(--primary)/0.2)]">
+                                                    {bookingId || 'AMC-XXX-YYY'}
+                                                </div>
+                                            </div>
+
+                                            <div className="space-y-4 relative z-10">
+                                                <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
+                                                    <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
+                                                        {t('consultation.confirmation.date')}
+                                                    </span>
+                                                    <span className="text-sm font-medium text-[hsl(var(--foreground))] tracking-wide">
+                                                        {formatFullDate(consultationData.date)}
+                                                    </span>
+                                                </div>
+                                                <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
+                                                    <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
+                                                        {t('consultation.confirmation.time')}
+                                                    </span>
+                                                    <span className="text-sm font-medium text-[hsl(var(--foreground))] tabular-nums">
+                                                        {consultationData.time}
+                                                    </span>
+                                                </div>
+                                                {consultationData.staff_id &&
+                                                    availableStaff.length > 0 && (
+                                                        <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
+                                                            <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
+                                                                {t(
+                                                                    'consultation.confirmation.specialist',
+                                                                    'Specjalista'
+                                                                )}
+                                                            </span>
+                                                            <span className="text-sm font-medium text-[hsl(var(--foreground))] text-right tracking-wide">
+                                                                {availableStaff.find(
+                                                                    (s) =>
+                                                                        s.id ===
+                                                                        parseInt(
+                                                                            consultationData.staff_id
+                                                                        )
+                                                                )?.name || 'N/A'}
+                                                            </span>
+                                                        </div>
+                                                    )}
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-[11px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
+                                                        {t('consultation.confirmation.contact')}
+                                                    </span>
+                                                    <span className="text-sm font-medium text-[hsl(var(--foreground))]">
+                                                        {consultationData.email}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <a
+                                            href="/"
+                                            className="
                                     inline-flex items-center justify-center gap-2
                                     px-8 py-3.5 rounded-2xl font-medium tracking-wide
                                     border flex-1 border-[hsl(var(--border))]
@@ -969,12 +1157,12 @@ export default function Consultation() {
                                     hover:border-[hsl(var(--primary)/0.4)] hover:bg-[hsl(var(--primary)/0.05)]
                                     transition-all duration-200 font-display
                                 "
-                            >
-                                {t('consultation.confirmation.backHome')}
-                            </a>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                                        >
+                                            {t('consultation.confirmation.backHome')}
+                                        </a>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
                     </div>
                 </div>
