@@ -25,7 +25,7 @@ const headingFont = Playfair_Display({
 
 const bodyFont = Lato({
     subsets: ['latin', 'latin-ext'],
-    weight: ['300', '400', '500', '600', '700'],
+    weight: ['100', '300', '400', '700', '900'],
     display: 'swap',
     variable: '--font-lato',
 });
@@ -40,7 +40,7 @@ const accentFont = Cormorant({
 // Additional bundled fonts available for admin picker and pairings
 const prataFont = Prata({
     subsets: ['latin'],
-    weight: ['400', '700'],
+    weight: ['400'],
     display: 'swap',
     variable: '--font-prata',
 });
