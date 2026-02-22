@@ -2,6 +2,8 @@ import { useState, useEffect, lazy, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { adminApi } from '../../services/adminApi';
 import { useTranslation } from 'react-i18next';
+import _logo from '../../../icons/logo.png';
+const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
 import {
     LayoutDashboard,
     Users,
@@ -273,7 +275,9 @@ export default function AdminDashboard() {
             <div className="min-h-screen flex items-center justify-center bg-[#F4F6F8]">
                 <div className="flex flex-col items-center gap-4">
                     <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
-                    <p className="text-sm text-[#8FA0B4] tracking-wide uppercase font-medium">Loading</p>
+                    <p className="text-sm text-[#8FA0B4] tracking-wide uppercase font-medium">
+                        Loading
+                    </p>
                 </div>
             </div>
         );
@@ -302,7 +306,7 @@ export default function AdminDashboard() {
                     >
                         <Menu size={22} />
                     </button>
-                    <span className="font-semibold text-[#1A2332] tracking-tight">{t('admin.common.title')}</span>
+                    <img src={logo} alt="AMC" className="h-6 w-auto" />
                     <div className="w-10" />
                 </div>
 
@@ -322,14 +326,14 @@ export default function AdminDashboard() {
                 >
                     {/* Sidebar Header — shown on desktop */}
                     <div className="hidden lg:flex items-center gap-2.5 px-5 py-5 border-b border-[#E2E6EA]">
-                        <div className="w-7 h-7 rounded-md bg-[#1D5394] flex items-center justify-center flex-shrink-0">
-                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M7 1v12M1 7h12" stroke="white" strokeWidth="2" strokeLinecap="round"/>
-                            </svg>
-                        </div>
+                        <img src={logo} alt="AMC" className="h-9 w-auto flex-shrink-0" />
                         <div>
-                            <p className="text-xs font-semibold text-[#1A2332] tracking-widest uppercase leading-none">AMC</p>
-                            <p className="text-[10px] text-[#8FA0B4] tracking-wide leading-tight mt-0.5">Admin Panel</p>
+                            <p className="text-xs font-semibold text-[#1A2332] tracking-widest uppercase leading-none">
+                                AMC
+                            </p>
+                            <p className="text-[10px] text-[#8FA0B4] tracking-wide leading-tight mt-0.5">
+                                Admin Panel
+                            </p>
                         </div>
                     </div>
 

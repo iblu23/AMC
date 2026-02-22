@@ -106,9 +106,9 @@ const LandingHeader = memo(() => {
                             <motion.img
                                 src={logo}
                                 alt="Art Medical Center"
-                                className="h-8 w-auto sm:h-10"
-                                width={160}
-                                height={40}
+                                className="h-10 w-auto sm:h-12"
+                                width={180}
+                                height={45}
                                 whileHover={{ scale: 1.05 }}
                                 transition={{ type: 'spring', stiffness: 400, damping: 10 }}
                             />
