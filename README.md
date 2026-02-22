@@ -6,6 +6,8 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 
 ## Purpose
 
+> **Branch note (`feature/nextjs15-2026-architecture`)**: this repository currently uses PostgreSQL via `pg`/Neon with idempotent SQL schema synchronization in `server/config/database.js`. A `prisma/schema.prisma` file is **not** present in this branch.
+
 **AMC-VISION** is a production-grade medical aesthetics platform featuring:
 - **Admin Dashboard** for content, bookings, staff, gallery, and dynamic section backgrounds
 - **Database-backed theme presets** with 16 built-in luxury presets
@@ -26,7 +28,7 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 
 ### Framework
 - **Next.js 15.5** + **React 19** + **App Router** + **TypeScript 5.9**
-- **Prisma ORM** (26 models, 25+ tables)
+- **PostgreSQL access via `pg` + Neon serverless driver**
 - **TailwindCSS 3.4** (styling with custom beige palette)
 - **Framer Motion 12.29** (animations)
 - **next-intl** (PL/EN/DE locale detection + middleware, 630+ keys per locale)
@@ -123,7 +125,7 @@ AMC/
 │   │   ├── ChatWidget.tsx     # AI chatbot bubble
 │   │   └── StructuredData.tsx # JSON-LD schemas
 │   ├── src/lib/
-│   │   ├── prisma.ts          # Prisma client singleton
+│   │   ├── db.ts              # DB helpers (where applicable)
 │   │   ├── auth.ts            # JWT + Clerk helpers
 │   │   ├── encryption.ts      # AES-256-GCM encryption
 │   │   ├── audit.ts           # Audit logging
@@ -131,8 +133,8 @@ AMC/
 │   │   ├── secure-api.ts      # Unified security wrapper
 │   │   ├── r2.ts              # Cloudflare R2 client
 │   │   └── seo.ts             # SEO metadata builder
-│   ├── prisma/
-│   │   └── schema.prisma      # 26 Prisma models
+│   ├── server/config/
+│   │   └── database.js        # SQL schema + idempotent migrations
 │   ├── messages/              # i18n translations
 │   │   ├── pl.json            # Polish (630+ keys)
 │   │   ├── en.json            # English
@@ -162,8 +164,8 @@ AMC/
 - **`amc-next/src/middleware.ts`** — Clerk auth + locale detection + security headers + EU geo-blocking
 
 ### Database
-- **`amc-next/prisma/schema.prisma`** — Database schema (26 models)
-- **`amc-next/src/lib/prisma.ts`** — Prisma client singleton
+- **`server/config/database.js`** — Database schema initialization + idempotent migrations
+- **`server/controllers/**`** — SQL query layer for API resources
 
 ### API
 - **`amc-next/src/app/api/*/route.ts`** — 30 API route handlers
@@ -249,11 +251,8 @@ cd amc-next
 # Install dependencies
 npm install
 
-# Generate Prisma client
-npx prisma generate
-
-# Push schema to database (first time)
-npx prisma db push
+# Start Express API (runs DB initialization/migrations)
+npm run dev:server
 
 # Start Next.js dev server on :3000
 npm run dev
@@ -335,8 +334,8 @@ npm run typecheck
 # Linting
 npm run lint
 
-# Prisma validation
-npx prisma validate
+# API process check (includes DB connectivity + schema sync on startup)
+npm run dev:server
 
 # Security check
 npm run security-check
@@ -357,12 +356,8 @@ cd amc-next
 npm run build
 
 # Database migrations
-npx prisma migrate dev          # Create migration
-npx prisma migrate deploy       # Apply migrations (production)
-npx prisma db push              # Push schema without migration
-
-# Prisma Studio (database GUI)
-npx prisma studio
+# Automatic and idempotent on API startup via server/config/database.js
+# (CREATE TABLE IF NOT EXISTS + guarded ALTER TABLE migrations)
 
 # Export current DB state to seed data (from root)
 cd ..
@@ -405,7 +400,7 @@ DATABASE_URL="postgresql://..." npm run export:seed
 ## Architecture Highlights
 
 - **Next.js 15 App Router** with React Server Components and Server Actions
-- **Prisma ORM** with 26 models mapping 25+ PostgreSQL tables
+- **PostgreSQL schema synchronization** via idempotent SQL migrations in `server/config/database.js`
 - **next-intl** for locale detection (PL/EN/DE) with 630+ translation keys per language
 - **Cloudflare R2** for media storage (AWS S3-compatible, cost-effective)
 - **Clerk** for authentication with RBAC and session management

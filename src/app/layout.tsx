@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import '../index.css';
+import ErrorBoundary from '../../components/ErrorBoundary';
 
 export const metadata: Metadata = {
     metadataBase: new URL(
@@ -41,7 +42,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     return (
         <html suppressHydrationWarning>
             <head />
-            <body>{children}</body>
+            <body>
+                <ErrorBoundary>{children}</ErrorBoundary>
+            </body>
         </html>
     );
 }

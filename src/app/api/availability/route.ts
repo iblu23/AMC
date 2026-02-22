@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { log } from '../../../../lib/logger';
+import { withErrorHandling } from '../../../../lib/withErrorHandling';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+export const GET = withErrorHandling(async (request: NextRequest) => {
     const { searchParams } = request.nextUrl;
     const serviceId = searchParams.get('service_id');
     const staffId = searchParams.get('staff_id');
     const date = searchParams.get('date');
+    const requestId = request.headers.get('x-request-id') ?? 'unknown';
 
     if (!serviceId || !date) {
         return NextResponse.json(
@@ -20,28 +23,35 @@ export async function GET(request: NextRequest) {
     const params = new URLSearchParams({ service_id: serviceId, date });
     if (staffId) params.set('staff_id', staffId);
 
-    try {
-        const res = await fetch(`${apiUrl}/bookings/available-slots?${params.toString()}`, {
-            cache: 'no-store',
-            headers: { 'Content-Type': 'application/json' },
+    const res = await fetch(`${apiUrl}/bookings/available-slots?${params.toString()}`, {
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+    });
+
+    if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const errorMessage = (body as { error?: string }).error || `Upstream error ${res.status}`;
+
+        log.warn('Availability upstream non-200 response', {
+            route: '/api/availability',
+            requestId,
+            status: res.status,
+            upstreamError: errorMessage,
         });
 
-        if (!res.ok) {
-            const body = await res.json().catch(() => ({}));
-            return NextResponse.json(
-                { success: false, error: (body as { error?: string }).error || `Upstream error ${res.status}` },
-                { status: res.status }
-            );
-        }
-
-        const body = await res.json();
-        return NextResponse.json(body, {
-            headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' },
-        });
-    } catch (err) {
         return NextResponse.json(
-            { success: false, error: err instanceof Error ? err.message : 'Network error' },
-            { status: 502 }
+            {
+                success: false,
+                error: errorMessage,
+            },
+            {
+                status: res.status,
+            }
         );
     }
-}
+
+    const body = await res.json();
+    return NextResponse.json(body, {
+        headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate' },
+    });
+}, { route: '/api/availability' });
