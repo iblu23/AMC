@@ -1,0 +1,54 @@
+import { z } from 'zod';
+
+const nullableString = z.string().trim().optional().nullable();
+
+export const listStaffQuerySchema = z.object({
+    active_only: z.enum(['true', 'false']).optional(),
+    lang: z.string().trim().optional(),
+});
+
+export const staffPayloadSchema = z.object({
+    name: z.string().trim().min(1),
+    title: z.string().trim().min(1),
+    specialization: nullableString,
+    bio: nullableString,
+    image_url: nullableString,
+    email: nullableString,
+    phone: nullableString,
+    order_index: z.coerce.number().int().optional().default(0),
+    is_active: z.union([z.boolean(), z.number(), z.string()]).optional(),
+    consultation_status: z.enum(['available', 'unavailable']).optional(),
+});
+
+export const reorderStaffSchema = z.object({
+    order: z.array(z.coerce.number().int().positive()),
+});
+
+export const availableAtQuerySchema = z.object({
+    date: z.string().trim().min(1),
+    time: z.string().trim().optional(),
+});
+
+export const updateConsultationStatusSchema = z.object({
+    consultation_status: z.enum(['available', 'unavailable']),
+});
+
+export const blockTimeSchema = z.object({
+    start_datetime: z.string().trim().min(1),
+    end_datetime: z.string().trim().min(1),
+    reason: nullableString,
+});
+
+export const calendarAvailabilitySchema = z.object({
+    weekly_schedule: z
+        .array(
+            z.object({
+                day_of_week: z.coerce.number().int().min(1).max(7),
+                start_time: z.string().trim().min(1),
+                end_time: z.string().trim().min(1),
+                is_recurring: z.boolean().optional(),
+            })
+        )
+        .optional(),
+    consultation_duration_minutes: z.coerce.number().int().optional(),
+});

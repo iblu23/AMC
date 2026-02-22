@@ -1,0 +1,468 @@
+import {
+    clearStaffCalendar,
+    createStaff,
+    deleteBlockedTime,
+    deleteStaff,
+    deleteStaffDependencies,
+    findBlockedTimeById,
+    findStaffById,
+    hasBlockedAt,
+    hasBookingAt,
+    insertBlockedTime,
+    insertStaffCalendarSlot,
+    listAvailableStaff,
+    listBlockedForDate,
+    listBlockedInRange,
+    listBlockedTimes,
+    listBlockedTimesInCalendarRange,
+    listBookingsForDate,
+    listCalendarByDay,
+    listCalendarForDay,
+    listDistinctCalendarDays,
+    listStaff,
+    listStaffTranslationsForMany,
+    listStaffTranslationsForOne,
+    listWeeklySchedule,
+    reorderStaff,
+    updateStaff,
+    updateStaffConsultationDuration,
+    updateStaffConsultationStatus,
+} from '@/server/repositories/staff.repository';
+
+export class StaffDomainError extends Error {
+    statusCode: number;
+
+    constructor(message: string, statusCode: number) {
+        super(message);
+        this.name = 'StaffDomainError';
+        this.statusCode = statusCode;
+    }
+}
+
+function toBool(input: unknown, fallback: boolean): boolean {
+    if (typeof input === 'boolean') return input;
+    if (typeof input === 'number') return input !== 0;
+    if (typeof input === 'string') {
+        const normalized = input.trim().toLowerCase();
+        if (normalized === 'true' || normalized === '1') return true;
+        if (normalized === 'false' || normalized === '0') return false;
+    }
+    return fallback;
+}
+
+export async function listStaffInService(input: { activeOnly: boolean; lang?: string }) {
+    const rows = await listStaff(input.activeOnly);
+
+    if (input.lang && input.lang !== 'pl' && rows.length > 0) {
+        const ids = rows.map((row) => Number(row.id));
+        const translations = await listStaffTranslationsForMany(input.lang, ids);
+
+        const map = new Map<string, Map<string, string>>();
+        for (const translation of translations) {
+            const entityId = String(translation.entity_id);
+            if (!map.has(entityId)) {
+                map.set(entityId, new Map());
+            }
+            map.get(entityId)?.set(String(translation.field_name), String(translation.value));
+        }
+
+        for (const row of rows) {
+            const fields = map.get(String(row.id));
+            if (!fields) continue;
+            for (const [field, value] of fields) {
+                if (value) {
+                    (row as Record<string, unknown>)[field] = value;
+                }
+            }
+        }
+    }
+
+    return rows;
+}
+
+export async function createStaffInService(payload: {
+    name: string;
+    title: string;
+    specialization?: string | null;
+    bio?: string | null;
+    image_url?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    order_index?: number;
+}) {
+    return createStaff({
+        name: payload.name,
+        title: payload.title,
+        specialization: payload.specialization ?? null,
+        bio: payload.bio ?? null,
+        image_url: payload.image_url ?? null,
+        email: payload.email ?? null,
+        phone: payload.phone ?? null,
+        order_index: payload.order_index ?? 0,
+    });
+}
+
+export async function getStaffByIdInService(staffId: number, lang?: string) {
+    const staff = (await findStaffById(staffId)) as Record<string, unknown> | null;
+    if (!staff) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    if (lang && lang !== 'pl') {
+        const translations = await listStaffTranslationsForOne(lang, staffId);
+        if (translations.length > 0) {
+            const translated: Record<string, string> = {};
+            for (const translation of translations) {
+                if (translation.value) {
+                    translated[translation.field_name] = translation.value;
+                }
+            }
+            return { ...staff, ...translated };
+        }
+    }
+
+    return staff;
+}
+
+export async function updateStaffInService(
+    staffId: number,
+    payload: {
+        name?: string;
+        title?: string;
+        specialization?: string | null;
+        bio?: string | null;
+        image_url?: string | null;
+        email?: string | null;
+        phone?: string | null;
+        order_index?: number;
+        is_active?: unknown;
+        consultation_status?: string;
+    }
+) {
+    const existing = (await findStaffById(staffId)) as Record<string, unknown> | null;
+    if (!existing) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    await updateStaff({
+        staffId,
+        name: payload.name ?? String(existing.name ?? ''),
+        title: payload.title ?? String(existing.title ?? ''),
+        specialization:
+            payload.specialization !== undefined
+                ? payload.specialization
+                : ((existing.specialization as string | null | undefined) ?? null),
+        bio:
+            payload.bio !== undefined
+                ? payload.bio
+                : ((existing.bio as string | null | undefined) ?? null),
+        image_url:
+            payload.image_url !== undefined
+                ? payload.image_url
+                : ((existing.image_url as string | null | undefined) ?? null),
+        email:
+            payload.email !== undefined
+                ? payload.email
+                : ((existing.email as string | null | undefined) ?? null),
+        phone:
+            payload.phone !== undefined
+                ? payload.phone
+                : ((existing.phone as string | null | undefined) ?? null),
+        order_index:
+            payload.order_index !== undefined
+                ? payload.order_index
+                : Number(existing.order_index ?? 0),
+        is_active:
+            payload.is_active !== undefined
+                ? toBool(payload.is_active, true)
+                    ? 1
+                    : 0
+                : Number(existing.is_active ?? 1),
+        consultation_status:
+            payload.consultation_status !== undefined
+                ? payload.consultation_status
+                : String(existing.consultation_status ?? 'available'),
+    });
+
+    return findStaffById(staffId);
+}
+
+export async function deleteStaffInService(staffId: number) {
+    const existing = await findStaffById(staffId);
+    if (!existing) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    await deleteStaffDependencies(staffId);
+    await deleteStaff(staffId);
+}
+
+export async function reorderStaffInService(order: number[]) {
+    await reorderStaff(order);
+}
+
+export async function listAvailableStaffInService() {
+    return listAvailableStaff();
+}
+
+export async function listAvailableStaffAtInService(input: { date: string; time?: string }) {
+    const requestedDate = new Date(input.date);
+    const jsDay = requestedDate.getDay();
+    const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+
+    const candidates = await listAvailableStaff();
+    const available: unknown[] = [];
+
+    for (const staff of candidates) {
+        const staffId = Number((staff as Record<string, unknown>).id);
+        const calendarSlots = await listCalendarForDay(staffId, dayOfWeek, input.time);
+        if (calendarSlots.length === 0) continue;
+
+        if (input.time) {
+            const dateTime = `${input.date} ${input.time}:00`;
+            const blocked = await hasBlockedAt(staffId, dateTime);
+            if (blocked) continue;
+
+            const booked = await hasBookingAt(staffId, input.date, input.time);
+            if (booked) continue;
+        }
+
+        available.push(staff);
+    }
+
+    return available;
+}
+
+export async function listAvailableDatesInService(
+    staffId: number,
+    startDate?: string,
+    endDate?: string
+) {
+    const staff = (await findStaffById(staffId)) as Record<string, unknown> | null;
+    if (!staff) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    if (staff.consultation_status !== 'available') {
+        return { data: [], message: 'Staff member is not available for consultations' };
+    }
+
+    const weekly = await listDistinctCalendarDays(staffId);
+    if (weekly.length === 0) {
+        return { data: [], message: 'No weekly schedule configured' };
+    }
+
+    const daysOfWeek = new Set(
+        weekly.map((row: Record<string, unknown>) => Number(row.day_of_week))
+    );
+    const start = startDate ? new Date(startDate) : new Date();
+    const end = endDate ? new Date(endDate) : new Date(start.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+    const availableDates: string[] = [];
+    const cursor = new Date(start);
+    while (cursor <= end) {
+        const jsDay = cursor.getDay();
+        const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+
+        if (daysOfWeek.has(dayOfWeek)) {
+            const dateStr = cursor.toISOString().split('T')[0];
+            const blocked = await listBlockedInRange(
+                staffId,
+                `${dateStr} 00:00:00`,
+                `${dateStr} 23:59:59`
+            );
+            if (!blocked[0]) {
+                availableDates.push(dateStr);
+            }
+        }
+        cursor.setDate(cursor.getDate() + 1);
+    }
+
+    return { data: availableDates };
+}
+
+export async function listAvailableSlotsInService(staffId: number, date: string) {
+    const staff = (await findStaffById(staffId)) as Record<string, unknown> | null;
+    if (!staff) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    if (staff.consultation_status !== 'available') {
+        return { data: [], message: 'Staff member is not available for consultations' };
+    }
+
+    const requestedDate = new Date(date);
+    const jsDay = requestedDate.getDay();
+    const dayOfWeek = jsDay === 0 ? 7 : jsDay;
+
+    const calendarSlots = await listCalendarByDay(staffId, dayOfWeek);
+    if (calendarSlots.length === 0) {
+        return { data: [], message: 'No availability for this day' };
+    }
+
+    const blockedTimes = await listBlockedForDate(staffId, `${date} 00:00:00`, `${date} 23:59:59`);
+    const bookings = await listBookingsForDate(staffId, date);
+
+    const duration = Number(staff.consultation_duration_minutes ?? 30);
+    const availableSlots: Array<{ time: string; end_time: string; available: boolean }> = [];
+
+    for (const slot of calendarSlots) {
+        const start = String(slot.start_time);
+        const end = String(slot.end_time);
+        const [sH, sM] = start.split(':').map(Number);
+        const [eH, eM] = end.split(':').map(Number);
+
+        let currentTime = sH * 60 + sM;
+        const endTime = eH * 60 + eM;
+
+        while (currentTime + duration <= endTime) {
+            const slotStart = `${String(Math.floor(currentTime / 60)).padStart(2, '0')}:${String(
+                currentTime % 60
+            ).padStart(2, '0')}`;
+            const slotEndMin = currentTime + duration;
+            const slotEnd = `${String(Math.floor(slotEndMin / 60)).padStart(2, '0')}:${String(
+                slotEndMin % 60
+            ).padStart(2, '0')}`;
+
+            const slotDateTime = `${date} ${slotStart}:00`;
+            const slotEndDateTime = `${date} ${slotEnd}:00`;
+
+            const isBlocked = blockedTimes.some(
+                (blocked: Record<string, unknown>) =>
+                    String(blocked.start_datetime) <= slotEndDateTime &&
+                    String(blocked.end_datetime) >= slotDateTime
+            );
+
+            const hasConflict = bookings.some((booking: Record<string, unknown>) => {
+                const bookingTime = String(booking.booking_time);
+                const [bH, bM] = bookingTime.split(':').map(Number);
+                const bookingStart = bH * 60 + bM;
+                const bookingEnd = bookingStart + Number(booking.duration_minutes ?? 0);
+                return currentTime < bookingEnd && slotEndMin > bookingStart;
+            });
+
+            if (!isBlocked && !hasConflict) {
+                availableSlots.push({ time: slotStart, end_time: slotEnd, available: true });
+            }
+
+            currentTime += duration;
+        }
+    }
+
+    return { data: availableSlots };
+}
+
+export async function getStaffCalendarInService(
+    staffId: number,
+    startDate?: string,
+    endDate?: string
+) {
+    const staff = (await findStaffById(staffId)) as Record<string, unknown> | null;
+    if (!staff) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    const weeklySchedule = await listWeeklySchedule(staffId);
+    const blockedTimes =
+        startDate && endDate
+            ? await listBlockedTimesInCalendarRange(staffId, startDate, endDate)
+            : await listBlockedTimes(staffId);
+
+    return {
+        staff_id: staffId,
+        consultation_status: staff.consultation_status,
+        consultation_duration_minutes: Number(staff.consultation_duration_minutes ?? 30),
+        weekly_schedule: weeklySchedule,
+        blocked_times: blockedTimes,
+    };
+}
+
+export async function addBlockedTimeInService(input: {
+    staffId: number;
+    startDatetime: string;
+    endDatetime: string;
+    reason?: string | null;
+}) {
+    const staff = await findStaffById(input.staffId);
+    if (!staff) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    if (new Date(input.endDatetime) <= new Date(input.startDatetime)) {
+        throw new StaffDomainError('End datetime must be after start datetime', 400);
+    }
+
+    return insertBlockedTime({
+        staffId: input.staffId,
+        startDatetime: input.startDatetime,
+        endDatetime: input.endDatetime,
+        reason: input.reason ?? null,
+    });
+}
+
+export async function removeBlockedTimeInService(staffId: number, blockedTimeId: number) {
+    const blocked = await findBlockedTimeById(staffId, blockedTimeId);
+    if (!blocked) {
+        throw new StaffDomainError('Blocked time not found', 404);
+    }
+    await deleteBlockedTime(blockedTimeId);
+}
+
+export async function updateConsultationStatusInService(staffId: number, status: string) {
+    const staff = await findStaffById(staffId);
+    if (!staff) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+    await updateStaffConsultationStatus(staffId, status);
+    return findStaffById(staffId);
+}
+
+export async function updateCalendarAvailabilityInService(input: {
+    staffId: number;
+    weeklySchedule?: Array<{
+        day_of_week: number;
+        start_time: string;
+        end_time: string;
+        is_recurring?: boolean;
+    }>;
+    consultationDurationMinutes?: number;
+}) {
+    const staff = (await findStaffById(input.staffId)) as Record<string, unknown> | null;
+    if (!staff) {
+        throw new StaffDomainError('Staff member not found', 404);
+    }
+
+    if (input.consultationDurationMinutes !== undefined) {
+        const validDurations = [15, 30, 45, 60, 90, 120];
+        if (!validDurations.includes(input.consultationDurationMinutes)) {
+            throw new StaffDomainError(
+                'Invalid consultation duration. Must be 15, 30, 45, 60, 90, or 120 minutes',
+                400
+            );
+        }
+        await updateStaffConsultationDuration(input.staffId, input.consultationDurationMinutes);
+    }
+
+    if (input.weeklySchedule) {
+        await clearStaffCalendar(input.staffId);
+        for (const slot of input.weeklySchedule) {
+            await insertStaffCalendarSlot({
+                staffId: input.staffId,
+                dayOfWeek: slot.day_of_week,
+                startTime: slot.start_time,
+                endTime: slot.end_time,
+                isRecurring: slot.is_recurring === false ? 0 : 1,
+            });
+        }
+    }
+
+    const updatedSchedule = await listWeeklySchedule(input.staffId);
+    const updatedStaff = (await findStaffById(input.staffId)) as Record<string, unknown>;
+
+    return {
+        staff_id: input.staffId,
+        consultation_status: updatedStaff.consultation_status,
+        consultation_duration_minutes: Number(updatedStaff.consultation_duration_minutes ?? 30),
+        weekly_schedule: updatedSchedule,
+    };
+}

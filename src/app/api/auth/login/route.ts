@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
-import { loginHandler } from '@/domains/auth/api/handlers';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { login } from '@/server/controllers/auth';
 import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { withLogging } from '@/server/utils/withLogging';
 export const runtime = 'nodejs';
@@ -31,7 +31,7 @@ const postHandler = withLogging(
             );
         }
 
-        return loginHandler(request as NextRequest);
+        return login(request);
     },
     { route: '/api/auth/login' }
 );

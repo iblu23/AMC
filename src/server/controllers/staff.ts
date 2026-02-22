@@ -1,0 +1,329 @@
+import { NextResponse } from 'next/server';
+import { ZodError } from 'zod';
+import {
+    addBlockedTimeInService,
+    createStaffInService,
+    deleteStaffInService,
+    getStaffByIdInService,
+    getStaffCalendarInService,
+    listAvailableDatesInService,
+    listAvailableSlotsInService,
+    listAvailableStaffAtInService,
+    listAvailableStaffInService,
+    listStaffInService,
+    removeBlockedTimeInService,
+    reorderStaffInService,
+    StaffDomainError,
+    updateCalendarAvailabilityInService,
+    updateConsultationStatusInService,
+    updateStaffInService,
+} from '@/server/services/staffService';
+import {
+    availableAtQuerySchema,
+    blockTimeSchema,
+    calendarAvailabilitySchema,
+    listStaffQuerySchema,
+    reorderStaffSchema,
+    staffPayloadSchema,
+    updateConsultationStatusSchema,
+} from '@/server/validators/staff';
+
+function handleStaffError(error: unknown, fallbackMessage: string): NextResponse {
+    if (error instanceof ZodError) {
+        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
+    }
+
+    if (error instanceof StaffDomainError) {
+        return NextResponse.json(
+            {
+                success: false,
+                error: error.message,
+            },
+            { status: error.statusCode }
+        );
+    }
+
+    return NextResponse.json(
+        {
+            success: false,
+            error: fallbackMessage,
+        },
+        { status: 500 }
+    );
+}
+
+export async function listStaff(request: Request) {
+    try {
+        const url = new URL(request.url);
+        const parsed = listStaffQuerySchema.parse({
+            active_only: url.searchParams.get('active_only') ?? undefined,
+            lang: url.searchParams.get('lang') ?? undefined,
+        });
+
+        const result = await listStaffInService({
+            activeOnly: parsed.active_only !== 'false',
+            lang: parsed.lang,
+        });
+
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to fetch staff');
+    }
+}
+
+export async function createStaff(request: Request) {
+    try {
+        const contentType = request.headers.get('content-type') ?? '';
+
+        if (contentType.includes('multipart/form-data')) {
+            const form = await request.formData();
+            const uploadedImage = form.get('image');
+            if (uploadedImage instanceof File && uploadedImage.size > 0) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: 'Direct staff image upload is not migrated yet. Upload image first and pass image_url.',
+                    },
+                    { status: 501 }
+                );
+            }
+
+            const payload = staffPayloadSchema.parse({
+                name: String(form.get('name') ?? ''),
+                title: String(form.get('title') ?? ''),
+                specialization: String(form.get('specialization') ?? '') || null,
+                bio: String(form.get('bio') ?? '') || null,
+                image_url: String(form.get('image_url') ?? '') || null,
+                email: String(form.get('email') ?? '') || null,
+                phone: String(form.get('phone') ?? '') || null,
+                order_index: String(form.get('order_index') ?? '0'),
+            });
+
+            const result = await createStaffInService(payload);
+            return NextResponse.json({ success: true, data: result }, { status: 201 });
+        }
+
+        const body = await request.json();
+        const payload = staffPayloadSchema.parse(body);
+        const result = await createStaffInService(payload);
+        return NextResponse.json({ success: true, data: result }, { status: 201 });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to create staff member');
+    }
+}
+
+export async function getStaffById(request: Request, staffId: number) {
+    try {
+        const url = new URL(request.url);
+        const result = await getStaffByIdInService(
+            staffId,
+            url.searchParams.get('lang') ?? undefined
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to fetch staff member');
+    }
+}
+
+export async function updateStaff(request: Request, staffId: number) {
+    try {
+        const contentType = request.headers.get('content-type') ?? '';
+
+        if (contentType.includes('multipart/form-data')) {
+            const form = await request.formData();
+            const uploadedImage = form.get('image');
+            if (uploadedImage instanceof File && uploadedImage.size > 0) {
+                return NextResponse.json(
+                    {
+                        success: false,
+                        error: 'Direct staff image upload not migrated yet. Upload image first and pass image_url.',
+                    },
+                    { status: 501 }
+                );
+            }
+
+            const payload = staffPayloadSchema.partial().parse({
+                name: form.get('name') ?? undefined,
+                title: form.get('title') ?? undefined,
+                specialization: form.get('specialization') ?? undefined,
+                bio: form.get('bio') ?? undefined,
+                image_url: form.get('image_url') ?? undefined,
+                email: form.get('email') ?? undefined,
+                phone: form.get('phone') ?? undefined,
+                order_index: form.get('order_index') ?? undefined,
+                is_active: form.get('is_active') ?? undefined,
+                consultation_status: form.get('consultation_status') ?? undefined,
+            });
+
+            const result = await updateStaffInService(staffId, payload);
+            return NextResponse.json({ success: true, data: result });
+        }
+
+        const body = await request.json();
+        const payload = staffPayloadSchema.partial().parse(body);
+        const result = await updateStaffInService(staffId, payload);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to update staff member');
+    }
+}
+
+export async function removeStaff(staffId: number) {
+    try {
+        await deleteStaffInService(staffId);
+        return NextResponse.json({
+            success: true,
+            data: { message: 'Staff member deleted successfully' },
+        });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to delete staff member');
+    }
+}
+
+export async function reorderStaff(request: Request) {
+    try {
+        const body = await request.json();
+        const payload = reorderStaffSchema.parse(body);
+        await reorderStaffInService(payload.order);
+        return NextResponse.json({
+            success: true,
+            data: { message: 'Staff order updated successfully' },
+        });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to reorder staff');
+    }
+}
+
+export async function listAvailableStaff() {
+    try {
+        const result = await listAvailableStaffInService();
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to fetch available staff');
+    }
+}
+
+export async function listAvailableStaffAt(request: Request) {
+    try {
+        const url = new URL(request.url);
+        const query = availableAtQuerySchema.parse({
+            date: url.searchParams.get('date') ?? '',
+            time: url.searchParams.get('time') ?? undefined,
+        });
+        const result = await listAvailableStaffAtInService({ date: query.date, time: query.time });
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to fetch available staff');
+    }
+}
+
+export async function listAvailableDates(request: Request, staffId: number) {
+    try {
+        const url = new URL(request.url);
+        const result = await listAvailableDatesInService(
+            staffId,
+            url.searchParams.get('start_date') ?? undefined,
+            url.searchParams.get('end_date') ?? undefined
+        );
+        return NextResponse.json({
+            success: true,
+            data: result.data,
+            ...(result.message ? { message: result.message } : {}),
+        });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to fetch available dates');
+    }
+}
+
+export async function listAvailableSlots(request: Request, staffId: number) {
+    try {
+        const url = new URL(request.url);
+        const date = url.searchParams.get('date');
+        if (!date) {
+            return NextResponse.json(
+                { success: false, error: 'Date is required' },
+                { status: 400 }
+            );
+        }
+
+        const result = await listAvailableSlotsInService(staffId, date);
+        return NextResponse.json({
+            success: true,
+            data: result.data,
+            ...(result.message ? { message: result.message } : {}),
+        });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to fetch available slots');
+    }
+}
+
+export async function getStaffCalendar(request: Request, staffId: number) {
+    try {
+        const url = new URL(request.url);
+        const result = await getStaffCalendarInService(
+            staffId,
+            url.searchParams.get('start_date') ?? undefined,
+            url.searchParams.get('end_date') ?? undefined
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to fetch staff calendar');
+    }
+}
+
+export async function addBlockedTime(request: Request, staffId: number) {
+    try {
+        const body = await request.json();
+        const payload = blockTimeSchema.parse(body);
+        const result = await addBlockedTimeInService({
+            staffId,
+            startDatetime: payload.start_datetime,
+            endDatetime: payload.end_datetime,
+            reason: payload.reason ?? null,
+        });
+        return NextResponse.json({ success: true, data: result }, { status: 201 });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to add blocked time');
+    }
+}
+
+export async function removeBlockedTime(staffId: number, blockedTimeId: number) {
+    try {
+        await removeBlockedTimeInService(staffId, blockedTimeId);
+        return NextResponse.json({
+            success: true,
+            data: { message: 'Blocked time deleted successfully' },
+        });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to delete blocked time');
+    }
+}
+
+export async function updateConsultationStatus(request: Request, staffId: number) {
+    try {
+        const body = await request.json();
+        const payload = updateConsultationStatusSchema.parse(body);
+        const result = await updateConsultationStatusInService(
+            staffId,
+            payload.consultation_status
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to update consultation status');
+    }
+}
+
+export async function updateCalendarAvailability(request: Request, staffId: number) {
+    try {
+        const body = await request.json();
+        const payload = calendarAvailabilitySchema.parse(body);
+        const result = await updateCalendarAvailabilityInService({
+            staffId,
+            weeklySchedule: payload.weekly_schedule,
+            consultationDurationMinutes: payload.consultation_duration_minutes,
+        });
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleStaffError(error, 'Failed to update staff calendar');
+    }
+}

@@ -1,0 +1,302 @@
+import { query } from '@/server/db/query';
+
+export async function listStaff(activeOnly: boolean) {
+    let sql = 'SELECT * FROM staff';
+    if (activeOnly) sql += ' WHERE is_active = 1';
+    sql += ' ORDER BY order_index ASC, name ASC';
+    const { rows } = await query(sql);
+    return rows;
+}
+
+export async function listStaffTranslationsForMany(lang: string, ids: number[]) {
+    const { rows } = await query(
+        `SELECT entity_id, field_name, value
+         FROM content_translations
+         WHERE entity_type = 'staff' AND lang = $1 AND entity_id = ANY($2)`,
+        [lang, ids]
+    );
+    return rows;
+}
+
+export async function listStaffTranslationsForOne(lang: string, staffId: number) {
+    const { rows } = await query<{ field_name: string; value: string }>(
+        `SELECT field_name, value
+         FROM content_translations
+         WHERE entity_type = 'staff' AND lang = $1 AND entity_id = $2`,
+        [lang, staffId]
+    );
+    return rows;
+}
+
+export async function findStaffById(staffId: number) {
+    const { rows } = await query('SELECT * FROM staff WHERE id = $1', [staffId]);
+    return rows[0] ?? null;
+}
+
+export async function createStaff(input: {
+    name: string;
+    title: string;
+    specialization: string | null;
+    bio: string | null;
+    image_url: string | null;
+    email: string | null;
+    phone: string | null;
+    order_index: number;
+}) {
+    const { rows } = await query(
+        `INSERT INTO staff
+            (name, title, specialization, bio, image_url, email, phone, order_index)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         RETURNING *`,
+        [
+            input.name,
+            input.title,
+            input.specialization,
+            input.bio,
+            input.image_url,
+            input.email,
+            input.phone,
+            input.order_index,
+        ]
+    );
+    return rows[0] ?? null;
+}
+
+export async function updateStaff(input: {
+    staffId: number;
+    name: string;
+    title: string;
+    specialization: string | null;
+    bio: string | null;
+    image_url: string | null;
+    email: string | null;
+    phone: string | null;
+    order_index: number;
+    is_active: number;
+    consultation_status: string;
+}) {
+    await query(
+        `UPDATE staff SET
+            name = $1, title = $2, specialization = $3, bio = $4,
+            image_url = $5, email = $6, phone = $7, order_index = $8,
+            is_active = $9, consultation_status = $10, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $11`,
+        [
+            input.name,
+            input.title,
+            input.specialization,
+            input.bio,
+            input.image_url,
+            input.email,
+            input.phone,
+            input.order_index,
+            input.is_active,
+            input.consultation_status,
+            input.staffId,
+        ]
+    );
+}
+
+export async function deleteStaffDependencies(staffId: number) {
+    await query("DELETE FROM content_translations WHERE entity_type = 'staff' AND entity_id = $1", [
+        staffId,
+    ]);
+    await query("DELETE FROM profiles_media WHERE entity_type = 'staff' AND entity_id = $1", [
+        staffId,
+    ]);
+    await query('DELETE FROM staff_calendar WHERE staff_id = $1', [staffId]);
+    await query('DELETE FROM staff_blocked_times WHERE staff_id = $1', [staffId]);
+    await query('DELETE FROM staff_procedures WHERE staff_id = $1', [staffId]);
+    await query('UPDATE news SET author_id = NULL WHERE author_id = $1', [staffId]);
+}
+
+export async function deleteStaff(staffId: number) {
+    await query('DELETE FROM staff WHERE id = $1', [staffId]);
+}
+
+export async function reorderStaff(order: number[]) {
+    for (let index = 0; index < order.length; index += 1) {
+        await query(
+            'UPDATE staff SET order_index = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+            [index, order[index]]
+        );
+    }
+}
+
+export async function listAvailableStaff() {
+    const { rows } = await query(
+        `SELECT * FROM staff
+         WHERE is_active = 1 AND consultation_status = 'available'
+         ORDER BY order_index ASC, name ASC`
+    );
+    return rows;
+}
+
+export async function listCalendarForDay(staffId: number, dayOfWeek: number, time?: string) {
+    const params: unknown[] = [staffId, dayOfWeek];
+    let sql = 'SELECT * FROM staff_calendar WHERE staff_id = $1 AND day_of_week = $2';
+    if (time) {
+        sql += ' AND start_time <= $3 AND end_time > $4';
+        params.push(time, time);
+    }
+    const { rows } = await query(sql, params);
+    return rows;
+}
+
+export async function hasBlockedAt(staffId: number, dateTime: string) {
+    const { rows } = await query(
+        `SELECT id FROM staff_blocked_times
+         WHERE staff_id = $1 AND start_datetime <= $2 AND end_datetime > $2`,
+        [staffId, dateTime]
+    );
+    return Boolean(rows[0]);
+}
+
+export async function hasBookingAt(staffId: number, date: string, time: string) {
+    const { rows } = await query(
+        `SELECT id FROM bookings
+         WHERE staff_id = $1 AND booking_date = $2 AND booking_time = $3 AND status != 'cancelled'`,
+        [staffId, date, time]
+    );
+    return Boolean(rows[0]);
+}
+
+export async function listDistinctCalendarDays(staffId: number) {
+    const { rows } = await query(
+        'SELECT DISTINCT day_of_week FROM staff_calendar WHERE staff_id = $1',
+        [staffId]
+    );
+    return rows;
+}
+
+export async function listBlockedInRange(
+    staffId: number,
+    startDateTime: string,
+    endDateTime: string
+) {
+    const { rows } = await query(
+        `SELECT id FROM staff_blocked_times
+         WHERE staff_id = $1 AND start_datetime <= $2 AND end_datetime >= $3`,
+        [staffId, startDateTime, endDateTime]
+    );
+    return rows;
+}
+
+export async function listCalendarByDay(staffId: number, dayOfWeek: number) {
+    const { rows } = await query(
+        'SELECT * FROM staff_calendar WHERE staff_id = $1 AND day_of_week = $2 ORDER BY start_time',
+        [staffId, dayOfWeek]
+    );
+    return rows;
+}
+
+export async function listBlockedForDate(staffId: number, dateStart: string, dateEnd: string) {
+    const { rows } = await query(
+        `SELECT * FROM staff_blocked_times
+         WHERE staff_id = $1 AND start_datetime <= $2 AND end_datetime >= $3`,
+        [staffId, dateEnd, dateStart]
+    );
+    return rows;
+}
+
+export async function listBookingsForDate(staffId: number, date: string) {
+    const { rows } = await query(
+        `SELECT booking_time, duration_minutes FROM bookings
+         WHERE staff_id = $1 AND booking_date = $2 AND status != 'cancelled'`,
+        [staffId, date]
+    );
+    return rows;
+}
+
+export async function listWeeklySchedule(staffId: number) {
+    const { rows } = await query(
+        'SELECT * FROM staff_calendar WHERE staff_id = $1 ORDER BY day_of_week, start_time',
+        [staffId]
+    );
+    return rows;
+}
+
+export async function listBlockedTimes(staffId: number) {
+    const { rows } = await query(
+        'SELECT * FROM staff_blocked_times WHERE staff_id = $1 ORDER BY start_datetime',
+        [staffId]
+    );
+    return rows;
+}
+
+export async function listBlockedTimesInCalendarRange(
+    staffId: number,
+    startDate: string,
+    endDate: string
+) {
+    const { rows } = await query(
+        `SELECT * FROM staff_blocked_times
+         WHERE staff_id = $1
+         AND (
+             (start_datetime >= $2 AND start_datetime <= $3) OR
+             (end_datetime >= $2 AND end_datetime <= $3) OR
+             (start_datetime <= $2 AND end_datetime >= $3)
+         )
+         ORDER BY start_datetime`,
+        [staffId, startDate, endDate]
+    );
+    return rows;
+}
+
+export async function insertBlockedTime(input: {
+    staffId: number;
+    startDatetime: string;
+    endDatetime: string;
+    reason: string | null;
+}) {
+    const { rows } = await query(
+        `INSERT INTO staff_blocked_times (staff_id, start_datetime, end_datetime, reason)
+         VALUES ($1, $2, $3, $4) RETURNING *`,
+        [input.staffId, input.startDatetime, input.endDatetime, input.reason]
+    );
+    return rows[0] ?? null;
+}
+
+export async function findBlockedTimeById(staffId: number, blockedTimeId: number) {
+    const { rows } = await query(
+        'SELECT * FROM staff_blocked_times WHERE id = $1 AND staff_id = $2',
+        [blockedTimeId, staffId]
+    );
+    return rows[0] ?? null;
+}
+
+export async function deleteBlockedTime(blockedTimeId: number) {
+    await query('DELETE FROM staff_blocked_times WHERE id = $1', [blockedTimeId]);
+}
+
+export async function updateStaffConsultationStatus(staffId: number, status: string) {
+    await query(
+        'UPDATE staff SET consultation_status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+        [status, staffId]
+    );
+}
+
+export async function updateStaffConsultationDuration(staffId: number, duration: number) {
+    await query(
+        'UPDATE staff SET consultation_duration_minutes = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+        [duration, staffId]
+    );
+}
+
+export async function clearStaffCalendar(staffId: number) {
+    await query('DELETE FROM staff_calendar WHERE staff_id = $1', [staffId]);
+}
+
+export async function insertStaffCalendarSlot(input: {
+    staffId: number;
+    dayOfWeek: number;
+    startTime: string;
+    endTime: string;
+    isRecurring: number;
+}) {
+    await query(
+        `INSERT INTO staff_calendar (staff_id, day_of_week, start_time, end_time, is_recurring)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [input.staffId, input.dayOfWeek, input.startTime, input.endTime, input.isRecurring]
+    );
+}

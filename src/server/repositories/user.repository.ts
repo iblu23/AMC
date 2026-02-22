@@ -23,6 +23,11 @@ export type AdminUserMe = {
     last_login: string | null;
 };
 
+export type AdminUserPassword = {
+    id: number;
+    password_hash: string;
+};
+
 export async function findActiveAdminUserByEmailWithPassword(
     email: string
 ): Promise<AdminUserWithPassword | null> {
@@ -41,6 +46,15 @@ export async function updateAdminLastLogin(userId: number): Promise<void> {
 export async function findAdminUserById(userId: number): Promise<AdminUserMe | null> {
     const { rows } = await query<AdminUserMe>(
         'SELECT id, email, name, role, last_login FROM admin_users WHERE id = $1',
+        [userId]
+    );
+
+    return rows[0] ?? null;
+}
+
+export async function findAdminUserPasswordById(userId: number): Promise<AdminUserPassword | null> {
+    const { rows } = await query<AdminUserPassword>(
+        'SELECT id, password_hash FROM admin_users WHERE id = $1',
         [userId]
     );
 
@@ -73,4 +87,8 @@ export async function insertAdminUser(input: {
     );
 
     return rows[0];
+}
+
+export async function updateAdminUserPassword(userId: number, passwordHash: string): Promise<void> {
+    await query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [passwordHash, userId]);
 }
