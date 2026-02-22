@@ -149,6 +149,13 @@ export async function assignStaffToProcedure(staffId: number, procedureId: numbe
     );
 }
 
+export async function updateProcedureStaffIds(procedureId: number, staffIdsJson: string) {
+    await query(
+        'UPDATE procedures SET staff_ids = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+        [staffIdsJson, procedureId]
+    );
+}
+
 export async function findProcedureById(id: number) {
     const { rows } = await query('SELECT * FROM procedures WHERE id = $1', [id]);
     return rows[0] ?? null;
@@ -203,4 +210,166 @@ export async function listPriceList() {
 
 export async function updateProcedureFeaturedStatus(id: number, isFeatured: boolean) {
     await query('UPDATE procedures SET is_featured = $1 WHERE id = $2', [isFeatured ? 1 : 0, id]);
+}
+
+export async function listPriceHistoryForProcedure(procedureId: number) {
+    const { rows } = await query(
+        `SELECT ph.*, au.name as changed_by_name
+         FROM price_history ph
+         LEFT JOIN admin_users au ON ph.changed_by = au.id
+         WHERE ph.procedure_id = $1
+         ORDER BY ph.changed_at DESC
+         LIMIT 50`,
+        [procedureId]
+    );
+    return rows;
+}
+
+export async function countProceduresInCategory(category: string, subcategory?: string) {
+    if (subcategory) {
+        const { rows } = await query<{ count: string }>(
+            'SELECT COUNT(*) as count FROM procedures WHERE category = $1 AND subcategory = $2',
+            [category, subcategory]
+        );
+        return Number.parseInt(rows[0]?.count ?? '0', 10);
+    }
+
+    const { rows } = await query<{ count: string }>(
+        'SELECT COUNT(*) as count FROM procedures WHERE category = $1',
+        [category]
+    );
+    return Number.parseInt(rows[0]?.count ?? '0', 10);
+}
+
+export async function deleteProceduresInCategory(category: string, subcategory?: string) {
+    if (subcategory) {
+        await query('DELETE FROM procedures WHERE category = $1 AND subcategory = $2', [
+            category,
+            subcategory,
+        ]);
+        return;
+    }
+
+    await query('DELETE FROM procedures WHERE category = $1', [category]);
+}
+
+export async function findProcedureStepById(stepId: number, procedureId: number) {
+    const { rows } = await query(
+        'SELECT * FROM procedure_steps WHERE id = $1 AND procedure_id = $2',
+        [stepId, procedureId]
+    );
+    return rows[0] ?? null;
+}
+
+export async function findProcedureStepByIdForDelete(stepId: number, procedureId: number) {
+    const { rows } = await query(
+        `SELECT ps.*, i.filename as image_filename
+         FROM procedure_steps ps
+         LEFT JOIN images i ON ps.image_id = i.id
+         WHERE ps.id = $1 AND ps.procedure_id = $2`,
+        [stepId, procedureId]
+    );
+    return rows[0] ?? null;
+}
+
+export async function listProcedureStepIds(procedureId: number) {
+    const { rows } = await query<{ id: number }>(
+        'SELECT id FROM procedure_steps WHERE procedure_id = $1',
+        [procedureId]
+    );
+    return rows;
+}
+
+export async function getMaxProcedureStepOrder(procedureId: number) {
+    const { rows } = await query<{ max_order: number | null }>(
+        'SELECT MAX(order_index) as max_order FROM procedure_steps WHERE procedure_id = $1',
+        [procedureId]
+    );
+    return rows[0]?.max_order ?? null;
+}
+
+export async function insertProcedureStep(input: {
+    procedureId: number;
+    orderIndex: number;
+    title: string | null;
+    instructions: string | null;
+}) {
+    const { rows } = await query<{ id: number }>(
+        `INSERT INTO procedure_steps (procedure_id, order_index, title, instructions)
+         VALUES ($1, $2, $3, $4) RETURNING id`,
+        [input.procedureId, input.orderIndex, input.title, input.instructions]
+    );
+    return rows[0]?.id ?? null;
+}
+
+export async function updateProcedureStep(input: {
+    stepId: number;
+    title: string | null;
+    instructions: string | null;
+    orderIndex: number;
+    imageId: unknown;
+}) {
+    await query(
+        `UPDATE procedure_steps
+         SET title = $1, instructions = $2, order_index = $3, image_id = $4, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $5`,
+        [input.title, input.instructions, input.orderIndex, input.imageId, input.stepId]
+    );
+}
+
+export async function updateProcedureStepOrderAndContent(input: {
+    stepId: number;
+    orderIndex: number;
+    title: string | null;
+    instructions: string | null;
+}) {
+    await query(
+        `UPDATE procedure_steps
+         SET order_index = $1, title = $2, instructions = $3, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $4`,
+        [input.orderIndex, input.title, input.instructions, input.stepId]
+    );
+}
+
+export async function deleteProcedureStep(stepId: number) {
+    await query('DELETE FROM procedure_steps WHERE id = $1', [stepId]);
+}
+
+export async function deleteImage(imageId: number) {
+    await query('DELETE FROM images WHERE id = $1', [imageId]);
+}
+
+export async function compactProcedureStepsOrder(procedureId: number) {
+    await query(
+        `UPDATE procedure_steps
+         SET order_index = (
+             SELECT COUNT(*) FROM procedure_steps ps2
+             WHERE ps2.procedure_id = procedure_steps.procedure_id
+             AND ps2.order_index < procedure_steps.order_index
+         )
+         WHERE procedure_id = $1`,
+        [procedureId]
+    );
+}
+
+export async function reorderProcedureStep(
+    procedureId: number,
+    stepId: number,
+    orderIndex: number
+) {
+    await query(
+        'UPDATE procedure_steps SET order_index = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND procedure_id = $3',
+        [orderIndex, stepId, procedureId]
+    );
+}
+
+export async function listProcedureStepWithImageById(stepId: number) {
+    const { rows } = await query(
+        `SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
+         FROM procedure_steps ps
+         LEFT JOIN images i ON ps.image_id = i.id
+         WHERE ps.id = $1`,
+        [stepId]
+    );
+    return rows[0] ?? null;
 }

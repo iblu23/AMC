@@ -15,6 +15,7 @@
 ### Backend / Infra
 
 - PostgreSQL: `pg` + `@neondatabase/serverless`
+- Data access/query builder: `drizzle-orm` + `drizzle-kit`
 - Auth/validation: `jsonwebtoken`, `bcryptjs`, `zod`, `ajv`
 - Payments & email: `stripe`, `@stripe/stripe-js`, `@stripe/react-stripe-js`, `nodemailer`
 - Cloud & storage: `@aws-sdk/client-s3`, `@aws-sdk/lib-storage`

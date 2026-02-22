@@ -1,3 +1,4 @@
+import { logger } from '../../lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi, ChatbotConfig, ChatbotConversation } from '../../services/adminApi';
 import {
@@ -113,7 +114,7 @@ export default function ChatbotManager() {
                 setWelcomeMessage(c.welcomeMessage);
             }
         } catch (error) {
-            console.error('Failed to load chatbot config:', error);
+            logger.error('Failed to load chatbot config:', { error: error instanceof Error ? error : new Error(String(error)) });
             setMessage({ type: 'error', text: 'Failed to load chatbot configuration' });
         } finally {
             setLoading(false);
@@ -155,7 +156,7 @@ export default function ChatbotManager() {
                 updateData.huggingfaceApiKey = huggingfaceApiKeyInput.trim();
             }
 
-            console.log('🔄 Saving chatbot config with data:', {
+            logger.log('Saving chatbot config with data:', {
                 ...updateData,
                 openaiApiKey: updateData.openaiApiKey ? '***' : undefined,
                 geminiApiKey: updateData.geminiApiKey ? '***' : undefined,
@@ -163,7 +164,7 @@ export default function ChatbotManager() {
             });
 
             const response = await adminApi.updateChatbotConfig(updateData);
-            console.log('✅ Chatbot config save response:', response);
+            logger.log('Chatbot config save response:', response);
 
             if (response.data) {
                 setConfig(response.data);
@@ -172,14 +173,14 @@ export default function ChatbotManager() {
                 setHuggingfaceApiKeyInput('');
                 setMessage({ type: 'success', text: 'Chatbot configuration saved successfully' });
             } else {
-                console.warn('⚠️ No data in response:', response);
+                logger.log('No data in response:', response);
                 setMessage({
                     type: 'error',
                     text: 'Configuration saved but no confirmation received',
                 });
             }
         } catch (error) {
-            console.error('❌ Failed to save chatbot config:', error);
+            logger.error('Failed to save chatbot config:', { error: error instanceof Error ? error : new Error(String(error)) });
             const errorMessage = error instanceof Error ? error.message : 'Unknown error';
             setMessage({
                 type: 'error',
@@ -202,7 +203,7 @@ export default function ChatbotManager() {
                 setConversations(response.data);
             }
         } catch (error) {
-            console.error('Failed to load conversations:', error);
+            logger.error('Failed to load conversations:', { error: error instanceof Error ? error : new Error(String(error)) });
         } finally {
             setConversationsLoading(false);
         }
@@ -215,7 +216,7 @@ export default function ChatbotManager() {
             setConversations([]);
             setMessage({ type: 'success', text: 'Conversation logs cleared' });
         } catch (error) {
-            console.error('Failed to clear conversations:', error);
+            logger.error('Failed to clear conversations:', { error: error instanceof Error ? error : new Error(String(error)) });
             setMessage({ type: 'error', text: 'Failed to clear conversations' });
         }
     };

@@ -11,7 +11,7 @@
 - `tests` — Playwright E2E tests.
 - `scripts` — migration/maintenance scripts.
 
-Note: repository also includes `ai-docs/` (agent guidance & architecture notes), `legacy/` (deprecated Vite app), and `server/` utilities used for raw SQL endpoints and migrations.
+Note: repository also includes `ai-docs/` (agent guidance & architecture notes), `legacy/` (deprecated Vite app), and `src/server/` utilities used by route handlers.
 
 ## High-Value Paths
 
@@ -23,4 +23,4 @@ Note: repository also includes `ai-docs/` (agent guidance & architecture notes),
 - `src/app/providers/index.tsx` — app-level client providers.
 
 - `tests/` — Playwright E2E and unit test specs (uses `vitest` + `@playwright/test`).
-- `.storybook/` and Storybook configs — visual component playground for selected components.
+- Storybook tooling is present via dependencies/scripts in `package.json`; check workspace config before relying on Storybook tasks.

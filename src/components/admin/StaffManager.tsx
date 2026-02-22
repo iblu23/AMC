@@ -1,3 +1,4 @@
+import { logger } from '../../lib/client-logger';
 import { useState, useEffect } from 'react';
 import { adminApi, type Staff } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Calendar, GripVertical } from 'lucide-react';
@@ -59,7 +60,7 @@ export default function StaffManager() {
 
     useEffect(() => {
         const hasChanges = JSON.stringify(staff) !== JSON.stringify(originalStaff);
-        console.log('Checking changes:', {
+        logger.log('Checking changes:', {
             hasChanges,
             staffLength: staff.length,
             originalLength: originalStaff.length,
@@ -75,7 +76,7 @@ export default function StaffManager() {
             setOriginalStaff(JSON.parse(JSON.stringify(staffData)));
             setHasChanges(false);
         } catch (error) {
-            console.error('Failed to load staff:', error);
+            logger.error('Failed to load staff:', { error: error instanceof Error ? error : new Error(String(error)) });
         } finally {
             setLoading(false);
         }
@@ -98,12 +99,12 @@ export default function StaffManager() {
     };
 
     const handleInlineEdit = (id: number, field: keyof Staff, value: any) => {
-        console.log('Inline edit:', { id, field, value });
+        logger.log('Inline edit:', { id, field, value });
         setStaff((prev) => {
             const updated = prev.map((member) =>
                 member.id === id ? { ...member, [field]: value } : member
             );
-            console.log('Updated staff:', updated);
+            logger.log('Updated staff:', updated);
             return updated;
         });
     };

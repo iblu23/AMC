@@ -1,0 +1,301 @@
+/**
+ * Utilities CSS Module
+ * Contains: Helper classes, cross-browser utilities, gradient text effects
+ */
+
+/* Gradient Text Effects */
+@layer utilities {
+    .text-gradient {
+        @apply bg-gradient-to-r from-primary via-warm to-accent bg-clip-text text-transparent;
+    }
+
+    .text-gradient-primary {
+        @apply bg-gradient-to-r from-primary via-warm to-accent bg-clip-text text-transparent;
+    }
+
+    .text-gradient-electric {
+        @apply bg-gradient-to-r from-warm to-accent bg-clip-text text-transparent;
+    }
+
+    .text-gradient-glow {
+        @apply bg-gradient-to-r from-accent via-primary to-warm bg-clip-text text-transparent;
+    }
+
+    .text-gradient-deep {
+        @apply bg-gradient-to-r from-muted-foreground to-warm bg-clip-text text-transparent;
+    }
+
+    .heading-industrial {
+        @apply font-bold tracking-tight text-gradient;
+    }
+
+    .subheading-industrial {
+        @apply font-semibold tracking-tight text-gradient;
+    }
+
+    .body-emphasis {
+        @apply font-bold text-foreground;
+    }
+
+    .body-strong {
+        @apply font-medium text-foreground;
+    }
+
+    /* Script Font Utilities */
+    .font-script {
+        font-family: var(--font-heading, serif);
+    }
+
+    .font-script-italic {
+        font-family: var(--font-heading, serif);
+        font-style: italic;
+    }
+
+    .font-script-alt {
+        font-family: var(--font-accent, serif);
+    }
+
+    .font-script-alt-italic {
+        font-family: var(--font-accent, serif);
+        font-style: italic;
+    }
+
+    .heading-elegant {
+        font-family: var(--font-heading, serif);
+        font-weight: var(--font-heading-weight, 600);
+        letter-spacing: var(--font-heading-spacing, -0.025em);
+    }
+
+    .heading-elegant-italic {
+        font-family: var(--font-heading, serif);
+        font-style: italic;
+        font-weight: 500;
+        letter-spacing: var(--font-heading-spacing, -0.025em);
+    }
+
+    .text-gradient-medical {
+        @apply bg-gradient-to-r from-primary via-warm to-accent bg-clip-text text-transparent;
+    }
+
+    .text-gradient-elegant {
+        @apply bg-gradient-to-r from-muted-foreground to-primary bg-clip-text text-transparent;
+    }
+}
+
+/* Cross-browser Transform Performance */
+.transform-gpu {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    will-change: transform;
+}
+
+/* Cross-browser Perspective Container */
+.perspective-container {
+    perspective: 1000px;
+    -webkit-perspective: 1000px;
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+}
+
+/* Cross-browser Smooth Transitions */
+.smooth-transition {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    -webkit-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Cross-browser Flexbox Centering */
+.flex-center {
+    display: -webkit-box;
+    display: -ms-flexbox;
+    display: flex;
+    -webkit-box-align: center;
+    -ms-flex-align: center;
+    align-items: center;
+    -webkit-box-pack: center;
+    -ms-flex-pack: center;
+    justify-content: center;
+}
+
+/* Cross-browser Sticky Positioning */
+.sticky-top {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+}
+
+/* Vendor-prefixed Animations */
+@-webkit-keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Gold Metallic Gradient Text */
+.text-gold-gradient {
+    background: linear-gradient(135deg, #d4af37, #c5a028, #e8c547, #d4af37);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Gold Metallic Gradient Background */
+.bg-gold-gradient {
+    background: linear-gradient(135deg, #d4af37, #c5a028, #e8c547);
+}
+
+/* Frosted Glass Panel */
+.panel-frosted {
+    backdrop-filter: blur(var(--surface-glass-blur, 40px)) saturate(var(--surface-glass-saturation, 1.4));
+    -webkit-backdrop-filter: blur(var(--surface-glass-blur, 40px)) saturate(var(--surface-glass-saturation, 1.4));
+    background: hsla(var(--surface-glass-h), var(--surface-glass-s), var(--surface-glass-l), var(--surface-glass-opacity, 0.2));
+    border: 1px solid hsla(var(--surface-glass-h), var(--surface-glass-s), var(--surface-glass-l), var(--surface-glass-border-opacity, 0.3));
+    box-shadow: 0 40px 100px hsla(268, 25%, 50%, 0.03);
+}
+
+/* Surface Layers */
+.surface-base {
+    background: hsla(var(--surface-base-h), var(--surface-base-s), var(--surface-base-l), var(--surface-base-opacity, 1));
+}
+
+.surface-elevated {
+    background: hsla(var(--surface-elevated-h), var(--surface-elevated-s), var(--surface-elevated-l), var(--surface-elevated-opacity, 0.8));
+    backdrop-filter: blur(var(--surface-elevated-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--surface-elevated-blur, 12px));
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.1);
+}
+
+.surface-glass {
+    backdrop-filter: blur(var(--surface-glass-blur, 24px)) saturate(var(--surface-glass-saturation, 1.2));
+    -webkit-backdrop-filter: blur(var(--surface-glass-blur, 24px)) saturate(var(--surface-glass-saturation, 1.2));
+    background: hsla(var(--surface-glass-h), var(--surface-glass-s), var(--surface-glass-l), var(--surface-glass-opacity, 0.2));
+    border: 1px solid hsla(var(--surface-glass-h), var(--surface-glass-s), var(--surface-glass-l), var(--surface-glass-border-opacity, 0.2));
+}
+
+.surface-matte {
+    background: hsla(var(--surface-elevated-h), var(--surface-elevated-s), var(--surface-elevated-l), 1);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+}
+
+.surface-gloss {
+    backdrop-filter: blur(var(--surface-glass-blur, 20px)) saturate(var(--surface-glass-saturation, 1.6));
+    -webkit-backdrop-filter: blur(var(--surface-glass-blur, 20px)) saturate(var(--surface-glass-saturation, 1.6));
+    background: hsla(var(--surface-glass-h), var(--surface-glass-s), var(--surface-glass-l), var(--surface-glass-opacity, 0.3));
+    box-shadow:
+        inset 0 1px 0 hsla(280, 55%, 78%, 0.12),
+        0 4px 24px hsla(0, 0%, 0%, 0.4);
+    border: 1px solid hsla(280, 55%, 78%, 0.15);
+}
+
+/* Theme-driven Component Styles */
+.theme-navbar {
+    background: hsla(var(--navbar-bg), 0);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    color: hsl(var(--navbar-text));
+    border-color: hsl(var(--navbar-border));
+}
+
+.theme-footer {
+    background: hsla(var(--footer-bg), var(--footer-bg-opacity, 0.9));
+    color: hsl(var(--footer-text));
+    border-color: hsl(var(--footer-border));
+}
+
+.theme-sidebar {
+    background: hsla(var(--sidebar-bg), var(--sidebar-bg-opacity, 0.9));
+    color: hsl(var(--sidebar-text));
+}
+
+.theme-sidebar-active {
+    color: hsl(var(--sidebar-active));
+}
+
+.theme-card {
+    background: hsla(var(--card-bg), var(--card-bg-opacity, 0.5));
+    color: hsl(var(--card-text, var(--card-foreground)));
+    border-color: hsl(var(--card-border, var(--border)));
+}
+
+.theme-heading {
+    color: hsl(var(--heading-color));
+    text-shadow: var(--barrier-effect, none);
+}
+
+.theme-body {
+    color: hsl(var(--body-color));
+}
+
+.theme-link {
+    color: hsl(var(--link-color));
+}
+
+.theme-link:hover {
+    color: hsl(var(--link-hover-color));
+}
+
+.theme-text-shadow {
+    text-shadow: var(--text-shadow, none);
+}
+
+.theme-hover:hover {
+    filter: brightness(var(--hover-brightness, 1));
+    transform: scale(var(--hover-scale, 1));
+}
+
+.theme-active:active {
+    filter: brightness(var(--active-brightness, 1));
+    transform: scale(var(--active-scale, 1));
+}
+
+.theme-focus:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid hsl(var(--focus-ring-color));
+    outline-offset: var(--focus-ring-offset, 2px);
+}
+
+/* Auto-adjusting font weight for WCAG contrast */
+.theme-dark-bg h1, .theme-dark-bg h2, .theme-dark-bg h3,
+.theme-dark-bg h4, .theme-dark-bg h5, .theme-dark-bg h6 {
+    font-weight: 700;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.theme-dark-bg body, .theme-dark-bg p, .theme-dark-bg li, .theme-dark-bg span {
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.theme-light-bg h1, .theme-light-bg h2, .theme-light-bg h3,
+.theme-light-bg h4, .theme-light-bg h5, .theme-light-bg h6 {
+    font-weight: 500;
+}
+
+.theme-light-bg body, .theme-light-bg p, .theme-light-bg li, .theme-light-bg span {
+    font-weight: 300;
+}
+
+/* Safari gradient text fix */
+@supports (-webkit-background-clip: text) {
+    .text-gradient, .text-gradient-primary, .text-gradient-electric,
+    .text-gradient-glow, .text-gradient-deep, .text-gradient-medical,
+    .text-gradient-elegant {
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+}
+
+/* Fallback for browsers without gradient text support */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .text-gradient, .text-gradient-primary {
+        color: hsl(var(--primary));
+        background: none;
+    }
+}

@@ -1,0 +1,336 @@
+/**
+ * Responsive CSS Module
+ * Contains: Media queries, mobile optimizations, accessibility preferences
+ */
+
+/* Mobile performance optimizations */
+@media (max-width: 768px) {
+    /* Disable complex shadows on mobile */
+    .shadow-3xl {
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Reduce blur intensity on mobile for better performance */
+    .backdrop-blur-xl {
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+    }
+
+    .backdrop-blur-2xl {
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+    }
+
+    /* Simplify gradients on mobile */
+    .bg-gradient-medical {
+        background: linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.5) 0%,
+            rgba(210, 195, 221, 0.4) 100%
+        );
+    }
+
+    /* Disable complex animations on mobile */
+    .animate-pulse {
+        animation: none;
+    }
+
+    /* Use GPU-accelerated properties */
+    .panel-glass-hover,
+    .security-pillar-card,
+    .btn-premium {
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+    }
+
+    /* Reduce motion for better battery life */
+    *, *::before, *::after {
+        animation-duration: 0.5s !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.2s !important;
+    }
+
+    /* Disable backdrop blur on mobile for performance */
+    .backdrop-blur-xl, .backdrop-blur-md {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    /* Simplify shadows on mobile */
+    .shadow-xl, .shadow-2xl, .shadow-3xl {
+        box-shadow:
+            0 4px 6px -1px rgba(0, 0, 0, 0.1),
+            0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Disable complex gradients on mobile */
+    .bg-gradient-medical {
+        background: linear-gradient(
+            135deg,
+            rgba(var(--primary-rgb), 0.1),
+            rgba(var(--accent-rgb), 0.1)
+        );
+    }
+}
+
+/* Mobile-specific container padding */
+@media (max-width: 640px) {
+    .max-w-\[1600px\] {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    section {
+        padding-left: max(1rem, env(safe-area-inset-left));
+        padding-right: max(1rem, env(safe-area-inset-right));
+    }
+}
+
+/* Tablet optimizations */
+@media (min-width: 641px) and (max-width: 1024px) {
+    .max-w-\[1600px\] {
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+    }
+}
+
+/* Touch device optimizations */
+@media (hover: none) and (pointer: coarse) {
+    .btn-premium:hover:not(:disabled) {
+        transform: none;
+        box-shadow: initial;
+    }
+
+    .btn-premium:active:not(:disabled) {
+        transform: scale(0.98);
+        -webkit-transform: scale(0.98);
+    }
+
+    /* Disable hover effects on touch devices */
+    .group:hover .group-hover\:scale-105,
+    .group:hover .group-hover\:scale-\[1\.02\],
+    .group:hover .group-hover\:opacity-100 {
+        transform: none;
+        opacity: initial;
+    }
+
+    /* Simplify transitions on touch */
+    * {
+        transition-duration: 0.15s !important;
+    }
+
+    .security-pillar-card:hover {
+        transform: perspective(1000px) translateY(0) scale(1) !important;
+        -webkit-transform: perspective(1000px) translateY(0) scale(1) !important;
+    }
+
+    .security-pillar-card:active {
+        transform: perspective(1000px) translateY(-2px) scale(1.01) !important;
+        -webkit-transform: perspective(1000px) translateY(-2px) scale(1.01) !important;
+        box-shadow:
+            0 8px 16px -6px rgba(var(--primary-rgb), 0.25),
+            0 4px 8px -3px rgba(var(--primary-rgb), 0.15);
+    }
+
+    .security-pillar-card::after {
+        display: none;
+    }
+}
+
+/* Reduced motion for accessibility */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .security-pillar-card {
+        transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
+    }
+
+    .security-pillar-card:hover {
+        transform: none !important;
+        -webkit-transform: none !important;
+    }
+
+    .panel-glass-hover:hover {
+        transform: none;
+    }
+
+    .btn-premium::before,
+    .prism-glass-shimmer {
+        animation: none;
+    }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: more) {
+    .glass, .panel-glass-hover {
+        background: white;
+        border: 2px solid black;
+    }
+
+    .dark .glass, .dark .panel-glass-hover {
+        background: black;
+        border: 2px solid white;
+    }
+
+    .text-gradient, .text-gradient-primary {
+        -webkit-text-fill-color: currentColor;
+        color: hsl(var(--primary));
+        background: none;
+    }
+}
+
+/* Reduced transparency support */
+@media (prefers-reduced-transparency: reduce) {
+    .glass, .bg-gradient-glass-purple-teal, .panel-glass-hover {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .dark .glass, .dark .bg-gradient-glass-purple-teal, .dark .panel-glass-hover {
+        background: rgba(30, 20, 40, 0.95);
+    }
+}
+
+/* Forced colors mode (Windows High Contrast) */
+@media (forced-colors: active) {
+    .glass, .panel-glass-hover, .btn-premium {
+        forced-color-adjust: none;
+        border: 1px solid CanvasText;
+    }
+
+    .btn-premium {
+        background: Highlight;
+        color: HighlightText;
+    }
+}
+
+/* Print styles */
+@media print {
+    .glass, .bg-gradient-glass-purple-teal, .panel-glass-hover {
+        background: white !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    .btn-premium {
+        background: hsl(var(--primary)) !important;
+        color: white !important;
+    }
+
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* Firefox-specific fixes */
+@-moz-document url-prefix() {
+    .glass {
+        background: rgba(255, 255, 255, 0.85);
+    }
+
+    .dark .glass {
+        background: rgba(0, 0, 0, 0.85);
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(var(--primary-rgb), 0.4) transparent;
+    }
+
+    .glass, .bg-gradient-glass-purple-teal {
+        background: rgba(255, 255, 255, 0.9);
+    }
+
+    .dark .glass, .dark .bg-gradient-glass-purple-teal {
+        background: rgba(30, 20, 40, 0.9);
+    }
+
+    body {
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    :focus-visible {
+        outline: 2px solid hsl(var(--primary));
+        outline-offset: 2px;
+    }
+}
+
+/* Safari/WebKit specific fixes */
+@supports (-webkit-touch-callout: none) {
+    .glass, .bg-gradient-glass-purple-teal, .panel-glass-hover {
+        -webkit-backdrop-filter: blur(24px);
+        backdrop-filter: blur(24px);
+    }
+
+    .panel-glass-hover:hover, .btn-premium:hover, .security-pillar-card:hover {
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+    }
+
+    .min-h-screen, .h-screen {
+        min-height: 100vh;
+        min-height: -webkit-fill-available;
+    }
+
+    .sticky {
+        position: -webkit-sticky;
+        position: sticky;
+    }
+}
+
+/* iOS Safari specific fixes */
+@supports (-webkit-overflow-scrolling: touch) {
+    body {
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-y: none;
+    }
+
+    .overflow-y-auto, .overflow-y-scroll {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* Chromium-based browsers */
+@supports (-webkit-appearance: none) and (not (-moz-appearance: none)) {
+    .gpu-accelerate, .panel-glass-hover, .btn-premium, .security-pillar-card {
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
+    }
+}
+
+/* Webkit scrollbar styling */
+@supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(var(--primary-rgb), 0.3);
+        border-radius: 4px;
+        transition: background 0.2s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(var(--primary-rgb), 0.5);
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    }
+}

@@ -1,3 +1,4 @@
+import { logger } from '../lib/client-logger';
 import '../types/global.d';
 
 interface MetricThreshold {
@@ -71,7 +72,7 @@ export class PerformanceMonitor {
             paintObserver.observe({ entryTypes: ['paint'] });
             this.observers.push(paintObserver);
         } catch (_e) {
-            console.warn('Paint observer not supported');
+            logger.warn('Paint observer not supported');
         }
 
         try {
@@ -87,7 +88,7 @@ export class PerformanceMonitor {
             lcpObserver.observe({ entryTypes: ['largest-contentful-paint'] });
             this.observers.push(lcpObserver);
         } catch (_e) {
-            console.warn('LCP observer not supported');
+            logger.warn('LCP observer not supported');
         }
 
         try {
@@ -107,7 +108,7 @@ export class PerformanceMonitor {
             clsObserver.observe({ entryTypes: ['layout-shift'] });
             this.observers.push(clsObserver);
         } catch (_e) {
-            console.warn('CLS observer not supported');
+            logger.warn('CLS observer not supported');
         }
 
         try {
@@ -123,7 +124,7 @@ export class PerformanceMonitor {
             fidObserver.observe({ entryTypes: ['first-input'] });
             this.observers.push(fidObserver);
         } catch (_e) {
-            console.warn('FID observer not supported');
+            logger.warn('FID observer not supported');
         }
     }
 
@@ -149,7 +150,7 @@ export class PerformanceMonitor {
         }
 
         if (process.env.NODE_ENV === 'development') {
-            console.log(`[Performance] ${metric.name}:`, {
+            logger.log(`[Performance] ${metric.name}:`, {
                 value: `${Math.round(metric.value)}ms`,
                 rating: metric.rating,
             });
@@ -207,7 +208,7 @@ export const measureFunction = async <T>(name: string, fn: () => Promise<T>): Pr
         const duration = performance.now() - start;
 
         if (process.env.NODE_ENV === 'development') {
-            console.log(`[Performance] ${name}: ${duration.toFixed(2)}ms`);
+            logger.log(`[Performance] ${name}: ${duration.toFixed(2)}ms`);
         }
 
         return result;
@@ -231,12 +232,12 @@ export const measurePerformance = (name: string, startMark: string, endMark: str
             const measure = performance.getEntriesByName(name)[0];
 
             if (process.env.NODE_ENV === 'development') {
-                console.log(`[Performance] ${name}: ${measure.duration.toFixed(2)}ms`);
+                logger.log(`[Performance] ${name}: ${measure.duration.toFixed(2)}ms`);
             }
 
             return measure.duration;
         } catch (e) {
-            console.warn('Performance measurement failed:', e);
+            logger.warn('Performance measurement failed:', { error: e instanceof Error ? e : new Error(String(e)) });
         }
     }
     return 0;

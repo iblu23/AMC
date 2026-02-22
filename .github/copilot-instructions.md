@@ -1,6 +1,6 @@
 # AMC-VISION — Copilot / Agent Instructions
 
-Branch: feature/nextjs15-2026-architecture
+Branch: main
 
 These rules are STRICT.
 Prefer small, safe, incremental changes.
@@ -31,7 +31,7 @@ Frontend:
 • TailwindCSS
 
 Runtime:
-• React 18.x
+• React 19.x
 
 State:
 • @tanstack/react-query
@@ -43,15 +43,15 @@ State:
 
 Backend:
 • Next route handlers (App Router)
-• Express server for raw SQL APIs only
+• `src/server` controllers/services/repositories for domain logic
 
 Database:
-• PostgreSQL via Neon + pg
-• SQL only
-• Schema + migrations: server/config/database.js
+• PostgreSQL via Neon + pg + Drizzle
+• Prefer existing data access patterns (`src/lib/db.ts`, `src/db/drizzle.ts`)
+• Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
 
 ❌ NEVER use Prisma
-❌ NEVER add ORM
+❌ NEVER add a second ORM
 ❌ NEVER expand legacy Vite app
 
 ---
@@ -78,18 +78,19 @@ src/pages and legacy/ are deprecated → do not modify/expand
 
 # DATABASE RULES
 
-Single source of truth:
-server/config/database.js
+Source of truth:
+`src/db/schema.ts` + `drizzle.config.ts` + existing SQL migration scripts
 
 ALWAYS:
 • write idempotent SQL
 • guarded ALTERs
 • backward compatible migrations
+• keep Drizzle schema and SQL migrations aligned when both are touched
 
 NEVER:
 • Prisma
 • schema.prisma
-• ORM abstractions
+• introducing additional ORM layers
 • breaking schema changes without guards
 
 ---
@@ -103,8 +104,8 @@ Express:
 server/routes + controllers only when raw SQL required
 
 ALWAYS:
-• use lib/withErrorHandling.ts
-• use lib/logger.ts
+• use `lib/withErrorHandling.ts` where the domain already follows that pattern
+• use `lib/logger.ts` / `src/lib/logger.ts` (existing module in that area)
 • propagate x-request-id
 • structured JSON logs
 
@@ -134,7 +135,7 @@ NEVER:
 
 Files:
 middleware.ts
-next.config.js
+next.config.ts
 lib/logger.ts
 
 Must remain intact.
@@ -194,7 +195,7 @@ ALWAYS:
 Components → PascalCase  
 Hooks → use\*  
 API routes → src/app/api/\*\*/route.ts  
-Express → server/routes + controllers  
+Server domain logic → src/server/controllers + services + repositories  
 Providers → src/app/providers/index.tsx
 
 Follow existing structure exactly.
@@ -234,10 +235,12 @@ src/app/layout.tsx
 src/app/[locale]/layout.tsx
 src/app/providers/index.tsx
 middleware.ts
-next.config.js
+next.config.ts
 lib/logger.ts
 lib/withErrorHandling.ts
-server/config/database.js
+src/lib/db.ts
+src/db/drizzle.ts
+src/db/schema.ts
 
 ---
 

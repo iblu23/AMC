@@ -3,6 +3,7 @@
  * Optimizes initial page load with resource hints, critical CSS, and intelligent preloading
  */
 
+import { logger } from '../lib/client-logger';
 import { setupCommonResourceHints, preloadCriticalAssets } from './resourceHints';
 import { prioritizeResources } from './lazyLoadOptimizer';
 
@@ -85,7 +86,7 @@ function setupPerformanceMonitoring(): void {
                 const lastEntry = entries[entries.length - 1] as any;
 
                 if (process.env.NODE_ENV === 'development') {
-                    console.log('LCP:', lastEntry.renderTime || lastEntry.loadTime);
+                    logger.log('LCP:', lastEntry.renderTime || lastEntry.loadTime);
                 }
             });
             lcpObserver.observe({ entryTypes: ['largest-contentful-paint'] });
@@ -99,7 +100,7 @@ function setupPerformanceMonitoring(): void {
                 const entries = list.getEntries();
                 entries.forEach((entry: any) => {
                     if (process.env.NODE_ENV === 'development') {
-                        console.log('FID:', entry.processingStart - entry.startTime);
+                        logger.log('FID:', entry.processingStart - entry.startTime);
                     }
                 });
             });
@@ -120,7 +121,7 @@ function setupPerformanceMonitoring(): void {
                 });
 
                 if (process.env.NODE_ENV === 'development') {
-                    console.log('CLS:', clsScore);
+                    logger.log('CLS:', clsScore);
                 }
             });
             clsObserver.observe({ entryTypes: ['layout-shift'] });
@@ -138,7 +139,7 @@ function optimizeFontLoading(): void {
     if (document.fonts && 'ready' in document.fonts) {
         document.fonts.ready.then(() => {
             if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
-                console.log('Fonts loaded:', document.fonts.size);
+                logger.log('Fonts loaded:', document.fonts.size);
             }
         });
     }
@@ -149,7 +150,7 @@ function optimizeFontLoading(): void {
  */
 function checkIntersectionObserverSupport(): void {
     if (!('IntersectionObserver' in window)) {
-        console.warn('IntersectionObserver not supported. Consider adding a polyfill.');
+        logger.warn('IntersectionObserver not supported. Consider adding a polyfill.');
     }
 }
 
@@ -208,7 +209,7 @@ export function setupCodeSplitting(): void {
         requestIdleCallback(() => {
             // Preload non-critical routes during idle time
             if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
-                console.log('Preloading non-critical routes...');
+                logger.log('Preloading non-critical routes...');
             }
         });
     }
@@ -238,7 +239,7 @@ export function setupServiceWorker(): void {
                 .register('/sw.js')
                 .then((registration) => {
                     if (process.env.NODE_ENV === 'development') {
-                        console.log('SW registered:', registration);
+                        logger.log('SW registered:', registration);
                     }
                 })
                 .catch((error) => {

@@ -1,17 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
-import { query } from '@/lib/db';
 import { requireServicesManage } from '@/app/api/procedures/auth';
 import { verifyTokenFromRequest } from '@/server/services/authService';
 import {
+    assignProcedureStaffInService,
     bulkDeleteProceduresInService,
+    createProcedureStepInService,
+    deleteProcedureStepInService,
     listCategoriesInService,
     listFeaturedProceduresInService,
+    listProcedurePriceHistoryInService,
+    listProcedureStepsInService,
     listPriceListInService,
+    removeProcedureCategoryInService,
+    reorderProcedureStepsInService,
+    saveProcedureStepsBulkInService,
     deleteProcedureInService,
     getProcedureInService,
     listProceduresInService,
     ProceduresDomainError,
+    updateProcedureStepInService,
     updateProcedureInService,
 } from '@/server/services/proceduresService';
 import {
@@ -45,6 +53,21 @@ function parseNumericId(value: string): number | null {
     return Number.isNaN(parsed) ? null : parsed;
 }
 
+function parseJsonNumberArray(input: string): number[] {
+    const trimmed = input.trim();
+    if (!trimmed) return [];
+
+    try {
+        const parsed = JSON.parse(trimmed);
+        if (!Array.isArray(parsed) || !parsed.every((item) => Number.isInteger(item))) {
+            throw new ProceduresDomainError('Invalid staff_ids format', 400);
+        }
+        return parsed as number[];
+    } catch {
+        throw new ProceduresDomainError('Invalid staff_ids format', 400);
+    }
+}
+
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
     if (error instanceof ZodError) {
         return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
@@ -74,7 +97,7 @@ async function parseUpdatePayload(request: NextRequest) {
         const staff_ids = staffIdsRaw
             ? Array.isArray(staffIdsRaw)
                 ? staffIdsRaw
-                : JSON.parse(String(staffIdsRaw))
+                : parseJsonNumberArray(String(staffIdsRaw))
             : undefined;
 
         return procedureUpdateSchema.parse({
@@ -209,26 +232,13 @@ export async function removeProcedureCategory(request: NextRequest, category: st
         }
 
         const subcategory = request.nextUrl.searchParams.get('subcategory');
-        let whereClause = 'category = $1';
-        const queryParams: unknown[] = [decodeURIComponent(category)];
-
-        if (subcategory) {
-            whereClause += ' AND subcategory = $2';
-            queryParams.push(decodeURIComponent(subcategory));
-        }
-
-        const { rows } = await query(`SELECT id FROM procedures WHERE ${whereClause}`, queryParams);
-        if (rows.length === 0) {
-            return NextResponse.json(
-                { success: false, error: 'No procedures found in this category' },
-                { status: 404 }
-            );
-        }
-
-        await query(`DELETE FROM procedures WHERE ${whereClause}`, queryParams);
+        const deletedCount = await removeProcedureCategoryInService(
+            decodeURIComponent(category),
+            subcategory ? decodeURIComponent(subcategory) : undefined
+        );
         return NextResponse.json({
             success: true,
-            data: { message: `Deleted ${rows.length} procedures from category` },
+            data: { message: `Deleted ${deletedCount} procedures from category` },
         });
     } catch (error) {
         return handleError(error, 'Failed to delete category');
@@ -290,7 +300,7 @@ export async function assignProcedureStaff(request: NextRequest, slugOrId: strin
         }
 
         const payload = assignStaffSchema.parse(await request.json());
-        await updateProcedureInService(String(procedureId), { staff_ids: payload.staff_ids }, null);
+        await assignProcedureStaffInService(procedureId, payload.staff_ids);
         return NextResponse.json({
             success: true,
             data: { message: 'Staff assigned successfully' },
@@ -310,17 +320,8 @@ export async function getProcedurePriceHistory(slugOrId: string) {
             );
         }
 
-        const { rows } = await query(
-            `SELECT ph.*, au.name as changed_by_name
-             FROM price_history ph
-             LEFT JOIN admin_users au ON ph.changed_by = au.id
-             WHERE ph.procedure_id = $1
-             ORDER BY ph.changed_at DESC
-             LIMIT 50`,
-            [procedureId]
-        );
-
-        return NextResponse.json({ success: true, data: rows });
+        const result = await listProcedurePriceHistoryInService(procedureId);
+        return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to fetch price history');
     }
@@ -336,16 +337,8 @@ export async function listProcedureSteps(slugOrId: string) {
             );
         }
 
-        const { rows } = await query(
-            `SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
-             FROM procedure_steps ps
-             LEFT JOIN images i ON ps.image_id = i.id
-             WHERE ps.procedure_id = $1
-             ORDER BY ps.order_index ASC`,
-            [procedureId]
-        );
-
-        return NextResponse.json({ success: true, data: rows });
+        const result = await listProcedureStepsInService(procedureId);
+        return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to fetch procedure steps');
     }
@@ -361,16 +354,6 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
             return NextResponse.json(
                 { success: false, error: 'Invalid procedure ID' },
                 { status: 400 }
-            );
-        }
-
-        const { rows: procRows } = await query('SELECT id FROM procedures WHERE id = $1', [
-            procedureId,
-        ]);
-        if (!procRows[0]) {
-            return NextResponse.json(
-                { success: false, error: 'Procedure not found' },
-                { status: 404 }
             );
         }
 
@@ -398,30 +381,14 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
             input = procedureStepSchema.parse(await request.json());
         }
 
-        let orderIndex = input.order_index;
-        if (orderIndex === undefined) {
-            const { rows: maxRows } = await query(
-                'SELECT MAX(order_index) as max_order FROM procedure_steps WHERE procedure_id = $1',
-                [procedureId]
-            );
-            orderIndex = ((maxRows[0]?.max_order as number) ?? -1) + 1;
-        }
+        const createdStep = await createProcedureStepInService({
+            procedureId,
+            title: input.title ?? null,
+            instructions: input.instructions ?? null,
+            orderIndex: input.order_index,
+        });
 
-        const { rows: inserted } = await query<{ id: number }>(
-            `INSERT INTO procedure_steps (procedure_id, order_index, title, instructions)
-             VALUES ($1, $2, $3, $4) RETURNING id`,
-            [procedureId, orderIndex, input.title ?? null, input.instructions ?? null]
-        );
-
-        const { rows: createdRows } = await query(
-            `SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
-             FROM procedure_steps ps
-             LEFT JOIN images i ON ps.image_id = i.id
-             WHERE ps.id = $1`,
-            [inserted[0].id]
-        );
-
-        return NextResponse.json({ success: true, data: createdRows[0] }, { status: 201 });
+        return NextResponse.json({ success: true, data: createdStep }, { status: 201 });
     } catch (error) {
         return handleError(error, 'Failed to create procedure step');
     }
@@ -436,15 +403,6 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
         const sid = parseNumericId(stepId);
         if (procedureId == null || sid == null) {
             return NextResponse.json({ success: false, error: 'Invalid step ID' }, { status: 400 });
-        }
-
-        const { rows: existingRows } = await query(
-            'SELECT * FROM procedure_steps WHERE id = $1 AND procedure_id = $2',
-            [sid, procedureId]
-        );
-        const existing = existingRows[0] as Record<string, unknown> | undefined;
-        if (!existing) {
-            return NextResponse.json({ success: false, error: 'Step not found' }, { status: 404 });
         }
 
         const contentType = request.headers.get('content-type') ?? '';
@@ -477,38 +435,19 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
             input = procedureStepUpdateSchema.parse(await request.json());
         }
 
-        const title =
-            input.title !== undefined
-                ? String(input.title).trim() || null
-                : (existing.title as string | null);
-        const instructions =
-            input.instructions !== undefined
-                ? String(input.instructions).trim() || null
-                : (existing.instructions as string | null);
-        const orderIndex =
-            input.order_index !== undefined ? input.order_index : (existing.order_index as number);
+        const result = await updateProcedureStepInService({
+            procedureId,
+            stepId: sid,
+            title: input.title !== undefined ? String(input.title).trim() || null : undefined,
+            instructions:
+                input.instructions !== undefined
+                    ? String(input.instructions).trim() || null
+                    : undefined,
+            orderIndex: input.order_index,
+            removeImage: input.remove_image === 'true' || input.remove_image === true,
+        });
 
-        let imageId = existing.image_id;
-        if (input.remove_image === 'true' || input.remove_image === true) {
-            imageId = null;
-        }
-
-        await query(
-            `UPDATE procedure_steps
-             SET title = $1, instructions = $2, order_index = $3, image_id = $4, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $5`,
-            [title, instructions, orderIndex, imageId, sid]
-        );
-
-        const { rows } = await query(
-            `SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
-             FROM procedure_steps ps
-             LEFT JOIN images i ON ps.image_id = i.id
-             WHERE ps.id = $1`,
-            [sid]
-        );
-
-        return NextResponse.json({ success: true, data: rows[0] });
+        return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to update procedure step');
     }
@@ -525,34 +464,12 @@ export async function deleteProcedureStep(request: NextRequest, slugOrId: string
             return NextResponse.json({ success: false, error: 'Invalid step ID' }, { status: 400 });
         }
 
-        const { rows: existingRows } = await query(
-            `SELECT ps.*, i.filename as image_filename
-             FROM procedure_steps ps
-             LEFT JOIN images i ON ps.image_id = i.id
-             WHERE ps.id = $1 AND ps.procedure_id = $2`,
-            [sid, procedureId]
-        );
-        const existing = existingRows[0] as Record<string, unknown> | undefined;
-        if (!existing) {
-            return NextResponse.json({ success: false, error: 'Step not found' }, { status: 404 });
-        }
-
         const keepInGallery = request.nextUrl.searchParams.get('keep_in_gallery') === 'true';
-        if (existing.image_id && !keepInGallery) {
-            await query('DELETE FROM images WHERE id = $1', [existing.image_id]);
-        }
-
-        await query('DELETE FROM procedure_steps WHERE id = $1', [sid]);
-        await query(
-            `UPDATE procedure_steps
-             SET order_index = (
-                 SELECT COUNT(*) FROM procedure_steps ps2
-                 WHERE ps2.procedure_id = procedure_steps.procedure_id
-                 AND ps2.order_index < procedure_steps.order_index
-             )
-             WHERE procedure_id = $1`,
-            [procedureId]
-        );
+        await deleteProcedureStepInService({
+            procedureId,
+            stepId: sid,
+            keepInGallery,
+        });
 
         return NextResponse.json({
             success: true,
@@ -577,60 +494,12 @@ export async function saveProcedureStepsBulk(request: NextRequest, slugOrId: str
         }
 
         const payload = procedureStepsBulkSchema.parse(await request.json());
-        const { rows: procRows } = await query('SELECT id FROM procedures WHERE id = $1', [
+        const result = await saveProcedureStepsBulkInService({
             procedureId,
-        ]);
-        if (!procRows[0]) {
-            return NextResponse.json(
-                { success: false, error: 'Procedure not found' },
-                { status: 404 }
-            );
-        }
+            steps: payload.steps,
+        });
 
-        const { rows: existingSteps } = await query<{ id: number }>(
-            'SELECT id FROM procedure_steps WHERE procedure_id = $1',
-            [procedureId]
-        );
-
-        const existingIds = new Set(existingSteps.map((step) => step.id));
-        const incomingIds = new Set(
-            payload.steps.filter((step) => step.id != null).map((step) => step.id as number)
-        );
-
-        for (const step of existingSteps) {
-            if (!incomingIds.has(step.id)) {
-                await query('DELETE FROM procedure_steps WHERE id = $1', [step.id]);
-            }
-        }
-
-        for (let index = 0; index < payload.steps.length; index++) {
-            const step = payload.steps[index];
-            if (step.id != null && existingIds.has(step.id)) {
-                await query(
-                    `UPDATE procedure_steps
-                     SET order_index = $1, title = $2, instructions = $3, updated_at = CURRENT_TIMESTAMP
-                     WHERE id = $4`,
-                    [index, step.title ?? null, step.instructions ?? null, step.id]
-                );
-            } else {
-                await query(
-                    `INSERT INTO procedure_steps (procedure_id, order_index, title, instructions)
-                     VALUES ($1, $2, $3, $4)`,
-                    [procedureId, index, step.title ?? null, step.instructions ?? null]
-                );
-            }
-        }
-
-        const { rows } = await query(
-            `SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
-             FROM procedure_steps ps
-             LEFT JOIN images i ON ps.image_id = i.id
-             WHERE ps.procedure_id = $1
-             ORDER BY ps.order_index ASC`,
-            [procedureId]
-        );
-
-        return NextResponse.json({ success: true, data: rows });
+        return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to save procedure steps');
     }
@@ -650,23 +519,9 @@ export async function reorderProcedureSteps(request: NextRequest, slugOrId: stri
         }
 
         const payload = reorderStepsSchema.parse(await request.json());
-        for (let index = 0; index < payload.step_ids.length; index++) {
-            await query(
-                'UPDATE procedure_steps SET order_index = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2 AND procedure_id = $3',
-                [index, payload.step_ids[index], procedureId]
-            );
-        }
+        const result = await reorderProcedureStepsInService(procedureId, payload.step_ids);
 
-        const { rows } = await query(
-            `SELECT ps.*, i.url as image_url, i.filename as image_filename, i.alt_text as image_alt
-             FROM procedure_steps ps
-             LEFT JOIN images i ON ps.image_id = i.id
-             WHERE ps.procedure_id = $1
-             ORDER BY ps.order_index ASC`,
-            [procedureId]
-        );
-
-        return NextResponse.json({ success: true, data: rows });
+        return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to reorder procedure steps');
     }

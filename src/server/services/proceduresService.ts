@@ -1,17 +1,33 @@
 import {
     assignStaffToProcedure,
     clearStaffAssignments,
+    compactProcedureStepsOrder,
+    countProceduresInCategory,
     deleteProcedure,
+    deleteProcedureStep,
+    deleteProceduresInCategory,
+    deleteImage,
     findProcedureById,
+    findProcedureStepById,
+    findProcedureStepByIdForDelete,
     findProcedureBySlugOrId,
+    getMaxProcedureStepOrder,
+    insertProcedureStep,
     listAssignedStaffForProcedure,
+    listPriceHistoryForProcedure,
     listProcedureFieldTranslations,
+    listProcedureStepIds,
+    listProcedureStepWithImageById,
     listProcedures,
     listProcedureTranslations,
     listStepsForProcedure,
     listStepTranslations,
+    reorderProcedureStep,
     recordPriceChange,
     updateProcedure,
+    updateProcedureStaffIds,
+    updateProcedureStep,
+    updateProcedureStepOrderAndContent,
     bulkDeleteProcedures,
     listFeaturedProcedures as repoListFeatured,
     listProcedureCategories as repoListCategories,
@@ -77,9 +93,188 @@ export async function reorderProceduresInService(
     }
 }
 
+export async function removeProcedureCategoryInService(category: string, subcategory?: string) {
+    const count = await countProceduresInCategory(category, subcategory);
+    if (count === 0) {
+        throw new ProceduresDomainError('No procedures found in this category', 404);
+    }
+
+    await deleteProceduresInCategory(category, subcategory);
+    return count;
+}
+
+export async function listProcedurePriceHistoryInService(procedureId: number) {
+    return listPriceHistoryForProcedure(procedureId);
+}
+
+export async function assignProcedureStaffInService(procedureId: number, staffIds: number[]) {
+    const procedure = await findProcedureById(procedureId);
+    if (!procedure) {
+        throw new ProceduresDomainError('Procedure not found', 404);
+    }
+
+    await clearStaffAssignments(procedureId);
+    for (const staffId of staffIds) {
+        await assignStaffToProcedure(staffId, procedureId);
+    }
+
+    await updateProcedureStaffIds(procedureId, JSON.stringify(staffIds));
+}
+
+export async function listProcedureStepsInService(procedureId: number) {
+    return listStepsForProcedure(procedureId);
+}
+
+export async function createProcedureStepInService(input: {
+    procedureId: number;
+    title?: string | null;
+    instructions?: string | null;
+    orderIndex?: number;
+}) {
+    const procedure = await findProcedureById(input.procedureId);
+    if (!procedure) {
+        throw new ProceduresDomainError('Procedure not found', 404);
+    }
+
+    const maxOrder = await getMaxProcedureStepOrder(input.procedureId);
+    const resolvedOrder = input.orderIndex ?? (maxOrder ?? -1) + 1;
+
+    const stepId = await insertProcedureStep({
+        procedureId: input.procedureId,
+        orderIndex: resolvedOrder,
+        title: input.title ?? null,
+        instructions: input.instructions ?? null,
+    });
+
+    if (stepId == null) {
+        throw new ProceduresDomainError('Failed to create procedure step', 500);
+    }
+
+    return listProcedureStepWithImageById(stepId);
+}
+
+export async function updateProcedureStepInService(input: {
+    procedureId: number;
+    stepId: number;
+    title?: string | null;
+    instructions?: string | null;
+    orderIndex?: number;
+    removeImage?: boolean;
+}) {
+    const existing = (await findProcedureStepById(input.stepId, input.procedureId)) as
+        | (Record<string, unknown> & { image_id?: number | null })
+        | null;
+    if (!existing) {
+        throw new ProceduresDomainError('Step not found', 404);
+    }
+
+    const nextTitle =
+        input.title !== undefined ? input.title : ((existing.title as string | null) ?? null);
+    const nextInstructions =
+        input.instructions !== undefined
+            ? input.instructions
+            : ((existing.instructions as string | null) ?? null);
+    const nextOrder =
+        input.orderIndex !== undefined ? input.orderIndex : Number(existing.order_index);
+    const nextImageId = input.removeImage ? null : (existing.image_id ?? null);
+
+    await updateProcedureStep({
+        stepId: input.stepId,
+        title: nextTitle,
+        instructions: nextInstructions,
+        orderIndex: nextOrder,
+        imageId: nextImageId,
+    });
+
+    return listProcedureStepWithImageById(input.stepId);
+}
+
+export async function deleteProcedureStepInService(input: {
+    procedureId: number;
+    stepId: number;
+    keepInGallery: boolean;
+}) {
+    const existing = (await findProcedureStepByIdForDelete(input.stepId, input.procedureId)) as
+        | (Record<string, unknown> & { image_id?: number | null })
+        | null;
+    if (!existing) {
+        throw new ProceduresDomainError('Step not found', 404);
+    }
+
+    if (existing.image_id && !input.keepInGallery) {
+        await deleteImage(Number(existing.image_id));
+    }
+
+    await deleteProcedureStep(input.stepId);
+    await compactProcedureStepsOrder(input.procedureId);
+}
+
+export async function saveProcedureStepsBulkInService(input: {
+    procedureId: number;
+    steps: Array<{ id?: number; title?: string | null; instructions?: string | null }>;
+}) {
+    const procedure = await findProcedureById(input.procedureId);
+    if (!procedure) {
+        throw new ProceduresDomainError('Procedure not found', 404);
+    }
+
+    const existingSteps = await listProcedureStepIds(input.procedureId);
+    const existingIds = new Set(existingSteps.map((step) => step.id));
+    const incomingIds = new Set(
+        input.steps.filter((step) => step.id != null).map((step) => step.id as number)
+    );
+
+    for (const step of existingSteps) {
+        if (!incomingIds.has(step.id)) {
+            await deleteProcedureStep(step.id);
+        }
+    }
+
+    for (let index = 0; index < input.steps.length; index++) {
+        const step = input.steps[index];
+        if (step.id != null && existingIds.has(step.id)) {
+            await updateProcedureStepOrderAndContent({
+                stepId: step.id,
+                orderIndex: index,
+                title: step.title ?? null,
+                instructions: step.instructions ?? null,
+            });
+        } else {
+            await insertProcedureStep({
+                procedureId: input.procedureId,
+                orderIndex: index,
+                title: step.title ?? null,
+                instructions: step.instructions ?? null,
+            });
+        }
+    }
+
+    return listStepsForProcedure(input.procedureId);
+}
+
+export async function reorderProcedureStepsInService(procedureId: number, stepIds: number[]) {
+    for (let index = 0; index < stepIds.length; index++) {
+        await reorderProcedureStep(procedureId, stepIds[index], index);
+    }
+
+    return listStepsForProcedure(procedureId);
+}
+
 function parseRouteId(input: string): number {
     const parsed = Number.parseInt(input, 10);
     return Number.isNaN(parsed) ? -1 : parsed;
+}
+
+function parseStaffIds(input: string | null): number[] {
+    if (!input) return [];
+
+    try {
+        const parsed = JSON.parse(input);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter((item): item is number => Number.isInteger(item));
+    } catch {
+        return [];
+    }
 }
 
 function toBool(input: unknown, fallback = false): boolean {
@@ -147,7 +342,7 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
     const staffIdsStr = procedure.assigned_staff_ids as string | null;
     const assignedStaffIds = staffIdsStr ? staffIdsStr.split(',').map(Number) : [];
     const staffIdsJson = procedure.staff_ids as string | null;
-    const staffIds = staffIdsJson ? JSON.parse(staffIdsJson) : [];
+    const staffIds = parseStaffIds(staffIdsJson);
 
     let result = {
         ...procedure,
