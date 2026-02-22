@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/lib/db';
+import { query, success, error } from '@/db/drizzle';
 import { proceduresLangSchema } from '../validation';
 
 export async function getProceduresHandler(request: NextRequest) {

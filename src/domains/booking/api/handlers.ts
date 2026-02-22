@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 import { PERMISSIONS, requirePermission } from '@/app/api/bookings/auth';
 import { bookingListQuerySchema, createBookingSchema } from '../validation';
 

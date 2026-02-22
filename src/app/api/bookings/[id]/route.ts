@@ -1,6 +1,6 @@
 import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 

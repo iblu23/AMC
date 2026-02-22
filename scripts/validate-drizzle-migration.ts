@@ -1,15 +1,37 @@
 #!/usr/bin/env tsx
 /**
  * Drizzle Migration Validation Script
- * 
+ *
  * Validates that Drizzle ORM setup matches existing database schema
  * and that both old (pg) and new (Drizzle) clients work correctly.
  */
 
-import { db } from '../src/db/drizzle';
-import { query as oldQuery } from '../src/lib/db';
-import * as schema from '../src/db/schema';
+import { config } from 'dotenv';
+
+config({ path: '.env.local' });
+config();
+
 import { sql, count } from 'drizzle-orm';
+
+type DrizzleModule = typeof import('../src/db/drizzle');
+type LegacyDbModule = typeof import('../src/lib/db');
+type SchemaModule = typeof import('../src/db/schema');
+
+let db: DrizzleModule['db'];
+let oldQuery: LegacyDbModule['query'];
+let schema: SchemaModule;
+
+async function initDbContext(): Promise<void> {
+    const [drizzleModule, legacyDbModule, schemaModule] = await Promise.all([
+        import('../src/db/drizzle'),
+        import('../src/lib/db'),
+        import('../src/db/schema'),
+    ]);
+
+    db = drizzleModule.db;
+    oldQuery = legacyDbModule.query;
+    schema = schemaModule;
+}
 
 interface ValidationResult {
     test: string;
@@ -81,10 +103,8 @@ async function testTableCounts(): Promise<void> {
 
     for (const table of tables) {
         try {
-            const drizzleResult = await db
-                .select({ count: count() })
-                .from(table.schema);
-            
+            const drizzleResult = await db.select({ count: count() }).from(table.schema);
+
             const { rows: pgResult } = await oldQuery(
                 `SELECT COUNT(*) as count FROM ${table.name}`
             );
@@ -120,11 +140,8 @@ async function testTableCounts(): Promise<void> {
 async function testBasicQueries(): Promise<void> {
     // Test SELECT
     try {
-        const staff = await db
-            .select()
-            .from(schema.staff)
-            .limit(5);
-        
+        const staff = await db.select().from(schema.staff).limit(5);
+
         if (staff.length >= 0) {
             logResult({
                 test: 'Basic SELECT Query',
@@ -193,19 +210,16 @@ async function testBasicQueries(): Promise<void> {
 async function testSchemaTypes(): Promise<void> {
     try {
         // Verify TypeScript types are properly generated
-        const staffMember = await db
-            .select()
-            .from(schema.staff)
-            .limit(1);
+        const staffMember = await db.select().from(schema.staff).limit(1);
 
         if (staffMember.length > 0) {
             const first = staffMember[0];
-            
+
             // Check critical fields exist with correct types
             const hasId = typeof first.id === 'number';
             const hasName = typeof first.name === 'string';
             const hasEmail = first.email === null || typeof first.email === 'string';
-            
+
             if (hasId && hasName && hasEmail) {
                 logResult({
                     test: 'Schema Types',
@@ -249,7 +263,9 @@ async function testRelations(): Promise<void> {
             test: 'Drizzle Relations',
             status: 'pass',
             message: 'Relational queries working correctly',
-            details: newsWithRelations ? `Found news "${newsWithRelations.title}"` : 'No news found',
+            details: newsWithRelations
+                ? `Found news "${newsWithRelations.title}"`
+                : 'No news found',
         });
     } catch (error) {
         logResult({
@@ -267,40 +283,44 @@ async function main() {
     console.log('\n');
 
     try {
+        await initDbContext();
+
         // Core connectivity tests
         await testDrizzleConnection();
         await testLegacyConnection();
-        
+
         console.log('\n');
-        
+
         // Data integrity tests
         await testTableCounts();
-        
+
         console.log('\n');
-        
+
         // Query functionality tests
         await testBasicQueries();
-        
+
         console.log('\n');
-        
+
         // Type safety and relations
         await testSchemaTypes();
         await testRelations();
 
         console.log('\n');
         console.log('━'.repeat(50));
-        
+
         // Summary
-        const passed = results.filter(r => r.status === 'pass').length;
-        const failed = results.filter(r => r.status === 'fail').length;
+        const passed = results.filter((r) => r.status === 'pass').length;
+        const failed = results.filter((r) => r.status === 'fail').length;
         const total = results.length;
 
         console.log(`\n📊 Results: ${passed}/${total} tests passed`);
-        
+
         if (failed === 0) {
             console.log('\n✨ All validations passed! Drizzle ORM is ready to use.');
             console.log('\nNext steps:');
-            console.log('  1. Start migrating routes using the patterns in DRIZZLE_MIGRATION_GUIDE.md');
+            console.log(
+                '  1. Start migrating routes using the patterns in DRIZZLE_MIGRATION_GUIDE.md'
+            );
             console.log('  2. Begin with simple GET routes');
             console.log('  3. Test each route thoroughly before moving to the next');
             process.exit(0);

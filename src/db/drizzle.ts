@@ -1,6 +1,5 @@
-import { drizzle } from 'drizzle-orm/neon-serverless';
-import { Pool, neonConfig } from '@neondatabase/serverless';
-import ws from 'ws';
+import { drizzle } from 'drizzle-orm/node-postgres';
+import { Pool, type QueryResult, type QueryResultRow } from 'pg';
 import * as schema from './schema';
 import { log } from '@/lib/logger';
 
@@ -9,13 +8,6 @@ const DATABASE_URL =
     process.env.data_DATABASE_URL ||
     process.env.POSTGRES_URL ||
     process.env.data_POSTGRES_URL;
-
-const RESOLVED_DATABASE_URL: string = (() => {
-    if (!DATABASE_URL) {
-        throw new Error('DATABASE_URL is not set');
-    }
-    return DATABASE_URL;
-})();
 
 function normalizeSslMode(connectionString: string): string {
     if (connectionString.includes('uselibpqcompat=true')) {
@@ -36,17 +28,34 @@ function normalizeSslMode(connectionString: string): string {
     return `${connectionString}${connectionString.includes('?') ? '&' : '?'}sslmode=verify-full`;
 }
 
-// Configure WebSocket for Neon serverless
-neonConfig.webSocketConstructor = ws;
-
 const isVercel = !!process.env.VERCEL;
+
+const connectionConfig = DATABASE_URL
+    ? {
+          connectionString: normalizeSslMode(DATABASE_URL),
+          ssl: false,
+          connectionTimeoutMillis: 10000,
+          query_timeout: 30000,
+          application_name: 'amc-next-gallery',
+      }
+    : {
+          host: process.env.DB_HOST || 'localhost',
+          port: parseInt(process.env.DB_PORT || '5432', 10),
+          database: process.env.DB_NAME || 'amc',
+          user: process.env.DB_USER || 'postgres',
+          password: process.env.DB_PASSWORD || 'postgres',
+          ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
+          connectionTimeoutMillis: 10000,
+          query_timeout: 30000,
+          application_name: 'amc-next-gallery',
+      };
 
 // Singleton pool for serverless — reused across invocations in the same container
 const globalForDb = globalThis as unknown as { _drizzlePool?: Pool };
 
 function createPool(): Pool {
     const nextPool = new Pool({
-        connectionString: normalizeSslMode(RESOLVED_DATABASE_URL),
+        ...connectionConfig,
         max: isVercel ? 3 : 10,
         idleTimeoutMillis: isVercel ? 10000 : 30000,
         connectionTimeoutMillis: isVercel ? 20000 : 5000,
@@ -82,6 +91,13 @@ globalForDb._drizzlePool = pool;
 
 // Create Drizzle instance with schema for relations and type safety
 export const db = drizzle(pool, { schema, logger: process.env.NODE_ENV === 'development' });
+
+export async function query<T extends QueryResultRow = QueryResultRow>(
+    text: string,
+    params?: unknown[]
+): Promise<QueryResult<T>> {
+    return pool.query<T>(text, params);
+}
 
 // Export pool for advanced use cases
 export { pool };

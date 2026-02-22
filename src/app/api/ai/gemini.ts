@@ -1,4 +1,4 @@
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 30000;
@@ -74,7 +74,10 @@ export async function callGeminiWithRetries(apiKey: string, prompt: string): Pro
                 throw new Error('Gemini returned empty response after all retries');
             }
 
-            const cleanText = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+            const cleanText = text
+                .replace(/```json\s*/g, '')
+                .replace(/```\s*/g, '')
+                .trim();
 
             try {
                 return JSON.parse(cleanText) as unknown;

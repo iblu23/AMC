@@ -165,6 +165,32 @@ const nextConfig: NextConfig = {
             'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
         };
 
+        config.optimization = {
+            ...config.optimization,
+            splitChunks: {
+                ...(config.optimization?.splitChunks || {}),
+                chunks: 'all',
+                cacheGroups: {
+                    ...(config.optimization?.splitChunks &&
+                    typeof config.optimization.splitChunks === 'object' &&
+                    'cacheGroups' in config.optimization.splitChunks &&
+                    config.optimization.splitChunks.cacheGroups
+                        ? config.optimization.splitChunks.cacheGroups
+                        : {}),
+                    three: {
+                        test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
+                        name: 'three',
+                        priority: 20,
+                    },
+                    framerMotion: {
+                        test: /[\\/]node_modules[\\/](framer-motion)[\\/]/,
+                        name: 'framer-motion',
+                        priority: 15,
+                    },
+                },
+            },
+        };
+
         return config;
     },
 };

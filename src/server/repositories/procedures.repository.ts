@@ -1,4 +1,4 @@
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 type TranslationRow = {
     entity_id: number;

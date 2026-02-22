@@ -1,6 +1,6 @@
 import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 import { createPaymentIntentSchema } from '../validation';
 
 const STRIPE_SECRET_KEY = process.env.STRIPE_SECRET_KEY;

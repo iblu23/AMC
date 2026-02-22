@@ -1,15 +1,11 @@
-import { useState, useEffect, useRef, useMemo, memo } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useEffect, useRef, useMemo, memo, useCallback } from 'react';
+import { m, useMotionValueEvent, useScroll } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse, Ear, Bone, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { adminApi, type Specialty } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { GlassPanel } from './shared/GlassPanel';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface ServiceItem {
     icon: React.ReactNode;
@@ -95,9 +91,17 @@ const fallbackServices: ServiceItem[] = [
 const Services = memo(() => {
     const { t } = useTranslation();
     const scrollRef = useRef<HTMLDivElement>(null);
+    const listRefs = useRef<Array<HTMLDivElement | null>>([]);
+    const overflowRef = useRef<number[]>([]);
+    const progressRef = useRef(0);
     const { shouldReduceAnimations } = usePerformanceMode();
+    const [columnOffsets, setColumnOffsets] = useState<number[]>([]);
 
     const [services, setServices] = useState<ServiceItem[]>(fallbackServices);
+    const { scrollYProgress } = useScroll({
+        target: scrollRef,
+        offset: ['start end', 'end start'],
+    });
 
     // Fetch specialties from backend — auto-retries once on failure
     useEffect(() => {
@@ -161,65 +165,43 @@ const Services = memo(() => {
         return [buildColumn(0), buildColumn(2), buildColumn(4)];
     }, [services]);
 
-    // GSAP ScrollTrigger: columns scroll in opposite directions within the clipped container
-    useEffect(() => {
-        // Respect reduced-motion / low-power preferences: keep content static
+    const getOffsets = useCallback((progress: number, overflows: number[]) => {
+        return overflows.map((overflow, index) => {
+            if (overflow <= 0) return 0;
+            return index % 2 === 0 ? -overflow + overflow * progress : -overflow * progress;
+        });
+    }, []);
+
+    const recalculateOverflows = useCallback(() => {
+        const overflows = listRefs.current.map((list) => {
+            if (!list?.parentElement) return 0;
+            return Math.max(0, list.scrollHeight - list.parentElement.clientHeight);
+        });
+
+        overflowRef.current = overflows;
+
+        if (shouldReduceAnimations) {
+            setColumnOffsets(overflows.map(() => 0));
+            return;
+        }
+
+        setColumnOffsets(getOffsets(progressRef.current, overflows));
+    }, [getOffsets, shouldReduceAnimations]);
+
+    useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+        progressRef.current = latest;
         if (shouldReduceAnimations) return;
+        setColumnOffsets(getOffsets(latest, overflowRef.current));
+    });
 
-        if (!scrollRef.current || services.length === 0) return;
-
-        const ctx = gsap.context(() => {
-            const section = scrollRef.current;
-            const oddLists = gsap.utils.toArray<HTMLElement>(
-                '.col-scroll__box:nth-child(odd) .col-scroll__list'
-            );
-            const evenLists = gsap.utils.toArray<HTMLElement>(
-                '.col-scroll__box:nth-child(even) .col-scroll__list'
-            );
-
-            // Odd columns: start shifted up, scroll down into view
-            oddLists.forEach((list) => {
-                const overflow = list.scrollHeight - list.parentElement!.clientHeight;
-                if (overflow <= 0) return;
-                gsap.fromTo(
-                    list,
-                    { y: -overflow },
-                    {
-                        y: 0,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: section,
-                            start: 'top bottom',
-                            end: 'bottom top',
-                            scrub: true,
-                        },
-                    }
-                );
-            });
-
-            // Even columns: start at top, scroll up
-            evenLists.forEach((list) => {
-                const overflow = list.scrollHeight - list.parentElement!.clientHeight;
-                if (overflow <= 0) return;
-                gsap.fromTo(
-                    list,
-                    { y: 0 },
-                    {
-                        y: -overflow,
-                        ease: 'none',
-                        scrollTrigger: {
-                            trigger: section,
-                            start: 'top bottom',
-                            end: 'bottom top',
-                            scrub: true,
-                        },
-                    }
-                );
-            });
-        }, scrollRef);
-
-        return () => ctx.revert();
-    }, [services, shouldReduceAnimations]);
+    useEffect(() => {
+        listRefs.current = listRefs.current.slice(0, columns.length);
+        recalculateOverflows();
+        window.addEventListener('resize', recalculateOverflows, { passive: true });
+        return () => {
+            window.removeEventListener('resize', recalculateOverflows);
+        };
+    }, [columns.length, recalculateOverflows]);
 
     return (
         <section
@@ -236,7 +218,7 @@ const Services = memo(() => {
                 <div className="relative z-10 flex flex-col items-center justify-center w-full">
                     <div className="space-y-8 relative w-full">
                         {/* Top decorative line */}
-                        <motion.div
+                        <m.div
                             className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
                             initial={{ width: 0, opacity: 0 }}
                             whileInView={{ width: 96, opacity: 1 }}
@@ -276,7 +258,7 @@ const Services = memo(() => {
                         </div>
 
                         {/* Bottom decorative line */}
-                        <motion.div
+                        <m.div
                             className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
                             initial={{ width: 0, opacity: 0 }}
                             whileInView={{ width: 96, opacity: 1 }}
@@ -291,7 +273,23 @@ const Services = memo(() => {
             <div ref={scrollRef} className="col-scroll">
                 {columns.map((colItems, colIndex) => (
                     <div key={colIndex} className="col-scroll__box">
-                        <div className="col-scroll__list">
+                        <m.div
+                            ref={(node) => {
+                                listRefs.current[colIndex] = node;
+                            }}
+                            className="col-scroll__list"
+                            style={
+                                shouldReduceAnimations
+                                    ? undefined
+                                    : {
+                                          y:
+                                              columnOffsets[colIndex] ??
+                                              (colIndex % 2 === 0
+                                                  ? -(overflowRef.current[colIndex] ?? 0)
+                                                  : 0),
+                                      }
+                            }
+                        >
                             {colItems.map((service, itemIndex) => (
                                 <figure
                                     key={`${service.key}-${colIndex}-${itemIndex}`}
@@ -327,7 +325,7 @@ const Services = memo(() => {
                                     </Link>
                                 </figure>
                             ))}
-                        </div>
+                        </m.div>
                     </div>
                 ))}
             </div>

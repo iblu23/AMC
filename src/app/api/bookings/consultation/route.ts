@@ -1,6 +1,6 @@
 import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -21,12 +21,24 @@ export async function POST(request: NextRequest) {
             staff_id,
         } = body as Record<string, unknown>;
 
-        if (!customer_name || !customer_email || !customer_phone || !booking_date || !booking_time) {
-            return NextResponse.json({ success: false, error: 'Missing required fields' }, { status: 400 });
+        if (
+            !customer_name ||
+            !customer_email ||
+            !customer_phone ||
+            !booking_date ||
+            !booking_time
+        ) {
+            return NextResponse.json(
+                { success: false, error: 'Missing required fields' },
+                { status: 400 }
+            );
         }
 
         if (typeof customer_email !== 'string' || !emailRegex.test(customer_email)) {
-            return NextResponse.json({ success: false, error: 'Invalid email format' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid email format' },
+                { status: 400 }
+            );
         }
 
         // Validate staff availability when provided
@@ -37,7 +49,10 @@ export async function POST(request: NextRequest) {
             );
             if (!staffRows[0]) {
                 return NextResponse.json(
-                    { success: false, error: 'Selected staff member is not available for consultation' },
+                    {
+                        success: false,
+                        error: 'Selected staff member is not available for consultation',
+                    },
                     { status: 400 }
                 );
             }
@@ -47,7 +62,10 @@ export async function POST(request: NextRequest) {
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         if (bookingDate < today) {
-            return NextResponse.json({ success: false, error: 'Cannot book in the past' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Cannot book in the past' },
+                { status: 400 }
+            );
         }
 
         // Check slot availability
@@ -60,7 +78,10 @@ export async function POST(request: NextRequest) {
         }
         const { rows: existing } = await query(existingBookingQuery, existingParams);
         if (existing[0]) {
-            return NextResponse.json({ success: false, error: 'Time slot is no longer available' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Time slot is no longer available' },
+                { status: 400 }
+            );
         }
 
         const serviceId = await resolveConsultationService();
@@ -98,8 +119,14 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: newBooking[0] }, { status: 201 });
     } catch (error) {
-        log.error('Error creating consultation booking', { error, route: '/api/bookings/consultation' });
-        return NextResponse.json({ success: false, error: 'Failed to create consultation booking' }, { status: 500 });
+        log.error('Error creating consultation booking', {
+            error,
+            route: '/api/bookings/consultation',
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to create consultation booking' },
+            { status: 500 }
+        );
     }
 }
 
@@ -110,7 +137,9 @@ async function resolveConsultationService(): Promise<number | null> {
     );
     if (rows[0]) return rows[0].id;
 
-    const { rows: freeRows } = await query<{ id: number }>('SELECT id FROM services WHERE price = 0 LIMIT 1');
+    const { rows: freeRows } = await query<{ id: number }>(
+        'SELECT id FROM services WHERE price = 0 LIMIT 1'
+    );
     if (freeRows[0]) return freeRows[0].id;
 
     // Create default free consultation service if none exists
@@ -129,7 +158,10 @@ async function resolveConsultationService(): Promise<number | null> {
         );
         return created[0].id;
     } catch (err) {
-        log.error('Failed to create consultation service', { error: err, route: '/api/bookings/consultation' });
+        log.error('Failed to create consultation service', {
+            error: err,
+            route: '/api/bookings/consultation',
+        });
         const { rows: fallback } = await query<{ id: number }>('SELECT id FROM services LIMIT 1');
         return fallback[0]?.id ?? null;
     }

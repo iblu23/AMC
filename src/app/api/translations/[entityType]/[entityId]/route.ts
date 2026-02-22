@@ -1,6 +1,6 @@
 import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 import { requireAdmin } from '../../auth';
 import { SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../../constants';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
@@ -33,7 +33,10 @@ export async function GET(
             auto_translated: number | boolean;
         }>(sql, queryParams);
 
-        const grouped: Record<string, Record<string, { value: string; auto_translated: boolean }>> = {};
+        const grouped: Record<
+            string,
+            Record<string, { value: string; auto_translated: boolean }>
+        > = {};
         for (const row of rows) {
             if (!grouped[row.lang]) grouped[row.lang] = {};
             grouped[row.lang][row.field_name] = {
@@ -44,8 +47,14 @@ export async function GET(
 
         return NextResponse.json({ success: true, data: grouped });
     } catch (error) {
-        log.error('Error fetching translations', { error, route: '/api/translations/[entityType]/[entityId]' });
-        return NextResponse.json({ success: false, error: 'Failed to fetch translations' }, { status: 500 });
+        log.error('Error fetching translations', {
+            error,
+            route: '/api/translations/[entityType]/[entityId]',
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch translations' },
+            { status: 500 }
+        );
     }
 }
 
@@ -106,8 +115,14 @@ export async function PUT(
 
         return NextResponse.json({ success: true, message: `Saved ${savedCount} translations` });
     } catch (error) {
-        log.error('Error saving translations', { error, route: '/api/translations/[entityType]/[entityId]' });
-        return NextResponse.json({ success: false, error: 'Failed to save translations' }, { status: 500 });
+        log.error('Error saving translations', {
+            error,
+            route: '/api/translations/[entityType]/[entityId]',
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to save translations' },
+            { status: 500 }
+        );
     }
 }
 
@@ -127,8 +142,14 @@ export async function DELETE(
 
         return NextResponse.json({ success: true, message: 'Translations deleted' });
     } catch (error) {
-        log.error('Error deleting translations', { error, route: '/api/translations/[entityType]/[entityId]' });
-        return NextResponse.json({ success: false, error: 'Failed to delete translations' }, { status: 500 });
+        log.error('Error deleting translations', {
+            error,
+            route: '/api/translations/[entityType]/[entityId]',
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to delete translations' },
+            { status: 500 }
+        );
     }
 }
 

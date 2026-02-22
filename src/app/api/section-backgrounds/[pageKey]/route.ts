@@ -1,6 +1,6 @@
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/lib/db';
+import { query, success, error } from '@/db/drizzle';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -14,10 +14,9 @@ export async function GET(
     try {
         const { pageKey } = await params;
 
-        const { rows } = await query(
-            'SELECT * FROM section_backgrounds WHERE page_key = $1',
-            [pageKey]
-        );
+        const { rows } = await query('SELECT * FROM section_backgrounds WHERE page_key = $1', [
+            pageKey,
+        ]);
 
         if (!rows[0]) {
             return success(null);
@@ -25,7 +24,10 @@ export async function GET(
 
         return success(rows[0]);
     } catch (e) {
-        log.error('Error fetching section background', { error: e, route: '/api/section-backgrounds/[pageKey]' });
+        log.error('Error fetching section background', {
+            error: e,
+            route: '/api/section-backgrounds/[pageKey]',
+        });
         return error('Failed to fetch section background', 500);
     }
 }
@@ -44,7 +46,10 @@ export async function POST(
 
         if (uploadedImage instanceof File && uploadedImage.size > 0) {
             return Response.json(
-                { success: false, error: 'Direct section-background image upload not migrated yet. Upload image first via /api/images and pass the URL.' },
+                {
+                    success: false,
+                    error: 'Direct section-background image upload not migrated yet. Upload image first via /api/images and pass the URL.',
+                },
                 { status: 501 }
             );
         }
@@ -77,10 +82,15 @@ export async function POST(
             );
         }
 
-        const { rows } = await query('SELECT * FROM section_backgrounds WHERE page_key = $1', [pageKey]);
+        const { rows } = await query('SELECT * FROM section_backgrounds WHERE page_key = $1', [
+            pageKey,
+        ]);
         return Response.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (e) {
-        log.error('Error uploading section background', { error: e, route: '/api/section-backgrounds/[pageKey]' });
+        log.error('Error uploading section background', {
+            error: e,
+            route: '/api/section-backgrounds/[pageKey]',
+        });
         return error('Failed to upload section background', 500);
     }
 }
@@ -95,7 +105,9 @@ export async function DELETE(
     try {
         const { pageKey } = await params;
 
-        const { rows } = await query('SELECT id FROM section_backgrounds WHERE page_key = $1', [pageKey]);
+        const { rows } = await query('SELECT id FROM section_backgrounds WHERE page_key = $1', [
+            pageKey,
+        ]);
         if (!rows[0]) {
             return error('Background not found', 404);
         }
@@ -103,7 +115,10 @@ export async function DELETE(
         await query('DELETE FROM section_backgrounds WHERE page_key = $1', [pageKey]);
         return success({ message: 'Background deleted successfully' });
     } catch (e) {
-        log.error('Error deleting section background', { error: e, route: '/api/section-backgrounds/[pageKey]' });
+        log.error('Error deleting section background', {
+            error: e,
+            route: '/api/section-backgrounds/[pageKey]',
+        });
         return error('Failed to delete section background', 500);
     }
 }

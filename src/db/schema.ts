@@ -42,7 +42,6 @@ export const staff = pgTable(
         phone: text('phone'),
         isActive: integer('is_active').default(1).notNull(),
         consultationStatus: text('consultation_status').default('available'),
-        weeklySchedule: json('weekly_schedule'),
         consultationDurationMinutes: integer('consultation_duration_minutes').default(30),
         orderIndex: integer('order_index').default(0).notNull(),
         createdAt: timestamp('created_at').defaultNow().notNull(),

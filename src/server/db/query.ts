@@ -1,3 +1,3 @@
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 export { query };

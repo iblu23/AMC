@@ -1,6 +1,6 @@
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/lib/db';
+import { query, success, error } from '@/db/drizzle';
 import { requireImagesManage } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -13,7 +13,10 @@ export async function GET(_request: NextRequest) {
         try {
             await query('SELECT 1');
         } catch (dbError) {
-            log.error('Database connection check failed', { error: dbError, route: '/api/gallery-sections' });
+            log.error('Database connection check failed', {
+                error: dbError,
+                route: '/api/gallery-sections',
+            });
             return error('Database temporarily unavailable', 503);
         }
 
@@ -26,7 +29,10 @@ export async function GET(_request: NextRequest) {
 
         return success(rows);
     } catch (err) {
-        log.error('Error fetching gallery sections', { error: err, route: '/api/gallery-sections' });
+        log.error('Error fetching gallery sections', {
+            error: err,
+            route: '/api/gallery-sections',
+        });
         return error('Failed to fetch gallery sections', 500);
     }
 }

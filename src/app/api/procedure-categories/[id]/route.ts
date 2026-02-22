@@ -1,6 +1,6 @@
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/lib/db';
+import { query, success, error } from '@/db/drizzle';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -31,30 +31,29 @@ function getPgCode(err: unknown): string | undefined {
     return undefined;
 }
 
-export async function GET(
-    _request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [categoryId]);
+        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
+            categoryId,
+        ]);
         if (!rows[0]) {
             return error('Category not found', 404);
         }
 
         return success(rows[0]);
     } catch (e) {
-        log.error('Error fetching procedure category', { error: e, route: '/api/procedure-categories/[id]' });
+        log.error('Error fetching procedure category', {
+            error: e,
+            route: '/api/procedure-categories/[id]',
+        });
         return error('Failed to fetch category', 500);
     }
 }
 
-export async function PUT(
-    request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -62,9 +61,10 @@ export async function PUT(
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows: existingRows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
-            categoryId,
-        ]);
+        const { rows: existingRows } = await query(
+            'SELECT * FROM procedure_categories WHERE id = $1',
+            [categoryId]
+        );
         const existing = existingRows[0] as
             | {
                   name: string;
@@ -87,7 +87,9 @@ export async function PUT(
 
         const name = body.name !== undefined ? String(body.name).trim() : existing.name;
         const description =
-            body.description !== undefined ? String(body.description).trim() || null : existing.description;
+            body.description !== undefined
+                ? String(body.description).trim() || null
+                : existing.description;
         const orderIndex =
             body.order_index !== undefined && Number.isFinite(Number(body.order_index))
                 ? Number(body.order_index)
@@ -108,10 +110,15 @@ export async function PUT(
             [name, description, orderIndex, isActive ? 1 : 0, categoryId]
         );
 
-        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [categoryId]);
+        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
+            categoryId,
+        ]);
         return success(rows[0]);
     } catch (e) {
-        log.error('Error updating procedure category', { error: e, route: '/api/procedure-categories/[id]' });
+        log.error('Error updating procedure category', {
+            error: e,
+            route: '/api/procedure-categories/[id]',
+        });
         if (getPgCode(e) === '23505') {
             return error('Category with this name already exists', 400);
         }
@@ -130,7 +137,9 @@ export async function DELETE(
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows } = await query('SELECT id FROM procedure_categories WHERE id = $1', [categoryId]);
+        const { rows } = await query('SELECT id FROM procedure_categories WHERE id = $1', [
+            categoryId,
+        ]);
         if (!rows[0]) {
             return error('Category not found', 404);
         }
@@ -138,7 +147,10 @@ export async function DELETE(
         await query('DELETE FROM procedure_categories WHERE id = $1', [categoryId]);
         return success({ message: 'Category deleted successfully' });
     } catch (e) {
-        log.error('Error deleting procedure category', { error: e, route: '/api/procedure-categories/[id]' });
+        log.error('Error deleting procedure category', {
+            error: e,
+            route: '/api/procedure-categories/[id]',
+        });
         return error('Failed to delete category', 500);
     }
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { error } from '@/lib/db';
+import { error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
     findActiveAdminUserByEmailWithPassword,

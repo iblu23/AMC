@@ -1,4 +1,4 @@
-import { query, success } from '@/lib/db';
+import { query, success } from '@/db/drizzle';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 

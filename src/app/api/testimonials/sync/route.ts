@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/lib/db';
+import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';

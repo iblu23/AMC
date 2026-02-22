@@ -1,4 +1,4 @@
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 export async function countNews(publishedOnly: boolean) {
     const whereClause = publishedOnly ? 'WHERE is_published = 1' : '';

@@ -1,4 +1,4 @@
-import { query } from '@/lib/db';
+import { query } from '@/db/drizzle';
 
 type ServiceQueryInput = {
     activeOnly: boolean;
