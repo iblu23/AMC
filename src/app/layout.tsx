@@ -4,9 +4,7 @@ import '../index.css';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 export const metadata: Metadata = {
-    metadataBase: new URL(
-        process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl'
-    ),
+    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl'),
     title: {
         default: 'Art Medical Center – Plastic Surgery & Aesthetic Medicine Szczecin',
         template: '%s | Art Medical Center',
@@ -49,7 +47,7 @@ export default async function RootLayout({
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
 
     return (
-        <html lang={lang} suppressHydrationWarning>
+        <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head />
             <body>
                 <ErrorBoundary>{children}</ErrorBoundary>

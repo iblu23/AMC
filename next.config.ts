@@ -79,9 +79,12 @@ const nextConfig: NextConfig = {
     webpack(config, { isServer }) {
         config.externals = config.externals || [];
 
-        // Prevent dompurify from being bundled on server (client-only)
         if (isServer) {
+            // Prevent dompurify from being bundled on server (client-only)
             config.externals.push('dompurify');
+            // Externalize @opentelemetry packages — they are Node-native and must
+            // not be bundled into webpack vendor-chunks.
+            config.externals.push(/^@opentelemetry\//);
         }
 
         // Alias react-i18next to our next-intl compatibility wrapper
