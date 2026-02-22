@@ -12,6 +12,30 @@ export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
+function isStorageConfigError(error: unknown): error is Error {
+    return (
+        error instanceof Error && error.message.includes('Cloud image storage is not configured')
+    );
+}
+
+type PgLikeError = {
+    code?: string;
+    message?: string;
+};
+
+function isThumbnailColumnMissingError(error: unknown): error is PgLikeError {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as PgLikeError;
+    if (candidate.code === '42703') {
+        return true;
+    }
+
+    return (candidate.message || '').toLowerCase().includes('thumbnail_url');
+}
+
 export async function GET(
     _request: NextRequest,
     { params }: { params: Promise<{ sectionKey: string }> }
@@ -89,12 +113,30 @@ export async function POST(
         const created: Record<string, unknown>[] = [];
         for (const file of files) {
             const processed = await processUploadedImage(file);
-            const { rows } = await query(
-                `INSERT INTO gallery_section_photos (section_key, url, thumbnail_url, alt_text, order_index)
-                 VALUES ($1, $2, $3, $4, $5)
-                 RETURNING *`,
-                [sectionKey, processed.webpUrl, processed.avifUrl, altText, nextOrder]
-            );
+            let rows: Record<string, unknown>[] = [];
+
+            try {
+                const insertWithThumbnail = await query(
+                    `INSERT INTO gallery_section_photos (section_key, url, thumbnail_url, alt_text, order_index)
+                     VALUES ($1, $2, $3, $4, $5)
+                     RETURNING *`,
+                    [sectionKey, processed.webpUrl, processed.avifUrl, altText, nextOrder]
+                );
+                rows = insertWithThumbnail.rows;
+            } catch (insertError) {
+                if (!isThumbnailColumnMissingError(insertError)) {
+                    throw insertError;
+                }
+
+                const insertWithoutThumbnail = await query(
+                    `INSERT INTO gallery_section_photos (section_key, url, alt_text, order_index)
+                     VALUES ($1, $2, $3, $4)
+                     RETURNING *`,
+                    [sectionKey, processed.webpUrl, altText, nextOrder]
+                );
+                rows = insertWithoutThumbnail.rows;
+            }
+
             created.push({
                 ...rows[0],
                 original_name: file.name,
@@ -113,6 +155,9 @@ export async function POST(
         }
         if (e instanceof ImageUploadValidationError) {
             return error(e.message, 400);
+        }
+        if (isStorageConfigError(e)) {
+            return error(e.message, 503);
         }
         const err = e instanceof Error ? e : new Error(String(e));
         log.error('Error uploading section photos', {
