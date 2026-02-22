@@ -9,6 +9,7 @@ import { methodNotAllowed } from '../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 30;
 
 const ALLOWED_HOSTS = new Set([
     'artmedicalcenter.eu',
@@ -76,7 +77,7 @@ async function loadImageSource(src: string): Promise<Buffer> {
     }
 
     const response = await fetch(url.toString(), {
-        signal: AbortSignal.timeout(7000),
+        signal: AbortSignal.timeout(4500),
         headers: {
             Accept: 'image/avif,image/webp,image/jpeg,image/png,*/*;q=0.8',
         },
@@ -121,17 +122,22 @@ export async function GET(request: NextRequest) {
         const { src, width, quality, format } = parsed.data;
         const sourceBuffer = await loadImageSource(src);
 
-        const transformer = sharp(sourceBuffer).rotate().resize({
-            width,
-            fit: 'inside',
-            withoutEnlargement: true,
-        });
+        const transformer = sharp(sourceBuffer, {
+            limitInputPixels: 20_000_000,
+            sequentialRead: true,
+        })
+            .rotate()
+            .resize({
+                width,
+                fit: 'inside',
+                withoutEnlargement: true,
+            });
 
         let optimizedBuffer: Buffer;
         let contentType = 'image/webp';
 
         if (format === 'avif') {
-            optimizedBuffer = await transformer.avif({ quality, effort: 4 }).toBuffer();
+            optimizedBuffer = await transformer.avif({ quality, effort: 2 }).toBuffer();
             contentType = 'image/avif';
         } else if (format === 'jpeg') {
             optimizedBuffer = await transformer.jpeg({ quality, mozjpeg: true }).toBuffer();
