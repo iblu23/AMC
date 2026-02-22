@@ -1,0 +1,101 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { query } from '@/db/drizzle';
+import { log } from '@/lib/logger';
+import {
+    processUploadedImage,
+    UnsupportedImageFormatError,
+} from '@/server/services/imageUploadProcessing';
+import { requireImagesManage } from '../../gallery-sections/auth';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type UploadResultRow = Record<string, unknown>;
+
+export async function POST(request: NextRequest) {
+    const auth = await requireImagesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const form = await request.formData();
+        const files = form.getAll('images').filter((value): value is File => value instanceof File);
+        const category = String(form.get('category') ?? 'gallery').trim();
+
+        if (files.length === 0) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'No image files uploaded',
+                },
+                { status: 400 }
+            );
+        }
+
+        const created: UploadResultRow[] = [];
+
+        for (const file of files) {
+            const processed = await processUploadedImage(file);
+
+            const { rows } = await query(
+                `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                 RETURNING *`,
+                [
+                    processed.filename,
+                    processed.webpUrl,
+                    null,
+                    category || null,
+                    processed.size,
+                    processed.mimeType,
+                    processed.width,
+                    processed.height,
+                ]
+            );
+
+            created.push({
+                ...rows[0],
+                original_name: file.name,
+                original_url: processed.originalUrl,
+                webp_url: processed.webpUrl,
+                avif_url: processed.avifUrl,
+                storage_folder: processed.storageFolder,
+            });
+        }
+
+        return NextResponse.json(
+            {
+                success: true,
+                data: created,
+            },
+            { status: 201 }
+        );
+    } catch (error) {
+        if (error instanceof UnsupportedImageFormatError) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: error.message,
+                },
+                { status: 415 }
+            );
+        }
+
+        log.error('Error uploading multiple images', {
+            route: '/api/images/upload-multiple',
+            error,
+        });
+
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Failed to process image uploads',
+            },
+            { status: 500 }
+        );
+    }
+}
+
+export const GET = methodNotAllowed('GET');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

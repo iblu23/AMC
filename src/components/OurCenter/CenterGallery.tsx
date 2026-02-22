@@ -6,7 +6,7 @@ const ROTATE_MS = 5000;
 const SLOT_COUNT = 4;
 
 const CenterGallery = () => {
-    const { photos, loading } = useSectionPhotos('our_center', { fallbackToImages: true });
+    const { photos, loading } = useSectionPhotos('our_center');
 
     const images = useMemo(
         () =>

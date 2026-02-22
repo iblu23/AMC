@@ -11,7 +11,7 @@ const AUTOPLAY_MS = 5000;
 const MIN_HEIGHT = 400;
 
 const FeaturedGallery = () => {
-    const { photos, loading } = useSectionPhotos('home_featured', { fallbackToImages: true });
+    const { photos, loading } = useSectionPhotos('home_featured');
 
     const images = useMemo(
         () =>

@@ -25,7 +25,7 @@ interface GallerySectionBlockProps {
 const GallerySectionBlock = memo(
     ({ sectionKey, title, description, index }: GallerySectionBlockProps) => {
         const { t } = useTranslation();
-        const { photos, loading } = useSectionPhotos(sectionKey, { fallbackToImages: true });
+        const { photos, loading } = useSectionPhotos(sectionKey);
         const [expanded, setExpanded] = useState(false);
         const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 

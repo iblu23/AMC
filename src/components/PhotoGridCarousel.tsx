@@ -2,7 +2,6 @@ import { useRef, useState, useEffect, useMemo, memo } from 'react';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
-import { galleryImages as staticGalleryImages } from '../data/galleryImages';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
@@ -40,13 +39,9 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                     .filter(Boolean);
                 if (allImages.length > 0) {
                     setImages(allImages);
-                } else if (staticGalleryImages.length > 0) {
-                    setImages(staticGalleryImages);
                 }
             } catch {
-                if (staticGalleryImages.length > 0) {
-                    setImages(staticGalleryImages);
-                }
+                // No fallback; show empty when backend has no photos
             } finally {
                 setLoading(false);
             }

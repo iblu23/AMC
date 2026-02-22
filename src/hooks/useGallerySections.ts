@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
-import { galleryImages as staticGalleryImages } from '../data/galleryImages';
 
 export type GallerySectionPublic = GallerySection;
 export type { GallerySectionPhoto };
@@ -25,22 +24,6 @@ const createFallbackSections = (): GallerySectionPublic[] =>
         is_active: true,
         created_at: '',
         updated_at: '',
-    }));
-
-const createFallbackPhotos = (sectionKey: string): GallerySectionPhoto[] =>
-    staticGalleryImages.map((url, i) => ({
-        id: -(i + 1),
-        section_key: sectionKey,
-        filename: url.split('/').pop() || `gallery-${i}.jpg`,
-        original_name: url.split('/').pop() || `gallery-${i}.jpg`,
-        url,
-        alt_text: undefined,
-        order_index: i,
-        size: 0,
-        mime_type: 'image/jpeg',
-        width: undefined,
-        height: undefined,
-        created_at: '',
     }));
 
 export function useGallerySections() {
@@ -73,12 +56,10 @@ export function useGallerySections() {
     return { sections, loading, error };
 }
 
-export function useSectionPhotos(sectionKey: string, options?: { fallbackToImages?: boolean }) {
+export function useSectionPhotos(sectionKey: string) {
     const [photos, setPhotos] = useState<GallerySectionPhoto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-
-    const fallback = options?.fallbackToImages ?? false;
 
     useEffect(() => {
         if (!sectionKey) return;
@@ -88,19 +69,13 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
             setLoading(true);
             setError(null);
 
-            let hasPhotos = false;
             try {
                 const response = await fetchWithRetry(() => adminApi.getSectionPhotos(sectionKey));
                 if (!cancelled && response.data && response.data.length > 0) {
                     setPhotos(response.data);
-                    hasPhotos = true;
                 }
             } catch {
-                // API unavailable or section doesn't exist — use fallback
-            }
-
-            if (!cancelled && !hasPhotos && fallback && staticGalleryImages.length > 0) {
-                setPhotos(createFallbackPhotos(sectionKey));
+                // API unavailable or section doesn't exist
             }
 
             if (!cancelled) setLoading(false);
@@ -110,7 +85,7 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
         return () => {
             cancelled = true;
         };
-    }, [sectionKey, fallback]);
+    }, [sectionKey]);
 
     return { photos, loading, error };
 }

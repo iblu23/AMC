@@ -15,7 +15,7 @@ import {
 
 const TeamPhotosCarousel = memo(() => {
     const { t } = useTranslation();
-    const { photos, loading } = useSectionPhotos('home_team', { fallbackToImages: true });
+    const { photos, loading } = useSectionPhotos('home_team');
     const [currentIndex, setCurrentIndex] = useState(0);
 
     const showNext = useCallback(() => {
