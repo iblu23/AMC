@@ -3,7 +3,15 @@
     "framework": "nextjs",
     "installCommand": "npm install --legacy-peer-deps",
     "buildCommand": "npm run build",
+    "env": {
+        "NEXT_PUBLIC_CDN_BASE_URL": "https://cdn.artmedicalcenter.eu"
+    },
     "regions": ["fra1", "cdg1"],
+    "functions": {
+        "src/app/api/optimize-image/route.ts": {
+            "maxDuration": 10
+        }
+    },
     "headers": [
         {
             "source": "/fonts/(.*)",
@@ -28,6 +36,24 @@
             ]
         },
         {
+            "source": "/_next/image",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=31536000, immutable, stale-while-revalidate=86400"
+                }
+            ]
+        },
+        {
+            "source": "/(pl|en|de)/zabiegi/(.*)",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, s-maxage=600, stale-while-revalidate=86400"
+                }
+            ]
+        },
+        {
             "source": "/api/(.*)",
             "headers": [
                 {
@@ -35,6 +61,21 @@
                     "value": "no-store, max-age=0"
                 }
             ]
+        },
+        {
+            "source": "/api/optimize-image",
+            "headers": [
+                {
+                    "key": "Cache-Control",
+                    "value": "public, max-age=31536000, immutable"
+                }
+            ]
+        }
+    ],
+    "rewrites": [
+        {
+            "source": "/zabiegi/:path*",
+            "destination": "/pl/zabiegi/:path*"
         }
     ]
 }
