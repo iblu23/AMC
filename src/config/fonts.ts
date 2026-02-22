@@ -20,13 +20,13 @@ export type FontSlot = 'heading' | 'body' | 'accent';
 
 export const DEFAULT_FONT_FAMILIES = {
     heading: 'Playfair Display',
-    body: 'Open Sans',
+    body: 'Lato',
     accent: 'Cormorant',
 } as const;
 
 export const BUNDLED_FONT_VARIABLES: Record<FontSlot, string> = {
     heading: '--font-playfair-display',
-    body: '--font-open-sans',
+    body: '--font-lato',
     accent: '--font-cormorant',
 };
 
@@ -49,27 +49,20 @@ export const DEFAULT_FONT_CONFIG: FontConfig = {
 
 /** Popular Google Fonts for the admin font picker */
 export const GOOGLE_FONTS: string[] = [
-    'Open Sans',
+    /* Sans / System */
     'Inter',
-    'Playfair Display',
-    'Cormorant',
+    'Open Sans',
     'Roboto',
     'Lato',
     'Montserrat',
     'Poppins',
     'Raleway',
-    'Merriweather',
     'Source Sans 3',
     'Nunito',
     'Work Sans',
     'DM Sans',
     'Outfit',
     'Plus Jakarta Sans',
-    'Crimson Text',
-    'Libre Baskerville',
-    'EB Garamond',
-    'Lora',
-    'Bitter',
     'Josefin Sans',
     'Quicksand',
     'Cabin',
@@ -78,6 +71,58 @@ export const GOOGLE_FONTS: string[] = [
     'Manrope',
     'Space Grotesk',
     'Sora',
+    'Quattrocento Sans',
+
+    /* Elegant Serifs / Display (luxury & editorial) */
+    'Playfair Display',
+    'Merriweather',
+    'Libre Baskerville',
+    'EB Garamond',
+    'Lora',
+    'Crimson Text',
+    'Bitter',
+    'Prata',
+    'Cinzel',
+    'Cinzel Decorative',
+    'Spectral',
+    'Vollkorn',
+    'Cardo',
+    'Bodoni Moda',
+    'Faustina',
+    'Alegreya',
+    'Alegreya SC',
+    'Alegreya Sans',
+    'Playfair Display SC',
+    'Cormorant',
+    'Roboto Slab',
+    'Noto Serif',
+    'Tinos',
+    'Arvo',
+    'Gentium Book Basic',
+    'Quattrocento',
+
+    /* Refined Script & Accent fonts for luxury touches */
+    'Great Vibes',
+    'Allura',
+    'Dancing Script',
+    'Satisfy',
+    'Parisienne',
+
+    /* Utility / geometric sans for clean modern luxury */
+    'Bebas Neue',
+    'Archivo',
+    'Fira Sans',
+    'Istok Web',
+    'Hind',
+    'Mulish',
+
+    /* Decorative / Non-Google (display-only names for admin picker) */
+    'Paris Signature',
+    'Bright Charm',
+    'Aurora Moonlight',
+    'Glamor',
+    'Beverly',
+    'Antic Didone',
 ];
 
 export const FONT_WEIGHTS: { value: string; label: string }[] = [

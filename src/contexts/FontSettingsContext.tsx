@@ -6,6 +6,7 @@ import {
     isBundledDefaultFontSet,
     resolveConfiguredFontStack,
 } from '../config/fonts';
+import { loadCustomFontByName, isCustomFontAvailable } from '../lib/customFonts';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { runtimeEnv } from '../lib/runtimeEnv';
 
@@ -55,6 +56,15 @@ function applyFontSettings(config: FontConfig) {
 
     // Update Google Fonts stylesheet only for non-bundled custom fonts
     loadGoogleFonts(config);
+    // Attempt to load any uploaded custom fonts (non-blocking)
+    try {
+        if (isCustomFontAvailable(config.headingFont))
+            void loadCustomFontByName(config.headingFont);
+        if (isCustomFontAvailable(config.bodyFont)) void loadCustomFontByName(config.bodyFont);
+        if (isCustomFontAvailable(config.accentFont)) void loadCustomFontByName(config.accentFont);
+    } catch (e) {
+        // ignore
+    }
 }
 
 function usesBundledDefaultFonts(config: FontConfig) {

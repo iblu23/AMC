@@ -21,6 +21,7 @@ import {
     isBundledDefaultFontSet,
     resolveConfiguredFontStack,
 } from '../../config/fonts';
+import { isCustomFontAvailable, loadCustomFontByName } from '../../lib/customFonts';
 
 interface SectionProps {
     title: string;
@@ -153,6 +154,45 @@ export default function FontManager() {
         loadFontSettings();
     }, [loadFontSettings]);
 
+    const PRESETS: { key: string; label: string; config: Partial<FontConfig> }[] = [
+        {
+            key: 'clean-trustworthy',
+            label: 'Clean & Trustworthy',
+            config: {
+                headingFont: 'Playfair Display',
+                bodyFont: 'Lato',
+                accentFont: 'Cormorant',
+            },
+        },
+        {
+            key: 'modern-minimal',
+            label: 'Modern & Minimal',
+            config: {
+                headingFont: 'Raleway',
+                bodyFont: 'Work Sans',
+                accentFont: 'Prata',
+            },
+        },
+        {
+            key: 'elegant-brand',
+            label: 'Elegant Brand Feel',
+            config: {
+                headingFont: 'Cormorant Garamond',
+                bodyFont: 'Mulish',
+                accentFont: 'Paris Signature',
+            },
+        },
+        {
+            key: 'premium-aesthetic',
+            label: 'Premium Aesthetic',
+            config: {
+                headingFont: 'Prata',
+                bodyFont: 'Lato',
+                accentFont: 'Paris Signature',
+            },
+        },
+    ];
+
     // Load Google Fonts for preview
     useEffect(() => {
         const useBundledFonts = isBundledDefaultFontSet(config);
@@ -179,6 +219,16 @@ export default function FontManager() {
             link.disabled = false;
         }
         link.href = url;
+        // Attempt to load any uploaded custom fonts for preview
+        try {
+            if (isCustomFontAvailable(config.headingFont))
+                void loadCustomFontByName(config.headingFont);
+            if (isCustomFontAvailable(config.bodyFont)) void loadCustomFontByName(config.bodyFont);
+            if (isCustomFontAvailable(config.accentFont))
+                void loadCustomFontByName(config.accentFont);
+        } catch (e) {
+            // non-blocking
+        }
     }, [config.headingFont, config.bodyFont, config.accentFont]);
 
     const updateConfig = (key: keyof FontConfig, value: string) => {
@@ -328,6 +378,29 @@ export default function FontManager() {
                         title="Rodziny czcionek"
                         icon={<Type className="w-5 h-5 text-[#1D5394]" />}
                     >
+                        <div className="mb-4">
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
+                                Presety par czcionek
+                            </label>
+                            <div className="flex flex-wrap gap-2">
+                                {PRESETS.map((p) => (
+                                    <button
+                                        key={p.key}
+                                        onClick={() => {
+                                            const merged = {
+                                                ...config,
+                                                ...p.config,
+                                            } as FontConfig;
+                                            const normalized = normalizeFontConfig(merged);
+                                            setConfig(normalized);
+                                        }}
+                                        className="px-3 py-1.5 bg-white border border-[#E8ECF0] rounded-lg text-sm text-[#1A2332] hover:bg-[#F7F9FB]"
+                                    >
+                                        {p.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
                         <div className="space-y-4">
                             <SelectField
                                 label="Czcionka nagłówków"
