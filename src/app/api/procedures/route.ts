@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
             SELECT p.*, s.name as service_name
             FROM procedures p
             LEFT JOIN services s ON p.service_id = s.id
-            ORDER BY p.order_index ASC, p.name ASC
+            ORDER BY p.name ASC
         `);
 
         if (lang && lang !== 'pl' && rows.length > 0) {
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
             const { rows: translations } = await query(
                 `SELECT entity_id, field_name, value
                  FROM content_translations
-                 WHERE entity_type = 'procedures' AND language = $1 AND entity_id = ANY($2)`,
+                 WHERE entity_type = 'procedures' AND lang = $1 AND entity_id = ANY($2)`,
                 [lang, ids]
             );
             const tMap = new Map<string, Map<string, string>>();

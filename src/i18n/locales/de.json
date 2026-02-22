@@ -19,7 +19,8 @@
         "discoverClinic": "Klinik entdecken",
         "readMore": "Weiterlesen",
         "seeMore": "Mehr erfahren",
-        "close": "Schließen"
+        "close": "Schließen",
+        "retry": "Erneut versuchen"
     },
     "hero": {
         "tagline": "Ihre Gesundheit & Schönheit",
@@ -257,11 +258,14 @@
         "learnMore": "Mehr erfahren"
     },
     "testimonials": {
-        "title": "Patienten<span class=\"text-gradient\">empfehlungen</span>",
+        "title": "Patientenempfehlungen",
         "description": "Authentische ZnanyLekarz-Bewertungen über Professionalität, Pflegequalität und Patientenzufriedenheit.",
         "ratingLabel": "5,0 / 5,0",
         "reviewCount": "{count} Bewertungen",
         "cta": "Alle Empfehlungen auf ZnanyLekarz ansehen"
+    },
+    "errors": {
+        "loadFailed": "Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut."
     },
     "pricing": {
         "title": "Behandlung",

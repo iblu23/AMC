@@ -13,7 +13,7 @@ export default function OurCenterPage() {
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             <SEO
                 title="About Art Medical Center – Our Clinic & Mission"
-                description="Learn about Art Medical Center AMC in Szczecin, a leading plastic surgery and aesthetic medicine clinic founded by Dr. Artur Śliwiński. Modern facilities, expert team."
+                description="Discover Art Medical Center AMC in Szczecin, a plastic surgery and aesthetic medicine clinic founded by Dr. Artur Śliwiński with modern facilities and expert care."
                 canonical="/nasze-centrum"
                 keywords={[
                     'Art Medical Center',

@@ -20,7 +20,7 @@ interface FastLoadConfig {
  */
 export function initFastLoad(config: FastLoadConfig = {}): void {
     const {
-        criticalFonts = ['/fonts/Inter-Bold.ttf', '/fonts/Inter-Medium.ttf'],
+        criticalFonts = [],
         criticalImages = [],
         criticalStyles = [],
         enableResourceHints = true,

@@ -1,7 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import AdminLogin from '@/pages/admin/AdminLogin';
-
-export default function AdminLoginPage() {
-    return <AdminLogin />;
+export default async function AdminLoginPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    redirect(`/${locale}/admin/login`);
 }

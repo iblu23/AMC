@@ -19,7 +19,11 @@
         "discoverClinic": "Explore the Clinic",
         "readMore": "Read more",
         "seeMore": "Learn more",
-        "close": "Close"
+        "close": "Close",
+        "retry": "Retry"
+    },
+    "errors": {
+        "loadFailed": "Failed to load data. Please try again."
     },
     "hero": {
         "tagline": "Your Health & Beauty",
@@ -267,7 +271,7 @@
         "learnMore": "Learn more"
     },
     "testimonials": {
-        "title": "Patient <span class=\"text-gradient\">Recommendations</span>",
+        "title": "Patient Recommendations",
         "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
         "ratingLabel": "5.0 / 5.0",
         "reviewCount": "{count} reviews",

@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
             const { rows: translations } = await query(
                 `SELECT entity_id, field_name, value
                  FROM content_translations
-                 WHERE entity_type = 'testimonials' AND language = $1 AND entity_id = ANY($2)`,
+                 WHERE entity_type = 'testimonials' AND lang = $1 AND entity_id = ANY($2)`,
                 [lang, ids]
             );
             const tMap = new Map<string, Map<string, string>>();

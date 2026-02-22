@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { requireSettingsAdmin } from '../auth';
+import { callGeminiWithRetries, getGeminiApiKey } from '../gemini';
+import { FORM_SCHEMAS } from '../schemas';
+
+export const dynamic = 'force-dynamic';
+
+export async function POST(request: NextRequest) {
+    const auth = await requireSettingsAdmin(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const body = (await request.json()) as { formType?: string; text?: string; lang?: 'pl' | 'en' | 'de' };
+        const formType = body.formType;
+        const text = body.text;
+        const lang = body.lang ?? 'pl';
+
+        if (!formType || !text) {
+            return NextResponse.json(
+                { success: false, error: 'formType and text are required' },
+                { status: 400 }
+            );
+        }
+
+        const schema = FORM_SCHEMAS[formType];
+        if (!schema) {
+            return NextResponse.json(
+                { success: false, error: `Unknown form type: ${formType}` },
+                { status: 400 }
+            );
+        }
+
+        if (text.length > 10000) {
+            return NextResponse.json(
+                { success: false, error: 'Text too long (max 10000 characters)' },
+                { status: 400 }
+            );
+        }
+
+        const apiKey = await getGeminiApiKey();
+        if (!apiKey) {
+            return NextResponse.json(
+                { success: false, error: 'Gemini API key not configured.' },
+                { status: 503 }
+            );
+        }
+
+        const fieldDescriptions = Object.entries(schema.fields)
+            .map(([fieldName, info]) => `  "${fieldName}": ${info.type} - ${info.description}`)
+            .join('\n');
+
+        const langName = { pl: 'Polish', en: 'English', de: 'German' }[lang] || 'Polish';
+
+        const prompt = `You are a data extraction assistant for a luxury medical clinic (Art Medical Center, Szczecin, Poland).
+
+Extract structured data from the following text and return it as a JSON object.
+The output language should be ${langName}.
+
+FORM TYPE: ${formType}
+EXPECTED FIELDS:
+${fieldDescriptions}
+
+EXAMPLE OUTPUT:
+${JSON.stringify(schema.example, null, 2)}
+
+RULES:
+1. Return ONLY a valid JSON object with the exact field names listed above.
+2. If a field value cannot be determined, use an empty string for strings or 0 for numbers.
+3. Do NOT invent information not present in the text.
+4. Keep medical terminology accurate.
+5. Use a professional medical clinic tone.
+
+TEXT TO EXTRACT FROM:
+${text}`;
+
+        const rawResult = (await callGeminiWithRetries(apiKey, prompt)) as Record<string, unknown>;
+
+        const validated: Record<string, string | number> = {};
+        for (const [fieldName, info] of Object.entries(schema.fields)) {
+            const value = rawResult[fieldName];
+            if (value === undefined || value === null) {
+                validated[fieldName] = info.type === 'number' ? 0 : '';
+            } else if (info.type === 'number') {
+                validated[fieldName] = typeof value === 'number' ? value : Number.parseFloat(String(value)) || 0;
+            } else {
+                validated[fieldName] = typeof value === 'string' ? value : String(value);
+            }
+        }
+
+        return NextResponse.json({ success: true, data: validated });
+    } catch (error) {
+        const message = error instanceof Error ? error.message : 'Failed to fill form with AI';
+        console.error('AI form fill error:', message);
+        return NextResponse.json({ success: false, error: message }, { status: 502 });
+    }
+}

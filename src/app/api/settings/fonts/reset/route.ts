@@ -1,0 +1,18 @@
+import { NextRequest } from 'next/server';
+import { query, success, error } from '@/lib/db';
+import { requireImagesManage } from '../../../gallery-sections/auth';
+
+export const dynamic = 'force-dynamic';
+
+export async function POST(request: NextRequest) {
+    const auth = await requireImagesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        await query("DELETE FROM site_settings WHERE setting_key = 'font_config'");
+        return success(null, { message: 'Font settings reset to defaults' });
+    } catch (e) {
+        console.error('Error resetting font settings:', e);
+        return error('Failed to reset font settings', 500);
+    }
+}

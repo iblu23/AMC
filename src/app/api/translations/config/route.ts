@@ -1,0 +1,29 @@
+import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+const SUPPORTED_LANGS = ['pl', 'en', 'de'] as const;
+const LANG_NAMES: Record<(typeof SUPPORTED_LANGS)[number], string> = {
+    pl: 'Polish',
+    en: 'English',
+    de: 'German',
+};
+
+const TRANSLATABLE_FIELDS: Record<string, string[]> = {
+    staff: ['name', 'title', 'specialization', 'bio'],
+    procedures: ['name', 'description', 'requirements', 'category', 'subcategory', 'price_text'],
+    news: ['title', 'excerpt', 'content'],
+    services: ['name', 'description', 'category'],
+    procedure_steps: ['title', 'instructions'],
+    gallery_sections: ['title', 'description'],
+};
+
+export async function GET() {
+    return NextResponse.json({
+        success: true,
+        data: {
+            supported_languages: SUPPORTED_LANGS.map((code) => ({ code, name: LANG_NAMES[code] })),
+            translatable_fields: TRANSLATABLE_FIELDS,
+        },
+    });
+}

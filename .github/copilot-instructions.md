@@ -1,86 +1,255 @@
-# AMC-VISION Copilot Instructions (Next.js 15 Migration Branch)
+# AMC-VISION — Copilot / Agent Instructions
 
-These instructions are aligned to branch `feature/nextjs15-2026-architecture` and should be treated as the source of truth for coding tasks.
+Branch: feature/nextjs15-2026-architecture
 
-## Current Stack (verified from repo)
-- Frontend: Next.js 15.5 App Router + TypeScript 5.9 + TailwindCSS 3.4
-- React runtime currently pinned to React 18.3.1 / React DOM 18.3.1
-- i18n: `next-intl` routing (`pl`, `en`, `de`) with locale files in `src/i18n/locales/`
-- State/data: React Query + Zustand + Context providers
-- 3D: Three.js with `@react-three/fiber` 8.x + `@react-three/drei`
-- API/backend: dual architecture
-  - Next route handlers in `src/app/api/**/route.ts`
-  - Express API server in `server/` (run via `npm run dev:server`)
+These rules are STRICT.
+Prefer small, safe, incremental changes.
+Never introduce new frameworks or architectural rewrites.
 
-## Architecture Rules
-- Treat Next App Router (`src/app`) as primary UI architecture.
-- Keep Express routes/controllers (`server/routes`, `server/controllers`) for APIs still served by Node server.
-- Do not reintroduce or expand legacy Vite code unless explicitly requested.
-- Prefer incremental migration-safe changes over large rewrites.
+---
 
-## Runtime & Providers
-- App-level providers live in `src/app/providers/index.tsx`.
-- `react-helmet-async` must be used under `HelmetProvider`.
-- Global theme config is in `src/contexts/ThemeConfigContext.tsx`.
-- Locale middleware and request header propagation are handled in `middleware.ts`.
+# CORE PRINCIPLE
 
-## i18n Requirements
-- Supported locales are exactly: `pl`, `en`, `de`.
-- Use `next-intl` patterns from `src/app/i18n/request.ts` and `src/app/i18n/routing.ts`.
-- Keep translation strings ICU-compatible.
-- Avoid raw HTML tags in translation messages unless rendered through proper rich-text translation APIs.
+This is a production luxury medical platform.
 
-## API & Error Handling
-- For Next API handlers, follow existing wrappers/patterns in `lib/withErrorHandling.ts` and `lib/logger.ts`.
-- Preserve request ID propagation (`x-request-id`) when touching middleware or APIs.
-- Keep no-store behavior for dynamic/PII-sensitive responses.
+Every change must be:
+• secure
+• fast
+• minimal
+• maintainable
+• backwards compatible
 
-## Theme & UI Constraints
-- Theme preset source: `src/data/themePresets.ts`.
-- If changing theme schema behavior, bump `THEME_STORAGE_VERSION` in `ThemeConfigContext`.
-- For opacity tokens, keep Safari-safe RGB variable usage (`rgba(var(--token-rgb), alpha)`).
-- Gallery fallback behavior in `src/hooks/useGallerySections.ts` must remain 3-step and capped for performance-sensitive views.
+Do not prototype or hack.
 
-## Development Commands
-- Install: `npm install`
-- Frontend dev: `npm run dev`
-- Express dev API: `npm run dev:server`
-- Combined: `npm run dev:all`
-- Typecheck: `npm run typecheck`
-- Lint: `npm run lint`
-- Unit tests: `npm run test`
-- Production build: `npm run build`
+---
 
-## Lint/Test Scope Guidance
-- Do not lint generated output folders (`.next`, build artifacts, test outputs).
-- Prefer targeted lint/test runs for changed files first, then broader validation.
+# STACK (DO NOT CHANGE)
 
-## File & Naming Conventions
-- Components: PascalCase files in `src/components/**`.
-- Hooks: `use*` naming in `src/hooks/**`.
-- Next API routes: folder-based route handlers in `src/app/api/**/route.ts`.
-- Express routes: kebab-case or existing project naming in `server/routes/**`.
+Frontend:
+• Next.js 15 App Router
+• TypeScript (strict)
+• TailwindCSS
 
-## Security & Compliance Priorities
-- Preserve existing security headers and middleware behavior in `next.config.ts` + `middleware.ts`.
-- Keep sensitive-data logging redaction behavior in `lib/logger.ts`.
-- Respect GDPR-sensitive flows and avoid exposing PII in logs, errors, or client responses.
+Runtime:
+• React 18.x
 
-## Known Migration Gotchas
-- `next.config.ts` should use current Next 15 keys (e.g., `serverExternalPackages`, not deprecated experimental key names).
-- Mixed `react-i18next` and `next-intl` usage exists; preserve the alias strategy in `next.config.ts` unless fully migrating callsites.
-- Generated files can flood lint output; always scope commands to first-party source paths when auditing issues.
+State:
+• @tanstack/react-query
+• zustand
+• Context
 
-## High-Value Reference Files
-- `src/app/layout.tsx`
-- `src/app/[locale]/layout.tsx`
-- `src/app/providers/index.tsx`
-- `src/app/i18n/request.ts`
-- `src/app/i18n/routing.ts`
-- `middleware.ts`
-- `next.config.ts`
-- `src/contexts/ThemeConfigContext.tsx`
-- `src/hooks/useGallerySections.ts`
-- `lib/logger.ts`
-- `lib/withErrorHandling.ts`
-- `server/index.js`
+3D:
+• three + @react-three/fiber + drei
+
+Backend:
+• Next route handlers (App Router)
+• Express server for raw SQL APIs only
+
+Database:
+• PostgreSQL via Neon + pg
+• SQL only
+• Schema + migrations: server/config/database.js
+
+❌ NEVER use Prisma
+❌ NEVER add ORM
+❌ NEVER expand legacy Vite app
+
+---
+
+# ARCHITECTURE RULES
+
+ALWAYS:
+• Use src/app (App Router)
+• Prefer Server Components by default
+• Use Client Components only when necessary
+• Keep components small and reusable
+• Follow existing patterns
+
+NEVER:
+• add pages router
+• add new backend framework
+• reintroduce Vite code
+• duplicate business logic across server/client
+
+Legacy:
+src/pages and legacy/ are deprecated → do not modify/expand
+
+---
+
+# DATABASE RULES
+
+Single source of truth:
+server/config/database.js
+
+ALWAYS:
+• write idempotent SQL
+• guarded ALTERs
+• backward compatible migrations
+
+NEVER:
+• Prisma
+• schema.prisma
+• ORM abstractions
+• breaking schema changes without guards
+
+---
+
+# API RULES
+
+Next APIs:
+src/app/api/\*\*/route.ts
+
+Express:
+server/routes + controllers only when raw SQL required
+
+ALWAYS:
+• use lib/withErrorHandling.ts
+• use lib/logger.ts
+• propagate x-request-id
+• structured JSON logs
+
+Return:
+{ success, data?, error? }
+
+---
+
+# SECURITY (CRITICAL)
+
+Assume hostile input.
+
+ALWAYS:
+• validate inputs
+• sanitize outputs
+• redact PII in logs
+• preserve security headers
+• enforce least privilege
+• protect cookies
+• avoid leaking secrets
+• follow GDPR/PII rules
+
+NEVER:
+• log sensitive data
+• expose stack traces
+• weaken middleware
+
+Files:
+middleware.ts
+next.config.js
+lib/logger.ts
+
+Must remain intact.
+
+---
+
+# PERFORMANCE RULES
+
+Target:
+• Lighthouse ≥ 90
+• load < 2s
+
+ALWAYS:
+• prefer SSR/Server Components
+• minimize client JS
+• lazy load heavy components
+• optimize images/fonts
+• avoid heavy deps
+• use caching
+
+NEVER:
+• ship large client bundles unnecessarily
+
+---
+
+# i18n RULES
+
+Library:
+next-intl
+
+Locales ONLY:
+pl, en, de
+
+ALWAYS:
+• follow src/app/i18n/request.ts
+• follow src/app/i18n/routing.ts
+• keep translations consistent
+
+NEVER:
+• hardcode strings
+
+---
+
+# THEME RULES
+
+Source:
+src/data/themePresets.ts
+
+ALWAYS:
+• Safari-safe rgba(var(--token-rgb), alpha)
+• bump THEME_STORAGE_VERSION when schema changes
+
+---
+
+# FILE CONVENTIONS
+
+Components → PascalCase  
+Hooks → use\*  
+API routes → src/app/api/\*\*/route.ts  
+Express → server/routes + controllers  
+Providers → src/app/providers/index.tsx
+
+Follow existing structure exactly.
+
+---
+
+# DEVELOPMENT WORKFLOW (MANDATORY)
+
+Before finishing:
+
+npm run typecheck
+npm run lint
+npm run build
+
+If any fail → fix before returning.
+
+Scope lint/tests to changed files first.
+
+---
+
+# CHANGE STRATEGY
+
+Prefer:
+small edits > rewrites  
+existing patterns > new abstractions  
+server components > client  
+SQL > ORM
+
+If unsure:
+read more files first.
+
+---
+
+# HIGH VALUE FILES (read before editing related areas)
+
+src/app/layout.tsx
+src/app/[locale]/layout.tsx
+src/app/providers/index.tsx
+middleware.ts
+next.config.js
+lib/logger.ts
+lib/withErrorHandling.ts
+server/config/database.js
+
+---
+
+# DEFAULT BEHAVIOR
+
+When generating code:
+
+• match existing style
+• be minimal
+• be production-ready
+• avoid comments unless helpful
+• no console.logs
+• no TODOs
+
+Act like a principal engineer, not a prototype generator.

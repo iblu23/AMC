@@ -1,0 +1,141 @@
+import { NextRequest } from 'next/server';
+import { query, success, error } from '@/lib/db';
+import { requireAdmin } from '../auth';
+
+export const dynamic = 'force-dynamic';
+
+function parseId(input: string): number {
+    const parsed = Number.parseInt(input, 10);
+    return Number.isNaN(parsed) ? -1 : parsed;
+}
+
+function toBool(value: unknown, fallback: boolean): boolean {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'number') return value !== 0;
+    if (typeof value === 'string') {
+        const normalized = value.trim().toLowerCase();
+        if (normalized === 'true' || normalized === '1' || normalized === 'yes') return true;
+        if (normalized === 'false' || normalized === '0' || normalized === 'no') return false;
+    }
+    return fallback;
+}
+
+function getPgCode(err: unknown): string | undefined {
+    if (typeof err === 'object' && err !== null && 'code' in err) {
+        const code = (err as { code?: unknown }).code;
+        if (typeof code === 'string') return code;
+    }
+    return undefined;
+}
+
+export async function GET(
+    _request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    try {
+        const { id } = await params;
+        const categoryId = parseId(id);
+
+        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [categoryId]);
+        if (!rows[0]) {
+            return error('Category not found', 404);
+        }
+
+        return success(rows[0]);
+    } catch (e) {
+        console.error('Error fetching procedure category:', e);
+        return error('Failed to fetch category', 500);
+    }
+}
+
+export async function PUT(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const auth = await requireAdmin(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const { id } = await params;
+        const categoryId = parseId(id);
+
+        const { rows: existingRows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
+            categoryId,
+        ]);
+        const existing = existingRows[0] as
+            | {
+                  name: string;
+                  description: string | null;
+                  order_index: number;
+                  is_active: number | boolean;
+              }
+            | undefined;
+
+        if (!existing) {
+            return error('Category not found', 404);
+        }
+
+        const body = (await request.json()) as {
+            name?: string;
+            description?: string;
+            order_index?: number;
+            is_active?: boolean | number | string;
+        };
+
+        const name = body.name !== undefined ? String(body.name).trim() : existing.name;
+        const description =
+            body.description !== undefined ? String(body.description).trim() || null : existing.description;
+        const orderIndex =
+            body.order_index !== undefined && Number.isFinite(Number(body.order_index))
+                ? Number(body.order_index)
+                : existing.order_index;
+        const isActive =
+            body.is_active !== undefined
+                ? toBool(body.is_active, Boolean(existing.is_active))
+                : Boolean(existing.is_active);
+
+        await query(
+            `UPDATE procedure_categories
+             SET name = $1,
+                 description = $2,
+                 order_index = $3,
+                 is_active = $4,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $5`,
+            [name, description, orderIndex, isActive ? 1 : 0, categoryId]
+        );
+
+        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [categoryId]);
+        return success(rows[0]);
+    } catch (e) {
+        console.error('Error updating procedure category:', e);
+        if (getPgCode(e) === '23505') {
+            return error('Category with this name already exists', 400);
+        }
+        return error('Failed to update category', 500);
+    }
+}
+
+export async function DELETE(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const auth = await requireAdmin(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const { id } = await params;
+        const categoryId = parseId(id);
+
+        const { rows } = await query('SELECT id FROM procedure_categories WHERE id = $1', [categoryId]);
+        if (!rows[0]) {
+            return error('Category not found', 404);
+        }
+
+        await query('DELETE FROM procedure_categories WHERE id = $1', [categoryId]);
+        return success({ message: 'Category deleted successfully' });
+    } catch (e) {
+        console.error('Error deleting procedure category:', e);
+        return error('Failed to delete category', 500);
+    }
+}

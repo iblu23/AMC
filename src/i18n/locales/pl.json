@@ -19,7 +19,8 @@
         "discoverClinic": "Odkryj Klinikę",
         "readMore": "Czytaj więcej",
         "seeMore": "Zobacz więcej",
-        "close": "Zamknij"
+        "close": "Zamknij",
+        "retry": "Spróbuj ponownie"
     },
     "hero": {
         "tagline": "Twoje Zdrowie i Piękno",
@@ -266,11 +267,14 @@
         "learnMore": "Dowiedz się więcej"
     },
     "testimonials": {
-        "title": "Rekomendacje <span class=\"text-gradient\">pacjentów</span>",
+        "title": "Rekomendacje pacjentów",
         "description": "Autentyczne opinie ZnanyLekarz opisujące profesjonalizm, jakość opieki i satysfakcję pacjentów.",
         "ratingLabel": "5,0 / 5,0",
         "reviewCount": "{count} opinii",
         "cta": "Zobacz wszystkie rekomendacje na ZnanyLekarz"
+    },
+    "errors": {
+        "loadFailed": "Nie udało się załadować danych. Spróbuj ponownie."
     },
     "pricing": {
         "title": "Cennik",

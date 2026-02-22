@@ -1,0 +1,17 @@
+export const SUPPORTED_LANGS = ['pl', 'en', 'de'] as const;
+export type SupportedLang = (typeof SUPPORTED_LANGS)[number];
+
+export const LANG_NAMES: Record<SupportedLang, string> = {
+    pl: 'Polish',
+    en: 'English',
+    de: 'German',
+};
+
+export const TRANSLATABLE_FIELDS: Record<string, string[]> = {
+    staff: ['name', 'title', 'specialization', 'bio'],
+    procedures: ['name', 'description', 'requirements', 'category', 'subcategory', 'price_text'],
+    news: ['title', 'excerpt', 'content'],
+    services: ['name', 'description', 'category'],
+    procedure_steps: ['title', 'instructions'],
+    gallery_sections: ['title', 'description'],
+};

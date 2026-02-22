@@ -17,6 +17,11 @@ build/
 
 # IDE
 .vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.windsurf/
+!.windsurf/settings.json
+!.windsurf/extensions.json
 .idea/
 *.swp
 *.swo

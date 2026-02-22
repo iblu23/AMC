@@ -1,0 +1,53 @@
+import { NextRequest } from 'next/server';
+import { query, success, error } from '@/lib/db';
+import jwt from 'jsonwebtoken';
+
+export const dynamic = 'force-dynamic';
+
+function verifyAdmin(header: string | null): boolean {
+    if (!header || !header.startsWith('Bearer ')) return false;
+    const secret = process.env.JWT_SECRET || (process.env.NODE_ENV !== 'production' ? 'dev-only-insecure-fallback-do-not-use-in-production' : null);
+    if (!secret) return false;
+    try {
+        const payload = jwt.verify(header.split(' ')[1], secret) as { role?: string };
+        return payload.role === 'admin' || payload.role === 'superadmin';
+    } catch {
+        return false;
+    }
+}
+
+export async function GET(request: NextRequest) {
+    if (!verifyAdmin(request.headers.get('authorization'))) {
+        return error('Unauthorized', 401);
+    }
+
+    try {
+        const page = Math.max(1, Number.parseInt(request.nextUrl.searchParams.get('page') || '1', 10));
+        const limit = Math.min(100, Math.max(1, Number.parseInt(request.nextUrl.searchParams.get('limit') || '50', 10)));
+        const offset = (page - 1) * limit;
+
+        const { rows } = await query(
+            'SELECT * FROM chatbot_conversations ORDER BY created_at DESC LIMIT $1 OFFSET $2',
+            [limit, offset]
+        );
+
+        return success(rows);
+    } catch (e) {
+        console.error('Error fetching chatbot conversations:', e);
+        return error('Failed to fetch conversations', 500);
+    }
+}
+
+export async function DELETE(request: NextRequest) {
+    if (!verifyAdmin(request.headers.get('authorization'))) {
+        return error('Unauthorized', 401);
+    }
+
+    try {
+        await query('DELETE FROM chatbot_conversations');
+        return success({ message: 'Conversations cleared' });
+    } catch (e) {
+        console.error('Error clearing conversations:', e);
+        return error('Failed to clear conversations', 500);
+    }
+}

@@ -1,4 +1,6 @@
-import { query, success } from '@/lib/db';
+import { NextRequest } from 'next/server';
+import { query, success, error } from '@/lib/db';
+import { requireImagesManage } from '../../gallery-sections/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +19,37 @@ export async function GET() {
         return success(null);
     } catch (e) {
         console.error('Error fetching font settings:', e);
-        // Non-critical — return null so frontend uses defaults
         return success(null);
+    }
+}
+
+export async function PUT(request: NextRequest) {
+    const auth = await requireImagesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const body = await request.json();
+        const configJson = JSON.stringify(body);
+
+        const { rows: existingRows } = await query(
+            "SELECT id FROM site_settings WHERE setting_key = 'font_config'"
+        );
+
+        if (existingRows[0]) {
+            await query(
+                "UPDATE site_settings SET setting_value = $1 WHERE setting_key = 'font_config'",
+                [configJson]
+            );
+        } else {
+            await query(
+                "INSERT INTO site_settings (setting_key, setting_value) VALUES ('font_config', $1)",
+                [configJson]
+            );
+        }
+
+        return success(body);
+    } catch (e) {
+        console.error('Error updating font settings:', e);
+        return error('Failed to update font settings', 500);
     }
 }

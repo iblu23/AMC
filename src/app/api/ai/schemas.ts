@@ -1,0 +1,76 @@
+export type FieldSpec = { type: 'string' | 'number'; description: string };
+export type FormSchema = {
+    fields: Record<string, FieldSpec>;
+    example: Record<string, string | number>;
+};
+
+export const FORM_SCHEMAS: Record<string, FormSchema> = {
+    staff: {
+        fields: {
+            name: { type: 'string', description: 'Full name (first and last)' },
+            title: { type: 'string', description: 'Professional title' },
+            specialization: { type: 'string', description: 'Medical specialization' },
+            bio: { type: 'string', description: 'Professional biography (2-3 sentences)' },
+            email: { type: 'string', description: 'Email address if mentioned' },
+            phone: { type: 'string', description: 'Phone number if mentioned' },
+        },
+        example: {
+            name: 'dr n. med. Artur Śliwiński',
+            title: 'Specjalista chirurgii plastycznej',
+            specialization: 'Chirurgia plastyczna, rekonstrukcyjna i estetyczna',
+            bio: 'Doświadczony chirurg plastyczny z ponad 15-letnim doświadczeniem...',
+            email: '',
+            phone: '',
+        },
+    },
+    procedure: {
+        fields: {
+            name: { type: 'string', description: 'Procedure name' },
+            category: { type: 'string', description: 'Procedure category' },
+            subcategory: { type: 'string', description: 'Procedure subcategory' },
+            description: { type: 'string', description: 'Detailed description' },
+            requirements: { type: 'string', description: 'Pre-procedure requirements' },
+            duration_minutes: { type: 'number', description: 'Estimated duration in minutes' },
+            price: { type: 'number', description: 'Price in PLN if mentioned' },
+            price_text: { type: 'string', description: 'Price text (e.g., od 5000 zł)' },
+        },
+        example: {
+            name: 'Plastyka powiek (Blepharoplastyka)',
+            category: 'Chirurgia Plastyczna',
+            subcategory: 'Twarz',
+            description: 'Zabieg chirurgiczny mający na celu korektę opadających powiek...',
+            requirements: 'Konsultacja wstępna, badania krwi',
+            duration_minutes: 90,
+            price: 5000,
+            price_text: 'od 5 000 zł',
+        },
+    },
+    news: {
+        fields: {
+            title: { type: 'string', description: 'Article title' },
+            excerpt: { type: 'string', description: 'Short excerpt (1-2 sentences)' },
+            content: { type: 'string', description: 'Full article content' },
+        },
+        example: {
+            title: 'Nowe techniki w chirurgii plastycznej twarzy',
+            excerpt: 'Poznaj najnowsze metody odmładzania twarzy stosowane w AMC.',
+            content: 'Art Medical Center wprowadza innowacyjne techniki...',
+        },
+    },
+    service: {
+        fields: {
+            name: { type: 'string', description: 'Service name' },
+            description: { type: 'string', description: 'Service description' },
+            category: { type: 'string', description: 'Service category' },
+            duration_minutes: { type: 'number', description: 'Duration in minutes' },
+            price: { type: 'number', description: 'Price in PLN' },
+        },
+        example: {
+            name: 'Konsultacja chirurgiczna',
+            description: 'Indywidualna konsultacja z chirurgiem plastycznym...',
+            category: 'Konsultacje',
+            duration_minutes: 30,
+            price: 300,
+        },
+    },
+};

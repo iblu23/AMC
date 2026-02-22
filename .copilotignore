@@ -1,0 +1,61 @@
+# =============================================================
+# GitHub Copilot ignore — reduces context noise
+# Format: same as .gitignore
+# =============================================================
+
+# ── Legacy Vite build output ─────────────────────────────────
+dist/
+
+# ── Deprecated legacy Vite app ───────────────────────────────
+legacy/
+
+# ── Root-level media/asset folders (not source code) ─────────
+icons/
+partners/
+
+# ── Public static assets (binary, never useful as context) ───
+public/Gallery/
+public/fonts/
+public/media/
+public/uploads/
+public/news/
+public/icons/
+public/images/
+public/portrait rotation images/
+
+# ── Source font binaries ──────────────────────────────────────
+src/fonts/
+
+# ── Deprecated React Router pages (replaced by src/app/[locale]) ──
+# 29 legacy pages: Home.tsx, Booking.tsx, Staff.tsx, etc.
+src/pages/
+
+# ── Large data-only JSON (translation messages + seed content) ──
+# 3 × ~630-key locale files; active i18n config lives in src/app/i18n/
+src/i18n/locales/
+server/data/content-seed.json
+
+# ── Test/CI artifacts ─────────────────────────────────────────
+test-results/
+playwright-report/
+coverage/
+
+# ── Generated / lockfiles ────────────────────────────────────
+package-lock.json
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# ── Internal tooling logs ────────────────────────────────────
+.syncause/
+
+# ── Binary media everywhere (fonts, images, video, compressed) ──
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.avif
+*.webp
+*.mp4
+*.webm
+*.br
+*.gz

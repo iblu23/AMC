@@ -1,7 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import AdminDashboard from '@/pages/admin/AdminDashboard';
-
-export default function AdminDashboardPage() {
-    return <AdminDashboard />;
+export default async function AdminDashboardPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    redirect(`/${locale}/admin`);
 }

@@ -1,0 +1,107 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { query } from '@/lib/db';
+import { requireSettingsAdmin } from '../auth';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
+    try {
+        const { rows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
+        if (!rows[0]) {
+            return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
+        }
+        return NextResponse.json({ success: true, data: rows[0] });
+    } catch (error) {
+        console.error('Error fetching specialty:', error);
+        return NextResponse.json({ success: false, error: 'Failed to fetch specialty' }, { status: 500 });
+    }
+}
+
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+    const auth = await requireSettingsAdmin(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const { rows: existingRows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
+        const existing = existingRows[0];
+        if (!existing) {
+            return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
+        }
+
+        const contentType = request.headers.get('content-type') ?? '';
+        const isFormData = contentType.includes('multipart/form-data');
+
+        let labelKey = existing.label_key;
+        let orderIndex = existing.order_index;
+        let isActive = existing.is_active;
+        let panelImageUrl = existing.panel_image_url;
+        let imageUrl = existing.image_url;
+
+        if (isFormData) {
+            const form = await request.formData();
+            const incomingLabelKey = form.get('label_key');
+            const incomingOrderIndex = form.get('order_index');
+            const incomingIsActive = form.get('is_active');
+            const incomingPanelImageUrl = form.get('panel_image_url');
+            const incomingImageUrl = form.get('image_url');
+
+            if (incomingLabelKey !== null) labelKey = String(incomingLabelKey);
+            if (incomingOrderIndex !== null) orderIndex = Number.parseInt(String(incomingOrderIndex), 10) || 0;
+            if (incomingIsActive !== null) isActive = String(incomingIsActive) === '0' ? 0 : 1;
+            if (incomingPanelImageUrl !== null) panelImageUrl = String(incomingPanelImageUrl);
+            if (incomingImageUrl !== null) imageUrl = String(incomingImageUrl);
+
+            const uploadedImage = form.get('image');
+            if (uploadedImage instanceof File && uploadedImage.size > 0) {
+                return NextResponse.json(
+                    { success: false, error: 'Direct specialty image upload not migrated yet. Upload image first and pass image_url.' },
+                    { status: 501 }
+                );
+            }
+        } else {
+            const body = (await request.json()) as {
+                label_key?: string;
+                order_index?: number;
+                is_active?: boolean | number;
+                panel_image_url?: string;
+                image_url?: string;
+            };
+
+            if (body.label_key !== undefined) labelKey = body.label_key;
+            if (body.order_index !== undefined) orderIndex = body.order_index;
+            if (body.is_active !== undefined) isActive = body.is_active === false || body.is_active === 0 ? 0 : 1;
+            if (body.panel_image_url !== undefined) panelImageUrl = body.panel_image_url;
+            if (body.image_url !== undefined) imageUrl = body.image_url;
+        }
+
+        await query(
+            `UPDATE specialties SET label_key = $1, image_url = $2, order_index = $3, is_active = $4, panel_image_url = $5, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $6`,
+            [labelKey, imageUrl, orderIndex, isActive, panelImageUrl, params.id]
+        );
+
+        const { rows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
+        return NextResponse.json({ success: true, data: rows[0] });
+    } catch (error) {
+        console.error('Error updating specialty:', error);
+        return NextResponse.json({ success: false, error: 'Failed to update specialty' }, { status: 500 });
+    }
+}
+
+export async function DELETE(request: NextRequest, { params }: { params: { id: string } }) {
+    const auth = await requireSettingsAdmin(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const { rows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
+        if (!rows[0]) {
+            return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
+        }
+
+        await query('DELETE FROM specialties WHERE id = $1', [params.id]);
+        return NextResponse.json({ success: true, message: 'Specialty deleted successfully' });
+    } catch (error) {
+        console.error('Error deleting specialty:', error);
+        return NextResponse.json({ success: false, error: 'Failed to delete specialty' }, { status: 500 });
+    }
+}

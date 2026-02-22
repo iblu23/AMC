@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text3D, Center, MeshTransmissionMaterial } from '@react-three/drei';
+import helvetiker from 'three/examples/fonts/helvetiker_regular.typeface.json';
 
 export function AnimatedLogo3D({ text = 'AMC', color = '#4f46e5' }) {
     const groupRef = useRef();
@@ -16,7 +17,7 @@ export function AnimatedLogo3D({ text = 'AMC', color = '#4f46e5' }) {
         <group ref={groupRef}>
             <Center>
                 <Text3D
-                    font="/fonts/helvetiker_regular.typeface.json"
+                    font={helvetiker}
                     size={1.5}
                     height={0.3}
                     curveSegments={12}

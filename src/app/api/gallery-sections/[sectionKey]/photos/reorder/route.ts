@@ -1,0 +1,39 @@
+import { NextRequest } from 'next/server';
+import { query, success, error } from '@/lib/db';
+import { requireImagesManage } from '../../../auth';
+
+export const dynamic = 'force-dynamic';
+
+export async function PATCH(
+    request: NextRequest,
+    { params }: { params: Promise<{ sectionKey: string }> }
+) {
+    const auth = await requireImagesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const { sectionKey } = await params;
+        const body = (await request.json()) as { photo_ids?: number[] };
+
+        if (!Array.isArray(body.photo_ids)) {
+            return error('photo_ids must be an array', 400);
+        }
+
+        for (let index = 0; index < body.photo_ids.length; index++) {
+            await query(
+                'UPDATE gallery_section_photos SET order_index = $1 WHERE id = $2 AND section_key = $3',
+                [index, body.photo_ids[index], sectionKey]
+            );
+        }
+
+        const { rows: photos } = await query(
+            'SELECT * FROM gallery_section_photos WHERE section_key = $1 ORDER BY order_index ASC',
+            [sectionKey]
+        );
+
+        return success(photos);
+    } catch (e) {
+        console.error('Error reordering section photos:', e);
+        return error('Failed to reorder section photos', 500);
+    }
+}

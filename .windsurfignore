@@ -1,0 +1,67 @@
+# Windsurf IDE ignore — mirrors .copilotignore to reduce context noise
+
+# Legacy build output
+
+dist/
+
+# Deprecated legacy app
+
+legacy/
+
+# Root-level media/asset folders
+
+icons/
+partners/
+
+# Public static assets
+
+public/Gallery/
+public/fonts/
+public/media/
+public/uploads/
+public/news/
+public/icons/
+public/images/
+public/portrait rotation images/
+
+# Source font binaries
+
+src/fonts/
+
+# Deprecated React Router pages
+
+src/pages/
+
+# Large data-only JSON
+
+src/i18n/locales/
+server/data/content-seed.json
+
+# Test/CI artifacts
+
+test-results/
+playwright-report/
+coverage/
+
+# Generated / lockfiles
+
+package-lock.json
+tsconfig.tsbuildinfo
+next-env.d.ts
+
+# Internal tooling logs
+
+.syncause/
+
+# Binary media
+
+_.ttf
+_.otf
+_.woff
+_.woff2
+_.avif
+_.webp
+_.mp4
+_.webm
+_.br
+_.gz

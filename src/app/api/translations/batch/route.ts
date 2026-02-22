@@ -1,0 +1,61 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { query } from '@/lib/db';
+
+export const dynamic = 'force-dynamic';
+
+const SUPPORTED_LANGS = ['pl', 'en', 'de'];
+
+type BatchEntity = { entity_type: string; entity_id: number };
+
+export async function POST(request: NextRequest) {
+    try {
+        const body = (await request.json()) as { entities?: BatchEntity[]; lang?: string };
+        const entities = body.entities ?? [];
+        const lang = body.lang;
+
+        if (!Array.isArray(entities) || entities.length === 0) {
+            return NextResponse.json({ success: false, error: 'entities array is required' }, { status: 400 });
+        }
+
+        if (!lang || !SUPPORTED_LANGS.includes(lang)) {
+            return NextResponse.json(
+                { success: false, error: 'Valid lang is required (pl, en, de)' },
+                { status: 400 }
+            );
+        }
+
+        const conditions = entities.map(
+            (_e, i) => `(entity_type = $${i * 2 + 1} AND entity_id = $${i * 2 + 2})`
+        );
+        const params: (string | number)[] = entities.flatMap((e) => [e.entity_type, e.entity_id]);
+        const langParamIdx = params.length + 1;
+        params.push(lang);
+
+        const { rows } = await query<{
+            entity_type: string;
+            entity_id: number;
+            field_name: string;
+            value: string;
+        }>(
+            `SELECT entity_type, entity_id, field_name, value
+             FROM content_translations
+             WHERE (${conditions.join(' OR ')}) AND lang = $${langParamIdx}`,
+            params
+        );
+
+        const result: Record<string, Record<string, string>> = {};
+        for (const row of rows) {
+            const key = `${row.entity_type}:${row.entity_id}`;
+            if (!result[key]) result[key] = {};
+            result[key][row.field_name] = row.value;
+        }
+
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        console.error('Error fetching batch translations:', error);
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch batch translations' },
+            { status: 500 }
+        );
+    }
+}
