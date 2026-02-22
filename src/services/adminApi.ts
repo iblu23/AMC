@@ -569,11 +569,39 @@ class AdminApiService {
                 }
 
                 const errorMessage = parsed?.error || parsed?.message || 'Upload failed';
-                reject(new Error(`${xhr.status} ${errorMessage}`));
+                reject(new Error(this.formatUploadError(xhr.status, errorMessage, endpoint)));
             };
 
             xhr.send(formData);
         });
+    }
+
+    private formatUploadError(status: number, errorMessage: string, endpoint?: string): string {
+        const normalized = errorMessage.toLowerCase();
+        const normalizedEndpoint = (endpoint || '').toLowerCase();
+
+        if (
+            status === 500 &&
+            normalizedEndpoint.includes('/gallery-sections/') &&
+            normalizedEndpoint.includes('/photos')
+        ) {
+            return '500 Uploading section photos failed during server-side processing. Please try again with smaller JPG/PNG/WebP files. If the issue persists, contact support and include the upload time and filename.';
+        }
+
+        if (status === 503 && normalized.includes('cloud image storage is not configured')) {
+            return '503 Image uploads are temporarily unavailable. Cloud storage is not configured. Please contact support and ask them to set R2 storage variables.';
+        }
+
+        if (
+            status === 500 &&
+            (normalized.includes('failed to process image upload') ||
+                normalized.includes('failed to process image uploads') ||
+                normalized.includes('failed to upload section photos'))
+        ) {
+            return '500 Image upload failed during server-side processing. Please try again with a smaller JPG/PNG/WebP file. If the issue persists, contact support and include the upload time and filename.';
+        }
+
+        return `${status} ${errorMessage}`;
     }
 
     // Auth
