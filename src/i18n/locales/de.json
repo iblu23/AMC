@@ -59,6 +59,7 @@
                 "highlight": "Empfohlen"
             },
             "subtitle": "Entdecken Sie unsere beliebtesten Behandlungen, denen Patienten vertrauen und die für spektakuläre Ergebnisse bekannt sind.",
+            "defaultDescription": "Erfahren Sie mehr über den Eingriff und die zu erwartenden Ergebnisse.",
             "procedures": {
                 "augmentation": {
                     "title": "Brustvergrößerung",
@@ -102,7 +103,10 @@
         "breadcrumb": "Brotkrumen-Navigation",
         "loadingImage": "Bild wird geladen",
         "imageLoadFailed": "Bild konnte nicht geladen werden",
-        "imageUnavailable": "Bild nicht verfügbar"
+        "imageUnavailable": "Bild nicht verfügbar",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "slide": "Folie {index}"
     },
     "chatbot": {
         "title": "AMC Assistent",
@@ -270,6 +274,7 @@
     "pricing": {
         "title": "Behandlung",
         "titleHighlight": "Preisliste",
+        "subtitle": "Entdecken Sie unser Leistungsspektrum und die voraussichtlichen Behandlungskosten.",
         "disclaimer": "Die Preise sind Richtwerte und können sich nach der Beratung ändern.",
         "downloadButton": "Vollständige Preisliste als PDF laden",
         "categories": {
@@ -349,7 +354,9 @@
                 "emailInvalid": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
                 "subjectRequired": "Betreff ist erforderlich",
                 "messageRequired": "Nachricht ist erforderlich",
-                "messageTooShort": "Nachricht muss mindestens 10 Zeichen lang sein"
+                "messageTooShort": "Nachricht muss mindestens 10 Zeichen lang sein",
+                "captchaRequired": "Bitte bestätigen Sie das CAPTCHA",
+                "rateLimitExceeded": "Nachrichtenlimit erreicht. Bitte versuchen Sie es in Kürze erneut."
             }
         }
     },
@@ -357,7 +364,8 @@
         "title": "Aktuelles",
         "seeAll": "Alle sehen",
         "readMore": "Weiterlesen",
-        "pageTitle": "Neueste <span class=\"text-gradient\">Nachrichten</span>",
+        "noArticles": "Keine Artikel verfügbar",
+        "pageTitle": "Neueste Nachrichten",
         "pageSubtitle": "Bleiben Sie auf dem Laufenden über Veranstaltungen, Konferenzen und Innovationen im Art Medical Center.",
         "items": {
             "item1": {
@@ -419,7 +427,7 @@
         }
     },
     "proceduresDetailed": {
-        "title": "Ein<span class=\"text-gradient\">griffe</span>",
+        "title": "Eingriffe",
         "subtitle": "Detaillierte Beschreibungen medizinischer Eingriffe werden präsentiert, um Verständnis, Sicherheit und informierte Patientenversorgung zu fördern.",
         "categories": {
             "plasticSurgery": {
@@ -564,10 +572,18 @@
             }
         }
     },
+    "procedures": {
+        "chooseCategory": "Kategorie auswählen",
+        "chooseCategoryDesc": "Entdecken Sie verfügbare Eingriffe in der gewählten Kategorie.",
+        "details": "Details",
+        "procedure": "Eingriff",
+        "procedures": "Eingriffe"
+    },
     "staff": {
         "title": "Unser",
         "titleHighlight": "Team",
         "subtitle": "Lernen Sie unsere Experten kennen, für die Arbeit Leidenschaft ist und Patientensicherheit den höchsten Wert darstellt.",
+        "viewCertifications": "Zertifikate ansehen",
         "member": {
             "name": "AMC Spezialist",
             "role": "AMC Experte",
@@ -597,13 +613,7 @@
             "available": "Verfügbar",
             "selectPrompt": "Wählen Sie einen Termin zum Fortfahren",
             "continue": "Weiter",
-            "weekdays": [
-                "Mo",
-                "Di",
-                "Mi",
-                "Do",
-                "Fr"
-            ],
+            "weekdays": ["Mo", "Di", "Mi", "Do", "Fr"],
             "changeSpecialist": "Spezialisten ändern",
             "noAvailableDates": "Keine verfügbaren Termine für den ausgewählten Tag"
         },

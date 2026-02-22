@@ -76,7 +76,7 @@ const nextConfig: NextConfig = {
 
     serverExternalPackages: ['dompurify', 'ws'],
 
-    webpack(config, { isServer }) {
+    webpack(config, { isServer, nextRuntime }) {
         config.externals = config.externals || [];
 
         if (isServer) {
@@ -84,7 +84,9 @@ const nextConfig: NextConfig = {
             config.externals.push('dompurify');
             // Externalize @opentelemetry packages — they are Node-native and must
             // not be bundled into webpack vendor-chunks.
-            config.externals.push(/^@opentelemetry\//);
+            if (nextRuntime !== 'edge') {
+                config.externals.push(/^@opentelemetry\//);
+            }
         }
 
         // Alias react-i18next to our next-intl compatibility wrapper

@@ -59,6 +59,7 @@
                 "highlight": "Polecamy"
             },
             "subtitle": "Poznaj nasze najbardziej popularne zabiegi, które cieszą się największym zaufaniem pacjentów i przynoszą spektakularne efekty.",
+            "defaultDescription": "Poznaj szczegóły zabiegu i możliwe efekty.",
             "procedures": {
                 "augmentation": {
                     "title": "Powiększanie Piersi",
@@ -105,6 +106,7 @@
         "imageUnavailable": "Obraz niedostępny",
         "previous": "Poprzednie",
         "next": "Następne",
+        "slide": "Slajd {index}",
         "previousImage": "Poprzednie zdjęcie",
         "nextImage": "Następne zdjęcie",
         "galleryViewer": "Podgląd galerii zdjęć",
@@ -279,6 +281,7 @@
     "pricing": {
         "title": "Cennik",
         "titleHighlight": "Zabiegów",
+        "subtitle": "Poznaj zakres zabiegów i orientacyjne koszty leczenia.",
         "disclaimer": "Podane ceny są orientacyjne i mogą ulec zmianie po konsultacji.",
         "downloadButton": "Pobierz Pełny Cennik PDF",
         "categories": {
@@ -358,7 +361,9 @@
                 "emailInvalid": "Proszę podać prawidłowy adres email",
                 "subjectRequired": "Temat jest wymagany",
                 "messageRequired": "Wiadomość jest wymagana",
-                "messageTooShort": "Wiadomość musi mieć co najmniej 10 znaków"
+                "messageTooShort": "Wiadomość musi mieć co najmniej 10 znaków",
+                "captchaRequired": "Proszę potwierdzić CAPTCHA",
+                "rateLimitExceeded": "Przekroczono limit wysyłania wiadomości. Spróbuj ponownie za chwilę."
             }
         }
     },
@@ -366,7 +371,8 @@
         "title": "Aktualności",
         "seeAll": "Zobacz wszystkie",
         "readMore": "Czytaj więcej",
-        "pageTitle": "Najnowsze <span class=\"text-gradient\">Aktualności</span>",
+        "noArticles": "Brak artykułów",
+        "pageTitle": "Najnowsze Aktualności",
         "pageSubtitle": "Bądź na bieżąco z wydarzeniami, konferencjami i innowacjami w Art Medical Center.",
         "items": {
             "item1": {
@@ -428,7 +434,7 @@
         }
     },
     "proceduresDetailed": {
-        "title": "Zab<span class=\"text-gradient\">iegi</span>",
+        "title": "Zabiegi",
         "subtitle": "Szczegółowe opisy zabiegów medycznych przedstawione w celu promowania zrozumienia, bezpieczeństwa i świadomej opieki nad pacjentem.",
         "categories": {
             "plasticSurgery": {
@@ -573,10 +579,18 @@
             }
         }
     },
+    "procedures": {
+        "chooseCategory": "Wybierz kategorię",
+        "chooseCategoryDesc": "Poznaj dostępne zabiegi w wybranej kategorii.",
+        "details": "Szczegóły",
+        "procedure": "zabieg",
+        "procedures": "zabiegi"
+    },
     "staff": {
         "title": "Nasz",
         "titleHighlight": "Zespół",
         "subtitle": "Poznaj naszych ekspertów, dla których praca jest pasją, a bezpieczeństwo pacjenta najwyższą wartością.",
+        "viewCertifications": "Zobacz certyfikaty",
         "member": {
             "name": "Specjalista AMC",
             "role": "Ekspert AMC",
@@ -606,13 +620,7 @@
             "available": "Dostępne",
             "selectPrompt": "Wybierz termin aby kontynuować",
             "continue": "Kontynuuj",
-            "weekdays": [
-                "Pon",
-                "Wt",
-                "Śr",
-                "Czw",
-                "Pt"
-            ],
+            "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt"],
             "changeSpecialist": "Zmień specjalistę",
             "noAvailableDates": "Brak dostępnych terminów dla wybranej daty"
         },

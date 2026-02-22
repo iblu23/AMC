@@ -227,58 +227,62 @@ const Services = memo(() => {
             data-bp="services"
             className="pt-20 pb-4 overflow-hidden bg-transparent"
         >
-            <GlassPanel className="max-w-[1200px] mx-auto mb-14" showDecorations={true} hoverScale={1.01} hoverY={-2}>
+            <GlassPanel
+                className="max-w-[1200px] mx-auto mb-14"
+                showDecorations={true}
+                hoverScale={1.01}
+                hoverY={-2}
+            >
                 <div className="relative z-10 flex flex-col items-center justify-center w-full">
                     <div className="space-y-8 relative w-full">
-                                        {/* Top decorative line */}
-                                        <motion.div
-                                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                                            initial={{ width: 0, opacity: 0 }}
-                                            whileInView={{ width: 96, opacity: 1 }}
-                                            viewport={{ once: true }}
-                                            transition={{ duration: 0.8, delay: 0.2 }}
-                                        />
+                        {/* Top decorative line */}
+                        <motion.div
+                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
+                            initial={{ width: 0, opacity: 0 }}
+                            whileInView={{ width: 96, opacity: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8, delay: 0.2 }}
+                        />
 
-                                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
-                                            {t('services.section.tag')}
-                                        </p>
-                                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                            <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                                {t('services.section.title')}{' '}
-                                                {t('services.section.titleHighlight')}
-                                            </span>
-                                        </h3>
+                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
+                            {t('services.section.tag')}
+                        </p>
+                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                            <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                {t('services.section.title')} {t('services.section.titleHighlight')}
+                            </span>
+                        </h3>
 
-                                        {/* Buttons */}
-                                        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-                                            <Link
-                                                href="/price-list"
-                                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
-                                            >
-                                                {t('services.section.priceListButton')}
-                                            </Link>
-                                            <Link
-                                                href="/gallery"
-                                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
-                                            >
-                                                {t('services.section.galleryButton')}
-                                            </Link>
-                                            <Link
-                                                href="/zabiegi"
-                                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
-                                            >
-                                                {t('services.section.allButton')}
-                                            </Link>
-                                        </div>
+                        {/* Buttons */}
+                        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                            <Link
+                                href="/cennik"
+                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                            >
+                                {t('services.section.priceListButton')}
+                            </Link>
+                            <Link
+                                href="/galeria"
+                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                            >
+                                {t('services.section.galleryButton')}
+                            </Link>
+                            <Link
+                                href="/zabiegi"
+                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                            >
+                                {t('services.section.allButton')}
+                            </Link>
+                        </div>
 
-                                        {/* Bottom decorative line */}
-                                        <motion.div
-                                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                                            initial={{ width: 0, opacity: 0 }}
-                                            whileInView={{ width: 96, opacity: 1 }}
-                                            viewport={{ once: true }}
-                                            transition={{ duration: 0.8, delay: 0.3 }}
-                                        />
+                        {/* Bottom decorative line */}
+                        <motion.div
+                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
+                            initial={{ width: 0, opacity: 0 }}
+                            whileInView={{ width: 96, opacity: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8, delay: 0.3 }}
+                        />
                     </div>
                 </div>
             </GlassPanel>
