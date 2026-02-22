@@ -114,7 +114,7 @@ export default function ImageManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -122,14 +122,14 @@ export default function ImageManager() {
     return (
         <div>
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Galeria zdjęć</h2>
+                <h2 className="text-2xl font-bold text-[#1A2332]">Galeria zdjęć</h2>
             </div>
 
             {/* Categories */}
             <div className="flex gap-2 mb-6 flex-wrap">
                 <button
                     onClick={() => setSelectedCategory(undefined)}
-                    className={`px-4 py-2 rounded-lg transition-colors ${!selectedCategory ? 'bg-purple-600 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+                    className={`px-4 py-2 rounded-lg transition-colors ${!selectedCategory ? 'bg-[#1D5394] text-white' : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'}`}
                 >
                     Wszystkie
                 </button>
@@ -137,7 +137,7 @@ export default function ImageManager() {
                     <button
                         key={cat.category}
                         onClick={() => setSelectedCategory(cat.category)}
-                        className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${selectedCategory === cat.category ? 'bg-purple-600 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
+                        className={`px-4 py-2 rounded-lg transition-colors flex items-center gap-2 ${selectedCategory === cat.category ? 'bg-[#1D5394] text-white' : 'bg-[#F0F4F8] hover:bg-[#E8ECF0] text-[#5A6A7E]'}`}
                     >
                         <FolderOpen size={16} />
                         {cat.category} ({cat.count})
@@ -153,22 +153,22 @@ export default function ImageManager() {
                 onDrop={handleDrop}
                 className={`border-2 border-dashed rounded-xl p-8 mb-6 text-center transition-colors ${
                     dragActive
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-300 hover:border-purple-400'
+                        ? 'border-[#1D5394] bg-[#EAF1FB]'
+                        : 'border-[#DDE2E8] hover:border-[#1D5394]'
                 }`}
             >
                 {uploading ? (
                     <div className="flex flex-col items-center gap-2">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
-                        <p className="text-gray-500">Przesyłanie...</p>
+                        <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
+                        <p className="text-[#5A6A7E]">Przesyłanie...</p>
                     </div>
                 ) : (
                     <>
-                        <Upload className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                        <p className="text-gray-600 mb-2">Przeciągnij i upuść zdjęcia tutaj</p>
-                        <p className="text-gray-400 text-sm mb-4">lub</p>
+                        <Upload className="mx-auto h-12 w-12 text-[#8FA0B4] mb-4" />
+                        <p className="text-[#5A6A7E] mb-2">Przeciągnij i upuść zdjęcia tutaj</p>
+                        <p className="text-[#8FA0B4] text-sm mb-4">lub</p>
                         <label className="inline-block">
-                            <span className="px-6 py-2 bg-purple-600 text-white rounded-lg cursor-pointer hover:bg-purple-700 transition-colors">
+                            <span className="px-6 py-2 bg-[#1D5394] text-white rounded-lg cursor-pointer hover:bg-[#174680] transition-colors">
                                 Wybierz pliki
                             </span>
                             <input
@@ -189,7 +189,7 @@ export default function ImageManager() {
                     <div
                         key={image.id}
                         onClick={() => setSelectedImage(image)}
-                        className="aspect-square rounded-lg overflow-hidden bg-gray-100 cursor-pointer hover:ring-2 hover:ring-purple-500 transition-all group relative"
+                        className="aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] cursor-pointer hover:ring-2 hover:ring-[#1D5394] transition-all group relative"
                     >
                         <img
                             src={getImageUrl(image.url)}
@@ -211,8 +211,8 @@ export default function ImageManager() {
                 ))}
 
                 {images.length === 0 && (
-                    <div className="col-span-full text-center py-12 text-gray-500">
-                        <ImageIcon className="mx-auto h-12 w-12 text-gray-300 mb-4" />
+                    <div className="col-span-full text-center py-12 text-[#5A6A7E]">
+                        <ImageIcon className="mx-auto h-12 w-12 text-[#8FA0B4] mb-4" />
                         <p>Brak zdjęć w tej kategorii</p>
                     </div>
                 )}
@@ -238,7 +238,7 @@ export default function ImageManager() {
                     >
                         <button
                             onClick={() => setSelectedImage(null)}
-                            className="absolute -top-12 right-0 text-white hover:text-gray-300"
+                            className="absolute -top-12 right-0 text-white hover:text-[#8FA0B4]"
                         >
                             <X size={24} />
                         </button>
@@ -249,7 +249,7 @@ export default function ImageManager() {
                         />
                         <div className="mt-4 text-white text-sm">
                             <p>{selectedImage.original_name}</p>
-                            <p className="text-gray-400">
+                            <p className="text-[#8FA0B4]">
                                 {selectedImage.width}x{selectedImage.height} •{' '}
                                 {Math.round(selectedImage.size / 1024)}KB
                             </p>

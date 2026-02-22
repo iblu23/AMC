@@ -45,8 +45,8 @@ export default function AccountSettings() {
 
     return (
         <div className="max-w-xl">
-            <h2 className="text-2xl font-bold text-gray-900 mb-1">Ustawienia konta</h2>
-            <p className="text-gray-500 mb-6">Zmień swoje hasło dostępu do panelu administracyjnego</p>
+            <h2 className="text-2xl font-bold text-[#1A2332] mb-1">Ustawienia konta</h2>
+            <p className="text-[#5A6A7E] mb-6">Zmień swoje hasło dostępu do panelu administracyjnego</p>
 
             {success && (
                 <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg flex items-center gap-3 text-green-700">
@@ -62,17 +62,17 @@ export default function AccountSettings() {
                 </div>
             )}
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border border-[#DDE2E8] p-6">
                 <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
-                        <Lock size={20} className="text-purple-600" />
+                    <div className="w-10 h-10 rounded-lg bg-[#EAF1FB] flex items-center justify-center">
+                        <Lock size={20} className="text-[#1D5394]" />
                     </div>
-                    <h3 className="text-lg font-semibold text-gray-900">Zmiana hasła</h3>
+                    <h3 className="text-lg font-semibold text-[#1A2332]">Zmiana hasła</h3>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                             Aktualne hasło
                         </label>
                         <input
@@ -80,13 +80,13 @@ export default function AccountSettings() {
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
                             required
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                            className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
                             placeholder="••••••••"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                             Nowe hasło
                         </label>
                         <input
@@ -95,13 +95,13 @@ export default function AccountSettings() {
                             onChange={(e) => setNewPassword(e.target.value)}
                             required
                             minLength={6}
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                            className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
                             placeholder="Min. 6 znaków"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                             Potwierdź nowe hasło
                         </label>
                         <input
@@ -109,7 +109,7 @@ export default function AccountSettings() {
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
                             required
-                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                            className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
                             placeholder="Powtórz nowe hasło"
                         />
                     </div>
@@ -117,7 +117,7 @@ export default function AccountSettings() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-3 px-4 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 focus:ring-4 focus:ring-purple-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full py-3 px-4 bg-[#1D5394] text-white font-medium rounded-lg hover:bg-[#174680] focus:ring-4 focus:ring-[#1D5394]/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {loading ? (
                             <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />

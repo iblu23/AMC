@@ -137,7 +137,7 @@ export default function ServiceManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -145,10 +145,10 @@ export default function ServiceManager() {
     return (
         <div>
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Zarządzanie usługami</h2>
+                <h2 className="text-2xl font-bold text-[#1A2332]">Zarządzanie usługami</h2>
                 <button
                     onClick={handleNew}
-                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
                 >
                     <Plus size={20} /> Dodaj usługę
                 </button>
@@ -157,12 +157,12 @@ export default function ServiceManager() {
             {/* Services by Category */}
             {Object.entries(groupedServices).map(([category, categoryServices]) => (
                 <div key={category} className="mb-8">
-                    <h3 className="text-lg font-semibold text-gray-700 mb-4">{category}</h3>
+                    <h3 className="text-lg font-semibold text-[#5A6A7E] mb-4">{category}</h3>
                     <div className="grid gap-4">
                         {categoryServices.map((service) => (
                             <div
                                 key={service.id}
-                                className="bg-white rounded-xl shadow-sm p-4 flex items-center gap-4"
+                                className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 flex items-center gap-4"
                             >
                                 <div className="w-20 h-20 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                     {service.image_url ? (
@@ -172,25 +172,25 @@ export default function ServiceManager() {
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-2xl font-bold">
+                                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-2xl font-bold">
                                             {service.name.charAt(0)}
                                         </div>
                                     )}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <h4 className="font-semibold text-gray-900">{service.name}</h4>
-                                    <p className="text-sm text-gray-500 line-clamp-1">
+                                    <h4 className="font-semibold text-[#1A2332]">{service.name}</h4>
+                                    <p className="text-sm text-[#5A6A7E] line-clamp-1">
                                         {service.description}
                                     </p>
                                     <div className="flex items-center gap-4 mt-2 text-sm">
-                                        <span className="flex items-center gap-1 text-gray-600">
+                                        <span className="flex items-center gap-1 text-[#5A6A7E]">
                                             <Clock size={14} /> {service.duration_minutes} min
                                         </span>
-                                        <span className="flex items-center gap-1 text-purple-600 font-medium">
+                                        <span className="flex items-center gap-1 text-[#1D5394] font-medium">
                                             <DollarSign size={14} /> {service.price.toFixed(2)} PLN
                                         </span>
                                         {service.requires_consultation && (
-                                            <span className="px-2 py-0.5 bg-yellow-100 text-yellow-700 text-xs rounded-full">
+                                            <span className="px-2 py-0.5 bg-[#FBF3EA] text-[#A0620D] text-xs rounded-full">
                                                 Wymaga konsultacji
                                             </span>
                                         )}
@@ -198,19 +198,19 @@ export default function ServiceManager() {
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <span
-                                        className={`px-2 py-1 text-xs rounded-full ${service.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                                        className={`px-2 py-1 text-xs rounded-full ${service.is_active ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
                                     >
                                         {service.is_active ? 'Aktywna' : 'Nieaktywna'}
                                     </span>
                                     <button
                                         onClick={() => handleEdit(service)}
-                                        className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                        className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                     >
                                         <Edit2 size={18} />
                                     </button>
                                     <button
                                         onClick={() => handleDelete(service.id)}
-                                        className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                        className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                     >
                                         <Trash2 size={18} />
                                     </button>
@@ -222,7 +222,7 @@ export default function ServiceManager() {
             ))}
 
             {services.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
+                <div className="text-center py-12 text-[#5A6A7E]">
                     Brak usług. Kliknij "Dodaj usługę" aby dodać pierwszą.
                 </div>
             )}
@@ -238,7 +238,7 @@ export default function ServiceManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div className="flex items-center gap-3">
                                 <h3 className="text-xl font-bold">
@@ -264,7 +264,7 @@ export default function ServiceManager() {
                             </div>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -281,14 +281,14 @@ export default function ServiceManager() {
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                             <Upload size={24} />
                                         </div>
                                     )}
                                 </div>
                                 <div>
                                     <label className="block">
-                                        <span className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer inline-block transition-colors">
+                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-block transition-colors">
                                             Wybierz zdjęcie
                                         </span>
                                         <input
@@ -302,7 +302,7 @@ export default function ServiceManager() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Nazwa usługi *
                                 </label>
                                 <input
@@ -312,12 +312,12 @@ export default function ServiceManager() {
                                         setFormData({ ...formData, name: e.target.value })
                                     }
                                     required
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Opis
                                 </label>
                                 <textarea
@@ -326,13 +326,13 @@ export default function ServiceManager() {
                                         setFormData({ ...formData, description: e.target.value })
                                     }
                                     rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div className="grid grid-cols-3 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Czas trwania (min) *
                                     </label>
                                     <input
@@ -347,11 +347,11 @@ export default function ServiceManager() {
                                         min="15"
                                         step="15"
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Cena (PLN) *
                                     </label>
                                     <input
@@ -366,11 +366,11 @@ export default function ServiceManager() {
                                         min="0"
                                         step="0.01"
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Kategoria
                                     </label>
                                     <input
@@ -380,7 +380,7 @@ export default function ServiceManager() {
                                             setFormData({ ...formData, category: e.target.value })
                                         }
                                         placeholder="np. Medycyna estetyczna"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
@@ -396,11 +396,11 @@ export default function ServiceManager() {
                                             requires_consultation: e.target.checked,
                                         })
                                     }
-                                    className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                                    className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
                                 />
                                 <label
                                     htmlFor="requires_consultation"
-                                    className="text-sm font-medium text-gray-700"
+                                    className="text-sm font-medium text-[#5A6A7E]"
                                 >
                                     Wymaga wcześniejszej konsultacji
                                 </label>
@@ -426,14 +426,14 @@ export default function ServiceManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
                                     {saving ? 'Zapisywanie...' : 'Zapisz'}

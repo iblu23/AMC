@@ -180,7 +180,7 @@ export default function TranslationTabs({
 
     if (loading) {
         return (
-            <div className="flex items-center gap-2 py-4 text-gray-500">
+            <div className="flex items-center gap-2 py-4 text-[#5A6A7E]">
                 <Loader2 size={16} className="animate-spin" />
                 <span className="text-sm">Ładowanie tłumaczeń...</span>
             </div>
@@ -188,12 +188,12 @@ export default function TranslationTabs({
     }
 
     return (
-        <div className="border border-purple-200 rounded-xl bg-purple-50/30 overflow-hidden">
+        <div className="border border-[#DDE2E8] rounded-xl bg-[#EAF1FB]/30 overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-purple-50 border-b border-purple-200">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#EAF1FB] border-b border-[#DDE2E8]">
                 <div className="flex items-center gap-2">
-                    <Languages size={18} className="text-purple-600" />
-                    <span className="text-sm font-semibold text-purple-800">Tłumaczenia</span>
+                    <Languages size={18} className="text-[#1D5394]" />
+                    <span className="text-sm font-semibold text-[#1D5394]">Tłumaczenia</span>
                 </div>
                 <div className="flex items-center gap-2">
                     {entityId && (
@@ -201,7 +201,7 @@ export default function TranslationTabs({
                             type="button"
                             onClick={handleAutoTranslate}
                             disabled={translating}
-                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-lg hover:from-purple-600 hover:to-indigo-600 transition-all disabled:opacity-50"
+                            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50"
                         >
                             {translating ? (
                                 <Loader2 size={14} className="animate-spin" />
@@ -221,7 +221,7 @@ export default function TranslationTabs({
                                     ? 'bg-green-500 text-white'
                                     : saveStatus === 'error'
                                       ? 'bg-red-500 text-white'
-                                      : 'bg-white text-purple-700 border border-purple-300 hover:bg-purple-100'
+                                      : 'bg-white text-[#1D5394] border border-[#DDE2E8] hover:bg-[#EAF1FB]'
                             }`}
                         >
                             {saving ? (
@@ -253,7 +253,7 @@ export default function TranslationTabs({
             {entityId && (
                 <>
                     {/* Language Tabs */}
-                    <div className="flex border-b border-purple-200">
+                    <div className="flex border-b border-[#DDE2E8]">
                         {targetLangs.map((lang) => {
                             const langTranslations = translations[lang.code] || {};
                             const filledCount = Object.values(langTranslations).filter(
@@ -268,8 +268,8 @@ export default function TranslationTabs({
                                     onClick={() => setActiveLang(lang.code)}
                                     className={`flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 ${
                                         isActive
-                                            ? 'border-purple-600 text-purple-700 bg-white'
-                                            : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-white/50'
+                                            ? 'border-[#1D5394] text-[#1D5394] bg-white'
+                                            : 'border-transparent text-[#5A6A7E] hover:text-[#5A6A7E] hover:bg-white/50'
                                     }`}
                                 >
                                     <span>{lang.flag}</span>
@@ -278,7 +278,7 @@ export default function TranslationTabs({
                                         <span
                                             className={`text-xs px-1.5 py-0.5 rounded-full ${
                                                 filledCount === fields.length
-                                                    ? 'bg-green-100 text-green-700'
+                                                    ? 'bg-[#EAF6EF] text-[#0F7A52]'
                                                     : 'bg-amber-100 text-amber-700'
                                             }`}
                                         >
@@ -301,17 +301,17 @@ export default function TranslationTabs({
                             return (
                                 <div key={field.key}>
                                     <div className="flex items-center justify-between mb-1">
-                                        <label className="text-xs font-medium text-gray-600">
+                                        <label className="text-xs font-medium text-[#5A6A7E]">
                                             {field.label}
                                             {isAutoTranslated && (
-                                                <span className="ml-1.5 text-xs text-purple-500 font-normal">
+                                                <span className="ml-1.5 text-xs text-[#1D5394] font-normal">
                                                     (auto)
                                                 </span>
                                             )}
                                         </label>
                                         {sourceValue && (
                                             <span
-                                                className="text-xs text-gray-400 truncate max-w-[200px]"
+                                                className="text-xs text-[#8FA0B4] truncate max-w-[200px]"
                                                 title={sourceValue}
                                             >
                                                 🇵🇱 {sourceValue.substring(0, 40)}
@@ -334,10 +334,10 @@ export default function TranslationTabs({
                                                 `${field.label} (${LANGUAGES.find((l) => l.code === activeLang)?.name})`
                                             }
                                             rows={3}
-                                            className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                                            className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent ${
                                                 isAutoTranslated
-                                                    ? 'border-purple-300 bg-purple-50/50'
-                                                    : 'border-gray-200'
+                                                    ? 'border-[#DDE2E8] bg-[#EAF1FB]/50'
+                                                    : 'border-[#DDE2E8]'
                                             }`}
                                         />
                                     ) : (
@@ -355,10 +355,10 @@ export default function TranslationTabs({
                                                 field.placeholder ||
                                                 `${field.label} (${LANGUAGES.find((l) => l.code === activeLang)?.name})`
                                             }
-                                            className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                                            className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent ${
                                                 isAutoTranslated
-                                                    ? 'border-purple-300 bg-purple-50/50'
-                                                    : 'border-gray-200'
+                                                    ? 'border-[#DDE2E8] bg-[#EAF1FB]/50'
+                                                    : 'border-[#DDE2E8]'
                                             }`}
                                         />
                                     )}

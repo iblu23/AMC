@@ -32,22 +32,22 @@ interface SectionProps {
 function CollapsibleSection({ title, icon, defaultOpen = true, children }: SectionProps) {
     const [open, setOpen] = useState(defaultOpen);
     return (
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+        <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-hidden">
             <button
                 onClick={() => setOpen(!open)}
-                className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors"
+                className="w-full flex items-center justify-between px-6 py-4 hover:bg-[#F7F9FB] transition-colors"
             >
                 <div className="flex items-center gap-3">
                     {icon}
-                    <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+                    <h3 className="text-lg font-semibold text-[#1A2332]">{title}</h3>
                 </div>
                 {open ? (
-                    <ChevronUp className="w-5 h-5 text-gray-400" />
+                    <ChevronUp className="w-5 h-5 text-[#8FA0B4]" />
                 ) : (
-                    <ChevronDown className="w-5 h-5 text-gray-400" />
+                    <ChevronDown className="w-5 h-5 text-[#8FA0B4]" />
                 )}
             </button>
-            {open && <div className="px-6 pb-6 border-t border-gray-100 pt-4">{children}</div>}
+            {open && <div className="px-6 pb-6 border-t border-[#E8ECF0] pt-4">{children}</div>}
         </div>
     );
 }
@@ -63,11 +63,11 @@ interface SelectFieldProps {
 function SelectField({ label, value, options, onChange, previewFont }: SelectFieldProps) {
     return (
         <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">{label}</label>
             <select
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 bg-white text-gray-900"
+                className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] bg-white text-[#1A2332]"
                 style={previewFont ? { fontFamily: value } : undefined}
             >
                 {options.map((opt) => {
@@ -102,8 +102,8 @@ function RangeField({ label, value, min, max, step, unit = '', onChange }: Range
     return (
         <div>
             <div className="flex items-center justify-between mb-1">
-                <label className="text-sm font-medium text-gray-700">{label}</label>
-                <span className="text-sm text-purple-600 font-mono">
+                <label className="text-sm font-medium text-[#5A6A7E]">{label}</label>
+                <span className="text-sm text-[#1D5394] font-mono">
                     {value}
                     {unit}
                 </span>
@@ -115,7 +115,7 @@ function RangeField({ label, value, min, max, step, unit = '', onChange }: Range
                 step={step}
                 value={parseFloat(value)}
                 onChange={(e) => onChange(e.target.value)}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600"
+                className="w-full h-2 bg-[#E2E6EA] rounded-lg appearance-none cursor-pointer accent-[#1D5394]"
             />
         </div>
     );
@@ -246,7 +246,7 @@ export default function FontManager() {
     if (loading) {
         return (
             <div className="flex items-center justify-center py-20">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -258,8 +258,8 @@ export default function FontManager() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Edytor Czcionek</h2>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <h2 className="text-2xl font-bold text-[#1A2332]">Edytor Czcionek</h2>
+                    <p className="text-sm text-[#5A6A7E] mt-1">
                         Zarządzaj typografią strony internetowej
                     </p>
                 </div>
@@ -268,8 +268,8 @@ export default function FontManager() {
                         onClick={() => setShowPreview(!showPreview)}
                         className={`flex items-center gap-2 px-4 py-2 rounded-lg border transition-colors ${
                             showPreview
-                                ? 'bg-purple-50 border-purple-300 text-purple-700'
-                                : 'bg-white border-gray-300 text-gray-600 hover:bg-gray-50'
+                                ? 'bg-[#EAF1FB] border-[#DDE2E8] text-[#1D5394]'
+                                : 'bg-white border-[#DDE2E8] text-[#5A6A7E] hover:bg-[#F7F9FB]'
                         }`}
                     >
                         <Eye className="w-4 h-4" />
@@ -278,7 +278,7 @@ export default function FontManager() {
                     <button
                         onClick={handleReset}
                         disabled={saving}
-                        className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-2 px-4 py-2 bg-white border border-[#DDE2E8] text-[#5A6A7E] rounded-lg hover:bg-[#F7F9FB] transition-colors disabled:opacity-50"
                     >
                         <RotateCcw className="w-4 h-4" />
                         Resetuj
@@ -286,7 +286,7 @@ export default function FontManager() {
                     <button
                         onClick={handleSave}
                         disabled={saving || !hasChanges}
-                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <Save className="w-4 h-4" />
                         {saving ? 'Zapisywanie...' : 'Zapisz'}
@@ -326,7 +326,7 @@ export default function FontManager() {
                     {/* Font Families */}
                     <CollapsibleSection
                         title="Rodziny czcionek"
-                        icon={<Type className="w-5 h-5 text-purple-600" />}
+                        icon={<Type className="w-5 h-5 text-[#1D5394]" />}
                     >
                         <div className="space-y-4">
                             <SelectField
@@ -356,7 +356,7 @@ export default function FontManager() {
                     {/* Font Weights */}
                     <CollapsibleSection
                         title="Grubość czcionek"
-                        icon={<Type className="w-5 h-5 text-blue-600" />}
+                        icon={<Type className="w-5 h-5 text-[#1D5394]" />}
                         defaultOpen={false}
                     >
                         <div className="space-y-4">
@@ -422,23 +422,23 @@ export default function FontManager() {
                                 onChange={(v) => updateConfig('scaleRatio', v)}
                             />
                             {/* Computed sizes display */}
-                            <div className="bg-gray-50 rounded-lg p-4 mt-2">
-                                <p className="text-xs font-medium text-gray-500 uppercase mb-2">
+                            <div className="bg-[#F7F9FB] rounded-lg p-4 mt-2">
+                                <p className="text-xs font-medium text-[#5A6A7E] uppercase mb-2">
                                     Obliczone rozmiary
                                 </p>
                                 <div className="grid grid-cols-2 gap-2 text-sm">
-                                    <span className="text-gray-600">H1:</span>
-                                    <span className="font-mono text-gray-900">{sizes.h1}px</span>
-                                    <span className="text-gray-600">H2:</span>
-                                    <span className="font-mono text-gray-900">{sizes.h2}px</span>
-                                    <span className="text-gray-600">H3:</span>
-                                    <span className="font-mono text-gray-900">{sizes.h3}px</span>
-                                    <span className="text-gray-600">H4:</span>
-                                    <span className="font-mono text-gray-900">{sizes.h4}px</span>
-                                    <span className="text-gray-600">Body:</span>
-                                    <span className="font-mono text-gray-900">{sizes.body}px</span>
-                                    <span className="text-gray-600">Small:</span>
-                                    <span className="font-mono text-gray-900">{sizes.small}px</span>
+                                    <span className="text-[#5A6A7E]">H1:</span>
+                                    <span className="font-mono text-[#1A2332]">{sizes.h1}px</span>
+                                    <span className="text-[#5A6A7E]">H2:</span>
+                                    <span className="font-mono text-[#1A2332]">{sizes.h2}px</span>
+                                    <span className="text-[#5A6A7E]">H3:</span>
+                                    <span className="font-mono text-[#1A2332]">{sizes.h3}px</span>
+                                    <span className="text-[#5A6A7E]">H4:</span>
+                                    <span className="font-mono text-[#1A2332]">{sizes.h4}px</span>
+                                    <span className="text-[#5A6A7E]">Body:</span>
+                                    <span className="font-mono text-[#1A2332]">{sizes.body}px</span>
+                                    <span className="text-[#5A6A7E]">Small:</span>
+                                    <span className="font-mono text-[#1A2332]">{sizes.small}px</span>
                                 </div>
                             </div>
                         </div>
@@ -451,16 +451,16 @@ export default function FontManager() {
                         defaultOpen={false}
                     >
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 URL (auto-generowany)
                             </label>
                             <textarea
                                 value={config.googleFontsUrl}
                                 onChange={(e) => updateConfig('googleFontsUrl', e.target.value)}
                                 rows={3}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-xs font-mono text-gray-700 bg-gray-50"
+                                className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-xs font-mono text-[#5A6A7E] bg-[#F7F9FB]"
                             />
-                            <p className="text-xs text-gray-400 mt-1">
+                            <p className="text-xs text-[#8FA0B4] mt-1">
                                 URL jest automatycznie aktualizowany przy zmianie czcionek. Możesz
                                 go też edytować ręcznie.
                             </p>
@@ -471,8 +471,8 @@ export default function FontManager() {
                 {/* Preview Column */}
                 {showPreview && (
                     <div className="lg:sticky lg:top-8 lg:self-start">
-                        <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
-                            <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wider mb-6">
+                        <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-6 border border-[#E8ECF0]">
+                            <h3 className="text-sm font-medium text-[#5A6A7E] uppercase tracking-wider mb-6">
                                 Podgląd na żywo
                             </h3>
 
@@ -485,7 +485,7 @@ export default function FontManager() {
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h1}px`,
                                     }}
-                                    className="text-gray-900"
+                                    className="text-[#1A2332]"
                                 >
                                     Art Medical Center
                                 </h1>
@@ -496,7 +496,7 @@ export default function FontManager() {
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h2}px`,
                                     }}
-                                    className="text-gray-800"
+                                    className="text-[#1A2332]"
                                 >
                                     Medycyna Estetyczna
                                 </h2>
@@ -507,7 +507,7 @@ export default function FontManager() {
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h3}px`,
                                     }}
-                                    className="text-gray-700"
+                                    className="text-[#5A6A7E]"
                                 >
                                     Nasze Zabiegi
                                 </h3>
@@ -522,7 +522,7 @@ export default function FontManager() {
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.body}px`,
                                     }}
-                                    className="text-gray-700"
+                                    className="text-[#5A6A7E]"
                                 >
                                     Oferujemy najwyższej jakości zabiegi medycyny estetycznej w
                                     Szczecinie. Nasz zespół doświadczonych specjalistów dba o
@@ -535,15 +535,15 @@ export default function FontManager() {
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.small}px`,
                                     }}
-                                    className="text-gray-500"
+                                    className="text-[#5A6A7E]"
                                 >
                                     Tekst mniejszy — podpisy, etykiety, informacje dodatkowe.
                                 </p>
                             </div>
 
                             {/* Accent font preview */}
-                            <div className="border-t border-gray-100 pt-4">
-                                <p className="text-xs text-gray-400 uppercase tracking-wider mb-2">
+                            <div className="border-t border-[#E8ECF0] pt-4">
+                                <p className="text-xs text-[#8FA0B4] uppercase tracking-wider mb-2">
                                     Czcionka akcentowa
                                 </p>
                                 <p
@@ -553,33 +553,33 @@ export default function FontManager() {
                                         fontSize: `${parseFloat(sizes.h4)}px`,
                                         fontStyle: 'italic',
                                     }}
-                                    className="text-gray-600"
+                                    className="text-[#5A6A7E]"
                                 >
                                     Piękno i elegancja
                                 </p>
                             </div>
 
                             {/* Font stack info */}
-                            <div className="border-t border-gray-100 pt-4 mt-6">
-                                <p className="text-xs text-gray-400 uppercase tracking-wider mb-3">
+                            <div className="border-t border-[#E8ECF0] pt-4 mt-6">
+                                <p className="text-xs text-[#8FA0B4] uppercase tracking-wider mb-3">
                                     Stos czcionek
                                 </p>
                                 <div className="space-y-2 text-xs">
                                     <div className="flex justify-between">
-                                        <span className="text-gray-500">Nagłówki:</span>
-                                        <span className="font-mono text-gray-700">
+                                        <span className="text-[#5A6A7E]">Nagłówki:</span>
+                                        <span className="font-mono text-[#5A6A7E]">
                                             {config.headingFont}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-gray-500">Tekst:</span>
-                                        <span className="font-mono text-gray-700">
+                                        <span className="text-[#5A6A7E]">Tekst:</span>
+                                        <span className="font-mono text-[#5A6A7E]">
                                             {config.bodyFont}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-gray-500">Akcent:</span>
-                                        <span className="font-mono text-gray-700">
+                                        <span className="text-[#5A6A7E]">Akcent:</span>
+                                        <span className="font-mono text-[#5A6A7E]">
                                             {config.accentFont}
                                         </span>
                                     </div>

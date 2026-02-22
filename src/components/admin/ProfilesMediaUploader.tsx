@@ -112,7 +112,7 @@ export default function ProfilesMediaUploader({
 
     if (loading) {
         return (
-            <div className="flex items-center gap-2 py-4 text-gray-500">
+            <div className="flex items-center gap-2 py-4 text-[#5A6A7E]">
                 <Loader2 size={16} className="animate-spin" />
                 <span className="text-sm">Ładowanie zdjęć...</span>
             </div>
@@ -123,7 +123,7 @@ export default function ProfilesMediaUploader({
         <div className="border border-blue-200 rounded-xl bg-blue-50/30 overflow-hidden">
             {/* Header */}
             <div className="flex items-center gap-2 px-4 py-3 bg-blue-50 border-b border-blue-200">
-                <ImageIcon size={18} className="text-blue-600" />
+                <ImageIcon size={18} className="text-[#1D5394]" />
                 <span className="text-sm font-semibold text-blue-800">
                     Zdjęcia (izolowane od galerii)
                 </span>
@@ -132,7 +132,7 @@ export default function ProfilesMediaUploader({
             <div className="p-4 space-y-4">
                 {/* Profile Photo */}
                 <div>
-                    <label className="text-xs font-medium text-gray-600 mb-2 block">
+                    <label className="text-xs font-medium text-[#5A6A7E] mb-2 block">
                         Zdjęcie profilowe (headshot)
                     </label>
                     <div
@@ -142,12 +142,12 @@ export default function ProfilesMediaUploader({
                         className={`relative border-2 border-dashed rounded-xl p-3 transition-colors ${
                             dragOver === 'profile'
                                 ? 'border-blue-400 bg-blue-50'
-                                : 'border-gray-200 hover:border-blue-300'
+                                : 'border-[#DDE2E8] hover:border-blue-300'
                         }`}
                     >
                         {profilePhoto ? (
                             <div className="flex items-center gap-3">
-                                <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
+                                <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-[#F0F4F8]">
                                     <img
                                         src={profilePhoto.url}
                                         alt="Profile"
@@ -155,11 +155,11 @@ export default function ProfilesMediaUploader({
                                     />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-xs text-gray-500 truncate">
+                                    <p className="text-xs text-[#5A6A7E] truncate">
                                         {profilePhoto.url.split('/').pop()}
                                     </p>
                                     <div className="flex gap-2 mt-1">
-                                        <label className="text-xs text-blue-600 hover:text-blue-800 cursor-pointer">
+                                        <label className="text-xs text-[#1D5394] hover:text-blue-800 cursor-pointer">
                                             Zmień
                                             <input
                                                 type="file"
@@ -188,9 +188,9 @@ export default function ProfilesMediaUploader({
                                 {uploadingProfile ? (
                                     <Loader2 size={24} className="text-blue-400 animate-spin" />
                                 ) : (
-                                    <Upload size={24} className="text-gray-400" />
+                                    <Upload size={24} className="text-[#8FA0B4]" />
                                 )}
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-[#5A6A7E]">
                                     {uploadingProfile
                                         ? 'Przesyłanie...'
                                         : 'Przeciągnij lub kliknij aby dodać zdjęcie profilowe'}
@@ -212,7 +212,7 @@ export default function ProfilesMediaUploader({
 
                 {/* Description Photos */}
                 <div>
-                    <label className="text-xs font-medium text-gray-600 mb-2 block">
+                    <label className="text-xs font-medium text-[#5A6A7E] mb-2 block">
                         Zdjęcia opisowe / proceduralne (maks. 10)
                     </label>
 
@@ -222,7 +222,7 @@ export default function ProfilesMediaUploader({
                             {descPhotos.map((photo) => (
                                 <div
                                     key={photo.id}
-                                    className="relative group rounded-lg overflow-hidden bg-gray-100 aspect-square"
+                                    className="relative group rounded-lg overflow-hidden bg-[#F0F4F8] aspect-square"
                                 >
                                     <img
                                         src={photo.url}
@@ -255,21 +255,21 @@ export default function ProfilesMediaUploader({
                             className={`border-2 border-dashed rounded-xl transition-colors ${
                                 dragOver === 'desc'
                                     ? 'border-blue-400 bg-blue-50'
-                                    : 'border-gray-200 hover:border-blue-300'
+                                    : 'border-[#DDE2E8] hover:border-blue-300'
                             }`}
                         >
                             <label className="flex flex-col items-center gap-2 cursor-pointer py-6">
                                 {uploadingDesc ? (
                                     <Loader2 size={24} className="text-blue-400 animate-spin" />
                                 ) : (
-                                    <Upload size={24} className="text-gray-400" />
+                                    <Upload size={24} className="text-[#8FA0B4]" />
                                 )}
-                                <span className="text-xs text-gray-500">
+                                <span className="text-xs text-[#5A6A7E]">
                                     {uploadingDesc
                                         ? 'Przesyłanie...'
                                         : 'Przeciągnij lub kliknij aby dodać zdjęcia opisowe'}
                                 </span>
-                                <span className="text-xs text-gray-400">
+                                <span className="text-xs text-[#8FA0B4]">
                                     {descPhotos.length}/10 zdjęć
                                 </span>
                                 <input

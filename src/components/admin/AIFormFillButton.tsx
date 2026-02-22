@@ -67,7 +67,7 @@ export default function AIFormFillButton({
                 type="button"
                 onClick={() => setShowModal(true)}
                 disabled={disabled}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-gradient-to-r from-violet-500 to-purple-600 text-white rounded-lg hover:from-violet-600 hover:to-purple-700 transition-all disabled:opacity-50 shadow-sm"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50"
             >
                 <Sparkles size={14} />
                 Wypełnij z AI
@@ -76,14 +76,14 @@ export default function AIFormFillButton({
             {showModal && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
-                        <div className="p-5 border-b flex justify-between items-center bg-gradient-to-r from-violet-50 to-purple-50">
+                        <div className="p-5 border-b flex justify-between items-center bg-[#F7F9FB]">
                             <div className="flex items-center gap-2">
-                                <Wand2 size={20} className="text-purple-600" />
+                                <Wand2 size={20} className="text-[#1D5394]" />
                                 <div>
-                                    <h3 className="text-lg font-bold text-gray-900">
+                                    <h3 className="text-lg font-bold text-[#1A2332]">
                                         Wypełnij formularz z AI
                                     </h3>
-                                    <p className="text-xs text-gray-500">
+                                    <p className="text-xs text-[#5A6A7E]">
                                         Gemini wyodrębni dane z tekstu i wypełni formularz
                                     </p>
                                 </div>
@@ -105,8 +105,8 @@ export default function AIFormFillButton({
                                         onClick={() => setMode('single')}
                                         className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg border transition-colors ${
                                             mode === 'single'
-                                                ? 'bg-purple-100 border-purple-300 text-purple-700'
-                                                : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                                                ? 'bg-[#EAF1FB] border-[#DDE2E8] text-[#1D5394]'
+                                                : 'bg-white border-[#DDE2E8] text-[#5A6A7E] hover:bg-[#F7F9FB]'
                                         }`}
                                     >
                                         🇵🇱 Tylko polski
@@ -116,8 +116,8 @@ export default function AIFormFillButton({
                                         onClick={() => setMode('multilingual')}
                                         className={`flex-1 py-2 px-3 text-sm font-medium rounded-lg border transition-colors ${
                                             mode === 'multilingual'
-                                                ? 'bg-purple-100 border-purple-300 text-purple-700'
-                                                : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'
+                                                ? 'bg-[#EAF1FB] border-[#DDE2E8] text-[#1D5394]'
+                                                : 'bg-white border-[#DDE2E8] text-[#5A6A7E] hover:bg-[#F7F9FB]'
                                         }`}
                                     >
                                         🇵🇱🇬🇧🇩🇪 PL + EN + DE
@@ -130,7 +130,7 @@ export default function AIFormFillButton({
                                 onChange={(e) => setText(e.target.value)}
                                 placeholder={placeholders[formType] || 'Wklej tekst do analizy...'}
                                 rows={10}
-                                className="w-full px-4 py-3 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+                                className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-none"
                                 autoFocus
                             />
 
@@ -144,7 +144,7 @@ export default function AIFormFillButton({
                                 <button
                                     type="button"
                                     onClick={() => setShowModal(false)}
-                                    className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
@@ -152,7 +152,7 @@ export default function AIFormFillButton({
                                     type="button"
                                     onClick={handleFill}
                                     disabled={loading || !text.trim()}
-                                    className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-gradient-to-r from-violet-500 to-purple-600 text-white rounded-lg hover:from-violet-600 hover:to-purple-700 transition-all disabled:opacity-50 shadow-sm"
+                                    className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50"
                                 >
                                     {loading ? (
                                         <Loader2 size={16} className="animate-spin" />

@@ -1,6 +1,10 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import {
+    processUploadedImage,
+    UnsupportedImageFormatError,
+} from '@/server/services/imageUploadProcessing';
 import { requireAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -40,6 +44,8 @@ type CategoryCreatePayload = {
     description: string | null;
     orderIndex: number;
     isActive: boolean;
+    iconUrl: string | null;
+    imageUrl: string | null;
 };
 
 async function parseCreatePayload(
@@ -52,21 +58,23 @@ async function parseCreatePayload(
         const icon = form.get('icon');
         const background = form.get('background');
 
-        if (
-            (icon instanceof File && icon.size > 0) ||
-            (background instanceof File && background.size > 0)
-        ) {
-            return {
-                ok: false,
-                response: Response.json(
-                    {
-                        success: false,
-                        error: 'Direct file upload is not migrated yet. Upload image first and pass icon_url/background_image_url.',
-                    },
-                    { status: 501 }
-                ),
-            };
+        let iconUrl: string | null = null;
+        let imageUrl: string | null = null;
+
+        if (icon instanceof File && icon.size > 0) {
+            const processedIcon = await processUploadedImage(icon);
+            iconUrl = processedIcon.webpUrl;
         }
+
+        if (background instanceof File && background.size > 0) {
+            const processedBackground = await processUploadedImage(background);
+            imageUrl = processedBackground.webpUrl;
+        }
+
+        const iconUrlFromForm = String(form.get('icon_url') ?? '').trim();
+        const imageUrlFromForm = String(
+            form.get('background_image_url') ?? form.get('image_url') ?? ''
+        ).trim();
 
         return {
             ok: true,
@@ -75,6 +83,8 @@ async function parseCreatePayload(
                 description: String(form.get('description') ?? '').trim() || null,
                 orderIndex: Number.parseInt(String(form.get('order_index') ?? '0'), 10) || 0,
                 isActive: toBool(form.get('is_active'), true),
+                iconUrl: iconUrl || iconUrlFromForm || null,
+                imageUrl: imageUrl || imageUrlFromForm || null,
             },
         };
     }
@@ -93,6 +103,8 @@ async function parseCreatePayload(
             description: String(body.description ?? '').trim() || null,
             orderIndex: Number.isFinite(Number(body.order_index)) ? Number(body.order_index) : 0,
             isActive: toBool(body.is_active, true),
+            iconUrl: null,
+            imageUrl: null,
         },
     };
 }
@@ -137,14 +149,25 @@ export async function POST(request: NextRequest) {
         const slug = generateSlug(payload.name);
 
         const { rows } = await query(
-            `INSERT INTO procedure_categories (name, slug, description, order_index, is_active)
-             VALUES ($1, $2, $3, $4, $5)
+            `INSERT INTO procedure_categories (name, slug, description, icon_url, image_url, order_index, is_active)
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
              RETURNING *`,
-            [payload.name, slug, payload.description, payload.orderIndex, payload.isActive ? 1 : 0]
+            [
+                payload.name,
+                slug,
+                payload.description,
+                payload.iconUrl,
+                payload.imageUrl,
+                payload.orderIndex,
+                payload.isActive ? 1 : 0,
+            ]
         );
 
         return Response.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (e) {
+        if (e instanceof UnsupportedImageFormatError) {
+            return error(e.message, 415);
+        }
         log.error('Error creating procedure category', {
             route: '/api/procedure-categories',
             error: e,

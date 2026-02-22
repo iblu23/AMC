@@ -224,7 +224,7 @@ export default function ChatbotManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
             </div>
         );
     }
@@ -234,10 +234,10 @@ export default function ChatbotManager() {
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <Bot className="w-8 h-8 text-purple-600" />
+                    <Bot className="w-8 h-8 text-[#1D5394]" />
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-900">AI Chatbot</h1>
-                        <p className="text-sm text-gray-500">
+                        <h1 className="text-2xl font-bold text-[#1A2332]">AI Chatbot</h1>
+                        <p className="text-sm text-[#5A6A7E]">
                             Configure the AI assistant for your clinic website
                         </p>
                     </div>
@@ -245,7 +245,7 @@ export default function ChatbotManager() {
                 <button
                     onClick={handleSave}
                     disabled={saving}
-                    className="flex items-center gap-2 px-5 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 transition-colors"
+                    className="flex items-center gap-2 px-5 py-2.5 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50 transition-colors"
                 >
                     <Save size={18} />
                     {saving ? 'Saving...' : 'Save Configuration'}
@@ -267,11 +267,11 @@ export default function ChatbotManager() {
             )}
 
             {/* Enable/Disable Toggle */}
-            <div className="bg-white rounded-xl shadow-sm border p-6">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h2 className="text-lg font-semibold text-gray-900">Chatbot Status</h2>
-                        <p className="text-sm text-gray-500 mt-1">
+                        <h2 className="text-lg font-semibold text-[#1A2332]">Chatbot Status</h2>
+                        <p className="text-sm text-[#5A6A7E] mt-1">
                             {enabled
                                 ? 'The chatbot is visible on your website'
                                 : 'The chatbot is hidden from visitors'}
@@ -280,7 +280,7 @@ export default function ChatbotManager() {
                     <button
                         onClick={() => setEnabled(!enabled)}
                         className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
-                            enabled ? 'bg-purple-600' : 'bg-gray-300'
+                            enabled ? 'bg-[#1D5394]' : 'bg-gray-300'
                         }`}
                     >
                         <span
@@ -309,15 +309,15 @@ export default function ChatbotManager() {
             </div>
 
             {/* API Configuration */}
-            <div className="bg-white rounded-xl shadow-sm border p-6 space-y-5">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6 space-y-5">
                 <div className="flex items-center gap-2">
-                    <Settings size={20} className="text-gray-600" />
-                    <h2 className="text-lg font-semibold text-gray-900">API Configuration</h2>
+                    <Settings size={20} className="text-[#5A6A7E]" />
+                    <h2 className="text-lg font-semibold text-[#1A2332]">API Configuration</h2>
                 </div>
 
                 {/* Provider Selection */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                         AI Provider
                     </label>
                     <div className="grid grid-cols-3 gap-3">
@@ -329,12 +329,12 @@ export default function ChatbotManager() {
                             }}
                             className={`p-4 border-2 rounded-lg transition-all ${
                                 provider === 'openai'
-                                    ? 'border-purple-500 bg-purple-50'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                    ? 'border-[#1D5394] bg-[#EAF1FB]'
+                                    : 'border-[#DDE2E8] hover:border-[#DDE2E8]'
                             }`}
                         >
-                            <div className="font-semibold text-gray-900 text-sm">OpenAI</div>
-                            <div className="text-xs text-gray-500 mt-1">GPT-4o, GPT-3.5</div>
+                            <div className="font-semibold text-[#1A2332] text-sm">OpenAI</div>
+                            <div className="text-xs text-[#5A6A7E] mt-1">GPT-4o, GPT-3.5</div>
                         </button>
                         <button
                             type="button"
@@ -344,12 +344,12 @@ export default function ChatbotManager() {
                             }}
                             className={`p-4 border-2 rounded-lg transition-all ${
                                 provider === 'gemini'
-                                    ? 'border-purple-500 bg-purple-50'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                    ? 'border-[#1D5394] bg-[#EAF1FB]'
+                                    : 'border-[#DDE2E8] hover:border-[#DDE2E8]'
                             }`}
                         >
-                            <div className="font-semibold text-gray-900 text-sm">Google Gemini</div>
-                            <div className="text-xs text-gray-500 mt-1">
+                            <div className="font-semibold text-[#1A2332] text-sm">Google Gemini</div>
+                            <div className="text-xs text-[#5A6A7E] mt-1">
                                 Free Tier - 2.5 Flash, Pro
                             </div>
                         </button>
@@ -361,12 +361,12 @@ export default function ChatbotManager() {
                             }}
                             className={`p-4 border-2 rounded-lg transition-all ${
                                 provider === 'huggingface'
-                                    ? 'border-purple-500 bg-purple-50'
-                                    : 'border-gray-200 hover:border-gray-300'
+                                    ? 'border-[#1D5394] bg-[#EAF1FB]'
+                                    : 'border-[#DDE2E8] hover:border-[#DDE2E8]'
                             }`}
                         >
-                            <div className="font-semibold text-gray-900 text-sm">Hugging Face</div>
-                            <div className="text-xs text-gray-500 mt-1">Mistral, Llama, Phi</div>
+                            <div className="font-semibold text-[#1A2332] text-sm">Hugging Face</div>
+                            <div className="text-xs text-[#5A6A7E] mt-1">Mistral, Llama, Phi</div>
                         </button>
                     </div>
                 </div>
@@ -374,7 +374,7 @@ export default function ChatbotManager() {
                 {/* OpenAI API Key */}
                 {provider === 'openai' && (
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             OpenAI API Key
                         </label>
                         <div className="relative">
@@ -387,23 +387,23 @@ export default function ChatbotManager() {
                                         ? 'Key configured (enter new key to replace)'
                                         : 'sk-...'
                                 }
-                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowOpenAIKey(!showOpenAIKey)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
                             >
                                 {showOpenAIKey ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-[#8FA0B4] mt-1">
                             Get your API key at{' '}
                             <a
                                 href="https://platform.openai.com/api-keys"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-purple-500 hover:underline"
+                                className="text-[#1D5394] hover:underline"
                             >
                                 platform.openai.com
                             </a>
@@ -415,7 +415,7 @@ export default function ChatbotManager() {
                 {/* Gemini API Key */}
                 {provider === 'gemini' && (
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Google Gemini API Key
                         </label>
                         <div className="relative">
@@ -428,23 +428,23 @@ export default function ChatbotManager() {
                                         ? 'Key configured (enter new key to replace)'
                                         : 'AIza...'
                                 }
-                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowGeminiKey(!showGeminiKey)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
                             >
                                 {showGeminiKey ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-[#8FA0B4] mt-1">
                             Get your API key at{' '}
                             <a
                                 href="https://aistudio.google.com/app/apikey"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-purple-500 hover:underline"
+                                className="text-[#1D5394] hover:underline"
                             >
                                 Google AI Studio
                             </a>
@@ -480,17 +480,17 @@ export default function ChatbotManager() {
                         {/* Gemini DB Memory Toggle */}
                         <div className="mt-4 flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded-lg">
                             <div>
-                                <div className="text-sm font-medium text-gray-800">
+                                <div className="text-sm font-medium text-[#1A2332]">
                                     Persistent Memory
                                 </div>
-                                <div className="text-xs text-gray-500 mt-0.5">
+                                <div className="text-xs text-[#5A6A7E] mt-0.5">
                                     Store conversation history in DB for cross-session memory
                                 </div>
                             </div>
                             <button
                                 onClick={() => setGeminiMemoryEnabled(!geminiMemoryEnabled)}
                                 className={`relative inline-flex h-6 w-10 items-center rounded-full transition-colors ${
-                                    geminiMemoryEnabled ? 'bg-blue-600' : 'bg-gray-300'
+                                    geminiMemoryEnabled ? 'bg-[#1D5394]' : 'bg-gray-300'
                                 }`}
                             >
                                 <span
@@ -506,7 +506,7 @@ export default function ChatbotManager() {
                 {/* Hugging Face API Key */}
                 {provider === 'huggingface' && (
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Hugging Face API Token
                         </label>
                         <div className="relative">
@@ -519,23 +519,23 @@ export default function ChatbotManager() {
                                         ? 'Token configured (enter new token to replace)'
                                         : 'hf_...'
                                 }
-                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                             />
                             <button
                                 type="button"
                                 onClick={() => setShowHuggingFaceKey(!showHuggingFaceKey)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
                             >
                                 {showHuggingFaceKey ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-[#8FA0B4] mt-1">
                             Get your access token at{' '}
                             <a
                                 href="https://huggingface.co/settings/tokens"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-purple-500 hover:underline"
+                                className="text-[#1D5394] hover:underline"
                             >
                                 huggingface.co/settings/tokens
                             </a>
@@ -553,7 +553,7 @@ export default function ChatbotManager() {
 
                 {/* Model Selection */}
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">AI Model</label>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">AI Model</label>
                     {provider === 'huggingface' ? (
                         <div className="space-y-2">
                             <select
@@ -565,7 +565,7 @@ export default function ChatbotManager() {
                                 onChange={(e) => {
                                     if (e.target.value !== '__custom__') setModel(e.target.value);
                                 }}
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                             >
                                 {HUGGINGFACE_MODELS.map((m) => (
                                     <option key={m.value} value={m.value}>
@@ -581,9 +581,9 @@ export default function ChatbotManager() {
                                 value={model}
                                 onChange={(e) => setModel(e.target.value)}
                                 placeholder="org/model-name (e.g., mistralai/Mistral-7B-Instruct-v0.3)"
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-mono text-xs"
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono text-xs"
                             />
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-[#8FA0B4]">
                                 Select a preset or enter any Hugging Face model ID directly.
                             </p>
                         </div>
@@ -591,7 +591,7 @@ export default function ChatbotManager() {
                         <select
                             value={model}
                             onChange={(e) => setModel(e.target.value)}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                         >
                             {(provider === 'openai' ? OPENAI_MODELS : GEMINI_MODELS).map((m) => (
                                 <option key={m.value} value={m.value}>
@@ -605,7 +605,7 @@ export default function ChatbotManager() {
                 {/* Temperature & Max Tokens */}
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Temperature ({temperature})
                         </label>
                         <input
@@ -615,15 +615,15 @@ export default function ChatbotManager() {
                             step="0.1"
                             value={temperature}
                             onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                            className="w-full accent-purple-600"
+                            className="w-full accent-[#1D5394]"
                         />
-                        <div className="flex justify-between text-xs text-gray-400">
+                        <div className="flex justify-between text-xs text-[#8FA0B4]">
                             <span>Precise</span>
                             <span>Creative</span>
                         </div>
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Max Response Tokens
                         </label>
                         <input
@@ -633,32 +633,32 @@ export default function ChatbotManager() {
                             step={50}
                             value={maxTokens}
                             onChange={(e) => setMaxTokens(parseInt(e.target.value) || 500)}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                         />
                     </div>
                 </div>
             </div>
 
             {/* Welcome Message */}
-            <div className="bg-white rounded-xl shadow-sm border p-6 space-y-4">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6 space-y-4">
                 <div className="flex items-center gap-2">
-                    <MessageSquare size={20} className="text-gray-600" />
-                    <h2 className="text-lg font-semibold text-gray-900">Welcome Message</h2>
+                    <MessageSquare size={20} className="text-[#5A6A7E]" />
+                    <h2 className="text-lg font-semibold text-[#1A2332]">Welcome Message</h2>
                 </div>
                 <input
                     type="text"
                     value={welcomeMessage}
                     onChange={(e) => setWelcomeMessage(e.target.value)}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                     placeholder="Enter the greeting message visitors see when opening the chat..."
                 />
             </div>
 
             {/* Clinic Information (RAG Context) */}
-            <div className="bg-white rounded-xl shadow-sm border p-6 space-y-4">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6 space-y-4">
                 <div>
-                    <h2 className="text-lg font-semibold text-gray-900">Clinic Information</h2>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <h2 className="text-lg font-semibold text-[#1A2332]">Clinic Information</h2>
+                    <p className="text-sm text-[#5A6A7E] mt-1">
                         This information is used by the AI to answer questions about your clinic.
                         Staff, procedures, and pricing are automatically pulled from the database.
                     </p>
@@ -666,7 +666,7 @@ export default function ChatbotManager() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
+                        <label className="flex items-center gap-1.5 text-sm font-medium text-[#5A6A7E] mb-1">
                             <Clock size={14} /> Working Hours
                         </label>
                         <input
@@ -674,11 +674,11 @@ export default function ChatbotManager() {
                             value={clinicHours}
                             onChange={(e) => setClinicHours(e.target.value)}
                             placeholder="e.g., Mon-Fri 9:00-18:00, Sat by appointment"
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                         />
                     </div>
                     <div>
-                        <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
+                        <label className="flex items-center gap-1.5 text-sm font-medium text-[#5A6A7E] mb-1">
                             <MapPin size={14} /> Address
                         </label>
                         <input
@@ -686,11 +686,11 @@ export default function ChatbotManager() {
                             value={clinicAddress}
                             onChange={(e) => setClinicAddress(e.target.value)}
                             placeholder="e.g., ul. Example 1, 70-001 Szczecin"
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                         />
                     </div>
                     <div>
-                        <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
+                        <label className="flex items-center gap-1.5 text-sm font-medium text-[#5A6A7E] mb-1">
                             <Phone size={14} /> Phone
                         </label>
                         <input
@@ -698,11 +698,11 @@ export default function ChatbotManager() {
                             value={clinicPhone}
                             onChange={(e) => setClinicPhone(e.target.value)}
                             placeholder="e.g., +48 91 820 20 20"
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                         />
                     </div>
                     <div>
-                        <label className="flex items-center gap-1.5 text-sm font-medium text-gray-700 mb-1">
+                        <label className="flex items-center gap-1.5 text-sm font-medium text-[#5A6A7E] mb-1">
                             <Mail size={14} /> Email
                         </label>
                         <input
@@ -710,12 +710,12 @@ export default function ChatbotManager() {
                             value={clinicEmail}
                             onChange={(e) => setClinicEmail(e.target.value)}
                             placeholder="e.g., kontakt@artmedicalcenter.eu"
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm"
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                         />
                     </div>
                 </div>
 
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-700">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-[#1D5394]">
                     <strong>Auto-indexed data:</strong> Staff profiles, procedures, services, and
                     pricing are automatically retrieved from your database when users ask relevant
                     questions (RAG architecture).
@@ -723,36 +723,36 @@ export default function ChatbotManager() {
             </div>
 
             {/* System Prompt */}
-            <div className="bg-white rounded-xl shadow-sm border p-6 space-y-4">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6 space-y-4">
                 <button
                     onClick={() => setShowPrompt(!showPrompt)}
                     className="w-full flex items-center justify-between"
                 >
                     <div className="flex items-center gap-2">
-                        <Bot size={20} className="text-gray-600" />
-                        <h2 className="text-lg font-semibold text-gray-900">System Prompt</h2>
+                        <Bot size={20} className="text-[#5A6A7E]" />
+                        <h2 className="text-lg font-semibold text-[#1A2332]">System Prompt</h2>
                     </div>
                     {showPrompt ? (
-                        <ChevronUp size={20} className="text-gray-400" />
+                        <ChevronUp size={20} className="text-[#8FA0B4]" />
                     ) : (
-                        <ChevronDown size={20} className="text-gray-400" />
+                        <ChevronDown size={20} className="text-[#8FA0B4]" />
                     )}
                 </button>
 
                 {showPrompt && (
                     <div className="space-y-3">
-                        <p className="text-sm text-gray-500">
+                        <p className="text-sm text-[#5A6A7E]">
                             This defines the AI's personality and behavior. Modify carefully.
                         </p>
                         <textarea
                             value={systemPrompt}
                             onChange={(e) => setSystemPrompt(e.target.value)}
                             rows={16}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-sm font-mono"
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
                         />
                         <button
                             onClick={handleResetPrompt}
-                            className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-700"
+                            className="flex items-center gap-1.5 text-sm text-[#5A6A7E] hover:text-[#5A6A7E]"
                         >
                             <RotateCcw size={14} />
                             Reset to default
@@ -762,7 +762,7 @@ export default function ChatbotManager() {
             </div>
 
             {/* Conversation Logs */}
-            <div className="bg-white rounded-xl shadow-sm border p-6 space-y-4">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6 space-y-4">
                 <div className="flex items-center justify-between">
                     <button
                         onClick={() => {
@@ -773,12 +773,12 @@ export default function ChatbotManager() {
                         }}
                         className="flex items-center gap-2"
                     >
-                        <MessageSquare size={20} className="text-gray-600" />
-                        <h2 className="text-lg font-semibold text-gray-900">Conversation Logs</h2>
+                        <MessageSquare size={20} className="text-[#5A6A7E]" />
+                        <h2 className="text-lg font-semibold text-[#1A2332]">Conversation Logs</h2>
                         {showConversations ? (
-                            <ChevronUp size={20} className="text-gray-400" />
+                            <ChevronUp size={20} className="text-[#8FA0B4]" />
                         ) : (
-                            <ChevronDown size={20} className="text-gray-400" />
+                            <ChevronDown size={20} className="text-[#8FA0B4]" />
                         )}
                     </button>
                     {showConversations && conversations.length > 0 && (
@@ -796,10 +796,10 @@ export default function ChatbotManager() {
                     <div className="space-y-3">
                         {conversationsLoading ? (
                             <div className="flex justify-center py-6">
-                                <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-purple-600" />
+                                <div className="animate-spin rounded-full h-6 w-6 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
                             </div>
                         ) : conversations.length === 0 ? (
-                            <p className="text-sm text-gray-400 text-center py-6">
+                            <p className="text-sm text-[#8FA0B4] text-center py-6">
                                 No conversations yet
                             </p>
                         ) : (
@@ -810,18 +810,18 @@ export default function ChatbotManager() {
                                         className="border rounded-lg p-3 space-y-2 text-sm"
                                     >
                                         <div className="flex items-start gap-2">
-                                            <span className="shrink-0 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-medium">
+                                            <span className="shrink-0 px-1.5 py-0.5 bg-[#EAF1FB] text-[#1D5394] rounded text-xs font-medium">
                                                 User
                                             </span>
-                                            <p className="text-gray-700">{conv.user_message}</p>
+                                            <p className="text-[#5A6A7E]">{conv.user_message}</p>
                                         </div>
                                         <div className="flex items-start gap-2">
-                                            <span className="shrink-0 px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-xs font-medium">
+                                            <span className="shrink-0 px-1.5 py-0.5 bg-[#EAF1FB] text-[#1D5394] rounded text-xs font-medium">
                                                 AI
                                             </span>
-                                            <p className="text-gray-600">{conv.assistant_reply}</p>
+                                            <p className="text-[#5A6A7E]">{conv.assistant_reply}</p>
                                         </div>
-                                        <p className="text-xs text-gray-400">
+                                        <p className="text-xs text-[#8FA0B4]">
                                             {new Date(conv.created_at).toLocaleString()}
                                         </p>
                                     </div>

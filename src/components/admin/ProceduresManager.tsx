@@ -400,7 +400,7 @@ export default function ProceduresManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -420,11 +420,11 @@ export default function ProceduresManager() {
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
                 <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[#1A2332]">
                         Zarządzanie zabiegami
                     </h2>
                     {selectedProcedureIds.length > 0 && (
-                        <p className="text-sm text-purple-600 mt-1">
+                        <p className="text-sm text-[#1D5394] mt-1">
                             Zaznaczono: {selectedProcedureIds.length}
                         </p>
                     )}
@@ -433,14 +433,14 @@ export default function ProceduresManager() {
                     {selectedProcedureIds.length > 0 && (
                         <button
                             onClick={handleBulkDelete}
-                            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm sm:text-base"
+                            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-50 text-red-700 rounded-lg hover:bg-red-200 transition-colors text-sm sm:text-base"
                         >
                             <Trash2 size={18} /> Usuń zaznaczone ({selectedProcedureIds.length})
                         </button>
                     )}
                     <button
                         onClick={toggleSelectAll}
-                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors text-sm sm:text-base"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm sm:text-base"
                     >
                         {selectedProcedureIds.length === filteredProcedures.length &&
                         filteredProcedures.length > 0 ? (
@@ -455,21 +455,21 @@ export default function ProceduresManager() {
                     </button>
                     <button
                         onClick={handleNewCategory}
-                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-indigo-100 text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm sm:text-base"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#EAF1FB] text-indigo-700 rounded-lg hover:bg-indigo-200 transition-colors text-sm sm:text-base"
                         title="Dodaj nową kategorię z ikoną i tłem"
                     >
                         <Plus size={18} /> Kategoria
                     </button>
                     <button
                         onClick={() => setEditorView({ show: true })}
-                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm sm:text-base"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#EAF1FB] text-[#1D5394] rounded-lg hover:bg-[#D6E5F8] transition-colors text-sm sm:text-base"
                     >
                         <FileEdit size={18} /> <span className="hidden sm:inline">Pełny</span>{' '}
                         Edytor
                     </button>
                     <button
                         onClick={handleNew}
-                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
+                        className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm sm:text-base"
                     >
                         <Plus size={18} /> Zabieg
                     </button>
@@ -477,29 +477,29 @@ export default function ProceduresManager() {
             </div>
 
             {/* Search and Filter */}
-            <div className="bg-white rounded-xl shadow-sm p-3 sm:p-4 mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-3 sm:p-4 mb-6 flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <div className="flex-1 relative">
                     <Search
                         size={18}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
                     />
                     <input
                         type="text"
                         placeholder="Szukaj zabiegu..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                     />
                 </div>
                 <div className="relative">
                     <Filter
                         size={18}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
                     />
                     <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent appearance-none bg-white"
+                        className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
                     >
                         <option value="">Wszystkie kategorie</option>
                         {uniqueCategories.map((cat) => (
@@ -517,21 +517,21 @@ export default function ProceduresManager() {
                     <div className="flex items-center gap-2 mb-2">
                         <button
                             onClick={() => toggleCategory(category)}
-                            className="flex items-center gap-2 flex-1 text-left p-3 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+                            className="flex items-center gap-2 flex-1 text-left p-3 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg transition-colors"
                         >
                             {expandedCategories.has(category) ? (
                                 <ChevronDown size={20} />
                             ) : (
                                 <ChevronRight size={20} />
                             )}
-                            <span className="font-semibold text-gray-800">{category}</span>
-                            <span className="text-sm text-gray-500">
+                            <span className="font-semibold text-[#1A2332]">{category}</span>
+                            <span className="text-sm text-[#5A6A7E]">
                                 ({Object.values(subcategories).flat().length} zabiegów)
                             </span>
                         </button>
                         <button
                             onClick={() => handleEditCategory(category)}
-                            className="p-3 text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                            className="p-3 text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                             title="Edytuj kategorię (ikona i tło)"
                         >
                             <Edit2 size={20} />
@@ -552,7 +552,7 @@ export default function ProceduresManager() {
                                     <div key={subcategory}>
                                         {subcategory !== 'Ogólne' && (
                                             <div className="flex items-center justify-between mb-2 ml-2">
-                                                <h4 className="text-sm font-medium text-gray-600">
+                                                <h4 className="text-sm font-medium text-[#5A6A7E]">
                                                     {subcategory}
                                                 </h4>
                                                 <button
@@ -570,7 +570,7 @@ export default function ProceduresManager() {
                                             {subcategoryProcedures.map((procedure) => (
                                                 <div
                                                     key={procedure.id}
-                                                    className="bg-white rounded-lg shadow-sm hover:shadow-md transition-all border border-transparent hover:border-purple-200 group flex flex-col overflow-hidden relative"
+                                                    className="bg-white rounded-lg shadow-sm hover:shadow-[0_3px_12px_rgba(45,65,90,0.12)] transition-all border border-transparent hover:border-[#DDE2E8] group flex flex-col overflow-hidden relative"
                                                 >
                                                     {/* Selection Checkbox */}
                                                     <div className="absolute top-2 left-2 z-10">
@@ -586,12 +586,12 @@ export default function ProceduresManager() {
                                                             ) ? (
                                                                 <CheckSquare
                                                                     size={18}
-                                                                    className="text-purple-600"
+                                                                    className="text-[#1D5394]"
                                                                 />
                                                             ) : (
                                                                 <Square
                                                                     size={18}
-                                                                    className="text-gray-400"
+                                                                    className="text-[#8FA0B4]"
                                                                 />
                                                             )}
                                                         </button>
@@ -604,7 +604,7 @@ export default function ProceduresManager() {
                                                                 procedureId: procedure.id,
                                                             })
                                                         }
-                                                        className="h-48 bg-gray-100 relative overflow-hidden cursor-pointer"
+                                                        className="h-48 bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
                                                     >
                                                         {procedure.image_url ? (
                                                             <img
@@ -613,7 +613,7 @@ export default function ProceduresManager() {
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                                                             />
                                                         ) : (
-                                                            <div className="w-full h-full flex items-center justify-center text-gray-300">
+                                                            <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                                                 <ImageIcon
                                                                     size={48}
                                                                     strokeWidth={1}
@@ -627,7 +627,7 @@ export default function ProceduresManager() {
                                                                 </span>
                                                             )}
                                                             <span
-                                                                className={`px-2 py-1 text-xs font-medium rounded-full backdrop-blur-md ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-gray-500/10 text-gray-600 border border-gray-200'}`}
+                                                                className={`px-2 py-1 text-xs font-medium rounded-full backdrop-blur-md ${procedure.is_active ? 'bg-green-500/10 text-green-700 border border-green-200' : 'bg-[#F7F9FB]0/10 text-[#5A6A7E] border border-[#DDE2E8]'}`}
                                                             >
                                                                 {procedure.is_active
                                                                     ? 'Aktywny'
@@ -646,23 +646,23 @@ export default function ProceduresManager() {
                                                         }
                                                         className="p-5 flex-1 flex flex-col cursor-pointer"
                                                     >
-                                                        <h4 className="font-semibold text-lg text-gray-900 mb-2 line-clamp-1 group-hover:text-purple-700 transition-colors">
+                                                        <h4 className="font-semibold text-lg text-[#1A2332] mb-2 line-clamp-1 group-hover:text-[#1D5394] transition-colors">
                                                             {procedure.name}
                                                         </h4>
 
-                                                        <p className="text-sm text-gray-500 line-clamp-2 mb-4 flex-1">
+                                                        <p className="text-sm text-[#5A6A7E] line-clamp-2 mb-4 flex-1">
                                                             {procedure.description || 'Brak opisu'}
                                                         </p>
 
-                                                        <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
-                                                            <div className="flex items-center gap-4 text-sm text-gray-600">
+                                                        <div className="flex items-center justify-between pt-4 border-t border-[#E8ECF0] mt-auto">
+                                                            <div className="flex items-center gap-4 text-sm text-[#5A6A7E]">
                                                                 <span
                                                                     className="flex items-center gap-1.5"
                                                                     title="Liczba kroków"
                                                                 >
                                                                     <Layers
                                                                         size={16}
-                                                                        className="text-purple-400"
+                                                                        className="text-[#8FA0B4]"
                                                                     />
                                                                     {procedure.step_count || 0}{' '}
                                                                     kroków
@@ -670,12 +670,12 @@ export default function ProceduresManager() {
                                                                 <span className="flex items-center gap-1.5">
                                                                     <Clock
                                                                         size={16}
-                                                                        className="text-purple-400"
+                                                                        className="text-[#8FA0B4]"
                                                                     />
                                                                     {procedure.duration_minutes} min
                                                                 </span>
                                                             </div>
-                                                            <span className="text-lg font-semibold text-purple-700">
+                                                            <span className="text-lg font-semibold text-[#1D5394]">
                                                                 {procedure.price_text ||
                                                                     `${procedure.price.toLocaleString('pl-PL')} zł`}
                                                             </span>
@@ -692,7 +692,7 @@ export default function ProceduresManager() {
                                                                     procedureId: procedure.id,
                                                                 });
                                                             }}
-                                                            className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                             title="Edytuj szczegółowo (kroki, zdjęcia)"
                                                         >
                                                             <FileEdit size={18} />
@@ -705,7 +705,7 @@ export default function ProceduresManager() {
                                                                     'card'
                                                                 );
                                                             }}
-                                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-blue-50 rounded-lg transition-colors"
                                                             title="Prześlij zdjęcie karty"
                                                         >
                                                             <ImageIcon size={18} />
@@ -715,7 +715,7 @@ export default function ProceduresManager() {
                                                                 e.stopPropagation();
                                                                 handleManageStaff(procedure);
                                                             }}
-                                                            className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                             title="Przypisz personel"
                                                         >
                                                             <Users size={18} />
@@ -725,7 +725,7 @@ export default function ProceduresManager() {
                                                                 e.stopPropagation();
                                                                 handleEdit(procedure);
                                                             }}
-                                                            className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                             title="Szybka edycja"
                                                         >
                                                             <Edit2 size={18} />
@@ -735,7 +735,7 @@ export default function ProceduresManager() {
                                                                 e.stopPropagation();
                                                                 handleDelete(procedure.id);
                                                             }}
-                                                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                            className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                                             title="Usuń"
                                                         >
                                                             <Trash2 size={18} />
@@ -753,7 +753,7 @@ export default function ProceduresManager() {
             ))}
 
             {filteredProcedures.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
+                <div className="text-center py-12 text-[#5A6A7E]">
                     {searchQuery || categoryFilter
                         ? 'Brak wyników dla podanych filtrów'
                         : 'Brak zabiegów. Kliknij "Dodaj zabieg" aby dodać pierwszy.'}
@@ -771,7 +771,7 @@ export default function ProceduresManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
                             <div className="flex items-center gap-3">
                                 <h3 className="text-xl font-bold">
@@ -804,7 +804,7 @@ export default function ProceduresManager() {
                             </div>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -821,14 +821,14 @@ export default function ProceduresManager() {
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                             <Upload size={24} />
                                         </div>
                                     )}
                                 </div>
                                 <div>
                                     <label className="block">
-                                        <span className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer inline-block transition-colors">
+                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-block transition-colors">
                                             Wybierz zdjęcie
                                         </span>
                                         <input
@@ -843,7 +843,7 @@ export default function ProceduresManager() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Nazwa zabiegu *
                                     </label>
                                     <input
@@ -853,12 +853,12 @@ export default function ProceduresManager() {
                                             setFormData({ ...formData, name: e.target.value })
                                         }
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Kategoria
                                     </label>
                                     <input
@@ -869,7 +869,7 @@ export default function ProceduresManager() {
                                         }
                                         placeholder="np. Chirurgia plastyczna"
                                         list="categories-list"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                     <datalist id="categories-list">
                                         {uniqueCategories.map((cat) => (
@@ -879,7 +879,7 @@ export default function ProceduresManager() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Podkategoria
                                     </label>
                                     <input
@@ -892,13 +892,13 @@ export default function ProceduresManager() {
                                             })
                                         }
                                         placeholder="np. Twarz"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Opis
                                 </label>
                                 <textarea
@@ -907,12 +907,12 @@ export default function ProceduresManager() {
                                         setFormData({ ...formData, description: e.target.value })
                                     }
                                     rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Wymagania przygotowawcze
                                 </label>
                                 <input
@@ -922,13 +922,13 @@ export default function ProceduresManager() {
                                         setFormData({ ...formData, requirements: e.target.value })
                                     }
                                     placeholder='np. "Na czczo", "Bez makijażu"'
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div className="grid grid-cols-3 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Cena (PLN) *
                                     </label>
                                     <input
@@ -943,11 +943,11 @@ export default function ProceduresManager() {
                                         min="0"
                                         step="0.01"
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Cena (tekst wyświetlany)
                                     </label>
                                     <input
@@ -960,11 +960,11 @@ export default function ProceduresManager() {
                                             })
                                         }
                                         placeholder="np. 39.000 zł + klej tkankowy"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Czas trwania (min)
                                     </label>
                                     <input
@@ -978,7 +978,7 @@ export default function ProceduresManager() {
                                         }
                                         min="15"
                                         step="15"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div className="flex items-end gap-4">
@@ -992,9 +992,9 @@ export default function ProceduresManager() {
                                                     is_active: e.target.checked,
                                                 })
                                             }
-                                            className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                                            className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
                                         />
-                                        <span className="text-sm font-medium text-gray-700">
+                                        <span className="text-sm font-medium text-[#5A6A7E]">
                                             Aktywny
                                         </span>
                                     </label>
@@ -1010,7 +1010,7 @@ export default function ProceduresManager() {
                                             }
                                             className="w-4 h-4 text-amber-500 rounded focus:ring-amber-500"
                                         />
-                                        <span className="text-sm font-medium text-gray-700">
+                                        <span className="text-sm font-medium text-[#5A6A7E]">
                                             Wyróżniony
                                         </span>
                                     </label>
@@ -1018,14 +1018,14 @@ export default function ProceduresManager() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Przypisany personel
                                 </label>
                                 <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded-lg p-2">
                                     {staff.map((member) => (
                                         <label
                                             key={member.id}
-                                            className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
+                                            className="flex items-center gap-2 p-2 hover:bg-[#F7F9FB] rounded cursor-pointer"
                                         >
                                             <input
                                                 type="checkbox"
@@ -1048,11 +1048,11 @@ export default function ProceduresManager() {
                                                         });
                                                     }
                                                 }}
-                                                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                                                className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
                                             />
                                             <div>
                                                 <span className="text-sm">{member.name}</span>
-                                                <span className="text-xs text-gray-500 block">
+                                                <span className="text-xs text-[#5A6A7E] block">
                                                     {member.specialization}
                                                 </span>
                                             </div>
@@ -1087,14 +1087,14 @@ export default function ProceduresManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
                                     {saving ? 'Zapisywanie...' : 'Zapisz'}
@@ -1108,15 +1108,15 @@ export default function ProceduresManager() {
             {/* Staff Assignment Modal */}
             {showStaffModal && selectedProcedure && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] overflow-hidden">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-lg max-h-[80vh] overflow-hidden">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div>
                                 <h3 className="text-xl font-bold">Przypisz personel</h3>
-                                <p className="text-sm text-gray-500">{selectedProcedure.name}</p>
+                                <p className="text-sm text-[#5A6A7E]">{selectedProcedure.name}</p>
                             </div>
                             <button
                                 onClick={() => setShowStaffModal(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -1127,7 +1127,7 @@ export default function ProceduresManager() {
                                 {staff.map((member) => (
                                     <label
                                         key={member.id}
-                                        className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${selectedStaffIds.includes(member.id) ? 'bg-purple-50 border-purple-200 border' : 'bg-gray-50 hover:bg-gray-100'}`}
+                                        className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-colors ${selectedStaffIds.includes(member.id) ? 'bg-[#EAF1FB] border-[#DDE2E8] border' : 'bg-[#F7F9FB] hover:bg-[#F0F4F8]'}`}
                                     >
                                         <input
                                             type="checkbox"
@@ -1146,11 +1146,11 @@ export default function ProceduresManager() {
                                                     );
                                                 }
                                             }}
-                                            className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                                            className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
                                         />
                                         <div className="flex-1">
                                             <span className="font-medium">{member.name}</span>
-                                            <span className="text-sm text-gray-500 block">
+                                            <span className="text-sm text-[#5A6A7E] block">
                                                 {member.title} • {member.specialization}
                                             </span>
                                         </div>
@@ -1160,19 +1160,19 @@ export default function ProceduresManager() {
                         </div>
 
                         <div className="p-6 border-t flex justify-between items-center">
-                            <span className="text-sm text-gray-500">
+                            <span className="text-sm text-[#5A6A7E]">
                                 {selectedStaffIds.length} osób wybranych
                             </span>
                             <div className="flex gap-3">
                                 <button
                                     onClick={() => setShowStaffModal(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     onClick={handleSaveStaff}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
                                 >
                                     <Save size={18} /> Zapisz
                                 </button>
@@ -1185,7 +1185,7 @@ export default function ProceduresManager() {
             {/* Media Upload Modal */}
             {showMediaUpload && mediaUploadProcedure && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-md">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div>
                                 <h3 className="text-xl font-bold">
@@ -1193,11 +1193,11 @@ export default function ProceduresManager() {
                                         ? 'Prześlij ikonę'
                                         : 'Prześlij zdjęcie karty'}
                                 </h3>
-                                <p className="text-sm text-gray-500">{mediaUploadProcedure.name}</p>
+                                <p className="text-sm text-[#5A6A7E]">{mediaUploadProcedure.name}</p>
                             </div>
                             <button
                                 onClick={() => setShowMediaUpload(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -1205,7 +1205,7 @@ export default function ProceduresManager() {
 
                         <form onSubmit={handleMediaUploadSubmit} className="p-6">
                             <div className="mb-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     Wybierz plik
                                 </label>
                                 <input
@@ -1213,7 +1213,7 @@ export default function ProceduresManager() {
                                     name="media"
                                     accept="image/*"
                                     required
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
@@ -1221,14 +1221,14 @@ export default function ProceduresManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowMediaUpload(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={uploadingMedia}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Upload size={18} />
                                     {uploadingMedia ? 'Przesyłanie...' : 'Prześlij'}

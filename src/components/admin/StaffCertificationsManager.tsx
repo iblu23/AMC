@@ -126,7 +126,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
 
     if (loading) {
         return (
-            <div className="flex items-center gap-2 py-4 text-gray-500">
+            <div className="flex items-center gap-2 py-4 text-[#5A6A7E]">
                 <Loader2 size={16} className="animate-spin" />
                 <span className="text-sm">Loading certification photos...</span>
             </div>
@@ -136,8 +136,8 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
     return (
         <div className="space-y-4">
             <div className="flex items-center gap-2">
-                <ImageIcon size={18} className="text-purple-600" />
-                <h3 className="text-lg font-semibold text-gray-900">
+                <ImageIcon size={18} className="text-[#1D5394]" />
+                <h3 className="text-lg font-semibold text-[#1A2332]">
                     Certification Photos for {staffName}
                 </h3>
             </div>
@@ -148,7 +148,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
                     {photos.map((photo) => (
                         <div
                             key={photo.id}
-                            className="relative group aspect-square rounded-lg overflow-hidden border border-gray-200 bg-gray-100"
+                            className="relative group aspect-square rounded-lg overflow-hidden border border-[#DDE2E8] bg-[#F0F4F8]"
                         >
                             <img
                                 src={photo.url}
@@ -174,22 +174,22 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
                 onDragLeave={handleDragLeave}
                 className={`border-2 border-dashed rounded-xl transition-colors ${
                     dragOver
-                        ? 'border-purple-400 bg-purple-50'
-                        : 'border-gray-200 hover:border-purple-300'
+                        ? 'border-[#1D5394] bg-[#EAF1FB]'
+                        : 'border-[#DDE2E8] hover:border-[#DDE2E8]'
                 }`}
             >
                 <label className="flex flex-col items-center gap-2 cursor-pointer py-8">
                     {uploading ? (
-                        <Loader2 size={32} className="text-purple-400 animate-spin" />
+                        <Loader2 size={32} className="text-[#8FA0B4] animate-spin" />
                     ) : (
-                        <Upload size={32} className="text-gray-400" />
+                        <Upload size={32} className="text-[#8FA0B4]" />
                     )}
-                    <span className="text-sm text-gray-500">
+                    <span className="text-sm text-[#5A6A7E]">
                         {uploading
                             ? 'Uploading...'
                             : 'Drag & drop or click to upload certification photos'}
                     </span>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-[#8FA0B4]">
                         {photos.length} photo{photos.length !== 1 ? 's' : ''} uploaded
                     </span>
                     <input

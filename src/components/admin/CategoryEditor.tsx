@@ -129,13 +129,13 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
-                <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
-                    <h3 className="text-xl font-bold text-gray-900">
+                <div className="sticky top-0 bg-white border-b border-[#DDE2E8] px-6 py-4 flex justify-between items-center">
+                    <h3 className="text-xl font-bold text-[#1A2332]">
                         {category ? 'Edytuj kategorię' : 'Nowa kategoria'}
                     </h3>
                     <button
                         onClick={onClose}
-                        className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                        className="p-2 hover:bg-[#F0F4F8] rounded-lg transition-colors"
                     >
                         <X size={20} />
                     </button>
@@ -151,20 +151,20 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                     {/* Basic Info */}
                     <div className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                 Nazwa kategorii *
                             </label>
                             <input
                                 type="text"
                                 value={formData.name}
                                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 required
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                 Opis
                             </label>
                             <textarea
@@ -173,13 +173,13 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                                     setFormData({ ...formData, description: e.target.value })
                                 }
                                 rows={3}
-                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                             />
                         </div>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     Kolejność
                                 </label>
                                 <input
@@ -191,12 +191,12 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                                             order_index: parseInt(e.target.value),
                                         })
                                     }
-                                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     Status
                                 </label>
                                 <select
@@ -207,7 +207,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                                             is_active: e.target.value === '1',
                                         })
                                     }
-                                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 >
                                     <option value="1">Aktywna</option>
                                     <option value="0">Nieaktywna</option>
@@ -218,7 +218,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
 
                     {/* Icon Upload */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                             Ikona kategorii
                         </label>
                         <div className="flex items-start gap-4">
@@ -227,15 +227,15 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                                     type="file"
                                     accept="image/*"
                                     onChange={handleIconChange}
-                                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
-                                <p className="text-xs text-gray-500 mt-1">
+                                <p className="text-xs text-[#5A6A7E] mt-1">
                                     Zalecany rozmiar: 64x64px, format: PNG z przezroczystością
                                 </p>
                             </div>
                             {iconPreview && (
                                 <div className="relative">
-                                    <div className="w-20 h-20 border-2 border-gray-200 rounded-lg overflow-hidden bg-gray-50 flex items-center justify-center">
+                                    <div className="w-20 h-20 border-2 border-[#DDE2E8] rounded-lg overflow-hidden bg-[#F7F9FB] flex items-center justify-center">
                                         <img
                                             src={iconPreview}
                                             alt="Icon preview"
@@ -259,7 +259,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
 
                     {/* Background Upload */}
                     <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                             Zdjęcie tła
                         </label>
                         <div className="space-y-4">
@@ -267,14 +267,14 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                                 type="file"
                                 accept="image/*"
                                 onChange={handleBackgroundChange}
-                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                             />
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-[#5A6A7E]">
                                 Zalecany rozmiar: 1920x600px, format: JPG/WebP
                             </p>
                             {backgroundPreview && (
                                 <div className="relative">
-                                    <div className="w-full h-40 border-2 border-gray-200 rounded-lg overflow-hidden bg-gray-50">
+                                    <div className="w-full h-40 border-2 border-[#DDE2E8] rounded-lg overflow-hidden bg-[#F7F9FB]">
                                         <img
                                             src={backgroundPreview}
                                             alt="Background preview"
@@ -301,14 +301,14 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                         <button
                             type="button"
                             onClick={onClose}
-                            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                            className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                         >
                             Anuluj
                         </button>
                         <button
                             type="submit"
                             disabled={saving}
-                            className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                            className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                         >
                             {saving ? (
                                 <>

@@ -233,7 +233,7 @@ export default function StaffManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -241,7 +241,7 @@ export default function StaffManager() {
     return (
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1A2332]">
                     Zarządzanie zespołem
                 </h2>
                 <div className="flex flex-wrap gap-2">
@@ -249,7 +249,7 @@ export default function StaffManager() {
                         <button
                             onClick={handleSaveAllChanges}
                             disabled={saving}
-                            className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                            className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                         >
                             <Save size={20} />
                             {saving ? 'Zapisywanie...' : 'Zapisz zmiany'}
@@ -257,7 +257,7 @@ export default function StaffManager() {
                     )}
                     <button
                         onClick={handleNew}
-                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
                     >
                         <Plus size={20} /> Dodaj członka
                     </button>
@@ -287,7 +287,7 @@ export default function StaffManager() {
                         ))}
 
                         {staff.length === 0 && (
-                            <div className="text-center py-12 text-gray-500">
+                            <div className="text-center py-12 text-[#5A6A7E]">
                                 Brak członków zespołu. Kliknij "Dodaj członka" aby dodać pierwszego.
                             </div>
                         )}
@@ -298,7 +298,7 @@ export default function StaffManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div className="flex items-center gap-3">
                                 <h3 className="text-xl font-bold">
@@ -325,7 +325,7 @@ export default function StaffManager() {
                             </div>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -342,14 +342,14 @@ export default function StaffManager() {
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                             <Upload size={24} />
                                         </div>
                                     )}
                                 </div>
                                 <div>
                                     <label className="block">
-                                        <span className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer inline-block transition-colors">
+                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-block transition-colors">
                                             Wybierz zdjęcie
                                         </span>
                                         <input
@@ -359,13 +359,13 @@ export default function StaffManager() {
                                             className="hidden"
                                         />
                                     </label>
-                                    <p className="text-xs text-gray-500 mt-1">JPG, PNG, max 10MB</p>
+                                    <p className="text-xs text-[#5A6A7E] mt-1">JPG, PNG, max 10MB</p>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Imię i nazwisko *
                                     </label>
                                     <input
@@ -375,11 +375,11 @@ export default function StaffManager() {
                                             setFormData({ ...formData, name: e.target.value })
                                         }
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Stanowisko *
                                     </label>
                                     <input
@@ -389,13 +389,13 @@ export default function StaffManager() {
                                             setFormData({ ...formData, title: e.target.value })
                                         }
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Specjalizacja
                                 </label>
                                 <input
@@ -404,12 +404,12 @@ export default function StaffManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, specialization: e.target.value })
                                     }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Bio
                                 </label>
                                 <textarea
@@ -418,13 +418,13 @@ export default function StaffManager() {
                                         setFormData({ ...formData, bio: e.target.value })
                                     }
                                     rows={4}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Email
                                     </label>
                                     <input
@@ -433,11 +433,11 @@ export default function StaffManager() {
                                         onChange={(e) =>
                                             setFormData({ ...formData, email: e.target.value })
                                         }
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Telefon
                                     </label>
                                     <input
@@ -446,7 +446,7 @@ export default function StaffManager() {
                                         onChange={(e) =>
                                             setFormData({ ...formData, phone: e.target.value })
                                         }
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
@@ -486,7 +486,7 @@ export default function StaffManager() {
                             )}
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     Dostępność do konsultacji
                                 </label>
                                 <div className="flex gap-4">
@@ -504,7 +504,7 @@ export default function StaffManager() {
                                                         | 'unavailable',
                                                 })
                                             }
-                                            className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                                            className="w-4 h-4 text-[#1D5394] focus:ring-[#1D5394]"
                                         />
                                         <span className="text-sm">Dostępny do konsultacji</span>
                                     </label>
@@ -522,7 +522,7 @@ export default function StaffManager() {
                                                         | 'unavailable',
                                                 })
                                             }
-                                            className="w-4 h-4 text-purple-600 focus:ring-purple-500"
+                                            className="w-4 h-4 text-[#1D5394] focus:ring-[#1D5394]"
                                         />
                                         <span className="text-sm">Niedostępny do konsultacji</span>
                                     </label>
@@ -533,14 +533,14 @@ export default function StaffManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
                                     {saving ? 'Zapisywanie...' : 'Zapisz'}
@@ -594,13 +594,13 @@ function SortableStaffItem({
         <div
             ref={setNodeRef}
             style={style}
-            className="bg-white rounded-xl shadow-sm p-4 hover:shadow-md transition-shadow"
+            className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 hover:shadow-[0_3px_12px_rgba(45,65,90,0.12)] transition-shadow"
         >
             <div className="flex items-start gap-4">
                 <button
                     {...attributes}
                     {...listeners}
-                    className="cursor-grab active:cursor-grabbing p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-colors flex-shrink-0"
+                    className="cursor-grab active:cursor-grabbing p-2 text-[#8FA0B4] hover:text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors flex-shrink-0"
                     title="Przeciągnij aby zmienić kolejność"
                 >
                     <GripVertical size={20} />
@@ -613,7 +613,7 @@ function SortableStaffItem({
                             className="w-full h-full object-cover"
                         />
                     ) : (
-                        <div className="w-full h-full flex items-center justify-center text-gray-400 text-xl font-bold">
+                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-xl font-bold">
                             {member.name.charAt(0)}
                         </div>
                     )}
@@ -623,20 +623,20 @@ function SortableStaffItem({
                         type="text"
                         value={member.name}
                         onChange={(e) => onInlineEdit(member.id, 'name', e.target.value)}
-                        className="font-semibold text-gray-900 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full text-sm sm:text-base focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                        className="font-semibold text-[#1A2332] bg-white border border-[#DDE2E8] rounded px-2 py-1 mb-1 w-full text-sm sm:text-base focus:border-[#1D5394] focus:outline-none focus:ring-1 focus:ring-[#1D5394]"
                     />
                     <input
                         type="text"
                         value={member.title}
                         onChange={(e) => onInlineEdit(member.id, 'title', e.target.value)}
-                        className="text-xs sm:text-sm text-gray-600 bg-white border border-gray-200 rounded px-2 py-1 mb-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                        className="text-xs sm:text-sm text-[#5A6A7E] bg-white border border-[#DDE2E8] rounded px-2 py-1 mb-1 w-full focus:border-[#1D5394] focus:outline-none focus:ring-1 focus:ring-[#1D5394]"
                     />
                     <input
                         type="text"
                         value={member.specialization || ''}
                         onChange={(e) => onInlineEdit(member.id, 'specialization', e.target.value)}
                         placeholder="Specjalizacja"
-                        className="text-xs text-purple-600 bg-white border border-gray-200 rounded px-2 py-1 w-full focus:border-purple-500 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                        className="text-xs text-[#1D5394] bg-white border border-[#DDE2E8] rounded px-2 py-1 w-full focus:border-[#1D5394] focus:outline-none focus:ring-1 focus:ring-[#1D5394]"
                     />
                 </div>
             </div>
@@ -645,8 +645,8 @@ function SortableStaffItem({
                     onClick={() => onInlineEdit(member.id, 'is_active', !member.is_active)}
                     className={`px-2 py-1 text-xs rounded-full transition-colors ${
                         member.is_active
-                            ? 'bg-green-100 text-green-700 hover:bg-green-200'
-                            : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                            ? 'bg-[#EAF6EF] text-[#0F7A52] hover:bg-green-200'
+                            : 'bg-[#F0F4F8] text-[#5A6A7E] hover:bg-[#E8ECF0]'
                     }`}
                 >
                     {member.is_active ? 'Aktywny' : 'Nieaktywny'}
@@ -661,8 +661,8 @@ function SortableStaffItem({
                     }
                     className={`px-2 py-1 text-xs rounded-full transition-colors ${
                         member.consultation_status === 'available'
-                            ? 'bg-blue-100 text-blue-700 hover:bg-blue-200'
-                            : 'bg-orange-100 text-orange-700 hover:bg-orange-200'
+                            ? 'bg-[#EAF1FB] text-[#1D5394] hover:bg-blue-200'
+                            : 'bg-[#FBF3EA] text-[#A0620D] hover:bg-orange-200'
                     }`}
                     title="Dostępność do konsultacji"
                 >
@@ -670,20 +670,20 @@ function SortableStaffItem({
                 </button>
                 <button
                     onClick={() => onCalendar(member)}
-                    className="p-2 text-gray-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors"
+                    className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                     title="Kalendarz dostępności"
                 >
                     <Calendar size={18} />
                 </button>
                 <button
                     onClick={() => onEdit(member)}
-                    className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                    className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                 >
                     <Edit2 size={18} />
                 </button>
                 <button
                     onClick={() => onDelete(member.id)}
-                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                 >
                     <Trash2 size={18} />
                 </button>

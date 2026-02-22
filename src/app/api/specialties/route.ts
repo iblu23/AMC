@@ -3,6 +3,10 @@ import { db } from '@/db/drizzle';
 import { specialties } from '@/db/schema';
 import { log } from '@/lib/logger';
 import { asc, eq } from 'drizzle-orm';
+import {
+    processUploadedImage,
+    UnsupportedImageFormatError,
+} from '@/server/services/imageUploadProcessing';
 import { requireSettingsAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -71,13 +75,8 @@ export async function POST(request: NextRequest) {
 
             const uploadedImage = form.get('image');
             if (uploadedImage instanceof File && uploadedImage.size > 0) {
-                return NextResponse.json(
-                    {
-                        success: false,
-                        error: 'Direct specialty image upload not migrated yet. Upload image first and pass image_url.',
-                    },
-                    { status: 501 }
-                );
+                const processed = await processUploadedImage(uploadedImage);
+                imageUrl = processed.webpUrl;
             }
         } else {
             const body = (await request.json()) as {
@@ -114,6 +113,9 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (error) {
+        if (error instanceof UnsupportedImageFormatError) {
+            return NextResponse.json({ success: false, error: error.message }, { status: 415 });
+        }
         log.error('Error creating specialty', {
             route: '/api/specialties',
             error,

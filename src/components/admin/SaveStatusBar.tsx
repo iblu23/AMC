@@ -23,14 +23,14 @@ export default function SaveStatusBar({
     return (
         <div className="sticky bottom-0 z-30 mt-6 -mx-4 lg:-mx-8 px-4 lg:px-8">
             <div
-                className={`flex items-center justify-between gap-3 px-5 py-3 rounded-t-xl shadow-lg border-t transition-colors ${
+                className={`flex items-center justify-between gap-3 px-5 py-3 rounded-t-xl border-t ${
                     errorMessage
                         ? 'bg-red-50 border-red-200'
                         : hasChanges
-                          ? 'bg-amber-50 border-amber-200'
+                          ? 'bg-[#FFFBF0] border-[#F0D080]'
                           : successMessage
-                            ? 'bg-green-50 border-green-200'
-                            : 'bg-white border-gray-200'
+                            ? 'bg-[#EAF6EF] border-[#A7D9BC]'
+                            : 'bg-[#F7F9FB] border-[#E2E6EA]'
                 }`}
             >
                 <div className="flex items-center gap-2 text-sm">
@@ -41,18 +41,18 @@ export default function SaveStatusBar({
                         </>
                     ) : hasChanges ? (
                         <>
-                            <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
-                            <span className="text-amber-700">{t('admin.save.unsaved')}</span>
+                            <div className="w-2 h-2 rounded-full bg-[#D4A017] flex-shrink-0" />
+                            <span className="text-[#7A5800]">{t('admin.save.unsaved')}</span>
                         </>
                     ) : successMessage ? (
                         <>
-                            <Check size={16} className="text-green-500 flex-shrink-0" />
-                            <span className="text-green-700">{successMessage}</span>
+                            <Check size={16} className="text-[#0F7A52] flex-shrink-0" />
+                            <span className="text-[#0F7A52]">{successMessage}</span>
                         </>
                     ) : (
                         <>
-                            <CheckCircle2 size={16} className="text-gray-400 flex-shrink-0" />
-                            <span className="text-gray-500">{t('admin.save.saved')}</span>
+                            <CheckCircle2 size={16} className="text-[#8FA0B4] flex-shrink-0" />
+                            <span className="text-[#8FA0B4]">{t('admin.save.saved')}</span>
                         </>
                     )}
                 </div>
@@ -62,7 +62,7 @@ export default function SaveStatusBar({
                         <button
                             onClick={onDiscard}
                             disabled={saving}
-                            className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
+                            className="px-3 py-1.5 text-sm text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg disabled:opacity-50"
                         >
                             {t('admin.save.discard')}
                         </button>
@@ -71,7 +71,7 @@ export default function SaveStatusBar({
                         <button
                             onClick={onSave}
                             disabled={saving}
-                            className="flex items-center gap-2 px-4 py-1.5 text-sm bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+                            className="flex items-center gap-2 px-4 py-1.5 text-sm bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50"
                         >
                             {saving ? (
                                 <Loader2 size={14} className="animate-spin" />

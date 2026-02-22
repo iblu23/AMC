@@ -42,7 +42,7 @@ function StarRating({
                     <Star
                         size={18}
                         className={
-                            star <= value ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+                            star <= value ? 'text-yellow-400 fill-yellow-400' : 'text-[#8FA0B4]'
                         }
                     />
                 </button>
@@ -218,16 +218,16 @@ export default function TestimonialsManager() {
         : testimonials;
 
     const sourceColor: Record<string, string> = {
-        ZnanyLekarz: 'bg-blue-100 text-blue-700',
-        Google: 'bg-red-100 text-red-700',
-        manual: 'bg-gray-100 text-gray-600',
-        staff: 'bg-purple-100 text-purple-700',
+        ZnanyLekarz: 'bg-[#EAF1FB] text-[#1D5394]',
+        Google: 'bg-red-50 text-red-700',
+        manual: 'bg-[#F0F4F8] text-[#5A6A7E]',
+        staff: 'bg-[#EAF1FB] text-[#1D5394]',
     };
 
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
             </div>
         );
     }
@@ -260,8 +260,8 @@ export default function TestimonialsManager() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Opinie Pacjentów</h2>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <h2 className="text-2xl font-bold text-[#1A2332]">Opinie Pacjentów</h2>
+                    <p className="text-sm text-[#5A6A7E] mt-1">
                         {testimonials.length} opinii ·{' '}
                         {testimonials.filter((t) => t.is_visible).length} widocznych
                     </p>
@@ -269,7 +269,7 @@ export default function TestimonialsManager() {
                 <div className="flex gap-2 flex-wrap">
                     <button
                         onClick={() => setShowSyncPanel((v) => !v)}
-                        className="flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm text-gray-700"
+                        className="flex items-center gap-2 px-4 py-2 border border-[#DDE2E8] rounded-lg hover:bg-[#F7F9FB] text-sm text-[#5A6A7E]"
                     >
                         <Upload size={16} />
                         Import ZnanyLekarz
@@ -277,7 +277,7 @@ export default function TestimonialsManager() {
                     </button>
                     <button
                         onClick={handleNew}
-                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 text-sm"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] text-sm"
                     >
                         <Plus size={16} />
                         Dodaj opinię
@@ -292,13 +292,13 @@ export default function TestimonialsManager() {
                         <h3 className="font-semibold text-blue-900 mb-1">
                             Import opinii z ZnanyLekarz / Google
                         </h3>
-                        <p className="text-sm text-blue-700">
+                        <p className="text-sm text-[#1D5394]">
                             Wklej tablicę JSON ze zescrapowanymi opiniami. Duplikaty (ten sam{' '}
-                            <code className="bg-blue-100 px-1 rounded">external_id</code> + source)
+                            <code className="bg-[#EAF1FB] px-1 rounded">external_id</code> + source)
                             zostaną automatycznie pominięte.
                         </p>
                     </div>
-                    <div className="bg-white rounded-lg p-3 border border-blue-200 text-xs text-gray-500 font-mono">
+                    <div className="bg-white rounded-lg p-3 border border-blue-200 text-xs text-[#5A6A7E] font-mono">
                         {'[{ "author": "Anna K.", "content": "Świetna klinika...", "rating": 5, "source": "ZnanyLekarz", "external_id": "zl-12345", "procedure_name": "Botoks" }]'}
                     </div>
                     <textarea
@@ -314,7 +314,7 @@ export default function TestimonialsManager() {
                                 <CheckCircle size={14} />
                                 {syncResult.inserted} dodano
                             </span>
-                            <span className="text-gray-500">{syncResult.skipped} pominięto</span>
+                            <span className="text-[#5A6A7E]">{syncResult.skipped} pominięto</span>
                             {syncResult.errors.length > 0 && (
                                 <span className="flex items-center gap-1 text-red-600">
                                     <AlertCircle size={14} />
@@ -326,7 +326,7 @@ export default function TestimonialsManager() {
                     <button
                         onClick={handleSync}
                         disabled={syncing || !syncJson.trim()}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 text-sm"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50 text-sm"
                     >
                         {syncing ? (
                             <RefreshCw size={14} className="animate-spin" />
@@ -344,8 +344,8 @@ export default function TestimonialsManager() {
                     onClick={() => setFilterSource('')}
                     className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                         filterSource === ''
-                            ? 'bg-purple-600 text-white border-purple-600'
-                            : 'border-gray-300 text-gray-600 hover:bg-gray-50'
+                            ? 'bg-[#1D5394] text-white border-[#1D5394]'
+                            : 'border-[#DDE2E8] text-[#5A6A7E] hover:bg-[#F7F9FB]'
                     }`}
                 >
                     Wszystkie ({testimonials.length})
@@ -359,8 +359,8 @@ export default function TestimonialsManager() {
                             onClick={() => setFilterSource(src)}
                             className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                                 filterSource === src
-                                    ? 'bg-purple-600 text-white border-purple-600'
-                                    : 'border-gray-300 text-gray-600 hover:bg-gray-50'
+                                    ? 'bg-[#1D5394] text-white border-[#1D5394]'
+                                    : 'border-[#DDE2E8] text-[#5A6A7E] hover:bg-[#F7F9FB]'
                             }`}
                         >
                             {src} ({count})
@@ -371,7 +371,7 @@ export default function TestimonialsManager() {
 
             {/* Testimonials List */}
             {filtered.length === 0 ? (
-                <div className="text-center py-16 text-gray-400">
+                <div className="text-center py-16 text-[#8FA0B4]">
                     <Star size={40} className="mx-auto mb-3 opacity-30" />
                     <p>Brak opinii. Dodaj pierwszą lub zaimportuj z ZnanyLekarz.</p>
                 </div>
@@ -382,26 +382,26 @@ export default function TestimonialsManager() {
                             key={t.id}
                             className={`bg-white rounded-xl border p-5 transition-all ${
                                 t.is_visible
-                                    ? 'border-gray-200'
-                                    : 'border-dashed border-gray-300 opacity-60'
+                                    ? 'border-[#DDE2E8]'
+                                    : 'border-dashed border-[#DDE2E8] opacity-60'
                             }`}
                         >
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-3 flex-wrap mb-2">
-                                        <span className="font-semibold text-gray-900">
+                                        <span className="font-semibold text-[#1A2332]">
                                             {t.author}
                                         </span>
                                         <StarRating value={t.rating} readonly />
                                         <span
                                             className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                                                sourceColor[t.source] || 'bg-gray-100 text-gray-600'
+                                                sourceColor[t.source] || 'bg-[#F0F4F8] text-[#5A6A7E]'
                                             }`}
                                         >
                                             {t.source}
                                         </span>
                                         {t.procedure_name && (
-                                            <span className="text-xs text-gray-500 bg-gray-50 px-2 py-0.5 rounded-full border">
+                                            <span className="text-xs text-[#5A6A7E] bg-[#F7F9FB] px-2 py-0.5 rounded-full border">
                                                 {t.procedure_name}
                                             </span>
                                         )}
@@ -411,10 +411,10 @@ export default function TestimonialsManager() {
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">
+                                    <p className="text-[#5A6A7E] text-sm leading-relaxed line-clamp-3">
                                         {t.content}
                                     </p>
-                                    <p className="text-xs text-gray-400 mt-1 flex gap-3">
+                                    <p className="text-xs text-[#8FA0B4] mt-1 flex gap-3">
                                         {t.review_date && (
                                             <span>
                                                 📅{' '}
@@ -447,13 +447,13 @@ export default function TestimonialsManager() {
                                     <button
                                         onClick={() => handleToggleVisibility(t.id)}
                                         title={t.is_visible ? 'Ukryj' : 'Pokaż'}
-                                        className="p-2 text-gray-400 hover:bg-gray-100 rounded-lg transition-colors"
+                                        className="p-2 text-[#8FA0B4] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                     >
                                         {t.is_visible ? <Eye size={16} /> : <EyeOff size={16} />}
                                     </button>
                                     <button
                                         onClick={() => handleEdit(t)}
-                                        className="p-2 text-gray-400 hover:bg-gray-100 rounded-lg transition-colors"
+                                        className="p-2 text-[#8FA0B4] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                     >
                                         <Edit2 size={16} />
                                     </button>
@@ -475,12 +475,12 @@ export default function TestimonialsManager() {
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
                         <div className="flex items-center justify-between p-6 border-b">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-lg font-semibold text-[#1A2332]">
                                 {editing ? 'Edytuj opinię' : 'Dodaj nową opinię'}
                             </h3>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -488,7 +488,7 @@ export default function TestimonialsManager() {
 
                         <form onSubmit={handleSubmit} className="p-6 space-y-5">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Autor *
                                 </label>
                                 <input
@@ -499,12 +499,12 @@ export default function TestimonialsManager() {
                                         setFormData((p) => ({ ...p, author: e.target.value }))
                                     }
                                     placeholder="np. Anna K."
-                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                    className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Treść opinii *
                                 </label>
                                 <textarea
@@ -515,12 +515,12 @@ export default function TestimonialsManager() {
                                     }
                                     rows={4}
                                     placeholder="Treść opinii pacjenta..."
-                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                    className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     Ocena
                                 </label>
                                 <StarRating
@@ -531,7 +531,7 @@ export default function TestimonialsManager() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Źródło
                                     </label>
                                     <select
@@ -542,7 +542,7 @@ export default function TestimonialsManager() {
                                                 source: e.target.value as Testimonial['source'],
                                             }))
                                         }
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                        className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                     >
                                         {SOURCES.map((s) => (
                                             <option key={s} value={s}>
@@ -552,7 +552,7 @@ export default function TestimonialsManager() {
                                     </select>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Kolejność
                                     </label>
                                     <input
@@ -565,13 +565,13 @@ export default function TestimonialsManager() {
                                                 order_index: parseInt(e.target.value) || 0,
                                             }))
                                         }
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                        className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Zabieg (opcjonalnie)
                                 </label>
                                 <input
@@ -584,13 +584,13 @@ export default function TestimonialsManager() {
                                         }))
                                     }
                                     placeholder="np. Botoks, Lifting twarzy..."
-                                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                    className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                 />
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Data opinii
                                     </label>
                                     <input
@@ -602,11 +602,11 @@ export default function TestimonialsManager() {
                                                 review_date: e.target.value,
                                             }))
                                         }
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                        className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         External ID (opcjonalnie)
                                     </label>
                                     <input
@@ -619,7 +619,7 @@ export default function TestimonialsManager() {
                                             }))
                                         }
                                         placeholder="np. zl-12345"
-                                        className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                                        className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
                                     />
                                 </div>
                             </div>
@@ -635,11 +635,11 @@ export default function TestimonialsManager() {
                                             is_visible: e.target.checked ? 1 : 0,
                                         }))
                                     }
-                                    className="w-4 h-4 text-purple-600 rounded"
+                                    className="w-4 h-4 text-[#1D5394] rounded"
                                 />
                                 <label
                                     htmlFor="is_visible"
-                                    className="text-sm font-medium text-gray-700"
+                                    className="text-sm font-medium text-[#5A6A7E]"
                                 >
                                     Widoczna na stronie
                                 </label>
@@ -649,14 +649,14 @@ export default function TestimonialsManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50"
+                                    className="flex-1 px-4 py-2 border border-[#DDE2E8] rounded-lg text-sm text-[#5A6A7E] hover:bg-[#F7F9FB]"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 disabled:opacity-50 text-sm"
+                                    className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50 text-sm"
                                 >
                                     {saving ? (
                                         <RefreshCw size={14} className="animate-spin" />

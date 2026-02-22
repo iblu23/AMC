@@ -143,38 +143,38 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
     return (
         <div>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-8">
+                <h2 className="text-xl sm:text-2xl font-semibold text-[#1A2332] tracking-tight">
                     {t('admin.dashboard.title')}
                 </h2>
-                <div className="text-xs sm:text-sm text-gray-500">
+                <div className="text-xs sm:text-sm text-[#8FA0B4] font-medium">
                     {t('admin.dashboard.updatedAt')} {new Date().toLocaleTimeString('pl-PL')}
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
                 {statCards.map((card) => (
                     <div
                         key={card.id}
                         onClick={() => handleCardClick(card.route)}
-                        className="bg-white rounded-xl shadow-sm p-3 sm:p-6 hover:shadow-md transition-shadow cursor-pointer group"
+                        className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 sm:p-5 hover:shadow-[0_3px_12px_rgba(45,65,90,0.12)] cursor-pointer group"
                     >
-                        <div className="flex items-center justify-between mb-2 sm:mb-4">
+                        <div className="flex items-center justify-between mb-3 sm:mb-4">
                             <div
-                                className={`w-8 h-8 sm:w-12 sm:h-12 rounded-lg ${getColorClasses(card.color)} flex items-center justify-center`}
+                                className={`w-9 h-9 sm:w-11 sm:h-11 rounded-lg ${getColorClasses(card.color)} flex items-center justify-center`}
                             >
-                                <card.icon className="w-4 h-4 sm:w-6 sm:h-6" />
+                                <card.icon className="w-4 h-4 sm:w-5 sm:h-5" />
                             </div>
-                            <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-400 group-hover:text-purple-600 transition-colors" />
+                            <ArrowRight className="w-4 h-4 text-[#8FA0B4] group-hover:text-[#1D5394]" />
                         </div>
                         <div className="space-y-0.5 sm:space-y-1">
-                            <h3 className="text-sm sm:text-lg font-semibold text-gray-900">
+                            <h3 className="text-xs sm:text-sm font-medium text-[#5A6A7E] uppercase tracking-wide">
                                 {card.title}
                             </h3>
-                            <p className="text-lg sm:text-2xl font-bold text-gray-900">
+                            <p className="text-xl sm:text-2xl font-bold text-[#1A2332]">
                                 {card.value}
                             </p>
-                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                            <p className="text-xs sm:text-sm text-[#8FA0B4] truncate">
                                 {card.subtitle}
                             </p>
                         </div>
@@ -183,21 +183,21 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
             </div>
 
             {/* Quick Actions */}
-            <div className="bg-white rounded-xl shadow-sm p-6">
-                <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-5 sm:p-6">
+                <h3 className="text-sm font-semibold text-[#5A6A7E] uppercase tracking-widest mb-5">
                     {t('admin.dashboard.quickActions')}
                 </h3>
-                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                     <button
                         onClick={() => handleCardClick('/admin#bookings')}
-                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"
                     >
-                        <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D5394] flex-shrink-0" />
                         <div className="min-w-0">
-                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                            <p className="font-medium text-[#1A2332] text-sm sm:text-base">
                                 {t('admin.nav.bookings')}
                             </p>
-                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                            <p className="text-xs sm:text-sm text-[#8FA0B4] truncate">
                                 {t('admin.dashboard.pendingShortCount', {
                                     count: stats.bookings.pending,
                                 })}
@@ -206,42 +206,42 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     </button>
                     <button
                         onClick={() => handleCardClick('/admin#patients')}
-                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"
                     >
-                        <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D5394] flex-shrink-0" />
                         <div className="min-w-0">
-                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                            <p className="font-medium text-[#1A2332] text-sm sm:text-base">
                                 {t('admin.dashboard.patient')}
                             </p>
-                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                            <p className="text-xs sm:text-sm text-[#8FA0B4] truncate">
                                 {t('admin.dashboard.addNew')}
                             </p>
                         </div>
                     </button>
                     <button
                         onClick={() => handleCardClick('/admin#procedures')}
-                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"
                     >
-                        <Stethoscope className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <Stethoscope className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D5394] flex-shrink-0" />
                         <div className="min-w-0">
-                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                            <p className="font-medium text-[#1A2332] text-sm sm:text-base">
                                 {t('admin.dashboard.procedure')}
                             </p>
-                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                            <p className="text-xs sm:text-sm text-[#8FA0B4] truncate">
                                 {t('admin.dashboard.new')}
                             </p>
                         </div>
                     </button>
                     <button
                         onClick={() => handleCardClick('/admin#prices')}
-                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition-colors text-left"
+                        className="flex items-center gap-2 sm:gap-3 p-3 sm:p-4 border border-[#DDE2E8] rounded-lg hover:border-[#1D5394] hover:bg-[#EAF1FB] text-left"
                     >
-                        <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
+                        <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D5394] flex-shrink-0" />
                         <div className="min-w-0">
-                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                            <p className="font-medium text-[#1A2332] text-sm sm:text-base">
                                 {t('admin.dashboard.prices')}
                             </p>
-                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                            <p className="text-xs sm:text-sm text-[#8FA0B4] truncate">
                                 {t('admin.dashboard.update')}
                             </p>
                         </div>
@@ -250,47 +250,47 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
             </div>
 
             {/* Recent Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mt-6">
-                <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5 mt-5">
+                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 sm:p-6">
+                    <h3 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-4">
                         {t('admin.dashboard.todayVisits')}
                     </h3>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {stats.upcomingToday.length === 0 ? (
-                            <div className="text-center py-8 text-gray-500">
-                                <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                                <p>{t('admin.dashboard.noVisitsToday')}</p>
-                                <p className="text-sm">{t('admin.dashboard.visitsWillAppear')}</p>
+                            <div className="text-center py-8 text-[#8FA0B4]">
+                                <Calendar className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
+                                <p className="text-sm">{t('admin.dashboard.noVisitsToday')}</p>
+                                <p className="text-xs mt-1">{t('admin.dashboard.visitsWillAppear')}</p>
                             </div>
                         ) : (
                             stats.upcomingToday.map((booking) => (
                                 <div
                                     key={booking.id}
-                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                                    className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
                                 >
                                     <div>
-                                        <p className="font-medium text-gray-900">
+                                        <p className="font-medium text-[#1A2332] text-sm">
                                             {booking.customer_name}
                                         </p>
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-xs text-[#5A6A7E]">
                                             {booking.service_name ||
                                                 t('admin.dashboard.consultation')}
                                         </p>
                                         {booking.staff_name && (
-                                            <p className="text-xs text-gray-400">
+                                            <p className="text-xs text-[#8FA0B4]">
                                                 {booking.staff_name}
                                             </p>
                                         )}
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm font-medium text-purple-600">
+                                        <p className="text-sm font-semibold text-[#1D5394]">
                                             {booking.booking_time}
                                         </p>
                                         <span
-                                            className={`px-2 py-0.5 text-xs rounded-full ${
+                                            className={`px-2 py-0.5 text-xs rounded-full font-medium ${
                                                 booking.status === 'confirmed'
-                                                    ? 'bg-green-100 text-green-700'
-                                                    : 'bg-yellow-100 text-yellow-700'
+                                                    ? 'bg-[#EAF6EF] text-[#0F7A52]'
+                                                    : 'bg-[#FBF3EA] text-[#A0620D]'
                                             }`}
                                         >
                                             {getBookingStatusLabel(booking.status)}
@@ -302,16 +302,16 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
+                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 sm:p-6">
+                    <h3 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-4">
                         {t('admin.dashboard.recentBookings')}
                     </h3>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {stats.recentBookings.length === 0 ? (
-                            <div className="text-center py-8 text-gray-500">
-                                <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                                <p>{t('admin.dashboard.noBookings')}</p>
-                                <p className="text-sm">
+                            <div className="text-center py-8 text-[#8FA0B4]">
+                                <Calendar className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
+                                <p className="text-sm">{t('admin.dashboard.noBookings')}</p>
+                                <p className="text-xs mt-1">
                                     {t('admin.dashboard.newBookingsWillAppear')}
                                 </p>
                             </div>
@@ -319,34 +319,34 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                             stats.recentBookings.slice(0, 5).map((booking) => (
                                 <div
                                     key={booking.id}
-                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                                    className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
                                 >
                                     <div>
-                                        <p className="font-medium text-gray-900">
+                                        <p className="font-medium text-[#1A2332] text-sm">
                                             {booking.customer_name}
                                         </p>
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-xs text-[#5A6A7E]">
                                             {booking.service_name ||
                                                 t('admin.dashboard.consultation')}
                                         </p>
-                                        <p className="text-xs text-gray-400">
+                                        <p className="text-xs text-[#8FA0B4]">
                                             {new Date(booking.booking_date).toLocaleDateString(
                                                 'pl-PL'
                                             )}{' '}
-                                            • {booking.booking_time}
+                                            &bull; {booking.booking_time}
                                         </p>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm font-medium text-purple-600">
+                                        <p className="text-sm font-semibold text-[#1D5394]">
                                             {booking.amount.toFixed(2)} PLN
                                         </p>
                                         <span
-                                            className={`px-2 py-0.5 text-xs rounded-full ${
+                                            className={`px-2 py-0.5 text-xs rounded-full font-medium ${
                                                 booking.status === 'confirmed'
-                                                    ? 'bg-green-100 text-green-700'
+                                                    ? 'bg-[#EAF6EF] text-[#0F7A52]'
                                                     : booking.status === 'pending'
-                                                      ? 'bg-yellow-100 text-yellow-700'
-                                                      : 'bg-gray-100 text-gray-500'
+                                                      ? 'bg-[#FBF3EA] text-[#A0620D]'
+                                                      : 'bg-[#F0F4F8] text-[#6B7C93]'
                                             }`}
                                         >
                                             {booking.status === 'confirmed' ||
@@ -361,32 +361,32 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     </div>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
-                    <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
+                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 sm:p-6">
+                    <h3 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-4">
                         {t('admin.dashboard.popularCategories')}
                     </h3>
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {stats.bookingsByCategory.length === 0 ? (
-                            <div className="text-center py-8 text-gray-500">
-                                <TrendingUp className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                                <p>{t('admin.dashboard.noData')}</p>
-                                <p className="text-sm">{t('admin.dashboard.statsWillAppear')}</p>
+                            <div className="text-center py-8 text-[#8FA0B4]">
+                                <TrendingUp className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
+                                <p className="text-sm">{t('admin.dashboard.noData')}</p>
+                                <p className="text-xs mt-1">{t('admin.dashboard.statsWillAppear')}</p>
                             </div>
                         ) : (
                             stats.bookingsByCategory.slice(0, 5).map((category, index) => (
                                 <div
                                     key={category.category}
-                                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                                    className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
                                 >
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold text-sm">
+                                        <div className="w-7 h-7 rounded-full bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold text-xs">
                                             {index + 1}
                                         </div>
                                         <div>
-                                            <p className="font-medium text-gray-900">
+                                            <p className="font-medium text-[#1A2332] text-sm">
                                                 {category.category}
                                             </p>
-                                            <p className="text-sm text-gray-500">
+                                            <p className="text-xs text-[#5A6A7E]">
                                                 {t('admin.dashboard.visitsCount', {
                                                     count: category.count,
                                                 })}
@@ -394,7 +394,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                         </div>
                                     </div>
                                     <div className="text-right">
-                                        <p className="text-sm font-medium text-purple-600">
+                                        <p className="text-sm font-semibold text-[#1D5394]">
                                             {(category.revenue / 1000).toFixed(1)}k PLN
                                         </p>
                                     </div>
@@ -406,22 +406,22 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
             </div>
 
             {/* Revenue Overview */}
-            <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
-                <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-5 sm:p-6 mt-5">
+                <div className="flex items-center justify-between mb-5">
+                    <h3 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest">
                         {t('admin.dashboard.revenueOverview')}
                     </h3>
-                    {revenueReport && <BarChart3 size={20} className="text-gray-400" />}
+                    {revenueReport && <BarChart3 size={18} className="text-[#8FA0B4]" />}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="text-center">
-                        <p className="text-sm text-gray-500 mb-1">
+                        <p className="text-xs text-[#8FA0B4] uppercase tracking-wide mb-1">
                             {t('admin.dashboard.last7Days')}
                         </p>
-                        <p className="text-2xl font-bold text-purple-600">
+                        <p className="text-2xl font-bold text-[#1D5394]">
                             {(stats.revenue.last7Days / 1000).toFixed(1)}k PLN
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-[#8FA0B4] mt-1">
                             {stats.revenue.last7Days > 0 ? '+' : ''}
                             {((stats.revenue.last7Days / stats.revenue.last30Days) * 100).toFixed(
                                 1
@@ -430,37 +430,37 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         </p>
                     </div>
                     <div className="text-center">
-                        <p className="text-sm text-gray-500 mb-1">
+                        <p className="text-xs text-[#8FA0B4] uppercase tracking-wide mb-1">
                             {t('admin.dashboard.last30Days')}
                         </p>
-                        <p className="text-2xl font-bold text-green-600">
+                        <p className="text-2xl font-bold text-[#0F7A52]">
                             {(stats.revenue.last30Days / 1000).toFixed(1)}k PLN
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">
+                        <p className="text-xs text-[#8FA0B4] mt-1">
                             {t('admin.dashboard.mainPeriod')}
                         </p>
                     </div>
                     <div className="text-center">
-                        <p className="text-sm text-gray-500 mb-1">
+                        <p className="text-xs text-[#8FA0B4] uppercase tracking-wide mb-1">
                             {t('admin.dashboard.totalRevenue')}
                         </p>
-                        <p className="text-2xl font-bold text-blue-600">
+                        <p className="text-2xl font-bold text-[#1A2332]">
                             {(stats.revenue.total / 1000).toFixed(1)}k PLN
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">{t('admin.dashboard.allTime')}</p>
+                        <p className="text-xs text-[#8FA0B4] mt-1">{t('admin.dashboard.allTime')}</p>
                     </div>
                 </div>
 
                 {/* Detailed Revenue Report */}
                 {revenueReport && (
-                    <div className="mt-6 pt-6 border-t space-y-6">
+                    <div className="mt-6 pt-6 border-t border-[#E8ECF0] space-y-6">
                         {/* Daily Revenue Chart */}
                         {revenueReport.dailyRevenue.length > 0 && (
                             <div>
-                                <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                                <h4 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-3">
                                     {t('admin.dashboard.dailyRevenue')}
                                 </h4>
-                                <div className="flex items-end gap-1 h-32">
+                                <div className="flex items-end gap-0.5 h-28">
                                     {revenueReport.dailyRevenue.slice(-14).map((day) => {
                                         const maxRevenue = Math.max(
                                             ...revenueReport.dailyRevenue
@@ -476,10 +476,10 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                                 title={`${new Date(day.date).toLocaleDateString('pl-PL')}: ${day.revenue.toFixed(0)} PLN (${day.bookings} rez.)`}
                                             >
                                                 <div
-                                                    className="w-full bg-purple-400 rounded-t hover:bg-purple-500 transition-colors min-h-[2px]"
+                                                    className="w-full bg-[#1D5394]/50 rounded-t hover:bg-[#1D5394] min-h-[2px]"
                                                     style={{ height: `${Math.max(height, 2)}%` }}
                                                 />
-                                                <span className="text-[9px] text-gray-400 whitespace-nowrap">
+                                                <span className="text-[9px] text-[#8FA0B4] whitespace-nowrap">
                                                     {new Date(day.date).toLocaleDateString(
                                                         'pl-PL',
                                                         { day: 'numeric', month: 'short' }
@@ -496,23 +496,23 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {revenueReport.categoryRevenue.length > 0 && (
                                 <div>
-                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                                    <h4 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-3">
                                         {t('admin.dashboard.byCategory')}
                                     </h4>
                                     <div className="space-y-2">
                                         {revenueReport.categoryRevenue.slice(0, 5).map((cat) => (
                                             <div
                                                 key={cat.category}
-                                                className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm"
+                                                className="flex items-center justify-between p-2.5 bg-[#F7F9FB] rounded-lg text-sm"
                                             >
-                                                <span className="text-gray-700 font-medium">
+                                                <span className="text-[#1A2332] font-medium">
                                                     {cat.category}
                                                 </span>
                                                 <div className="text-right">
-                                                    <span className="text-purple-600 font-medium">
+                                                    <span className="text-[#1D5394] font-semibold">
                                                         {(cat.revenue / 1000).toFixed(1)}k
                                                     </span>
-                                                    <span className="text-gray-400 ml-2">
+                                                    <span className="text-[#8FA0B4] ml-2">
                                                         ({cat.bookings})
                                                     </span>
                                                 </div>
@@ -524,23 +524,23 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
                             {revenueReport.staffRevenue.length > 0 && (
                                 <div>
-                                    <h4 className="text-sm font-semibold text-gray-700 mb-3">
+                                    <h4 className="text-xs font-semibold text-[#5A6A7E] uppercase tracking-widest mb-3">
                                         {t('admin.dashboard.byDoctor')}
                                     </h4>
                                     <div className="space-y-2">
                                         {revenueReport.staffRevenue.slice(0, 5).map((staff) => (
                                             <div
                                                 key={staff.staff_name}
-                                                className="flex items-center justify-between p-2 bg-gray-50 rounded-lg text-sm"
+                                                className="flex items-center justify-between p-2.5 bg-[#F7F9FB] rounded-lg text-sm"
                                             >
-                                                <span className="text-gray-700 font-medium">
+                                                <span className="text-[#1A2332] font-medium">
                                                     {staff.staff_name}
                                                 </span>
                                                 <div className="text-right">
-                                                    <span className="text-green-600 font-medium">
+                                                    <span className="text-[#0F7A52] font-semibold">
                                                         {(staff.revenue / 1000).toFixed(1)}k
                                                     </span>
-                                                    <span className="text-gray-400 ml-2">
+                                                    <span className="text-[#8FA0B4] ml-2">
                                                         ({staff.bookings})
                                                     </span>
                                                 </div>
@@ -559,10 +559,10 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
 function getColorClasses(color: string) {
     const colors: Record<string, string> = {
-        purple: 'bg-purple-100 text-purple-600',
-        blue: 'bg-blue-100 text-blue-600',
-        green: 'bg-green-100 text-green-600',
-        orange: 'bg-orange-100 text-orange-600',
+        purple: 'bg-[#EAF1FB] text-[#1D5394]',
+        blue: 'bg-[#EAF1FB] text-[#1D5394]',
+        green: 'bg-[#EAF6EF] text-[#0F7A52]',
+        orange: 'bg-[#FBF3EA] text-[#A0620D]',
     };
     return colors[color] || colors.purple;
 }

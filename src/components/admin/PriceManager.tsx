@@ -224,7 +224,7 @@ export default function PriceManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -232,17 +232,17 @@ export default function PriceManager() {
     return (
         <div>
             <div className="flex justify-between items-center mb-6">
-                <h2 className="text-2xl font-bold text-gray-900">Zarządzanie cenami zabiegów</h2>
+                <h2 className="text-2xl font-bold text-[#1A2332]">Zarządzanie cenami zabiegów</h2>
                 <div className="flex gap-2">
                     <button
                         onClick={handleOpenBulkUpdate}
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#F0F4F8] text-[#5A6A7E] rounded-lg hover:bg-[#E8ECF0] transition-colors"
                     >
                         <RefreshCw size={20} /> Aktualizacja zbiorcza
                     </button>
                     <button
                         onClick={handleNew}
-                        className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
                     >
                         <Plus size={20} /> Dodaj zabieg
                     </button>
@@ -250,29 +250,29 @@ export default function PriceManager() {
             </div>
 
             {/* Search and Filter */}
-            <div className="bg-white rounded-xl shadow-sm p-4 mb-6 flex gap-4">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 mb-6 flex gap-4">
                 <div className="flex-1 relative">
                     <Search
                         size={18}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
                     />
                     <input
                         type="text"
                         placeholder="Szukaj zabiegu..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                     />
                 </div>
                 <div className="relative">
                     <Filter
                         size={18}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
                     />
                     <select
                         value={categoryFilter}
                         onChange={(e) => setCategoryFilter(e.target.value)}
-                        className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent appearance-none bg-white"
+                        className="pl-10 pr-8 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent appearance-none bg-white"
                     >
                         <option value="">Wszystkie kategorie</option>
                         {categories.map((cat) => (
@@ -287,37 +287,37 @@ export default function PriceManager() {
             {/* Procedures by Category */}
             {Object.entries(groupedProcedures).map(([category, categoryProcedures]) => (
                 <div key={category} className="mb-8">
-                    <h3 className="text-lg font-semibold text-gray-700 mb-4">{category}</h3>
-                    <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+                    <h3 className="text-lg font-semibold text-[#5A6A7E] mb-4">{category}</h3>
+                    <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-hidden">
                         <table className="w-full">
-                            <thead className="bg-gray-50">
+                            <thead className="bg-[#F7F9FB]">
                                 <tr>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                         Nazwa
                                     </th>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                         Podkategoria
                                     </th>
-                                    <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">
+                                    <th className="px-4 py-3 text-center text-sm font-medium text-[#5A6A7E]">
                                         Czas
                                     </th>
-                                    <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">
+                                    <th className="px-4 py-3 text-right text-sm font-medium text-[#5A6A7E]">
                                         Cena (PLN)
                                     </th>
-                                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                                    <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                         Personel
                                     </th>
-                                    <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">
+                                    <th className="px-4 py-3 text-center text-sm font-medium text-[#5A6A7E]">
                                         Status
                                     </th>
-                                    <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">
+                                    <th className="px-4 py-3 text-right text-sm font-medium text-[#5A6A7E]">
                                         Akcje
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-100">
+                            <tbody className="divide-y divide-[#E8ECF0]">
                                 {categoryProcedures.map((procedure) => (
-                                    <tr key={procedure.id} className="hover:bg-gray-50">
+                                    <tr key={procedure.id} className="hover:bg-[#F7F9FB]">
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-3">
                                                 {procedure.image_url ? (
@@ -327,36 +327,36 @@ export default function PriceManager() {
                                                         className="w-10 h-10 rounded-lg object-cover"
                                                     />
                                                 ) : (
-                                                    <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600 font-bold">
+                                                    <div className="w-10 h-10 rounded-lg bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold">
                                                         {procedure.name.charAt(0)}
                                                     </div>
                                                 )}
-                                                <span className="font-medium text-gray-900">
+                                                <span className="font-medium text-[#1A2332]">
                                                     {procedure.name}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-600">
+                                        <td className="px-4 py-3 text-sm text-[#5A6A7E]">
                                             {procedure.subcategory || '-'}
                                         </td>
                                         <td className="px-4 py-3 text-center">
-                                            <span className="flex items-center justify-center gap-1 text-sm text-gray-600">
+                                            <span className="flex items-center justify-center gap-1 text-sm text-[#5A6A7E]">
                                                 <Clock size={14} /> {procedure.duration_minutes} min
                                             </span>
                                         </td>
                                         <td className="px-4 py-3 text-right">
-                                            <span className="flex items-center justify-end gap-1 text-purple-600 font-semibold">
+                                            <span className="flex items-center justify-end gap-1 text-[#1D5394] font-semibold">
                                                 <DollarSign size={14} />{' '}
                                                 {procedure.price_text ||
                                                     `${procedure.price.toFixed(2)} PLN`}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-sm text-gray-600">
+                                        <td className="px-4 py-3 text-sm text-[#5A6A7E]">
                                             {procedure.assigned_staff_ids?.length || 0} osób
                                         </td>
                                         <td className="px-4 py-3 text-center">
                                             <span
-                                                className={`px-2 py-1 text-xs rounded-full ${procedure.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                                                className={`px-2 py-1 text-xs rounded-full ${procedure.is_active ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
                                             >
                                                 {procedure.is_active ? 'Aktywny' : 'Nieaktywny'}
                                             </span>
@@ -365,21 +365,21 @@ export default function PriceManager() {
                                             <div className="flex items-center justify-end gap-1">
                                                 <button
                                                     onClick={() => handleViewHistory(procedure)}
-                                                    className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                                    className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-blue-50 rounded-lg transition-colors"
                                                     title="Historia cen"
                                                 >
                                                     <History size={18} />
                                                 </button>
                                                 <button
                                                     onClick={() => handleEdit(procedure)}
-                                                    className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                                    className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                                     title="Edytuj"
                                                 >
                                                     <Edit2 size={18} />
                                                 </button>
                                                 <button
                                                     onClick={() => handleDelete(procedure.id)}
-                                                    className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                                    className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                                     title="Usuń"
                                                 >
                                                     <Trash2 size={18} />
@@ -395,7 +395,7 @@ export default function PriceManager() {
             ))}
 
             {filteredProcedures.length === 0 && (
-                <div className="text-center py-12 text-gray-500">
+                <div className="text-center py-12 text-[#5A6A7E]">
                     {searchQuery || categoryFilter
                         ? 'Brak wyników dla podanych filtrów'
                         : 'Brak zabiegów. Kliknij "Dodaj zabieg" aby dodać pierwszy.'}
@@ -405,14 +405,14 @@ export default function PriceManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
                             <h3 className="text-xl font-bold">
                                 {editingProcedure ? 'Edytuj zabieg' : 'Nowy zabieg'}
                             </h3>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -429,14 +429,14 @@ export default function PriceManager() {
                                             className="w-full h-full object-cover"
                                         />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                             <Upload size={24} />
                                         </div>
                                     )}
                                 </div>
                                 <div>
                                     <label className="block">
-                                        <span className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer inline-block transition-colors">
+                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-block transition-colors">
                                             Wybierz zdjęcie
                                         </span>
                                         <input
@@ -451,7 +451,7 @@ export default function PriceManager() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="col-span-2">
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Nazwa zabiegu *
                                     </label>
                                     <input
@@ -461,12 +461,12 @@ export default function PriceManager() {
                                             setFormData({ ...formData, name: e.target.value })
                                         }
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Kategoria
                                     </label>
                                     <input
@@ -477,7 +477,7 @@ export default function PriceManager() {
                                         }
                                         placeholder="np. Chirurgia plastyczna"
                                         list="categories-list"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                     <datalist id="categories-list">
                                         {categories.map((cat) => (
@@ -487,7 +487,7 @@ export default function PriceManager() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Podkategoria
                                     </label>
                                     <input
@@ -500,13 +500,13 @@ export default function PriceManager() {
                                             })
                                         }
                                         placeholder="np. Twarz"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Opis
                                 </label>
                                 <textarea
@@ -515,12 +515,12 @@ export default function PriceManager() {
                                         setFormData({ ...formData, description: e.target.value })
                                     }
                                     rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Wymagania (np. "Na czczo")
                                 </label>
                                 <input
@@ -529,13 +529,13 @@ export default function PriceManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, requirements: e.target.value })
                                     }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div className="grid grid-cols-3 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Cena (PLN) *
                                     </label>
                                     <input
@@ -550,11 +550,11 @@ export default function PriceManager() {
                                         min="0"
                                         step="0.01"
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Cena (tekst wyświetlany)
                                     </label>
                                     <input
@@ -567,11 +567,11 @@ export default function PriceManager() {
                                             })
                                         }
                                         placeholder="np. 39.000 zł + klej tkankowy"
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         Czas trwania (min) *
                                     </label>
                                     <input
@@ -586,20 +586,20 @@ export default function PriceManager() {
                                         min="15"
                                         step="15"
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Przypisany personel
                                 </label>
                                 <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded-lg p-2">
                                     {staff.map((member) => (
                                         <label
                                             key={member.id}
-                                            className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded cursor-pointer"
+                                            className="flex items-center gap-2 p-2 hover:bg-[#F7F9FB] rounded cursor-pointer"
                                         >
                                             <input
                                                 type="checkbox"
@@ -622,7 +622,7 @@ export default function PriceManager() {
                                                         });
                                                     }
                                                 }}
-                                                className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                                                className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
                                             />
                                             <span className="text-sm">{member.name}</span>
                                         </label>
@@ -634,14 +634,14 @@ export default function PriceManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
                                     {saving ? 'Zapisywanie...' : 'Zapisz'}
@@ -655,15 +655,15 @@ export default function PriceManager() {
             {/* Price History Modal */}
             {showHistory && selectedProcedure && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[80vh] overflow-hidden">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-lg max-h-[80vh] overflow-hidden">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div>
                                 <h3 className="text-xl font-bold">Historia cen</h3>
-                                <p className="text-sm text-gray-500">{selectedProcedure.name}</p>
+                                <p className="text-sm text-[#5A6A7E]">{selectedProcedure.name}</p>
                             </div>
                             <button
                                 onClick={() => setShowHistory(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -671,25 +671,25 @@ export default function PriceManager() {
 
                         <div className="p-6 overflow-y-auto max-h-96">
                             {priceHistory.length === 0 ? (
-                                <p className="text-center text-gray-500">Brak historii zmian cen</p>
+                                <p className="text-center text-[#5A6A7E]">Brak historii zmian cen</p>
                             ) : (
                                 <div className="space-y-3">
                                     {priceHistory.map((entry) => (
                                         <div
                                             key={entry.id}
-                                            className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                                            className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-lg"
                                         >
                                             <div>
                                                 <div className="flex items-center gap-2">
                                                     <span className="text-red-500 line-through">
                                                         {entry.old_price.toFixed(2)} PLN
                                                     </span>
-                                                    <span className="text-gray-400">→</span>
+                                                    <span className="text-[#8FA0B4]">→</span>
                                                     <span className="text-green-600 font-semibold">
                                                         {entry.new_price.toFixed(2)} PLN
                                                     </span>
                                                 </div>
-                                                <p className="text-xs text-gray-500 mt-1">
+                                                <p className="text-xs text-[#5A6A7E] mt-1">
                                                     {entry.changed_by_name || 'System'} •{' '}
                                                     {new Date(entry.changed_at).toLocaleDateString(
                                                         'pl-PL',
@@ -726,12 +726,12 @@ export default function PriceManager() {
             {/* Bulk Update Modal */}
             {showBulkUpdate && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[80vh] overflow-hidden">
                         <div className="p-6 border-b flex justify-between items-center">
                             <h3 className="text-xl font-bold">Aktualizacja zbiorcza cen</h3>
                             <button
                                 onClick={() => setShowBulkUpdate(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -745,12 +745,12 @@ export default function PriceManager() {
                                     return (
                                         <div
                                             key={bp.id}
-                                            className={`flex items-center justify-between p-3 rounded-lg ${hasChanged ? 'bg-yellow-50' : 'bg-gray-50'}`}
+                                            className={`flex items-center justify-between p-3 rounded-lg ${hasChanged ? 'bg-yellow-50' : 'bg-[#F7F9FB]'}`}
                                         >
                                             <span className="font-medium">{bp.name}</span>
                                             <div className="flex items-center gap-2">
                                                 {hasChanged && (
-                                                    <span className="text-sm text-gray-500 line-through">
+                                                    <span className="text-sm text-[#5A6A7E] line-through">
                                                         {original?.price.toFixed(2)}
                                                     </span>
                                                 )}
@@ -765,9 +765,9 @@ export default function PriceManager() {
                                                     }
                                                     min="0"
                                                     step="0.01"
-                                                    className="w-32 px-3 py-1 border rounded-lg text-right focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                                    className="w-32 px-3 py-1 border rounded-lg text-right focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                                 />
-                                                <span className="text-sm text-gray-500">PLN</span>
+                                                <span className="text-sm text-[#5A6A7E]">PLN</span>
                                             </div>
                                         </div>
                                     );
@@ -778,13 +778,13 @@ export default function PriceManager() {
                         <div className="p-6 border-t flex justify-end gap-3">
                             <button
                                 onClick={() => setShowBulkUpdate(false)}
-                                className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                             >
                                 Anuluj
                             </button>
                             <button
                                 onClick={handleBulkUpdate}
-                                className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                                className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
                             >
                                 <Save size={18} /> Zapisz zmiany
                             </button>

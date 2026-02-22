@@ -6,7 +6,7 @@ interface AdminLayoutProps {
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
     return (
-        <div className="min-h-screen bg-gray-100">
+        <div className="min-h-screen bg-[#F4F6F8]">
             <ErrorBoundary>
                 <main className="relative z-10">
                     <ErrorBoundary

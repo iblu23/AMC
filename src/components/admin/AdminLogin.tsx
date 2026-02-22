@@ -55,14 +55,30 @@ export default function AdminLogin() {
 
     return (
         <AdminLayout>
-            <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-100 to-purple-200 p-4">
+            <div className="min-h-screen flex items-center justify-center bg-[#F4F6F8] p-4">
                 <div className="w-full max-w-md">
-                    <div className="bg-white rounded-2xl shadow-xl p-8">
-                        <div className="text-center mb-8">
-                            <h1 className="text-3xl font-bold text-gray-900">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] p-8">
+
+                        {/* Minimal AMC badge */}
+                        <div className="flex justify-center mb-7">
+                            <div className="flex items-center gap-2.5">
+                                <div className="w-8 h-8 rounded-md bg-[#1D5394] flex items-center justify-center">
+                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M7 1v12M1 7h12" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-[#1A2332] tracking-widest uppercase leading-none">AMC</p>
+                                    <p className="text-[10px] text-[#8FA0B4] tracking-wide leading-tight mt-0.5">Art Medical Center</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="text-center mb-7">
+                            <h1 className="text-2xl font-semibold text-[#1A2332] tracking-tight">
                                 {t('admin.common.title')}
                             </h1>
-                            <p className="text-gray-500 mt-2">
+                            <p className="text-sm text-[#5A6A7E] mt-1.5">
                                 {isRegister
                                     ? t('admin.login.createAccount')
                                     : t('admin.login.signIn')}
@@ -78,7 +94,7 @@ export default function AdminLogin() {
                         <form onSubmit={handleSubmit} className="space-y-5">
                             {isRegister && (
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                                    <label className="block text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide mb-2">
                                         {t('admin.login.fullName')}
                                     </label>
                                     <input
@@ -86,14 +102,14 @@ export default function AdminLogin() {
                                         value={name}
                                         onChange={(e) => setName(e.target.value)}
                                         required={isRegister}
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                                        className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
                                         placeholder={t('admin.login.fullNamePlaceholder')}
                                     />
                                 </div>
                             )}
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide mb-2">
                                     {t('admin.login.email')}
                                 </label>
                                 <input
@@ -101,13 +117,13 @@ export default function AdminLogin() {
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
-                                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
                                     placeholder={t('admin.login.emailPlaceholder')}
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide mb-2">
                                     {t('admin.login.password')}
                                 </label>
                                 <div className="relative">
@@ -116,15 +132,15 @@ export default function AdminLogin() {
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         required
-                                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all pr-12"
+                                        className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm pr-12"
                                         placeholder="••••••••"
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
                                     >
-                                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                                     </button>
                                 </div>
                             </div>
@@ -132,13 +148,13 @@ export default function AdminLogin() {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full py-3 px-4 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 focus:ring-4 focus:ring-purple-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                className="w-full py-3 px-4 bg-[#1D5394] text-white text-sm font-semibold rounded-lg hover:bg-[#174680] focus:ring-4 focus:ring-[#1D5394]/20 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                             >
                                 {loading ? (
-                                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                                 ) : (
                                     <>
-                                        <LogIn size={20} />
+                                        <LogIn size={18} />
                                         {isRegister
                                             ? t('admin.login.register')
                                             : t('admin.login.login')}
@@ -150,7 +166,7 @@ export default function AdminLogin() {
                         <div className="mt-6 text-center">
                             <button
                                 onClick={() => setIsRegister(!isRegister)}
-                                className="text-purple-600 hover:text-purple-700 text-sm font-medium"
+                                className="text-[#1D5394] hover:text-[#174680] text-sm font-medium"
                             >
                                 {isRegister
                                     ? t('admin.login.hasAccount')

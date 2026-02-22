@@ -116,7 +116,7 @@ export default function NewsManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -124,12 +124,12 @@ export default function NewsManager() {
     return (
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1A2332]">
                     Zarządzanie aktualnościami
                 </h2>
                 <button
                     onClick={handleNew}
-                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
+                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm sm:text-base"
                 >
                     <Plus size={18} /> Nowy artykuł
                 </button>
@@ -138,7 +138,7 @@ export default function NewsManager() {
             {/* News List */}
             <div className="grid gap-4">
                 {news.map((article) => (
-                    <div key={article.id} className="bg-white rounded-xl shadow-sm p-4">
+                    <div key={article.id} className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4">
                         <div className="flex items-start gap-3 sm:gap-4">
                             <div className="w-16 h-12 sm:w-24 sm:h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                 {article.image_url ? (
@@ -148,19 +148,19 @@ export default function NewsManager() {
                                         className="w-full h-full object-cover"
                                     />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-xs">
+                                    <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-xs">
                                         Brak
                                     </div>
                                 )}
                             </div>
                             <div className="flex-1 min-w-0">
-                                <h3 className="font-semibold text-gray-900 text-sm sm:text-base truncate">
+                                <h3 className="font-semibold text-[#1A2332] text-sm sm:text-base truncate">
                                     {article.title}
                                 </h3>
-                                <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">
+                                <p className="text-xs sm:text-sm text-[#5A6A7E] line-clamp-2">
                                     {article.excerpt || article.content.substring(0, 100)}
                                 </p>
-                                <p className="text-xs text-gray-400 mt-1">
+                                <p className="text-xs text-[#8FA0B4] mt-1">
                                     {article.published_at
                                         ? new Date(article.published_at).toLocaleDateString('pl-PL')
                                         : 'Nie opublikowano'}
@@ -169,7 +169,7 @@ export default function NewsManager() {
                         </div>
                         <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">
                             <span
-                                className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 ${article.is_published ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                                className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 ${article.is_published ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
                             >
                                 {article.is_published ? <Eye size={12} /> : <EyeOff size={12} />}
                                 {article.is_published ? 'Opublikowany' : 'Szkic'}
@@ -177,13 +177,13 @@ export default function NewsManager() {
                             <div className="flex-1" />
                             <button
                                 onClick={() => handleEdit(article)}
-                                className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                             >
                                 <Edit2 size={18} />
                             </button>
                             <button
                                 onClick={() => handleDelete(article.id)}
-                                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                             >
                                 <Trash2 size={18} />
                             </button>
@@ -192,7 +192,7 @@ export default function NewsManager() {
                 ))}
 
                 {news.length === 0 && (
-                    <div className="text-center py-12 text-gray-500">
+                    <div className="text-center py-12 text-[#5A6A7E]">
                         Brak artykułów. Kliknij "Nowy artykuł" aby dodać pierwszy.
                     </div>
                 )}
@@ -209,7 +209,7 @@ export default function NewsManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div className="flex items-center gap-3">
                                 <h3 className="text-xl font-bold">
@@ -229,7 +229,7 @@ export default function NewsManager() {
                             </div>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -238,7 +238,7 @@ export default function NewsManager() {
                         <form onSubmit={handleSubmit} className="p-6 space-y-4">
                             {/* Image Upload */}
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     Zdjęcie główne
                                 </label>
                                 <div className="flex items-center gap-4">
@@ -250,13 +250,13 @@ export default function NewsManager() {
                                                 className="w-full h-full object-cover"
                                             />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                            <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
                                                 <Upload size={24} />
                                             </div>
                                         )}
                                     </div>
                                     <label className="block">
-                                        <span className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg cursor-pointer inline-block transition-colors">
+                                        <span className="px-4 py-2 bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-lg cursor-pointer inline-block transition-colors">
                                             Wybierz zdjęcie
                                         </span>
                                         <input
@@ -270,7 +270,7 @@ export default function NewsManager() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Tytuł *
                                 </label>
                                 <input
@@ -280,12 +280,12 @@ export default function NewsManager() {
                                         setFormData({ ...formData, title: e.target.value })
                                     }
                                     required
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Krótki opis
                                 </label>
                                 <textarea
@@ -294,13 +294,13 @@ export default function NewsManager() {
                                         setFormData({ ...formData, excerpt: e.target.value })
                                     }
                                     rows={2}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     placeholder="Krótki opis wyświetlany na liście artykułów..."
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Treść *
                                 </label>
                                 <textarea
@@ -310,7 +310,7 @@ export default function NewsManager() {
                                     }
                                     required
                                     rows={10}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent font-mono text-sm"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent font-mono text-sm"
                                     placeholder="Treść artykułu..."
                                 />
                             </div>
@@ -323,11 +323,11 @@ export default function NewsManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, is_published: e.target.checked })
                                     }
-                                    className="w-4 h-4 text-purple-600 rounded focus:ring-purple-500"
+                                    className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
                                 />
                                 <label
                                     htmlFor="is_published"
-                                    className="text-sm font-medium text-gray-700"
+                                    className="text-sm font-medium text-[#5A6A7E]"
                                 >
                                     Opublikuj artykuł
                                 </label>
@@ -353,14 +353,14 @@ export default function NewsManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     Anuluj
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
                                     {saving ? 'Zapisywanie...' : 'Zapisz'}

@@ -1,6 +1,10 @@
 import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
+import {
+    processUploadedImage,
+    UnsupportedImageFormatError,
+} from '@/server/services/imageUploadProcessing';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -45,12 +49,68 @@ export async function POST(
         const uploadedImage = form.get('image');
 
         if (uploadedImage instanceof File && uploadedImage.size > 0) {
+            const processed = await processUploadedImage(uploadedImage);
+
+            const { rows: existingRows } = await query(
+                'SELECT id FROM section_backgrounds WHERE page_key = $1',
+                [pageKey]
+            );
+
+            if (existingRows[0]) {
+                await query(
+                    `UPDATE section_backgrounds
+                     SET filename = $1,
+                         original_name = $2,
+                         url = $3,
+                         size = $4,
+                         mime_type = $5,
+                         width = $6,
+                         height = $7,
+                         updated_at = CURRENT_TIMESTAMP
+                     WHERE page_key = $8`,
+                    [
+                        processed.filename,
+                        uploadedImage.name,
+                        processed.webpUrl,
+                        processed.size,
+                        processed.mimeType,
+                        processed.width,
+                        processed.height,
+                        pageKey,
+                    ]
+                );
+            } else {
+                await query(
+                    `INSERT INTO section_backgrounds (page_key, filename, original_name, url, size, mime_type, width, height)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+                    [
+                        pageKey,
+                        processed.filename,
+                        uploadedImage.name,
+                        processed.webpUrl,
+                        processed.size,
+                        processed.mimeType,
+                        processed.width,
+                        processed.height,
+                    ]
+                );
+            }
+
+            const { rows } = await query('SELECT * FROM section_backgrounds WHERE page_key = $1', [
+                pageKey,
+            ]);
             return Response.json(
                 {
-                    success: false,
-                    error: 'Direct section-background image upload not migrated yet. Upload image first via /api/images and pass the URL.',
+                    success: true,
+                    data: {
+                        ...rows[0],
+                        original_url: processed.originalUrl,
+                        webp_url: processed.webpUrl,
+                        avif_url: processed.avifUrl,
+                        storage_folder: processed.storageFolder,
+                    },
                 },
-                { status: 501 }
+                { status: 201 }
             );
         }
 
@@ -87,6 +147,9 @@ export async function POST(
         ]);
         return Response.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (e) {
+        if (e instanceof UnsupportedImageFormatError) {
+            return error(e.message, 415);
+        }
         log.error('Error uploading section background', {
             error: e,
             route: '/api/section-backgrounds/[pageKey]',

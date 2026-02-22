@@ -82,10 +82,10 @@ function BackgroundCard({
     };
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border border-[#DDE2E8] overflow-hidden">
             <div className="p-4 flex items-start gap-4">
                 {/* Preview */}
-                <div className="w-32 h-20 rounded-lg overflow-hidden bg-gray-100 border border-gray-200 flex-shrink-0">
+                <div className="w-32 h-20 rounded-lg overflow-hidden bg-[#F0F4F8] border border-[#DDE2E8] flex-shrink-0">
                     {background ? (
                         <img
                             src={getBackgroundUrl(background.url)}
@@ -94,17 +94,17 @@ function BackgroundCard({
                         />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center">
-                            <ImageIcon size={24} className="text-gray-300" />
+                            <ImageIcon size={24} className="text-[#8FA0B4]" />
                         </div>
                     )}
                 </div>
 
                 {/* Info */}
                 <div className="flex-1 min-w-0">
-                    <h4 className="text-sm font-semibold text-gray-900">{label}</h4>
-                    <p className="text-xs text-gray-500 mt-0.5">{description}</p>
+                    <h4 className="text-sm font-semibold text-[#1A2332]">{label}</h4>
+                    <p className="text-xs text-[#5A6A7E] mt-0.5">{description}</p>
                     {background && (
-                        <p className="text-xs text-gray-400 mt-1 truncate">
+                        <p className="text-xs text-[#8FA0B4] mt-1 truncate">
                             {background.original_name} · {Math.round((background.size || 0) / 1024)}{' '}
                             KB
                         </p>
@@ -123,7 +123,7 @@ function BackgroundCard({
                     <button
                         onClick={() => fileInputRef.current?.click()}
                         disabled={uploading}
-                        className="flex items-center gap-1.5 px-3 py-1.5 bg-purple-600 text-white text-xs rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                        className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1D5394] text-white text-xs rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                     >
                         <Upload size={14} />
                         {uploading ? 'Przesyłanie...' : background ? 'Zmień' : 'Dodaj'}
@@ -172,7 +172,7 @@ export default function SectionBackgroundsManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }

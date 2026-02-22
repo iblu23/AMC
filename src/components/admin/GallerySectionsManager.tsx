@@ -182,17 +182,17 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     };
 
     return (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border border-[#DDE2E8] overflow-hidden">
             {/* Section Header */}
             <button
                 onClick={() => setExpanded(!expanded)}
-                className="w-full flex items-center justify-between p-5 hover:bg-gray-50 transition-colors"
+                className="w-full flex items-center justify-between p-5 hover:bg-[#F7F9FB] transition-colors"
             >
                 <div className="flex items-center gap-3">
-                    <ImageIcon size={24} className="text-purple-600" />
+                    <ImageIcon size={24} className="text-[#1D5394]" />
                     <div className="text-left">
-                        <h3 className="text-lg font-semibold text-gray-900">{section.title}</h3>
-                        <p className="text-sm text-gray-500">
+                        <h3 className="text-lg font-semibold text-[#1A2332]">{section.title}</h3>
+                        <p className="text-sm text-[#5A6A7E]">
                             {section.description} · {section.photo_count || 0} zdjęć
                         </p>
                     </div>
@@ -217,19 +217,19 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                             <button
                                 onClick={() => fileInputRef.current?.click()}
                                 disabled={uploading || selectMode}
-                                className="flex items-center gap-2 px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                className="flex items-center gap-2 px-4 py-2.5 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                             >
                                 <Upload size={16} />
                                 {uploading ? 'Przesyłanie...' : 'Dodaj zdjęcia'}
                             </button>
-                            <span className="text-sm text-gray-400">
+                            <span className="text-sm text-[#8FA0B4]">
                                 Max 10 plików na raz, JPEG/PNG/WebP
                             </span>
                         </div>
                         {photos.length > 0 && !selectMode && (
                             <button
                                 onClick={() => setSelectMode(true)}
-                                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                                className="flex items-center gap-2 px-3 py-2 text-sm text-[#5A6A7E] border border-[#DDE2E8] rounded-lg hover:bg-[#F7F9FB] transition-colors"
                             >
                                 <CheckSquare size={15} />
                                 Zaznacz do usunięcia
@@ -272,7 +272,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                                 <button
                                     onClick={exitSelectMode}
                                     disabled={deleting}
-                                    className="p-2 text-gray-500 hover:text-gray-700 hover:bg-white rounded-lg transition-colors disabled:opacity-50"
+                                    className="p-2 text-[#5A6A7E] hover:text-[#5A6A7E] hover:bg-white rounded-lg transition-colors disabled:opacity-50"
                                     title="Anuluj zaznaczanie"
                                 >
                                     <XCircle size={18} />
@@ -297,10 +297,10 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                     {/* Photo Grid */}
                     {loading ? (
                         <div className="flex justify-center py-8">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                            <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
                         </div>
                     ) : photos.length === 0 ? (
-                        <div className="text-center py-8 text-gray-400">
+                        <div className="text-center py-8 text-[#8FA0B4]">
                             <ImageIcon size={48} className="mx-auto mb-2 opacity-30" />
                             <p>Brak zdjęć w tej sekcji</p>
                         </div>
@@ -309,10 +309,10 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                             {photos.map((photo, idx) => (
                                 <div
                                     key={photo.id}
-                                    className={`group relative aspect-square rounded-lg overflow-hidden bg-gray-100 border-2 cursor-pointer transition-all ${
+                                    className={`group relative aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] border-2 cursor-pointer transition-all ${
                                         selectMode && selectedIds.has(photo.id)
                                             ? 'border-red-500 ring-2 ring-red-300'
-                                            : 'border-gray-200'
+                                            : 'border-[#DDE2E8]'
                                     }`}
                                     onClick={selectMode ? () => toggleSelect(photo.id) : undefined}
                                 >
@@ -447,7 +447,7 @@ export default function GallerySectionsManager() {
     if (loading) {
         return (
             <div className="flex justify-center py-16">
-                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -456,15 +456,15 @@ export default function GallerySectionsManager() {
         <div className="space-y-6">
             <div className="flex items-center justify-between">
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-900">Zarządzanie Galeriami</h2>
-                    <p className="text-gray-500 mt-1">
+                    <h2 className="text-2xl font-bold text-[#1A2332]">Zarządzanie Galeriami</h2>
+                    <p className="text-[#5A6A7E] mt-1">
                         Zarządzaj zdjęciami zespołu na stronie głównej i w galerii, oraz pozostałe
                         sekcje
                     </p>
                 </div>
                 <button
                     onClick={() => setShowCreateForm(!showCreateForm)}
-                    className="px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors flex items-center gap-2 text-sm font-medium"
+                    className="px-4 py-2.5 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors flex items-center gap-2 text-sm font-medium"
                 >
                     {showCreateForm ? 'Anuluj' : '+ Dodaj sekcję'}
                 </button>
@@ -472,8 +472,8 @@ export default function GallerySectionsManager() {
 
             {/* Create Section Form */}
             {showCreateForm && (
-                <div className="bg-white rounded-xl shadow-sm border border-purple-200 p-5">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border border-[#DDE2E8] p-5">
+                    <h3 className="text-lg font-semibold text-[#1A2332] mb-4">
                         Nowa sekcja galerii
                     </h3>
                     {createError && (
@@ -484,7 +484,7 @@ export default function GallerySectionsManager() {
                     <form onSubmit={handleCreateSection} className="space-y-4">
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Klucz sekcji
                                 </label>
                                 <input
@@ -498,14 +498,14 @@ export default function GallerySectionsManager() {
                                     }
                                     placeholder="np. wnetrza_kliniki"
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+                                    className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
                                 />
-                                <p className="mt-1 text-xs text-gray-400">
+                                <p className="mt-1 text-xs text-[#8FA0B4]">
                                     Tylko małe litery, cyfry i podkreślenia
                                 </p>
                             </div>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Tytuł
                                 </label>
                                 <input
@@ -516,12 +516,12 @@ export default function GallerySectionsManager() {
                                     }
                                     placeholder="np. Wnętrza Kliniki"
                                     required
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+                                    className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
                                 />
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                 Opis (opcjonalny)
                             </label>
                             <input
@@ -531,13 +531,13 @@ export default function GallerySectionsManager() {
                                     setNewSection({ ...newSection, description: e.target.value })
                                 }
                                 placeholder="Krótki opis sekcji"
-                                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
+                                className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
                             />
                         </div>
                         <button
                             type="submit"
                             disabled={creating}
-                            className="px-5 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50 text-sm font-medium"
+                            className="px-5 py-2.5 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50 text-sm font-medium"
                         >
                             {creating ? 'Tworzenie...' : 'Utwórz sekcję'}
                         </button>
@@ -551,10 +551,10 @@ export default function GallerySectionsManager() {
             {/* Page-Specific Gallery Sections */}
             <div className="space-y-6">
                 <div className="border-b pb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">
+                    <h3 className="text-lg font-semibold text-[#1A2332]">
                         Galerie przypisane do stron
                     </h3>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <p className="text-sm text-[#5A6A7E] mt-1">
                         Zdjęcia wyświetlane na konkretnych stronach serwisu
                     </p>
                 </div>
@@ -564,11 +564,11 @@ export default function GallerySectionsManager() {
                     .filter((s) => s.section_key === 'home_team')
                     .map((section) => (
                         <div key={section.section_key} className="space-y-4">
-                            <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
-                                <h3 className="text-lg font-semibold text-purple-900 mb-1">
+                            <div className="bg-[#EAF1FB] border border-[#DDE2E8] rounded-xl p-4">
+                                <h3 className="text-lg font-semibold text-[#1A2332] mb-1">
                                     Zdjęcia Zespołu na Stronie Głównej
                                 </h3>
-                                <p className="text-sm text-purple-700">
+                                <p className="text-sm text-[#1D5394]">
                                     Te zdjęcia wyświetlają się w karuzeli na stronie głównej (sekcja
                                     &quot;Nasz Zespół&quot;)
                                 </p>
@@ -617,8 +617,8 @@ export default function GallerySectionsManager() {
             {/* Gallery Page Sections */}
             <div className="space-y-6">
                 <div className="border-t pt-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">Sekcje Galerii</h3>
-                    <p className="text-sm text-gray-600 mb-4">
+                    <h3 className="text-lg font-semibold text-[#1A2332] mb-2">Sekcje Galerii</h3>
+                    <p className="text-sm text-[#5A6A7E] mb-4">
                         Zdjęcia wyświetlane na stronie /galeria w poszczególnych sekcjach
                     </p>
                 </div>
@@ -641,7 +641,7 @@ export default function GallerySectionsManager() {
             </div>
 
             {sections.length === 0 && (
-                <div className="text-center py-16 text-gray-400">
+                <div className="text-center py-16 text-[#8FA0B4]">
                     <p>Brak sekcji galerii. Uruchom serwer, aby zasiać domyślne sekcje.</p>
                 </div>
             )}

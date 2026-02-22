@@ -163,7 +163,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
         return (
             <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
                 <div className="bg-white rounded-2xl p-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mx-auto"></div>
+                    <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394] mx-auto"></div>
                 </div>
             </div>
         );
@@ -171,16 +171,16 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
                 {/* Header */}
-                <div className="p-6 border-b bg-gradient-to-r from-purple-600 to-indigo-600 text-white">
+                <div className="p-6 border-b bg-[#1D5394] text-white">
                     <div className="flex justify-between items-center">
                         <div>
                             <h3 className="text-xl font-bold flex items-center gap-2">
                                 <Calendar size={24} />
                                 Kalendarz dostępności
                             </h3>
-                            <p className="text-purple-100 mt-1">
+                            <p className="text-[#EAF1FB] mt-1">
                                 {staff.name} - {staff.title}
                             </p>
                         </div>
@@ -214,8 +214,8 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                         onClick={() => setActiveTab('schedule')}
                         className={`flex-1 px-6 py-3 font-medium transition-colors flex items-center justify-center gap-2 ${
                             activeTab === 'schedule'
-                                ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
-                                : 'text-gray-500 hover:text-gray-700'
+                                ? 'text-[#1D5394] border-2 border-[#E2E6EA] border-t-[#1D5394] bg-[#EAF1FB]'
+                                : 'text-[#5A6A7E] hover:text-[#5A6A7E]'
                         }`}
                     >
                         <Clock size={18} />
@@ -225,8 +225,8 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                         onClick={() => setActiveTab('blocked')}
                         className={`flex-1 px-6 py-3 font-medium transition-colors flex items-center justify-center gap-2 ${
                             activeTab === 'blocked'
-                                ? 'text-purple-600 border-b-2 border-purple-600 bg-purple-50'
-                                : 'text-gray-500 hover:text-gray-700'
+                                ? 'text-[#1D5394] border-2 border-[#E2E6EA] border-t-[#1D5394] bg-[#EAF1FB]'
+                                : 'text-[#5A6A7E] hover:text-[#5A6A7E]'
                         }`}
                     >
                         <Ban size={18} />
@@ -239,15 +239,15 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                     {activeTab === 'schedule' && (
                         <div className="space-y-6">
                             {/* Duration Setting */}
-                            <div className="bg-gray-50 rounded-xl p-4">
-                                <label className="block text-sm font-medium text-gray-700 mb-2">
+                            <div className="bg-[#F7F9FB] rounded-xl p-4">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
                                     <Clock size={16} className="inline mr-2" />
                                     Czas trwania konsultacji
                                 </label>
                                 <select
                                     value={duration}
                                     onChange={(e) => setDuration(Number(e.target.value))}
-                                    className="w-full md:w-48 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full md:w-48 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 >
                                     {DURATION_OPTIONS.map((opt) => (
                                         <option key={opt.value} value={opt.value}>
@@ -259,7 +259,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
 
                             {/* Weekly Schedule */}
                             <div className="space-y-4">
-                                <h4 className="font-semibold text-gray-900">Godziny dostępności</h4>
+                                <h4 className="font-semibold text-[#1A2332]">Godziny dostępności</h4>
 
                                 {DAYS_OF_WEEK.map((day) => {
                                     const daySlots = getScheduleForDay(day.value);
@@ -270,12 +270,12 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                             className="bg-white border rounded-xl p-4"
                                         >
                                             <div className="flex items-center justify-between mb-3">
-                                                <span className="font-medium text-gray-900">
+                                                <span className="font-medium text-[#1A2332]">
                                                     {day.label}
                                                 </span>
                                                 <button
                                                     onClick={() => addTimeSlot(day.value)}
-                                                    className="flex items-center gap-1 text-sm text-purple-600 hover:text-purple-700"
+                                                    className="flex items-center gap-1 text-sm text-[#1D5394] hover:text-[#1D5394]"
                                                 >
                                                     <Plus size={16} />
                                                     Dodaj przedział
@@ -283,7 +283,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                             </div>
 
                                             {daySlots.length === 0 ? (
-                                                <p className="text-sm text-gray-400 italic">
+                                                <p className="text-sm text-[#8FA0B4] italic">
                                                     Brak dostępności - dzień wolny
                                                 </p>
                                             ) : (
@@ -307,9 +307,9 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                                             e.target.value
                                                                         )
                                                                     }
-                                                                    className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                                                    className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                                                 />
-                                                                <span className="text-gray-400">
+                                                                <span className="text-[#8FA0B4]">
                                                                     -
                                                                 </span>
                                                                 <input
@@ -322,7 +322,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                                             e.target.value
                                                                         )
                                                                     }
-                                                                    className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                                                    className="px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                                                 />
                                                                 <button
                                                                     onClick={() =>
@@ -347,13 +347,13 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                     {activeTab === 'blocked' && (
                         <div className="space-y-6">
                             {/* Add New Blocked Time */}
-                            <div className="bg-gray-50 rounded-xl p-4">
-                                <h4 className="font-semibold text-gray-900 mb-4">
+                            <div className="bg-[#F7F9FB] rounded-xl p-4">
+                                <h4 className="font-semibold text-[#1A2332] mb-4">
                                     Dodaj nową blokadę
                                 </h4>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                             Data rozpoczęcia
                                         </label>
                                         <input
@@ -365,11 +365,11 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                     start_date: e.target.value,
                                                 })
                                             }
-                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                             Godzina rozpoczęcia
                                         </label>
                                         <input
@@ -381,11 +381,11 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                     start_time: e.target.value,
                                                 })
                                             }
-                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                             Data zakończenia
                                         </label>
                                         <input
@@ -397,11 +397,11 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                     end_date: e.target.value,
                                                 })
                                             }
-                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                             Godzina zakończenia
                                         </label>
                                         <input
@@ -413,11 +413,11 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                     end_time: e.target.value,
                                                 })
                                             }
-                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                         />
                                     </div>
                                     <div className="md:col-span-2">
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                             Powód (opcjonalnie)
                                         </label>
                                         <input
@@ -430,13 +430,13 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                 })
                                             }
                                             placeholder="np. Urlop, Konferencja, Szkolenie..."
-                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                         />
                                     </div>
                                 </div>
                                 <button
                                     onClick={handleAddBlockedTime}
-                                    className="mt-4 flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors"
+                                    className="mt-4 flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
                                 >
                                     <Plus size={18} />
                                     Dodaj blokadę
@@ -445,11 +445,11 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
 
                             {/* List of Blocked Times */}
                             <div>
-                                <h4 className="font-semibold text-gray-900 mb-4">
+                                <h4 className="font-semibold text-[#1A2332] mb-4">
                                     Zablokowane terminy
                                 </h4>
                                 {blockedTimes.length === 0 ? (
-                                    <p className="text-gray-500 text-center py-8">
+                                    <p className="text-[#5A6A7E] text-center py-8">
                                         Brak zablokowanych terminów
                                     </p>
                                 ) : (
@@ -460,12 +460,12 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                                                 className="flex items-center justify-between bg-red-50 border border-red-100 rounded-xl p-4"
                                             >
                                                 <div>
-                                                    <div className="font-medium text-gray-900">
+                                                    <div className="font-medium text-[#1A2332]">
                                                         {formatDateTime(bt.start_datetime)} →{' '}
                                                         {formatDateTime(bt.end_datetime)}
                                                     </div>
                                                     {bt.reason && (
-                                                        <p className="text-sm text-gray-600 mt-1">
+                                                        <p className="text-sm text-[#5A6A7E] mt-1">
                                                             {bt.reason}
                                                         </p>
                                                     )}
@@ -486,10 +486,10 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                 </div>
 
                 {/* Footer */}
-                <div className="p-6 border-t bg-gray-50 flex justify-end gap-3">
+                <div className="p-6 border-t bg-[#F7F9FB] flex justify-end gap-3">
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg transition-colors"
+                        className="px-4 py-2 text-[#5A6A7E] hover:bg-[#E8ECF0] rounded-lg transition-colors"
                     >
                         Zamknij
                     </button>
@@ -497,7 +497,7 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
                         <button
                             onClick={handleSaveSchedule}
                             disabled={saving}
-                            className="flex items-center gap-2 px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                            className="flex items-center gap-2 px-6 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                         >
                             <Save size={18} />
                             {saving ? 'Zapisywanie...' : 'Zapisz harmonogram'}

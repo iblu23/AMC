@@ -36,9 +36,9 @@ const PatientsManager = dynamic(() => import('./PatientsManager'), {
     ssr: false,
     loading: () => (
         <div className="space-y-4" aria-busy="true">
-            <div className="h-12 rounded-xl animate-pulse bg-gradient-to-r from-purple-100 via-purple-50 to-amber-50" />
-            <div className="h-40 rounded-xl animate-pulse bg-gradient-to-r from-purple-50 via-white to-amber-50" />
-            <div className="h-40 rounded-xl animate-pulse bg-gradient-to-r from-purple-50 via-white to-amber-50" />
+            <div className="h-12 rounded-xl animate-pulse bg-[#EAF1FB]/60" />
+            <div className="h-40 rounded-xl animate-pulse bg-[#F7F9FB]" />
+            <div className="h-40 rounded-xl animate-pulse bg-[#F7F9FB]" />
         </div>
     ),
 });
@@ -270,8 +270,11 @@ export default function AdminDashboard() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-100">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
+            <div className="min-h-screen flex items-center justify-center bg-[#F4F6F8]">
+                <div className="flex flex-col items-center gap-4">
+                    <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
+                    <p className="text-sm text-[#8FA0B4] tracking-wide uppercase font-medium">Loading</p>
+                </div>
             </div>
         );
     }
@@ -289,74 +292,97 @@ export default function AdminDashboard() {
 
     return (
         <AdminLayout>
-            <div className="min-h-screen bg-gray-100 flex">
+            <div className="min-h-screen bg-[#F4F6F8] flex">
                 {/* Mobile Header */}
-                <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white shadow-sm px-4 py-3 flex items-center justify-between">
+                <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-[#E2E6EA] px-4 py-3 flex items-center justify-between">
                     <button
                         onClick={() => setSidebarOpen(true)}
-                        className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
+                        className="p-2 rounded-lg hover:bg-[#F0F4F8] text-[#6B7C93]"
                         aria-label={t('admin.common.openMenu')}
                     >
-                        <Menu size={24} />
+                        <Menu size={22} />
                     </button>
-                    <span className="font-semibold text-gray-900">{t('admin.common.title')}</span>
+                    <span className="font-semibold text-[#1A2332] tracking-tight">{t('admin.common.title')}</span>
                     <div className="w-10" />
                 </div>
 
                 {/* Mobile Overlay */}
                 {sidebarOpen && (
                     <div
-                        className="lg:hidden fixed inset-0 z-40 bg-black/50 transition-opacity"
+                        className="lg:hidden fixed inset-0 z-40 bg-[#1A2332]/40"
                         onClick={() => setSidebarOpen(false)}
                     />
                 )}
 
                 {/* Sidebar */}
                 <aside
-                    className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white shadow-lg flex flex-col transform transition-transform duration-300 ease-in-out ${
+                    className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-[#E2E6EA] flex flex-col transform transition-transform duration-300 ease-in-out ${
                         sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
                     }`}
                 >
+                    {/* Sidebar Header — shown on desktop */}
+                    <div className="hidden lg:flex items-center gap-2.5 px-5 py-5 border-b border-[#E2E6EA]">
+                        <div className="w-7 h-7 rounded-md bg-[#1D5394] flex items-center justify-center flex-shrink-0">
+                            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M7 1v12M1 7h12" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <p className="text-xs font-semibold text-[#1A2332] tracking-widest uppercase leading-none">AMC</p>
+                            <p className="text-[10px] text-[#8FA0B4] tracking-wide leading-tight mt-0.5">Admin Panel</p>
+                        </div>
+                    </div>
+
                     {/* Mobile Close Button */}
-                    <div className="lg:hidden flex items-center justify-between p-4 border-b">
-                        <span className="font-semibold text-gray-900">
+                    <div className="lg:hidden flex items-center justify-between p-4 border-b border-[#E2E6EA]">
+                        <span className="font-semibold text-[#1A2332]">
                             {t('admin.common.menu')}
                         </span>
                         <button
                             onClick={() => setSidebarOpen(false)}
-                            className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
+                            className="p-2 rounded-lg hover:bg-[#F0F4F8] text-[#6B7C93]"
                             aria-label={t('admin.common.closeMenu')}
                         >
-                            <X size={20} />
+                            <X size={18} />
                         </button>
                     </div>
 
-                    <nav className="flex-1 p-4 space-y-1 pt-4 lg:pt-6 overflow-y-auto">
+                    <nav className="flex-1 p-3 space-y-0.5 pt-3 lg:pt-4 overflow-y-auto">
                         {navItems.map((item) => (
                             <button
                                 key={item.id}
                                 onClick={() => handleNavClick(item.id)}
-                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors ${
                                     activeTab === item.id
-                                        ? 'bg-purple-100 text-purple-700'
-                                        : 'hover:bg-gray-100 text-gray-600'
+                                        ? 'bg-[#EAF1FB] text-[#1D5394] font-medium'
+                                        : 'text-[#6B7C93] hover:bg-[#F0F4F8] hover:text-[#1A2332]'
                                 }`}
                             >
-                                <item.icon size={20} />
+                                <item.icon size={18} className="flex-shrink-0" />
                                 <span>{item.label}</span>
+                                {activeTab === item.id && (
+                                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#1D5394]" />
+                                )}
                             </button>
                         ))}
                     </nav>
 
-                    <div className="p-4 border-t">
+                    <div className="p-4 border-t border-[#E2E6EA]">
                         {user && (
-                            <div className="flex flex-col lg:flex-row items-start lg:items-center gap-2 lg:space-x-4">
-                                <span className="text-sm text-gray-600 truncate max-w-[180px]">
-                                    {user.name || user.email}
-                                </span>
+                            <div className="space-y-2">
+                                <div className="flex items-center gap-2.5">
+                                    <div className="w-8 h-8 rounded-full bg-[#EAF1FB] flex items-center justify-center flex-shrink-0">
+                                        <span className="text-xs font-semibold text-[#1D5394]">
+                                            {(user.name || user.email).charAt(0).toUpperCase()}
+                                        </span>
+                                    </div>
+                                    <span className="text-sm text-[#1A2332] font-medium truncate max-w-[140px]">
+                                        {user.name || user.email}
+                                    </span>
+                                </div>
                                 <button
                                     onClick={handleLogout}
-                                    className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm w-full lg:w-auto"
+                                    className="w-full px-3 py-2 text-sm text-[#5A6A7E] border border-[#DDE2E8] rounded-lg hover:bg-[#F0F4F8] hover:text-[#1A2332] transition-colors text-left"
                                 >
                                     {t('admin.common.logout')}
                                 </button>
@@ -370,7 +396,7 @@ export default function AdminDashboard() {
                     <Suspense
                         fallback={
                             <div className="flex justify-center py-12">
-                                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600" />
+                                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
                             </div>
                         }
                     >

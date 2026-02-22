@@ -1,6 +1,11 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import {
+    processUploadedImage,
+    UnsupportedImageFormatError,
+} from '@/server/services/imageUploadProcessing';
+import { requireImagesManage } from '../../auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -39,6 +44,62 @@ export async function GET(
     }
 }
 
-export const POST = methodNotAllowed('POST');
+export async function POST(
+    request: NextRequest,
+    { params }: { params: Promise<{ sectionKey: string }> }
+) {
+    const auth = await requireImagesManage(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const { sectionKey } = await params;
+        const form = await request.formData();
+        const files = form.getAll('images').filter((value): value is File => value instanceof File);
+        const altTextValue = String(form.get('alt_text') ?? '').trim();
+        const altText = altTextValue.length > 0 ? altTextValue : null;
+
+        if (files.length === 0) {
+            return error('No image files uploaded', 400);
+        }
+
+        const { rows: maxRows } = await query(
+            'SELECT COALESCE(MAX(order_index), -1) AS max_order FROM gallery_section_photos WHERE section_key = $1',
+            [sectionKey]
+        );
+        let nextOrder = Number(maxRows[0]?.max_order ?? -1) + 1;
+
+        const created: Record<string, unknown>[] = [];
+        for (const file of files) {
+            const processed = await processUploadedImage(file);
+            const { rows } = await query(
+                `INSERT INTO gallery_section_photos (section_key, url, thumbnail_url, alt_text, order_index)
+                 VALUES ($1, $2, $3, $4, $5)
+                 RETURNING *`,
+                [sectionKey, processed.webpUrl, processed.avifUrl, altText, nextOrder]
+            );
+            created.push({
+                ...rows[0],
+                original_name: file.name,
+                original_url: processed.originalUrl,
+                webp_url: processed.webpUrl,
+                avif_url: processed.avifUrl,
+                storage_folder: processed.storageFolder,
+            });
+            nextOrder += 1;
+        }
+
+        return success(created);
+    } catch (e) {
+        if (e instanceof UnsupportedImageFormatError) {
+            return error(e.message, 415);
+        }
+        log.error('Error uploading section photos', {
+            route: '/api/gallery-sections/[sectionKey]/photos',
+            error: e,
+        });
+        return error('Failed to upload section photos', 500);
+    }
+}
+
 export const PUT = methodNotAllowed('PUT');
 export const DELETE = methodNotAllowed('DELETE');

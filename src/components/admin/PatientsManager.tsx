@@ -305,15 +305,15 @@ export default function PatientsManager() {
     const getStatusColor = (status: string) => {
         switch (status) {
             case 'confirmed':
-                return 'bg-green-100 text-green-700';
+                return 'bg-[#EAF6EF] text-[#0F7A52]';
             case 'completed':
-                return 'bg-blue-100 text-blue-700';
+                return 'bg-[#EAF1FB] text-[#1D5394]';
             case 'cancelled':
-                return 'bg-red-100 text-red-700';
+                return 'bg-red-50 text-red-700';
             case 'no-show':
-                return 'bg-orange-100 text-orange-700';
+                return 'bg-[#FBF3EA] text-[#A0620D]';
             default:
-                return 'bg-yellow-100 text-yellow-700';
+                return 'bg-[#FBF3EA] text-[#A0620D]';
         }
     };
 
@@ -341,16 +341,16 @@ export default function PatientsManager() {
             case 'sms':
                 return <Phone size={16} className="text-green-500" />;
             case 'call':
-                return <Phone size={16} className="text-purple-500" />;
+                return <Phone size={16} className="text-[#1D5394]" />;
             default:
-                return <FileText size={16} className="text-gray-500" />;
+                return <FileText size={16} className="text-[#5A6A7E]" />;
         }
     };
 
     if (loading) {
         return (
             <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
             </div>
         );
     }
@@ -358,30 +358,30 @@ export default function PatientsManager() {
     return (
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1A2332]">
                     {t('admin.patients.title')}
                 </h2>
                 <button
                     onClick={handleNew}
-                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
+                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm sm:text-base"
                 >
                     <Plus size={18} /> {t('admin.patients.addPatient')}
                 </button>
             </div>
 
             {/* Search */}
-            <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4 mb-6">
                 <div className="relative">
                     <Search
                         size={18}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8FA0B4]"
                     />
                     <input
                         type="text"
                         placeholder={t('admin.patients.searchPlaceholder')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                     />
                 </div>
             </div>
@@ -389,29 +389,29 @@ export default function PatientsManager() {
             {/* Patients List - Mobile Cards */}
             <div className="lg:hidden space-y-3">
                 {filteredPatients.map((patient) => (
-                    <div key={patient.id} className="bg-white rounded-xl shadow-sm p-4">
+                    <div key={patient.id} className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4">
                         <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold flex-shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold flex-shrink-0">
                                 {patient.first_name.charAt(0)}
                                 {patient.last_name.charAt(0)}
                             </div>
                             <div className="flex-1 min-w-0">
-                                <div className="font-medium text-gray-900">
+                                <div className="font-medium text-[#1A2332]">
                                     {patient.first_name} {patient.last_name}
                                 </div>
                                 {patient.phone && (
-                                    <div className="flex items-center gap-1 text-sm text-gray-600 mt-1">
+                                    <div className="flex items-center gap-1 text-sm text-[#5A6A7E] mt-1">
                                         <Phone size={14} /> {patient.phone}
                                     </div>
                                 )}
                                 {patient.email && (
-                                    <div className="flex items-center gap-1 text-xs text-gray-500 truncate">
+                                    <div className="flex items-center gap-1 text-xs text-[#5A6A7E] truncate">
                                         <Mail size={12} /> {patient.email}
                                     </div>
                                 )}
                             </div>
                             <span
-                                className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${patient.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                                className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${patient.is_active ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
                             >
                                 {patient.is_active
                                     ? t('admin.patients.active')
@@ -421,19 +421,19 @@ export default function PatientsManager() {
                         <div className="flex items-center gap-2 mt-3 pt-3 border-t">
                             <button
                                 onClick={() => handleViewDetails(patient)}
-                                className="flex-1 flex items-center justify-center gap-1 p-2 text-blue-600 bg-blue-50 rounded-lg text-sm"
+                                className="flex-1 flex items-center justify-center gap-1 p-2 text-[#1D5394] bg-blue-50 rounded-lg text-sm"
                             >
                                 <User size={16} /> {t('admin.patients.details')}
                             </button>
                             <button
                                 onClick={() => handleEdit(patient)}
-                                className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg"
+                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg"
                             >
                                 <Edit2 size={18} />
                             </button>
                             <button
                                 onClick={() => handleDelete(patient.id)}
-                                className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg"
+                                className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg"
                             >
                                 <Trash2 size={18} />
                             </button>
@@ -441,7 +441,7 @@ export default function PatientsManager() {
                     </div>
                 ))}
                 {filteredPatients.length === 0 && (
-                    <div className="text-center py-12 text-gray-500 bg-white rounded-xl shadow-sm">
+                    <div className="text-center py-12 text-[#5A6A7E] bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)]">
                         {searchQuery
                             ? t('admin.patients.noResults')
                             : t('admin.patients.noPatients')}
@@ -450,42 +450,42 @@ export default function PatientsManager() {
             </div>
 
             {/* Patients List - Desktop Table */}
-            <div className="hidden lg:block bg-white rounded-xl shadow-sm overflow-hidden">
+            <div className="hidden lg:block bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] overflow-hidden">
                 <table className="w-full">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-[#F7F9FB]">
                         <tr>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                            <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                 {t('admin.patients.patient')}
                             </th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                            <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                 {t('admin.patients.contact')}
                             </th>
-                            <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
+                            <th className="px-4 py-3 text-left text-sm font-medium text-[#5A6A7E]">
                                 {t('admin.patients.birthDate')}
                             </th>
-                            <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">
+                            <th className="px-4 py-3 text-center text-sm font-medium text-[#5A6A7E]">
                                 {t('admin.patients.statusLabel')}
                             </th>
-                            <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">
+                            <th className="px-4 py-3 text-right text-sm font-medium text-[#5A6A7E]">
                                 {t('admin.patients.actions')}
                             </th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-[#E8ECF0]">
                         {filteredPatients.map((patient) => (
-                            <tr key={patient.id} className="hover:bg-gray-50">
+                            <tr key={patient.id} className="hover:bg-[#F7F9FB]">
                                 <td className="px-4 py-3">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 font-bold">
+                                        <div className="w-10 h-10 rounded-full bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold">
                                             {patient.first_name.charAt(0)}
                                             {patient.last_name.charAt(0)}
                                         </div>
                                         <div>
-                                            <span className="font-medium text-gray-900">
+                                            <span className="font-medium text-[#1A2332]">
                                                 {patient.first_name} {patient.last_name}
                                             </span>
                                             {patient.pesel && (
-                                                <span className="text-xs text-gray-500 block">
+                                                <span className="text-xs text-[#5A6A7E] block">
                                                     {t('admin.patients.pesel')}: {patient.pesel}
                                                 </span>
                                             )}
@@ -495,18 +495,18 @@ export default function PatientsManager() {
                                 <td className="px-4 py-3">
                                     <div className="text-sm">
                                         {patient.phone && (
-                                            <div className="flex items-center gap-1 text-gray-600">
+                                            <div className="flex items-center gap-1 text-[#5A6A7E]">
                                                 <Phone size={14} /> {patient.phone}
                                             </div>
                                         )}
                                         {patient.email && (
-                                            <div className="flex items-center gap-1 text-gray-500 text-xs">
+                                            <div className="flex items-center gap-1 text-[#5A6A7E] text-xs">
                                                 <Mail size={12} /> {patient.email}
                                             </div>
                                         )}
                                     </div>
                                 </td>
-                                <td className="px-4 py-3 text-sm text-gray-600">
+                                <td className="px-4 py-3 text-sm text-[#5A6A7E]">
                                     {patient.date_of_birth
                                         ? new Date(patient.date_of_birth).toLocaleDateString(
                                               'pl-PL'
@@ -515,7 +515,7 @@ export default function PatientsManager() {
                                 </td>
                                 <td className="px-4 py-3 text-center">
                                     <span
-                                        className={`px-2 py-1 text-xs rounded-full ${patient.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
+                                        className={`px-2 py-1 text-xs rounded-full ${patient.is_active ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
                                     >
                                         {patient.is_active
                                             ? t('admin.patients.active')
@@ -526,21 +526,21 @@ export default function PatientsManager() {
                                     <div className="flex items-center justify-end gap-1">
                                         <button
                                             onClick={() => handleViewDetails(patient)}
-                                            className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-blue-50 rounded-lg transition-colors"
                                             title={t('admin.patients.details')}
                                         >
                                             <User size={18} />
                                         </button>
                                         <button
                                             onClick={() => handleEdit(patient)}
-                                            className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+                                            className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                                             title={t('admin.patients.edit')}
                                         >
                                             <Edit2 size={18} />
                                         </button>
                                         <button
                                             onClick={() => handleDelete(patient.id)}
-                                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                            className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                             title={t('admin.patients.delete')}
                                         >
                                             <Trash2 size={18} />
@@ -553,7 +553,7 @@ export default function PatientsManager() {
                 </table>
 
                 {filteredPatients.length === 0 && (
-                    <div className="text-center py-12 text-gray-500">
+                    <div className="text-center py-12 text-[#5A6A7E]">
                         {searchQuery
                             ? t('admin.patients.noResultsForSearch')
                             : t('admin.patients.noPatientsAddFirst')}
@@ -572,7 +572,7 @@ export default function PatientsManager() {
             {/* Patient Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
                             <h3 className="text-xl font-bold">
                                 {editingPatient
@@ -581,7 +581,7 @@ export default function PatientsManager() {
                             </h3>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -590,7 +590,7 @@ export default function PatientsManager() {
                         <form onSubmit={handleSubmit} className="p-6 space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         {t('admin.patients.form.firstNameRequired')}
                                     </label>
                                     <input
@@ -600,11 +600,11 @@ export default function PatientsManager() {
                                             setFormData({ ...formData, first_name: e.target.value })
                                         }
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         {t('admin.patients.form.lastNameRequired')}
                                     </label>
                                     <input
@@ -614,14 +614,14 @@ export default function PatientsManager() {
                                             setFormData({ ...formData, last_name: e.target.value })
                                         }
                                         required
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         {t('admin.patients.form.email')}
                                     </label>
                                     <input
@@ -630,11 +630,11 @@ export default function PatientsManager() {
                                         onChange={(e) =>
                                             setFormData({ ...formData, email: e.target.value })
                                         }
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         {t('admin.patients.form.phone')}
                                     </label>
                                     <input
@@ -643,14 +643,14 @@ export default function PatientsManager() {
                                         onChange={(e) =>
                                             setFormData({ ...formData, phone: e.target.value })
                                         }
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         {t('admin.patients.form.birthDate')}
                                     </label>
                                     <input
@@ -662,11 +662,11 @@ export default function PatientsManager() {
                                                 date_of_birth: e.target.value,
                                             })
                                         }
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                         {t('admin.patients.form.pesel')}
                                     </label>
                                     <input
@@ -676,13 +676,13 @@ export default function PatientsManager() {
                                             setFormData({ ...formData, pesel: e.target.value })
                                         }
                                         maxLength={11}
-                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.patients.form.address')}
                                 </label>
                                 <textarea
@@ -691,12 +691,12 @@ export default function PatientsManager() {
                                         setFormData({ ...formData, address: e.target.value })
                                     }
                                     rows={2}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.patients.form.notes')}
                                 </label>
                                 <textarea
@@ -706,7 +706,7 @@ export default function PatientsManager() {
                                     }
                                     rows={3}
                                     placeholder={t('admin.patients.form.notesPlaceholder')}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
@@ -714,14 +714,14 @@ export default function PatientsManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     {t('buttons.close')}
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
                                     {saving ? t('admin.save.saving') : t('admin.save.saveChanges')}
@@ -735,10 +735,10 @@ export default function PatientsManager() {
             {/* Patient Details Modal */}
             {showDetails && selectedPatient && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div className="flex items-center gap-4">
-                                <div className="w-14 h-14 rounded-full bg-purple-100 flex items-center justify-center text-purple-600 text-xl font-bold">
+                                <div className="w-14 h-14 rounded-full bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] text-xl font-bold">
                                     {selectedPatient.first_name.charAt(0)}
                                     {selectedPatient.last_name.charAt(0)}
                                 </div>
@@ -746,7 +746,7 @@ export default function PatientsManager() {
                                     <h3 className="text-xl font-bold">
                                         {selectedPatient.first_name} {selectedPatient.last_name}
                                     </h3>
-                                    <div className="flex items-center gap-4 text-sm text-gray-500">
+                                    <div className="flex items-center gap-4 text-sm text-[#5A6A7E]">
                                         {selectedPatient.phone && (
                                             <span className="flex items-center gap-1">
                                                 <Phone size={14} /> {selectedPatient.phone}
@@ -763,19 +763,19 @@ export default function PatientsManager() {
                             <div className="flex items-center gap-2">
                                 <button
                                     onClick={handleSendSms}
-                                    className="flex items-center gap-1 px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm"
+                                    className="flex items-center gap-1 px-3 py-2 bg-[#EAF6EF] text-[#0F7A52] rounded-lg hover:bg-green-200 transition-colors text-sm"
                                 >
                                     <Phone size={16} /> {t('admin.patients.communication.sms')}
                                 </button>
                                 <button
                                     onClick={handleSendEmail}
-                                    className="flex items-center gap-1 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm"
+                                    className="flex items-center gap-1 px-3 py-2 bg-[#EAF1FB] text-[#1D5394] rounded-lg hover:bg-blue-200 transition-colors text-sm"
                                 >
                                     <Mail size={16} /> {t('admin.patients.communication.email')}
                                 </button>
                                 <button
                                     onClick={() => setShowDetails(false)}
-                                    className="p-2 hover:bg-gray-100 rounded-lg"
+                                    className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                                 >
                                     <X size={20} />
                                 </button>
@@ -786,7 +786,7 @@ export default function PatientsManager() {
                         <div className="border-b flex">
                             <button
                                 onClick={() => setActiveTab('bookings')}
-                                className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'bookings' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'bookings' ? 'border-2 border-[#E2E6EA] border-t-[#1D5394] text-[#1D5394]' : 'text-[#5A6A7E] hover:text-[#5A6A7E]'}`}
                             >
                                 <Calendar size={16} className="inline mr-2" />
                                 {t('admin.patients.tabs.bookings', {
@@ -795,7 +795,7 @@ export default function PatientsManager() {
                             </button>
                             <button
                                 onClick={() => setActiveTab('communications')}
-                                className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'communications' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-500 hover:text-gray-700'}`}
+                                className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'communications' ? 'border-2 border-[#E2E6EA] border-t-[#1D5394] text-[#1D5394]' : 'text-[#5A6A7E] hover:text-[#5A6A7E]'}`}
                             >
                                 <MessageSquare size={16} className="inline mr-2" />
                                 {t('admin.patients.tabs.communications', {
@@ -809,19 +809,19 @@ export default function PatientsManager() {
                             {activeTab === 'bookings' && (
                                 <div>
                                     <div className="flex justify-between items-center mb-4">
-                                        <h4 className="font-semibold text-gray-800">
+                                        <h4 className="font-semibold text-[#1A2332]">
                                             {t('admin.patients.detailsModal.bookingHistory')}
                                         </h4>
                                         <button
                                             onClick={() => setShowBookingForm(true)}
-                                            className="flex items-center gap-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
+                                            className="flex items-center gap-1 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm"
                                         >
                                             <Plus size={16} /> {t('admin.patients.booking.new')}
                                         </button>
                                     </div>
 
                                     {patientBookings.length === 0 ? (
-                                        <p className="text-center py-8 text-gray-500">
+                                        <p className="text-center py-8 text-[#5A6A7E]">
                                             {t('admin.bookings.noBookings')}
                                         </p>
                                     ) : (
@@ -829,7 +829,7 @@ export default function PatientsManager() {
                                             {patientBookings.map((booking) => (
                                                 <div
                                                     key={booking.id}
-                                                    className="bg-gray-50 rounded-lg p-4 flex items-center justify-between"
+                                                    className="bg-[#F7F9FB] rounded-lg p-4 flex items-center justify-between"
                                                 >
                                                     <div>
                                                         <div className="flex items-center gap-2">
@@ -845,7 +845,7 @@ export default function PatientsManager() {
                                                                 {getStatusLabel(booking.status)}
                                                             </span>
                                                         </div>
-                                                        <div className="text-sm text-gray-500 mt-1">
+                                                        <div className="text-sm text-[#5A6A7E] mt-1">
                                                             <span className="flex items-center gap-1">
                                                                 <Clock size={14} />
                                                                 {new Date(
@@ -867,7 +867,7 @@ export default function PatientsManager() {
                                                             )}
                                                         </div>
                                                         {booking.notes && (
-                                                            <p className="text-sm text-gray-600 mt-1">
+                                                            <p className="text-sm text-[#5A6A7E] mt-1">
                                                                 {booking.notes}
                                                             </p>
                                                         )}
@@ -881,7 +881,7 @@ export default function PatientsManager() {
                                                                     e.target.value
                                                                 )
                                                             }
-                                                            className="text-sm border rounded-lg px-2 py-1 focus:ring-2 focus:ring-purple-500"
+                                                            className="text-sm border rounded-lg px-2 py-1 focus:ring-2 focus:ring-[#1D5394]"
                                                         >
                                                             <option value="pending">
                                                                 {t('admin.status.pending')}
@@ -910,12 +910,12 @@ export default function PatientsManager() {
                             {activeTab === 'communications' && (
                                 <div>
                                     <div className="flex justify-between items-center mb-4">
-                                        <h4 className="font-semibold text-gray-800">
+                                        <h4 className="font-semibold text-[#1A2332]">
                                             {t('admin.patients.detailsModal.communicationHistory')}
                                         </h4>
                                         <button
                                             onClick={() => setShowCommunicationForm(true)}
-                                            className="flex items-center gap-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
+                                            className="flex items-center gap-1 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm"
                                         >
                                             <Plus size={16} />{' '}
                                             {t('admin.patients.communication.addEntry')}
@@ -923,7 +923,7 @@ export default function PatientsManager() {
                                     </div>
 
                                     {patientCommunications.length === 0 ? (
-                                        <p className="text-center py-8 text-gray-500">
+                                        <p className="text-center py-8 text-[#5A6A7E]">
                                             {t('admin.patients.communication.noEntries')}
                                         </p>
                                     ) : (
@@ -931,7 +931,7 @@ export default function PatientsManager() {
                                             {patientCommunications.map((comm) => (
                                                 <div
                                                     key={comm.id}
-                                                    className="bg-gray-50 rounded-lg p-4"
+                                                    className="bg-[#F7F9FB] rounded-lg p-4"
                                                 >
                                                     <div className="flex items-center gap-2 mb-2">
                                                         {getCommunicationIcon(comm.type)}
@@ -939,11 +939,11 @@ export default function PatientsManager() {
                                                             {comm.type}
                                                         </span>
                                                         {comm.subject && (
-                                                            <span className="text-gray-500">
+                                                            <span className="text-[#5A6A7E]">
                                                                 - {comm.subject}
                                                             </span>
                                                         )}
-                                                        <span className="text-xs text-gray-400 ml-auto">
+                                                        <span className="text-xs text-[#8FA0B4] ml-auto">
                                                             {new Date(
                                                                 comm.sent_at
                                                             ).toLocaleDateString('pl-PL', {
@@ -954,11 +954,11 @@ export default function PatientsManager() {
                                                             })}
                                                         </span>
                                                     </div>
-                                                    <p className="text-sm text-gray-700">
+                                                    <p className="text-sm text-[#5A6A7E]">
                                                         {comm.content}
                                                     </p>
                                                     {comm.sent_by_name && (
-                                                        <p className="text-xs text-gray-400 mt-2">
+                                                        <p className="text-xs text-[#8FA0B4] mt-2">
                                                             {t(
                                                                 'admin.patients.communication.sentBy',
                                                                 {
@@ -981,12 +981,12 @@ export default function PatientsManager() {
             {/* New Booking Form Modal */}
             {showBookingForm && selectedPatient && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-md">
                         <div className="p-6 border-b flex justify-between items-center">
                             <h3 className="text-lg font-bold">{t('admin.patients.booking.new')}</h3>
                             <button
                                 onClick={() => setShowBookingForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -994,7 +994,7 @@ export default function PatientsManager() {
 
                         <form onSubmit={handleCreateBooking} className="p-6 space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.bookings.service')}
                                 </label>
                                 <select
@@ -1005,7 +1005,7 @@ export default function PatientsManager() {
                                             procedure_id: e.target.value,
                                         })
                                     }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 >
                                     <option value="">
                                         {t('admin.patients.booking.selectProcedure')}
@@ -1019,7 +1019,7 @@ export default function PatientsManager() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.bookings.specialist')}
                                 </label>
                                 <select
@@ -1030,7 +1030,7 @@ export default function PatientsManager() {
                                             staff_id: e.target.value,
                                         })
                                     }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 >
                                     <option value="">
                                         {t('admin.patients.booking.selectDoctor')}
@@ -1044,7 +1044,7 @@ export default function PatientsManager() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.bookings.dateTime')} *
                                 </label>
                                 <input
@@ -1057,12 +1057,12 @@ export default function PatientsManager() {
                                         })
                                     }
                                     required
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.bookings.notes')}
                                 </label>
                                 <textarea
@@ -1074,7 +1074,7 @@ export default function PatientsManager() {
                                         })
                                     }
                                     rows={2}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
@@ -1082,14 +1082,14 @@ export default function PatientsManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowBookingForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     {t('buttons.close')}
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
                                     {saving
@@ -1105,14 +1105,14 @@ export default function PatientsManager() {
             {/* Communication Form Modal */}
             {showCommunicationForm && selectedPatient && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-md">
                         <div className="p-6 border-b flex justify-between items-center">
                             <h3 className="text-lg font-bold">
                                 {t('admin.patients.communication.addEntry')}
                             </h3>
                             <button
                                 onClick={() => setShowCommunicationForm(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg"
+                                className="p-2 hover:bg-[#F0F4F8] rounded-lg"
                             >
                                 <X size={20} />
                             </button>
@@ -1120,7 +1120,7 @@ export default function PatientsManager() {
 
                         <form onSubmit={handleAddCommunication} className="p-6 space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.patients.communication.type')}
                                 </label>
                                 <select
@@ -1135,7 +1135,7 @@ export default function PatientsManager() {
                                                 | 'note',
                                         })
                                     }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 >
                                     <option value="note">
                                         {t('admin.patients.communication.note')}
@@ -1153,7 +1153,7 @@ export default function PatientsManager() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.patients.communication.subject')}
                                 </label>
                                 <input
@@ -1165,12 +1165,12 @@ export default function PatientsManager() {
                                             subject: e.target.value,
                                         })
                                     }
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     {t('admin.patients.communication.contentRequired')}
                                 </label>
                                 <textarea
@@ -1183,7 +1183,7 @@ export default function PatientsManager() {
                                     }
                                     required
                                     rows={4}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
 
@@ -1191,14 +1191,14 @@ export default function PatientsManager() {
                                 <button
                                     type="button"
                                     onClick={() => setShowCommunicationForm(false)}
-                                    className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
+                                    className="px-4 py-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-lg transition-colors"
                                 >
                                     {t('buttons.close')}
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={saving}
-                                    className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
+                                    className="flex items-center gap-2 px-4 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                                 >
                                     <Send size={18} />
                                     {saving
