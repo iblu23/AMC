@@ -1,4 +1,5 @@
 import { useRouter } from 'next/navigation';
+import { useTranslation } from 'react-i18next';
 import {
     Calendar,
     ArrowRight,
@@ -74,6 +75,18 @@ interface DashboardProps {
 
 export default function Dashboard({ stats, revenueReport }: DashboardProps) {
     const router = useRouter();
+    const { t } = useTranslation();
+
+    const getBookingStatusLabel = (status: string) => {
+        switch (status) {
+            case 'confirmed':
+                return t('admin.status.confirmedShort');
+            case 'pending':
+                return t('admin.status.pendingShort');
+            default:
+                return status;
+        }
+    };
 
     const statCards = [
         {

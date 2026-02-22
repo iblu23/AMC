@@ -239,7 +239,7 @@ const Testimonials = () => {
                     ref={carouselRef}
                     className="relative focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 rounded-lg"
                     role="region"
-                    aria-label="Rekomendacje pacjentów"
+                    aria-label={t('a11y.testimonialsRegion')}
                     aria-live="polite"
                     tabIndex={0}
                     onTouchStart={handleTouchStart}
@@ -261,7 +261,10 @@ const Testimonials = () => {
                                     style={{ width: `${100 / itemsPerSlide}%` }}
                                     role="group"
                                     aria-roledescription="slide"
-                                    aria-label={`Opinia ${index + 1} z ${testimonials.length}`}
+                                    aria-label={t('testimonials.slideLabel', {
+                                        index: index + 1,
+                                        total: testimonials.length,
+                                    })}
                                 >
                                     <div className="relative group/card h-full">
                                         {/* Layer 1: Glow effect */}
@@ -282,12 +285,14 @@ const Testimonials = () => {
                                                 {/* Layer 5: Inner glass */}
                                                 <div className="w-full h-full rounded-[0.75rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-5 flex flex-col transition-all duration-300">
                                                     <div className="flex gap-1 mb-4">
-                                                        {[...Array(testimonial.rating)].map((_, i) => (
-                                                            <Star
-                                                                key={i}
-                                                                className="w-4 h-4 fill-yellow-400 text-yellow-400"
-                                                            />
-                                                        ))}
+                                                        {[...Array(testimonial.rating)].map(
+                                                            (_, i) => (
+                                                                <Star
+                                                                    key={i}
+                                                                    className="w-4 h-4 fill-yellow-400 text-yellow-400"
+                                                                />
+                                                            )
+                                                        )}
                                                     </div>
 
                                                     <blockquote className="flex-grow mb-4">

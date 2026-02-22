@@ -93,7 +93,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         ref={closeButtonRef}
                         onClick={onClose}
                         className="absolute top-6 right-6 z-10 p-2 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-primary/20 text-primary transition-colors border border-primary/10"
-                        aria-label="Zamknij"
+                        aria-label={t('buttons.close')}
                     >
                         <X size={24} aria-hidden="true" />
                     </button>
@@ -117,13 +117,18 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             {selectedItem.duration && (
                                 <div className="flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-muted-foreground rounded-full border border-primary/20 dark:bg-primary/20 dark:text-accent dark:border-primary/30">
                                     <Clock size={16} />
-                                    <span>{selectedItem.duration} min</span>
+                                    <span>
+                                        {selectedItem.duration} {t('procedureModal.minutes')}
+                                    </span>
                                 </div>
                             )}
                             {selectedItem.price !== undefined && selectedItem.price > 0 && (
                                 <div className="flex items-center gap-1.5 px-3 py-1 bg-green-50 text-green-700 rounded-full border border-green-100 dark:bg-green-900/20 dark:text-green-300 dark:border-green-800/30">
                                     <Banknote size={16} />
-                                    <span>{selectedItem.price.toLocaleString('pl-PL')} PLN</span>
+                                    <span>
+                                        {selectedItem.price.toLocaleString('pl-PL')}{' '}
+                                        {t('procedureModal.currency')}
+                                    </span>
                                 </div>
                             )}
                         </div>
@@ -149,7 +154,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                 <section>
                                     <div className="flex items-center gap-2 mb-4 text-primary font-semibold text-lg">
                                         <Info size={22} />
-                                        <h3>O zabiegu</h3>
+                                        <h3>{t('procedureModal.aboutTitle')}</h3>
                                     </div>
                                     <div className="prose prose-lg prose-slate dark:prose-invert max-w-none">
                                         <p className="text-lg text-primary font-normal mb-4 leading-relaxed">
@@ -168,7 +173,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     <section>
                                         <div className="flex items-center gap-2 mb-6 text-primary font-semibold text-lg">
                                             <Layers size={22} />
-                                            <h3>Przebieg zabiegu</h3>
+                                            <h3>{t('procedureModal.stepsTitle')}</h3>
                                         </div>
                                         <div className="space-y-6">
                                             {selectedItem.steps.map((step, idx) => (
@@ -180,7 +185,10 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                         <div className="w-full md:w-1/3 aspect-square rounded-2xl overflow-hidden border border-primary/10 flex-shrink-0">
                                                             <img
                                                                 src={step.image_url}
-                                                                alt={step.title || 'Step'}
+                                                                alt={
+                                                                    step.title ||
+                                                                    t('procedureModal.stepFallback')
+                                                                }
                                                                 className="w-full h-full object-cover"
                                                                 width={400}
                                                                 height={400}
@@ -215,7 +223,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     <div className="bg-primary/5 dark:bg-primary/10 rounded-2xl p-6 border border-primary/10">
                                         <div className="flex items-center gap-2 mb-4 text-primary font-semibold">
                                             <ClipboardList size={22} />
-                                            <h3>Wymagania i przygotowanie</h3>
+                                            <h3>{t('procedureModal.requirementsTitle')}</h3>
                                         </div>
                                         <p className="text-slate-700 dark:text-slate-200 text-sm leading-relaxed whitespace-pre-line">
                                             {selectedItem.requirements}
@@ -228,7 +236,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                         <div className="rounded-2xl p-6 border border-slate-100 dark:border-white/10 bg-slate-50/50 dark:bg-white/5">
                                             <div className="flex items-center gap-2 mb-4 text-primary font-semibold">
                                                 <Users size={22} />
-                                                <h3>Specjaliści</h3>
+                                                <h3>{t('procedureModal.specialistsTitle')}</h3>
                                             </div>
                                             <div className="space-y-4">
                                                 {selectedItem.assignedStaff.map((staff) => (

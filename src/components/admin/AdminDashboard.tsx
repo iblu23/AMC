@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import { adminApi } from '../../services/adminApi';
+import { useTranslation } from 'react-i18next';
 import {
     LayoutDashboard,
     Users,
@@ -116,6 +117,7 @@ interface DashboardStats {
 }
 
 export default function AdminDashboard() {
+    const { t } = useTranslation();
     const [activeTab, setActiveTab] = useState<TabType>('dashboard');
     const [user, setUser] = useState<{
         id?: number;
@@ -228,7 +230,10 @@ export default function AdminDashboard() {
                 window.location.href = '/admin/login';
             } else {
                 alert(
-                    'Failed to load dashboard data. Backend may be unavailable.\n\nError: ' +
+                    t('admin.dashboard.loadFailed') +
+                        '\n\n' +
+                        t('admin.dashboard.errorLabel') +
+                        ' ' +
                         errorMessage
                 );
             }
@@ -243,20 +248,24 @@ export default function AdminDashboard() {
     };
 
     const navItems = [
-        { id: 'dashboard' as TabType, label: 'Dashboard', icon: LayoutDashboard },
-        { id: 'bookings' as TabType, label: 'Rezerwacje', icon: Calendar },
-        { id: 'patients' as TabType, label: 'Pacjenci', icon: UserCheck },
-        { id: 'staff' as TabType, label: 'Zespół', icon: Users },
-        { id: 'procedures' as TabType, label: 'Zabiegi', icon: Stethoscope },
-        { id: 'prices' as TabType, label: 'Cennik', icon: DollarSign },
-        { id: 'services' as TabType, label: 'Usługi', icon: Settings },
-        { id: 'news' as TabType, label: 'Aktualności', icon: Newspaper },
-        { id: 'images' as TabType, label: 'Galeria', icon: Image },
-        { id: 'gallery-sections' as TabType, label: 'Sekcje Galerii', icon: Image },
-        { id: 'fonts' as TabType, label: 'Czcionki', icon: Type },
-        { id: 'chatbot' as TabType, label: 'AI Chatbot', icon: Bot },
-        { id: 'testimonials' as TabType, label: 'Opinie', icon: Star },
-        { id: 'settings' as TabType, label: 'Konto', icon: Lock },
+        { id: 'dashboard' as TabType, label: t('admin.nav.dashboard'), icon: LayoutDashboard },
+        { id: 'bookings' as TabType, label: t('admin.nav.bookings'), icon: Calendar },
+        { id: 'patients' as TabType, label: t('admin.nav.patients'), icon: UserCheck },
+        { id: 'staff' as TabType, label: t('admin.nav.staff'), icon: Users },
+        { id: 'procedures' as TabType, label: t('admin.nav.procedures'), icon: Stethoscope },
+        { id: 'prices' as TabType, label: t('admin.nav.prices'), icon: DollarSign },
+        { id: 'services' as TabType, label: t('admin.nav.services'), icon: Settings },
+        { id: 'news' as TabType, label: t('admin.nav.news'), icon: Newspaper },
+        { id: 'images' as TabType, label: t('admin.nav.gallery'), icon: Image },
+        {
+            id: 'gallery-sections' as TabType,
+            label: t('admin.nav.gallerySections'),
+            icon: Image,
+        },
+        { id: 'fonts' as TabType, label: t('admin.nav.fonts'), icon: Type },
+        { id: 'chatbot' as TabType, label: t('admin.nav.chatbot'), icon: Bot },
+        { id: 'testimonials' as TabType, label: t('admin.nav.testimonials'), icon: Star },
+        { id: 'settings' as TabType, label: t('admin.nav.account'), icon: Lock },
     ];
 
     if (loading) {
@@ -286,11 +295,11 @@ export default function AdminDashboard() {
                     <button
                         onClick={() => setSidebarOpen(true)}
                         className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
-                        aria-label="Otwórz menu"
+                        aria-label={t('admin.common.openMenu')}
                     >
                         <Menu size={24} />
                     </button>
-                    <span className="font-semibold text-gray-900">AMC Admin</span>
+                    <span className="font-semibold text-gray-900">{t('admin.common.title')}</span>
                     <div className="w-10" />
                 </div>
 
@@ -310,11 +319,13 @@ export default function AdminDashboard() {
                 >
                     {/* Mobile Close Button */}
                     <div className="lg:hidden flex items-center justify-between p-4 border-b">
-                        <span className="font-semibold text-gray-900">Menu</span>
+                        <span className="font-semibold text-gray-900">
+                            {t('admin.common.menu')}
+                        </span>
                         <button
                             onClick={() => setSidebarOpen(false)}
                             className="p-2 rounded-lg hover:bg-gray-100 text-gray-600"
-                            aria-label="Zamknij menu"
+                            aria-label={t('admin.common.closeMenu')}
                         >
                             <X size={20} />
                         </button>
@@ -347,7 +358,7 @@ export default function AdminDashboard() {
                                     onClick={handleLogout}
                                     className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm w-full lg:w-auto"
                                 >
-                                    Logout
+                                    {t('admin.common.logout')}
                                 </button>
                             </div>
                         )}

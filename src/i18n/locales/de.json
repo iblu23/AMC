@@ -109,7 +109,12 @@
         "slide": "Folie {index}",
         "skipToMain": "Zum Hauptinhalt springen",
         "openMenu": "Menü öffnen",
-        "closeMenu": "Menü schließen"
+        "closeMenu": "Menü schließen",
+        "previousImage": "Vorheriges Bild",
+        "nextImage": "Nächstes Bild",
+        "galleryViewer": "Galerie-Bildansicht",
+        "closeGallery": "Galerie schließen",
+        "testimonialsRegion": "Patientenempfehlungen"
     },
     "chatbot": {
         "title": "AMC Assistent",
@@ -269,7 +274,8 @@
         "description": "Authentische ZnanyLekarz-Bewertungen über Professionalität, Pflegequalität und Patientenzufriedenheit.",
         "ratingLabel": "5,0 / 5,0",
         "reviewCount": "{count} Bewertungen",
-        "cta": "Alle Empfehlungen auf ZnanyLekarz ansehen"
+        "cta": "Alle Empfehlungen auf ZnanyLekarz ansehen",
+        "slideLabel": "Bewertung {index} von {total}"
     },
     "errors": {
         "loadFailed": "Daten konnten nicht geladen werden. Bitte versuchen Sie es erneut."
@@ -323,7 +329,22 @@
     "gallery": {
         "title": "Unsere",
         "titleHighlight": "Galerie",
-        "view": "Ansehen"
+        "view": "Ansehen",
+        "emptySectionPhotos": "Keine Fotos in diesem Abschnitt",
+        "emptySections": "Keine Galerieabschnitte.",
+        "showLess": "Weniger anzeigen",
+        "showAll": "Alle anzeigen ({count})",
+        "counterLabel": "Galerie",
+        "imageAlt": "Galeriebild {index}"
+    },
+    "procedureModal": {
+        "currency": "PLN",
+        "minutes": "Min",
+        "aboutTitle": "Über den Eingriff",
+        "stepsTitle": "Ablauf des Eingriffs",
+        "requirementsTitle": "Anforderungen und Vorbereitung",
+        "specialistsTitle": "Spezialisten",
+        "stepFallback": "Schritt"
     },
     "contact": {
         "title": "Bleiben wir in",
@@ -660,6 +681,56 @@
             "noSlots": "Keine verfügbaren Uhrzeiten",
             "continue": "Weiter",
             "selectPrompt": "Wählen Sie eine Uhrzeit, um fortzufahren"
+        }
+    },
+    "admin": {
+        "common": {
+            "title": "AMC Admin",
+            "menu": "Menü",
+            "openMenu": "Menü öffnen",
+            "closeMenu": "Menü schließen",
+            "logout": "Abmelden"
+        },
+        "dashboard": {
+            "loadFailed": "Dashboard-Daten konnten nicht geladen werden. Das Backend ist möglicherweise nicht verfügbar.",
+            "errorLabel": "Fehler:"
+        },
+        "nav": {
+            "dashboard": "Dashboard",
+            "bookings": "Buchungen",
+            "patients": "Patienten",
+            "staff": "Team",
+            "procedures": "Eingriffe",
+            "prices": "Preisliste",
+            "services": "Leistungen",
+            "news": "Aktuelles",
+            "gallery": "Galerie",
+            "gallerySections": "Galerieabschnitte",
+            "fonts": "Schriftarten",
+            "chatbot": "AI-Chatbot",
+            "testimonials": "Bewertungen",
+            "account": "Konto"
+        },
+        "login": {
+            "createAccount": "Administrator-Konto erstellen",
+            "signIn": "Im Panel anmelden",
+            "loginFailed": "Anmeldung fehlgeschlagen",
+            "fullName": "Vor- und Nachname",
+            "fullNamePlaceholder": "Max Mustermann",
+            "email": "E-Mail",
+            "emailPlaceholder": "admin@amc.com",
+            "password": "Passwort",
+            "register": "Registrieren",
+            "login": "Anmelden",
+            "hasAccount": "Sie haben bereits ein Konto? Anmelden",
+            "firstTime": "Zum ersten Mal hier? Konto erstellen"
+        },
+        "save": {
+            "unsaved": "Sie haben ungespeicherte Änderungen",
+            "saved": "Alle Änderungen gespeichert",
+            "discard": "Verwerfen",
+            "saving": "Wird gespeichert...",
+            "saveChanges": "Änderungen speichern"
         }
     }
 }

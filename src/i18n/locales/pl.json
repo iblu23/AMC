@@ -274,7 +274,8 @@
         "description": "Autentyczne opinie ZnanyLekarz opisujące profesjonalizm, jakość opieki i satysfakcję pacjentów.",
         "ratingLabel": "5,0 / 5,0",
         "reviewCount": "{count} opinii",
-        "cta": "Zobacz wszystkie rekomendacje na ZnanyLekarz"
+        "cta": "Zobacz wszystkie rekomendacje na ZnanyLekarz",
+        "slideLabel": "Opinia {index} z {total}"
     },
     "errors": {
         "loadFailed": "Nie udało się załadować danych. Spróbuj ponownie."
@@ -328,7 +329,22 @@
     "gallery": {
         "title": "Nasza",
         "titleHighlight": "Galeria",
-        "view": "Zobacz"
+        "view": "Zobacz",
+        "emptySectionPhotos": "Brak zdjęć w tej sekcji",
+        "emptySections": "Brak sekcji galerii.",
+        "showLess": "Pokaż mniej",
+        "showAll": "Pokaż wszystkie ({count})",
+        "counterLabel": "Galeria",
+        "imageAlt": "Zdjęcie galerii {index}"
+    },
+    "procedureModal": {
+        "currency": "PLN",
+        "minutes": "min",
+        "aboutTitle": "O zabiegu",
+        "stepsTitle": "Przebieg zabiegu",
+        "requirementsTitle": "Wymagania i przygotowanie",
+        "specialistsTitle": "Specjaliści",
+        "stepFallback": "Krok"
     },
     "contact": {
         "title": "Bądźmy w",
@@ -665,6 +681,56 @@
             "noSlots": "Brak dostępnych godzin",
             "continue": "Kontynuuj",
             "selectPrompt": "Wybierz godzinę aby kontynuować"
+        }
+    },
+    "admin": {
+        "common": {
+            "title": "AMC Admin",
+            "menu": "Menu",
+            "openMenu": "Otwórz menu",
+            "closeMenu": "Zamknij menu",
+            "logout": "Wyloguj"
+        },
+        "dashboard": {
+            "loadFailed": "Nie udało się załadować danych panelu. Backend może być niedostępny.",
+            "errorLabel": "Błąd:"
+        },
+        "nav": {
+            "dashboard": "Dashboard",
+            "bookings": "Rezerwacje",
+            "patients": "Pacjenci",
+            "staff": "Zespół",
+            "procedures": "Zabiegi",
+            "prices": "Cennik",
+            "services": "Usługi",
+            "news": "Aktualności",
+            "gallery": "Galeria",
+            "gallerySections": "Sekcje Galerii",
+            "fonts": "Czcionki",
+            "chatbot": "AI Chatbot",
+            "testimonials": "Opinie",
+            "account": "Konto"
+        },
+        "login": {
+            "createAccount": "Utwórz konto administratora",
+            "signIn": "Zaloguj się do panelu",
+            "loginFailed": "Logowanie nie powiodło się",
+            "fullName": "Imię i nazwisko",
+            "fullNamePlaceholder": "Jan Kowalski",
+            "email": "Email",
+            "emailPlaceholder": "admin@amc.com",
+            "password": "Hasło",
+            "register": "Zarejestruj",
+            "login": "Zaloguj",
+            "hasAccount": "Masz już konto? Zaloguj się",
+            "firstTime": "Pierwszy raz? Utwórz konto"
+        },
+        "save": {
+            "unsaved": "Masz niezapisane zmiany",
+            "saved": "Wszystkie zmiany zapisane",
+            "discard": "Odrzuć",
+            "saving": "Zapisywanie...",
+            "saveChanges": "Zapisz zmiany"
         }
     }
 }

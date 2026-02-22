@@ -28,6 +28,7 @@ interface GallerySectionBlockProps {
 
 const GallerySectionBlock = memo(
     ({ sectionKey, title, description, index }: GallerySectionBlockProps) => {
+        const { t } = useTranslation();
         const { photos, loading } = useSectionPhotos(sectionKey, { fallbackToImages: true });
         const [expanded, setExpanded] = useState(false);
         const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -77,7 +78,9 @@ const GallerySectionBlock = memo(
                     </div>
                 ) : photos.length === 0 ? (
                     <div className="text-center py-8">
-                        <p className="text-muted-foreground/60 text-sm">Brak zdjęć w tej sekcji</p>
+                        <p className="text-muted-foreground/60 text-sm">
+                            {t('gallery.emptySectionPhotos')}
+                        </p>
                     </div>
                 ) : (
                     <>
@@ -122,8 +125,8 @@ const GallerySectionBlock = memo(
                                     className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border bg-white/60 hover:bg-white/80 text-muted-foreground border-primary/20 hover:border-primary/40 backdrop-blur-sm"
                                 >
                                     {expanded
-                                        ? 'Pokaż mniej'
-                                        : `Pokaż wszystkie (${photos.length})`}
+                                        ? t('gallery.showLess')
+                                        : t('gallery.showAll', { count: photos.length })}
                                     <ChevronDown
                                         size={16}
                                         className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
@@ -215,7 +218,9 @@ const Gallery = memo(() => {
                     </div>
                 ) : sections.length === 0 ? (
                     <div className="text-center py-16">
-                        <p className="text-muted-foreground font-medium">Brak sekcji galerii.</p>
+                        <p className="text-muted-foreground font-medium">
+                            {t('gallery.emptySections')}
+                        </p>
                     </div>
                 ) : (
                     <div className="space-y-16 py-8">

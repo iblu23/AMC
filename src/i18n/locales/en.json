@@ -277,7 +277,8 @@
         "description": "Authentic ZnanyLekarz reviews highlighting professionalism, care quality, and patient satisfaction.",
         "ratingLabel": "5.0 / 5.0",
         "reviewCount": "{count} reviews",
-        "cta": "See all testimonials on ZnanyLekarz"
+        "cta": "See all testimonials on ZnanyLekarz",
+        "slideLabel": "Testimonial {index} of {total}"
     },
     "pricing": {
         "title": "Treatment",
@@ -328,7 +329,22 @@
     "gallery": {
         "title": "Our",
         "titleHighlight": "Gallery",
-        "view": "View"
+        "view": "View",
+        "emptySectionPhotos": "No photos in this section",
+        "emptySections": "No gallery sections.",
+        "showLess": "Show less",
+        "showAll": "Show all ({count})",
+        "counterLabel": "Gallery",
+        "imageAlt": "Gallery image {index}"
+    },
+    "procedureModal": {
+        "currency": "PLN",
+        "minutes": "min",
+        "aboutTitle": "About the procedure",
+        "stepsTitle": "Procedure steps",
+        "requirementsTitle": "Requirements and preparation",
+        "specialistsTitle": "Specialists",
+        "stepFallback": "Step"
     },
     "contact": {
         "title": "Let's be in",
@@ -665,6 +681,56 @@
             "noSlots": "No available times",
             "continue": "Continue",
             "selectPrompt": "Select a time to continue"
+        }
+    },
+    "admin": {
+        "common": {
+            "title": "AMC Admin",
+            "menu": "Menu",
+            "openMenu": "Open menu",
+            "closeMenu": "Close menu",
+            "logout": "Logout"
+        },
+        "dashboard": {
+            "loadFailed": "Failed to load dashboard data. Backend may be unavailable.",
+            "errorLabel": "Error:"
+        },
+        "nav": {
+            "dashboard": "Dashboard",
+            "bookings": "Bookings",
+            "patients": "Patients",
+            "staff": "Team",
+            "procedures": "Procedures",
+            "prices": "Price List",
+            "services": "Services",
+            "news": "News",
+            "gallery": "Gallery",
+            "gallerySections": "Gallery Sections",
+            "fonts": "Fonts",
+            "chatbot": "AI Chatbot",
+            "testimonials": "Testimonials",
+            "account": "Account"
+        },
+        "login": {
+            "createAccount": "Create administrator account",
+            "signIn": "Sign in to the panel",
+            "loginFailed": "Login failed",
+            "fullName": "Full name",
+            "fullNamePlaceholder": "John Smith",
+            "email": "Email",
+            "emailPlaceholder": "admin@amc.com",
+            "password": "Password",
+            "register": "Register",
+            "login": "Login",
+            "hasAccount": "Already have an account? Sign in",
+            "firstTime": "First time? Create an account"
+        },
+        "save": {
+            "unsaved": "You have unsaved changes",
+            "saved": "All changes saved",
+            "discard": "Discard",
+            "saving": "Saving...",
+            "saveChanges": "Save changes"
         }
     }
 }

@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useGalleryNavigation } from '../hooks/useGalleryNavigation';
 
 interface GalleryModalProps {
@@ -12,6 +13,7 @@ interface GalleryModalProps {
 }
 
 export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryModalProps) => {
+    const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
     const modalRef = useRef<HTMLDivElement>(null);
     const previousFocusRef = useRef<Element | null>(null);
@@ -87,7 +89,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                 }}
                 role="dialog"
                 aria-modal="true"
-                aria-label="Podgląd galerii zdjęć"
+                aria-label={t('a11y.galleryViewer')}
             >
                 {/* Ambient rose-gold glow behind image */}
                 <motion.div
@@ -115,7 +117,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                         border: '1px solid rgba(178,155,137,0.25)',
                         backdropFilter: 'blur(12px)',
                     }}
-                    aria-label="Zamknij galerię"
+                    aria-label={t('a11y.closeGallery')}
                 >
                     <X
                         size={28}
@@ -207,7 +209,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                             {/* The image */}
                             <img
                                 src={images[currentIndex]}
-                                alt={`Zdjęcie galerii ${currentIndex + 1}`}
+                                alt={t('gallery.imageAlt', { index: currentIndex + 1 })}
                                 className="max-w-full max-h-[85vh] object-contain rounded-xl"
                                 style={{
                                     boxShadow:
@@ -253,12 +255,12 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                 <div
                     className="absolute inset-y-0 left-0 w-1/4 z-10 sm:hidden active:bg-white/5"
                     onClick={showPrev}
-                    aria-label="Poprzednie zdjęcie"
+                    aria-label={t('a11y.previousImage')}
                 />
                 <div
                     className="absolute inset-y-0 right-0 w-1/4 z-10 sm:hidden active:bg-white/5"
                     onClick={showNext}
-                    aria-label="Następne zdjęcie"
+                    aria-label={t('a11y.nextImage')}
                 />
 
                 {/* Counter — luxury pill with gold accent */}
@@ -275,7 +277,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                     transition={{ delay: 0.3, duration: 0.5 }}
                 >
                     <span className="text-white/50 text-xs font-medium tracking-[0.2em] uppercase">
-                        Galeria
+                        {t('gallery.counterLabel')}
                     </span>
                     <div className="w-px h-4 bg-primary/30" />
                     <span className="text-white/90 font-medium tracking-widest text-sm">

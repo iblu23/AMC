@@ -1,4 +1,5 @@
 import { Save, Check, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface SaveStatusBarProps {
     hasChanges: boolean;
@@ -17,6 +18,8 @@ export default function SaveStatusBar({
     successMessage,
     errorMessage,
 }: SaveStatusBarProps) {
+    const { t } = useTranslation();
+
     return (
         <div className="sticky bottom-0 z-30 mt-6 -mx-4 lg:-mx-8 px-4 lg:px-8">
             <div
@@ -39,7 +42,7 @@ export default function SaveStatusBar({
                     ) : hasChanges ? (
                         <>
                             <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse flex-shrink-0" />
-                            <span className="text-amber-700">Masz niezapisane zmiany</span>
+                            <span className="text-amber-700">{t('admin.save.unsaved')}</span>
                         </>
                     ) : successMessage ? (
                         <>
@@ -49,7 +52,7 @@ export default function SaveStatusBar({
                     ) : (
                         <>
                             <CheckCircle2 size={16} className="text-gray-400 flex-shrink-0" />
-                            <span className="text-gray-500">Wszystkie zmiany zapisane</span>
+                            <span className="text-gray-500">{t('admin.save.saved')}</span>
                         </>
                     )}
                 </div>
@@ -61,7 +64,7 @@ export default function SaveStatusBar({
                             disabled={saving}
                             className="px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-200 rounded-lg transition-colors disabled:opacity-50"
                         >
-                            Odrzuć
+                            {t('admin.save.discard')}
                         </button>
                     )}
                     {hasChanges && (
@@ -75,7 +78,7 @@ export default function SaveStatusBar({
                             ) : (
                                 <Save size={14} />
                             )}
-                            {saving ? 'Zapisywanie...' : 'Zapisz zmiany'}
+                            {saving ? t('admin.save.saving') : t('admin.save.saveChanges')}
                         </button>
                     )}
                 </div>

@@ -2,6 +2,7 @@ import { useEffect, useCallback, ReactNode } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 
 interface ModalProps {
     isOpen: boolean;
@@ -30,6 +31,8 @@ const Modal = ({
     contentClassName = '',
     disableAnimation = false,
 }: ModalProps) => {
+    const { t } = useTranslation();
+
     // Handle ESC key press
     const handleEscape = useCallback(
         (e: KeyboardEvent) => {
@@ -155,7 +158,7 @@ const Modal = ({
                                                         className="ml-auto p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors duration-300"
                                                         whileHover={{ scale: 1.1, rotate: 90 }}
                                                         whileTap={{ scale: 0.9 }}
-                                                        aria-label="Zamknij"
+                                                        aria-label={t('buttons.close')}
                                                     >
                                                         <X className="w-6 h-6 text-slate-700 dark:text-slate-300" />
                                                     </motion.button>

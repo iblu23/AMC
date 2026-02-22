@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { adminApi } from '../../services/adminApi';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
+import { useTranslation } from 'react-i18next';
 
 export default function AdminLogin() {
+    const { t } = useTranslation();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -45,7 +47,7 @@ export default function AdminLogin() {
             window.location.href = '/admin';
         } catch (err) {
             console.error('Login error:', err);
-            setError(err instanceof Error ? err.message : 'Logowanie nie powiodło się');
+            setError(err instanceof Error ? err.message : t('admin.login.loginFailed'));
         } finally {
             setLoading(false);
         }
@@ -57,11 +59,13 @@ export default function AdminLogin() {
                 <div className="w-full max-w-md">
                     <div className="bg-white rounded-2xl shadow-xl p-8">
                         <div className="text-center mb-8">
-                            <h1 className="text-3xl font-bold text-gray-900">AMC Admin</h1>
+                            <h1 className="text-3xl font-bold text-gray-900">
+                                {t('admin.common.title')}
+                            </h1>
                             <p className="text-gray-500 mt-2">
                                 {isRegister
-                                    ? 'Utwórz konto administratora'
-                                    : 'Zaloguj się do panelu'}
+                                    ? t('admin.login.createAccount')
+                                    : t('admin.login.signIn')}
                             </p>
                         </div>
 
@@ -75,7 +79,7 @@ export default function AdminLogin() {
                             {isRegister && (
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                                        Imię i nazwisko
+                                        {t('admin.login.fullName')}
                                     </label>
                                     <input
                                         type="text"
@@ -83,14 +87,14 @@ export default function AdminLogin() {
                                         onChange={(e) => setName(e.target.value)}
                                         required={isRegister}
                                         className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                                        placeholder="Jan Kowalski"
+                                        placeholder={t('admin.login.fullNamePlaceholder')}
                                     />
                                 </div>
                             )}
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Email
+                                    {t('admin.login.email')}
                                 </label>
                                 <input
                                     type="email"
@@ -98,13 +102,13 @@ export default function AdminLogin() {
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
                                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
-                                    placeholder="admin@amc.com"
+                                    placeholder={t('admin.login.emailPlaceholder')}
                                 />
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                                    Hasło
+                                    {t('admin.login.password')}
                                 </label>
                                 <div className="relative">
                                     <input
@@ -135,7 +139,9 @@ export default function AdminLogin() {
                                 ) : (
                                     <>
                                         <LogIn size={20} />
-                                        {isRegister ? 'Zarejestruj' : 'Zaloguj'}
+                                        {isRegister
+                                            ? t('admin.login.register')
+                                            : t('admin.login.login')}
                                     </>
                                 )}
                             </button>
@@ -147,8 +153,8 @@ export default function AdminLogin() {
                                 className="text-purple-600 hover:text-purple-700 text-sm font-medium"
                             >
                                 {isRegister
-                                    ? 'Masz już konto? Zaloguj się'
-                                    : 'Pierwszy raz? Utwórz konto'}
+                                    ? t('admin.login.hasAccount')
+                                    : t('admin.login.firstTime')}
                             </button>
                         </div>
                     </div>
