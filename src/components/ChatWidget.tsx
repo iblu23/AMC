@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { MessageSquare, X, Send, Bot, User, Loader2, Phone, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -29,6 +29,7 @@ export default function ChatWidget() {
     );
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
@@ -62,9 +63,26 @@ export default function ChatWidget() {
     // Focus input when chat opens
     useEffect(() => {
         if (isOpen) {
-            setTimeout(() => inputRef.current?.focus(), 100);
+            focusTimerRef.current = setTimeout(() => inputRef.current?.focus(), 100);
         }
+
+        return () => {
+            if (focusTimerRef.current) {
+                clearTimeout(focusTimerRef.current);
+                focusTimerRef.current = null;
+            }
+        };
     }, [isOpen]);
+
+    const renderedMessages = useMemo(
+        () =>
+            messages.map((msg, index) => ({
+                msg,
+                index,
+                lines: msg.content.split('\n'),
+            })),
+        [messages]
+    );
 
     // Add welcome message when first opened
     const handleOpen = useCallback(() => {
@@ -225,9 +243,9 @@ export default function ChatWidget() {
 
                     {/* Messages */}
                     <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3 min-h-[200px] max-h-[400px]">
-                        {messages.map((msg, i) => (
+                        {renderedMessages.map(({ msg, index, lines }) => (
                             <div
-                                key={i}
+                                key={`${msg.role}-${index}`}
                                 className={`flex gap-2 ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                             >
                                 {msg.role === 'assistant' && (
@@ -242,10 +260,10 @@ export default function ChatWidget() {
                                             : 'bg-gray-100 text-gray-800 rounded-bl-md'
                                     }`}
                                 >
-                                    {msg.content.split('\n').map((line, j) => (
-                                        <span key={j}>
+                                    {lines.map((line, lineIndex) => (
+                                        <span key={`${msg.role}-${index}-${lineIndex}`}>
                                             {line}
-                                            {j < msg.content.split('\n').length - 1 && <br />}
+                                            {lineIndex < lines.length - 1 && <br />}
                                         </span>
                                     ))}
                                 </div>

@@ -1,0 +1,25 @@
+# Architecture
+
+## Overview
+AMC-VISION is a Next.js 15 App Router application with:
+- SSR-first marketing pages and locale routing (`pl`, `en`, `de`)
+- Client-side interactive UI modules (animations, 3D, booking widgets)
+- API surface in Next route handlers under `src/app/api/**`
+- PostgreSQL access through shared DB utilities and SQL queries
+
+## Runtime Layers
+1. **Routing/UI**: `src/app/[locale]/(marketing)` + shared layouts/providers.
+2. **Domain Components**: `src/components/**` (marketing + admin + effects + 3D).
+3. **Data/API**: `src/app/api/**/route.ts` with auth helpers and shared wrappers.
+4. **Core Libraries**: `src/lib/**`, `lib/**`, `src/utils/**`.
+
+## Request Flow
+- Browser request enters `middleware.ts` (locale + request id propagation).
+- Page render path resolves locale layout and shared providers.
+- Client components fetch from `/api/*` route handlers.
+- Route handlers validate/authenticate and execute SQL-backed operations.
+
+## Design Constraints
+- App Router only (legacy `src/pages` is deprecated).
+- Keep visuals/animations stable while optimizing internals.
+- Security headers + request correlation are mandatory.

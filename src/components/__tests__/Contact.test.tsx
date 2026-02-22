@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { BrowserRouter } from 'react-router-dom';
 import ContactForm from '../ContactForm';
 import ContactInfo from '../ContactInfo';
 
@@ -77,21 +76,9 @@ vi.mock('dompurify', () => ({
     },
 }));
 
-const renderContactForm = () => {
-    return render(
-        <BrowserRouter>
-            <ContactForm />
-        </BrowserRouter>
-    );
-};
+const renderContactForm = () => render(<ContactForm />);
 
-const renderContactInfo = () => {
-    return render(
-        <BrowserRouter>
-            <ContactInfo />
-        </BrowserRouter>
-    );
-};
+const renderContactInfo = () => render(<ContactInfo />);
 
 describe('Contact Component', () => {
     beforeEach(() => {

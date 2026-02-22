@@ -585,7 +585,9 @@
         "steps": {
             "date": "Termin",
             "data": "Daten",
-            "confirmation": "Bestätigung"
+            "confirmation": "Bestätigung",
+            "specialist": "Spezialist",
+            "time": "Uhrzeit"
         },
         "calendar": {
             "selectDate": "Datum wählen",
@@ -595,7 +597,15 @@
             "available": "Verfügbar",
             "selectPrompt": "Wählen Sie einen Termin zum Fortfahren",
             "continue": "Weiter",
-            "weekdays": ["Mo", "Di", "Mi", "Do", "Fr"]
+            "weekdays": [
+                "Mo",
+                "Di",
+                "Mi",
+                "Do",
+                "Fr"
+            ],
+            "changeSpecialist": "Spezialisten ändern",
+            "noAvailableDates": "Keine verfügbaren Termine für den ausgewählten Tag"
         },
         "form": {
             "changeDate": "Datum ändern",
@@ -609,7 +619,9 @@
             "notes": "Zusätzliche Informationen (optional)",
             "notesPlaceholder": "Beschreiben Sie, wonach Sie suchen oder welche Fragen Sie haben...",
             "confirmBooking": "Buchung bestätigen",
-            "at": "um"
+            "at": "um",
+            "changeTime": "Uhrzeit ändern",
+            "fillRequired": "Bitte füllen Sie alle Pflichtfelder aus"
         },
         "confirmation": {
             "title": "Buchung bestätigt!",
@@ -617,7 +629,24 @@
             "date": "Datum",
             "time": "Uhrzeit",
             "contact": "Kontakt",
-            "backHome": "Zurück zur Startseite"
+            "backHome": "Zurück zur Startseite",
+            "specialist": "Spezialist"
+        },
+        "specialist": {
+            "title": "Wählen Sie einen AMC-Spezialisten",
+            "subtitle": "Wählen Sie den Arzt, mit dem Sie sich beraten möchten",
+            "loading": "Spezialisten werden geladen...",
+            "noAvailable": "Derzeit sind keine Spezialisten verfügbar. Bitte versuchen Sie es später erneut.",
+            "continue": "Weiter - Datum wählen",
+            "selectPrompt": "Wählen Sie einen Spezialisten, um fortzufahren"
+        },
+        "time": {
+            "changeDate": "Datum ändern",
+            "selectTime": "Uhrzeit wählen",
+            "loading": "Verfügbare Uhrzeiten werden geladen...",
+            "noSlots": "Keine verfügbaren Uhrzeiten",
+            "continue": "Weiter",
+            "selectPrompt": "Wählen Sie eine Uhrzeit, um fortzufahren"
         }
     }
 }

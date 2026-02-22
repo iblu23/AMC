@@ -6,11 +6,28 @@ const DATABASE_URL =
     process.env.POSTGRES_URL ||
     process.env.data_POSTGRES_URL;
 
+function normalizeSslMode(connectionString: string): string {
+    if (connectionString.includes('uselibpqcompat=true')) {
+        return connectionString;
+    }
+
+    if (/([?&])sslmode=(prefer|require|verify-ca)(?=(&|$))/i.test(connectionString)) {
+        return connectionString.replace(
+            /([?&])sslmode=(prefer|require|verify-ca)(?=(&|$))/i,
+            '$1sslmode=verify-full'
+        );
+    }
+
+    if (connectionString.includes('sslmode=')) {
+        return connectionString;
+    }
+
+    return `${connectionString}${connectionString.includes('?') ? '&' : '?'}sslmode=verify-full`;
+}
+
 const connectionConfig = DATABASE_URL
     ? {
-          connectionString: DATABASE_URL.includes('sslmode')
-              ? DATABASE_URL
-              : `${DATABASE_URL}${DATABASE_URL.includes('?') ? '&' : '?'}sslmode=verify-full`,
+          connectionString: normalizeSslMode(DATABASE_URL),
           ssl: false, // sslmode is in the connection string
           // Add connection timeout and retry settings for WebSocket connections
           connectionTimeoutMillis: 10000,

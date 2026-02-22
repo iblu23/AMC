@@ -594,7 +594,9 @@
         "steps": {
             "date": "Termin",
             "data": "Dane",
-            "confirmation": "Potwierdzenie"
+            "confirmation": "Potwierdzenie",
+            "specialist": "Specjalista",
+            "time": "Godzina"
         },
         "calendar": {
             "selectDate": "Wybierz termin",
@@ -604,7 +606,15 @@
             "available": "Dostępne",
             "selectPrompt": "Wybierz termin aby kontynuować",
             "continue": "Kontynuuj",
-            "weekdays": ["Pon", "Wt", "Śr", "Czw", "Pt"]
+            "weekdays": [
+                "Pon",
+                "Wt",
+                "Śr",
+                "Czw",
+                "Pt"
+            ],
+            "changeSpecialist": "Zmień specjalistę",
+            "noAvailableDates": "Brak dostępnych terminów dla wybranej daty"
         },
         "form": {
             "changeDate": "Zmień termin",
@@ -618,7 +628,9 @@
             "notes": "Dodatkowe informacje (opcjonalnie)",
             "notesPlaceholder": "Opisz czego szukasz lub jakie masz pytania...",
             "confirmBooking": "Potwierdź rezerwację",
-            "at": "o"
+            "at": "o",
+            "changeTime": "Zmień godzinę",
+            "fillRequired": "Uzupełnij wszystkie wymagane pola"
         },
         "confirmation": {
             "title": "Rezerwacja potwierdzona!",
@@ -626,7 +638,24 @@
             "date": "Data",
             "time": "Godzina",
             "contact": "Kontakt",
-            "backHome": "Wróć na stronę główną"
+            "backHome": "Wróć na stronę główną",
+            "specialist": "Specjalista"
+        },
+        "specialist": {
+            "title": "Wybierz specjalistę AMC",
+            "subtitle": "Wybierz lekarza, z którym chcesz się skonsultować",
+            "loading": "Ładowanie specjalistów...",
+            "noAvailable": "Brak dostępnych specjalistów. Prosimy spróbować później.",
+            "continue": "Dalej - Wybierz datę",
+            "selectPrompt": "Wybierz specjalistę aby kontynuować"
+        },
+        "time": {
+            "changeDate": "Zmień datę",
+            "selectTime": "Wybierz godzinę",
+            "loading": "Ładowanie dostępnych godzin...",
+            "noSlots": "Brak dostępnych godzin",
+            "continue": "Kontynuuj",
+            "selectPrompt": "Wybierz godzinę aby kontynuować"
         }
     }
 }

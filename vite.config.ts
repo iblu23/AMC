@@ -322,7 +322,6 @@ export default defineConfig({
         include: [
             'react',
             'react-dom',
-            'react-router-dom',
             'framer-motion',
             'i18next',
             'react-i18next',

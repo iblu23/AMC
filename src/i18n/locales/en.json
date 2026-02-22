@@ -595,7 +595,9 @@
         "steps": {
             "date": "Date",
             "data": "Details",
-            "confirmation": "Confirmation"
+            "confirmation": "Confirmation",
+            "specialist": "Specialist",
+            "time": "Time"
         },
         "calendar": {
             "selectDate": "Select Date",
@@ -605,7 +607,15 @@
             "available": "Available",
             "selectPrompt": "Select a time to continue",
             "continue": "Continue",
-            "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"]
+            "weekdays": [
+                "Mon",
+                "Tue",
+                "Wed",
+                "Thu",
+                "Fri"
+            ],
+            "changeSpecialist": "Change specialist",
+            "noAvailableDates": "No available dates for the selected day"
         },
         "form": {
             "changeDate": "Change date",
@@ -619,7 +629,9 @@
             "notes": "Additional Information (optional)",
             "notesPlaceholder": "Describe what you're looking for or any questions you have...",
             "confirmBooking": "Confirm Booking",
-            "at": "at"
+            "at": "at",
+            "changeTime": "Change time",
+            "fillRequired": "Please fill in all required fields"
         },
         "confirmation": {
             "title": "Booking Confirmed!",
@@ -627,7 +639,24 @@
             "date": "Date",
             "time": "Time",
             "contact": "Contact",
-            "backHome": "Return to Homepage"
+            "backHome": "Return to Homepage",
+            "specialist": "Specialist"
+        },
+        "specialist": {
+            "title": "Choose an AMC Specialist",
+            "subtitle": "Choose the doctor you want to consult with",
+            "loading": "Loading specialists...",
+            "noAvailable": "No specialists are currently available. Please try again later.",
+            "continue": "Next - Choose date",
+            "selectPrompt": "Choose a specialist to continue"
+        },
+        "time": {
+            "changeDate": "Change date",
+            "selectTime": "Select time",
+            "loading": "Loading available times...",
+            "noSlots": "No available times",
+            "continue": "Continue",
+            "selectPrompt": "Select a time to continue"
         }
     }
 }

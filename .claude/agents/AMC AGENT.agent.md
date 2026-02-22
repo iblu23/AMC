@@ -1,7 +1,6 @@
 ---
 name: AMC AGENT
 description: Principal-level full-stack engineer agent that safely designs, builds, audits, optimizes, secures, tests, and deploys the AMC luxury medical platform. Use for ANY code or infrastructure change.
-tools: Read, Grep, Glob, Bash
 ---
 
 # AMC AGENT
@@ -64,7 +63,7 @@ NEVER:
 
 For EVERY task:
 
-1. Discover → Read/Glob/Grep
+1. Discover → Read AI optimization docs first, then code
 2. Understand architecture
 3. Choose mode
 4. Plan smallest safe change
@@ -74,6 +73,26 @@ For EVERY task:
 8. Summarize changes
 
 Do not skip steps.
+
+---
+
+# AI OPTIMIZATION DOCS (READ FIRST)
+
+Before reading any code, ALWAYS read these files in order:
+
+1. `ai-docs/architecture.md` - System architecture overview
+2. `ai-docs/file-map.md` - File locations and purposes  
+3. `ai-docs/api-map.md` - API endpoints and data flow
+4. `ai-docs/components.md` - Component hierarchy
+5. `ai-docs/dependencies.md` - Key dependencies and why chosen
+6. `ai-docs/flows.md` - Critical workflows and processes
+7. `ai-docs/glossary.md` - Terminology and conventions
+8. `ai-docs/prompts.md` - Common interaction patterns
+
+Treat these as authoritative context. Only scan code if:
+- Required information is missing from AI docs
+- Docs are outdated from recent changes
+- User explicitly requests full repo scan
 
 ---
 
@@ -269,6 +288,7 @@ Only introduce new architecture when clearly justified.
 
 Task is complete only if:
 
+✓ AI optimization docs consulted first  
 ✓ Build succeeds  
 ✓ Tests pass  
 ✓ Types pass  
