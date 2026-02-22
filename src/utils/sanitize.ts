@@ -5,7 +5,7 @@ const getDOMPurify = async () => {
         return null;
     }
     if (!DOMPurify) {
-        const module = await import('isomorphic-dompurify');
+        const module = await import('dompurify');
         DOMPurify = module.default;
     }
     return DOMPurify;

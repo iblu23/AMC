@@ -70,8 +70,8 @@ vi.mock('@hcaptcha/react-hcaptcha', () => ({
     )),
 }));
 
-// Mock isomorphic-dompurify
-vi.mock('isomorphic-dompurify', () => ({
+// Mock dompurify
+vi.mock('dompurify', () => ({
     default: {
         sanitize: (input: string) => input,
     },

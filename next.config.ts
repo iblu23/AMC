@@ -63,15 +63,15 @@ const nextConfig: NextConfig = {
         serverActions: {
             bodySizeLimit: '10mb',
         },
-        serverComponentsExternalPackages: ['jsdom', 'isomorphic-dompurify'],
+        serverComponentsExternalPackages: ['dompurify'],
     },
 
     webpack(config, { isServer }) {
         config.externals = config.externals || [];
         
-        // Prevent jsdom and dompurify from being bundled on server
+        // Prevent dompurify from being bundled on server (client-only)
         if (isServer) {
-            config.externals.push('jsdom', 'isomorphic-dompurify');
+            config.externals.push('dompurify');
         }
         
         // Alias react-i18next to our next-intl compatibility wrapper
