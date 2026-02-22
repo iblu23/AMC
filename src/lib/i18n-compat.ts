@@ -26,6 +26,7 @@ export function useTranslation() {
                     // Pass interpolation params to next-intl
                     return translations(key, params as Record<string, string | number>);
                 } catch {
+                    // Suppress console errors for missing translations
                     // Key missing — use defaultValue or key
                     if (typeof defaultValue === 'string') return defaultValue;
                     return key;
@@ -33,6 +34,7 @@ export function useTranslation() {
             }
             return translations(key);
         } catch {
+            // Suppress console errors for missing translations
             // If key doesn't exist, return default value or key
             if (typeof optionsOrDefault === 'string') {
                 return optionsOrDefault;

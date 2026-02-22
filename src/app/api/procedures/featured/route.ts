@@ -1,0 +1,48 @@
+import { NextRequest } from 'next/server';
+import { query, success, error } from '@/lib/db';
+
+export async function GET(request: NextRequest) {
+    try {
+        const { searchParams } = request.nextUrl;
+        const limit = parseInt(searchParams.get('limit') || '4');
+        const lang = searchParams.get('lang');
+
+        const { rows } = await query(
+            `SELECT p.*, s.name as service_name
+             FROM procedures p
+             LEFT JOIN services s ON p.service_id = s.id
+             WHERE p.is_featured = true
+             ORDER BY p.order_index ASC, p.name ASC
+             LIMIT $1`,
+            [limit]
+        );
+
+        if (lang && lang !== 'pl' && rows.length > 0) {
+            const ids = rows.map((r) => r.id);
+            const { rows: translations } = await query(
+                `SELECT entity_id, field_name, translated_value
+                 FROM content_translations
+                 WHERE entity_type = 'procedures' AND language = $1 AND entity_id = ANY($2)`,
+                [lang, ids]
+            );
+            const tMap = new Map<string, Map<string, string>>();
+            for (const t of translations) {
+                if (!tMap.has(String(t.entity_id))) tMap.set(String(t.entity_id), new Map());
+                tMap.get(String(t.entity_id))!.set(t.field_name, t.translated_value);
+            }
+            for (const row of rows) {
+                const fields = tMap.get(String(row.id));
+                if (fields) {
+                    for (const [field, value] of fields) {
+                        if (value) (row as Record<string, unknown>)[field] = value;
+                    }
+                }
+            }
+        }
+
+        return success(rows);
+    } catch (e) {
+        console.error('Error fetching featured procedures:', e);
+        return error('Failed to fetch featured procedures', 500);
+    }
+}
