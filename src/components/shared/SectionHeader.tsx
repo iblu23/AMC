@@ -45,14 +45,14 @@ const SectionHeader = ({
 
                                     {/* Tag */}
                                     {tag && (
-                                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
+                                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center">
                                             {tag}
                                         </p>
                                     )}
 
                                     {/* Title */}
                                     <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
-                                        <span className="text-foreground drop-shadow-sm transition-all duration-300">
+                                        <span className="text-foreground">
                                             {title}
                                         </span>
                                     </h3>

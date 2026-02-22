@@ -105,13 +105,13 @@ const FeaturedProcedures = () => {
                             transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
                         />
 
-                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
+                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center">
                             {t('home.recommended.tag')}
                         </p>
 
-                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center group-hover:scale-[1.02] transition-transform duration-300">
+                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold text-foreground tracking-tight leading-tight text-center">
                             {t('home.recommended.title.regular')}{' '}
-                            <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                            <span className="text-foreground">
                                 {t('home.recommended.title.highlight')}
                             </span>
                         </h3>

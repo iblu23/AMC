@@ -56,8 +56,8 @@ const OurCenterContent = () => {
                                 transition={{ duration: 0.8, delay: 0.2 }}
                             />
 
-                            <motion.h1 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center group-hover:scale-[1.02] transition-transform duration-300">
-                                <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                            <motion.h1 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center">
+                                <span className="text-black font-black">
                                     {formattedTitle}
                                 </span>
                             </motion.h1>

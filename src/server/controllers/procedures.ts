@@ -202,7 +202,10 @@ export async function removeProcedureCategory(request: NextRequest, category: st
 
     try {
         if (!category) {
-            return NextResponse.json({ success: false, error: 'Category is required' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Category is required' },
+                { status: 400 }
+            );
         }
 
         const subcategory = request.nextUrl.searchParams.get('subcategory');
@@ -280,7 +283,10 @@ export async function assignProcedureStaff(request: NextRequest, slugOrId: strin
     try {
         const procedureId = parseNumericId(slugOrId);
         if (procedureId == null) {
-            return NextResponse.json({ success: false, error: 'Invalid procedure ID' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid procedure ID' },
+                { status: 400 }
+            );
         }
 
         const payload = assignStaffSchema.parse(await request.json());
@@ -298,7 +304,10 @@ export async function getProcedurePriceHistory(slugOrId: string) {
     try {
         const procedureId = parseNumericId(slugOrId);
         if (procedureId == null) {
-            return NextResponse.json({ success: false, error: 'Invalid procedure ID' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid procedure ID' },
+                { status: 400 }
+            );
         }
 
         const { rows } = await query(
@@ -321,7 +330,10 @@ export async function listProcedureSteps(slugOrId: string) {
     try {
         const procedureId = parseNumericId(slugOrId);
         if (procedureId == null) {
-            return NextResponse.json({ success: false, error: 'Invalid procedure ID' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid procedure ID' },
+                { status: 400 }
+            );
         }
 
         const { rows } = await query(
@@ -346,12 +358,20 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
     try {
         const procedureId = parseNumericId(slugOrId);
         if (procedureId == null) {
-            return NextResponse.json({ success: false, error: 'Invalid procedure ID' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid procedure ID' },
+                { status: 400 }
+            );
         }
 
-        const { rows: procRows } = await query('SELECT id FROM procedures WHERE id = $1', [procedureId]);
+        const { rows: procRows } = await query('SELECT id FROM procedures WHERE id = $1', [
+            procedureId,
+        ]);
         if (!procRows[0]) {
-            return NextResponse.json({ success: false, error: 'Procedure not found' }, { status: 404 });
+            return NextResponse.json(
+                { success: false, error: 'Procedure not found' },
+                { status: 404 }
+            );
         }
 
         const contentType = request.headers.get('content-type') ?? '';
@@ -407,11 +427,7 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
     }
 }
 
-export async function updateProcedureStep(
-    request: NextRequest,
-    slugOrId: string,
-    stepId: string
-) {
+export async function updateProcedureStep(request: NextRequest, slugOrId: string, stepId: string) {
     const auth = await requireServicesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -462,10 +478,12 @@ export async function updateProcedureStep(
         }
 
         const title =
-            input.title !== undefined ? (String(input.title).trim() || null) : (existing.title as string | null);
+            input.title !== undefined
+                ? String(input.title).trim() || null
+                : (existing.title as string | null);
         const instructions =
             input.instructions !== undefined
-                ? (String(input.instructions).trim() || null)
+                ? String(input.instructions).trim() || null
                 : (existing.instructions as string | null);
         const orderIndex =
             input.order_index !== undefined ? input.order_index : (existing.order_index as number);
@@ -496,11 +514,7 @@ export async function updateProcedureStep(
     }
 }
 
-export async function deleteProcedureStep(
-    request: NextRequest,
-    slugOrId: string,
-    stepId: string
-) {
+export async function deleteProcedureStep(request: NextRequest, slugOrId: string, stepId: string) {
     const auth = await requireServicesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -556,13 +570,21 @@ export async function saveProcedureStepsBulk(request: NextRequest, slugOrId: str
     try {
         const procedureId = parseNumericId(slugOrId);
         if (procedureId == null) {
-            return NextResponse.json({ success: false, error: 'Invalid procedure ID' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid procedure ID' },
+                { status: 400 }
+            );
         }
 
         const payload = procedureStepsBulkSchema.parse(await request.json());
-        const { rows: procRows } = await query('SELECT id FROM procedures WHERE id = $1', [procedureId]);
+        const { rows: procRows } = await query('SELECT id FROM procedures WHERE id = $1', [
+            procedureId,
+        ]);
         if (!procRows[0]) {
-            return NextResponse.json({ success: false, error: 'Procedure not found' }, { status: 404 });
+            return NextResponse.json(
+                { success: false, error: 'Procedure not found' },
+                { status: 404 }
+            );
         }
 
         const { rows: existingSteps } = await query<{ id: number }>(
@@ -571,7 +593,9 @@ export async function saveProcedureStepsBulk(request: NextRequest, slugOrId: str
         );
 
         const existingIds = new Set(existingSteps.map((step) => step.id));
-        const incomingIds = new Set(payload.steps.filter((step) => step.id != null).map((step) => step.id as number));
+        const incomingIds = new Set(
+            payload.steps.filter((step) => step.id != null).map((step) => step.id as number)
+        );
 
         for (const step of existingSteps) {
             if (!incomingIds.has(step.id)) {
@@ -619,7 +643,10 @@ export async function reorderProcedureSteps(request: NextRequest, slugOrId: stri
     try {
         const procedureId = parseNumericId(slugOrId);
         if (procedureId == null) {
-            return NextResponse.json({ success: false, error: 'Invalid procedure ID' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid procedure ID' },
+                { status: 400 }
+            );
         }
 
         const payload = reorderStepsSchema.parse(await request.json());

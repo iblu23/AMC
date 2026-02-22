@@ -166,19 +166,19 @@ const Testimonials = () => {
                                             transition={{ duration: 0.8, delay: 0.2 }}
                                         />
 
-                                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
+                                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center">
                                             {t('nav.testimonials', 'Rekomendacje')}
                                         </p>
-                                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight">
                                             <span
                                                 dangerouslySetInnerHTML={{
                                                     __html: t('testimonials.title'),
                                                 }}
-                                                className="text-foreground/70 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300"
+                                                className="text-foreground/70"
                                             />
                                         </h3>
                                         <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center">
-                                            <span className="text-foreground/70 drop-shadow-sm font-medium">
+                                            <span className="text-foreground/70 font-medium">
                                                 {t('testimonials.description')}
                                             </span>
                                         </p>
