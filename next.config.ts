@@ -67,6 +67,14 @@ const nextConfig: NextConfig = {
 
     webpack(config) {
         config.externals = config.externals || [];
+        
+        // Alias react-i18next to our next-intl compatibility wrapper
+        config.resolve = config.resolve || {};
+        config.resolve.alias = {
+            ...config.resolve.alias,
+            'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
+        };
+        
         return config;
     },
 };

@@ -25,6 +25,9 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "react-i18next": [
+        "./src/lib/i18n-compat.ts"
       ]
     }
   },
