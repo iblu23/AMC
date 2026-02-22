@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import {
     Cormorant,
     Playfair_Display,
-    Open_Sans,
     Lato,
     Josefin_Sans,
     Raleway,
