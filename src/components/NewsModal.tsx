@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, X } from 'lucide-react';
 import { sanitizeHtml } from '../utils/sanitize';
@@ -9,6 +10,14 @@ interface NewsModalProps {
 }
 
 export const NewsModal = ({ article, onClose }: NewsModalProps) => {
+    const [sanitizedContent, setSanitizedContent] = useState('');
+
+    useEffect(() => {
+        if (article?.content) {
+            sanitizeHtml(article.content).then(setSanitizedContent);
+        }
+    }, [article?.content]);
+
     if (!article) return null;
 
     return (
@@ -66,7 +75,7 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                     <div
                                         className="text-slate-600 dark:text-slate-400"
                                         dangerouslySetInnerHTML={{
-                                            __html: sanitizeHtml(article.content),
+                                            __html: sanitizedContent,
                                         }}
                                     />
                                 </div>

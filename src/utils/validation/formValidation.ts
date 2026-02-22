@@ -1,4 +1,13 @@
-import DOMPurify from 'isomorphic-dompurify';
+let DOMPurify: any = null;
+
+const getDOMPurify = async () => {
+    if (typeof window === 'undefined') return null;
+    if (!DOMPurify) {
+        const module = await import('isomorphic-dompurify');
+        DOMPurify = module.default;
+    }
+    return DOMPurify;
+};
 
 export interface FormData {
     name: string;
@@ -133,12 +142,14 @@ export const validateForm = (
 /**
  * Sanitize form data
  */
-export const sanitizeFormData = (formData: FormData): FormData => {
+export const sanitizeFormData = async (data: FormData): Promise<FormData> => {
+    const purify = await getDOMPurify();
+    if (!purify) return data;
     return {
-        name: DOMPurify.sanitize(formData.name.trim(), { ALLOWED_TAGS: [] }),
-        email: DOMPurify.sanitize(formData.email.trim().toLowerCase(), { ALLOWED_TAGS: [] }),
-        subject: DOMPurify.sanitize(formData.subject.trim(), { ALLOWED_TAGS: [] }),
-        message: DOMPurify.sanitize(formData.message.trim(), { ALLOWED_TAGS: [] }),
+        name: purify.sanitize(data.name),
+        email: purify.sanitize(data.email),
+        subject: purify.sanitize(data.subject),
+        message: purify.sanitize(data.message),
     };
 };
 

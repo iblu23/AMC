@@ -1,4 +1,13 @@
-import DOMPurify from 'isomorphic-dompurify';
+let DOMPurify: any = null;
+
+const getDOMPurify = async () => {
+    if (typeof window === 'undefined') return null;
+    if (!DOMPurify) {
+        const module = await import('isomorphic-dompurify');
+        DOMPurify = module.default;
+    }
+    return DOMPurify;
+};
 
 export interface FormData {
     name: string;
@@ -54,14 +63,16 @@ export const validateFormData = (formData: FormData, t: (key: string) => string)
     return newErrors;
 };
 
-export const sanitizeFormData = (formData: FormData, captchaToken: string) => {
+export const sanitizeFormData = async (data: FormData, captchaToken: string): Promise<FormData> => {
+    const purify = await getDOMPurify();
+    if (!purify) return data;
     const sanitizedData = {
-        name: DOMPurify.sanitize(formData.name.trim(), { ALLOWED_TAGS: [] }),
-        email: DOMPurify.sanitize(formData.email.trim().toLowerCase(), {
+        name: purify.sanitize(data.name.trim(), { ALLOWED_TAGS: [] }),
+        email: purify.sanitize(data.email.trim().toLowerCase(), {
             ALLOWED_TAGS: [],
         }),
-        subject: DOMPurify.sanitize(formData.subject.trim(), { ALLOWED_TAGS: [] }),
-        message: DOMPurify.sanitize(formData.message.trim(), { ALLOWED_TAGS: [] }),
+        subject: purify.sanitize(data.subject.trim(), { ALLOWED_TAGS: [] }),
+        message: purify.sanitize(data.message.trim(), { ALLOWED_TAGS: [] }),
         captchaToken,
     };
 

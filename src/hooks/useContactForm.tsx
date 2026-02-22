@@ -61,7 +61,7 @@ export const useContactForm = () => {
         setSubmitStatus('idle');
 
         try {
-            const sanitizedData = sanitizeFormData(formData, captchaToken);
+            const sanitizedData = await sanitizeFormData(formData, captchaToken);
 
             // API call with timeout and CSRF token
             const controller = new AbortController();
