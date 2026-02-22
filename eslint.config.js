@@ -5,6 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import react from 'eslint-plugin-react';
 import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
+// @ts-ignore - eslint-config-next may not have types
+import { default as nextPlugin } from '@next/eslint-plugin-next';
 
 export default [
     // Global ignores
@@ -75,6 +77,18 @@ export default [
             ],
             '@typescript-eslint/no-explicit-any': 'warn',
             'no-undef': 'off', // TypeScript handles this
+        },
+    },
+
+    // Next.js configuration
+    {
+        files: ['**/*.{js,jsx,ts,tsx}'],
+        plugins: {
+            '@next/next': nextPlugin,
+        },
+        rules: {
+            ...nextPlugin.configs.recommended.rules,
+            ...nextPlugin.configs['core-web-vitals'].rules,
         },
     },
 

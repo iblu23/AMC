@@ -270,7 +270,7 @@ const Services = memo(() => {
             </GlassPanel>
 
             {/* Column Scroll Gallery */}
-            <div ref={scrollRef} className="col-scroll">
+            <div ref={scrollRef} className="col-scroll relative">
                 {columns.map((colItems, colIndex) => (
                     <div key={colIndex} className="col-scroll__box">
                         <m.div
