@@ -1,5 +1,4 @@
 # Legacy Vite app files - exclude from Next.js build
-src/pages/
 src/utils/prefetchRoutes.ts
 
 # Development files
