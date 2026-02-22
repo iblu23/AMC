@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { createRequire } from 'node:module';
 
+const require = createRequire(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/app/i18n/request.ts');
 
 const nextConfig: NextConfig = {
@@ -60,9 +62,7 @@ const nextConfig: NextConfig = {
             },
             {
                 source: '/_next/static/(.*)',
-                headers: [
-                    { key: 'Cache-Control', value: 'public, max-age=31536000, immutable' },
-                ],
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },
         ];
     },
@@ -77,19 +77,19 @@ const nextConfig: NextConfig = {
 
     webpack(config, { isServer }) {
         config.externals = config.externals || [];
-        
+
         // Prevent dompurify from being bundled on server (client-only)
         if (isServer) {
             config.externals.push('dompurify');
         }
-        
+
         // Alias react-i18next to our next-intl compatibility wrapper
         config.resolve = config.resolve || {};
         config.resolve.alias = {
             ...config.resolve.alias,
             'react-i18next': require.resolve('./src/lib/i18n-compat.ts'),
         };
-        
+
         return config;
     },
 };
