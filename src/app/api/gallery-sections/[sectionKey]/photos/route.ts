@@ -89,15 +89,20 @@ export async function POST(
         }
 
         return success(created);
-    } catch (e) {
+    } catch (e: any) {
         if (e instanceof UnsupportedImageFormatError) {
             return error(e.message, 415);
         }
         log.error('Error uploading section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos',
-            error: e,
+            error: e.message || String(e),
+            stack: e.stack,
         });
-        return error('Failed to upload section photos', 500);
+        console.error('Gallery photo upload error:', {
+            message: e.message,
+            stack: e.stack,
+        });
+        return error(`Failed to upload section photos: ${e.message || 'Unknown error'}`, 500);
     }
 }
 

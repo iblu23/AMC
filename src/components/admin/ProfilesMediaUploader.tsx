@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi, type ProfilesMediaItem } from '../../services/adminApi';
 import { Upload, X, Loader2, GripVertical, Image as ImageIcon } from 'lucide-react';
+import MedicalUploadProgress, { UploadStatus } from './MedicalUploadProgress';
 
 interface ProfilesMediaUploaderProps {
     entityType: string;
@@ -14,8 +15,15 @@ export default function ProfilesMediaUploader({
     const [profilePhoto, setProfilePhoto] = useState<ProfilesMediaItem | null>(null);
     const [descPhotos, setDescPhotos] = useState<ProfilesMediaItem[]>([]);
     const [loading, setLoading] = useState(false);
+
     const [uploadingProfile, setUploadingProfile] = useState(false);
+    const [profileUploadProgress, setProfileUploadProgress] = useState(0);
+    const [profileUploadStatus, setProfileUploadStatus] = useState<UploadStatus>('idle');
+
     const [uploadingDesc, setUploadingDesc] = useState(false);
+    const [descUploadProgress, setDescUploadProgress] = useState(0);
+    const [descUploadStatus, setDescUploadStatus] = useState<UploadStatus>('idle');
+
     const [dragOver, setDragOver] = useState<'profile' | 'desc' | null>(null);
 
     const loadMedia = useCallback(async () => {
@@ -41,31 +49,79 @@ export default function ProfilesMediaUploader({
     const handleProfileUpload = async (file: File) => {
         if (!entityId) return;
         setUploadingProfile(true);
+        setProfileUploadStatus('uploading');
+        setProfileUploadProgress(0);
+
+        const progressInterval = setInterval(() => {
+            setProfileUploadProgress((prev) => {
+                if (prev >= 90) return prev;
+                return prev + Math.random() * 15;
+            });
+        }, 200);
+
         try {
             const response = await adminApi.uploadProfilePhoto(entityType, entityId, file);
+            clearInterval(progressInterval);
+            setProfileUploadProgress(100);
+            setProfileUploadStatus('success');
+
             if (response.data) {
                 setProfilePhoto(response.data);
             }
+
+            setTimeout(() => {
+                setProfileUploadStatus('idle');
+                setUploadingProfile(false);
+            }, 1500);
         } catch (error) {
+            clearInterval(progressInterval);
+            setProfileUploadStatus('error');
             console.error('Failed to upload profile photo:', error);
-        } finally {
-            setUploadingProfile(false);
+
+            setTimeout(() => {
+                setProfileUploadStatus('idle');
+                setUploadingProfile(false);
+            }, 2000);
         }
     };
 
     const handleDescUpload = async (files: File[]) => {
         if (!entityId) return;
         setUploadingDesc(true);
+        setDescUploadStatus('uploading');
+        setDescUploadProgress(0);
+
+        const progressInterval = setInterval(() => {
+            setDescUploadProgress((prev) => {
+                if (prev >= 90) return prev;
+                return prev + Math.random() * 15;
+            });
+        }, 200);
+
         try {
             const response = await adminApi.uploadDescPhotos(entityType, entityId, files);
+            clearInterval(progressInterval);
+            setDescUploadProgress(100);
+            setDescUploadStatus('success');
+
             const uploaded = response.data;
             if (uploaded) {
                 setDescPhotos((prev) => [...prev, ...uploaded]);
             }
+
+            setTimeout(() => {
+                setDescUploadStatus('idle');
+                setUploadingDesc(false);
+            }, 1500);
         } catch (error) {
+            clearInterval(progressInterval);
+            setDescUploadStatus('error');
             console.error('Failed to upload desc photos:', error);
-        } finally {
-            setUploadingDesc(false);
+
+            setTimeout(() => {
+                setDescUploadStatus('idle');
+                setUploadingDesc(false);
+            }, 2000);
         }
     };
 
@@ -145,7 +201,15 @@ export default function ProfilesMediaUploader({
                                 : 'border-[#DDE2E8] hover:border-blue-300'
                         }`}
                     >
-                        {profilePhoto ? (
+                        {uploadingProfile ? (
+                            <div className="flex justify-center py-4">
+                                <MedicalUploadProgress
+                                    progress={profileUploadProgress}
+                                    status={profileUploadStatus}
+                                    className="scale-75 -my-4"
+                                />
+                            </div>
+                        ) : profilePhoto ? (
                             <div className="flex items-center gap-3">
                                 <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-[#F0F4F8]">
                                     <img
@@ -185,15 +249,9 @@ export default function ProfilesMediaUploader({
                             </div>
                         ) : (
                             <label className="flex flex-col items-center gap-2 cursor-pointer py-4">
-                                {uploadingProfile ? (
-                                    <Loader2 size={24} className="text-blue-400 animate-spin" />
-                                ) : (
-                                    <Upload size={24} className="text-[#8FA0B4]" />
-                                )}
+                                <Upload size={24} className="text-[#8FA0B4]" />
                                 <span className="text-xs text-[#5A6A7E]">
-                                    {uploadingProfile
-                                        ? 'Przesyłanie...'
-                                        : 'Przeciągnij lub kliknij aby dodać zdjęcie profilowe'}
+                                    Przeciągnij lub kliknij aby dodać zdjęcie profilowe
                                 </span>
                                 <input
                                     type="file"
@@ -247,44 +305,48 @@ export default function ProfilesMediaUploader({
                     )}
 
                     {/* Upload area */}
-                    {descPhotos.length < 10 && (
-                        <div
-                            onDrop={(e) => handleDrop(e, 'desc')}
-                            onDragOver={(e) => handleDragOver(e, 'desc')}
-                            onDragLeave={() => setDragOver(null)}
-                            className={`border-2 border-dashed rounded-xl transition-colors ${
-                                dragOver === 'desc'
-                                    ? 'border-blue-400 bg-blue-50'
-                                    : 'border-[#DDE2E8] hover:border-blue-300'
-                            }`}
-                        >
-                            <label className="flex flex-col items-center gap-2 cursor-pointer py-6">
-                                {uploadingDesc ? (
-                                    <Loader2 size={24} className="text-blue-400 animate-spin" />
-                                ) : (
-                                    <Upload size={24} className="text-[#8FA0B4]" />
-                                )}
-                                <span className="text-xs text-[#5A6A7E]">
-                                    {uploadingDesc
-                                        ? 'Przesyłanie...'
-                                        : 'Przeciągnij lub kliknij aby dodać zdjęcia opisowe'}
-                                </span>
-                                <span className="text-xs text-[#8FA0B4]">
-                                    {descPhotos.length}/10 zdjęć
-                                </span>
-                                <input
-                                    type="file"
-                                    accept="image/*"
-                                    multiple
-                                    onChange={(e) => {
-                                        const files = Array.from(e.target.files || []);
-                                        if (files.length > 0) handleDescUpload(files);
-                                    }}
-                                    className="hidden"
-                                    disabled={uploadingDesc}
-                                />
-                            </label>
+                    {uploadingDesc ? (
+                        <div className="flex justify-center py-6 border-2 border-dashed border-[#DDE2E8] rounded-xl">
+                            <MedicalUploadProgress
+                                progress={descUploadProgress}
+                                status={descUploadStatus}
+                                className="scale-75 -my-4"
+                            />
                         </div>
+                    ) : (
+                        descPhotos.length < 10 && (
+                            <div
+                                onDrop={(e) => handleDrop(e, 'desc')}
+                                onDragOver={(e) => handleDragOver(e, 'desc')}
+                                onDragLeave={() => setDragOver(null)}
+                                className={`border-2 border-dashed rounded-xl transition-colors ${
+                                    dragOver === 'desc'
+                                        ? 'border-blue-400 bg-blue-50'
+                                        : 'border-[#DDE2E8] hover:border-blue-300'
+                                }`}
+                            >
+                                <label className="flex flex-col items-center gap-2 cursor-pointer py-6">
+                                    <Upload size={24} className="text-[#8FA0B4]" />
+                                    <span className="text-xs text-[#5A6A7E]">
+                                        Przeciągnij lub kliknij aby dodać zdjęcia opisowe
+                                    </span>
+                                    <span className="text-xs text-[#8FA0B4]">
+                                        {descPhotos.length}/10 zdjęć
+                                    </span>
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        multiple
+                                        onChange={(e) => {
+                                            const files = Array.from(e.target.files || []);
+                                            if (files.length > 0) handleDescUpload(files);
+                                        }}
+                                        className="hidden"
+                                        disabled={uploadingDesc}
+                                    />
+                                </label>
+                            </div>
+                        )
                     )}
                 </div>
             </div>

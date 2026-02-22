@@ -3,8 +3,8 @@ let DOMPurify: any = null;
 const getDOMPurify = async () => {
     if (typeof window === 'undefined') return null;
     if (!DOMPurify) {
-        const module = await import('dompurify');
-        DOMPurify = module.default;
+        const domPurifyModule = await import('dompurify');
+        DOMPurify = domPurifyModule.default;
     }
     return DOMPurify;
 };

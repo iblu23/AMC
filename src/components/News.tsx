@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
 import { useNews, type NewsArticlePublic } from '../hooks/useNews';
 import { NewsModal } from './NewsModal';
 import { GlassPanel } from './shared/GlassPanel';
@@ -17,39 +18,39 @@ const News = () => {
                 <GlassPanel className="mb-6" showDecorations={true} hoverScale={1.01} hoverY={-2}>
                     <div className="relative z-10 flex flex-col items-center justify-center w-full">
                         <div className="space-y-8 relative w-full">
-                                            {/* Top decorative line */}
-                                            <motion.div
-                                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                                                initial={{ width: 0, opacity: 0 }}
-                                                whileInView={{ width: 96, opacity: 1 }}
-                                                viewport={{ once: true }}
-                                                transition={{ duration: 0.8, delay: 0.2 }}
-                                            />
+                            {/* Top decorative line */}
+                            <motion.div
+                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
+                                initial={{ width: 0, opacity: 0 }}
+                                whileInView={{ width: 96, opacity: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8, delay: 0.2 }}
+                            />
 
-                                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                                <div className="text-center md:text-left">
-                                                    <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                                        <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                                            {t('news.title')}
-                                                        </span>
-                                                    </h2>
-                                                </div>
-                                                <a
-                                                    href="/aktualnosci"
-                                                    className="btn-premium inline-flex items-center justify-center gap-2 px-6 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
-                                                >
-                                                    {t('news.seeAll')} <ArrowRight size={16} />
-                                                </a>
-                                            </div>
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div className="text-center md:text-left">
+                                    <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                        <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                            {t('news.title')}
+                                        </span>
+                                    </h2>
+                                </div>
+                                <Link
+                                    href="/aktualnosci"
+                                    className="btn-premium inline-flex items-center justify-center gap-2 px-6 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                >
+                                    {t('news.seeAll')} <ArrowRight size={16} />
+                                </Link>
+                            </div>
 
-                                            {/* Bottom decorative line */}
-                                            <motion.div
-                                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                                                initial={{ width: 0, opacity: 0 }}
-                                                whileInView={{ width: 96, opacity: 1 }}
-                                                viewport={{ once: true }}
-                                                transition={{ duration: 0.8, delay: 0.3 }}
-                                            />
+                            {/* Bottom decorative line */}
+                            <motion.div
+                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
+                                initial={{ width: 0, opacity: 0 }}
+                                whileInView={{ width: 96, opacity: 1 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8, delay: 0.3 }}
+                            />
                         </div>
                     </div>
                 </GlassPanel>

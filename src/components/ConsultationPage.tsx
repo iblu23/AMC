@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Check, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Link from 'next/link';
 import { adminApi } from '../services/adminApi';
 import SectionIntroBackground from '../components/SectionIntroBackground';
 import PageIntroBackground from '../components/PageIntroBackground';
@@ -1147,7 +1148,7 @@ export default function Consultation() {
                                             </div>
                                         </div>
 
-                                        <a
+                                        <Link
                                             href="/"
                                             className="
                                     inline-flex items-center justify-center gap-2
@@ -1159,7 +1160,7 @@ export default function Consultation() {
                                 "
                                         >
                                             {t('consultation.confirmation.backHome')}
-                                        </a>
+                                        </Link>
                                     </motion.div>
                                 )}
                             </AnimatePresence>

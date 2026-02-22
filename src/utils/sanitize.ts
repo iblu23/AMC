@@ -5,8 +5,8 @@ const getDOMPurify = async () => {
         return null;
     }
     if (!DOMPurify) {
-        const module = await import('dompurify');
-        DOMPurify = module.default;
+        const domPurifyModule = await import('dompurify');
+        DOMPurify = domPurifyModule.default;
     }
     return DOMPurify;
 };
