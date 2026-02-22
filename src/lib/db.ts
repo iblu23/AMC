@@ -1,16 +1,4 @@
 import pg from 'pg';
-import { Pool as NeonPool, neonConfig } from '@neondatabase/serverless';
-import ws from 'ws';
-
-// Configure WebSocket for Neon
-neonConfig.webSocketConstructor = ws;
-
-// Note: wsProxy is NOT set - letting Neon handle WebSocket URLs automatically
-// Custom wsProxy was causing 'wss://wss//' malformed URLs in production
-
-// Add connection timeout handling
-neonConfig.pipelineConnect = false;
-neonConfig.pipelineTLS = false;
 
 const DATABASE_URL =
     process.env.DATABASE_URL ||
@@ -46,44 +34,41 @@ const connectionConfig = DATABASE_URL
       };
 
 const isVercel = !!process.env.VERCEL;
-const PoolClass = isVercel ? NeonPool : pg.Pool;
 
 // Singleton pool for serverless — reused across invocations in the same container
-const globalForDb = globalThis as unknown as { _pgPool?: InstanceType<typeof PoolClass> };
+const globalForDb = globalThis as unknown as { _pgPool?: pg.Pool };
 
-export const pool =
-    globalForDb._pgPool ??
-    new PoolClass({
+function createPool(): pg.Pool {
+    const nextPool = new pg.Pool({
         ...connectionConfig,
-        max: isVercel ? 1 : 10,
-        idleTimeoutMillis: isVercel ? 5000 : 30000,
-        connectionTimeoutMillis: isVercel ? 10000 : 5000,
+        max: isVercel ? 3 : 10,
+        idleTimeoutMillis: isVercel ? 10000 : 30000,
+        connectionTimeoutMillis: isVercel ? 20000 : 5000,
+        keepAlive: true,
     } as pg.PoolConfig);
 
-// Add error handling for pool events
-pool.on('error', (err) => {
-    console.error('Database pool error:', {
-        error: err.message,
-        stack: err.stack,
-        severity: (err as any).severity,
-        code: (err as any).code,
+    nextPool.on('error', (err: Error & { code?: string; severity?: string }) => {
+        console.error('Database pool error:', {
+            error: err.message,
+            stack: err.stack,
+            severity: err.severity,
+            code: err.code,
+        });
     });
-    
-    // Don't exit the process, just log the error
-    // The connection retry logic in the query function will handle reconnections
-});
 
-pool.on('connect', () => {
-    console.debug('New database client connected');
-});
+    nextPool.on('connect', () => {
+        console.debug('New database client connected');
+    });
 
-pool.on('remove', () => {
-    console.debug('Database client removed');
-});
+    nextPool.on('remove', () => {
+        console.debug('Database client removed');
+    });
 
-if (!isVercel) {
-    globalForDb._pgPool = pool;
+    return nextPool;
 }
+
+let pool = globalForDb._pgPool ?? createPool();
+globalForDb._pgPool = pool;
 
 export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
     text: string,
@@ -108,26 +93,19 @@ export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
         )) {
             console.warn('Connection error detected, attempting to reconnect...');
             try {
-                // Force close current connections
-                if (!isVercel && globalForDb._pgPool) {
-                    await globalForDb._pgPool.end();
-                    delete globalForDb._pgPool;
-                }
-                
-                // Create new pool
-                const newPool = new PoolClass({
-                    ...connectionConfig,
-                    max: isVercel ? 1 : 10,
-                    idleTimeoutMillis: isVercel ? 5000 : 30000,
-                    connectionTimeoutMillis: isVercel ? 10000 : 5000,
-                } as pg.PoolConfig);
-                
-                if (!isVercel) {
-                    globalForDb._pgPool = newPool;
-                }
-                
-                // Retry the query with new pool
-                return await newPool.query<T>(text, params);
+                // Recreate pool and update singleton reference for subsequent requests.
+                const previousPool = pool;
+                pool = createPool();
+                globalForDb._pgPool = pool;
+
+                // Best-effort cleanup of old pool.
+                previousPool.end().catch(() => undefined);
+
+                // Tiny backoff to allow a fresh TCP session to establish.
+                await new Promise((resolve) => setTimeout(resolve, 150));
+
+                // Retry the query with fresh pool
+                return await pool.query<T>(text, params);
             } catch (retryError) {
                 console.error('Failed to reconnect to database:', retryError);
                 throw retryError;

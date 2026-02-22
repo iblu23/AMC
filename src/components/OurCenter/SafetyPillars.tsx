@@ -5,7 +5,7 @@ import { UserCheck, BedDouble, Stethoscope, Droplets, Microscope } from 'lucide-
 import { GlassPanel } from '../shared/GlassPanel';
 
 interface SafetyPillar {
-    icon: JSX.Element;
+    icon: React.JSX.Element;
     key: string;
 }
 

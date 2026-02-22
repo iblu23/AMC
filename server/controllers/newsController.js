@@ -32,7 +32,8 @@ export const getAllNews = async (req, res) => {
 
         let whereClause = '';
         if (published_only === 'true') {
-            whereClause = 'WHERE is_published = 1';
+            // Postgres booleans must be compared against TRUE/FALSE, not integer 1/0
+            whereClause = 'WHERE is_published = TRUE';
         }
 
         const totalResult = await db.query(`SELECT COUNT(*) as count FROM news ${whereClause}`);

@@ -11,7 +11,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Ensure environment variables are loaded even if callers import before running dotenv
-dotenv.config({ path: path.join(__dirname, '..', '..', '.env') });
+dotenv.config({ path: path.join(__dirname, '..', '..', '.env.local') });
 
 // Neon serverless driver requires a WebSocket constructor in Node.js runtimes.
 // Static import ensures Vercel's bundler (nft) always includes ws in the bundle.

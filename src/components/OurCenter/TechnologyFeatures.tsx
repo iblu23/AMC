@@ -6,7 +6,7 @@ import { GlassPanel } from '../shared/GlassPanel';
 
 interface TechFeature {
     key: string;
-    icon: JSX.Element;
+    icon: React.JSX.Element;
 }
 
 const TechnologyFeatures = () => {

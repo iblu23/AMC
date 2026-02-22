@@ -1,4 +1,4 @@
-import { memo, useRef, useEffect, useState, type ReactNode } from 'react';
+import React, { memo, useRef, useEffect, useState, type ReactNode } from 'react';
 
 /**
  * Reusable viewport-triggered entrance animation using hardware-accelerated
@@ -15,7 +15,7 @@ interface AnimatedSectionProps {
     delay?: number;
     duration?: number;
     className?: string;
-    as?: keyof JSX.IntrinsicElements;
+    as?: keyof React.JSX.IntrinsicElements;
     threshold?: number;
     once?: boolean;
     staggerIndex?: number;
@@ -93,22 +93,20 @@ const AnimatedSection = memo<AnimatedSectionProps>(
         const totalDelay = delay + staggerIndex * staggerDelay;
         const styles = variantStyles[variant];
 
-        const Component = Tag as React.ElementType;
-
-        return (
-            <Component
-                ref={ref}
-                className={className}
-                style={{
+        return React.createElement(
+            Tag,
+            {
+                ref,
+                className,
+                style: {
                     opacity: isVisible ? 1 : 0,
                     transform: isVisible ? styles.to : styles.from,
                     transition: `opacity ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${totalDelay}ms, transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1) ${totalDelay}ms`,
                     willChange: isVisible ? 'auto' : 'opacity, transform',
                     backfaceVisibility: 'hidden' as const,
-                }}
-            >
-                {children}
-            </Component>
+                },
+            },
+            children
         );
     }
 );

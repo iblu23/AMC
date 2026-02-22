@@ -1,7 +1,7 @@
 import { Shield, Sparkles, HeartPulse, Ear, Bone, Users } from 'lucide-react';
 
 export interface ServiceItem {
-    icon: JSX.Element;
+    icon: React.JSX.Element;
     key: string;
     color: string;
 }

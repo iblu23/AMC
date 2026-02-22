@@ -73,7 +73,7 @@ const nextConfig: NextConfig = {
         },
     },
 
-    serverExternalPackages: ['dompurify'],
+    serverExternalPackages: ['dompurify', 'ws'],
 
     webpack(config, { isServer }) {
         config.externals = config.externals || [];

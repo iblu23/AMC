@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
             `SELECT p.*, s.name as service_name
              FROM procedures p
              LEFT JOIN services s ON p.service_id = s.id
-             WHERE p.is_featured = true
+             WHERE p.is_featured = 1
              ORDER BY p.order_index ASC, p.name ASC
              LIMIT $1`,
             [limit]
@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
         if (lang && lang !== 'pl' && rows.length > 0) {
             const ids = rows.map((r) => r.id);
             const { rows: translations } = await query(
-                `SELECT entity_id, field_name, translated_value
+                `SELECT entity_id, field_name, value
                  FROM content_translations
                  WHERE entity_type = 'procedures' AND language = $1 AND entity_id = ANY($2)`,
                 [lang, ids]
@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
             const tMap = new Map<string, Map<string, string>>();
             for (const t of translations) {
                 if (!tMap.has(String(t.entity_id))) tMap.set(String(t.entity_id), new Map());
-                tMap.get(String(t.entity_id))!.set(t.field_name, t.translated_value);
+                tMap.get(String(t.entity_id))!.set(t.field_name, t.value);
             }
             for (const row of rows) {
                 const fields = tMap.get(String(row.id));

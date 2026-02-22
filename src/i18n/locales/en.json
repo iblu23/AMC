@@ -101,7 +101,17 @@
         "breadcrumb": "Breadcrumb navigation",
         "loadingImage": "Loading image",
         "imageLoadFailed": "Image failed to load",
-        "imageUnavailable": "Image unavailable"
+        "imageUnavailable": "Image unavailable",
+        "previous": "Previous",
+        "next": "Next",
+        "slide": "Slide {{index}}",
+        "previousImage": "Previous image",
+        "nextImage": "Next image",
+        "galleryViewer": "Gallery image viewer",
+        "galleryImage": "Gallery image",
+        "testimonialsRegion": "Patient testimonials",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu"
     },
     "chatbot": {
         "title": "AMC Assistant",
