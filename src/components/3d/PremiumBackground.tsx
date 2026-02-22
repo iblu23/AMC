@@ -91,12 +91,16 @@ const WAVE_FRAGMENT = `
     line3 = smoothstep(0.0, thickness * 0.6, line3);
     float combinedWave = (wave1 + wave2 + wave3) / 3.0;
     vec3 color = uColorLight;
-    color = mix(color, uColorMid, (1.0 - combinedWave) * 0.6);
-    color = mix(color, uColorDark, pow(1.0 - combinedWave, 3.0) * 0.4);
+    color = mix(color, uColorMid, (1.0 - combinedWave) * 0.4); 
+    color = mix(color, uColorDark, pow(1.0 - combinedWave, 3.0) * 0.15); 
     float lineOverlay = (line1 * 0.3 + line2 * 0.25 + line3 * 0.2);
-    color = mix(color, uColorDark, (1.0 - lineOverlay) * 0.15);
-    float highlight = pow(combinedWave, 2.0) * 0.3;
+    color = mix(color, uColorDark, (1.0 - lineOverlay) * 0.08); 
+    float highlight = pow(combinedWave, 2.0) * 0.5; 
     color = mix(color, uColorLight, highlight);
+
+    // Add a warm white overlay to increase overall lightness
+    color = mix(color, vec3(1.0, 0.98, 0.95), 0.25);
+
     float edgeFade = smoothstep(0.0, 0.15, uv.x) * smoothstep(1.0, 0.85, uv.x);
     edgeFade *= smoothstep(0.0, 0.15, uv.y) * smoothstep(1.0, 0.85, uv.y);
     gl_FragColor = vec4(color, uOpacity * edgeFade);
@@ -359,7 +363,7 @@ export const PremiumBackground = () => {
             className="fixed inset-0 -z-10 overflow-hidden rounded-[2rem]"
             style={{
                 background:
-                    'linear-gradient(135deg, #ffffff 0%, #e0d5cc 30%, #d5c8bc 55%, #e0d5cc 80%, #ffffff 100%)',
+                    'linear-gradient(135deg, #ffffff 0%, #f8f4f0 30%, #ebe2d3 55%, #f8f4f0 80%, #ffffff 100%)',
             }}
         >
             {/* Very subtle noise texture */}

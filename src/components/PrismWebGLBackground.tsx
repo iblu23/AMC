@@ -87,7 +87,9 @@ void main() {
         float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 2.0);
         
         color = mix(uColorPrimary, uColorAccent, fresnel * 0.5);
-        color += fresnel * uColorWarm * 0.3;
+        color = mix(color, vec3(1.0, 0.95, 0.85), 0.35); // Mix in white/golden-beige
+        color += fresnel * uColorWarm * 0.6;
+        color *= 1.3; // Overall brightness boost
     }
     
     gl_FragColor = vec4(color, 0.0);
@@ -285,13 +287,13 @@ void main() {
 
         // ─── Edge glow (cool blue tinted with accent) ────────────────────
         float edge = pow(1.0 - abs(dot(viewDir, normal)), 4.0);
-        vec3 edgeColor = mix(vec3(0.6, 0.7, 1.0), uColorAccent, 0.3);
-        color += edge * edgeColor * 0.7;
+        vec3 edgeColor = mix(vec3(0.9, 0.85, 0.8), uColorAccent, 0.5); // Shifted from cool blue to warm beige/white
+        color += edge * edgeColor * 0.9;
 
         // ─── Subsurface scattering (warm rose tinted with theme) ─────────
         float sss = pow(max(dot(-normal, lightDir), 0.0), 2.0);
-        vec3 sssColor = mix(vec3(1.0, 0.6, 0.8), uColorWarm, 0.35);
-        color += sss * sssColor * 0.5;
+        vec3 sssColor = mix(vec3(1.0, 0.9, 0.7), uColorWarm, 0.5); // Shifted to golden beige
+        color += sss * sssColor * 0.7;
 
     } else {
         color = getBackground(rd);
@@ -303,11 +305,11 @@ void main() {
     color *= vignette;
 
     // ─── Color grade (PRISM palette tint) ────────────────────────────────
-    color *= vec3(0.96, 0.99, 1.06);
+    color *= vec3(1.15, 1.10, 0.95); // Increased red/green for warmer beige/white tint
 
     // ─── Tone mapping + brightness ───────────────────────────────────────
-    color = pow(color, vec3(0.88));
-    color *= 1.12;
+    color = pow(color, vec3(0.85)); // slightly lower gamma for brighter midtones
+    color *= 1.35; // increased overall brightness
 
     gl_FragColor = vec4(color, 0.0);
 }
