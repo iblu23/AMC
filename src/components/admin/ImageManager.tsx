@@ -6,6 +6,9 @@ import { Upload, Trash2, X, Image as ImageIcon, FolderOpen } from 'lucide-react'
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function ImageManager() {
+    const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+    const MAX_UPLOAD_MB = 25;
+
     const [images, setImages] = useState<GalleryImage[]>([]);
     const [categories, setCategories] = useState<{ category: string; count: number }[]>([]);
     const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
@@ -89,11 +92,11 @@ export default function ImageManager() {
     };
 
     const uploadFiles = async (files: File[]) => {
-        const oversizedFile = files.find((file) => file.size > 15 * 1024 * 1024);
+        const oversizedFile = files.find((file) => file.size > MAX_UPLOAD_BYTES);
         if (oversizedFile) {
             setSaveStatus({
                 type: 'error',
-                message: `Plik ${oversizedFile.name} przekracza limit 15MB`,
+                message: `Plik ${oversizedFile.name} przekracza limit ${MAX_UPLOAD_MB}MB`,
             });
             return;
         }
@@ -215,8 +218,8 @@ export default function ImageManager() {
                         <p className="text-[#5A6A7E] mb-2">Przeciągnij i upuść zdjęcia tutaj</p>
                         <p className="text-[#8FA0B4] text-sm mb-1">lub</p>
                         <p className="text-[#8FA0B4] text-xs mb-4">
-                            JPEG/PNG/WebP/AVIF/TIFF, maks. 15MB, rekomendowane min. 1600px
-                            szerokości
+                            JPEG/PNG/WebP/AVIF/TIFF, maks. {MAX_UPLOAD_MB}MB, rekomendowane min.
+                            1600px szerokości
                         </p>
                         <label className="inline-block">
                             <span className="px-6 py-2 bg-[#1D5394] text-white rounded-lg cursor-pointer hover:bg-[#174680] transition-colors">

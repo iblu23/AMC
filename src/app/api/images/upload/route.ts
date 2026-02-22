@@ -12,6 +12,24 @@ import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+type PgLikeError = {
+    code?: string;
+    message?: string;
+};
+
+function isMissingColumnError(error: unknown, columnName: string): error is PgLikeError {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as PgLikeError;
+    if (candidate.code === '42703') {
+        return true;
+    }
+
+    return (candidate.message || '').toLowerCase().includes(columnName.toLowerCase());
+}
+
 function isStorageConfigError(error: unknown): error is Error {
     return (
         error instanceof Error && error.message.includes('Cloud image storage is not configured')
@@ -41,21 +59,61 @@ export async function POST(request: NextRequest) {
 
         const processed = await processUploadedImage(uploaded);
 
-        const { rows } = await query(
-            `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-             RETURNING *`,
-            [
-                processed.filename,
-                processed.webpUrl,
-                altText,
-                category || null,
-                processed.size,
-                processed.mimeType,
-                processed.width,
-                processed.height,
-            ]
-        );
+        let rows: Record<string, unknown>[] = [];
+
+        try {
+            const insertWithExtendedMetadata = await query(
+                `INSERT INTO images (
+                    filename, url, alt_text, category, size, mime_type, width, height,
+                    original_name, original_url, webp_url, avif_url, storage_folder
+                )
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                 RETURNING *`,
+                [
+                    processed.filename,
+                    processed.webpUrl,
+                    altText,
+                    category || null,
+                    processed.size,
+                    processed.mimeType,
+                    processed.width,
+                    processed.height,
+                    uploaded.name,
+                    processed.originalUrl,
+                    processed.webpUrl,
+                    processed.avifUrl,
+                    processed.storageFolder,
+                ]
+            );
+            rows = insertWithExtendedMetadata.rows;
+        } catch (insertError) {
+            if (
+                !isMissingColumnError(insertError, 'original_name') &&
+                !isMissingColumnError(insertError, 'original_url') &&
+                !isMissingColumnError(insertError, 'webp_url') &&
+                !isMissingColumnError(insertError, 'avif_url') &&
+                !isMissingColumnError(insertError, 'storage_folder')
+            ) {
+                throw insertError;
+            }
+
+            const insertLegacy = await query(
+                `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                 RETURNING *`,
+                [
+                    processed.filename,
+                    processed.webpUrl,
+                    altText,
+                    category || null,
+                    processed.size,
+                    processed.mimeType,
+                    processed.width,
+                    processed.height,
+                ]
+            );
+            rows = insertLegacy.rows;
+        }
 
         return NextResponse.json(
             {

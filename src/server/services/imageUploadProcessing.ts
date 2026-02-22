@@ -12,7 +12,7 @@ const SUPPORTED_MIME_TYPES = new Set([
 const SHARP_SUPPORTED_FORMATS = new Set(['jpeg', 'jpg', 'png', 'webp', 'avif', 'tiff']);
 
 const DEFAULT_STORAGE_PREFIX = 'uploads/optimized';
-const DEFAULT_MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const DEFAULT_MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_DIMENSION = 2560;
 
 type R2Config = {
@@ -175,7 +175,7 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
     const config = getR2Config();
     const s3 = getR2Client(config);
 
-    const sourceExt = extFromMimeType('image/jpeg');
+    const sourceExt = extFromMimeType(file.type);
     const safeBaseName = sanitizeBaseName(file.name);
     const uniqueBaseName = `${safeBaseName}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -196,9 +196,7 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
                 withoutEnlargement: true,
             });
 
-    const originalBuffer = await transformBase()
-        .jpeg({ quality: 86, mozjpeg: true, progressive: true })
-        .toBuffer();
+    const originalBuffer = inputBuffer;
 
     const webpBuffer = await transformBase().webp({ quality: 80, effort: 5 }).toBuffer();
 
@@ -215,7 +213,7 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
                 Bucket: config.bucket,
                 Key: originalKey,
                 Body: originalBuffer,
-                ContentType: 'image/jpeg',
+                ContentType: file.type || 'application/octet-stream',
                 CacheControl: 'public, max-age=31536000, immutable',
             })
         ),
@@ -248,8 +246,8 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
         avifUrl: `${publicBasePath}/${avifKey}`,
         width: metadata.width,
         height: metadata.height,
-        size: originalBuffer.length,
-        mimeType: 'image/jpeg',
+        size: file.size,
+        mimeType: file.type || 'application/octet-stream',
         storageFolder: `r2://${config.bucket}/${keyPrefix}`,
     };
 }

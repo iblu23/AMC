@@ -23,6 +23,8 @@ type PgLikeError = {
     message?: string;
 };
 
+const MAX_UPLOAD_FILES = 10;
+
 function isThumbnailColumnMissingError(error: unknown): error is PgLikeError {
     if (!error || typeof error !== 'object') {
         return false;
@@ -34,6 +36,19 @@ function isThumbnailColumnMissingError(error: unknown): error is PgLikeError {
     }
 
     return (candidate.message || '').toLowerCase().includes('thumbnail_url');
+}
+
+function isMissingColumnError(error: unknown, columnName: string): error is PgLikeError {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as PgLikeError;
+    if (candidate.code === '42703') {
+        return true;
+    }
+
+    return (candidate.message || '').toLowerCase().includes(columnName.toLowerCase());
 }
 
 export async function GET(
@@ -104,6 +119,10 @@ export async function POST(
             return error('No image files uploaded', 400);
         }
 
+        if (files.length > MAX_UPLOAD_FILES) {
+            return error(`Maximum ${MAX_UPLOAD_FILES} files can be uploaded at once`, 400);
+        }
+
         const { rows: maxRows } = await query(
             'SELECT COALESCE(MAX(order_index), -1) AS max_order FROM gallery_section_photos WHERE section_key = $1',
             [sectionKey]
@@ -116,25 +135,68 @@ export async function POST(
             let rows: Record<string, unknown>[] = [];
 
             try {
-                const insertWithThumbnail = await query(
-                    `INSERT INTO gallery_section_photos (section_key, url, thumbnail_url, alt_text, order_index)
-                     VALUES ($1, $2, $3, $4, $5)
+                const insertWithExtendedMetadata = await query(
+                    `INSERT INTO gallery_section_photos (
+                        section_key, url, thumbnail_url, alt_text, order_index,
+                        original_name, original_url, webp_url, avif_url, storage_folder,
+                        size, mime_type, width, height
+                    )
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
                      RETURNING *`,
-                    [sectionKey, processed.webpUrl, processed.avifUrl, altText, nextOrder]
+                    [
+                        sectionKey,
+                        processed.webpUrl,
+                        processed.avifUrl,
+                        altText,
+                        nextOrder,
+                        file.name,
+                        processed.originalUrl,
+                        processed.webpUrl,
+                        processed.avifUrl,
+                        processed.storageFolder,
+                        processed.size,
+                        processed.mimeType,
+                        processed.width,
+                        processed.height,
+                    ]
                 );
-                rows = insertWithThumbnail.rows;
+                rows = insertWithExtendedMetadata.rows;
             } catch (insertError) {
-                if (!isThumbnailColumnMissingError(insertError)) {
+                if (
+                    !isMissingColumnError(insertError, 'original_name') &&
+                    !isMissingColumnError(insertError, 'original_url') &&
+                    !isMissingColumnError(insertError, 'webp_url') &&
+                    !isMissingColumnError(insertError, 'avif_url') &&
+                    !isMissingColumnError(insertError, 'storage_folder') &&
+                    !isMissingColumnError(insertError, 'size') &&
+                    !isMissingColumnError(insertError, 'mime_type') &&
+                    !isMissingColumnError(insertError, 'width') &&
+                    !isMissingColumnError(insertError, 'height')
+                ) {
                     throw insertError;
                 }
 
-                const insertWithoutThumbnail = await query(
-                    `INSERT INTO gallery_section_photos (section_key, url, alt_text, order_index)
-                     VALUES ($1, $2, $3, $4)
-                     RETURNING *`,
-                    [sectionKey, processed.webpUrl, altText, nextOrder]
-                );
-                rows = insertWithoutThumbnail.rows;
+                try {
+                    const insertWithThumbnail = await query(
+                        `INSERT INTO gallery_section_photos (section_key, url, thumbnail_url, alt_text, order_index)
+                         VALUES ($1, $2, $3, $4, $5)
+                         RETURNING *`,
+                        [sectionKey, processed.webpUrl, processed.avifUrl, altText, nextOrder]
+                    );
+                    rows = insertWithThumbnail.rows;
+                } catch (thumbnailInsertError) {
+                    if (!isThumbnailColumnMissingError(thumbnailInsertError)) {
+                        throw thumbnailInsertError;
+                    }
+
+                    const insertWithoutThumbnail = await query(
+                        `INSERT INTO gallery_section_photos (section_key, url, alt_text, order_index)
+                         VALUES ($1, $2, $3, $4)
+                         RETURNING *`,
+                        [sectionKey, processed.webpUrl, altText, nextOrder]
+                    );
+                    rows = insertWithoutThumbnail.rows;
+                }
             }
 
             created.push({

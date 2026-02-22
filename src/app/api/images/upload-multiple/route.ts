@@ -13,6 +13,25 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type UploadResultRow = Record<string, unknown>;
+const MAX_UPLOAD_FILES = 10;
+
+type PgLikeError = {
+    code?: string;
+    message?: string;
+};
+
+function isMissingColumnError(error: unknown, columnName: string): error is PgLikeError {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    const candidate = error as PgLikeError;
+    if (candidate.code === '42703') {
+        return true;
+    }
+
+    return (candidate.message || '').toLowerCase().includes(columnName.toLowerCase());
+}
 
 function isStorageConfigError(error: unknown): error is Error {
     return (
@@ -39,26 +58,75 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        if (files.length > MAX_UPLOAD_FILES) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: `Maximum ${MAX_UPLOAD_FILES} files can be uploaded at once`,
+                },
+                { status: 400 }
+            );
+        }
+
         const created: UploadResultRow[] = [];
 
         for (const file of files) {
             const processed = await processUploadedImage(file);
+            let rows: UploadResultRow[] = [];
 
-            const { rows } = await query(
-                `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-                 RETURNING *`,
-                [
-                    processed.filename,
-                    processed.webpUrl,
-                    null,
-                    category || null,
-                    processed.size,
-                    processed.mimeType,
-                    processed.width,
-                    processed.height,
-                ]
-            );
+            try {
+                const insertWithExtendedMetadata = await query(
+                    `INSERT INTO images (
+                        filename, url, alt_text, category, size, mime_type, width, height,
+                        original_name, original_url, webp_url, avif_url, storage_folder
+                    )
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+                     RETURNING *`,
+                    [
+                        processed.filename,
+                        processed.webpUrl,
+                        null,
+                        category || null,
+                        processed.size,
+                        processed.mimeType,
+                        processed.width,
+                        processed.height,
+                        file.name,
+                        processed.originalUrl,
+                        processed.webpUrl,
+                        processed.avifUrl,
+                        processed.storageFolder,
+                    ]
+                );
+                rows = insertWithExtendedMetadata.rows;
+            } catch (insertError) {
+                if (
+                    !isMissingColumnError(insertError, 'original_name') &&
+                    !isMissingColumnError(insertError, 'original_url') &&
+                    !isMissingColumnError(insertError, 'webp_url') &&
+                    !isMissingColumnError(insertError, 'avif_url') &&
+                    !isMissingColumnError(insertError, 'storage_folder')
+                ) {
+                    throw insertError;
+                }
+
+                const insertLegacy = await query(
+                    `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+                     RETURNING *`,
+                    [
+                        processed.filename,
+                        processed.webpUrl,
+                        null,
+                        category || null,
+                        processed.size,
+                        processed.mimeType,
+                        processed.width,
+                        processed.height,
+                    ]
+                );
+                rows = insertLegacy.rows;
+            }
 
             created.push({
                 ...rows[0],

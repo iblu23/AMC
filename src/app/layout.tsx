@@ -1,5 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/react';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 import {
     Cormorant,
     Playfair_Display,
@@ -157,6 +159,8 @@ export default async function RootLayout({
                 data-font-accent={DEFAULT_FONT_FAMILIES.accent}
             >
                 <ErrorBoundary>{children}</ErrorBoundary>
+                <Analytics />
+                <SpeedInsights />
             </body>
         </html>
     );

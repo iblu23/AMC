@@ -127,6 +127,9 @@ function SortablePhotoTile({
 }
 
 function SectionEditor({ section, onRefresh }: SectionEditorProps) {
+    const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+    const MAX_UPLOAD_MB = 25;
+
     const [photos, setPhotos] = useState<GallerySectionPhoto[]>([]);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
@@ -176,11 +179,11 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         const files = e.target.files;
         if (!files || files.length === 0) return;
 
-        const oversizedFile = Array.from(files).find((file) => file.size > 15 * 1024 * 1024);
+        const oversizedFile = Array.from(files).find((file) => file.size > MAX_UPLOAD_BYTES);
         if (oversizedFile) {
             setSectionStatus({
                 type: 'error',
-                message: `Plik ${oversizedFile.name} przekracza limit 15MB`,
+                message: `Plik ${oversizedFile.name} przekracza limit ${MAX_UPLOAD_MB}MB`,
             });
             return;
         }
@@ -368,7 +371,8 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                                 {uploading ? 'Przesyłanie...' : 'Dodaj zdjęcia'}
                             </button>
                             <span className="text-sm text-[#8FA0B4]">
-                                Max 10 plików na raz, JPEG/PNG/WebP/AVIF/TIFF, do 15MB
+                                Max 10 plików na raz, JPEG/PNG/WebP/AVIF/TIFF, do {MAX_UPLOAD_MB}
+                                MB
                             </span>
                         </div>
                         {photos.length > 0 && !selectMode && (
