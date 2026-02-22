@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ChevronLeft, User, Mail, Phone, CreditCard } from 'lucide-react';
-import { adminApi } from '../../services/adminApi';
+import { createBooking } from '@/domains/booking/services/client';
+import { createPaymentIntent } from '@/domains/payments/services/client';
 import { formatDate, type DetailsStepProps } from './types';
 
 interface DetailsStepFullProps extends DetailsStepProps {
@@ -9,10 +10,15 @@ interface DetailsStepFullProps extends DetailsStepProps {
 }
 
 export default function DetailsStep({
-    bookingData, setBookingData, setStep,
-    loading, setLoading, setError,
+    bookingData,
+    setBookingData,
+    setStep,
+    loading,
+    setLoading,
+    setError,
     selectedDate,
-    setClientSecret, setBookingReference,
+    setClientSecret,
+    setBookingReference,
 }: DetailsStepFullProps) {
     const [submitting, setSubmitting] = useState(false);
 
@@ -23,7 +29,7 @@ export default function DetailsStep({
         setSubmitting(true);
 
         try {
-            const response = await adminApi.createBooking({
+            const response = await createBooking({
                 service_id: bookingData.service_id!,
                 customer_name: bookingData.customer_name,
                 customer_email: bookingData.customer_email,
@@ -41,7 +47,7 @@ export default function DetailsStep({
                     return;
                 }
 
-                const paymentResponse = await adminApi.createPaymentIntent(response.data.id);
+                const paymentResponse = await createPaymentIntent(response.data.id);
                 if (paymentResponse.data?.clientSecret) {
                     setClientSecret(paymentResponse.data.clientSecret);
                     setStep('payment');
@@ -65,9 +71,7 @@ export default function DetailsStep({
             >
                 <ChevronLeft size={16} /> Wróć
             </button>
-            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">
-                Twoje dane
-            </h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">Twoje dane</h2>
 
             <div className="bg-secondary/30 border border-border rounded-lg p-4 mb-6">
                 <p className="font-medium text-gray-900">{bookingData.service_name}</p>
@@ -82,8 +86,7 @@ export default function DetailsStep({
             <form onSubmit={handleDetailsSubmit} className="space-y-4">
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                        <User className="inline mr-1 text-primary" size={14} /> Imię i
-                        nazwisko *
+                        <User className="inline mr-1 text-primary" size={14} /> Imię i nazwisko *
                     </label>
                     <input
                         type="text"
@@ -119,8 +122,7 @@ export default function DetailsStep({
 
                 <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                        <Phone className="inline mr-1 text-primary" size={14} /> Telefon
-                        *
+                        <Phone className="inline mr-1 text-primary" size={14} /> Telefon *
                     </label>
                     <input
                         type="tel"
@@ -142,9 +144,7 @@ export default function DetailsStep({
                     </label>
                     <textarea
                         value={bookingData.notes}
-                        onChange={(e) =>
-                            setBookingData({ ...bookingData, notes: e.target.value })
-                        }
+                        onChange={(e) => setBookingData({ ...bookingData, notes: e.target.value })}
                         rows={3}
                         className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
                     />

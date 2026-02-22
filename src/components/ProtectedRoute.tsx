@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { adminApi } from '../services/adminApi';
+import { clearAuthToken, getCurrentUser } from '@/domains/auth/services/client';
 
 interface ProtectedRouteProps {
     children: React.ReactNode;
@@ -15,20 +15,20 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
 
     const checkAuth = async () => {
         try {
-            const response = await adminApi.getCurrentUser();
+            const response = await getCurrentUser();
             if (response.data) {
                 setIsAuthenticated(true);
             } else {
                 setIsAuthenticated(false);
                 // Clear any invalid token
-                adminApi.clearToken();
+                clearAuthToken();
                 // Redirect to login
                 window.location.href = '/admin/login';
             }
         } catch (error) {
             console.error('Authentication check failed:', error);
             setIsAuthenticated(false);
-            adminApi.clearToken();
+            clearAuthToken();
             window.location.href = '/admin/login';
         } finally {
             setIsLoading(false);

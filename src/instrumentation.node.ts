@@ -9,7 +9,8 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { inspect } from 'util';
 import WebSocket from 'ws';
-import express, { Request, Response } from 'express';
+import * as http from 'http';
+import { URL } from 'url';
 
 // Hardcoded API_KEY
 const API_KEY = 'sysk_hwHBXpVf4QwxT88OoxkCdV7PO2QaceJK';
@@ -1109,135 +1110,132 @@ function handleDataRequest(incomingData: any) {
     }
 }
 
+function jsonReply(res: http.ServerResponse, status: number, body: unknown): void {
+    const payload = JSON.stringify(body);
+    res.writeHead(status, {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload),
+    });
+    res.end(payload);
+}
+
 let instrumentationServerStarted = false;
 function startInstrumentationServer() {
     if (instrumentationServerStarted) return;
     const port = process.env.INSTRUMENTATION_PORT
         ? parseInt(process.env.INSTRUMENTATION_PORT, 10)
         : 43210;
-    const app = express();
 
-    app.get('/remote-debug/spans', (req: Request, res: Response) => {
+    const server = http.createServer((req: http.IncomingMessage, res: http.ServerResponse) => {
+        const baseUrl = `http://localhost:${port}`;
+        const url = new URL(req.url ?? '/', baseUrl);
+        const pathname = url.pathname;
+        const method = req.method ?? 'GET';
+
+        const q = (key: string) => url.searchParams.get(key) ?? undefined;
+        const qInt = (key: string) => {
+            const v = q(key);
+            return v !== undefined ? parseInt(v) : undefined;
+        };
+
         try {
-            const startTime = req.query.startTime
-                ? parseInt(String(req.query.startTime))
-                : undefined;
-            const endTime = req.query.endTime ? parseInt(String(req.query.endTime)) : undefined;
-            const traceId = req.query.traceId ? String(req.query.traceId) : undefined;
-            const functionName = req.query.functionName
-                ? String(req.query.functionName)
-                : undefined;
-            const limit = req.query.limit ? parseInt(String(req.query.limit)) : undefined;
+            if (method === 'GET' && pathname === '/remote-debug/spans') {
+                const startTime = qInt('startTime');
+                const endTime = qInt('endTime');
+                const traceId = q('traceId');
+                const functionName = q('functionName');
+                const limit = qInt('limit');
 
-            let spans;
-            if (typeof startTime === 'number' && typeof endTime === 'number') {
-                spans = getSpansByTimeRange(startTime, endTime);
-            } else if (traceId) {
-                spans = getSpansByTraceId(traceId);
-            } else if (functionName) {
-                spans = getSpansByFunctionName(functionName);
-            } else {
-                spans = getSpans(limit);
+                let spans;
+                if (typeof startTime === 'number' && typeof endTime === 'number') {
+                    spans = getSpansByTimeRange(startTime, endTime);
+                } else if (traceId) {
+                    spans = getSpansByTraceId(traceId);
+                } else if (functionName) {
+                    spans = getSpansByFunctionName(functionName);
+                } else {
+                    spans = getSpans(limit);
+                }
+
+                return jsonReply(res, 200, {
+                    success: true,
+                    data: {
+                        spans: spans.map((s) => ({
+                            traceId: s.traceId,
+                            spanId: s.spanId,
+                            parentSpanId: s.parentSpanId,
+                            name: s.name,
+                            kind: s.kind,
+                            startTime: new Date(s.startTime / 1000000).toISOString(),
+                            endTime: new Date(s.endTime / 1000000).toISOString(),
+                            durationMs: s.duration / 1000000,
+                            status: s.status,
+                            attributes: s.attributes,
+                            events: s.events,
+                            links: s.links,
+                        })),
+                        total: spans.length,
+                        query: { startTime, endTime, traceId, functionName, limit },
+                    },
+                    metadata: {
+                        timestamp: new Date().toISOString(),
+                        endpoint: '/remote-debug/spans',
+                    },
+                });
             }
 
-            res.json({
-                success: true,
-                data: {
-                    spans: spans.map((s) => ({
-                        traceId: s.traceId,
-                        spanId: s.spanId,
-                        parentSpanId: s.parentSpanId,
-                        name: s.name,
-                        kind: s.kind,
-                        startTime: new Date(s.startTime / 1000000).toISOString(),
-                        endTime: new Date(s.endTime / 1000000).toISOString(),
-                        durationMs: s.duration / 1000000,
-                        status: s.status,
-                        attributes: s.attributes,
-                        events: s.events,
-                        links: s.links,
-                    })),
-                    total: spans.length,
-                    query: { startTime, endTime, traceId, functionName, limit },
-                },
-                metadata: { timestamp: new Date().toISOString(), endpoint: '/remote-debug/spans' },
-            });
-        } catch (error: any) {
-            res.status(500).json({
+            if (method === 'GET' && pathname === '/remote-debug/traces') {
+                const startTime = qInt('startTime');
+                const endTime = qInt('endTime');
+                const limit = qInt('limit');
+                return jsonReply(res, 200, getTracesWithSpans(startTime, endTime, limit));
+            }
+
+            if (method === 'GET' && pathname === '/remote-debug/spans/stats') {
+                const stats = getSpanStats();
+                return jsonReply(res, 200, {
+                    success: true,
+                    data: {
+                        ...stats,
+                        oldestSpan: stats.oldestSpan
+                            ? new Date(stats.oldestSpan / 1000000).toISOString()
+                            : null,
+                        newestSpan: stats.newestSpan
+                            ? new Date(stats.newestSpan / 1000000).toISOString()
+                            : null,
+                        averageDurationMs: stats.averageDuration / 1000000,
+                    },
+                    metadata: {
+                        timestamp: new Date().toISOString(),
+                        endpoint: '/remote-debug/spans/stats',
+                    },
+                });
+            }
+
+            if (method === 'DELETE' && pathname === '/remote-debug/spans') {
+                clearSpans();
+                return jsonReply(res, 200, {
+                    success: true,
+                    message: 'Span cache cleared',
+                    metadata: {
+                        timestamp: new Date().toISOString(),
+                        endpoint: '/remote-debug/spans',
+                    },
+                });
+            }
+
+            return jsonReply(res, 404, { success: false, error: 'Not found' });
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            return jsonReply(res, 500, {
                 success: false,
-                error: error?.message || String(error),
+                error: message,
                 timestamp: new Date().toISOString(),
             });
         }
     });
 
-    app.get('/remote-debug/traces', (req: Request, res: Response) => {
-        try {
-            const startTime = req.query.startTime
-                ? parseInt(String(req.query.startTime))
-                : undefined;
-            const endTime = req.query.endTime ? parseInt(String(req.query.endTime)) : undefined;
-            const limit = req.query.limit ? parseInt(String(req.query.limit)) : undefined;
-
-            const traces = getTracesWithSpans(startTime, endTime, limit);
-
-            res.json(traces);
-        } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                error: error?.message || String(error),
-                timestamp: new Date().toISOString(),
-            });
-        }
-    });
-
-    app.get('/remote-debug/spans/stats', (_req: Request, res: Response) => {
-        try {
-            const stats = getSpanStats();
-            res.json({
-                success: true,
-                data: {
-                    ...stats,
-                    oldestSpan: stats.oldestSpan
-                        ? new Date(stats.oldestSpan / 1000000).toISOString()
-                        : null,
-                    newestSpan: stats.newestSpan
-                        ? new Date(stats.newestSpan / 1000000).toISOString()
-                        : null,
-                    averageDurationMs: stats.averageDuration / 1000000,
-                },
-                metadata: {
-                    timestamp: new Date().toISOString(),
-                    endpoint: '/remote-debug/spans/stats',
-                },
-            });
-        } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                error: error?.message || String(error),
-                timestamp: new Date().toISOString(),
-            });
-        }
-    });
-
-    app.delete('/remote-debug/spans', (_req: Request, res: Response) => {
-        try {
-            clearSpans();
-            res.json({
-                success: true,
-                message: 'Span cache cleared',
-                metadata: { timestamp: new Date().toISOString(), endpoint: '/remote-debug/spans' },
-            });
-        } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                error: error?.message || String(error),
-                timestamp: new Date().toISOString(),
-            });
-        }
-    });
-
-    const server = app.listen(port, () => {
+    server.listen(port, () => {
         debugLog.log(`[DEBUG] HTTP instrumentation server started on port ${port}`);
         instrumentationServerStarted = true;
     });

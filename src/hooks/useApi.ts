@@ -7,6 +7,7 @@ import {
     type ApiResponse,
     type PriceCategory,
 } from '../services/api';
+import { getPriceList } from '@/domains/procedures/services/client';
 
 interface UseApiState<T> {
     data: T | null;
@@ -146,7 +147,7 @@ export function usePriceList() {
         setState((prev) => ({ ...prev, loading: true, error: null }));
 
         try {
-            const response = await apiService.getPriceList(lang);
+            const response = await getPriceList(lang);
             setState({
                 data: response.data || null,
                 loading: false,
