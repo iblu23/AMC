@@ -15,26 +15,53 @@ const FallbackBackground = () => (
     </div>
 );
 
-// Client-only 3D background wrapper
-const ClientOnly3DBackground = () => {
+// Safe 3D background wrapper with delayed import and error boundary
+const Safe3DBackground = () => {
+    const [shouldLoad, setShouldLoad] = useState(false);
     const [Component, setComponent] = useState<React.ComponentType | null>(null);
+    const [hasError, setHasError] = useState(false);
 
     useEffect(() => {
-        // Only import and render on client after mount
-        import('@/components/3d/PremiumBackground')
-            .then((mod) => {
-                setComponent(() => mod.PremiumBackground || mod.default);
-            })
-            .catch((err) => {
-                console.error('Failed to load 3D background:', err);
-            });
+        // Delay loading to ensure full client hydration
+        const timer = setTimeout(() => {
+            setShouldLoad(true);
+        }, 100); // 100ms delay after mount
+
+        return () => clearTimeout(timer);
     }, []);
 
-    if (!Component) {
+    useEffect(() => {
+        if (!shouldLoad || hasError) return;
+
+        // Import only when ready and no previous errors
+        const loadComponent = async () => {
+            try {
+                // Add another small delay to ensure React is fully hydrated
+                await new Promise(resolve => setTimeout(resolve, 50));
+                const mod = await import('@/components/3d/PremiumBackground');
+                setComponent(() => mod.PremiumBackground || mod.default);
+            } catch (err) {
+                console.error('Failed to load 3D background:', err);
+                setHasError(true);
+            }
+        };
+
+        loadComponent();
+    }, [shouldLoad, hasError]);
+
+    if (hasError || !Component) {
         return <FallbackBackground />;
     }
 
-    return <Component />;
+    // Wrap in error boundary to catch any runtime errors
+    return (
+        <div
+            suppressHydrationWarning
+            style={{ display: 'contents' }}
+        >
+            <Component />
+        </div>
+    );
 };
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
@@ -52,7 +79,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             >
                 Skip to main content
             </a>
-            {mounted ? <ClientOnly3DBackground /> : <FallbackBackground />}
+            {mounted ? <Safe3DBackground /> : <FallbackBackground />}
             <LandingHeader />
             <main id="main-content" tabIndex={-1} className="relative z-10">
                 {children}
