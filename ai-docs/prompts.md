@@ -6,7 +6,7 @@
 
 ## API Change Prompt
 
-"Add a new endpoint in `src/app/api/<domain>/route.ts` following existing response envelope, auth helper usage, and request-id logging patterns. Keep SQL-safe and backward compatible."
+"Add a new endpoint in `src/app/api/<domain>/route.ts` following existing response envelope, auth helper usage, and request-id logging patterns. Use `src/server/validators/` for input validation and `src/server/repositories/` for data access. Keep SQL-safe and backward compatible."
 
 ## UI Refactor Prompt
 
@@ -23,3 +23,11 @@
 ## AI Docs Refresh Prompt
 
 "Compare `src/app/api/**/route.ts` and key architecture folders against `ai-docs/*`. Update only stale entries (domains, flows, file map) without changing project policy intent. Keep wording concise and operational."
+
+## Domain Module Creation Prompt
+
+"Create a new domain module under `src/domains/<domain>/` with types, validation (Zod), services, API handlers, and components. Follow the existing pattern from `src/domains/booking/`. Register exports in `src/domains/index.ts`."
+
+## Server Layer Addition Prompt
+
+"Add new server-side logic under `src/server/` following the existing pattern: controller in `controllers/`, service in `services/`, repository in `repositories/`, validator in `validators/`. Use Drizzle ORM for database access via `src/db/drizzle.ts`."

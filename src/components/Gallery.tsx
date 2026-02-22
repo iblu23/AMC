@@ -8,11 +8,7 @@ import { getPhotoEffect } from './PhotoEffects';
 import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySections';
 import SectionIntroBackground from './SectionIntroBackground';
 import { GlassPanel } from './shared/GlassPanel';
-
-function getPhotoUrl(url: string): string {
-    if (url.startsWith('http')) return url;
-    return url.startsWith('/') ? url : `/${url}`;
-}
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 function getBlurDataURL(seed: string): string {
     const encoded = encodeURIComponent(seed.slice(0, 64));
@@ -35,7 +31,7 @@ const GallerySectionBlock = memo(
 
         const visiblePhotos = expanded ? photos : photos.slice(0, 8);
 
-        const galleryUrls = useMemo(() => photos.map((p) => getPhotoUrl(p.url)), [photos]);
+        const galleryUrls = useMemo(() => photos.map((p) => resolveMediaUrl(p.url)), [photos]);
 
         return (
             <motion.div
@@ -98,7 +94,7 @@ const GallerySectionBlock = memo(
                                             className="h-full"
                                         >
                                             <PhotoEffect
-                                                src={getPhotoUrl(photo.url)}
+                                                src={resolveMediaUrl(photo.url)}
                                                 alt={photo.alt_text || photo.original_name}
                                                 index={i}
                                                 priority={index === 0 && i === 0}

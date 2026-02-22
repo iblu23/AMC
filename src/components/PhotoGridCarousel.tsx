@@ -3,6 +3,7 @@ import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { galleryImages as staticGalleryImages } from '../data/galleryImages';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -30,7 +31,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                 const allImages = list
                     .map((photo: { url?: string; image_url?: string }) => {
                         const url = photo.url ?? photo.image_url ?? '';
-                        return url.startsWith('/') || url.startsWith('http') ? url : `/${url}`;
+                        return resolveMediaUrl(url);
                     })
                     .filter(Boolean);
                 if (allImages.length > 0) {

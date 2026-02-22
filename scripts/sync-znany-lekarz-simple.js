@@ -38,94 +38,94 @@ if (!ADMIN_TOKEN) {
  */
 const scrapedReviews = [
     {
-        author: "Danuta",
-        content: "Przesympatyczna Pani konkretna rzeczowa profesjonalne podejście",
+        author: 'Danuta',
+        content: 'Przesympatyczna Pani konkretna rzeczowa profesjonalne podejście',
         rating: 5,
-        procedure_name: "Konsultacja z zakresu chirurgii plastycznej",
-        date: "16 lutego 2026",
-        external_id: "zl-danuta-2026-02-16",
-        source: "ZnanyLekarz"
+        procedure_name: 'Konsultacja z zakresu chirurgii plastycznej',
+        date: '16 lutego 2026',
+        external_id: 'zl-danuta-2026-02-16',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Izabela", 
-        content: "Miła profesjonalna obsługa duży zakres szczegółowych informacji oraz pomoc w dalszym przebiegu leczenia",
+        author: 'Izabela', 
+        content: 'Miła profesjonalna obsługa duży zakres szczegółowych informacji oraz pomoc w dalszym przebiegu leczenia',
         rating: 5,
-        procedure_name: "Konsultacja chirurgiczna",
-        date: "5 lutego 2026",
-        external_id: "zl-izabela-2026-02-05",
-        source: "ZnanyLekarz"
+        procedure_name: 'Konsultacja chirurgiczna',
+        date: '5 lutego 2026',
+        external_id: 'zl-izabela-2026-02-05',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Marzena",
-        content: "Konsultacja bardzo szczegółowa bez pośpiechu, wszystko dokładnie wyjaśnione przez Doktora Artura Śliwińskiego:) Efekt przerósł moje oczekiwania.... Na pewno wrócę do AMC",
+        author: 'Marzena',
+        content: 'Konsultacja bardzo szczegółowa bez pośpiechu, wszystko dokładnie wyjaśnione przez Doktora Artura Śliwińskiego:) Efekt przerósł moje oczekiwania.... Na pewno wrócę do AMC',
         rating: 5,
-        procedure_name: "Inny",
-        date: "31 stycznia 2026",
-        external_id: "zl-marzena-2026-01-31",
-        source: "ZnanyLekarz"
+        procedure_name: 'Inny',
+        date: '31 stycznia 2026',
+        external_id: 'zl-marzena-2026-01-31',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Paulina",
-        content: "Jestem niecale 2 tygodnie po redukcji piersi z liftem u dr.Krajewskiego i nie ma dnia zebym kazdego ranka nie zachwycala sie swoja plaska klatka piersiowa.To dopiero 2 tyg wiec jest obrzek i to nie jest docelowy rozmiar ale usmiech nie schodzi mi z ust.Operacja miala charakter zarowno estetyczny jak i zdrowotny bo od lat zmagam sie z bolami kregoslupa i nieprawidlowa postawa ciala \"garbieniem\".Opieka na najwyzszym poziomie od dnia przyjecia do wypisu.Doktor cudowny z poczuciem humoru a przede wszystkim pelen profesjonalizm,dokladnosc i precyzja.Chcialam jak najmniejsze ksztaltne piersi i mysle ze po zagojeniu wlasnie takie beda.Juz sa piekne i wygladaja jak z implantami a sa wymodelowane tylko z moich pozostalych tkanek.Dziekuje bardzo doktorze!!",
+        author: 'Paulina',
+        content: 'Jestem niecale 2 tygodnie po redukcji piersi z liftem u dr.Krajewskiego i nie ma dnia zebym kazdego ranka nie zachwycala sie swoja plaska klatka piersiowa.To dopiero 2 tyg wiec jest obrzek i to nie jest docelowy rozmiar ale usmiech nie schodzi mi z ust.Operacja miala charakter zarowno estetyczny jak i zdrowotny bo od lat zmagam sie z bolami kregoslupa i nieprawidlowa postawa ciala "garbieniem".Opieka na najwyzszym poziomie od dnia przyjecia do wypisu.Doktor cudowny z poczuciem humoru a przede wszystkim pelen profesjonalizm,dokladnosc i precyzja.Chcialam jak najmniejsze ksztaltne piersi i mysle ze po zagojeniu wlasnie takie beda.Juz sa piekne i wygladaja jak z implantami a sa wymodelowane tylko z moich pozostalych tkanek.Dziekuje bardzo doktorze!!',
         rating: 5,
-        procedure_name: "redukcja piersi",
-        date: "26 stycznia 2026",
-        external_id: "zl-paulina-2026-01-26",
-        source: "ZnanyLekarz"
+        procedure_name: 'redukcja piersi',
+        date: '26 stycznia 2026',
+        external_id: 'zl-paulina-2026-01-26',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Ania",
-        content: "Świetne i profesjonalne podejście do pacjenta. Bardzo miła atmosfera.",
+        author: 'Ania',
+        content: 'Świetne i profesjonalne podejście do pacjenta. Bardzo miła atmosfera.',
         rating: 5,
-        procedure_name: "implanty piersi",
-        date: "19 stycznia 2026",
-        external_id: "zl-ania-2026-01-19",
-        source: "ZnanyLekarz"
+        procedure_name: 'implanty piersi',
+        date: '19 stycznia 2026',
+        external_id: 'zl-ania-2026-01-19',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Ewelina",
-        content: "Doktor bardzo sympatyczny, skrupulatny, dobrze argumentuje swoje decyzje, przekonujący i nie naciąga na siłę",
+        author: 'Ewelina',
+        content: 'Doktor bardzo sympatyczny, skrupulatny, dobrze argumentuje swoje decyzje, przekonujący i nie naciąga na siłę',
         rating: 5,
-        procedure_name: "konsultacja z zakresu chirurgi plastycznej",
-        date: "15 grudnia 2025",
-        external_id: "zl-ewelina-2025-12-15",
-        source: "ZnanyLekarz"
+        procedure_name: 'konsultacja z zakresu chirurgi plastycznej',
+        date: '15 grudnia 2025',
+        external_id: 'zl-ewelina-2025-12-15',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Martyna",
-        content: "Korzystam z usług dr. Kai już od kilku lat. Zawsze jak dzieje się coś niepokojącego mogę liczyć na profesjonalne podejście oraz zaopiekowanie. Pani doktor szczerze odradza kiedy nie ma konieczności przeprowadzenia danego zabiegu, lub znajduje bardziej dopasowaną do mnie alternatywę dzięki czemu ufam jej w 100%",
+        author: 'Martyna',
+        content: 'Korzystam z usług dr. Kai już od kilku lat. Zawsze jak dzieje się coś niepokojącego mogę liczyć na profesjonalne podejście oraz zaopiekowanie. Pani doktor szczerze odradza kiedy nie ma konieczności przeprowadzenia danego zabiegu, lub znajduje bardziej dopasowaną do mnie alternatywę dzięki czemu ufam jej w 100%',
         rating: 5,
-        procedure_name: "Konsultacja z zakresu chirurgii plastycznej",
-        date: "27 listopada 2025",
-        external_id: "zl-martyna-2025-11-27",
-        source: "ZnanyLekarz"
+        procedure_name: 'Konsultacja z zakresu chirurgii plastycznej',
+        date: '27 listopada 2025',
+        external_id: 'zl-martyna-2025-11-27',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Justyna",
-        content: "Pani Doktor łączy pełen profesjonalizm z empatycznym podejściem do pacjenta, dzięki czemu zabieg przebiegł nie tylko bez żadnych komplikacji, ale również bez większego stresu. Bardzo dziękuję Pani Doktor za Pani pracę i opiekę! Polecam z całego serca.",
+        author: 'Justyna',
+        content: 'Pani Doktor łączy pełen profesjonalizm z empatycznym podejściem do pacjenta, dzięki czemu zabieg przebiegł nie tylko bez żadnych komplikacji, ale również bez większego stresu. Bardzo dziękuję Pani Doktor za Pani pracę i opiekę! Polecam z całego serca.',
         rating: 5,
-        procedure_name: "implanty piersi + lifting piersi",
-        date: "26 listopada 2025",
-        external_id: "zl-justyna-2025-11-26",
-        source: "ZnanyLekarz"
+        procedure_name: 'implanty piersi + lifting piersi',
+        date: '26 listopada 2025',
+        external_id: 'zl-justyna-2025-11-26',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Marta",
-        content: "Pełen profesjonalizm, wszystko wyszło przepięknie w komfortowych warunkach, w bardzo sympatycznej atmosferze. Spełniło się moje największe marzenie dzięki Panu doktorowi, któremu dziękuję z całego serca",
+        author: 'Marta',
+        content: 'Pełen profesjonalizm, wszystko wyszło przepięknie w komfortowych warunkach, w bardzo sympatycznej atmosferze. Spełniło się moje największe marzenie dzięki Panu doktorowi, któremu dziękuję z całego serca',
         rating: 5,
-        procedure_name: "operacja plastyczna brzucha",
-        date: "28 lipca 2025",
-        external_id: "zl-marta-2025-07-28",
-        source: "ZnanyLekarz"
+        procedure_name: 'operacja plastyczna brzucha',
+        date: '28 lipca 2025',
+        external_id: 'zl-marta-2025-07-28',
+        source: 'ZnanyLekarz'
     },
     {
-        author: "Anonymous",
-        content: "W sposób bardzo zaangażowany opowiedział mi o operacji, bez pośpiechu i zadufania. Wzbudza zaufanie. Do tego mega sympatyczny i fajny człowiek.",
+        author: 'Anonymous',
+        content: 'W sposób bardzo zaangażowany opowiedział mi o operacji, bez pośpiechu i zadufania. Wzbudza zaufanie. Do tego mega sympatyczny i fajny człowiek.',
         rating: 5,
-        procedure_name: "konsultacja z zakresu chirurgi plastycznej",
-        date: "8 lipca 2025",
-        external_id: "zl-anonymous-2025-07-08",
-        source: "ZnanyLekarz"
+        procedure_name: 'konsultacja z zakresu chirurgi plastycznej',
+        date: '8 lipca 2025',
+        external_id: 'zl-anonymous-2025-07-08',
+        source: 'ZnanyLekarz'
     }
 ];
 
@@ -147,8 +147,8 @@ function normalise(rawItems) {
 }
 
 async function main() {
-    console.log(`\n🔄  AMC ZnanyLekarz Review Sync (Simple Version)`);
-    console.log(`   Profile: https://www.znanylekarz.pl/placowki/amc-art-medical-center`);
+    console.log('\n🔄  AMC ZnanyLekarz Review Sync (Simple Version)');
+    console.log('   Profile: https://www.znanylekarz.pl/placowki/amc-art-medical-center');
     console.log(`   API:     ${API_URL}`);
     console.log(`   Mode:    ${dryRun ? 'DRY RUN' : 'LIVE'}\n`);
 
@@ -192,7 +192,7 @@ async function main() {
     }
 
     const { inserted, skipped, errors } = result.data;
-    console.log(`✅  Sync complete:`);
+    console.log('✅  Sync complete:');
     console.log(`   ✔ Inserted: ${inserted}`);
     console.log(`   ⏭ Skipped:  ${skipped} (duplicates)`);
     if (errors.length > 0) {

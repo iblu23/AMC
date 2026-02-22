@@ -7,6 +7,7 @@ import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import PhotoGridCarousel from './PhotoGridCarousel';
 import FacialSilhouette from './FacialSilhouette';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 const TeamPhotosCarousel = memo(() => {
     const { t } = useTranslation();
@@ -30,9 +31,6 @@ const TeamPhotosCarousel = memo(() => {
 
     if (loading || photos.length === 0) return null;
 
-    const getPhotoUrl = (url: string) =>
-        url.startsWith('/') || url.startsWith('http') ? url : `/${url}`;
-
     return (
         <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -51,7 +49,7 @@ const TeamPhotosCarousel = memo(() => {
                 <AnimatePresence mode="wait">
                     <motion.img
                         key={currentIndex}
-                        src={getPhotoUrl(photos[currentIndex].url)}
+                        src={resolveMediaUrl(photos[currentIndex].url)}
                         alt={photos[currentIndex].alt_text || t('home.team.altText')}
                         className="w-full h-full object-cover absolute inset-0"
                         initial={{ opacity: 0, scale: 1.05 }}

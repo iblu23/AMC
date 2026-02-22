@@ -1,8 +1,5 @@
 import { useState, useEffect } from 'react';
-import {
-    adminApi,
-    type Testimonial,
-} from '../../services/adminApi';
+import { adminApi, type Testimonial } from '../../services/adminApi';
 import {
     Plus,
     Edit2,
@@ -44,7 +41,9 @@ function StarRating({
                 >
                     <Star
                         size={18}
-                        className={star <= value ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}
+                        className={
+                            star <= value ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'
+                        }
                     />
                 </button>
             ))}
@@ -300,7 +299,7 @@ export default function TestimonialsManager() {
                         </p>
                     </div>
                     <div className="bg-white rounded-lg p-3 border border-blue-200 text-xs text-gray-500 font-mono">
-                        {`[{ 'author': 'Anna K.', 'content': 'Świetna klinika...', 'rating': 5, 'source': 'ZnanyLekarz', 'external_id': 'zl-12345', 'procedure_name': 'Botoks' }]`}
+                        {'[{ "author": "Anna K.", "content": "Świetna klinika...", "rating": 5, "source": "ZnanyLekarz", "external_id": "zl-12345", "procedure_name": "Botoks" }]'}
                     </div>
                     <textarea
                         value={syncJson}
@@ -382,13 +381,17 @@ export default function TestimonialsManager() {
                         <div
                             key={t.id}
                             className={`bg-white rounded-xl border p-5 transition-all ${
-                                t.is_visible ? 'border-gray-200' : 'border-dashed border-gray-300 opacity-60'
+                                t.is_visible
+                                    ? 'border-gray-200'
+                                    : 'border-dashed border-gray-300 opacity-60'
                             }`}
                         >
                             <div className="flex items-start justify-between gap-4">
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-3 flex-wrap mb-2">
-                                        <span className="font-semibold text-gray-900">{t.author}</span>
+                                        <span className="font-semibold text-gray-900">
+                                            {t.author}
+                                        </span>
                                         <StarRating value={t.rating} readonly />
                                         <span
                                             className={`text-xs px-2 py-0.5 rounded-full font-medium ${
@@ -415,7 +418,14 @@ export default function TestimonialsManager() {
                                         {t.review_date && (
                                             <span>
                                                 📅{' '}
-                                                {new Date(t.review_date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                                {new Date(t.review_date).toLocaleDateString(
+                                                    'pl-PL',
+                                                    {
+                                                        day: 'numeric',
+                                                        month: 'long',
+                                                        year: 'numeric',
+                                                    }
+                                                )}
                                             </span>
                                         )}
                                         {t.external_id && <span>ID: {t.external_id}</span>}

@@ -19,7 +19,7 @@
  */
 
 import { parseArgs } from 'node:util';
-import { Analytics } from "@vercel/analytics/next";
+import { Analytics } from '@vercel/analytics/next';
 
 const {
     values: { 'dry-run': dryRun, url: cliUrl },
@@ -345,7 +345,7 @@ function normalise(rawItems) {
 }
 
 async function main() {
-    console.log(`\n🔄  AMC ZnanyLekarz Review Sync`);
+    console.log('\n🔄  AMC ZnanyLekarz Review Sync');
     console.log(`   Profile: ${ZL_URL}`);
     console.log(`   API:     ${API_URL}`);
     console.log(`   Mode:    ${dryRun ? 'DRY RUN' : 'LIVE'}\n`);
@@ -395,7 +395,7 @@ async function main() {
     }
 
     const { inserted, skipped, errors } = result.data;
-    console.log(`✅  Sync complete:`);
+    console.log('✅  Sync complete:');
     console.log(`   ✔ Inserted: ${inserted}`);
     console.log(`   ⏭ Skipped:  ${skipped} (duplicates)`);
     if (errors.length > 0) {

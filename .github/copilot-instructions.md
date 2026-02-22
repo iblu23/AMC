@@ -1,4 +1,4 @@
-# AMC-VISION — Copilot / Agent Instructions
+# AMC-VISION - Copilot / Agent Instructions
 
 Branch: main
 
@@ -13,11 +13,12 @@ Never introduce new frameworks or architectural rewrites.
 This is a production luxury medical platform.
 
 Every change must be:
-• secure
-• fast
-• minimal
-• maintainable
-• backwards compatible
+
+- secure
+- fast
+- minimal
+- maintainable
+- backwards compatible
 
 Do not prototype or hack.
 
@@ -26,53 +27,60 @@ Do not prototype or hack.
 # STACK (DO NOT CHANGE)
 
 Frontend:
-• Next.js 15 App Router
-• TypeScript (strict)
-• TailwindCSS
+
+- Next.js 15 App Router
+- TypeScript (strict)
+- TailwindCSS
 
 Runtime:
-• React 19.x
+
+- React 19.x
 
 State:
-• @tanstack/react-query
-• zustand
-• Context
+
+- @tanstack/react-query
+- zustand
+- Context
 
 3D:
-• three + @react-three/fiber + drei
+
+- three + @react-three/fiber + drei
 
 Backend:
-• Next route handlers (App Router)
-• `src/server` controllers/services/repositories for domain logic
+
+- Next route handlers (App Router)
+- `src/server` controllers/services/repositories for domain logic
+- `src/domains` domain modules (auth, booking, payments, procedures)
 
 Database:
-• PostgreSQL via Neon + pg + Drizzle
-• Prefer existing data access patterns (`src/db/drizzle.ts`, `src/db/schema.ts`)
-• Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
 
-❌ NEVER use Prisma
-❌ NEVER add a second ORM
-❌ NEVER expand legacy Vite app
+- PostgreSQL via Neon + pg + Drizzle
+- Prefer existing data access patterns (`src/db/drizzle.ts`, `src/db/schema.ts`)
+- Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
+
+NEVER use Prisma
+NEVER add a second ORM
+NEVER expand legacy Vite app (deprecated and removed)
 
 ---
 
 # ARCHITECTURE RULES
 
 ALWAYS:
-• Use src/app (App Router)
-• Prefer Server Components by default
-• Use Client Components only when necessary
-• Keep components small and reusable
-• Follow existing patterns
+
+- Use src/app (App Router)
+- Prefer Server Components by default
+- Use Client Components only when necessary
+- Keep components small and reusable
+- Follow existing patterns
 
 NEVER:
-• add pages router
-• add new backend framework
-• reintroduce Vite code
-• duplicate business logic across server/client
 
-Legacy:
-src/pages and legacy/ are deprecated → do not modify/expand
+- add pages router
+- add new backend framework
+- duplicate business logic across server/client
+
+Note: `src/pages` and `legacy/` directories no longer exist - all code is App Router.
 
 ---
 
@@ -82,16 +90,18 @@ Source of truth:
 `src/db/schema.ts` + `drizzle.config.ts` + existing SQL migration scripts
 
 ALWAYS:
-• write idempotent SQL
-• guarded ALTERs
-• backward compatible migrations
-• keep Drizzle schema and SQL migrations aligned when both are touched
+
+- write idempotent SQL
+- guarded ALTERs
+- backward compatible migrations
+- keep Drizzle schema and SQL migrations aligned when both are touched
 
 NEVER:
-• Prisma
-• schema.prisma
-• introducing additional ORM layers
-• breaking schema changes without guards
+
+- Prisma
+- schema.prisma
+- introducing additional ORM layers
+- breaking schema changes without guards
 
 ---
 
@@ -101,18 +111,20 @@ Next APIs:
 src/app/api/\*\*/route.ts
 
 ALWAYS:
-• use `lib/withErrorHandling.ts` where the domain already follows that pattern
-• use `lib/logger.ts` / `src/lib/logger.ts` (existing module in that area)
-• propagate x-request-id
-• structured JSON logs
+
+- use `lib/withErrorHandling.ts` where the domain already follows that pattern
+- use `lib/logger.ts` / `src/lib/logger.ts` (existing module in that area)
+- propagate x-request-id
+- structured JSON logs
 
 Return:
 { success, data?, error? }
 
 Rules sync:
-• canonical source is this file (`.github/copilot-instructions.md`)
-• run `npm run rules:sync` to mirror externally
-• run `npm run rules:check` to detect drift
+
+- canonical source is this file (`.github/copilot-instructions.md`)
+- run `npm run rules:sync` to mirror externally
+- run `npm run rules:check` to detect drift
 
 ---
 
@@ -121,19 +133,21 @@ Rules sync:
 Assume hostile input.
 
 ALWAYS:
-• validate inputs
-• sanitize outputs
-• redact PII in logs
-• preserve security headers
-• enforce least privilege
-• protect cookies
-• avoid leaking secrets
-• follow GDPR/PII rules
+
+- validate inputs
+- sanitize outputs
+- redact PII in logs
+- preserve security headers
+- enforce least privilege
+- protect cookies
+- avoid leaking secrets
+- follow GDPR/PII rules
 
 NEVER:
-• log sensitive data
-• expose stack traces
-• weaken middleware
+
+- log sensitive data
+- expose stack traces
+- weaken middleware
 
 Files:
 middleware.ts
@@ -147,19 +161,22 @@ Must remain intact.
 # PERFORMANCE RULES
 
 Target:
-• Lighthouse ≥ 90
-• load < 2s
+
+- Lighthouse >= 90
+- load < 2s
 
 ALWAYS:
-• prefer SSR/Server Components
-• minimize client JS
-• lazy load heavy components
-• optimize images/fonts
-• avoid heavy deps
-• use caching
+
+- prefer SSR/Server Components
+- minimize client JS
+- lazy load heavy components
+- optimize images/fonts
+- avoid heavy deps
+- use caching
 
 NEVER:
-• ship large client bundles unnecessarily
+
+- ship large client bundles unnecessarily
 
 ---
 
@@ -172,12 +189,14 @@ Locales ONLY:
 pl, en, de
 
 ALWAYS:
-• follow src/app/i18n/request.ts
-• follow src/app/i18n/routing.ts
-• keep translations consistent
+
+- follow src/app/i18n/request.ts
+- follow src/app/i18n/routing.ts
+- keep translations consistent
 
 NEVER:
-• hardcode strings
+
+- hardcode strings
 
 ---
 
@@ -187,18 +206,20 @@ Source:
 src/data/themePresets.ts
 
 ALWAYS:
-• Safari-safe rgba(var(--token-rgb), alpha)
-• bump THEME_STORAGE_VERSION when schema changes
+
+- Safari-safe rgba(var(--token-rgb), alpha)
+- bump THEME_STORAGE_VERSION when schema changes
 
 ---
 
 # FILE CONVENTIONS
 
-Components → PascalCase  
-Hooks → use\*  
-API routes → src/app/api/\*\*/route.ts  
-Server domain logic → src/server/controllers + services + repositories  
-Providers → src/app/providers/index.tsx
+Components -> PascalCase
+Hooks -> use\*
+API routes -> src/app/api/\*\*/route.ts
+Server domain logic -> src/server/controllers + services + repositories
+Domain modules -> src/domains/{domain}/types + validation + services + api + components
+Providers -> src/app/providers/index.tsx
 
 Follow existing structure exactly.
 
@@ -212,7 +233,7 @@ npm run typecheck
 npm run lint
 npm run build
 
-If any fail → fix before returning.
+If any fail -> fix before returning.
 
 Scope lint/tests to changed files first.
 
@@ -221,9 +242,9 @@ Scope lint/tests to changed files first.
 # CHANGE STRATEGY
 
 Prefer:
-small edits > rewrites  
-existing patterns > new abstractions  
-server components > client  
+small edits > rewrites
+existing patterns > new abstractions
+server components > client
 SQL > ORM
 
 If unsure:
@@ -249,11 +270,11 @@ src/db/schema.ts
 
 When generating code:
 
-• match existing style
-• be minimal
-• be production-ready
-• avoid comments unless helpful
-• no console.logs
-• no TODOs
+- match existing style
+- be minimal
+- be production-ready
+- avoid comments unless helpful
+- no console.logs
+- no TODOs
 
 Act like a principal engineer, not a prototype generator.

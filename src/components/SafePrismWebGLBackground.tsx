@@ -2,7 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
-import { WebGLErrorBoundary, detectWebGLSupport } from '@/components/WebGLErrorBoundary';
+import { WebGLErrorBoundary } from '@/components/WebGLErrorBoundary';
+import { detectWebGLSupport } from '@/utils/webgl';
 
 const PrismWebGLBackground = dynamic(() => import('@/components/PrismWebGLBackground'), {
     ssr: false,

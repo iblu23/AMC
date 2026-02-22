@@ -29,8 +29,9 @@ ALWAYS read these `ai-docs/*` files first (in this order when present):
 
 - Runtime: Next.js 15 App Router + React 19 + TypeScript strict
 - i18n: `next-intl` with locales `pl`, `en`, `de` and `localePrefix: 'always'`
-- Data layer: PostgreSQL via `pg` and Drizzle (`src/db/*`, `drizzle.config.ts`)
+- Data layer: PostgreSQL via Drizzle ORM (`src/db/*`, `drizzle.config.ts`)
 - API: Next route handlers in `src/app/api/**/route.ts`, with domain logic in `src/server/**`
+- Domain modules: `src/domains/**` for encapsulated business logic (auth, booking, payments, procedures)
 
 ## Rules Source of Truth
 

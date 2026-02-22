@@ -20,6 +20,11 @@ interface StaffModalProps {
     onClose: () => void;
 }
 
+interface DescPhoto {
+    order_index: number;
+    url: string;
+}
+
 export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
@@ -36,9 +41,9 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                 const data = await response.json();
 
                 if (data.success && data.data?.descPhotos) {
-                    const imageUrls = data.data.descPhotos
-                        .sort((a: any, b: any) => a.order_index - b.order_index)
-                        .map((photo: any) => photo.url);
+                    const imageUrls = (data.data.descPhotos as DescPhoto[])
+                        .sort((a, b) => a.order_index - b.order_index)
+                        .map((photo) => photo.url);
                     setRotatingImages(imageUrls);
                 }
             } catch (error) {

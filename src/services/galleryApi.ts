@@ -1,13 +1,9 @@
 import { adminApi, type GalleryImage } from './adminApi';
+import { resolveMediaUrl } from '../utils/mediaUrl';
 
 // Helper function to construct full image URLs
 export const getImageUrl = (url: string): string => {
-    // If URL is already absolute, return as-is
-    if (url.startsWith('http')) {
-        return url;
-    }
-    // Return relative URL - Vite proxy will forward to backend
-    return url.startsWith('/') ? url : `/${url}`;
+    return resolveMediaUrl(url);
 };
 
 // Re-export GalleryImage from the single source of truth

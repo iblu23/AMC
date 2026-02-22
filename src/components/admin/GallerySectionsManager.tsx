@@ -1,14 +1,22 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../../services/adminApi';
-import { Upload, Trash2, ChevronDown, ChevronUp, GripVertical, Image as ImageIcon, CheckSquare, Square, XCircle } from 'lucide-react';
+import {
+    Upload,
+    Trash2,
+    ChevronDown,
+    ChevronUp,
+    GripVertical,
+    Image as ImageIcon,
+    CheckSquare,
+    Square,
+    XCircle,
+} from 'lucide-react';
 import SectionBackgroundsManager from './SectionBackgroundsManager';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 function getPhotoUrl(url: string): string {
-    if (url.startsWith('http')) return url;
-    // For gallery-sections uploads, construct URL relative to server
-    if (url.startsWith('/')) return url;
-    return `/${url}`;
+    return resolveMediaUrl(url);
 }
 
 interface SectionEditorProps {
@@ -21,7 +29,10 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [expanded, setExpanded] = useState(false);
-    const [sectionStatus, setSectionStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [sectionStatus, setSectionStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
     const [selectMode, setSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [deleting, setDeleting] = useState(false);
@@ -75,7 +86,11 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         try {
             await adminApi.deleteSectionPhoto(section.section_key, photoId);
             setPhotos((prev) => prev.filter((p) => p.id !== photoId));
-            setSelectedIds((prev) => { const next = new Set(prev); next.delete(photoId); return next; });
+            setSelectedIds((prev) => {
+                const next = new Set(prev);
+                next.delete(photoId);
+                return next;
+            });
             onRefresh();
             setSectionStatus({ type: 'success', message: 'Zdjęcie usunięte' });
             setTimeout(() => setSectionStatus(null), 4000);
@@ -117,7 +132,11 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             }
         }
 
-        setPhotos((prev) => prev.filter((p) => !selectedIds.has(p.id) || failedCount > 0 ? !selectedIds.has(p.id) || false : true));
+        setPhotos((prev) =>
+            prev.filter((p) =>
+                !selectedIds.has(p.id) || failedCount > 0 ? !selectedIds.has(p.id) || false : true
+            )
+        );
         await loadPhotos();
         setSelectedIds(new Set());
         setSelectMode(false);
@@ -127,7 +146,10 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         if (failedCount === 0) {
             setSectionStatus({ type: 'success', message: `Usunięto ${deletedCount} zdjęć` });
         } else {
-            setSectionStatus({ type: 'error', message: `Usunięto ${deletedCount}, nie udało się: ${failedCount}` });
+            setSectionStatus({
+                type: 'error',
+                message: `Usunięto ${deletedCount}, nie udało się: ${failedCount}`,
+            });
         }
         setTimeout(() => setSectionStatus(null), 4000);
     };
@@ -243,7 +265,9 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                                     className="flex items-center gap-1.5 px-4 py-2 text-sm bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors disabled:opacity-50"
                                 >
                                     <Trash2 size={14} />
-                                    {deleting ? 'Usuwanie...' : `Usuń zaznaczone (${selectedIds.size})`}
+                                    {deleting
+                                        ? 'Usuwanie...'
+                                        : `Usuń zaznaczone (${selectedIds.size})`}
                                 </button>
                                 <button
                                     onClick={exitSelectMode}
@@ -259,11 +283,13 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
 
                     {/* Status feedback */}
                     {sectionStatus && (
-                        <div className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${
-                            sectionStatus.type === 'success'
-                                ? 'bg-green-50 text-green-700 border border-green-200'
-                                : 'bg-red-50 text-red-700 border border-red-200'
-                        }`}>
+                        <div
+                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm ${
+                                sectionStatus.type === 'success'
+                                    ? 'bg-green-50 text-green-700 border border-green-200'
+                                    : 'bg-red-50 text-red-700 border border-red-200'
+                            }`}
+                        >
                             {sectionStatus.message}
                         </div>
                     )}
@@ -300,9 +326,15 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                                     {selectMode && (
                                         <div className="absolute top-2 right-2 z-10">
                                             {selectedIds.has(photo.id) ? (
-                                                <CheckSquare size={22} className="text-red-600 drop-shadow-md" />
+                                                <CheckSquare
+                                                    size={22}
+                                                    className="text-red-600 drop-shadow-md"
+                                                />
                                             ) : (
-                                                <Square size={22} className="text-white drop-shadow-md" />
+                                                <Square
+                                                    size={22}
+                                                    className="text-white drop-shadow-md"
+                                                />
                                             )}
                                         </div>
                                     )}
@@ -355,7 +387,10 @@ export default function GallerySectionsManager() {
     const [creating, setCreating] = useState(false);
     const [newSection, setNewSection] = useState({ section_key: '', title: '', description: '' });
     const [createError, setCreateError] = useState('');
-    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
 
     const loadSections = async () => {
         try {
@@ -423,7 +458,8 @@ export default function GallerySectionsManager() {
                 <div>
                     <h2 className="text-2xl font-bold text-gray-900">Zarządzanie Galeriami</h2>
                     <p className="text-gray-500 mt-1">
-                        Zarządzaj zdjęciami zespołu na stronie głównej i w galerii, oraz pozostałe sekcje
+                        Zarządzaj zdjęciami zespołu na stronie głównej i w galerii, oraz pozostałe
+                        sekcje
                     </p>
                 </div>
                 <button
@@ -437,7 +473,9 @@ export default function GallerySectionsManager() {
             {/* Create Section Form */}
             {showCreateForm && (
                 <div className="bg-white rounded-xl shadow-sm border border-purple-200 p-5">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Nowa sekcja galerii</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                        Nowa sekcja galerii
+                    </h3>
                     {createError && (
                         <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
                             {createError}
@@ -452,12 +490,19 @@ export default function GallerySectionsManager() {
                                 <input
                                     type="text"
                                     value={newSection.section_key}
-                                    onChange={(e) => setNewSection({ ...newSection, section_key: e.target.value })}
+                                    onChange={(e) =>
+                                        setNewSection({
+                                            ...newSection,
+                                            section_key: e.target.value,
+                                        })
+                                    }
                                     placeholder="np. wnetrza_kliniki"
                                     required
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
                                 />
-                                <p className="mt-1 text-xs text-gray-400">Tylko małe litery, cyfry i podkreślenia</p>
+                                <p className="mt-1 text-xs text-gray-400">
+                                    Tylko małe litery, cyfry i podkreślenia
+                                </p>
                             </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -466,7 +511,9 @@ export default function GallerySectionsManager() {
                                 <input
                                     type="text"
                                     value={newSection.title}
-                                    onChange={(e) => setNewSection({ ...newSection, title: e.target.value })}
+                                    onChange={(e) =>
+                                        setNewSection({ ...newSection, title: e.target.value })
+                                    }
                                     placeholder="np. Wnętrza Kliniki"
                                     required
                                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
@@ -480,7 +527,9 @@ export default function GallerySectionsManager() {
                             <input
                                 type="text"
                                 value={newSection.description}
-                                onChange={(e) => setNewSection({ ...newSection, description: e.target.value })}
+                                onChange={(e) =>
+                                    setNewSection({ ...newSection, description: e.target.value })
+                                }
                                 placeholder="Krótki opis sekcji"
                                 className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm"
                             />
@@ -502,56 +551,67 @@ export default function GallerySectionsManager() {
             {/* Page-Specific Gallery Sections */}
             <div className="space-y-6">
                 <div className="border-b pb-2">
-                    <h3 className="text-lg font-semibold text-gray-900">Galerie przypisane do stron</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">
+                        Galerie przypisane do stron
+                    </h3>
                     <p className="text-sm text-gray-500 mt-1">
                         Zdjęcia wyświetlane na konkretnych stronach serwisu
                     </p>
                 </div>
 
                 {/* Home Page Team Section */}
-                {sections.filter(s => s.section_key === 'home_team').map((section) => (
-                    <div key={section.section_key} className="space-y-4">
-                        <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
-                            <h3 className="text-lg font-semibold text-purple-900 mb-1">
-                                Zdjęcia Zespołu na Stronie Głównej
-                            </h3>
-                            <p className="text-sm text-purple-700">
-                                Te zdjęcia wyświetlają się w karuzeli na stronie głównej (sekcja &quot;Nasz Zespół&quot;)
-                            </p>
+                {sections
+                    .filter((s) => s.section_key === 'home_team')
+                    .map((section) => (
+                        <div key={section.section_key} className="space-y-4">
+                            <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                                <h3 className="text-lg font-semibold text-purple-900 mb-1">
+                                    Zdjęcia Zespołu na Stronie Głównej
+                                </h3>
+                                <p className="text-sm text-purple-700">
+                                    Te zdjęcia wyświetlają się w karuzeli na stronie głównej (sekcja
+                                    &quot;Nasz Zespół&quot;)
+                                </p>
+                            </div>
+                            <SectionEditor section={section} onRefresh={loadSections} />
                         </div>
-                        <SectionEditor section={section} onRefresh={loadSections} />
-                    </div>
-                ))}
+                    ))}
 
                 {/* Home Page Featured Gallery */}
-                {sections.filter(s => s.section_key === 'home_featured').map((section) => (
-                    <div key={section.section_key} className="space-y-4">
-                        <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
-                            <h3 className="text-lg font-semibold text-indigo-900 mb-1">
-                                Wyróżniona Galeria — Strona Główna
-                            </h3>
-                            <p className="text-sm text-indigo-700">
-                                Interaktywna galeria zdjęć wyświetlana obok sekcji &quot;O nas&quot; na stronie głównej
-                            </p>
+                {sections
+                    .filter((s) => s.section_key === 'home_featured')
+                    .map((section) => (
+                        <div key={section.section_key} className="space-y-4">
+                            <div className="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+                                <h3 className="text-lg font-semibold text-indigo-900 mb-1">
+                                    Wyróżniona Galeria — Strona Główna
+                                </h3>
+                                <p className="text-sm text-indigo-700">
+                                    Interaktywna galeria zdjęć wyświetlana obok sekcji &quot;O
+                                    nas&quot; na stronie głównej
+                                </p>
+                            </div>
+                            <SectionEditor section={section} onRefresh={loadSections} />
                         </div>
-                        <SectionEditor section={section} onRefresh={loadSections} />
-                    </div>
-                ))}
+                    ))}
 
                 {/* Our Center Gallery */}
-                {sections.filter(s => s.section_key === 'our_center').map((section) => (
-                    <div key={section.section_key} className="space-y-4">
-                        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
-                            <h3 className="text-lg font-semibold text-emerald-900 mb-1">
-                                Galeria — Nasze Centrum
-                            </h3>
-                            <p className="text-sm text-emerald-700">
-                                Zdjęcia prezentowane na stronie &quot;Nasze Centrum&quot; w sekcji technologii
-                            </p>
+                {sections
+                    .filter((s) => s.section_key === 'our_center')
+                    .map((section) => (
+                        <div key={section.section_key} className="space-y-4">
+                            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+                                <h3 className="text-lg font-semibold text-emerald-900 mb-1">
+                                    Galeria — Nasze Centrum
+                                </h3>
+                                <p className="text-sm text-emerald-700">
+                                    Zdjęcia prezentowane na stronie &quot;Nasze Centrum&quot; w
+                                    sekcji technologii
+                                </p>
+                            </div>
+                            <SectionEditor section={section} onRefresh={loadSections} />
                         </div>
-                        <SectionEditor section={section} onRefresh={loadSections} />
-                    </div>
-                ))}
+                    ))}
             </div>
 
             {/* Gallery Page Sections */}
@@ -563,13 +623,20 @@ export default function GallerySectionsManager() {
                     </p>
                 </div>
                 <div className="space-y-4">
-                    {sections.filter(s => !['home_team', 'home_featured', 'our_center'].includes(s.section_key)).map((section) => (
-                        <SectionEditor
-                            key={section.section_key}
-                            section={section}
-                            onRefresh={loadSections}
-                        />
-                    ))}
+                    {sections
+                        .filter(
+                            (s) =>
+                                !['home_team', 'home_featured', 'our_center'].includes(
+                                    s.section_key
+                                )
+                        )
+                        .map((section) => (
+                            <SectionEditor
+                                key={section.section_key}
+                                section={section}
+                                onRefresh={loadSections}
+                            />
+                        ))}
                 </div>
             </div>
 

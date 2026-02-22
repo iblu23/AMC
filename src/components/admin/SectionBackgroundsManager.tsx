@@ -1,23 +1,35 @@
 import { useState, useEffect, useRef } from 'react';
 import { adminApi, type SectionBackground } from '../../services/adminApi';
 import { Upload, Trash2, Image as ImageIcon } from 'lucide-react';
+import { resolveMediaUrl } from '../../utils/mediaUrl';
 
 const PAGE_KEYS = [
     { key: 'contact', label: 'Kontakt', description: 'Tło sekcji intro na stronie kontaktowej' },
     { key: 'gallery', label: 'Galeria', description: 'Tło sekcji intro na stronie galerii' },
     { key: 'booking', label: 'Rezerwacja', description: 'Tło sekcji intro na stronie rezerwacji' },
-    { key: 'consultation', label: 'Konsultacja', description: 'Tło sekcji intro na stronie konsultacji' },
-    { key: 'for-patients', label: 'Dla Pacjentów', description: 'Tło sekcji intro na stronie dla pacjentów' },
+    {
+        key: 'consultation',
+        label: 'Konsultacja',
+        description: 'Tło sekcji intro na stronie konsultacji',
+    },
+    {
+        key: 'for-patients',
+        label: 'Dla Pacjentów',
+        description: 'Tło sekcji intro na stronie dla pacjentów',
+    },
     { key: 'news', label: 'Aktualności', description: 'Tło sekcji intro na stronie aktualności' },
-    { key: 'our-center', label: 'Nasze Centrum', description: 'Tło sekcji intro na stronie naszego centrum' },
+    {
+        key: 'our-center',
+        label: 'Nasze Centrum',
+        description: 'Tło sekcji intro na stronie naszego centrum',
+    },
     { key: 'price-list', label: 'Cennik', description: 'Tło sekcji intro na stronie cennika' },
     { key: 'procedures', label: 'Zabiegi', description: 'Tło sekcji intro na stronie zabiegów' },
     { key: 'staff', label: 'Zespół', description: 'Tło sekcji intro na stronie zespołu' },
 ];
 
 function getBackgroundUrl(url: string): string {
-    if (url.startsWith('http')) return url;
-    return url.startsWith('/') ? url : `/${url}`;
+    return resolveMediaUrl(url);
 }
 
 interface BackgroundCardProps {
@@ -28,7 +40,13 @@ interface BackgroundCardProps {
     onRefresh: () => void;
 }
 
-function BackgroundCard({ pageKey, label, description, background, onRefresh }: BackgroundCardProps) {
+function BackgroundCard({
+    pageKey,
+    label,
+    description,
+    background,
+    onRefresh,
+}: BackgroundCardProps) {
     const [uploading, setUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -87,7 +105,8 @@ function BackgroundCard({ pageKey, label, description, background, onRefresh }: 
                     <p className="text-xs text-gray-500 mt-0.5">{description}</p>
                     {background && (
                         <p className="text-xs text-gray-400 mt-1 truncate">
-                            {background.original_name} · {Math.round((background.size || 0) / 1024)} KB
+                            {background.original_name} · {Math.round((background.size || 0) / 1024)}{' '}
+                            KB
                         </p>
                     )}
                 </div>
@@ -147,7 +166,7 @@ export default function SectionBackgroundsManager() {
     }, []);
 
     const getBackground = (pageKey: string): SectionBackground | null => {
-        return backgrounds.find(b => b.page_key === pageKey) || null;
+        return backgrounds.find((b) => b.page_key === pageKey) || null;
     };
 
     if (loading) {
@@ -165,7 +184,8 @@ export default function SectionBackgroundsManager() {
                     Zdjęcia Tła Sekcji Intro
                 </h3>
                 <p className="text-sm text-indigo-700">
-                    Zarządzaj zdjęciami tła wyświetlanymi za nagłówkiem na każdej podstronie (oprócz strony głównej)
+                    Zarządzaj zdjęciami tła wyświetlanymi za nagłówkiem na każdej podstronie (oprócz
+                    strony głównej)
                 </p>
             </div>
 

@@ -118,9 +118,10 @@ export function useHardwareCapabilities(): HardwareCapabilities {
 
     const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 2 : 2;
     const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-    const deviceMemoryGB = typeof navigator !== 'undefined'
-        ? (navigator as any).deviceMemory || 4
-        : 4;
+    const deviceMemoryGB =
+        typeof navigator !== 'undefined'
+            ? (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 4
+            : 4;
     const webGL2 = useMemo(() => detectWebGL2(), []);
     const webGPU = useMemo(() => detectWebGPU(), []);
 
@@ -129,7 +130,9 @@ export function useHardwareCapabilities(): HardwareCapabilities {
         estimateRefreshRate().then((hz) => {
             if (!cancelled) setRefreshRate(hz);
         });
-        return () => { cancelled = true; };
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     return useMemo(() => {

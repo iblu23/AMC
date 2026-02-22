@@ -202,11 +202,12 @@ export async function transaction<T>(callback: (tx: TransactionClient) => Promis
  */
 export async function batchInsert<T extends keyof typeof schema>(
     table: (typeof schema)[T],
-    values: any[]
+    values: Record<string, unknown>[]
 ): Promise<void> {
     if (values.length === 0) return;
 
     // Drizzle automatically batches inserts efficiently
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await db.insert(table as any).values(values);
 }
 
@@ -215,17 +216,16 @@ export async function batchInsert<T extends keyof typeof schema>(
  */
 export async function upsert<T extends keyof typeof schema>(
     table: (typeof schema)[T],
-    values: any,
-    conflictTarget: any,
-    updateSet: any
+    values: Record<string, unknown>,
+    conflictTarget: unknown,
+    updateSet: Record<string, unknown>
 ): Promise<void> {
-    await db
-        .insert(table as any)
-        .values(values)
-        .onConflictDoUpdate({
-            target: conflictTarget,
-            set: updateSet,
-        });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tableAsAny = table as any;
+    await db.insert(tableAsAny).values(values).onConflictDoUpdate({
+        target: conflictTarget,
+        set: updateSet,
+    });
 }
 
 /**
@@ -235,8 +235,10 @@ export async function softDelete<T extends keyof typeof schema>(
     table: (typeof schema)[T],
     id: number
 ): Promise<void> {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const tableAsAny = table as any;
     await db
-        .update(table as any)
+        .update(tableAsAny)
         .set({ is_active: 0, updated_at: new Date() })
-        .where(eq((table as any).id, id));
+        .where(eq(tableAsAny.id, id));
 }

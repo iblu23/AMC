@@ -3,7 +3,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackgroundFallback';
-import { WebGLErrorBoundary, detectWebGLSupport } from '@/components/WebGLErrorBoundary';
+import { WebGLErrorBoundary } from '@/components/WebGLErrorBoundary';
+import { detectWebGLSupport } from '@/utils/webgl';
 
 /**
  * next/dynamic with ssr:false — the canonical Next.js 15 way to load

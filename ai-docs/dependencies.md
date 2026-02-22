@@ -2,36 +2,47 @@
 
 ### Core Runtime
 
-- `next` (App Router v15), `react` (v19), `react-dom`, `typescript`
-- `next-intl` for i18n and locale routing
-- `@tanstack/react-query` and `zustand` for data/state sync
+- `next` v15.5.4 (App Router)
+- `react` v19.2.4, `react-dom` v19.2.4
+- `typescript` v5.9.3 (strict mode)
+- `next-intl` v4.8.3 for i18n and locale routing
+- `@tanstack/react-query` v5.90.20 and `zustand` v5.0.11 for data/state sync
 
 ### UI / Interaction
 
-- `tailwindcss`, `framer-motion`, `lucide-react`
-- 3D stack: `three`, `@react-three/fiber`, `@react-three/drei`
-- image tooling: `sharp`
+- `tailwindcss` v3.4.19, `framer-motion` v12.29.2, `lucide-react` v0.574.0
+- 3D stack: `three` v0.170.0, `@react-three/fiber` v10.0.0-alpha.2, `@react-three/drei` v10.7.7
+- Image tooling: `sharp` v0.34.5
+- Drag and drop: `@dnd-kit/core` v6.3.1, `@dnd-kit/sortable` v10.0.0, `@dnd-kit/utilities` v3.2.2
+- Color utilities: `colord` v2.9.3, `oklch` v0.0.2
+- Sanitization: `dompurify` v3.3.1
+- Captcha: `@hcaptcha/react-hcaptcha` v1.10.1
 
 ### Backend / Infra
 
-- PostgreSQL: `pg` + `@neondatabase/serverless`
-- Data access/query builder: `drizzle-orm` + `drizzle-kit`
-- Auth/validation: `jsonwebtoken`, `bcryptjs`, `zod`, `ajv`
-- Payments & email: `stripe`, `@stripe/stripe-js`, `@stripe/react-stripe-js`, `nodemailer`
-- Cloud & storage: `@aws-sdk/client-s3`, `@aws-sdk/lib-storage`
+- PostgreSQL: `pg` v8.18.0 + `@neondatabase/serverless` v1.0.2
+- Data access/query builder: `drizzle-orm` v0.45.1 + `drizzle-kit` v0.31.9
+- Auth/validation: `jsonwebtoken` v9.0.2, `bcryptjs` v3.0.3, `zod` v4.3.6, `ajv` v8.18.0
+- Payments & email: `stripe` v16.12.0, `@stripe/stripe-js` v4.5.0, `@stripe/react-stripe-js` v2.8.0, `nodemailer` v8.0.1
+- Cloud & storage: `@aws-sdk/client-s3` v3.992.0, `@aws-sdk/lib-storage` v3.992.0
+- WebSocket: `ws` v8.19.0
 
 ### Observability / Telemetry
 
-- `@sentry/react`, `@vercel/analytics`, `@vercel/speed-insights`
+- `@sentry/react` v10.38.0
+- `@vercel/analytics` v1.6.1, `@vercel/speed-insights` v1.1.0
 - OpenTelemetry instrumentation present (`@opentelemetry/*` packages)
 
 ### Dev & Tooling
 
-- Testing: `vitest`, `@playwright/test`, `@testing-library/*`
-- Storybook + Vite & build tools: `storybook`, `vite`, `rollup-plugin-visualizer`
-- Lint/format: `eslint`, `prettier`, `@typescript-eslint/*`
+- Testing: `vitest` v4.0.18, `@playwright/test` v1.58.2, `@testing-library/react` v16.3.2, `@testing-library/jest-dom` v6.9.1
+- Storybook: `storybook` v10.2.3, `@storybook/react` v10.2.3, `@storybook/react-vite` v10.2.3
+- Lint/format: `eslint` v9.39.2, `prettier` v3.4.2, `@typescript-eslint/*` v8.54.0
+- Build: `vite` v7.3.1, `terser` v5.46.0, `lightningcss` v1.31.1
+- Bundle analysis: `@next/bundle-analyzer` v16.1.6, `rollup-plugin-visualizer` v6.0.5
 
 ### Notes / Watchlist
 
-- Heavy runtime deps: 3D stack, OpenTelemetry, AWS SDK — keep lazy-loading and code-splitting in mind.
+- Heavy runtime deps: 3D stack, OpenTelemetry, AWS SDK - keep lazy-loading and code-splitting in mind.
 - Dev tooling includes Storybook and Playwright which increase CI surface; scope jobs to changed files where possible.
+- React 19 is the current runtime version; ensure all UI libraries are compatible.

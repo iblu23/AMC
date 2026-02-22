@@ -2,32 +2,176 @@
 
 ## Pattern
 
-- All Next APIs live in `src/app/api/**/route.ts`.
+- All Next APIs live in `src/app/api/**/route.ts` (94 endpoints total).
 - Domain-heavy handlers commonly delegate to `src/server/controllers/*`.
 - Most handlers expose `{ success, data?, error? }` envelopes.
 
 ## Main Domains
 
-- `route.ts` — root API probe/metadata endpoint.
-- `auth/*` — login/register/me/password.
-- `bookings/*` — CRUD + status + slots + consultation + bulk delete.
-- `staff/*` — CRUD + availability + calendar + ordering.
-- `availability/*` — global availability lookup endpoints.
-- `procedures/*` — CRUD + categories + steps + pricing + featured + assignment.
-- `procedure-categories/*` — procedure category CRUD endpoints.
-- `news/*`, `testimonials/*`, `services/*`, `specialties/*` — content domains + ordering.
-- `patients/*` — patient records, communications, booking links.
-- `chatbot/*` and `ai/*` — assistant and AI form-fill flows.
-- `images/*`, `gallery-sections/*`, `section-backgrounds/*` — media/content assets.
-- `profiles-media/*` — media links by entity type/id.
-- `translations/*` — translation config, batch, and auto-translate flows.
-- `settings/*` — admin system settings (currently fonts + reset).
-- `dashboard/*` — admin dashboard stats/revenue endpoints.
-- `contact/*` — contact form/lead ingestion endpoint.
-- `data/*` and `optimize-image/*` — utility data/image optimization APIs.
-- `payments/*` — payment intent, confirmation, refund.
+### Root
+
+- `route.ts` - root API probe/metadata endpoint.
+
+### Auth (`auth/*`)
+
+- `auth/login` - user login.
+- `auth/register` - user registration.
+- `auth/me` - current user info.
+- `auth/password` - password management.
+
+### Bookings (`bookings/*`)
+
+- `bookings/` - CRUD operations.
+- `bookings/[id]` - single booking operations.
+- `bookings/[id]/status` - booking status updates.
+- `bookings/available-slots` - available time slots.
+- `bookings/consultation` - consultation bookings.
+- `bookings/bulk-delete` - bulk delete operations.
+
+### Staff (`staff/*`)
+
+- `staff/` - CRUD operations.
+- `staff/[id]` - single staff operations.
+- `staff/[id]/calendar` - calendar data.
+- `staff/[id]/calendar-availability` - calendar availability.
+- `staff/[id]/available-slots` - available time slots.
+- `staff/[id]/available-dates` - available dates.
+- `staff/[id]/consultation-status` - consultation status.
+- `staff/[id]/blocked-times` - blocked time management.
+- `staff/available` - available staff list.
+- `staff/available-at` - staff availability at specific time.
+- `staff/reorder` - staff ordering.
+
+### Procedures (`procedures/*`)
+
+- `procedures/` - CRUD operations.
+- `procedures/[slugOrId]` - single procedure operations.
+- `procedures/[slugOrId]/steps` - procedure steps management.
+- `procedures/[slugOrId]/assign-staff` - staff assignment.
+- `procedures/[slugOrId]/price-history` - price history.
+- `procedures/categories` - procedure categories.
+- `procedures/featured` - featured procedures.
+- `procedures/bulk` - bulk operations.
+- `procedures/bulk-price-update` - bulk price updates.
+- `procedures/price-list` - price list.
+
+### Procedure Categories (`procedure-categories/*`)
+
+- `procedure-categories/` - CRUD operations.
+- `procedure-categories/[id]` - single category operations.
+
+### Payments (`payments/*`)
+
+- `payments/[booking_id]` - payment for booking.
+- `payments/confirm` - payment confirmation.
+- `payments/create-intent` - create payment intent.
+- `payments/refund` - refund operations.
+
+### Patients (`patients/*`)
+
+- `patients/` - CRUD operations.
+- `patients/[patientId]` - single patient operations.
+- `patients/[patientId]/bookings` - patient bookings.
+- `patients/[patientId]/communications` - patient communications.
+- `patients/[patientId]/send-email` - send email to patient.
+- `patients/[patientId]/send-sms` - send SMS to patient.
+
+### Availability (`availability/*`)
+
+- `availability/` - global availability lookup.
+
+### News (`news/*`)
+
+- `news/` - CRUD operations.
+- `news/[slug]` - single news operations.
+
+### Testimonials (`testimonials/*`)
+
+- `testimonials/` - CRUD operations.
+- `testimonials/[id]` - single testimonial operations.
+- `testimonials/[id]/translate` - translation operations.
+- `testimonials/[id]/visibility` - visibility toggle.
+- `testimonials/sync` - sync operations.
+
+### Services (`services/*`)
+
+- `services/` - CRUD operations.
+- `services/[slug]` - single service operations.
+- `services/categories` - service categories.
+
+### Specialties (`specialties/*`)
+
+- `specialties/` - CRUD operations.
+- `specialties/[id]` - single specialty operations.
+- `specialties/reorder` - specialty ordering.
+
+### Images (`images/*`)
+
+- `images/` - CRUD operations.
+- `images/[id]` - single image operations.
+- `images/categories` - image categories.
+
+### Gallery Sections (`gallery-sections/*`)
+
+- `gallery-sections/` - CRUD operations.
+- `gallery-sections/[sectionKey]` - single section operations.
+- `gallery-sections/[sectionKey]/photos` - photos management.
+- `gallery-sections/photos/all` - all photos.
+- `gallery-sections/photos/reorder` - photo ordering.
+
+### Section Backgrounds (`section-backgrounds/*`)
+
+- `section-backgrounds/` - CRUD operations.
+- `section-backgrounds/[pageKey]` - single background operations.
+
+### Profiles Media (`profiles-media/*`)
+
+- `profiles-media/[entityType]/[entityId]` - media links by entity.
+
+### Translations (`translations/*`)
+
+- `translations/config` - translation configuration.
+- `translations/batch` - batch translation.
+- `translations/auto-translate` - automatic translation.
+- `translations/[entityType]/[entityId]` - entity translations.
+
+### Chatbot (`chatbot/*`)
+
+- `chatbot/status` - chatbot status.
+- `chatbot/config` - chatbot configuration.
+- `chatbot/message` - send message.
+- `chatbot/conversations` - conversation management.
+
+### AI (`ai/*`)
+
+- `ai/fill-form` - AI form filling.
+- `ai/fill-form-multilingual` - multilingual form filling.
+- `ai/form-schemas` - form schema definitions.
+
+### Settings (`settings/*`)
+
+- `settings/fonts` - font settings.
+- `settings/fonts/reset` - reset font settings.
+
+### Dashboard (`dashboard/*`)
+
+- `dashboard/stats` - dashboard statistics.
+- `dashboard/revenue` - revenue data.
+
+### Contact (`contact/*`)
+
+- `contact/` - contact form submission.
+
+### Data (`data/*`)
+
+- `data/` - utility data endpoint.
+
+### Optimize Image (`optimize-image/*`)
+
+- `optimize-image/` - image optimization.
 
 ## Cross-Cutting
 
-- Per-domain auth helper files (`auth.ts`) enforce access checks.
+- Per-domain auth helper files enforce access checks.
 - Middleware injects `x-request-id` for traceability.
+- `src/app/api/_lib/methodNotAllowed.ts` - HTTP method helper.
