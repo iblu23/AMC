@@ -1,7 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import NewsPage from '@/pages/NewsPage';
-
-export default function BlogPage() {
-    return <NewsPage />;
+export default async function BlogPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    redirect(`/${locale}/aktualnosci`);
 }

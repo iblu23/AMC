@@ -11,20 +11,20 @@ import { Link, type LinkProps } from 'react-router-dom';
 
 // Map route paths to their lazy import functions
 const routeImportMap: Record<string, () => Promise<unknown>> = {
-    '/': () => import('../pages/Home'),
-    '/nasze-centrum': () => import('../pages/OurCenter'),
-    '/zespol': () => import('../pages/Staff'),
-    '/zabiegi': () => import('../pages/Procedures'),
-    '/dla-pacjentow': () => import('../pages/ForPatients'),
-    '/cennik': () => import('../pages/PriceList'),
-    '/aktualnosci': () => import('../pages/NewsPage'),
-    '/galeria': () => import('../pages/Gallery'),
-    '/kontakt': () => import('../pages/Contact'),
-    '/rezerwacja': () => import('../pages/Booking'),
-    '/konsultacja': () => import('../pages/Consultation'),
-    '/konsultacje': () => import('../pages/Consultation'),
-    '/admin': () => import('../pages/admin/AdminDashboard'),
-    '/admin/login': () => import('../pages/admin/AdminLogin'),
+    '/': () => import('../app/[locale]/(marketing)/page'),
+    '/nasze-centrum': () => import('../app/[locale]/(marketing)/nasze-centrum/page'),
+    '/zespol': () => import('../app/[locale]/(marketing)/zespol/page'),
+    '/zabiegi': () => import('../app/[locale]/(marketing)/zabiegi/page'),
+    '/dla-pacjentow': () => import('../app/[locale]/(marketing)/dla-pacjentow/page'),
+    '/cennik': () => import('../app/[locale]/(marketing)/cennik/page'),
+    '/aktualnosci': () => import('../app/[locale]/(marketing)/aktualnosci/page'),
+    '/galeria': () => import('../app/[locale]/(marketing)/galeria/page'),
+    '/kontakt': () => import('../app/[locale]/(marketing)/kontakt/page'),
+    '/rezerwacja': () => import('../app/[locale]/(marketing)/rezerwacja/page'),
+    '/konsultacja': () => import('../app/[locale]/(marketing)/konsultacja/page'),
+    '/konsultacje': () => import('../app/[locale]/(marketing)/konsultacje/page'),
+    '/admin': () => import('./admin/AdminDashboard'),
+    '/admin/login': () => import('./admin/AdminLogin'),
 };
 
 // Track which routes have already been prefetched

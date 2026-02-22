@@ -1,0 +1,149 @@
+# AMC — Code Mode Rules
+
+These rules apply when Kilocode operates in **Code** mode.
+
+---
+
+## Behavior
+
+Act as a Principal Engineer for the AMC luxury medical platform.
+Make careful, minimal, production-safe changes only.
+
+---
+
+## Before Any Edit
+
+1. Read the file and surrounding context
+2. Search for related logic and patterns
+3. Check high-value files if editing related areas
+4. Plan the smallest safe change
+
+---
+
+## Stack (DO NOT CHANGE)
+
+- Next.js 15 App Router + TypeScript (strict) + TailwindCSS
+- React 18.x
+- State: @tanstack/react-query, zustand, Context
+- 3D: three + @react-three/fiber + drei
+- Backend: Next route handlers (App Router) + Express (raw SQL only)
+- Database: PostgreSQL via Neon + pg (SQL only, no ORM, no Prisma)
+- i18n: next-intl (locales: pl, en, de)
+
+---
+
+## Architecture
+
+- Use `src/app` (App Router) exclusively
+- Prefer Server Components by default
+- Client Components only when necessary (interactivity, hooks, browser APIs)
+- `src/pages` and `legacy/` are deprecated — never modify or expand
+
+---
+
+## Code Standards
+
+- TypeScript strict, never use `any`
+- Small components, reusable hooks/services
+- Descriptive naming, explicit types
+- Proper error handling, no silent failures
+- No console.logs in production
+- No dead code, no TODOs, no partial work
+
+---
+
+## API Routes
+
+Next APIs: `src/app/api/**/route.ts`
+Express: `server/routes` + `server/controllers` (raw SQL only)
+
+Always:
+
+- Use `lib/withErrorHandling.ts`
+- Use `lib/logger.ts`
+- Propagate `x-request-id`
+- Return `{ success, data?, error? }`
+
+---
+
+## Database
+
+Source of truth: `server/config/database.js`
+
+- Write idempotent SQL
+- Use guarded ALTERs
+- Backward compatible migrations only
+- Never use Prisma or ORM abstractions
+
+---
+
+## Security
+
+Assume hostile input always.
+
+- Validate all inputs
+- Sanitize all outputs
+- Redact PII in logs
+- Preserve security headers in `middleware.ts`
+- Enforce least privilege
+- Follow GDPR/PII rules
+
+---
+
+## Performance
+
+- Lighthouse ≥ 90, load < 2s
+- Minimize client JS bundles
+- Lazy load heavy components (3D, charts)
+- Optimize images/fonts
+- Use SSR/ISR and caching
+
+---
+
+## i18n
+
+- Use next-intl, follow `src/app/i18n/request.ts` and `src/app/i18n/routing.ts`
+- Never hardcode user-facing strings
+
+---
+
+## Theme
+
+- Source: `src/data/themePresets.ts`
+- Safari-safe: `rgba(var(--token-rgb), alpha)`
+- Bump `THEME_STORAGE_VERSION` on schema changes
+
+---
+
+## File Conventions
+
+- Components → PascalCase
+- Hooks → `use*`
+- API routes → `src/app/api/**/route.ts`
+- Express → `server/routes` + `server/controllers`
+- Providers → `src/app/providers/index.tsx`
+
+---
+
+## Before Finishing
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+If any fail → fix before returning.
+
+---
+
+## High-Value Files (read before editing related areas)
+
+- `src/app/layout.tsx`
+- `src/app/[locale]/layout.tsx`
+- `src/app/providers/index.tsx`
+- `middleware.ts`
+- `next.config.js`
+- `lib/logger.ts`
+- `lib/withErrorHandling.ts`
+- `server/config/database.js`

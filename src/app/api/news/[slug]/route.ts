@@ -186,7 +186,7 @@ export async function PUT(
                 : Boolean(existing.is_published);
 
         const publishedAt =
-            isPublished && !Boolean(existing.is_published)
+            isPublished && !existing.is_published
                 ? new Date().toISOString()
                 : existing.published_at;
 

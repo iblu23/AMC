@@ -1,4 +1,4 @@
-import pool from '../server/config/database.js';
+import { pool } from './db.js';
 
 async function createProcedureCategoriesTable() {
     const client = await pool.connect();

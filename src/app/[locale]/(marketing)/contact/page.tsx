@@ -1,7 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import ContactPage from '@/pages/Contact';
-
-export default function ContactRoutePage() {
-    return <ContactPage />;
+export default async function ContactRoutePage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    redirect(`/${locale}/kontakt`);
 }

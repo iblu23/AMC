@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { query, success, error } from '@/lib/db';
+import { query, error } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 

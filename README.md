@@ -6,7 +6,7 @@ Production-grade medical aesthetics platform for **Art Medical Center** (Szczeci
 
 ## Purpose
 
-> **Branch note (`feature/nextjs15-2026-architecture`)**: this repository currently uses PostgreSQL via `pg`/Neon with idempotent SQL schema synchronization in `server/config/database.js`. A `prisma/schema.prisma` file is **not** present in this branch.
+> **Branch note (`feature/nextjs15-2026-architecture`)**: this repository uses PostgreSQL via `pg`/Neon with Next.js App Router API routes. A `prisma/schema.prisma` file is **not** present in this branch.
 
 **AMC-VISION** is a production-grade medical aesthetics platform featuring:
 - **Admin Dashboard** for content, bookings, staff, gallery, and dynamic section backgrounds
@@ -163,13 +163,10 @@ AMC/
 - **`amc-next/src/app/[locale]/layout.tsx`** — Locale layout with structured data
 - **`amc-next/src/middleware.ts`** — Clerk auth + locale detection + security headers + EU geo-blocking
 
-### Database
-- **`server/config/database.js`** — Database schema initialization + idempotent migrations
-- **`server/controllers/**`** — SQL query layer for API resources
-
-### API
-- **`amc-next/src/app/api/*/route.ts`** — 30 API route handlers
-- **`amc-next/src/lib/secure-api.ts`** — Unified security wrapper for all API routes
+### Database & API
+- **`src/app/api/*/route.ts`** — 93+ Next.js API route handlers with direct PostgreSQL access
+- **`src/lib/db.ts`** — PostgreSQL connection pool via `pg` + Neon serverless driver
+- **`src/lib/secure-api.ts`** — Unified security wrapper for all API routes
 
 ---
 
@@ -200,43 +197,42 @@ AMC/
 - CSP configured to allow WebGL in production (`vercel.json`)
 
 ### Storage & Media
-- **`server/middleware/upload.js`** — Dual-mode storage (Vercel Blob OR local `/uploads`) via `STORAGE_DRIVER` env
+- **`src/lib/r2.ts`** — Cloudflare R2 client with AWS Sig V4 authentication
+- **`src/app/api/images/upload/route.ts`** — Image upload to R2
 - **`scripts/migrate-media-to-blob.js`** — Legacy URL migration tool
-- **`server/controllers/sectionBackgroundsController.js`** — Dynamic page backgrounds (10 page keys)
+- **`src/app/api/section-backgrounds/[pageKey]/route.ts`** — Dynamic page backgrounds (10 page keys)
 
 ### Authentication
-- **`server/middleware/auth.js`** — JWT verification
-- **`server/controllers/authController.js`** — Login, registration (blocked after first admin)
+- **`src/app/api/auth/*/route.ts`** — JWT-based auth endpoints (login, register, me, password)
+- **`src/middleware.ts`** — Clerk authentication + locale detection + security headers
 
 ### Multilingual Content (PL/EN/DE)
-- **`server/controllers/translationsController.js`** — CRUD + Gemini auto-translate
+- **`src/app/api/translations/*/route.ts`** — CRUD + Gemini auto-translate
 - **`src/hooks/useTranslatedContent.ts`** — `useContentLang()`, `useApiUrlWithLang()`
 - **`src/components/admin/TranslationTabs.tsx`** — EN/DE tab editor with auto-translate button
 - All public pages pass `?lang=` to API and re-fetch on language change
 
 ### AI Features
-- **`server/controllers/aiFormController.js`** — Gemini 2.5 Flash form filling (staff, procedure, news, service)
-- **`server/controllers/chatbotController.js`** — RAG chatbot: queries staff/procedures/services/settings by keyword, injects context into system prompt
+- **`src/app/api/ai/*/route.ts`** — Gemini 2.5 Flash form filling (staff, procedure, news, service)
+- **`src/app/api/chatbot/*/route.ts`** — RAG chatbot: queries staff/procedures/services/settings by keyword, injects context into system prompt
 - **`src/components/admin/AIFormFillButton.tsx`** — Modal: single or multilingual fill mode
-- **`src/pages/admin/ChatbotManager.tsx`** — Enable/disable, model, API key, conversation logs
+- **`src/components/admin/ChatbotManager.tsx`** — Enable/disable, model, API key, conversation logs
 - **`src/components/ChatWidget.tsx`** — Floating chat bubble, auto-checks `/api/chatbot/status`
 
 ### Profiles Media
-- **`server/controllers/profilesMediaController.js`** — Profile photo (single) + description photos (up to 10)
+- **`src/app/api/profiles-media/[entityType]/[entityId]/route.ts`** — Profile photo (single) + description photos (up to 10)
 - **`src/components/admin/ProfilesMediaUploader.tsx`** — Drag-drop upload, preview grid
 
-### Admin Content & Seed Data Management
-- **`server/controllers/`** — News, staff, procedures, bookings, gallery sections
-- **`server/data/content-seed.json`** — Auto-loaded on fresh deployments when tables are empty
-- **`scripts/export-seed-data.js`** — Export current DB state to seed file after admin changes
-- **Workflow**: Make admin changes → Export seed data → Commit → Deploy
-- See **[SEED_DATA_WORKFLOW.md](./SEED_DATA_WORKFLOW.md)** for complete documentation
+### Admin Content Management
+- **`src/app/api/*/route.ts`** — 93+ API routes for news, staff, procedures, bookings, gallery sections, testimonials, services, etc.
+- **`src/components/admin/*`** — Admin dashboard components for content management
+- **Database-first architecture**: All content stored in PostgreSQL, managed via Next.js API routes
 
-### Security (Next.js app)
-- **`amc-next/src/lib/encryption.ts`** — AES-256-GCM field-level encryption with key rotation
-- **`amc-next/src/lib/audit.ts`** — Immutable audit logging with PHI stripping
-- **`amc-next/src/lib/rate-limit.ts`** — Upstash Redis rate limiting (6 buckets: api, auth, contact, chatbot, patientData, upload)
-- **`amc-next/src/lib/secure-api.ts`** — Unified handler: rate limit → Clerk auth → RBAC → Zod validation → audit log
+### Security
+- **`src/lib/encryption.ts`** — AES-256-GCM field-level encryption with key rotation
+- **`src/lib/audit.ts`** — Immutable audit logging with PHI stripping
+- **`src/lib/rate-limit.ts`** — Upstash Redis rate limiting (6 buckets: api, auth, contact, chatbot, patientData, upload)
+- **`src/lib/secure-api.ts`** — Unified handler: rate limit → Clerk auth → RBAC → Zod validation → audit log
 - **`amc-next/src/lib/geo-block.ts`** — EU/EEA + UK + CH geo-blocking for patient data endpoints
 
 ---

@@ -3,7 +3,7 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'url';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
-import db from '../server/config/database.js';
+import db from './db.js';
 
 dotenv.config();
 

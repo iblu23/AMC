@@ -17,6 +17,7 @@ export default [
             'test-results/**',
             'storybook-static/**',
             '.vercel/**',
+            '.next/**',
             '.vscode/**',
             '.idea/**',
             'venv/**',
@@ -334,9 +335,7 @@ export default [
     // Admin pages & theme editor - alert/confirm are legitimate UI patterns here
     {
         files: [
-            'src/pages/admin/**/*.{ts,tsx}',
             'src/components/admin/**/*.{ts,tsx}',
-            'src/pages/ThemeEditor.tsx',
             'src/components/theme-editor/**/*.{ts,tsx}',
         ],
         rules: {

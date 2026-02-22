@@ -1,7 +1,7 @@
 'use client';
 
-import Consultation from '@/pages/Consultation';
+import ConsultationPage from '@/components/ConsultationPage';
 
 export default function KonsultacjaPage() {
-    return <Consultation />;
+    return <ConsultationPage />;
 }

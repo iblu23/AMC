@@ -1,7 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import Consultation from '@/pages/Consultation';
-
-export default function KonsultacjePage() {
-    return <Consultation />;
+export default async function KonsultacjePage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    redirect(`/${locale}/konsultacja`);
 }

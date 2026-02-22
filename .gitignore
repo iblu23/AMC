@@ -29,6 +29,7 @@ build/
 # Cursor AI
 cursor-workspace/
 .cursor/
+!.cursor/skills/
 .skills/
 .mcp-servers/
 .letta/

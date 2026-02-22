@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { query, success, error } from '@/lib/db';
+import { query, error } from '@/lib/db';
 import { PERMISSIONS, requirePermission } from '../../auth';
 
 export const dynamic = 'force-dynamic';

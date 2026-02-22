@@ -1,7 +1,10 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-import OurCenter from '@/pages/OurCenter';
-
-export default function ServicesPage() {
-    return <OurCenter />;
+export default async function ServicesPage({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}) {
+    const { locale } = await params;
+    redirect(`/${locale}/nasze-centrum`);
 }

@@ -37,19 +37,16 @@ jobs:
               run: npm run build
               env:
                   NODE_ENV: production
-                  VITE_BUILD_TIMESTAMP: ${{ github.run_number }}
 
             - name: Serve built application
               run: |
-                  node server/index.js &
+                  npm run start -- --port 3001 &
                   SERVER_PID=$!
                   echo "SERVER_PID=$SERVER_PID" >> $GITHUB_ENV
-                  sleep 5
+                  sleep 10
               env:
                   PORT: 3001
                   NODE_ENV: production
-                  DATABASE_URL: ${{ secrets.DATABASE_URL }}
-                  JWT_SECRET: ${{ secrets.JWT_SECRET }}
 
             - name: Install Lighthouse CI
               run: npm install -g @lhci/cli@0.15.x

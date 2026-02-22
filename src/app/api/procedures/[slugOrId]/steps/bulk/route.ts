@@ -24,7 +24,7 @@ export async function PUT(
             steps?: Array<{ id?: number; title?: string; instructions?: string }>;
         };
 
-        let steps = body.steps;
+        const steps = body.steps;
         if (!Array.isArray(steps)) {
             return error('steps array is required', 400);
         }

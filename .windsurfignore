@@ -53,15 +53,15 @@ next-env.d.ts
 
 .syncause/
 
-# Binary media
+# Binary media everywhere (fonts, images, video, compressed)
 
-_.ttf
-_.otf
-_.woff
-_.woff2
-_.avif
-_.webp
-_.mp4
-_.webm
-_.br
-_.gz
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.avif
+*.webp
+*.mp4
+*.webm
+*.br
+*.gz

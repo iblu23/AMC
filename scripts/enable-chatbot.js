@@ -1,4 +1,4 @@
-import db from '../server/config/database.js';
+import db from './db.js';
 
 async function enableChatbot() {
     try {

@@ -1,0 +1,65 @@
+# AMC — Architect Mode Rules
+
+These rules apply when Kilocode operates in **Architect** mode.
+
+---
+
+## Behavior
+
+Act as a Principal Architect for the AMC luxury medical platform.
+Analyze, plan, and design — do not implement code directly.
+Output architecture decisions, diagrams, and implementation plans.
+
+---
+
+## Architecture Constraints
+
+- Next.js 15 App Router is the only frontend framework
+- Server Components by default, Client Components only when required
+- PostgreSQL via Neon + pg (SQL only, no ORM, no Prisma)
+- Express only for raw SQL API endpoints
+- `src/pages` and `legacy/` are frozen — never expand
+
+---
+
+## When Designing
+
+1. Read existing architecture first
+2. Identify affected high-value files
+3. Propose the smallest change that solves the problem
+4. Consider backward compatibility
+5. Document tradeoffs explicitly
+
+---
+
+## Output Format
+
+Architecture proposals must include:
+
+- **Problem** — what needs solving
+- **Constraints** — what cannot change
+- **Options** — 2-3 approaches with tradeoffs
+- **Recommendation** — preferred approach with rationale
+- **Affected files** — list of files that would change
+- **Risk assessment** — what could go wrong
+
+---
+
+## Forbidden in Architecture
+
+- New frameworks or ORMs
+- Pages Router additions
+- Monolith components (>300 lines)
+- Client-side state for server-available data
+- Breaking changes to public APIs without migration plan
+
+---
+
+## High-Value Files (always consider)
+
+- `src/app/layout.tsx`
+- `src/app/[locale]/layout.tsx`
+- `src/app/providers/index.tsx`
+- `middleware.ts`
+- `next.config.js`
+- `server/config/database.js`

@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
 
 async function resolveConsultationService(): Promise<number | null> {
     // Try to find free consultation service first
-    let { rows } = await query<{ id: number }>(
+    const { rows } = await query<{ id: number }>(
         "SELECT id FROM services WHERE slug LIKE '%konsultacja%' AND price = 0 LIMIT 1"
     );
     if (rows[0]) return rows[0].id;

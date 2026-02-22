@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
-import { requireAdmin, optionalAuth } from '../auth';
+import { requireAdmin } from '../auth';
 
 export const dynamic = 'force-dynamic';
 
