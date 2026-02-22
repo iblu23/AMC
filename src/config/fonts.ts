@@ -16,17 +16,27 @@ export interface FontConfig {
     googleFontsUrl: string;
 }
 
+export const DEFAULT_FONT_FAMILIES = {
+    heading: 'Playfair Display',
+    body: 'Open Sans',
+    accent: 'Cormorant',
+} as const;
+
 export const DEFAULT_FONT_CONFIG: FontConfig = {
-    headingFont: 'Playfair Display',
-    bodyFont: 'Open Sans',
-    accentFont: 'Cormorant',
+    headingFont: DEFAULT_FONT_FAMILIES.heading,
+    bodyFont: DEFAULT_FONT_FAMILIES.body,
+    accentFont: DEFAULT_FONT_FAMILIES.accent,
     headingWeight: '600',
     bodyWeight: '400',
     headingLineHeight: '1.2',
     bodyLineHeight: '1.6',
     baseFontSize: '16',
     scaleRatio: '1.25',
-    googleFontsUrl: buildGoogleFontsUrl('Playfair Display', 'Open Sans', 'Cormorant'),
+    googleFontsUrl: buildGoogleFontsUrl(
+        DEFAULT_FONT_FAMILIES.heading,
+        DEFAULT_FONT_FAMILIES.body,
+        DEFAULT_FONT_FAMILIES.accent
+    ),
 };
 
 /** Popular Google Fonts for the admin font picker */

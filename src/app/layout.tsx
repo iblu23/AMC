@@ -1,8 +1,30 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
+import { Cormorant, Open_Sans, Playfair_Display } from 'next/font/google';
 import '../index.css';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
-import { accentFont, bodyFont, headingFont } from './fonts';
+import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
+
+const headingFont = Playfair_Display({
+    subsets: ['latin', 'latin-ext'],
+    weight: ['400', '500', '600', '700'],
+    display: 'swap',
+    variable: '--font-playfair-display',
+});
+
+const bodyFont = Open_Sans({
+    subsets: ['latin', 'latin-ext'],
+    weight: ['300', '400', '500', '600', '700'],
+    display: 'swap',
+    variable: '--font-open-sans',
+});
+
+const accentFont = Cormorant({
+    subsets: ['latin', 'latin-ext'],
+    weight: ['300', '400', '500', '600', '700'],
+    display: 'swap',
+    variable: '--font-cormorant',
+});
 
 export const metadata: Metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl'),
@@ -50,7 +72,12 @@ export default async function RootLayout({
     return (
         <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head />
-            <body className={`${headingFont.variable} ${bodyFont.variable} ${accentFont.variable}`}>
+            <body
+                className={`${headingFont.variable} ${bodyFont.variable} ${accentFont.variable}`}
+                data-font-heading={DEFAULT_FONT_FAMILIES.heading}
+                data-font-body={DEFAULT_FONT_FAMILIES.body}
+                data-font-accent={DEFAULT_FONT_FAMILIES.accent}
+            >
                 <ErrorBoundary>{children}</ErrorBoundary>
             </body>
         </html>

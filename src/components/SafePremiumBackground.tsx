@@ -26,12 +26,14 @@ const PremiumBackground3D = dynamic(
 export function SafePremiumBackground() {
     const [hasError, setHasError] = useState(false);
     const [isWebGLSupported, setIsWebGLSupported] = useState(true);
+    const [isMounted, setIsMounted] = useState(false);
 
     const handleError = useCallback(() => {
         setHasError(true);
     }, []);
 
     useEffect(() => {
+        setIsMounted(true);
         setIsWebGLSupported(detectWebGLSupport());
 
         const preloadThreeScene = () => {
@@ -54,7 +56,7 @@ export function SafePremiumBackground() {
         return () => window.clearTimeout(timeoutId);
     }, []);
 
-    if (hasError || !isWebGLSupported) {
+    if (!isMounted || hasError || !isWebGLSupported) {
         return <PremiumBackgroundFallback />;
     }
 

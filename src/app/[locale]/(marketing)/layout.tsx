@@ -1,14 +1,12 @@
 'use client';
 
 import { Suspense } from 'react';
-import dynamic from 'next/dynamic';
 import { useTranslation } from 'react-i18next';
 import LandingHeader from '@/components/LandingHeader';
+import Partners from '@/components/Partners';
+import Footer from '@/components/Footer';
+import ChatWidget from '@/components/ChatWidget';
 import { SafePremiumBackground } from '@/components/SafePremiumBackground';
-
-const Partners = dynamic(() => import('@/components/Partners'), { ssr: false });
-const Footer = dynamic(() => import('@/components/Footer'), { ssr: false });
-const ChatWidget = dynamic(() => import('@/components/ChatWidget'), { ssr: false });
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
     const { t } = useTranslation();

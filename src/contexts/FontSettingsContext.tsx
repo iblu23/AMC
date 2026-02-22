@@ -68,21 +68,41 @@ function usesBundledDefaultFonts(config: FontConfig) {
     );
 }
 
+const MANAGED_GOOGLE_FONT_LINK_SELECTOR = 'link[data-font-settings-google="true"]';
+
 function loadGoogleFonts(config: FontConfig) {
     if (typeof window === 'undefined') return;
 
+    let link = document.head.querySelector<HTMLLinkElement>(MANAGED_GOOGLE_FONT_LINK_SELECTOR);
+
+    if (!link) {
+        const legacyLink = document.getElementById('google-fonts') as HTMLLinkElement | null;
+        if (legacyLink && legacyLink.parentElement === document.head) {
+            legacyLink.setAttribute('data-font-settings-google', 'true');
+            link = legacyLink;
+        }
+    }
+
     if (usesBundledDefaultFonts(config)) {
-        document.getElementById('google-fonts')?.remove();
+        if (link) {
+            link.disabled = true;
+            link.setAttribute('href', '');
+        }
         return;
     }
 
-    let link = document.getElementById('google-fonts') as HTMLLinkElement | null;
     if (!link) {
         link = document.createElement('link');
         link.id = 'google-fonts';
         link.rel = 'stylesheet';
+        link.setAttribute('data-font-settings-google', 'true');
         document.head.appendChild(link);
     }
+
+    if (link.disabled) {
+        link.disabled = false;
+    }
+
     const currentHref = link.getAttribute('href') || '';
     if (currentHref !== config.googleFontsUrl) {
         link.media = 'all';
