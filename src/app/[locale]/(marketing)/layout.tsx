@@ -1,11 +1,18 @@
 'use client';
 
-import { Suspense, lazy, useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import LandingHeader from '@/components/LandingHeader';
 
-const Partners = lazy(() => import('@/components/Partners'));
-const Footer = lazy(() => import('@/components/Footer'));
-const ChatWidget = lazy(() => import('@/components/ChatWidget'));
+const Partners = dynamic(() => import('@/components/Partners'), { ssr: false });
+const Footer = dynamic(() => import('@/components/Footer'), { ssr: false });
+const ChatWidget = dynamic(() => import('@/components/ChatWidget'), { ssr: false });
+
+// PremiumBackground must be client-only (uses Three.js/React reconciler)
+const PremiumBackground = dynamic(() => import('@/components/3d/PremiumBackground').then(mod => mod.PremiumBackground || mod.default), {
+    ssr: false,
+    loading: () => <FallbackBackground />
+});
 
 // Fallback gradient background
 const FallbackBackground = () => (
@@ -14,55 +21,6 @@ const FallbackBackground = () => (
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,#ffffff_0%,transparent_50%)] opacity-40" />
     </div>
 );
-
-// Safe 3D background wrapper with delayed import and error boundary
-const Safe3DBackground = () => {
-    const [shouldLoad, setShouldLoad] = useState(false);
-    const [Component, setComponent] = useState<React.ComponentType | null>(null);
-    const [hasError, setHasError] = useState(false);
-
-    useEffect(() => {
-        // Delay loading to ensure full client hydration
-        const timer = setTimeout(() => {
-            setShouldLoad(true);
-        }, 100); // 100ms delay after mount
-
-        return () => clearTimeout(timer);
-    }, []);
-
-    useEffect(() => {
-        if (!shouldLoad || hasError) return;
-
-        // Import only when ready and no previous errors
-        const loadComponent = async () => {
-            try {
-                // Add another small delay to ensure React is fully hydrated
-                await new Promise(resolve => setTimeout(resolve, 50));
-                const mod = await import('@/components/3d/PremiumBackground');
-                setComponent(() => mod.PremiumBackground || mod.default);
-            } catch (err) {
-                console.error('Failed to load 3D background:', err);
-                setHasError(true);
-            }
-        };
-
-        loadComponent();
-    }, [shouldLoad, hasError]);
-
-    if (hasError || !Component) {
-        return <FallbackBackground />;
-    }
-
-    // Wrap in error boundary to catch any runtime errors
-    return (
-        <div
-            suppressHydrationWarning
-            style={{ display: 'contents' }}
-        >
-            <Component />
-        </div>
-    );
-};
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
     const [mounted, setMounted] = useState(false);
@@ -79,7 +37,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             >
                 Skip to main content
             </a>
-            {mounted ? <Safe3DBackground /> : <FallbackBackground />}
+            {mounted ? <PremiumBackground /> : <FallbackBackground />}
             <LandingHeader />
             <main id="main-content" tabIndex={-1} className="relative z-10">
                 {children}
