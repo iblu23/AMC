@@ -99,9 +99,7 @@ export default function ImageManager() {
         if (!confirm('Czy na pewno chcesz usunąć to zdjęcie?')) return;
 
         try {
-            console.log('Attempting to delete image:', id);
             await adminApi.deleteImage(id);
-            console.log('Image deleted successfully');
             loadImages();
             loadCategories();
             setSelectedImage(null);

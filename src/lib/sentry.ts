@@ -44,8 +44,6 @@ export const initSentry = () => {
                 'ResizeObserver loop completed with undelivered notifications',
             ],
         });
-    } else if (typeof process !== 'undefined' && process.env.NODE_ENV === 'development') {
-        console.log('Sentry disabled in development mode');
     }
 };
 

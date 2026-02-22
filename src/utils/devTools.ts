@@ -343,7 +343,6 @@ class DevToolsManager {
     private clearCache() {
         sessionStorage.removeItem('dev-errors');
         this.performanceEntries = [];
-        console.log('🧹 Dev tools cache cleared');
     }
 
     public cleanup() {

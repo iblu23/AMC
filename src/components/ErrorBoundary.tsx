@@ -45,10 +45,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             timestamp: new Date().toISOString(),
             url: typeof window !== 'undefined' ? window.location.href : 'SSR',
             userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'SSR',
-            viewport: typeof window !== 'undefined' ? {
-                width: window.innerWidth,
-                height: window.innerHeight,
-            } : null,
+            viewport:
+                typeof window !== 'undefined'
+                    ? {
+                          width: window.innerWidth,
+                          height: window.innerHeight,
+                      }
+                    : null,
         };
 
         console.error('Error caught by boundary:', errorData);
@@ -169,7 +172,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 );
             })
             .catch(() => {
-                console.log('Error report:', errorReport);
                 alert('Nie udało się skopiować raportu. Sprawdź konsolę przeglądarki.');
             });
     };

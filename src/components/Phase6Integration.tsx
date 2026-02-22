@@ -18,14 +18,6 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         // Initialize Performance Monitoring
         const { webVitals, rum } = initializePerformanceMonitoring();
 
-        // Log initialization
-        console.log('Phase 6 features initialized:', {
-            performanceMonitoring: true,
-            viewTransitions: true,
-            accessibility: true,
-            serviceWorker: 'serviceWorker' in navigator,
-        });
-
         // Track initial page view
         rum.trackPageView();
 
@@ -50,7 +42,6 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
             navigator.serviceWorker
                 .register('/sw.js')
                 .then((registration) => {
-                    console.log('Service Worker registered:', registration);
 
                     // Listen for updates
                     registration.addEventListener('updatefound', () => {
@@ -86,7 +77,7 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
                 if (Notification.permission === 'default') {
                     Notification.requestPermission().then((permission) => {
                         if (permission === 'granted') {
-                            console.log('Notification permission granted');
+                            return;
                         }
                     });
                 }
@@ -99,12 +90,6 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         // Monitor performance and send alerts
         webVitals.onUpdate((metrics) => {
             const score = webVitals.getPerformanceScore();
-
-            // Log performance metrics in development
-            if (process.env.NODE_ENV === 'development') {
-                console.log('Performance Metrics:', metrics);
-                console.log('Performance Score:', score.overall);
-            }
 
             // Send critical performance issues to monitoring
             if (score.overall < 50) {

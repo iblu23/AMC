@@ -1,9 +1,11 @@
 'use client';
 
-import ContactComponent from '@/components/Contact';
-import PageIntroBackground from '@/components/PageIntroBackground';
+import dynamic from 'next/dynamic';
 import { SEO } from '@/components/SEO';
 import { buildMedicalClinicSchema, buildLocalBusinessSchema } from '@/lib/medicalSchema';
+
+const PageIntroBackground = dynamic(() => import('@/components/PageIntroBackground'));
+const ContactComponent = dynamic(() => import('@/components/Contact'));
 
 export default function ContactPage() {
     return (

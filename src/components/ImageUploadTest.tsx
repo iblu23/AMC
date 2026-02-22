@@ -15,11 +15,7 @@ export default function ImageUploadTest() {
         setResult('');
 
         try {
-            console.log('Starting upload for:', file.name);
-            console.log('Token exists:', !!localStorage.getItem('admin_token'));
-
             const response = await adminApi.uploadImage(file, 'test');
-            console.log('Upload response:', response);
 
             setResult(`Success! Image uploaded with ID: ${response.data?.id}`);
         } catch (err) {

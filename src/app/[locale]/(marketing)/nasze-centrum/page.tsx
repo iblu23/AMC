@@ -1,12 +1,14 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import OurCenterContent from '@/components/OurCenterContent';
-import Services from '@/components/Services';
-import Testimonials from '@/components/Testimonials';
-import News from '@/components/News';
-import PageIntroBackground from '@/components/PageIntroBackground';
 import { SEO } from '@/components/SEO';
 import { buildMedicalClinicSchema, buildOrganizationSchema } from '@/lib/medicalSchema';
+
+const PageIntroBackground = dynamic(() => import('@/components/PageIntroBackground'));
+const Services = dynamic(() => import('@/components/Services'));
+const Testimonials = dynamic(() => import('@/components/Testimonials'));
+const News = dynamic(() => import('@/components/News'));
 
 export default function OurCenterPage() {
     return (

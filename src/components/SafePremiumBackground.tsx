@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackground';
+import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackgroundFallback';
 import { WebGLErrorBoundary, detectWebGLSupport } from '@/components/WebGLErrorBoundary';
 
 /**

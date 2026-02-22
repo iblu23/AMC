@@ -124,10 +124,6 @@ export const performanceOptimizer = {
             performance.measure(measureName, startMark, endMark);
             const measure = performance.getEntriesByName(measureName)[0];
 
-            if (process.env.NODE_ENV === 'development') {
-                console.log(`Performance: ${metricName} took ${measure.duration.toFixed(2)}ms`);
-            }
-
             performance.clearMarks(startMark);
             performance.clearMarks(endMark);
             performance.clearMeasures(measureName);

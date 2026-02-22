@@ -18,7 +18,6 @@ export const registerServiceWorker = async () => {
                 });
             });
 
-            console.log('Service Worker registered successfully');
             return registration;
         } catch (error) {
             console.error('Service Worker registration failed:', error);
@@ -32,6 +31,5 @@ export const unregisterServiceWorker = async () => {
     if ('serviceWorker' in navigator) {
         const registration = await navigator.serviceWorker.ready;
         await registration.unregister();
-        console.log('Service Worker unregistered');
     }
 };

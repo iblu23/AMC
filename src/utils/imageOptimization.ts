@@ -364,12 +364,7 @@ export const monitorImagePerformance = (imageUrl: string): void => {
             entries.forEach((entry) => {
                 if (entry.name.includes(imageUrl)) {
                     const resourceEntry = entry as PerformanceResourceTiming;
-                    console.log('Image Performance:', {
-                        url: entry.name,
-                        loadTime: resourceEntry.responseEnd - entry.startTime,
-                        size: resourceEntry.transferSize,
-                        cached: resourceEntry.transferSize === 0,
-                    });
+                    void resourceEntry;
                 }
             });
         });

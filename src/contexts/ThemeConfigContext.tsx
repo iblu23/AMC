@@ -27,9 +27,6 @@ function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
         // Bust stale localStorage from old themeEnforcer or schema changes
         const storedVersion = Number(localStorage.getItem(THEME_STORAGE_VERSION_KEY) || '0');
         if (storedVersion < THEME_STORAGE_VERSION) {
-            console.log(
-                `[ThemeConfig] Storage version ${storedVersion} < ${THEME_STORAGE_VERSION}, clearing stale theme`
-            );
             localStorage.removeItem(STORAGE_KEY);
             localStorage.removeItem(ACTIVE_PRESET_KEY);
             localStorage.setItem(THEME_STORAGE_VERSION_KEY, String(THEME_STORAGE_VERSION));
@@ -51,9 +48,6 @@ function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
             // Version check: if stored theme version differs from current preset version, force update
             const currentPreset = themePresets[presetId as keyof typeof themePresets];
             if (currentPreset && parsedTheme.version !== currentPreset.version) {
-                console.log(
-                    `[ThemeConfig] Version mismatch (stored: ${parsedTheme.version}, current: ${currentPreset.version}). Resetting to preset.`
-                );
                 return { theme: currentPreset, presetId };
             }
 

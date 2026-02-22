@@ -46,12 +46,12 @@ Backend:
 • Express server for raw SQL APIs only
 
 Database:
-• PostgreSQL via Neon + pg
-• SQL only
-• Schema + migrations: server/config/database.js
+• PostgreSQL via Neon + pg + Drizzle
+• Prefer existing data access patterns (`src/lib/db.ts`, `src/db/drizzle.ts`)
+• Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
 
 ❌ NEVER use Prisma
-❌ NEVER add ORM
+❌ NEVER add a second ORM
 ❌ NEVER expand legacy Vite app
 
 ---
@@ -79,7 +79,7 @@ src/pages and legacy/ are deprecated → do not modify/expand
 # DATABASE RULES
 
 Single source of truth:
-server/config/database.js
+`src/db/schema.ts` + `drizzle.config.ts` + existing SQL migration scripts
 
 ALWAYS:
 • write idempotent SQL
@@ -89,7 +89,7 @@ ALWAYS:
 NEVER:
 • Prisma
 • schema.prisma
-• ORM abstractions
+• introducing additional ORM layers
 • breaking schema changes without guards
 
 ---
@@ -221,7 +221,7 @@ Prefer:
 small edits > rewrites  
 existing patterns > new abstractions  
 server components > client  
-SQL > ORM
+existing SQL/Drizzle patterns > introducing new ORM
 
 If unsure:
 read more files first.
@@ -238,6 +238,9 @@ next.config.js
 lib/logger.ts
 lib/withErrorHandling.ts
 server/config/database.js
+src/lib/db.ts
+src/db/drizzle.ts
+src/db/schema.ts
 
 ---
 

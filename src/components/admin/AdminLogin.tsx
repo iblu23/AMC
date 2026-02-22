@@ -21,7 +21,7 @@ export default function AdminLogin() {
                     window.location.href = '/admin';
                 }
             } catch {
-                console.log('User not authenticated, showing login form');
+                setError('');
             }
         };
 
@@ -41,7 +41,7 @@ export default function AdminLogin() {
             } else {
                 response = await adminApi.login(email, password);
             }
-            console.log('Login response:', response);
+            void response;
             window.location.href = '/admin';
         } catch (err) {
             console.error('Login error:', err);

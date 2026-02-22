@@ -55,7 +55,7 @@ function buildLogEntry(level: LogLevel, message: string, context?: LogContext): 
 export const logger = {
     log: (...args: unknown[]): void => {
         if (isDev) {
-            console.log(...args);
+            console.info(...args);
         }
     },
 

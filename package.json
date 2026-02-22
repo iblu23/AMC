@@ -37,7 +37,9 @@
         "db:studio": "drizzle-kit studio",
         "db:check": "drizzle-kit check",
         "db:drop": "drizzle-kit drop",
-        "db:validate": "tsx scripts/validate-drizzle-migration.ts"
+        "db:validate": "tsx scripts/validate-drizzle-migration.ts",
+        "rules:sync": "node scripts/sync-copilot-rules.js",
+        "rules:check": "node scripts/sync-copilot-rules.js --check"
     },
     "dependencies": {
         "@aws-sdk/client-s3": "^3.992.0",
