@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import LandingHeader from '@/components/LandingHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -22,6 +22,12 @@ const Footer = lazy(() => import('@/components/Footer'));
 const ChatWidget = lazy(() => import('@/components/ChatWidget'));
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
     return (
         <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
             <a
@@ -41,7 +47,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                     </div>
                 }
             >
-                <PremiumBackground />
+                {isClient && <PremiumBackground />}
             </ErrorBoundary>
             <LandingHeader />
             <main id="main-content" tabIndex={-1} className="relative z-10">
