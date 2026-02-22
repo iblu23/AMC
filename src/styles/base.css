@@ -220,7 +220,6 @@ img[width][height] {
         font-weight: var(--font-heading-weight, 600);
         line-height: var(--font-heading-line-height, 1.2);
         color: hsl(var(--heading-color, var(--foreground)));
-        text-shadow: var(--barrier-effect, none);
         @apply font-semibold;
         text-size-adjust: 100%;
         -webkit-text-size-adjust: 100%;
@@ -249,7 +248,6 @@ img[width][height] {
         font-weight: var(--font-body-weight, 400);
         line-height: var(--font-body-line-height, 1.6);
         color: hsl(var(--body-color, var(--foreground)));
-        text-shadow: var(--text-shadow, none);
         @apply font-medium leading-relaxed;
     }
 

@@ -85,7 +85,6 @@ const lightPreset: ThemeConfig = {
         bodyColor: { h: 0, s: 0, l: 15 },
         linkColor: { h: 30, s: 22, l: 50 },
         linkHoverColor: { h: 30, s: 30, l: 40 },
-        textShadow: { enabled: false, color: { h: 0, s: 0, l: 0 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: false,
             type: 'shadow',
@@ -212,7 +211,6 @@ const darkPreset: ThemeConfig = {
         bodyColor: { h: 30, s: 10, l: 80 },
         linkColor: { h: 30, s: 30, l: 70 },
         linkHoverColor: { h: 30, s: 40, l: 80 },
-        textShadow: { enabled: false, color: { h: 0, s: 0, l: 0 }, x: 0, y: 1, blur: 3 },
         barrierEffect: {
             enabled: false,
             type: 'glow',
@@ -355,7 +353,6 @@ const midnightPreset: ThemeConfig = {
         bodyColor: { h: 220, s: 15, l: 80 },
         linkColor: { h: 200, s: 70, l: 60 },
         linkHoverColor: { h: 200, s: 80, l: 70 },
-        textShadow: { enabled: true, color: { h: 220, s: 60, l: 55 }, x: 0, y: 0, blur: 8 },
         barrierEffect: {
             enabled: true,
             type: 'glow',
@@ -475,7 +472,6 @@ const cyberpunkPreset: ThemeConfig = {
         bodyColor: { h: 320, s: 10, l: 82 },
         linkColor: { h: 170, s: 90, l: 55 },
         linkHoverColor: { h: 170, s: 95, l: 65 },
-        textShadow: { enabled: true, color: { h: 320, s: 80, l: 55 }, x: 0, y: 0, blur: 12 },
         barrierEffect: {
             enabled: true,
             type: 'glow',
@@ -594,7 +590,6 @@ const royalWellnessPreset: ThemeConfig = {
         bodyColor: { h: 280, s: 20, l: 25 },
         linkColor: { h: 280, s: 45, l: 35 },
         linkHoverColor: { h: 280, s: 55, l: 28 },
-        textShadow: { enabled: false, color: { h: 280, s: 30, l: 20 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: true,
             type: 'shadow',
@@ -736,7 +731,6 @@ const clinicalCalmPreset: ThemeConfig = {
         bodyColor: { h: 270, s: 10, l: 28 },
         linkColor: { h: 270, s: 35, l: 50 },
         linkHoverColor: { h: 270, s: 45, l: 40 },
-        textShadow: { enabled: false, color: { h: 270, s: 15, l: 50 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: false,
             type: 'shadow',
@@ -858,7 +852,6 @@ const digitalHealthPreset: ThemeConfig = {
         bodyColor: { h: 270, s: 12, l: 22 },
         linkColor: { h: 270, s: 80, l: 50 },
         linkHoverColor: { h: 270, s: 90, l: 60 },
-        textShadow: { enabled: false, color: { h: 270, s: 60, l: 50 }, x: 0, y: 0, blur: 6 },
         barrierEffect: {
             enabled: true,
             type: 'glow',
@@ -977,7 +970,6 @@ const holisticEarthPreset: ThemeConfig = {
         bodyColor: { h: 290, s: 20, l: 22 },
         linkColor: { h: 290, s: 30, l: 35 },
         linkHoverColor: { h: 25, s: 45, l: 45 }, // Terracotta hover
-        textShadow: { enabled: false, color: { h: 290, s: 25, l: 20 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: true,
             type: 'shadow',
@@ -1099,7 +1091,6 @@ const velvetSuitePreset: ThemeConfig = {
         bodyColor: { h: 35, s: 30, l: 78 },
         linkColor: { h: 42, s: 55, l: 60 }, // Gold links
         linkHoverColor: { h: 42, s: 65, l: 70 },
-        textShadow: { enabled: false, color: { h: 0, s: 0, l: 0 }, x: 0, y: 1, blur: 3 },
         barrierEffect: {
             enabled: true,
             type: 'glow',
@@ -1224,7 +1215,6 @@ const amethystAlabasterPreset: ThemeConfig = {
         bodyColor: { h: 262, s: 12, l: 28 },
         linkColor: { h: 262, s: 30, l: 50 },
         linkHoverColor: { h: 262, s: 40, l: 42 },
-        textShadow: { enabled: false, color: { h: 262, s: 20, l: 50 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: false,
             type: 'shadow',
@@ -1344,7 +1334,6 @@ const obsidianOrchidPreset: ThemeConfig = {
         bodyColor: { h: 330, s: 25, l: 20 },
         linkColor: { h: 330, s: 80, l: 25 },
         linkHoverColor: { h: 330, s: 90, l: 32 },
-        textShadow: { enabled: false, color: { h: 330, s: 40, l: 15 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: true,
             type: 'shadow',
@@ -1459,7 +1448,6 @@ const imperialWellnessPreset: ThemeConfig = {
         bodyColor: { h: 310, s: 15, l: 25 },
         linkColor: { h: 310, s: 25, l: 32 },
         linkHoverColor: { h: 310, s: 35, l: 25 },
-        textShadow: { enabled: false, color: { h: 310, s: 20, l: 25 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: true,
             type: 'shadow',
@@ -1587,7 +1575,6 @@ const gildedOrchidPreset: ThemeConfig = {
         bodyColor: { h: 275, s: 25, l: 20 },
         linkColor: { h: 43, s: 65, l: 42 }, // Gold links
         linkHoverColor: { h: 43, s: 75, l: 50 },
-        textShadow: { enabled: false, color: { h: 275, s: 40, l: 15 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: true,
             type: 'shadow',
@@ -1713,7 +1700,6 @@ const etherealSanctuaryPreset: ThemeConfig = {
         bodyColor: { h: 268, s: 10, l: 28 },
         linkColor: { h: 268, s: 28, l: 50 },
         linkHoverColor: { h: 268, s: 35, l: 42 },
-        textShadow: { enabled: false, color: { h: 268, s: 20, l: 50 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: false,
             type: 'shadow',
@@ -1839,7 +1825,6 @@ const nightClinicPreset: ThemeConfig = {
         bodyColor: { h: 33, s: 25, l: 72 },
         linkColor: { h: 280, s: 55, l: 75 }, // Lavender links
         linkHoverColor: { h: 280, s: 65, l: 82 },
-        textShadow: { enabled: false, color: { h: 0, s: 0, l: 0 }, x: 0, y: 1, blur: 3 },
         barrierEffect: {
             enabled: true,
             type: 'glow',
@@ -1955,7 +1940,6 @@ const imperialSilkPreset: ThemeConfig = {
         bodyColor: { h: 310, s: 15, l: 25 },
         linkColor: { h: 310, s: 25, l: 32 },
         linkHoverColor: { h: 310, s: 35, l: 25 },
-        textShadow: { enabled: false, color: { h: 310, s: 20, l: 25 }, x: 0, y: 1, blur: 2 },
         barrierEffect: {
             enabled: true,
             type: 'shadow',

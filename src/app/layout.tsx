@@ -69,11 +69,21 @@ export default async function RootLayout({
     const { locale } = await params;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
 
+    const defaultFontVars = {
+        '--font-heading': `${headingFont.style.fontFamily}, serif`,
+        '--font-body': `${bodyFont.style.fontFamily}, sans-serif`,
+        '--font-accent': `${accentFont.style.fontFamily}, serif`,
+        '--font-heading-name': headingFont.style.fontFamily,
+        '--font-body-name': bodyFont.style.fontFamily,
+        '--font-accent-name': accentFont.style.fontFamily,
+    } as Record<string, string>;
+
     return (
         <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head />
             <body
                 className={`${headingFont.variable} ${bodyFont.variable} ${accentFont.variable}`}
+                style={defaultFontVars}
                 data-font-heading={DEFAULT_FONT_FAMILIES.heading}
                 data-font-body={DEFAULT_FONT_FAMILIES.body}
                 data-font-accent={DEFAULT_FONT_FAMILIES.accent}

@@ -67,13 +67,6 @@ export const medicalLuxuryPreset: ThemeConfig = {
         bodyColor: { h: 30, s: 12, l: 28 },
         linkColor: { h: 30, s: 38, l: 48 },
         linkHoverColor: { h: 30, s: 42, l: 38 },
-        textShadow: {
-            enabled: false,
-            color: { h: 0, s: 0, l: 0 },
-            x: 0,
-            y: 1,
-            blur: 2,
-        },
         barrierEffect: {
             enabled: false,
             type: 'shadow',
@@ -290,13 +283,6 @@ export const warmSanctuaryPreset: ThemeConfig = {
         bodyColor: { h: 35, s: 15, l: 30 },
         linkColor: { h: 35, s: 40, l: 50 },
         linkHoverColor: { h: 35, s: 45, l: 40 },
-        textShadow: {
-            enabled: false,
-            color: { h: 0, s: 0, l: 0 },
-            x: 0,
-            y: 1,
-            blur: 2,
-        },
         barrierEffect: {
             enabled: false,
             type: 'shadow',
@@ -513,13 +499,6 @@ export const platinumWellnessPreset: ThemeConfig = {
         bodyColor: { h: 220, s: 10, l: 28 },
         linkColor: { h: 215, s: 35, l: 48 },
         linkHoverColor: { h: 215, s: 40, l: 38 },
-        textShadow: {
-            enabled: false,
-            color: { h: 0, s: 0, l: 0 },
-            x: 0,
-            y: 1,
-            blur: 2,
-        },
         barrierEffect: {
             enabled: false,
             type: 'shadow',

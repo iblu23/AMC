@@ -116,13 +116,6 @@ export interface TypographyConfig {
     bodyColor: HSLColor;
     linkColor: HSLColor;
     linkHoverColor: HSLColor;
-    textShadow: {
-        enabled: boolean;
-        color: HSLColor;
-        x: number;
-        y: number;
-        blur: number;
-    };
     barrierEffect: {
         enabled: boolean;
         type: 'shadow' | 'outline' | 'glow';

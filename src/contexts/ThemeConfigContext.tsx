@@ -384,14 +384,6 @@ function injectCSSVariables(theme: ThemeConfig) {
     s.setProperty('--link-color', hslToCssVar(theme.typography.linkColor));
     s.setProperty('--link-hover-color', hslToCssVar(theme.typography.linkHoverColor));
 
-    if (theme.typography.textShadow.enabled) {
-        const ts = theme.typography.textShadow;
-        const tsHex = hslToHex(ts.color);
-        s.setProperty('--text-shadow', `${ts.x}px ${ts.y}px ${ts.blur}px ${tsHex}`);
-    } else {
-        s.setProperty('--text-shadow', 'none');
-    }
-
     // Typography barrier effect
     if (theme.typography.barrierEffect.enabled) {
         const b = theme.typography.barrierEffect;

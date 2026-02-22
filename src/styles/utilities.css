@@ -278,7 +278,6 @@
 
 .theme-heading {
     color: hsl(var(--heading-color));
-    text-shadow: var(--barrier-effect, none);
 }
 
 .theme-body {
@@ -291,10 +290,6 @@
 
 .theme-link:hover {
     color: hsl(var(--link-hover-color));
-}
-
-.theme-text-shadow {
-    text-shadow: var(--text-shadow, none);
 }
 
 .theme-hover:hover {
