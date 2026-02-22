@@ -11,12 +11,21 @@ export default function ImageManager() {
     const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
     const [dragActive, setDragActive] = useState(false);
     const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
     const [saveStatus, setSaveStatus] = useState<{
         type: 'success' | 'error';
         message: string;
     } | null>(null);
+
+    const getErrorMessage = (error: unknown, fallback: string) => {
+        if (error instanceof Error) {
+            const message = error.message.replace(/^\d+\s+/, '').trim();
+            if (message.length > 0) return message;
+        }
+        return fallback;
+    };
 
     useEffect(() => {
         loadImages();
@@ -80,15 +89,33 @@ export default function ImageManager() {
     };
 
     const uploadFiles = async (files: File[]) => {
+        const oversizedFile = files.find((file) => file.size > 15 * 1024 * 1024);
+        if (oversizedFile) {
+            setSaveStatus({
+                type: 'error',
+                message: `Plik ${oversizedFile.name} przekracza limit 15MB`,
+            });
+            return;
+        }
+
         setUploading(true);
+        setUploadProgress(0);
         try {
             if (files.length === 1) {
-                await adminApi.uploadImage(files[0], selectedCategory || 'gallery');
+                await adminApi.uploadImage(
+                    files[0],
+                    selectedCategory || 'gallery',
+                    undefined,
+                    setUploadProgress
+                );
             } else {
-                await adminApi.uploadImages(files, selectedCategory || 'gallery');
+                await adminApi.uploadImages(
+                    files,
+                    selectedCategory || 'gallery',
+                    setUploadProgress
+                );
             }
-            loadImages();
-            loadCategories();
+            await Promise.all([loadImages(), loadCategories()]);
             setSaveStatus({
                 type: 'success',
                 message:
@@ -97,9 +124,13 @@ export default function ImageManager() {
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to upload images:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się przesłać zdjęć' });
+            setSaveStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się przesłać zdjęć'),
+            });
         } finally {
             setUploading(false);
+            setUploadProgress(0);
         }
     };
 
@@ -108,14 +139,16 @@ export default function ImageManager() {
 
         try {
             await adminApi.deleteImage(id);
-            loadImages();
-            loadCategories();
+            await Promise.all([loadImages(), loadCategories()]);
             setSelectedImage(null);
             setSaveStatus({ type: 'success', message: 'Zdjęcie usunięte' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete image:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć zdjęcia' });
+            setSaveStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się usunąć zdjęcia'),
+            });
         }
     };
 
@@ -166,15 +199,25 @@ export default function ImageManager() {
                 }`}
             >
                 {uploading ? (
-                    <div className="flex flex-col items-center gap-2">
+                    <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
                         <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
-                        <p className="text-[#5A6A7E]">Przesyłanie...</p>
+                        <p className="text-[#5A6A7E]">Przesyłanie... {uploadProgress}%</p>
+                        <div className="w-full h-2 bg-[#E8ECF0] rounded-full overflow-hidden">
+                            <div
+                                className="h-full bg-[#1D5394] transition-all duration-150"
+                                style={{ width: `${uploadProgress}%` }}
+                            />
+                        </div>
                     </div>
                 ) : (
                     <>
                         <Upload className="mx-auto h-12 w-12 text-[#8FA0B4] mb-4" />
                         <p className="text-[#5A6A7E] mb-2">Przeciągnij i upuść zdjęcia tutaj</p>
-                        <p className="text-[#8FA0B4] text-sm mb-4">lub</p>
+                        <p className="text-[#8FA0B4] text-sm mb-1">lub</p>
+                        <p className="text-[#8FA0B4] text-xs mb-4">
+                            JPEG/PNG/WebP/AVIF/TIFF, maks. 15MB, rekomendowane min. 1600px
+                            szerokości
+                        </p>
                         <label className="inline-block">
                             <span className="px-6 py-2 bg-[#1D5394] text-white rounded-lg cursor-pointer hover:bg-[#174680] transition-colors">
                                 Wybierz pliki

@@ -18,6 +18,10 @@ export async function PUT(
         const { sectionKey, photoId } = await params;
         const pid = Number.parseInt(photoId, 10);
 
+        if (!Number.isInteger(pid) || pid <= 0) {
+            return error('Invalid photo id', 400);
+        }
+
         const { rows: existingRows } = await query(
             'SELECT * FROM gallery_section_photos WHERE id = $1 AND section_key = $2',
             [pid, sectionKey]
@@ -60,6 +64,10 @@ export async function DELETE(
         const { sectionKey, photoId } = await params;
         const pid = Number.parseInt(photoId, 10);
 
+        if (!Number.isInteger(pid) || pid <= 0) {
+            return error('Invalid photo id', 400);
+        }
+
         const { rows } = await query(
             'SELECT * FROM gallery_section_photos WHERE id = $1 AND section_key = $2',
             [pid, sectionKey]
@@ -69,6 +77,22 @@ export async function DELETE(
         }
 
         await query('DELETE FROM gallery_section_photos WHERE id = $1', [pid]);
+
+        await query(
+            `WITH ordered AS (
+                SELECT
+                    id,
+                    ROW_NUMBER() OVER (ORDER BY order_index ASC, created_at ASC) - 1 AS next_order
+                FROM gallery_section_photos
+                WHERE section_key = $1
+            )
+            UPDATE gallery_section_photos target
+            SET order_index = ordered.next_order
+            FROM ordered
+            WHERE target.id = ordered.id`,
+            [sectionKey]
+        );
+
         return success({ message: 'Photo deleted successfully' });
     } catch (e) {
         log.error('Error deleting section photo', {

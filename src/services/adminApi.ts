@@ -438,6 +438,8 @@ export interface AIFormSchema {
     fields: AIFormField[];
 }
 
+type UploadProgressCallback = (progressPercent: number) => void;
+
 class AdminApiService {
     private token: string | null = null;
 
@@ -512,6 +514,66 @@ class AdminApiService {
         }
 
         return data;
+    }
+
+    private async requestWithUploadProgress<T>(
+        endpoint: string,
+        formData: FormData,
+        onProgress?: UploadProgressCallback
+    ): Promise<ApiResponse<T>> {
+        if (typeof XMLHttpRequest === 'undefined') {
+            return this.request<T>(endpoint, { method: 'POST', body: formData });
+        }
+
+        return await new Promise<ApiResponse<T>>((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', `${API_BASE_URL}${endpoint}`);
+
+            const headers = buildRequestHeaders({ method: 'POST', body: formData }, this.token);
+            Object.entries(headers).forEach(([key, value]) => {
+                xhr.setRequestHeader(key, value);
+            });
+
+            if (onProgress) {
+                xhr.upload.onprogress = (event) => {
+                    if (!event.lengthComputable || event.total <= 0) {
+                        return;
+                    }
+                    const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+                    onProgress(percent);
+                };
+            }
+
+            xhr.onerror = () => {
+                reject(new Error('Network error during upload'));
+            };
+
+            xhr.onload = () => {
+                let parsed: ApiResponse<T> | null = null;
+                try {
+                    parsed = xhr.responseText
+                        ? (JSON.parse(xhr.responseText) as ApiResponse<T>)
+                        : null;
+                } catch {
+                    reject(new Error('Invalid JSON response from server'));
+                    return;
+                }
+
+                if (xhr.status >= 200 && xhr.status < 300 && parsed) {
+                    resolve(parsed);
+                    return;
+                }
+
+                if (xhr.status === 401) {
+                    this.clearToken();
+                }
+
+                const errorMessage = parsed?.error || parsed?.message || 'Upload failed';
+                reject(new Error(`${xhr.status} ${errorMessage}`));
+            };
+
+            xhr.send(formData);
+        });
     }
 
     // Auth
@@ -720,22 +782,28 @@ class AdminApiService {
         return this.request<{ category: string; count: number }[]>('/images/categories');
     }
 
-    async uploadImage(file: File, category?: string, altText?: string) {
+    async uploadImage(
+        file: File,
+        category?: string,
+        altText?: string,
+        onProgress?: UploadProgressCallback
+    ) {
         const formData = new FormData();
         formData.append('image', file);
         if (category) formData.append('category', category);
         if (altText) formData.append('alt_text', altText);
-        return this.request<GalleryImage>('/images/upload', { method: 'POST', body: formData });
+        return this.requestWithUploadProgress<GalleryImage>('/images/upload', formData, onProgress);
     }
 
-    async uploadImages(files: File[], category?: string) {
+    async uploadImages(files: File[], category?: string, onProgress?: UploadProgressCallback) {
         const formData = new FormData();
         files.forEach((file) => formData.append('images', file));
         if (category) formData.append('category', category);
-        return this.request<GalleryImage[]>('/images/upload-multiple', {
-            method: 'POST',
-            body: formData,
-        });
+        return this.requestWithUploadProgress<GalleryImage[]>(
+            '/images/upload-multiple',
+            formData,
+            onProgress
+        );
     }
 
     async updateImage(id: number, data: { alt_text?: string; category?: string }) {
@@ -1186,14 +1254,20 @@ class AdminApiService {
         return this.request<GallerySectionPhoto[]>('/gallery-sections/photos/all');
     }
 
-    async uploadSectionPhotos(sectionKey: string, files: File[], altText?: string) {
+    async uploadSectionPhotos(
+        sectionKey: string,
+        files: File[],
+        altText?: string,
+        onProgress?: UploadProgressCallback
+    ) {
         const formData = new FormData();
         files.forEach((file) => formData.append('images', file));
         if (altText) formData.append('alt_text', altText);
-        return this.request<GallerySectionPhoto[]>(`/gallery-sections/${sectionKey}/photos`, {
-            method: 'POST',
-            body: formData,
-        });
+        return this.requestWithUploadProgress<GallerySectionPhoto[]>(
+            `/gallery-sections/${sectionKey}/photos`,
+            formData,
+            onProgress
+        );
     }
 
     async updateSectionPhoto(

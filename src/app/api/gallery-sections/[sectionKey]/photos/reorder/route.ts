@@ -22,12 +22,62 @@ export async function PATCH(
             return error('photo_ids must be an array', 400);
         }
 
-        for (let index = 0; index < body.photo_ids.length; index++) {
-            await query(
-                'UPDATE gallery_section_photos SET order_index = $1 WHERE id = $2 AND section_key = $3',
-                [index, body.photo_ids[index], sectionKey]
-            );
+        const normalizedIds = body.photo_ids
+            .map((id) => Number.parseInt(String(id), 10))
+            .filter((id) => Number.isInteger(id) && id > 0);
+
+        if (normalizedIds.length !== body.photo_ids.length) {
+            return error('photo_ids must contain only positive integers', 400);
         }
+
+        if (new Set(normalizedIds).size !== normalizedIds.length) {
+            return error('photo_ids must be unique', 400);
+        }
+
+        const { rows: sectionRows } = await query(
+            'SELECT section_key FROM gallery_sections WHERE section_key = $1',
+            [sectionKey]
+        );
+        if (!sectionRows[0]) {
+            return error('Section not found', 404);
+        }
+
+        const { rows: existingPhotoRows } = await query(
+            'SELECT id FROM gallery_section_photos WHERE section_key = $1',
+            [sectionKey]
+        );
+        const existingIds = new Set(
+            existingPhotoRows
+                .map((row) => Number.parseInt(String(row.id), 10))
+                .filter((id) => Number.isInteger(id) && id > 0)
+        );
+
+        if (existingIds.size !== normalizedIds.length) {
+            return error('photo_ids must include all photos from the section', 400);
+        }
+
+        for (const id of normalizedIds) {
+            if (!existingIds.has(id)) {
+                return error('photo_ids contain photos outside this section', 400);
+            }
+        }
+
+        await query('BEGIN');
+
+        await query(
+            `WITH requested_order AS (
+                SELECT *
+                FROM unnest($1::int[]) WITH ORDINALITY AS r(id, position)
+            )
+            UPDATE gallery_section_photos gsp
+            SET order_index = requested_order.position - 1
+            FROM requested_order
+            WHERE gsp.section_key = $2
+              AND gsp.id = requested_order.id`,
+            [normalizedIds, sectionKey]
+        );
+
+        await query('COMMIT');
 
         const { rows: photos } = await query(
             'SELECT * FROM gallery_section_photos WHERE section_key = $1 ORDER BY order_index ASC',
@@ -36,6 +86,11 @@ export async function PATCH(
 
         return success(photos);
     } catch (e) {
+        try {
+            await query('ROLLBACK');
+        } catch {
+            // no-op: rollback best-effort
+        }
         log.error('Error reordering section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos/reorder',
             error: e,

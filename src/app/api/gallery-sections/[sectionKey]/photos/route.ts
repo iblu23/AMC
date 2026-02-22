@@ -19,6 +19,14 @@ export async function GET(
     try {
         const { sectionKey } = await params;
 
+        const { rows: sectionRows } = await query(
+            'SELECT section_key FROM gallery_sections WHERE section_key = $1',
+            [sectionKey]
+        );
+        if (!sectionRows[0]) {
+            return error('Section not found', 404);
+        }
+
         // Check database connection first
         try {
             await query('SELECT 1');
@@ -54,6 +62,15 @@ export async function POST(
 
     try {
         const { sectionKey } = await params;
+
+        const { rows: sectionRows } = await query(
+            'SELECT section_key FROM gallery_sections WHERE section_key = $1',
+            [sectionKey]
+        );
+        if (!sectionRows[0]) {
+            return error('Section not found', 404);
+        }
+
         const form = await request.formData();
         const files = form.getAll('images').filter((value): value is File => value instanceof File);
         const altTextValue = String(form.get('alt_text') ?? '').trim();
@@ -100,14 +117,9 @@ export async function POST(
         const err = e instanceof Error ? e : new Error(String(e));
         log.error('Error uploading section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos',
-            error: err.message,
-            stack: err.stack,
+            error: err,
         });
-        console.error('Gallery photo upload error:', {
-            message: err.message,
-            stack: err.stack,
-        });
-        return error(`Failed to upload section photos: ${err.message || 'Unknown error'}`, 500);
+        return error('Failed to upload section photos', 500);
     }
 }
 

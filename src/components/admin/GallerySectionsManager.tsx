@@ -2,6 +2,16 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../../services/adminApi';
 import {
+    DndContext,
+    PointerSensor,
+    closestCenter,
+    useSensor,
+    useSensors,
+    type DragEndEvent,
+} from '@dnd-kit/core';
+import { SortableContext, arrayMove, rectSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
     Upload,
     Trash2,
     ChevronDown,
@@ -25,11 +35,104 @@ interface SectionEditorProps {
     onRefresh: () => void;
 }
 
+interface SortablePhotoTileProps {
+    photo: GallerySectionPhoto;
+    index: number;
+    selectMode: boolean;
+    isSelected: boolean;
+    onToggleSelect: (photoId: number) => void;
+    onDelete: (photoId: number) => void;
+    onPreview: (photo: GallerySectionPhoto) => void;
+}
+
+function SortablePhotoTile({
+    photo,
+    index,
+    selectMode,
+    isSelected,
+    onToggleSelect,
+    onDelete,
+    onPreview,
+}: SortablePhotoTileProps) {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id: photo.id,
+        disabled: selectMode,
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+    };
+
+    return (
+        <div
+            ref={setNodeRef}
+            style={style}
+            className={`group relative aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] border-2 cursor-pointer transition-all ${
+                selectMode && isSelected ? 'border-red-500 ring-2 ring-red-300' : 'border-[#DDE2E8]'
+            } ${isDragging ? 'opacity-60 ring-2 ring-[#1D5394]' : ''}`}
+            onClick={selectMode ? () => onToggleSelect(photo.id) : () => onPreview(photo)}
+        >
+            <Image
+                src={getPhotoUrl(photo.url)}
+                alt={photo.alt_text || photo.original_name}
+                className={`w-full h-full object-cover transition-opacity ${selectMode && isSelected ? 'opacity-70' : ''}`}
+                fill
+                sizes="(max-width: 768px) 50vw, 20vw"
+                unoptimized
+            />
+
+            {selectMode && (
+                <div className="absolute top-2 right-2 z-10">
+                    {isSelected ? (
+                        <CheckSquare size={22} className="text-red-600 drop-shadow-md" />
+                    ) : (
+                        <Square size={22} className="text-white drop-shadow-md" />
+                    )}
+                </div>
+            )}
+
+            {!selectMode && (
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                    <button
+                        type="button"
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onDelete(photo.id);
+                        }}
+                        className="p-1.5 bg-red-500/90 text-white rounded-md hover:bg-red-600 transition-colors"
+                        title="Usuń"
+                    >
+                        <Trash2 size={14} />
+                    </button>
+                    <button
+                        type="button"
+                        {...attributes}
+                        {...listeners}
+                        onClick={(event) => event.stopPropagation()}
+                        className="p-1.5 bg-white/90 rounded-md hover:bg-white transition-colors"
+                        title="Przeciągnij, aby zmienić kolejność"
+                        aria-label="Przeciągnij, aby zmienić kolejność"
+                    >
+                        <GripVertical size={14} />
+                    </button>
+                </div>
+            )}
+
+            <div className="absolute top-1 left-1 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded">
+                {index + 1}
+            </div>
+        </div>
+    );
+}
+
 function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     const [photos, setPhotos] = useState<GallerySectionPhoto[]>([]);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
     const [expanded, setExpanded] = useState(false);
+    const [reordering, setReordering] = useState(false);
     const [sectionStatus, setSectionStatus] = useState<{
         type: 'success' | 'error';
         message: string;
@@ -37,7 +140,17 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
     const [selectMode, setSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
     const [deleting, setDeleting] = useState(false);
+    const [previewPhoto, setPreviewPhoto] = useState<GallerySectionPhoto | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+
+    const getErrorMessage = (error: unknown, fallback: string) => {
+        if (error instanceof Error) {
+            const message = error.message.replace(/^\d+\s+/, '').trim();
+            if (message.length > 0) return message;
+        }
+        return fallback;
+    };
 
     const loadPhotos = useCallback(async () => {
         try {
@@ -63,18 +176,37 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         const files = e.target.files;
         if (!files || files.length === 0) return;
 
+        const oversizedFile = Array.from(files).find((file) => file.size > 15 * 1024 * 1024);
+        if (oversizedFile) {
+            setSectionStatus({
+                type: 'error',
+                message: `Plik ${oversizedFile.name} przekracza limit 15MB`,
+            });
+            return;
+        }
+
         setUploading(true);
+        setUploadProgress(0);
         try {
-            await adminApi.uploadSectionPhotos(section.section_key, Array.from(files));
+            await adminApi.uploadSectionPhotos(
+                section.section_key,
+                Array.from(files),
+                undefined,
+                setUploadProgress
+            );
             await loadPhotos();
             onRefresh();
             setSectionStatus({ type: 'success', message: `Przesłano ${files.length} zdjęć` });
             setTimeout(() => setSectionStatus(null), 4000);
         } catch (error) {
             console.error('Upload failed:', error);
-            setSectionStatus({ type: 'error', message: 'Nie udało się przesłać zdjęć' });
+            setSectionStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się przesłać zdjęć'),
+            });
         } finally {
             setUploading(false);
+            setUploadProgress(0);
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
@@ -97,7 +229,10 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             setTimeout(() => setSectionStatus(null), 4000);
         } catch (error) {
             console.error('Delete failed:', error);
-            setSectionStatus({ type: 'error', message: 'Nie udało się usunąć zdjęcia' });
+            setSectionStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się usunąć zdjęcia'),
+            });
         }
     };
 
@@ -133,11 +268,6 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
             }
         }
 
-        setPhotos((prev) =>
-            prev.filter((p) =>
-                !selectedIds.has(p.id) || failedCount > 0 ? !selectedIds.has(p.id) || false : true
-            )
-        );
         await loadPhotos();
         setSelectedIds(new Set());
         setSelectMode(false);
@@ -160,25 +290,39 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         setSelectedIds(new Set());
     };
 
-    const movePhoto = async (photoId: number, direction: 'up' | 'down') => {
-        const idx = photos.findIndex((p) => p.id === photoId);
-        if (idx === -1) return;
-        if (direction === 'up' && idx === 0) return;
-        if (direction === 'down' && idx === photos.length - 1) return;
+    const handleDragEnd = async (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (!over || active.id === over.id || selectMode || reordering) {
+            return;
+        }
 
-        const newPhotos = [...photos];
-        const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-        [newPhotos[idx], newPhotos[swapIdx]] = [newPhotos[swapIdx], newPhotos[idx]];
-        setPhotos(newPhotos);
+        const oldIndex = photos.findIndex((photo) => photo.id === active.id);
+        const newIndex = photos.findIndex((photo) => photo.id === over.id);
+
+        if (oldIndex < 0 || newIndex < 0) {
+            return;
+        }
+
+        const reordered = arrayMove(photos, oldIndex, newIndex);
+        setPhotos(reordered);
+        setReordering(true);
 
         try {
             await adminApi.reorderSectionPhotos(
                 section.section_key,
-                newPhotos.map((p) => p.id)
+                reordered.map((photo) => photo.id)
             );
+            setSectionStatus({ type: 'success', message: 'Kolejność zdjęć zapisana' });
+            setTimeout(() => setSectionStatus(null), 2500);
         } catch (error) {
             console.error('Reorder failed:', error);
+            setSectionStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się zapisać kolejności'),
+            });
             await loadPhotos();
+        } finally {
+            setReordering(false);
         }
     };
 
@@ -217,14 +361,14 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                             />
                             <button
                                 onClick={() => fileInputRef.current?.click()}
-                                disabled={uploading || selectMode}
+                                disabled={uploading || selectMode || reordering}
                                 className="flex items-center gap-2 px-4 py-2.5 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                             >
                                 <Upload size={16} />
                                 {uploading ? 'Przesyłanie...' : 'Dodaj zdjęcia'}
                             </button>
                             <span className="text-sm text-[#8FA0B4]">
-                                Max 10 plików na raz, JPEG/PNG/WebP
+                                Max 10 plików na raz, JPEG/PNG/WebP/AVIF/TIFF, do 15MB
                             </span>
                         </div>
                         {photos.length > 0 && !selectMode && (
@@ -295,6 +439,27 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                         </div>
                     )}
 
+                    {uploading && (
+                        <div className="w-full max-w-md">
+                            <div className="flex items-center justify-between text-xs text-[#5A6A7E] mb-1">
+                                <span>Postęp wysyłania</span>
+                                <span>{uploadProgress}%</span>
+                            </div>
+                            <div className="h-2 bg-[#E8ECF0] rounded-full overflow-hidden">
+                                <div
+                                    className="h-full bg-[#1D5394] transition-all duration-150"
+                                    style={{ width: `${uploadProgress}%` }}
+                                />
+                            </div>
+                        </div>
+                    )}
+
+                    {reordering && (
+                        <div className="text-xs text-[#5A6A7E]">
+                            Zapisywanie nowej kolejności...
+                        </div>
+                    )}
+
                     {/* Photo Grid */}
                     {loading ? (
                         <div className="flex justify-center py-8">
@@ -306,75 +471,63 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                             <p>Brak zdjęć w tej sekcji</p>
                         </div>
                     ) : (
-                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                            {photos.map((photo, idx) => (
-                                <div
-                                    key={photo.id}
-                                    className={`group relative aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] border-2 cursor-pointer transition-all ${
-                                        selectMode && selectedIds.has(photo.id)
-                                            ? 'border-red-500 ring-2 ring-red-300'
-                                            : 'border-[#DDE2E8]'
-                                    }`}
-                                    onClick={selectMode ? () => toggleSelect(photo.id) : undefined}
-                                >
-                                    <Image
-                                        src={getPhotoUrl(photo.url)}
-                                        alt={photo.alt_text || photo.original_name}
-                                        className={`w-full h-full object-cover transition-opacity ${selectMode && selectedIds.has(photo.id) ? 'opacity-70' : ''}`}
-                                        fill
-                                        sizes="(max-width: 768px) 50vw, 20vw"
-                                        unoptimized
-                                    />
-                                    {/* Select mode checkbox */}
-                                    {selectMode && (
-                                        <div className="absolute top-2 right-2 z-10">
-                                            {selectedIds.has(photo.id) ? (
-                                                <CheckSquare
-                                                    size={22}
-                                                    className="text-red-600 drop-shadow-md"
-                                                />
-                                            ) : (
-                                                <Square
-                                                    size={22}
-                                                    className="text-white drop-shadow-md"
-                                                />
-                                            )}
-                                        </div>
-                                    )}
-                                    {/* Overlay controls (hidden in select mode) */}
-                                    {!selectMode && (
-                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-all duration-200 flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100">
-                                            <button
-                                                onClick={() => movePhoto(photo.id, 'up')}
-                                                disabled={idx === 0}
-                                                className="p-1.5 bg-white/90 rounded-md hover:bg-white disabled:opacity-30 transition-colors"
-                                                title="Przesuń w lewo"
-                                            >
-                                                <GripVertical size={14} className="rotate-90" />
-                                            </button>
-                                            <button
-                                                onClick={() => handleDelete(photo.id)}
-                                                className="p-1.5 bg-red-500/90 text-white rounded-md hover:bg-red-600 transition-colors"
-                                                title="Usuń"
-                                            >
-                                                <Trash2 size={14} />
-                                            </button>
-                                            <button
-                                                onClick={() => movePhoto(photo.id, 'down')}
-                                                disabled={idx === photos.length - 1}
-                                                className="p-1.5 bg-white/90 rounded-md hover:bg-white disabled:opacity-30 transition-colors"
-                                                title="Przesuń w prawo"
-                                            >
-                                                <GripVertical size={14} className="rotate-90" />
-                                            </button>
-                                        </div>
-                                    )}
-                                    {/* Order badge */}
-                                    <div className="absolute top-1 left-1 bg-black/50 text-white text-[10px] px-1.5 py-0.5 rounded">
-                                        {idx + 1}
-                                    </div>
+                        <DndContext
+                            sensors={sensors}
+                            collisionDetection={closestCenter}
+                            onDragEnd={handleDragEnd}
+                        >
+                            <SortableContext
+                                items={photos.map((photo) => photo.id)}
+                                strategy={rectSortingStrategy}
+                            >
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                                    {photos.map((photo, idx) => (
+                                        <SortablePhotoTile
+                                            key={photo.id}
+                                            photo={photo}
+                                            index={idx}
+                                            selectMode={selectMode}
+                                            isSelected={selectedIds.has(photo.id)}
+                                            onToggleSelect={toggleSelect}
+                                            onDelete={handleDelete}
+                                            onPreview={setPreviewPhoto}
+                                        />
+                                    ))}
                                 </div>
-                            ))}
+                            </SortableContext>
+                        </DndContext>
+                    )}
+
+                    {previewPhoto && (
+                        <div
+                            className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
+                            onClick={() => setPreviewPhoto(null)}
+                        >
+                            <div
+                                className="relative max-w-4xl max-h-[90vh]"
+                                onClick={(event) => event.stopPropagation()}
+                            >
+                                <button
+                                    onClick={() => setPreviewPhoto(null)}
+                                    className="absolute -top-12 right-0 text-white hover:text-[#8FA0B4]"
+                                >
+                                    <XCircle size={24} />
+                                </button>
+                                <Image
+                                    src={getPhotoUrl(previewPhoto.url)}
+                                    alt={previewPhoto.alt_text || previewPhoto.original_name || ''}
+                                    className="max-w-full max-h-[80vh] rounded-lg"
+                                    width={previewPhoto.width || 1200}
+                                    height={previewPhoto.height || 800}
+                                    unoptimized
+                                />
+                                <div className="mt-4 text-white text-sm">
+                                    <p>{previewPhoto.original_name || 'Zdjęcie'}</p>
+                                    <p className="text-[#8FA0B4]">
+                                        {previewPhoto.width || '?'}x{previewPhoto.height || '?'}
+                                    </p>
+                                </div>
+                            </div>
                         </div>
                     )}
                 </div>

@@ -15,6 +15,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         const { id } = await params;
         const imageId = Number.parseInt(id, 10);
 
+        if (!Number.isInteger(imageId) || imageId <= 0) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid image id' },
+                { status: 400 }
+            );
+        }
+
         const { rows: existingRows } = await query('SELECT * FROM images WHERE id = $1', [imageId]);
         if (!existingRows[0]) {
             return NextResponse.json({ success: false, error: 'Image not found' }, { status: 404 });
@@ -53,6 +60,13 @@ export async function DELETE(
     try {
         const { id } = await params;
         const imageId = Number.parseInt(id, 10);
+
+        if (!Number.isInteger(imageId) || imageId <= 0) {
+            return NextResponse.json(
+                { success: false, error: 'Invalid image id' },
+                { status: 400 }
+            );
+        }
 
         const { rows } = await query('SELECT id FROM images WHERE id = $1', [imageId]);
         if (!rows[0]) {
