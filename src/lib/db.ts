@@ -5,10 +5,8 @@ import ws from 'ws';
 // Configure WebSocket for Neon
 neonConfig.webSocketConstructor = ws;
 
-// Add WebSocket error handling
-neonConfig.wsProxy = (host, port) => {
-    return `wss://${host}:${port}`;
-};
+// Note: wsProxy is NOT set - letting Neon handle WebSocket URLs automatically
+// Custom wsProxy was causing 'wss://wss//' malformed URLs in production
 
 // Add connection timeout handling
 neonConfig.pipelineConnect = false;
