@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireSettingsAdmin } from '../auth';
 import { callGeminiWithRetries, getGeminiApiKey } from '../gemini';
 import { FORM_SCHEMAS } from '../schemas';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -94,3 +96,7 @@ ${text}`;
         return NextResponse.json({ success: false, error: message }, { status: 502 });
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

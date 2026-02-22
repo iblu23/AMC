@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { requireAdmin } from '../../auth';
 import { SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../../constants';
+import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -128,3 +130,5 @@ export async function DELETE(
         return NextResponse.json({ success: false, error: 'Failed to delete translations' }, { status: 500 });
     }
 }
+
+export const POST = methodNotAllowed('POST');

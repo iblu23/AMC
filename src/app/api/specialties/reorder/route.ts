@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { requireSettingsAdmin } from '../auth';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,3 +27,7 @@ export async function PUT(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'Failed to reorder specialties' }, { status: 500 });
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const POST = methodNotAllowed('POST');
+export const DELETE = methodNotAllowed('DELETE');

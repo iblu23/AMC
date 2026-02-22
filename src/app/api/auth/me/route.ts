@@ -1,6 +1,9 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +26,8 @@ type AdminUserMeRow = {
 function getJwtSecret(): string | null {
     const secret = process.env.JWT_SECRET;
     if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production') return 'dev-only-insecure-fallback-do-not-use-in-production';
+    if (process.env.NODE_ENV !== 'production')
+        return 'dev-only-insecure-fallback-do-not-use-in-production';
     return null;
 }
 
@@ -35,13 +39,17 @@ function getBearerToken(request: NextRequest): string | null {
     return token;
 }
 
+function getAuthToken(request: NextRequest): string | null {
+    return getBearerToken(request) ?? request.cookies.get('admin_token')?.value ?? null;
+}
+
 export async function GET(request: NextRequest) {
     const jwtSecret = getJwtSecret();
     if (!jwtSecret) {
         return error('Server configuration error: JWT_SECRET not set', 500);
     }
 
-    const token = getBearerToken(request);
+    const token = getAuthToken(request);
     if (!token) {
         return error('No token provided', 401);
     }
@@ -65,8 +73,15 @@ export async function GET(request: NextRequest) {
         }
 
         return success(user);
-    } catch (e) {
-        console.error('Auth me error:', e);
+    } catch (caught) {
+        log.error('Auth me failed', {
+            route: '/api/auth/me',
+            error: caught,
+        });
         return error('Failed to fetch user', 500);
     }
 }
+
+export const POST = methodNotAllowed('POST');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireImagesManage } from '../../gallery-sections/auth';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -104,3 +106,5 @@ export async function DELETE(
         return error('Failed to delete section background', 500);
     }
 }
+
+export const PUT = methodNotAllowed('PUT');

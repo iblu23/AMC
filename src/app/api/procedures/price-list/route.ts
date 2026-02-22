@@ -1,5 +1,7 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -61,3 +63,7 @@ export async function GET(request: NextRequest) {
         return error('Failed to fetch price list', 500);
     }
 }
+
+export const POST = methodNotAllowed('POST');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

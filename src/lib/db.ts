@@ -1,4 +1,5 @@
 import pg from 'pg';
+import { log } from '@/lib/logger';
 
 const DATABASE_URL =
     process.env.DATABASE_URL ||
@@ -62,7 +63,8 @@ function createPool(): pg.Pool {
     } as pg.PoolConfig);
 
     nextPool.on('error', (err: Error & { code?: string; severity?: string }) => {
-        console.error('Database pool error:', {
+        log.error('Database pool error', {
+            route: 'db/pool',
             error: err.message,
             stack: err.stack,
             severity: err.severity,
@@ -71,11 +73,15 @@ function createPool(): pg.Pool {
     });
 
     nextPool.on('connect', () => {
-        console.debug('New database client connected');
+        log.debug('New database client connected', {
+            route: 'db/pool',
+        });
     });
 
     nextPool.on('remove', () => {
-        console.debug('Database client removed');
+        log.debug('Database client removed', {
+            route: 'db/pool',
+        });
     });
 
     return nextPool;
@@ -92,7 +98,8 @@ export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
         const result = await pool.query<T>(text, params);
         return result;
     } catch (error) {
-        console.error('Database query error:', {
+        log.error('Database query error', {
+            route: 'db/query',
             query: text,
             params: params ? '[REDACTED]' : undefined,
             error: error instanceof Error ? error.message : error,
@@ -106,7 +113,9 @@ export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
                 error.message.includes('ECONNRESET') ||
                 error.message.includes('timeout'))
         ) {
-            console.warn('Connection error detected, attempting to reconnect...');
+            log.warn('Connection error detected, attempting reconnect', {
+                route: 'db/query',
+            });
             try {
                 // Recreate pool and update singleton reference for subsequent requests.
                 const previousPool = pool;
@@ -122,7 +131,10 @@ export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
                 // Retry the query with fresh pool
                 return await pool.query<T>(text, params);
             } catch (retryError) {
-                console.error('Failed to reconnect to database:', retryError);
+                log.error('Failed to reconnect to database', {
+                    route: 'db/query',
+                    error: retryError,
+                });
                 throw retryError;
             }
         }

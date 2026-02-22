@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireServicesManage } from '../../../auth';
+import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -77,3 +79,7 @@ export async function PUT(
         return error('Failed to save procedure steps', 500);
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const POST = methodNotAllowed('POST');
+export const DELETE = methodNotAllowed('DELETE');

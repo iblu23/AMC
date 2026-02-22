@@ -1,6 +1,7 @@
 # File Map
 
 ## Root
+
 - `src/app` — App Router pages, layouts, API handlers.
 - `src/components` — UI modules (marketing, admin, effects, 3D).
 - `src/hooks` — reusable UI/data hooks.
@@ -10,10 +11,16 @@
 - `tests` — Playwright E2E tests.
 - `scripts` — migration/maintenance scripts.
 
+Note: repository also includes `ai-docs/` (agent guidance & architecture notes), `legacy/` (deprecated Vite app), and `server/` utilities used for raw SQL endpoints and migrations.
+
 ## High-Value Paths
+
 - `src/app/layout.tsx` — root metadata/layout.
 - `src/app/[locale]/layout.tsx` — locale provider composition.
 - `src/app/[locale]/(marketing)/layout.tsx` — shared marketing shell.
 - `middleware.ts` — locale + request-id middleware.
 - `next.config.ts` — build/runtime tuning + security headers.
 - `src/app/providers/index.tsx` — app-level client providers.
+
+- `tests/` — Playwright E2E and unit test specs (uses `vitest` + `@playwright/test`).
+- `.storybook/` and Storybook configs — visual component playground for selected components.

@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { success, error } from '@/lib/db';
 import { requireAdminManage } from './auth';
+import { methodNotAllowed } from '../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -90,3 +92,6 @@ export async function POST(request: NextRequest) {
         return error('Failed to create data item', 500);
     }
 }
+
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

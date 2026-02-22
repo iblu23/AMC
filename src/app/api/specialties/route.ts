@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { requireSettingsAdmin } from './auth';
+import { methodNotAllowed } from '../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -78,3 +80,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, error: 'Failed to create specialty' }, { status: 500 });
     }
 }
+
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

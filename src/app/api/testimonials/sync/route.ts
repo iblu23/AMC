@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireAdmin } from '../auth';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,3 +82,7 @@ export async function POST(request: NextRequest) {
         return error('Sync failed', 500);
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

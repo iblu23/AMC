@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -137,3 +139,7 @@ function generateBookingReference() {
     const random = Math.random().toString(16).slice(2, 10).toUpperCase();
     return `AMC-${timestamp}-${random}`;
 }
+
+export const GET = methodNotAllowed('GET');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { PERMISSIONS, requirePermission } from '../../auth';
+import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,3 +41,8 @@ export async function PATCH(
         return error('Failed to update consultation status', 500);
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const POST = methodNotAllowed('POST');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

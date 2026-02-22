@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { PERMISSIONS, requirePermission } from '../../auth';
+import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -93,3 +95,6 @@ export async function POST(request: NextRequest, { params }: { params: { patient
         );
     }
 }
+
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

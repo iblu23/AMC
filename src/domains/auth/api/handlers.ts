@@ -1,16 +1,13 @@
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { query, success, error } from '@/lib/db';
+import { error } from '@/lib/db';
+import { log } from '@/lib/logger';
+import {
+    findActiveAdminUserByEmailWithPassword,
+    updateAdminLastLogin,
+} from '@/server/repositories/user.repository';
 import { loginSchema } from '../validation';
-
-type AdminUserRow = {
-    id: number;
-    email: string;
-    password_hash: string;
-    name: string;
-    role: string;
-};
 
 function getJwtSecret(): string | null {
     const secret = process.env.JWT_SECRET;
@@ -35,12 +32,7 @@ export async function loginHandler(request: NextRequest) {
 
         const { email, password } = parsed.data;
 
-        const { rows } = await query<AdminUserRow>(
-            'SELECT id, email, password_hash, name, role FROM admin_users WHERE email = $1 AND is_active = 1',
-            [email]
-        );
-
-        const user = rows[0];
+        const user = await findActiveAdminUserByEmailWithPassword(email);
         if (!user) {
             return error('Invalid credentials', 401);
         }
@@ -51,9 +43,7 @@ export async function loginHandler(request: NextRequest) {
         }
 
         try {
-            await query('UPDATE admin_users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [
-                user.id,
-            ]);
+            await updateAdminLastLogin(user.id);
         } catch {
             // non-critical
         }
@@ -62,16 +52,33 @@ export async function loginHandler(request: NextRequest) {
             expiresIn: '24h',
         });
 
-        return success({
-            token,
-            user: {
-                id: user.id,
-                email: user.email,
-                name: user.name,
-                role: user.role,
+        const response = NextResponse.json({
+            success: true,
+            data: {
+                token,
+                user: {
+                    id: user.id,
+                    email: user.email,
+                    name: user.name,
+                    role: user.role,
+                },
             },
         });
-    } catch {
+
+        response.cookies.set('admin_token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+            maxAge: 60 * 60 * 24,
+        });
+
+        return response;
+    } catch (caught) {
+        log.error('Login failed', {
+            route: '/api/auth/login',
+            error: caught,
+        });
         return error('Login failed', 500);
     }
 }

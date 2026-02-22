@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireNewsManage } from '../auth';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -242,3 +244,5 @@ export async function DELETE(
         return error('Failed to delete article', 500);
     }
 }
+
+export const POST = methodNotAllowed('POST');

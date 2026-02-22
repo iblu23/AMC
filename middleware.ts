@@ -1,5 +1,6 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
+import { log } from './lib/logger';
 import { routing } from './src/app/i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
@@ -40,11 +41,130 @@ function appendRequestOverrideHeaders(response: NextResponse, requestId: string)
     response.headers.set('x-request-id', requestId);
 }
 
-export default function middleware(request: NextRequest): NextResponse {
+const ADMIN_PAGE_PATTERN = /^\/(pl|en|de)?\/?admin(\/.*)?$/;
+const ADMIN_LOGIN_PATTERN = /^\/(pl|en|de)?\/?admin\/login$/;
+const PROTECTED_API_PREFIXES = ['/api/auth/me', '/api/auth/password', '/api/dashboard'];
+
+function isProtectedApiPath(pathname: string): boolean {
+    return PROTECTED_API_PREFIXES.some(
+        (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+}
+
+function isAdminPage(pathname: string): boolean {
+    return ADMIN_PAGE_PATTERN.test(pathname) && !ADMIN_LOGIN_PATTERN.test(pathname);
+}
+
+function getJwtSecret(): string | null {
+    const secret = process.env.JWT_SECRET;
+    if (secret) return secret;
+    if (process.env.NODE_ENV !== 'production') {
+        return 'dev-only-insecure-fallback-do-not-use-in-production';
+    }
+    return null;
+}
+
+function base64UrlToUint8Array(base64Url: string): Uint8Array {
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const binary = atob(padded);
+    const bytes = new Uint8Array(binary.length);
+
+    for (let index = 0; index < binary.length; index += 1) {
+        bytes[index] = binary.charCodeAt(index);
+    }
+
+    return bytes;
+}
+
+function parseJwtPayload(token: string): { exp?: number } | null {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+
+    try {
+        const payload = new TextDecoder().decode(base64UrlToUint8Array(parts[1]));
+        return JSON.parse(payload) as { exp?: number };
+    } catch {
+        return null;
+    }
+}
+
+async function verifyHs256Jwt(token: string, secret: string): Promise<boolean> {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+
+    const [headerPart, payloadPart, signaturePart] = parts;
+    const payload = parseJwtPayload(token);
+    if (!payload) return false;
+
+    if (typeof payload.exp === 'number' && payload.exp * 1000 < Date.now()) {
+        return false;
+    }
+
+    const key = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(secret),
+        { name: 'HMAC', hash: 'SHA-256' },
+        false,
+        ['verify']
+    );
+
+    const signatureBuffer = new Uint8Array(base64UrlToUint8Array(signaturePart));
+
+    const valid = await crypto.subtle.verify(
+        'HMAC',
+        key,
+        signatureBuffer,
+        new TextEncoder().encode(`${headerPart}.${payloadPart}`)
+    );
+
+    return valid;
+}
+
+async function hasValidAuthCookie(request: NextRequest): Promise<boolean> {
+    const token = request.cookies.get('admin_token')?.value;
+    const secret = getJwtSecret();
+
+    if (!token || !secret) {
+        return false;
+    }
+
+    try {
+        return await verifyHs256Jwt(token, secret);
+    } catch {
+        return false;
+    }
+}
+
+function finalizeResponse(
+    response: NextResponse,
+    request: NextRequest,
+    requestId: string,
+    startedAt: number
+): NextResponse {
+    response.headers.set('x-request-id', requestId);
+    log.info('Request completed', {
+        route: request.nextUrl.pathname,
+        requestId,
+        method: request.method,
+        status: response.status,
+        durationMs: Date.now() - startedAt,
+    });
+    return response;
+}
+
+export default async function middleware(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
+    const startedAt = Date.now();
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-request-id', requestId);
+
+    log.info('Request started', {
+        route: pathname,
+        requestId,
+        method: request.method,
+    });
 
     if (
         pathname.startsWith('/_next') ||
@@ -63,8 +183,36 @@ export default function middleware(request: NextRequest): NextResponse {
                 headers: requestHeaders,
             },
         });
-        passthrough.headers.set('x-request-id', requestId);
-        return passthrough;
+        return finalizeResponse(passthrough, request, requestId, startedAt);
+    }
+
+    if (isAdminPage(pathname) || isProtectedApiPath(pathname)) {
+        const isAuthenticated = await hasValidAuthCookie(request);
+
+        if (!isAuthenticated) {
+            if (pathname.startsWith('/api')) {
+                const unauthorizedResponse = NextResponse.json(
+                    {
+                        success: false,
+                        error: 'Unauthorized',
+                    },
+                    { status: 401 }
+                );
+
+                return finalizeResponse(unauthorizedResponse, request, requestId, startedAt);
+            }
+
+            const localePrefix = pathname.split('/').filter(Boolean)[0];
+            const locale = routing.locales.includes(localePrefix as 'pl' | 'en' | 'de')
+                ? localePrefix
+                : detectLocale(request);
+
+            const loginUrl = request.nextUrl.clone();
+            loginUrl.pathname = `/${locale}/admin/login`;
+            const redirectResponse = NextResponse.redirect(loginUrl);
+            appendRequestOverrideHeaders(redirectResponse, requestId);
+            return finalizeResponse(redirectResponse, request, requestId, startedAt);
+        }
     }
 
     if (pathname.startsWith('/api')) {
@@ -73,25 +221,25 @@ export default function middleware(request: NextRequest): NextResponse {
                 headers: requestHeaders,
             },
         });
-
-        apiResponse.headers.set('x-request-id', requestId);
-        return apiResponse;
+        return finalizeResponse(apiResponse, request, requestId, startedAt);
     }
 
-    const hasLocalePrefix = routing.locales.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`));
+    const hasLocalePrefix = routing.locales.some(
+        (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`)
+    );
     if (!hasLocalePrefix) {
         const locale = detectLocale(request);
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = `/${locale}${pathname}`;
         const redirectResponse = NextResponse.redirect(redirectUrl);
         appendRequestOverrideHeaders(redirectResponse, requestId);
-        return redirectResponse;
+        return finalizeResponse(redirectResponse, request, requestId, startedAt);
     }
 
     const localeResponse = intlMiddleware(request);
     appendRequestOverrideHeaders(localeResponse, requestId);
 
-    return localeResponse;
+    return finalizeResponse(localeResponse, request, requestId, startedAt);
 }
 
 export const config = {

@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireImagesManage } from '../../../auth';
+import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -69,3 +71,6 @@ export async function DELETE(
         return error('Failed to delete section photo', 500);
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const POST = methodNotAllowed('POST');

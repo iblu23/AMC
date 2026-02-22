@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { requireSettingsAdmin } from '../auth';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -105,3 +107,5 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
         return NextResponse.json({ success: false, error: 'Failed to delete specialty' }, { status: 500 });
     }
 }
+
+export const POST = methodNotAllowed('POST');

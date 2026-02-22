@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireImagesManage } from '../auth';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,3 +77,6 @@ export async function PUT(
         return error('Failed to update section', 500);
     }
 }
+
+export const POST = methodNotAllowed('POST');
+export const DELETE = methodNotAllowed('DELETE');

@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import jwt from 'jsonwebtoken';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,3 +53,6 @@ export async function DELETE(request: NextRequest) {
         return error('Failed to clear conversations', 500);
     }
 }
+
+export const POST = methodNotAllowed('POST');
+export const PUT = methodNotAllowed('PUT');

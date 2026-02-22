@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { PERMISSIONS, requirePermission } from './auth';
+import { methodNotAllowed } from '../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -157,3 +159,6 @@ export async function POST(request: NextRequest) {
         return error('Failed to create staff member', 500);
     }
 }
+
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');

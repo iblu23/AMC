@@ -2,6 +2,8 @@ import { NextRequest } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/lib/db';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -103,3 +105,7 @@ export async function PUT(request: NextRequest) {
         return error('Failed to change password', 500);
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const POST = methodNotAllowed('POST');
+export const DELETE = methodNotAllowed('DELETE');

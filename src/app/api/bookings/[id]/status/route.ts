@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { PERMISSIONS, requirePermission } from '../../auth';
+import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
+export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,3 +37,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         return NextResponse.json({ success: false, error: 'Failed to update booking status' }, { status: 500 });
     }
 }
+
+export const GET = methodNotAllowed('GET');
+export const POST = methodNotAllowed('POST');
+export const DELETE = methodNotAllowed('DELETE');
