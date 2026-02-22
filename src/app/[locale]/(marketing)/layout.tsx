@@ -5,9 +5,12 @@ import dynamic from 'next/dynamic';
 import LandingHeader from '@/components/LandingHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
-const PremiumBackground = dynamic(() => import('@/components/3d/PremiumBackground'), {
-    ssr: false,
-});
+// Use SafePremiumBackground to guard against React reconciler issues with Next.js 15 + React 18
+const SafePremiumBackground = dynamic(
+    () => import('@/components/SafePremiumBackground').then((mod) => mod.SafePremiumBackground),
+    { ssr: false }
+);
+
 const Partners = lazy(() => import('@/components/Partners'));
 const Footer = lazy(() => import('@/components/Footer'));
 const ChatWidget = lazy(() => import('@/components/ChatWidget'));
@@ -23,7 +26,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             </a>
             <ErrorBoundary
                 onError={(error, errorInfo) => {
-                    console.error('🔴 PremiumBackground crashed:', error.message, errorInfo.componentStack);
+                    console.error('🔴 Background component crashed:', error.message, errorInfo.componentStack);
                 }}
                 fallback={
                     <div className="fixed inset-0 -z-10 bg-gradient-to-br from-accent via-muted to-background overflow-hidden">
@@ -40,7 +43,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                         </div>
                     }
                 >
-                    <PremiumBackground />
+                    <SafePremiumBackground />
                 </Suspense>
             </ErrorBoundary>
             <LandingHeader />

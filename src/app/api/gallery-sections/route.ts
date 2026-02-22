@@ -1,6 +1,9 @@
+import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 
-export async function GET() {
+export const dynamic = 'force-dynamic';
+
+export async function GET(_request: NextRequest) {
     try {
         const { rows } = await query(`
             SELECT gs.*,
@@ -10,8 +13,8 @@ export async function GET() {
         `);
 
         return success(rows);
-    } catch (e) {
-        console.error('Error fetching gallery sections:', e);
+    } catch (_err) {
+        console.error('Error fetching gallery sections:', _err);
         return error('Failed to fetch gallery sections', 500);
     }
 }

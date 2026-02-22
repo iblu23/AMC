@@ -10,9 +10,11 @@ __tests__/
 .storybook/
 stories/
 
-# Documentation
+# Documentation (exclude most docs but keep important ones)
+# Keep 3D components README - contains setup instructions for PremiumBackground
 *.md
 !README.md
+!src/components/3d/README.md
 
 # Local env
 .env.local

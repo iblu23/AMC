@@ -16,28 +16,59 @@ export function useTranslation() {
     const translations = useTranslations();
     const locale = useLocale();
 
-    const t = (key: string, optionsOrDefault?: string | Record<string, unknown>) => {
+    const t = (key: string, optionsOrDefault?: string | Record<string, unknown>): string => {
         try {
             // If second arg is an object, it may contain interpolation params
             if (optionsOrDefault && typeof optionsOrDefault === 'object') {
                 // Extract defaultValue if present (react-i18next convention)
                 const { defaultValue, ...params } = optionsOrDefault as Record<string, unknown>;
+                
+                // Check if key exists by trying to access it
+                // next-intl throws on missing keys, so we wrap in try-catch
                 try {
-                    // Pass interpolation params to next-intl
-                    return translations(key, params as Record<string, string | number>);
+                    const result = translations(key, params as Record<string, string | number>);
+                    // Ensure result is a string
+                    const resultStr = typeof result === 'string' ? result : String(result);
+                    // If result is the key itself (not found), use default
+                    if (resultStr === key && defaultValue) {
+                        return typeof defaultValue === 'string' ? defaultValue : key;
+                    }
+                    return resultStr;
                 } catch {
-                    // Suppress console errors for missing translations
-                    // Key missing — use defaultValue or key
+                    // next-intl threw an error - key missing or invalid message
                     if (typeof defaultValue === 'string') return defaultValue;
+                    // For count/pluralization errors, try to return a simple fallback
+                    if (params?.count !== undefined) {
+                        return `${params.count} ${key}`;
+                    }
                     return key;
                 }
             }
-            return translations(key);
+            
+            // Simple key lookup with string default
+            try {
+                const result = translations(key);
+                // Ensure result is a string
+                const resultStr = typeof result === 'string' ? result : String(result);
+                if (resultStr === key && typeof optionsOrDefault === 'string') {
+                    return optionsOrDefault;
+                }
+                return resultStr;
+            } catch {
+                // Key missing - return default or key
+                if (typeof optionsOrDefault === 'string') {
+                    return optionsOrDefault;
+                }
+                return key;
+            }
         } catch {
-            // Suppress console errors for missing translations
-            // If key doesn't exist, return default value or key
+            // Final fallback - suppress all errors
             if (typeof optionsOrDefault === 'string') {
                 return optionsOrDefault;
+            }
+            if (optionsOrDefault && typeof optionsOrDefault === 'object') {
+                const { defaultValue } = optionsOrDefault as Record<string, unknown>;
+                if (typeof defaultValue === 'string') return defaultValue;
             }
             return key;
         }

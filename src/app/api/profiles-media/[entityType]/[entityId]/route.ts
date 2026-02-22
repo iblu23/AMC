@@ -1,6 +1,8 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET(
     _request: NextRequest,
     { params }: { params: Promise<{ entityType: string; entityId: string }> }
