@@ -1,3 +1,20 @@
+/**
+ * Main CSS Entry Point
+ * Imports all CSS modules for the AMC VISION application
+ * 
+ * Modular CSS Architecture:
+ * - base.css: Tailwind directives, CSS variables, base HTML/typography
+ * - components.css: Glassmorphism, buttons, cards, panels
+ * - responsive.css: Media queries, mobile optimizations, accessibility
+ * - utilities.css: Helper classes, gradient text, surface layers
+ */
+
+/* CSS Modules */
+@import './styles/base.css';
+@import './styles/components.css';
+@import './styles/responsive.css';
+@import './styles/utilities.css';
+
 /* All fonts (Google Fonts) are loaded dynamically by FontSettingsContext from backend config */
 
 @tailwind base;
