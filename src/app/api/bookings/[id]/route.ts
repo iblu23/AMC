@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -26,7 +27,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
 
         return NextResponse.json({ success: true, data: rows[0] });
     } catch (error) {
-        console.error('Error fetching booking:', error);
+        log.error('Error fetching booking', { error, route: '/api/bookings/[id]' });
         return NextResponse.json(
             { success: false, error: 'Failed to fetch booking' },
             { status: 500 }
@@ -68,7 +69,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
 
         return NextResponse.json({ success: true, message: 'Booking cancelled successfully' });
     } catch (error) {
-        console.error('Error cancelling booking:', error);
+        log.error('Error cancelling booking', { error, route: '/api/bookings/[id]' });
         return NextResponse.json(
             { success: false, error: 'Failed to cancel booking' },
             { status: 500 }

@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireImagesManage } from '../../gallery-sections/auth';
@@ -24,7 +25,7 @@ export async function GET(
 
         return success(rows[0]);
     } catch (e) {
-        console.error('Error fetching section background:', e);
+        log.error('Error fetching section background', { error: e, route: '/api/section-backgrounds/[pageKey]' });
         return error('Failed to fetch section background', 500);
     }
 }
@@ -79,7 +80,7 @@ export async function POST(
         const { rows } = await query('SELECT * FROM section_backgrounds WHERE page_key = $1', [pageKey]);
         return Response.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (e) {
-        console.error('Error uploading section background:', e);
+        log.error('Error uploading section background', { error: e, route: '/api/section-backgrounds/[pageKey]' });
         return error('Failed to upload section background', 500);
     }
 }
@@ -102,7 +103,7 @@ export async function DELETE(
         await query('DELETE FROM section_backgrounds WHERE page_key = $1', [pageKey]);
         return success({ message: 'Background deleted successfully' });
     } catch (e) {
-        console.error('Error deleting section background:', e);
+        log.error('Error deleting section background', { error: e, route: '/api/section-backgrounds/[pageKey]' });
         return error('Failed to delete section background', 500);
     }
 }

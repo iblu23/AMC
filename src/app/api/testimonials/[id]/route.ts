@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireAdmin } from '../auth';
@@ -18,7 +19,7 @@ export async function GET(
         }
         return success(rows[0]);
     } catch (e) {
-        console.error('Error fetching testimonial:', e);
+        log.error('Error fetching testimonial', { error: e, route: '/api/testimonials/[id]' });
         return error('Failed to fetch testimonial', 500);
     }
 }
@@ -68,7 +69,7 @@ export async function PUT(
 
         return success(rows[0]);
     } catch (e) {
-        console.error('Error updating testimonial:', e);
+        log.error('Error updating testimonial', { error: e, route: '/api/testimonials/[id]' });
         return error('Failed to update testimonial', 500);
     }
 }
@@ -94,7 +95,7 @@ export async function DELETE(
 
         return success({ message: 'Testimonial deleted' });
     } catch (e) {
-        console.error('Error deleting testimonial:', e);
+        log.error('Error deleting testimonial', { error: e, route: '/api/testimonials/[id]' });
         return error('Failed to delete testimonial', 500);
     }
 }

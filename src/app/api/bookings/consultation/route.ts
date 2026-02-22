@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -97,7 +98,7 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: newBooking[0] }, { status: 201 });
     } catch (error) {
-        console.error('Error creating consultation booking:', error);
+        log.error('Error creating consultation booking', { error, route: '/api/bookings/consultation' });
         return NextResponse.json({ success: false, error: 'Failed to create consultation booking' }, { status: 500 });
     }
 }
@@ -128,7 +129,7 @@ async function resolveConsultationService(): Promise<number | null> {
         );
         return created[0].id;
     } catch (err) {
-        console.error('Failed to create consultation service:', err);
+        log.error('Failed to create consultation service', { error: err, route: '/api/bookings/consultation' });
         const { rows: fallback } = await query<{ id: number }>('SELECT id FROM services LIMIT 1');
         return fallback[0]?.id ?? null;
     }

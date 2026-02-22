@@ -9,8 +9,12 @@
 
 /* Shimmer animation for loading states */
 @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
 }
 
 .animate-shimmer {
@@ -31,7 +35,9 @@ img[width][height] {
 
 /* Optimize animations - reduced motion */
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -200,7 +206,12 @@ img[width][height] {
     }
 
     /* Typography System */
-    h1, h2, h3, h4, h5, h6 {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
         font-family: var(--font-heading, serif);
         font-weight: var(--font-heading-weight, 600);
         line-height: var(--font-heading-line-height, 1.2);
@@ -211,12 +222,24 @@ img[width][height] {
         -webkit-text-size-adjust: 100%;
     }
 
-    h1 { @apply text-4xl md:text-5xl lg:text-6xl font-semibold; }
-    h2 { @apply text-3xl md:text-4xl lg:text-5xl font-semibold; }
-    h3 { @apply text-2xl md:text-3xl lg:text-4xl font-semibold; }
-    h4 { @apply text-xl md:text-2xl lg:text-3xl font-medium; }
-    h5 { @apply text-lg md:text-xl lg:text-2xl font-medium; }
-    h6 { @apply text-base md:text-lg lg:text-xl font-medium; }
+    h1 {
+        @apply text-4xl md:text-5xl lg:text-6xl font-semibold;
+    }
+    h2 {
+        @apply text-3xl md:text-4xl lg:text-5xl font-semibold;
+    }
+    h3 {
+        @apply text-2xl md:text-3xl lg:text-4xl font-semibold;
+    }
+    h4 {
+        @apply text-xl md:text-2xl lg:text-3xl font-medium;
+    }
+    h5 {
+        @apply text-lg md:text-xl lg:text-2xl font-medium;
+    }
+    h6 {
+        @apply text-base md:text-lg lg:text-xl font-medium;
+    }
 
     p {
         font-weight: var(--font-body-weight, 400);
@@ -226,15 +249,22 @@ img[width][height] {
         @apply font-medium leading-relaxed;
     }
 
-    strong, b { @apply font-bold; }
+    strong,
+    b {
+        @apply font-bold;
+    }
 
     a {
         color: hsl(var(--link-color, var(--primary)));
         @apply font-bold transition-colors;
     }
 
-    a:hover { color: hsl(var(--link-hover-color, var(--primary))); }
-    li { @apply font-bold; }
+    a:hover {
+        color: hsl(var(--link-hover-color, var(--primary)));
+    }
+    li {
+        @apply font-bold;
+    }
 }
 
 /* Fix for iOS Safari viewport units */
@@ -245,7 +275,9 @@ img[width][height] {
 
 /* Fix font rendering inside glassmorphic/backdrop-blur containers */
 @supports (-webkit-touch-callout: none) {
-    body { min-height: -webkit-fill-available; }
+    body {
+        min-height: -webkit-fill-available;
+    }
 }
 
 /* Safari sticky positioning fix */
@@ -255,6 +287,10 @@ img[width][height] {
 }
 
 /* iOS tap highlight removal */
-a, button, input, select, textarea {
+a,
+button,
+input,
+select,
+textarea {
     -webkit-tap-highlight-color: transparent;
 }

@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
 import { requireAdmin } from '../../auth';
@@ -43,7 +44,7 @@ export async function GET(
 
         return NextResponse.json({ success: true, data: grouped });
     } catch (error) {
-        console.error('Error fetching translations:', error);
+        log.error('Error fetching translations', { error, route: '/api/translations/[entityType]/[entityId]' });
         return NextResponse.json({ success: false, error: 'Failed to fetch translations' }, { status: 500 });
     }
 }
@@ -105,7 +106,7 @@ export async function PUT(
 
         return NextResponse.json({ success: true, message: `Saved ${savedCount} translations` });
     } catch (error) {
-        console.error('Error saving translations:', error);
+        log.error('Error saving translations', { error, route: '/api/translations/[entityType]/[entityId]' });
         return NextResponse.json({ success: false, error: 'Failed to save translations' }, { status: 500 });
     }
 }
@@ -126,7 +127,7 @@ export async function DELETE(
 
         return NextResponse.json({ success: true, message: 'Translations deleted' });
     } catch (error) {
-        console.error('Error deleting translations:', error);
+        log.error('Error deleting translations', { error, route: '/api/translations/[entityType]/[entityId]' });
         return NextResponse.json({ success: false, error: 'Failed to delete translations' }, { status: 500 });
     }
 }

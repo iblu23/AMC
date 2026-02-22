@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
     productionBrowserSourceMaps: true,
+    compiler:
+        process.env.NODE_ENV === 'production'
+            ? {
+                  removeConsole: {
+                      exclude: ['error', 'warn'],
+                  },
+              }
+            : undefined,
 
     env: {
         NEXT_PUBLIC_APP_VERSION:

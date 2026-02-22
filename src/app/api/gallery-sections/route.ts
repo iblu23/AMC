@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireImagesManage } from './auth';
@@ -12,7 +13,7 @@ export async function GET(_request: NextRequest) {
         try {
             await query('SELECT 1');
         } catch (dbError) {
-            console.error('Database connection check failed:', dbError);
+            log.error('Database connection check failed', { error: dbError, route: '/api/gallery-sections' });
             return error('Database temporarily unavailable', 503);
         }
 
@@ -24,8 +25,8 @@ export async function GET(_request: NextRequest) {
         `);
 
         return success(rows);
-    } catch (_err) {
-        console.error('Error fetching gallery sections:', _err);
+    } catch (err) {
+        log.error('Error fetching gallery sections', { error: err, route: '/api/gallery-sections' });
         return error('Failed to fetch gallery sections', 500);
     }
 }
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
 
         return Response.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (e) {
-        console.error('Error creating gallery section:', e);
+        log.error('Error creating gallery section', { error: e, route: '/api/gallery-sections' });
         return error('Failed to create section', 500);
     }
 }

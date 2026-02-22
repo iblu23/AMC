@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db/drizzle';
 import { specialties } from '@/db/schema';
@@ -48,7 +49,7 @@ export async function GET(_request: NextRequest, { params }: { params: { id: str
         }
         return NextResponse.json({ success: true, data: toSpecialtyResponse(rows[0]) });
     } catch (error) {
-        console.error('Error fetching specialty:', error);
+        log.error('Error fetching specialty', { error, route: '/api/specialties/[id]' });
         return NextResponse.json({ success: false, error: 'Failed to fetch specialty' }, { status: 500 });
     }
 }
@@ -130,7 +131,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         const rows = await db.select().from(specialties).where(eq(specialties.id, id)).limit(1);
         return NextResponse.json({ success: true, data: toSpecialtyResponse(rows[0]) });
     } catch (error) {
-        console.error('Error updating specialty:', error);
+        log.error('Error updating specialty', { error, route: '/api/specialties/[id]' });
         return NextResponse.json({ success: false, error: 'Failed to update specialty' }, { status: 500 });
     }
 }
@@ -153,7 +154,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
         await db.delete(specialties).where(eq(specialties.id, id));
         return NextResponse.json({ success: true, message: 'Specialty deleted successfully' });
     } catch (error) {
-        console.error('Error deleting specialty:', error);
+        log.error('Error deleting specialty', { error, route: '/api/specialties/[id]' });
         return NextResponse.json({ success: false, error: 'Failed to delete specialty' }, { status: 500 });
     }
 }

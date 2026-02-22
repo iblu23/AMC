@@ -1,3 +1,4 @@
+import { log } from '@/lib/logger';
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import { requireAdmin } from '../auth';
@@ -45,7 +46,7 @@ export async function GET(
 
         return success(rows[0]);
     } catch (e) {
-        console.error('Error fetching procedure category:', e);
+        log.error('Error fetching procedure category', { error: e, route: '/api/procedure-categories/[id]' });
         return error('Failed to fetch category', 500);
     }
 }
@@ -110,7 +111,7 @@ export async function PUT(
         const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [categoryId]);
         return success(rows[0]);
     } catch (e) {
-        console.error('Error updating procedure category:', e);
+        log.error('Error updating procedure category', { error: e, route: '/api/procedure-categories/[id]' });
         if (getPgCode(e) === '23505') {
             return error('Category with this name already exists', 400);
         }
@@ -137,7 +138,7 @@ export async function DELETE(
         await query('DELETE FROM procedure_categories WHERE id = $1', [categoryId]);
         return success({ message: 'Category deleted successfully' });
     } catch (e) {
-        console.error('Error deleting procedure category:', e);
+        log.error('Error deleting procedure category', { error: e, route: '/api/procedure-categories/[id]' });
         return error('Failed to delete category', 500);
     }
 }

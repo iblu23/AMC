@@ -24,9 +24,12 @@ interface LogEntry {
 }
 
 const ENVIRONMENT = process.env.NODE_ENV ?? 'development';
-const APP_VERSION = process.env.NEXT_PUBLIC_APP_VERSION ?? process.env.npm_package_version ?? 'unknown';
-const GIT_COMMIT = process.env.NEXT_PUBLIC_GIT_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'unknown';
+const APP_VERSION =
+    process.env.NEXT_PUBLIC_APP_VERSION ?? process.env.npm_package_version ?? 'unknown';
+const GIT_COMMIT =
+    process.env.NEXT_PUBLIC_GIT_COMMIT ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'unknown';
 const DEBUG_ENABLED = ENVIRONMENT !== 'production' || process.env.NEXT_DEBUG === 'true';
+const PRODUCTION_INFO_ENABLED = process.env.NEXT_ENABLE_PROD_INFO_LOGS === 'true';
 
 const REDACTED = '[REDACTED]';
 const SENSITIVE_KEY_PATTERN = /(password|pass|token|secret|authorization|cookie|api[_-]?key)/i;
@@ -124,6 +127,22 @@ function buildMetadata(context?: LogContext): Record<string, unknown> | undefine
 }
 
 function emit(entry: LogEntry): void {
+    if (ENVIRONMENT === 'production') {
+        if (entry.level === 'error') {
+            console.error(JSON.stringify(entry));
+            return;
+        }
+
+        if (entry.level === 'warn') {
+            console.warn(JSON.stringify(entry));
+            return;
+        }
+
+        if (!PRODUCTION_INFO_ENABLED) {
+            return;
+        }
+    }
+
     const payload = JSON.stringify(entry);
 
     if (entry.level === 'error') {
