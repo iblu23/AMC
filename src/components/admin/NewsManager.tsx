@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { adminApi, type NewsArticle } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Eye, EyeOff } from 'lucide-react';
 import TranslationTabs from '../../components/admin/TranslationTabs';
@@ -19,7 +20,10 @@ export default function NewsManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
-    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
 
     useEffect(() => {
         loadNews();
@@ -89,7 +93,10 @@ export default function NewsManager() {
 
             setShowForm(false);
             loadNews();
-            setSaveStatus({ type: 'success', message: editingNews ? 'Artykuł zaktualizowany' : 'Artykuł utworzony' });
+            setSaveStatus({
+                type: 'success',
+                message: editingNews ? 'Artykuł zaktualizowany' : 'Artykuł utworzony',
+            });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save news:', error);
@@ -138,14 +145,20 @@ export default function NewsManager() {
             {/* News List */}
             <div className="grid gap-4">
                 {news.map((article) => (
-                    <div key={article.id} className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4">
+                    <div
+                        key={article.id}
+                        className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4"
+                    >
                         <div className="flex items-start gap-3 sm:gap-4">
                             <div className="w-16 h-12 sm:w-24 sm:h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                 {article.image_url ? (
-                                    <img
+                                    <Image
                                         src={article.image_url}
                                         alt={article.title}
                                         className="w-full h-full object-cover"
+                                        width={192}
+                                        height={128}
+                                        unoptimized
                                     />
                                 ) : (
                                     <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-xs">
@@ -244,10 +257,13 @@ export default function NewsManager() {
                                 <div className="flex items-center gap-4">
                                     <div className="w-40 h-24 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                         {imagePreview ? (
-                                            <img
+                                            <Image
                                                 src={imagePreview}
                                                 alt="Preview"
                                                 className="w-full h-full object-cover"
+                                                width={320}
+                                                height={192}
+                                                unoptimized
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">

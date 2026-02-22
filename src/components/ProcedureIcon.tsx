@@ -1,3 +1,5 @@
+import Image from 'next/image';
+
 interface ProcedureIconProps {
     iconName: string;
     iconColor: string;
@@ -20,14 +22,12 @@ const ProcedureIcon = ({ iconName, iconColor }: ProcedureIconProps) => {
     }
 
     return (
-        <img
+        <Image
             src={iconImage}
             alt=""
             className={`w-7 h-7 object-contain ${iconColor === 'text-white' ? 'brightness-0 invert' : ''}`}
             width={28}
             height={28}
-            loading="lazy"
-            decoding="async"
         />
     );
 };

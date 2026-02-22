@@ -1,5 +1,6 @@
 import { useRef, useState, useCallback, memo } from 'react';
 import { motion, useSpring, useInView, useReducedMotion } from 'framer-motion';
+import Image from 'next/image';
 import { LUXE, type PhotoEffectProps } from './shared';
 import { useIsMobile } from '../../hooks/useReducedMotion';
 import { gpuLayer } from '../../utils/hardwareAcceleration';
@@ -65,13 +66,14 @@ export const MagneticTilt3D = memo(
                     }}
                 >
                     {/* The image */}
-                    <img
+                    <Image
                         src={src}
                         alt={alt}
                         className={`w-full h-full object-cover transition-transform duration-700 ease-out ${isMobile ? 'group-hover:scale-105' : 'group-hover:scale-[1.12]'}`}
-                        loading="lazy"
-                        decoding="async"
                         style={gpuLayer}
+                        fill
+                        sizes="100vw"
+                        unoptimized
                     />
 
                     {/* Cursor-following rose-gold spotlight */}

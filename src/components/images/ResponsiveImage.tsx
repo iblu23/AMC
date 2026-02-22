@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+/* eslint-disable @next/next/no-img-element */
 
 interface ResponsiveImageProps {
     src: string;

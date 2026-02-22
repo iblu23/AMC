@@ -2,6 +2,7 @@ import { memo, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
+import Image from 'next/image';
 import ProcedureCard from './ProcedureCard';
 import ProcedureIcon from './ProcedureIcon';
 import { CATEGORY_CONFIG } from './ProcedureCategoryMenu';
@@ -199,7 +200,7 @@ const CategorySection = memo(
                         {/* Background Image */}
                         {categoryImage && (
                             <div className="absolute inset-0">
-                                <img
+                                <Image
                                     src={categoryImage}
                                     alt=""
                                     className={`
@@ -208,8 +209,6 @@ const CategorySection = memo(
                                 `}
                                     width={1200}
                                     height={200}
-                                    loading="lazy"
-                                    decoding="async"
                                 />
                                 <div
                                     className={`absolute inset-0 bg-gradient-to-r ${categoryAccent} mix-blend-multiply`}

@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 
 interface RotatingImagesProps {
     images: string[];
@@ -14,6 +15,7 @@ export const RotatingImages = ({
     interval = 3000,
     className = '',
 }: RotatingImagesProps) => {
+    const MotionImage = motion(Image);
     const [currentIndex, setCurrentIndex] = useState(0);
 
     useEffect(() => {
@@ -29,14 +31,13 @@ export const RotatingImages = ({
     if (images.length === 0) return null;
     if (images.length === 1) {
         return (
-            <img
+            <Image
                 src={images[0]}
                 alt={alt}
                 className={`w-full h-full object-contain ${className}`}
                 width={800}
                 height={600}
-                loading="lazy"
-                decoding="async"
+                unoptimized
             />
         );
     }
@@ -44,15 +45,14 @@ export const RotatingImages = ({
     return (
         <div className="relative w-full h-full">
             <AnimatePresence>
-                <motion.img
+                <MotionImage
                     key={currentIndex}
                     src={images[currentIndex]}
                     alt={`${alt} - Image ${currentIndex + 1}`}
                     className={`w-full h-full ${className || 'object-contain'}`}
-                    width={800}
-                    height={600}
-                    loading="lazy"
-                    decoding="async"
+                    fill
+                    sizes="100vw"
+                    unoptimized
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}

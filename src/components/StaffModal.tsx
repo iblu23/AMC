@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Award } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Image from 'next/image';
 import { RotatingImages } from './RotatingImages';
 import { CertificationsModal } from './CertificationsModal';
 
@@ -113,14 +114,13 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                         ) : selectedItem.image ? (
                             <div className="mb-6 rounded-3xl overflow-hidden border border-primary/10 w-full max-w-2xl mx-auto">
                                 <div className="aspect-[4/3] relative">
-                                    <img
+                                    <Image
                                         src={selectedItem.image}
                                         alt={selectedItem.name}
                                         className="w-full h-full object-cover absolute inset-0"
-                                        width={800}
-                                        height={600}
-                                        loading="lazy"
-                                        decoding="async"
+                                        fill
+                                        sizes="100vw"
+                                        unoptimized
                                     />
                                 </div>
                             </div>

@@ -226,7 +226,7 @@ export default function FontManager() {
             if (isCustomFontAvailable(config.bodyFont)) void loadCustomFontByName(config.bodyFont);
             if (isCustomFontAvailable(config.accentFont))
                 void loadCustomFontByName(config.accentFont);
-        } catch (e) {
+        } catch {
             // non-blocking
         }
     }, [config.headingFont, config.bodyFont, config.accentFont]);
@@ -391,7 +391,14 @@ export default function FontManager() {
                                                 ...config,
                                                 ...p.config,
                                             } as FontConfig;
-                                            const normalized = normalizeFontConfig(merged);
+                                            const normalized: FontConfig = {
+                                                ...merged,
+                                                googleFontsUrl: buildGoogleFontsUrl(
+                                                    merged.headingFont,
+                                                    merged.bodyFont,
+                                                    merged.accentFont
+                                                ),
+                                            };
                                             setConfig(normalized);
                                         }}
                                         className="px-3 py-1.5 bg-white border border-[#E8ECF0] rounded-lg text-sm text-[#1A2332] hover:bg-[#F7F9FB]"
@@ -511,7 +518,9 @@ export default function FontManager() {
                                     <span className="text-[#5A6A7E]">Body:</span>
                                     <span className="font-mono text-[#1A2332]">{sizes.body}px</span>
                                     <span className="text-[#5A6A7E]">Small:</span>
-                                    <span className="font-mono text-[#1A2332]">{sizes.small}px</span>
+                                    <span className="font-mono text-[#1A2332]">
+                                        {sizes.small}px
+                                    </span>
                                 </div>
                             </div>
                         </div>

@@ -348,10 +348,7 @@ export default [
 
     // Admin pages & theme editor - alert/confirm are legitimate UI patterns here
     {
-        files: [
-            'src/components/admin/**/*.{ts,tsx}',
-            'src/components/theme-editor/**/*.{ts,tsx}',
-        ],
+        files: ['src/components/admin/**/*.{ts,tsx}', 'src/components/theme-editor/**/*.{ts,tsx}'],
         rules: {
             'no-alert': 'off',
             '@typescript-eslint/no-explicit-any': 'off',

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { Upload, X, Loader2, Image as ImageIcon } from 'lucide-react';
 
 interface CertificationPhoto {
@@ -150,10 +151,13 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
                             key={photo.id}
                             className="relative group aspect-square rounded-lg overflow-hidden border border-[#DDE2E8] bg-[#F0F4F8]"
                         >
-                            <img
+                            <Image
                                 src={photo.url}
                                 alt={photo.alt_text || 'Certificate'}
                                 className="w-full h-full object-cover"
+                                fill
+                                sizes="(max-width: 768px) 50vw, 25vw"
+                                unoptimized
                             />
                             <button
                                 onClick={() => handlePhotoDelete(photo.id)}

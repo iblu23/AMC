@@ -1,5 +1,6 @@
 import { logger } from '../../lib/client-logger';
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { adminApi, type Staff } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Calendar, GripVertical } from 'lucide-react';
 import StaffCalendarModal from '../../components/admin/StaffCalendarModal';
@@ -76,7 +77,9 @@ export default function StaffManager() {
             setOriginalStaff(JSON.parse(JSON.stringify(staffData)));
             setHasChanges(false);
         } catch (error) {
-            logger.error('Failed to load staff:', { error: error instanceof Error ? error : new Error(String(error)) });
+            logger.error('Failed to load staff:', {
+                error: error instanceof Error ? error : new Error(String(error)),
+            });
         } finally {
             setLoading(false);
         }
@@ -336,10 +339,13 @@ export default function StaffManager() {
                             <div className="flex items-center gap-4">
                                 <div className="w-24 h-24 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
                                     {imagePreview ? (
-                                        <img
+                                        <Image
                                             src={imagePreview}
                                             alt="Preview"
                                             className="w-full h-full object-cover"
+                                            width={96}
+                                            height={96}
+                                            unoptimized
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
@@ -359,7 +365,9 @@ export default function StaffManager() {
                                             className="hidden"
                                         />
                                     </label>
-                                    <p className="text-xs text-[#5A6A7E] mt-1">JPG, PNG, max 10MB</p>
+                                    <p className="text-xs text-[#5A6A7E] mt-1">
+                                        JPG, PNG, max 10MB
+                                    </p>
                                 </div>
                             </div>
 
@@ -607,10 +615,13 @@ function SortableStaffItem({
                 </button>
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gray-200 overflow-hidden flex-shrink-0">
                     {member.image_url ? (
-                        <img
+                        <Image
                             src={member.image_url}
                             alt={member.name}
                             className="w-full h-full object-cover"
+                            width={64}
+                            height={64}
+                            unoptimized
                         />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-xl font-bold">

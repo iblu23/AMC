@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import Image from 'next/image';
 
 interface CertificationPhoto {
     id: number;
@@ -171,9 +172,11 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
                                                             }
                                                             className="group relative aspect-[3/4] rounded-lg overflow-hidden border-2 border-border hover:border-primary transition-all duration-200 hover:shadow-lg"
                                                         >
-                                                            <img
+                                                            <Image
                                                                 src={photo.url}
                                                                 alt={photo.alt_text || cert.name}
+                                                                width={300}
+                                                                height={400}
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
                                                             />
                                                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-200 flex items-center justify-center">
@@ -225,9 +228,11 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
                     )}
 
                     <div className="max-w-6xl max-h-[90vh] p-4">
-                        <img
+                        <Image
                             src={currentPhoto.url}
-                            alt={currentPhoto.alt_text || currentCert?.name}
+                            alt={currentPhoto.alt_text || currentCert?.name || 'Certificate photo'}
+                            width={800}
+                            height={600}
                             className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
                         />
                         {currentCert && (

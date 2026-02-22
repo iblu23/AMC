@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { adminApi, type GalleryImage } from '../../services/adminApi';
 import { getImageUrl } from '../../services/galleryApi';
 import { Upload, Trash2, X, Image as ImageIcon, FolderOpen } from 'lucide-react';
@@ -12,7 +13,10 @@ export default function ImageManager() {
     const [uploading, setUploading] = useState(false);
     const [dragActive, setDragActive] = useState(false);
     const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
-    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
 
     useEffect(() => {
         loadImages();
@@ -85,7 +89,11 @@ export default function ImageManager() {
             }
             loadImages();
             loadCategories();
-            setSaveStatus({ type: 'success', message: files.length === 1 ? 'Zdjęcie przesłane' : `Przesłano ${files.length} zdjęć` });
+            setSaveStatus({
+                type: 'success',
+                message:
+                    files.length === 1 ? 'Zdjęcie przesłane' : `Przesłano ${files.length} zdjęć`,
+            });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to upload images:', error);
@@ -191,10 +199,13 @@ export default function ImageManager() {
                         onClick={() => setSelectedImage(image)}
                         className="aspect-square rounded-lg overflow-hidden bg-[#F0F4F8] cursor-pointer hover:ring-2 hover:ring-[#1D5394] transition-all group relative"
                     >
-                        <img
+                        <Image
                             src={getImageUrl(image.url)}
                             alt={image.alt_text || image.original_name}
                             className="w-full h-full object-cover"
+                            fill
+                            sizes="(max-width: 768px) 50vw, 16vw"
+                            unoptimized
                         />
                         <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
                             <button
@@ -242,10 +253,13 @@ export default function ImageManager() {
                         >
                             <X size={24} />
                         </button>
-                        <img
+                        <Image
                             src={getImageUrl(selectedImage.url)}
                             alt={selectedImage.alt_text || ''}
                             className="max-w-full max-h-[80vh] rounded-lg"
+                            width={selectedImage.width || 1200}
+                            height={selectedImage.height || 800}
+                            unoptimized
                         />
                         <div className="mt-4 text-white text-sm">
                             <p>{selectedImage.original_name}</p>

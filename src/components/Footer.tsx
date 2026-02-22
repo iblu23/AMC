@@ -1,4 +1,5 @@
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { memo } from 'react';
@@ -25,14 +26,13 @@ const Footer = memo(() => {
                     {/* Brand */}
                     <div className="space-y-6">
                         <Link href="/" className="flex items-center">
-                            <img
+                            <Image
                                 src={logo}
                                 alt="Art Medical Center"
-                                className="h-12 w-auto"
                                 width={160}
                                 height={48}
+                                className="h-12 w-auto"
                                 loading="lazy"
-                                decoding="async"
                             />
                         </Link>
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">

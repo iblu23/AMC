@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import Image from 'next/image';
 import { adminApi, type GallerySection, type GallerySectionPhoto } from '../../services/adminApi';
 import {
     Upload,
@@ -316,11 +317,13 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                                     }`}
                                     onClick={selectMode ? () => toggleSelect(photo.id) : undefined}
                                 >
-                                    <img
+                                    <Image
                                         src={getPhotoUrl(photo.url)}
                                         alt={photo.alt_text || photo.original_name}
                                         className={`w-full h-full object-cover transition-opacity ${selectMode && selectedIds.has(photo.id) ? 'opacity-70' : ''}`}
-                                        loading="lazy"
+                                        fill
+                                        sizes="(max-width: 768px) 50vw, 20vw"
+                                        unoptimized
                                     />
                                     {/* Select mode checkbox */}
                                     {selectMode && (

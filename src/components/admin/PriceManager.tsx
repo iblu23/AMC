@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { adminApi, type Procedure, type PriceHistory, type Staff } from '../../services/adminApi';
 import {
     Plus,
@@ -321,10 +322,13 @@ export default function PriceManager() {
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-3">
                                                 {procedure.image_url ? (
-                                                    <img
+                                                    <Image
                                                         src={procedure.image_url}
                                                         alt=""
                                                         className="w-10 h-10 rounded-lg object-cover"
+                                                        width={40}
+                                                        height={40}
+                                                        unoptimized
                                                     />
                                                 ) : (
                                                     <div className="w-10 h-10 rounded-lg bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold">
@@ -423,10 +427,13 @@ export default function PriceManager() {
                             <div className="flex items-center gap-4">
                                 <div className="w-24 h-24 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                     {imagePreview ? (
-                                        <img
+                                        <Image
                                             src={imagePreview}
                                             alt="Preview"
                                             className="w-full h-full object-cover"
+                                            width={96}
+                                            height={96}
+                                            unoptimized
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
@@ -671,7 +678,9 @@ export default function PriceManager() {
 
                         <div className="p-6 overflow-y-auto max-h-96">
                             {priceHistory.length === 0 ? (
-                                <p className="text-center text-[#5A6A7E]">Brak historii zmian cen</p>
+                                <p className="text-center text-[#5A6A7E]">
+                                    Brak historii zmian cen
+                                </p>
                             ) : (
                                 <div className="space-y-3">
                                     {priceHistory.map((entry) => (

@@ -1,5 +1,6 @@
 import { logger } from '../../lib/client-logger';
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
     adminApi,
     type Procedure,
@@ -122,9 +123,15 @@ export default function ProceduresManager() {
             logger.log('[ProceduresManager] Categories to expand:', Array.from(allCategories));
             setExpandedCategories(allCategories);
         } catch (error) {
-            logger.error('[ProceduresManager] Failed to load data:', { error: error instanceof Error ? error : new Error(String(error)) });
+            logger.error('[ProceduresManager] Failed to load data:', {
+                error: error instanceof Error ? error : new Error(String(error)),
+            });
             if (error instanceof Error) {
-                logger.error('[ProceduresManager] Error details:', { error, message: error.message, stack: error.stack });
+                logger.error('[ProceduresManager] Error details:', {
+                    error,
+                    message: error.message,
+                    stack: error.stack,
+                });
             }
         } finally {
             setLoading(false);
@@ -607,10 +614,13 @@ export default function ProceduresManager() {
                                                         className="h-48 bg-[#F0F4F8] relative overflow-hidden cursor-pointer"
                                                     >
                                                         {procedure.image_url ? (
-                                                            <img
+                                                            <Image
                                                                 src={procedure.image_url}
                                                                 alt={procedure.name}
                                                                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                                fill
+                                                                sizes="(max-width: 768px) 100vw, 33vw"
+                                                                unoptimized
                                                             />
                                                         ) : (
                                                             <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
@@ -815,10 +825,13 @@ export default function ProceduresManager() {
                             <div className="flex items-center gap-4">
                                 <div className="w-24 h-24 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                     {imagePreview ? (
-                                        <img
+                                        <Image
                                             src={imagePreview}
                                             alt="Preview"
                                             className="w-full h-full object-cover"
+                                            width={96}
+                                            height={96}
+                                            unoptimized
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
@@ -1193,7 +1206,9 @@ export default function ProceduresManager() {
                                         ? 'Prześlij ikonę'
                                         : 'Prześlij zdjęcie karty'}
                                 </h3>
-                                <p className="text-sm text-[#5A6A7E]">{mediaUploadProcedure.name}</p>
+                                <p className="text-sm text-[#5A6A7E]">
+                                    {mediaUploadProcedure.name}
+                                </p>
                             </div>
                             <button
                                 onClick={() => setShowMediaUpload(false)}

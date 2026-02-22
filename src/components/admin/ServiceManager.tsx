@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { adminApi, type Service } from '../../services/adminApi';
 import { Plus, Edit2, Trash2, X, Save, Upload, Clock, DollarSign } from 'lucide-react';
 import TranslationTabs from '../../components/admin/TranslationTabs';
@@ -21,7 +22,10 @@ export default function ServiceManager() {
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
-    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
 
     useEffect(() => {
         loadServices();
@@ -99,7 +103,10 @@ export default function ServiceManager() {
 
             setShowForm(false);
             loadServices();
-            setSaveStatus({ type: 'success', message: editingService ? 'Usługa zaktualizowana' : 'Usługa utworzona' });
+            setSaveStatus({
+                type: 'success',
+                message: editingService ? 'Usługa zaktualizowana' : 'Usługa utworzona',
+            });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save service:', error);
@@ -166,10 +173,13 @@ export default function ServiceManager() {
                             >
                                 <div className="w-20 h-20 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                     {service.image_url ? (
-                                        <img
+                                        <Image
                                             src={service.image_url}
                                             alt={service.name}
                                             className="w-full h-full object-cover"
+                                            width={80}
+                                            height={80}
+                                            unoptimized
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-2xl font-bold">
@@ -275,10 +285,13 @@ export default function ServiceManager() {
                             <div className="flex items-center gap-4">
                                 <div className="w-24 h-24 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
                                     {imagePreview ? (
-                                        <img
+                                        <Image
                                             src={imagePreview}
                                             alt="Preview"
                                             className="w-full h-full object-cover"
+                                            width={96}
+                                            height={96}
+                                            unoptimized
                                         />
                                     ) : (
                                         <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">

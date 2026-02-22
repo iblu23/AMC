@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import Image from 'next/image';
 
 interface ProcedureCardProps {
     categoryKey: string;
@@ -52,14 +53,13 @@ const ProcedureCard = ({
                 className="group/grid relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer border border-white/15 hover:border-primary/30 transition-all duration-500 shadow-md hover:shadow-xl"
             >
                 {/* Image */}
-                <img
+                <Image
                     src={image || '/images/procedures/default.png'}
                     alt={displayName}
                     className="w-full h-full object-cover transition-all duration-700 group-hover/grid:scale-110 group-hover/grid:brightness-110"
                     width={400}
                     height={530}
-                    loading="lazy"
-                    decoding="async"
+                    unoptimized
                 />
 
                 {/* Multi-layer gradient overlay */}

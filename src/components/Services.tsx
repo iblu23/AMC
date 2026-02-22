@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, memo, useCallback } from 'react';
 import { m, useMotionValueEvent, useScroll } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse, Ear, Bone, Users } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { adminApi, type Specialty } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
@@ -296,7 +297,7 @@ const Services = memo(() => {
                                     className="col-scroll__item"
                                 >
                                     <Link href={`/zabiegi#${service.key}`}>
-                                        <img
+                                        <Image
                                             className="col-scroll__img"
                                             src={
                                                 service.panelImage ||
@@ -307,9 +308,8 @@ const Services = memo(() => {
                                             )}
                                             width={400}
                                             height={600}
-                                            loading="lazy"
-                                            decoding="async"
                                             draggable={false}
+                                            unoptimized
                                         />
                                         <div className="col-scroll__overlay" />
                                         <div className="col-scroll__caption">

@@ -1,5 +1,6 @@
 import { useRef, useCallback, useEffect, memo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { animate, m, useAnimationControls } from 'framer-motion';
 
@@ -91,11 +92,14 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
 
                         <div className="liquid-clinical-inner-shadow" />
 
-                        <img
+                        <Image
                             src={image}
                             alt={t(labelKey)}
                             className="liquid-clinical-core"
                             draggable={false}
+                            width={120}
+                            height={120}
+                            unoptimized
                         />
 
                         <div className="liquid-clinical-morph-overlay" />

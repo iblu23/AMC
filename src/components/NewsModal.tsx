@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, X } from 'lucide-react';
+import Image from 'next/image';
 import { sanitizeHtml } from '../utils/sanitize';
 import type { NewsArticlePublic } from '../hooks/useNews';
 
@@ -39,14 +40,13 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                     <div className="flex flex-col">
                         {article.image_url && (
                             <div className="relative h-64 sm:h-80 md:h-96 rounded-t-[2.5rem] overflow-hidden">
-                                <img
+                                <Image
                                     src={article.image_url}
                                     alt={article.title}
                                     className="w-full h-full object-cover"
-                                    width={1200}
-                                    height={630}
-                                    loading="lazy"
-                                    decoding="async"
+                                    fill
+                                    sizes="100vw"
+                                    unoptimized
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
                             </div>

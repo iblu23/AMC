@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import dynamic from 'next/dynamic';
+import NextImage from 'next/image';
 import { adminApi } from '../../services/adminApi';
 import { useTranslation } from 'react-i18next';
 import _logo from '../../../icons/logo.png';
@@ -306,7 +307,13 @@ export default function AdminDashboard() {
                     >
                         <Menu size={22} />
                     </button>
-                    <img src={logo} alt="AMC" className="h-6 w-auto" />
+                    <NextImage
+                        src={logo}
+                        alt="AMC"
+                        className="h-6 w-auto"
+                        width={120}
+                        height={24}
+                    />
                     <div className="w-10" />
                 </div>
 
@@ -326,7 +333,13 @@ export default function AdminDashboard() {
                 >
                     {/* Sidebar Header — shown on desktop */}
                     <div className="hidden lg:flex items-center gap-2.5 px-5 py-5 border-b border-[#E2E6EA]">
-                        <img src={logo} alt="AMC" className="h-9 w-auto flex-shrink-0" />
+                        <NextImage
+                            src={logo}
+                            alt="AMC"
+                            className="h-9 w-auto flex-shrink-0"
+                            width={180}
+                            height={36}
+                        />
                         <div>
                             <p className="text-xs font-semibold text-[#1A2332] tracking-widest uppercase leading-none">
                                 AMC

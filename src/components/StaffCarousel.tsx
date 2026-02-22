@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
+import Image from 'next/image';
 
 interface StaffMember {
     name: string;
@@ -99,19 +100,18 @@ const PortraitCard = ({
                     style={{ background: 'hsl(var(--background))' }}
                 >
                     {/* Portrait image with aspect ratio change */}
-                    <img
+                    <Image
                         src={member.image}
                         alt={member.name}
                         className="w-full object-cover rounded-[1.1rem] transition-all duration-300"
                         width={400}
                         height={600}
-                        loading="lazy"
-                        decoding="async"
                         style={{
                             aspectRatio: isHovered ? '1 / 1' : '2 / 3',
                             objectPosition: isHovered ? '50% 10%' : '50% 5%',
                             display: 'block',
                         }}
+                        unoptimized
                     />
 
                     {/* Info section - revealed on hover */}

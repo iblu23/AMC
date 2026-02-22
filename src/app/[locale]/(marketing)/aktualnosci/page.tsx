@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { useNews, type NewsArticlePublic } from '@/hooks/useNews';
 import { NewsModal } from '@/components/NewsModal';
@@ -123,9 +124,11 @@ export default function NewsPage() {
                                     >
                                         <div className="relative aspect-[4/3] overflow-hidden">
                                             {article.image_url && (
-                                                <img
+                                                <Image
                                                     src={article.image_url}
                                                     alt={article.title}
+                                                    fill
+                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                                     className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                                                 />
                                             )}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, Clock, Banknote, ClipboardList, Users, Layers, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Image from 'next/image';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import type { Staff, ProcedureStep } from '../services/adminApi';
 
@@ -136,15 +137,14 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         <div className="h-1 w-20 bg-primary/40 rounded-full mb-8" />
 
                         {selectedItem.image && (
-                            <div className="mb-10 rounded-3xl overflow-hidden border border-primary/10 aspect-video md:aspect-[21/9]">
-                                <img
+                            <div className="mb-10 rounded-3xl overflow-hidden border border-primary/10 aspect-video md:aspect-[21/9] relative">
+                                <Image
                                     src={selectedItem.image}
                                     alt={selectedItem.title}
                                     className="w-full h-full object-cover"
-                                    width={1200}
-                                    height={500}
-                                    loading="lazy"
-                                    decoding="async"
+                                    fill
+                                    sizes="100vw"
+                                    unoptimized
                                 />
                             </div>
                         )}
@@ -182,18 +182,17 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                     className="bg-slate-50 dark:bg-white/5 rounded-3xl p-6 border border-slate-100 dark:border-white/10 flex flex-col md:flex-row gap-6"
                                                 >
                                                     {step.image_url && (
-                                                        <div className="w-full md:w-1/3 aspect-square rounded-2xl overflow-hidden border border-primary/10 flex-shrink-0">
-                                                            <img
+                                                        <div className="w-full md:w-1/3 aspect-square rounded-2xl overflow-hidden border border-primary/10 flex-shrink-0 relative">
+                                                            <Image
                                                                 src={step.image_url}
                                                                 alt={
                                                                     step.title ||
                                                                     t('procedureModal.stepFallback')
                                                                 }
                                                                 className="w-full h-full object-cover"
-                                                                width={400}
-                                                                height={400}
-                                                                loading="lazy"
-                                                                decoding="async"
+                                                                fill
+                                                                sizes="(max-width: 768px) 100vw, 33vw"
+                                                                unoptimized
                                                             />
                                                         </div>
                                                     )}
@@ -244,18 +243,17 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                                         key={staff.id}
                                                         className="flex items-center gap-3 group"
                                                     >
-                                                        <div className="w-12 h-12 rounded-full overflow-hidden border border-primary/20">
-                                                            <img
+                                                        <div className="w-12 h-12 rounded-full overflow-hidden border border-primary/20 relative">
+                                                            <Image
                                                                 src={
                                                                     staff.image_url ||
                                                                     '/images/staff/default.png'
                                                                 }
                                                                 alt={staff.name}
                                                                 className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all"
-                                                                width={48}
-                                                                height={48}
-                                                                loading="lazy"
-                                                                decoding="async"
+                                                                fill
+                                                                sizes="48px"
+                                                                unoptimized
                                                             />
                                                         </div>
                                                         <div>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import Image from 'next/image';
 import { useGalleryNavigation } from '../hooks/useGalleryNavigation';
 
 interface GalleryModalProps {
@@ -207,7 +208,7 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                             />
 
                             {/* The image */}
-                            <img
+                            <Image
                                 src={images[currentIndex]}
                                 alt={t('gallery.imageAlt', { index: currentIndex + 1 })}
                                 className="max-w-full max-h-[85vh] object-contain rounded-xl"
@@ -217,8 +218,8 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                                 }}
                                 width={1200}
                                 height={900}
-                                loading="eager"
-                                decoding="async"
+                                priority
+                                unoptimized
                             />
 
                             {/* Warm cinematic vignette overlay */}

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useNews, type NewsArticlePublic } from '../hooks/useNews';
 import { NewsModal } from './NewsModal';
 import { GlassPanel } from './shared/GlassPanel';
@@ -83,14 +84,13 @@ const News = () => {
                             >
                                 <div className="relative overflow-hidden rounded-3xl aspect-[4/3] mb-6">
                                     {article.image_url && (
-                                        <img
+                                        <Image
                                             src={article.image_url}
                                             alt={article.title}
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                             width={800}
                                             height={600}
-                                            loading="lazy"
-                                            decoding="async"
+                                            unoptimized
                                         />
                                     )}
                                     <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60" />

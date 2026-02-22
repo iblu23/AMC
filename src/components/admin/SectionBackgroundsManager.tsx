@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { adminApi, type SectionBackground } from '../../services/adminApi';
 import { Upload, Trash2, Image as ImageIcon } from 'lucide-react';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
@@ -87,10 +88,13 @@ function BackgroundCard({
                 {/* Preview */}
                 <div className="w-32 h-20 rounded-lg overflow-hidden bg-[#F0F4F8] border border-[#DDE2E8] flex-shrink-0">
                     {background ? (
-                        <img
+                        <Image
                             src={getBackgroundUrl(background.url)}
                             alt={`Tło ${label}`}
                             className="w-full h-full object-cover"
+                            width={128}
+                            height={80}
+                            unoptimized
                         />
                     ) : (
                         <div className="w-full h-full flex items-center justify-center">

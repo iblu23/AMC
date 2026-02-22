@@ -2,6 +2,7 @@ import { useRef, useState, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useTexture, Float, MeshDistortMaterial } from '@react-three/drei';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 import * as THREE from 'three';
 
 // 3D Icon Plane with hover effects
@@ -107,7 +108,9 @@ function ParticleRing() {
 
 // Fallback for loading
 function IconFallback({ imageUrl, alt }) {
-    return <img src={imageUrl} alt={alt} className="w-full h-full object-cover" />;
+    return (
+        <Image src={imageUrl} alt={alt} fill sizes="120px" className="w-full h-full object-cover" />
+    );
 }
 
 // Main exported component

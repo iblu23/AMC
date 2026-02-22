@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import { adminApi, type ProcedureCategory } from '../../services/adminApi';
 import { X, Save, Trash2 } from 'lucide-react';
 
@@ -236,10 +237,13 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                             {iconPreview && (
                                 <div className="relative">
                                     <div className="w-20 h-20 border-2 border-[#DDE2E8] rounded-lg overflow-hidden bg-[#F7F9FB] flex items-center justify-center">
-                                        <img
+                                        <Image
                                             src={iconPreview}
                                             alt="Icon preview"
                                             className="max-w-full max-h-full object-contain"
+                                            width={80}
+                                            height={80}
+                                            unoptimized
                                         />
                                     </div>
                                     {category && (
@@ -275,10 +279,13 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                             {backgroundPreview && (
                                 <div className="relative">
                                     <div className="w-full h-40 border-2 border-[#DDE2E8] rounded-lg overflow-hidden bg-[#F7F9FB]">
-                                        <img
+                                        <Image
                                             src={backgroundPreview}
                                             alt="Background preview"
                                             className="w-full h-full object-cover"
+                                            width={1200}
+                                            height={400}
+                                            unoptimized
                                         />
                                     </div>
                                     {category && (

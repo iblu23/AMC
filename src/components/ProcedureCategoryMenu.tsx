@@ -1,6 +1,7 @@
 import { memo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import Image from 'next/image';
 
 interface CategoryConfig {
     name: string;
@@ -115,7 +116,7 @@ const CategoryCard = memo(
                     >
                         {/* Background Image */}
                         <div className="absolute inset-0">
-                            <img
+                            <Image
                                 src={config.image}
                                 alt=""
                                 className={`
@@ -124,8 +125,6 @@ const CategoryCard = memo(
                             `}
                                 width={400}
                                 height={320}
-                                loading="lazy"
-                                decoding="async"
                             />
                         </div>
 
@@ -172,14 +171,12 @@ const CategoryCard = memo(
                                 }
                             `}
                                 >
-                                    <img
+                                    <Image
                                         src={config.iconImage}
                                         alt=""
                                         className="w-6 h-6 object-contain brightness-0 invert"
                                         width={24}
                                         height={24}
-                                        loading="lazy"
-                                        decoding="async"
                                     />
                                 </div>
                                 {count > 0 && (

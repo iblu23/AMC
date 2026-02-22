@@ -62,7 +62,7 @@ function applyFontSettings(config: FontConfig) {
             void loadCustomFontByName(config.headingFont);
         if (isCustomFontAvailable(config.bodyFont)) void loadCustomFontByName(config.bodyFont);
         if (isCustomFontAvailable(config.accentFont)) void loadCustomFontByName(config.accentFont);
-    } catch (e) {
+    } catch {
         // ignore
     }
 }

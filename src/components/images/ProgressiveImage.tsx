@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { useState, useEffect, useRef, ImgHTMLAttributes, CSSProperties } from 'react';
 import { extractDominantColor } from '../../utils/imageOptimization';
 import { gpuLayer } from '../../utils/hardwareAcceleration';

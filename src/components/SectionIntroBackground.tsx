@@ -1,4 +1,5 @@
 import { useSectionBackground } from '../hooks/useSectionBackground';
+import Image from 'next/image';
 
 interface SectionIntroBackgroundProps {
     pageKey: string;
@@ -11,14 +12,13 @@ const SectionIntroBackground = ({ pageKey }: SectionIntroBackgroundProps) => {
 
     return (
         <div className="absolute top-0 left-0 w-full h-full rounded-[1.25rem] overflow-hidden opacity-95">
-            <img
+            <Image
                 src={backgroundUrl}
                 alt=""
                 className="w-full h-full object-cover object-center"
-                width={1920}
-                height={1080}
-                loading="lazy"
-                decoding="async"
+                fill
+                sizes="100vw"
+                unoptimized
             />
         </div>
     );

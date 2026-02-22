@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
     adminApi,
     type Procedure,
@@ -487,10 +488,13 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     <div className="flex items-start gap-6 mb-6">
                         <div className="w-32 h-32 rounded-lg bg-[#F0F4F8] overflow-hidden flex-shrink-0 border-2 border-dashed border-[#DDE2E8]">
                             {mainImagePreview ? (
-                                <img
+                                <Image
                                     src={mainImagePreview}
                                     alt="Preview"
                                     className="w-full h-full object-cover"
+                                    width={128}
+                                    height={128}
+                                    unoptimized
                                 />
                             ) : (
                                 <div className="w-full h-full flex items-center justify-center text-[#8FA0B4]">
@@ -563,7 +567,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                     </div>
 
                     <div className="mt-4">
-                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">Opis</label>
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                            Opis
+                        </label>
                         <textarea
                             value={formData.description}
                             onChange={(e) =>
@@ -666,7 +672,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     }
                                     className="w-4 h-4 text-amber-500 rounded focus:ring-amber-500"
                                 />
-                                <span className="text-sm font-medium text-[#5A6A7E]">Wyróżniony</span>
+                                <span className="text-sm font-medium text-[#5A6A7E]">
+                                    Wyróżniony
+                                </span>
                             </label>
                         </div>
                     </div>
@@ -676,7 +684,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                 <div className="bg-white rounded-lg shadow-sm p-6">
                     <div className="flex items-center gap-2 mb-4">
                         <Users size={20} className="text-[#1D5394]" />
-                        <h3 className="text-lg font-semibold text-[#1A2332]">Przypisany personel</h3>
+                        <h3 className="text-lg font-semibold text-[#1A2332]">
+                            Przypisany personel
+                        </h3>
                     </div>
                     <div className="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto">
                         {staff.map((member) => (
@@ -743,13 +753,15 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                     onDragLeave={handleDragLeave}
                                     onDrop={(e) => handleDrop(e, step.tempId)}
                                     onDragEnd={handleDragEnd}
-                                    className={`bg-white rounded-lg p-4 shadow-sm border transition-all ${draggedStep === step.tempId
+                                    className={`bg-white rounded-lg p-4 shadow-sm border transition-all ${
+                                        draggedStep === step.tempId
                                             ? 'opacity-50 border-[#1D5394]'
                                             : ''
-                                        } ${dragOverStep === step.tempId
+                                    } ${
+                                        dragOverStep === step.tempId
                                             ? 'border-[#1D5394] bg-[#EAF1FB]'
                                             : 'border-[#DDE2E8]'
-                                        }`}
+                                    }`}
                                 >
                                     <div className="flex items-start gap-4">
                                         {/* Drag Handle */}
@@ -793,12 +805,17 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                             <div className="border-2 border-dashed border-[#DDE2E8] rounded-lg p-4 bg-[#F7F9FB]/50 hover:bg-[#F7F9FB] transition-colors">
                                                 {step.image_preview || step.image_url ? (
                                                     <div className="flex items-center gap-4">
-                                                        <img
+                                                        <Image
                                                             src={
-                                                                step.image_preview || step.image_url
+                                                                step.image_preview ??
+                                                                step.image_url ??
+                                                                ''
                                                             }
                                                             alt="Step preview"
                                                             className="w-24 h-24 object-cover rounded-lg shadow-sm"
+                                                            width={96}
+                                                            height={96}
+                                                            unoptimized
                                                         />
                                                         <div className="flex-1">
                                                             <p className="text-sm text-[#5A6A7E] mb-2">

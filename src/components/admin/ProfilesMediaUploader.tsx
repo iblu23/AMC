@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import Image from 'next/image';
 import { adminApi, type ProfilesMediaItem } from '../../services/adminApi';
 import { Upload, X, Loader2, GripVertical, Image as ImageIcon } from 'lucide-react';
 import MedicalUploadProgress, { UploadStatus } from './MedicalUploadProgress';
@@ -212,10 +213,13 @@ export default function ProfilesMediaUploader({
                         ) : profilePhoto ? (
                             <div className="flex items-center gap-3">
                                 <div className="w-20 h-20 rounded-lg overflow-hidden flex-shrink-0 bg-[#F0F4F8]">
-                                    <img
+                                    <Image
                                         src={profilePhoto.url}
                                         alt="Profile"
                                         className="w-full h-full object-cover"
+                                        width={80}
+                                        height={80}
+                                        unoptimized
                                     />
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -282,10 +286,13 @@ export default function ProfilesMediaUploader({
                                     key={photo.id}
                                     className="relative group rounded-lg overflow-hidden bg-[#F0F4F8] aspect-square"
                                 >
-                                    <img
+                                    <Image
                                         src={photo.url}
                                         alt={photo.alt_text || 'Description photo'}
                                         className="w-full h-full object-cover"
+                                        fill
+                                        sizes="(max-width: 768px) 33vw, 20vw"
+                                        unoptimized
                                     />
                                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
                                         <button
