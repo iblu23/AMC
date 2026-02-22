@@ -1,6 +1,11 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
+import {
+    buildOptimizedImageUrl,
+    buildOptimizedSrcSet,
+    normalizeImageSource,
+} from '../utils/responsiveImageUrl';
 
 const AUTOPLAY_MS = 5000;
 const MIN_HEIGHT = 400;
@@ -11,8 +16,10 @@ const FeaturedGallery = () => {
     const images = useMemo(
         () =>
             photos.map((p) => ({
-                url: p.url.startsWith('/') || p.url.startsWith('http') ? p.url : `/${p.url}`,
+                url: normalizeImageSource(p.url),
                 alt: p.alt_text || 'Art Medical Center',
+                width: p.width ?? 1080,
+                height: p.height ?? 810,
             })),
         [photos]
     );
@@ -78,18 +85,49 @@ const FeaturedGallery = () => {
                 {!loading && count > 0 && (
                     <>
                         <AnimatePresence mode="wait">
-                            <motion.img
+                            <motion.div
                                 key={current}
-                                src={images[current].url}
-                                alt={images[current].alt}
-                                className="absolute inset-0 w-full h-full object-cover"
-                                loading={current === 0 ? 'eager' : 'lazy'}
-                                decoding="async"
+                                className="absolute inset-0 w-full h-full"
                                 initial={{ opacity: 0, scale: 1.04 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.97 }}
                                 transition={{ duration: 0.7, ease: 'easeInOut' }}
-                            />
+                            >
+                                <picture>
+                                    <source
+                                        type="image/avif"
+                                        srcSet={buildOptimizedSrcSet(
+                                            images[current].url,
+                                            [400, 800, 1200],
+                                            'avif'
+                                        )}
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1080px"
+                                    />
+                                    <source
+                                        type="image/webp"
+                                        srcSet={buildOptimizedSrcSet(
+                                            images[current].url,
+                                            [400, 800, 1200],
+                                            'webp'
+                                        )}
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1080px"
+                                    />
+                                    <img
+                                        src={buildOptimizedImageUrl(
+                                            images[current].url,
+                                            800,
+                                            'jpeg'
+                                        )}
+                                        alt={images[current].alt}
+                                        className="absolute inset-0 w-full h-full object-cover"
+                                        loading={current === 0 ? 'eager' : 'lazy'}
+                                        decoding="async"
+                                        width={images[current].width}
+                                        height={images[current].height}
+                                        fetchPriority={current === 0 ? 'high' : 'auto'}
+                                    />
+                                </picture>
+                            </motion.div>
                         </AnimatePresence>
 
                         {/* Warm cinematic vignette */}

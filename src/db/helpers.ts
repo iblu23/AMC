@@ -217,15 +217,20 @@ export async function batchInsert<T extends keyof typeof schema>(
 export async function upsert<T extends keyof typeof schema>(
     table: (typeof schema)[T],
     values: Record<string, unknown>,
-    conflictTarget: unknown,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    conflictTarget: any,
     updateSet: Record<string, unknown>
 ): Promise<void> {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const tableAsAny = table as any;
-    await db.insert(tableAsAny).values(values).onConflictDoUpdate({
-        target: conflictTarget,
-        set: updateSet,
-    });
+    await db
+        .insert(tableAsAny)
+        .values(values)
+        .onConflictDoUpdate({
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            target: conflictTarget as any,
+            set: updateSet,
+        });
 }
 
 /**

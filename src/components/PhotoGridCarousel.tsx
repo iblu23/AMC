@@ -3,7 +3,11 @@ import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { galleryImages as staticGalleryImages } from '../data/galleryImages';
-import { resolveMediaUrl } from '../utils/mediaUrl';
+import {
+    buildOptimizedImageUrl,
+    buildOptimizedSrcSet,
+    normalizeImageSource,
+} from '../utils/responsiveImageUrl';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -31,7 +35,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                 const allImages = list
                     .map((photo: { url?: string; image_url?: string }) => {
                         const url = photo.url ?? photo.image_url ?? '';
-                        return resolveMediaUrl(url);
+                        return normalizeImageSource(url);
                     })
                     .filter(Boolean);
                 if (allImages.length > 0) {
@@ -280,21 +284,33 @@ const PhotoCarouselRow = memo(
                                 overflow: 'hidden',
                             }}
                         >
-                            <img
-                                src={src}
-                                alt=""
-                                width={200}
-                                height={150}
-                                loading="lazy"
-                                decoding="async"
-                                style={{
-                                    width: '100%',
-                                    height: '100%',
-                                    objectFit: 'cover',
-                                    display: 'block',
-                                    filter: 'brightness(0.9) contrast(1.1)',
-                                }}
-                            />
+                            <picture>
+                                <source
+                                    type="image/avif"
+                                    srcSet={buildOptimizedSrcSet(src, [200, 400, 800], 'avif', 50)}
+                                    sizes="200px"
+                                />
+                                <source
+                                    type="image/webp"
+                                    srcSet={buildOptimizedSrcSet(src, [200, 400, 800], 'webp', 62)}
+                                    sizes="200px"
+                                />
+                                <img
+                                    src={buildOptimizedImageUrl(src, 200, 'jpeg', 70)}
+                                    alt=""
+                                    width={200}
+                                    height={150}
+                                    loading="lazy"
+                                    decoding="async"
+                                    style={{
+                                        width: '100%',
+                                        height: '100%',
+                                        objectFit: 'cover',
+                                        display: 'block',
+                                        filter: 'brightness(0.9) contrast(1.1)',
+                                    }}
+                                />
+                            </picture>
                         </div>
                     ))}
                 </div>

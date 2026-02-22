@@ -7,7 +7,11 @@ import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import PhotoGridCarousel from './PhotoGridCarousel';
 import FacialSilhouette from './FacialSilhouette';
-import { resolveMediaUrl } from '../utils/mediaUrl';
+import {
+    buildOptimizedImageUrl,
+    buildOptimizedSrcSet,
+    normalizeImageSource,
+} from '../utils/responsiveImageUrl';
 
 const TeamPhotosCarousel = memo(() => {
     const { t } = useTranslation();
@@ -31,6 +35,12 @@ const TeamPhotosCarousel = memo(() => {
 
     if (loading || photos.length === 0) return null;
 
+    const activePhoto = photos[currentIndex];
+    const activeSource = normalizeImageSource(activePhoto.url);
+    const activeAlt = activePhoto.alt_text || t('home.team.altText');
+    const activeWidth = activePhoto.width ?? 1200;
+    const activeHeight = activePhoto.height ?? 630;
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -47,21 +57,45 @@ const TeamPhotosCarousel = memo(() => {
                 style={{ aspectRatio: '16/8.4' }}
             >
                 <AnimatePresence mode="wait">
-                    <motion.img
+                    <motion.div
                         key={currentIndex}
-                        src={resolveMediaUrl(photos[currentIndex].url)}
-                        alt={photos[currentIndex].alt_text || t('home.team.altText')}
-                        className="w-full h-full object-cover absolute inset-0"
+                        className="w-full h-full absolute inset-0"
                         initial={{ opacity: 0, scale: 1.05 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.98 }}
                         transition={{ duration: 0.5, ease: 'easeOut' }}
-                        loading="eager"
-                        fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
-                        decoding={currentIndex === 0 ? 'sync' : 'async'}
-                        width={1200}
-                        height={630}
-                    />
+                    >
+                        <picture>
+                            <source
+                                type="image/avif"
+                                srcSet={buildOptimizedSrcSet(
+                                    activeSource,
+                                    [400, 800, 1200],
+                                    'avif'
+                                )}
+                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1200px"
+                            />
+                            <source
+                                type="image/webp"
+                                srcSet={buildOptimizedSrcSet(
+                                    activeSource,
+                                    [400, 800, 1200],
+                                    'webp'
+                                )}
+                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1200px"
+                            />
+                            <img
+                                src={buildOptimizedImageUrl(activeSource, 800, 'jpeg')}
+                                alt={activeAlt}
+                                className="w-full h-full object-cover absolute inset-0"
+                                loading="eager"
+                                fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
+                                decoding={currentIndex === 0 ? 'sync' : 'async'}
+                                width={activeWidth}
+                                height={activeHeight}
+                            />
+                        </picture>
+                    </motion.div>
                 </AnimatePresence>
 
                 {/* Gradient overlay */}
