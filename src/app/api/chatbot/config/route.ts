@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -89,7 +90,10 @@ export async function GET(request: NextRequest) {
 
         return success(masked);
     } catch (e) {
-        console.error('Error fetching chatbot config:', e);
+        log.error('Error fetching chatbot config', {
+            route: '/api/chatbot/config',
+            error: e,
+        });
         return error('Failed to fetch chatbot configuration', 500);
     }
 }
@@ -145,7 +149,10 @@ export async function PUT(request: NextRequest) {
 
         return success({ message: 'Chatbot configuration updated successfully' });
     } catch (e) {
-        console.error('Error updating chatbot config:', e);
+        log.error('Error updating chatbot config', {
+            route: '/api/chatbot/config',
+            error: e,
+        });
         return error('Failed to update chatbot configuration', 500);
     }
 }

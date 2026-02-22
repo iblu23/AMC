@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireImagesManage } from '../../../auth';
 import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -35,7 +36,10 @@ export async function PATCH(
 
         return success(photos);
     } catch (e) {
-        console.error('Error reordering section photos:', e);
+        log.error('Error reordering section photos', {
+            route: '/api/gallery-sections/[sectionKey]/photos/reorder',
+            error: e,
+        });
         return error('Failed to reorder section photos', 500);
     }
 }

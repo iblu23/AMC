@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireImagesManage } from '../../../gallery-sections/auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -14,7 +15,10 @@ export async function POST(request: NextRequest) {
         await query("DELETE FROM site_settings WHERE setting_key = 'font_config'");
         return success(null, { message: 'Font settings reset to defaults' });
     } catch (e) {
-        console.error('Error resetting font settings:', e);
+        log.error('Error resetting font settings', {
+            route: '/api/settings/fonts/reset',
+            error: e,
+        });
         return error('Failed to reset font settings', 500);
     }
 }

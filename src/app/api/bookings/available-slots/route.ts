@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -13,7 +14,10 @@ export async function GET(request: NextRequest) {
         const staffId = searchParams.get('staff_id');
 
         if (!date) {
-            return NextResponse.json({ success: false, error: 'Date is required' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Date is required' },
+                { status: 400 }
+            );
         }
 
         const dayOfWeek = new Date(date).getDay();
@@ -41,7 +45,8 @@ export async function GET(request: NextRequest) {
         }
 
         // Time slots
-        let slotsQuery = 'SELECT start_time, end_time FROM time_slots WHERE day_of_week = $1 AND is_available = 1';
+        let slotsQuery =
+            'SELECT start_time, end_time FROM time_slots WHERE day_of_week = $1 AND is_available = 1';
         const slotsParams: (string | number | null)[] = [dayOfWeek];
         if (staffId) {
             slotsQuery += ' AND (staff_id = $2 OR staff_id IS NULL)';
@@ -52,7 +57,8 @@ export async function GET(request: NextRequest) {
             slotsParams
         );
 
-        const defaultSlots = timeSlots.length > 0 ? timeSlots : [{ start_time: '09:00', end_time: '17:00' }];
+        const defaultSlots =
+            timeSlots.length > 0 ? timeSlots : [{ start_time: '09:00', end_time: '17:00' }];
 
         // Existing bookings
         let bookingsQuery =
@@ -62,10 +68,10 @@ export async function GET(request: NextRequest) {
             bookingsQuery += ' AND staff_id = $3';
             bookingsParams.push(staffId);
         }
-        const { rows: existingBookings } = await query<{ booking_time: string; duration_minutes: number }>(
-            bookingsQuery,
-            bookingsParams
-        );
+        const { rows: existingBookings } = await query<{
+            booking_time: string;
+            duration_minutes: number;
+        }>(bookingsQuery, bookingsParams);
 
         const availableSlots: { time: string; end_time: string; available: boolean }[] = [];
         const slotInterval = duration;
@@ -84,7 +90,10 @@ export async function GET(request: NextRequest) {
                 const slotEnd = currentTime + duration;
 
                 const hasConflict = existingBookings.some((booking) => {
-                    const [bookingHour, bookingMin] = booking.booking_time.toString().split(':').map(Number);
+                    const [bookingHour, bookingMin] = booking.booking_time
+                        .toString()
+                        .split(':')
+                        .map(Number);
                     const bookingStart = bookingHour * 60 + bookingMin;
                     const bookingEnd = bookingStart + booking.duration_minutes;
                     return currentTime < bookingEnd && slotEnd > bookingStart;
@@ -104,8 +113,14 @@ export async function GET(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: availableSlots });
     } catch (error) {
-        console.error('Error fetching available slots:', error);
-        return NextResponse.json({ success: false, error: 'Failed to fetch available slots' }, { status: 500 });
+        log.error('Error fetching available slots', {
+            route: '/api/bookings/available-slots',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch available slots' },
+            { status: 500 }
+        );
     }
 }
 

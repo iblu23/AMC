@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireSettingsAdmin } from '../auth';
 import { callGeminiWithRetries, getGeminiApiKey } from '../gemini';
 import { FORM_SCHEMAS } from '../schemas';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -12,7 +13,11 @@ export async function POST(request: NextRequest) {
     if (!auth.allowed) return auth.response;
 
     try {
-        const body = (await request.json()) as { formType?: string; text?: string; lang?: 'pl' | 'en' | 'de' };
+        const body = (await request.json()) as {
+            formType?: string;
+            text?: string;
+            lang?: 'pl' | 'en' | 'de';
+        };
         const formType = body.formType;
         const text = body.text;
         const lang = body.lang ?? 'pl';
@@ -83,7 +88,8 @@ ${text}`;
             if (value === undefined || value === null) {
                 validated[fieldName] = info.type === 'number' ? 0 : '';
             } else if (info.type === 'number') {
-                validated[fieldName] = typeof value === 'number' ? value : Number.parseFloat(String(value)) || 0;
+                validated[fieldName] =
+                    typeof value === 'number' ? value : Number.parseFloat(String(value)) || 0;
             } else {
                 validated[fieldName] = typeof value === 'string' ? value : String(value);
             }
@@ -92,7 +98,10 @@ ${text}`;
         return NextResponse.json({ success: true, data: validated });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to fill form with AI';
-        console.error('AI form fill error:', message);
+        log.error('AI form fill error', {
+            route: '/api/ai/fill-form',
+            error: message,
+        });
         return NextResponse.json({ success: false, error: message }, { status: 502 });
     }
 }

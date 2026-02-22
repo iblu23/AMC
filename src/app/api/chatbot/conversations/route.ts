@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
 import jwt from 'jsonwebtoken';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -8,7 +9,11 @@ export const dynamic = 'force-dynamic';
 
 function verifyAdmin(header: string | null): boolean {
     if (!header || !header.startsWith('Bearer ')) return false;
-    const secret = process.env.JWT_SECRET || (process.env.NODE_ENV !== 'production' ? 'dev-only-insecure-fallback-do-not-use-in-production' : null);
+    const secret =
+        process.env.JWT_SECRET ||
+        (process.env.NODE_ENV !== 'production'
+            ? 'dev-only-insecure-fallback-do-not-use-in-production'
+            : null);
     if (!secret) return false;
     try {
         const payload = jwt.verify(header.split(' ')[1], secret) as { role?: string };
@@ -24,8 +29,14 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-        const page = Math.max(1, Number.parseInt(request.nextUrl.searchParams.get('page') || '1', 10));
-        const limit = Math.min(100, Math.max(1, Number.parseInt(request.nextUrl.searchParams.get('limit') || '50', 10)));
+        const page = Math.max(
+            1,
+            Number.parseInt(request.nextUrl.searchParams.get('page') || '1', 10)
+        );
+        const limit = Math.min(
+            100,
+            Math.max(1, Number.parseInt(request.nextUrl.searchParams.get('limit') || '50', 10))
+        );
         const offset = (page - 1) * limit;
 
         const { rows } = await query(
@@ -35,7 +46,10 @@ export async function GET(request: NextRequest) {
 
         return success(rows);
     } catch (e) {
-        console.error('Error fetching chatbot conversations:', e);
+        log.error('Error fetching chatbot conversations', {
+            route: '/api/chatbot/conversations',
+            error: e,
+        });
         return error('Failed to fetch conversations', 500);
     }
 }
@@ -49,7 +63,10 @@ export async function DELETE(request: NextRequest) {
         await query('DELETE FROM chatbot_conversations');
         return success({ message: 'Conversations cleared' });
     } catch (e) {
-        console.error('Error clearing conversations:', e);
+        log.error('Error clearing chatbot conversations', {
+            route: '/api/chatbot/conversations',
+            error: e,
+        });
         return error('Failed to clear conversations', 500);
     }
 }

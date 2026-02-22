@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -41,10 +42,9 @@ type CategoryCreatePayload = {
     isActive: boolean;
 };
 
-async function parseCreatePayload(request: NextRequest): Promise<
-    | { ok: true; payload: CategoryCreatePayload }
-    | { ok: false; response: Response }
-> {
+async function parseCreatePayload(
+    request: NextRequest
+): Promise<{ ok: true; payload: CategoryCreatePayload } | { ok: false; response: Response }> {
     const contentType = request.headers.get('content-type') ?? '';
 
     if (contentType.includes('multipart/form-data')) {
@@ -52,7 +52,10 @@ async function parseCreatePayload(request: NextRequest): Promise<
         const icon = form.get('icon');
         const background = form.get('background');
 
-        if ((icon instanceof File && icon.size > 0) || (background instanceof File && background.size > 0)) {
+        if (
+            (icon instanceof File && icon.size > 0) ||
+            (background instanceof File && background.size > 0)
+        ) {
             return {
                 ok: false,
                 response: Response.json(
@@ -110,7 +113,10 @@ export async function GET(request: NextRequest) {
         const { rows } = await query(sql);
         return success(rows);
     } catch (e) {
-        console.error('Error fetching procedure categories:', e);
+        log.error('Error fetching procedure categories', {
+            route: '/api/procedure-categories',
+            error: e,
+        });
         return error('Failed to fetch categories', 500);
     }
 }
@@ -139,7 +145,10 @@ export async function POST(request: NextRequest) {
 
         return Response.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (e) {
-        console.error('Error creating procedure category:', e);
+        log.error('Error creating procedure category', {
+            route: '/api/procedure-categories',
+            error: e,
+        });
         if (getPgCode(e) === '23505') {
             return error('Category with this name already exists', 400);
         }

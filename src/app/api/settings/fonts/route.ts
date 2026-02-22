@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -20,7 +21,10 @@ export async function GET() {
         // Return default font config if not set in DB
         return success(null);
     } catch (e) {
-        console.error('Error fetching font settings:', e);
+        log.error('Error fetching font settings', {
+            route: '/api/settings/fonts',
+            error: e,
+        });
         return success(null);
     }
 }
@@ -51,7 +55,10 @@ export async function PUT(request: NextRequest) {
 
         return success(body);
     } catch (e) {
-        console.error('Error updating font settings:', e);
+        log.error('Error updating font settings', {
+            route: '/api/settings/fonts',
+            error: e,
+        });
         return error('Failed to update font settings', 500);
     }
 }

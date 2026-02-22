@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db/drizzle';
 import { specialties } from '@/db/schema';
+import { log } from '@/lib/logger';
 import { asc, eq } from 'drizzle-orm';
 import { requireSettingsAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
@@ -29,11 +30,20 @@ export async function GET(request: NextRequest) {
                       .from(specialties)
                       .where(eq(specialties.isActive, 1))
                       .orderBy(asc(specialties.orderIndex))
-                : await db.select(specialtySelect).from(specialties).orderBy(asc(specialties.orderIndex));
+                : await db
+                      .select(specialtySelect)
+                      .from(specialties)
+                      .orderBy(asc(specialties.orderIndex));
         return NextResponse.json({ success: true, data: rows });
     } catch (error) {
-        console.error('Error fetching specialties:', error);
-        return NextResponse.json({ success: false, error: 'Failed to fetch specialties' }, { status: 500 });
+        log.error('Error fetching specialties', {
+            route: '/api/specialties',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch specialties' },
+            { status: 500 }
+        );
     }
 }
 
@@ -62,7 +72,10 @@ export async function POST(request: NextRequest) {
             const uploadedImage = form.get('image');
             if (uploadedImage instanceof File && uploadedImage.size > 0) {
                 return NextResponse.json(
-                    { success: false, error: 'Direct specialty image upload not migrated yet. Upload image first and pass image_url.' },
+                    {
+                        success: false,
+                        error: 'Direct specialty image upload not migrated yet. Upload image first and pass image_url.',
+                    },
                     { status: 501 }
                 );
             }
@@ -82,7 +95,10 @@ export async function POST(request: NextRequest) {
         }
 
         if (!labelKey) {
-            return NextResponse.json({ success: false, error: 'label_key is required' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'label_key is required' },
+                { status: 400 }
+            );
         }
 
         const rows = await db
@@ -98,8 +114,14 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (error) {
-        console.error('Error creating specialty:', error);
-        return NextResponse.json({ success: false, error: 'Failed to create specialty' }, { status: 500 });
+        log.error('Error creating specialty', {
+            route: '/api/specialties',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to create specialty' },
+            { status: 500 }
+        );
     }
 }
 

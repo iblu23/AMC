@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -35,7 +36,8 @@ type StaffRevenueRow = {
 function getJwtSecret(): string | null {
     const secret = process.env.JWT_SECRET;
     if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production') return 'dev-only-insecure-fallback-do-not-use-in-production';
+    if (process.env.NODE_ENV !== 'production')
+        return 'dev-only-insecure-fallback-do-not-use-in-production';
     return null;
 }
 
@@ -140,7 +142,10 @@ export async function GET(request: NextRequest) {
 
         return success({ dailyRevenue, categoryRevenue, staffRevenue });
     } catch (e) {
-        console.error('Dashboard revenue error:', e);
+        log.error('Dashboard revenue error', {
+            route: '/api/dashboard/revenue',
+            error: e,
+        });
         return error('Failed to fetch revenue report', 500);
     }
 }

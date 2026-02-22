@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackground';
+import { WebGLErrorBoundary, detectWebGLSupport } from '@/components/WebGLErrorBoundary';
 
 /**
  * next/dynamic with ssr:false — the canonical Next.js 15 way to load
@@ -10,10 +11,7 @@ import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackground';
  * import is evaluated only on the client, well after hydration.
  */
 const PremiumBackground3D = dynamic(
-    () =>
-        import('@/components/3d/PremiumBackground').then(
-            (mod) => mod.PremiumBackground
-        ),
+    () => import('@/components/3d/PremiumBackground').then((mod) => mod.PremiumBackground),
     {
         ssr: false,
         loading: () => <PremiumBackgroundFallback />,
@@ -27,47 +25,42 @@ const PremiumBackground3D = dynamic(
  */
 export function SafePremiumBackground() {
     const [hasError, setHasError] = useState(false);
+    const [isWebGLSupported, setIsWebGLSupported] = useState(true);
 
     const handleError = useCallback(() => {
         setHasError(true);
     }, []);
 
-    if (hasError) {
+    useEffect(() => {
+        setIsWebGLSupported(detectWebGLSupport());
+
+        const preloadThreeScene = () => {
+            void import('@/components/3d/PremiumBackground');
+        };
+
+        const typedWindow = window as Window & {
+            requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+            cancelIdleCallback?: (id: number) => void;
+        };
+
+        if (typeof typedWindow.requestIdleCallback === 'function') {
+            const idleId = typedWindow.requestIdleCallback(preloadThreeScene, { timeout: 1200 });
+            return () => {
+                typedWindow.cancelIdleCallback?.(idleId);
+            };
+        }
+
+        const timeoutId = window.setTimeout(preloadThreeScene, 250);
+        return () => window.clearTimeout(timeoutId);
+    }, []);
+
+    if (hasError || !isWebGLSupported) {
         return <PremiumBackgroundFallback />;
     }
 
     return (
-        <ErrorBoundary onError={handleError}>
+        <WebGLErrorBoundary fallback={<PremiumBackgroundFallback />} onError={handleError}>
             <PremiumBackground3D />
-        </ErrorBoundary>
+        </WebGLErrorBoundary>
     );
-}
-
-/**
- * Error boundary for catching 3D component errors
- */
-class ErrorBoundary extends React.Component<
-    { children: React.ReactNode; onError: () => void },
-    { hasError: boolean }
-> {
-    constructor(props: { children: React.ReactNode; onError: () => void }) {
-        super(props);
-        this.state = { hasError: false };
-    }
-
-    static getDerivedStateFromError() {
-        return { hasError: true };
-    }
-
-    componentDidCatch(error: Error) {
-        console.error('SafePremiumBackground caught error:', error);
-        this.props.onError();
-    }
-
-    render() {
-        if (this.state.hasError) {
-            return <PremiumBackgroundFallback />;
-        }
-        return this.props.children;
-    }
 }

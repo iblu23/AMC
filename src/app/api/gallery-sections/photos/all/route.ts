@@ -1,4 +1,5 @@
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -10,7 +11,10 @@ export async function GET() {
         try {
             await query('SELECT 1');
         } catch (dbError) {
-            console.error('Database connection check failed:', dbError);
+            log.error('Database connection check failed', {
+                route: '/api/gallery-sections/photos/all',
+                error: dbError,
+            });
             return error('Database temporarily unavailable', 503);
         }
 
@@ -24,7 +28,10 @@ export async function GET() {
 
         return success(rows);
     } catch (e) {
-        console.error('Error fetching all gallery photos:', e);
+        log.error('Error fetching all gallery photos', {
+            route: '/api/gallery-sections/photos/all',
+            error: e,
+        });
         return error('Failed to fetch gallery photos', 500);
     }
 }

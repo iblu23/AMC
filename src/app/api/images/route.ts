@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -43,7 +44,10 @@ export async function GET(request: NextRequest) {
             },
         });
     } catch (e) {
-        console.error('Error fetching images:', e);
+        log.error('Error fetching images', {
+            route: '/api/images',
+            error: e,
+        });
         return NextResponse.json(
             { success: false, error: 'Failed to fetch images' },
             { status: 500 }

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireAdmin } from '../auth';
 import { LANG_NAMES, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../constants';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -80,19 +81,32 @@ export async function POST(request: NextRequest) {
                          VALUES ($1, $2, $3, $4, $5, 1, CURRENT_TIMESTAMP)
                          ON CONFLICT (entity_type, entity_id, field_name, lang)
                          DO UPDATE SET value = $5, auto_translated = 1, updated_at = CURRENT_TIMESTAMP`,
-                        [body.entityType, body.entityId, fieldName, targetLang, String(value).trim()]
+                        [
+                            body.entityType,
+                            body.entityId,
+                            fieldName,
+                            targetLang,
+                            String(value).trim(),
+                        ]
                     );
                 }
             } catch (error) {
-                const message = error instanceof Error ? error.message : 'Unknown translation error';
+                const message =
+                    error instanceof Error ? error.message : 'Unknown translation error';
                 results[targetLang] = { _error: message };
             }
         }
 
         return NextResponse.json({ success: true, data: results });
     } catch (error) {
-        console.error('Error auto-translating:', error);
-        return NextResponse.json({ success: false, error: 'Failed to auto-translate' }, { status: 500 });
+        log.error('Error auto-translating', {
+            route: '/api/translations/auto-translate',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to auto-translate' },
+            { status: 500 }
+        );
     }
 }
 
@@ -147,8 +161,12 @@ ${JSON.stringify(fields, null, 2)}`;
     );
 
     if (!response.ok) {
-        const payload = (await response.json().catch(() => ({}))) as { error?: { message?: string } };
-        throw new Error(`Gemini API error (${response.status}): ${payload.error?.message || response.statusText}`);
+        const payload = (await response.json().catch(() => ({}))) as {
+            error?: { message?: string };
+        };
+        throw new Error(
+            `Gemini API error (${response.status}): ${payload.error?.message || response.statusText}`
+        );
     }
 
     const payload = (await response.json()) as {
@@ -157,7 +175,10 @@ ${JSON.stringify(fields, null, 2)}`;
     const text = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
     if (!text) throw new Error('Empty response from Gemini');
 
-    const cleanText = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    const cleanText = text
+        .replace(/```json\s*/g, '')
+        .replace(/```\s*/g, '')
+        .trim();
     return JSON.parse(cleanText) as Record<string, string>;
 }
 

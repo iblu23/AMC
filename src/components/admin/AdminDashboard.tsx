@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
+import dynamic from 'next/dynamic';
 import { adminApi } from '../../services/adminApi';
 import {
     LayoutDashboard,
@@ -30,7 +31,16 @@ const BookingManager = lazy(() => import('./BookingManager'));
 const ServiceManager = lazy(() => import('./ServiceManager'));
 const PriceManager = lazy(() => import('./PriceManager'));
 const ProceduresManager = lazy(() => import('./ProceduresManager'));
-const PatientsManager = lazy(() => import('./PatientsManager'));
+const PatientsManager = dynamic(() => import('./PatientsManager'), {
+    ssr: false,
+    loading: () => (
+        <div className="space-y-4" aria-busy="true">
+            <div className="h-12 rounded-xl animate-pulse bg-gradient-to-r from-purple-100 via-purple-50 to-amber-50" />
+            <div className="h-40 rounded-xl animate-pulse bg-gradient-to-r from-purple-50 via-white to-amber-50" />
+            <div className="h-40 rounded-xl animate-pulse bg-gradient-to-r from-purple-50 via-white to-amber-50" />
+        </div>
+    ),
+});
 const FontManager = lazy(() => import('./FontManager'));
 const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 const AccountSettings = lazy(() => import('./AccountSettings'));

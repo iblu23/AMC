@@ -5,10 +5,34 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const withNextIntl = createNextIntlPlugin('./src/app/i18n/request.ts');
 
+/* Optional bundle analyzer — activated via ANALYZE=true */
+type NextConfigEnhancer = (config: NextConfig) => NextConfig;
+
+const withBundleAnalyzer: NextConfigEnhancer = (() => {
+    if (process.env.ANALYZE !== 'true') {
+        return (config: NextConfig) => config;
+    }
+
+    try {
+        const analyzerFactory = require('@next/bundle-analyzer') as (options: {
+            enabled: boolean;
+        }) => NextConfigEnhancer;
+        return analyzerFactory({ enabled: true });
+    } catch {
+        return (config: NextConfig) => config;
+    }
+})();
+
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
     productionBrowserSourceMaps: true,
+    eslint: {
+        ignoreDuringBuilds: false,
+    },
+    typescript: {
+        ignoreBuildErrors: false,
+    },
     compiler:
         process.env.NODE_ENV === 'production'
             ? {
@@ -17,6 +41,11 @@ const nextConfig: NextConfig = {
                   },
               }
             : undefined,
+    modularizeImports: {
+        'lucide-react': {
+            transform: 'lucide-react/dist/esm/icons/{{kebabCase member}}',
+        },
+    },
 
     env: {
         NEXT_PUBLIC_APP_VERSION:
@@ -40,9 +69,23 @@ const nextConfig: NextConfig = {
                 protocol: 'https',
                 hostname: 'pub-565505291ace4bbfb86082c8367bf66c.r2.dev',
             },
+            {
+                protocol: 'https',
+                hostname: 'artmedicalcenter.eu',
+            },
+            {
+                protocol: 'https',
+                hostname: '*.artmedicalcenter.eu',
+            },
+            {
+                protocol: 'https',
+                hostname: 'cdn.artmedicalcenter.eu',
+            },
         ],
-        deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+        deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560],
         imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+        qualities: [40, 50, 60, 75, 85, 90],
+        minimumCacheTTL: 60 * 60 * 24 * 30, // 30 days
     },
 
     async headers() {
@@ -76,32 +119,46 @@ const nextConfig: NextConfig = {
                 source: '/_next/static/(.*)',
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },
+            {
+                source: '/Gallery/(.*)',
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            },
+            {
+                source: '/icons/(.*)',
+                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+            },
         ];
     },
 
     experimental: {
+        ...(process.env.NEXT_EXPERIMENTAL_PPR === 'true' ? { ppr: 'incremental' as const } : {}),
         serverActions: {
             bodySizeLimit: '10mb',
         },
-        optimizePackageImports: ['lucide-react'],
+        optimizePackageImports: [
+            'lucide-react',
+            'framer-motion',
+            'three',
+            '@react-three/fiber',
+            '@react-three/drei',
+            '@tanstack/react-query',
+            'zod',
+            'zustand',
+        ],
     },
 
-    serverExternalPackages: ['dompurify', 'ws'],
+    serverExternalPackages: ['dompurify', 'ws', 'sharp'],
 
     webpack(config, { isServer, nextRuntime }) {
         config.externals = config.externals || [];
 
         if (isServer) {
-            // Prevent dompurify from being bundled on server (client-only)
             config.externals.push('dompurify');
-            // Externalize @opentelemetry packages — they are Node-native and must
-            // not be bundled into webpack vendor-chunks.
             if (nextRuntime !== 'edge') {
                 config.externals.push(/^@opentelemetry\//);
             }
         }
 
-        // Alias react-i18next to our next-intl compatibility wrapper
         config.resolve = config.resolve || {};
         config.resolve.alias = {
             ...config.resolve.alias,
@@ -112,4 +169,4 @@ const nextConfig: NextConfig = {
     },
 };
 
-export default withNextIntl(nextConfig);
+export default withBundleAnalyzer(withNextIntl(nextConfig));

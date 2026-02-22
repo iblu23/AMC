@@ -1,15 +1,13 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireAdmin } from '../../auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function PATCH(
-    request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -17,7 +15,10 @@ export async function PATCH(
         const { id } = await params;
         const tid = Number.parseInt(id, 10);
 
-        const { rows } = await query<{ is_visible: number }>('SELECT is_visible FROM testimonials WHERE id = $1', [tid]);
+        const { rows } = await query<{ is_visible: number }>(
+            'SELECT is_visible FROM testimonials WHERE id = $1',
+            [tid]
+        );
         if (!rows[0]) {
             return error('Not found', 404);
         }
@@ -30,7 +31,10 @@ export async function PATCH(
 
         return success(updated[0]);
     } catch (e) {
-        console.error('Error toggling visibility:', e);
+        log.error('Error toggling testimonial visibility', {
+            route: '/api/testimonials/[id]/visibility',
+            error: e,
+        });
         return error('Failed to toggle visibility', 500);
     }
 }

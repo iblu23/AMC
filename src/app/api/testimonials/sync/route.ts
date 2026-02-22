@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -52,7 +53,10 @@ export async function POST(request: NextRequest) {
                     continue;
                 }
 
-                const ratingInt = Math.min(5, Math.max(1, Number.parseInt(String(rating), 10) || 5));
+                const ratingInt = Math.min(
+                    5,
+                    Math.max(1, Number.parseInt(String(rating), 10) || 5)
+                );
                 const reviewDateVal = review_date ? new Date(review_date) : null;
 
                 const upsertRes = await query<{ was_inserted: boolean }>(
@@ -60,7 +64,15 @@ export async function POST(request: NextRequest) {
                      VALUES ($1, $2, $3, $4, $5, $6, 1, 0, $7)
                      ON CONFLICT (source, external_id) DO UPDATE SET review_date = EXCLUDED.review_date WHERE testimonials.review_date IS NULL
                      RETURNING (xmax = 0) AS was_inserted`,
-                    [author, content, ratingInt, source, external_id || null, procedure_name || null, reviewDateVal]
+                    [
+                        author,
+                        content,
+                        ratingInt,
+                        source,
+                        external_id || null,
+                        procedure_name || null,
+                        reviewDateVal,
+                    ]
                 );
 
                 if (upsertRes.rows[0]?.was_inserted) {
@@ -78,7 +90,10 @@ export async function POST(request: NextRequest) {
 
         return success({ inserted, skipped, errors });
     } catch (e) {
-        console.error('Error syncing testimonials:', e);
+        log.error('Error syncing testimonials', {
+            route: '/api/testimonials/sync',
+            error: e,
+        });
         return error('Sync failed', 500);
     }
 }

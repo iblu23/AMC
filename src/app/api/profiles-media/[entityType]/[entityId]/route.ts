@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -31,7 +32,10 @@ export async function GET(
             descPhotos,
         });
     } catch (e) {
-        console.error('Error fetching profiles media:', e);
+        log.error('Error fetching profiles media', {
+            route: '/api/profiles-media/[entityType]/[entityId]',
+            error: e,
+        });
         return error('Failed to fetch profiles media', 500);
     }
 }

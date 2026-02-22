@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -59,7 +60,11 @@ export async function POST(request: NextRequest) {
                  payment_method = $2,
                  updated_at = CURRENT_TIMESTAMP
              WHERE stripe_payment_intent_id = $3`,
-            [paymentIntent.latest_charge, paymentIntent.payment_method_types?.[0] ?? 'card', paymentIntent.id]
+            [
+                paymentIntent.latest_charge,
+                paymentIntent.payment_method_types?.[0] ?? 'card',
+                paymentIntent.id,
+            ]
         );
 
         const { rows } = await query(
@@ -76,8 +81,14 @@ export async function POST(request: NextRequest) {
             message: 'Payment confirmed successfully',
         });
     } catch (error) {
-        console.error('Error confirming payment:', error);
-        return NextResponse.json({ success: false, error: 'Failed to confirm payment' }, { status: 500 });
+        log.error('Error confirming payment', {
+            route: '/api/payments/confirm',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to confirm payment' },
+            { status: 500 }
+        );
     }
 }
 

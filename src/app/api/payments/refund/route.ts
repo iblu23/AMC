@@ -1,6 +1,7 @@
 import Stripe from 'stripe';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { PERMISSIONS, requirePermission } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -24,14 +25,20 @@ export async function POST(request: NextRequest) {
 
         const body = (await request.json()) as { booking_id?: number; amount?: number };
         if (!body.booking_id) {
-            return NextResponse.json({ success: false, error: 'Booking ID is required' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'Booking ID is required' },
+                { status: 400 }
+            );
         }
 
         const { rows } = await query<{
             id: number;
             stripe_payment_intent_id: string;
             stripe_charge_id: string | null;
-        }>('SELECT * FROM payments WHERE booking_id = $1 AND status = $2', [body.booking_id, 'succeeded']);
+        }>('SELECT * FROM payments WHERE booking_id = $1 AND status = $2', [
+            body.booking_id,
+            'succeeded',
+        ]);
 
         if (!rows[0]) {
             return NextResponse.json(
@@ -68,8 +75,14 @@ export async function POST(request: NextRequest) {
             data: { refund_id: refund.id, amount: refund.amount / 100 },
         });
     } catch (error) {
-        console.error('Error processing refund:', error);
-        return NextResponse.json({ success: false, error: 'Failed to process refund' }, { status: 500 });
+        log.error('Error processing refund', {
+            route: '/api/payments/refund',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to process refund' },
+            { status: 500 }
+        );
     }
 }
 

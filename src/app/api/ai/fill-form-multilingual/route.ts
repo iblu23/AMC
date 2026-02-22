@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireSettingsAdmin } from '../auth';
 import { callGeminiWithRetries, getGeminiApiKey } from '../gemini';
 import { FORM_SCHEMAS } from '../schemas';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -49,7 +50,8 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const sourceLangName = { pl: 'Polish', en: 'English', de: 'German' }[sourceLang] || 'Polish';
+        const sourceLangName =
+            { pl: 'Polish', en: 'English', de: 'German' }[sourceLang] || 'Polish';
 
         const prompt = `You are a data extraction and translation assistant for a luxury medical clinic.
 
@@ -59,8 +61,8 @@ The source text language is ${sourceLangName}.
 FORM TYPE: ${formType}
 FIELDS:
 ${Object.entries(schema.fields)
-            .map(([fieldName, info]) => `  "${fieldName}": ${info.type} - ${info.description}`)
-            .join('\n')}
+    .map(([fieldName, info]) => `  "${fieldName}": ${info.type} - ${info.description}`)
+    .join('\n')}
 
 Return only valid JSON in this shape:
 {
@@ -101,7 +103,10 @@ ${text}`;
         return NextResponse.json({ success: true, data: validated });
     } catch (error) {
         const message = error instanceof Error ? error.message : 'Failed to fill multilingual form';
-        console.error('AI multilingual form fill error:', message);
+        log.error('AI multilingual form fill error', {
+            route: '/api/ai/fill-form-multilingual',
+            error: message,
+        });
         return NextResponse.json({ success: false, error: message }, { status: 502 });
     }
 }

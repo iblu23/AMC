@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -46,7 +47,10 @@ export async function GET(request: NextRequest) {
 
         return success(rows);
     } catch (e) {
-        console.error('Error fetching testimonials:', e);
+        log.error('Error fetching testimonials', {
+            route: '/api/testimonials',
+            error: e,
+        });
         return error('Failed to fetch testimonials', 500);
     }
 }

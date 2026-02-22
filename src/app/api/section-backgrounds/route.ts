@@ -1,4 +1,5 @@
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -9,7 +10,10 @@ export async function GET() {
         const { rows } = await query('SELECT * FROM section_backgrounds ORDER BY page_key ASC');
         return success(rows);
     } catch (e) {
-        console.error('Error fetching section backgrounds:', e);
+        log.error('Error fetching section backgrounds', {
+            route: '/api/section-backgrounds',
+            error: e,
+        });
         return error('Failed to fetch section backgrounds', 500);
     }
 }

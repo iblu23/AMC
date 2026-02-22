@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireImagesManage } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -28,7 +29,10 @@ export async function GET(
 
         return success({ ...sectionRows[0], photos });
     } catch (e) {
-        console.error('Error fetching gallery section:', e);
+        log.error('Error fetching gallery section', {
+            route: '/api/gallery-sections/[sectionKey]',
+            error: e,
+        });
         return error('Failed to fetch gallery section', 500);
     }
 }
@@ -70,10 +74,15 @@ export async function PUT(
             ]
         );
 
-        const { rows } = await query('SELECT * FROM gallery_sections WHERE section_key = $1', [sectionKey]);
+        const { rows } = await query('SELECT * FROM gallery_sections WHERE section_key = $1', [
+            sectionKey,
+        ]);
         return success(rows[0]);
     } catch (e) {
-        console.error('Error updating section:', e);
+        log.error('Error updating gallery section', {
+            route: '/api/gallery-sections/[sectionKey]',
+            error: e,
+        });
         return error('Failed to update section', 500);
     }
 }

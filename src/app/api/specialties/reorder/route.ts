@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/db/drizzle';
 import { specialties } from '@/db/schema';
+import { log } from '@/lib/logger';
 import { asc, eq } from 'drizzle-orm';
 import { requireSettingsAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -24,9 +25,14 @@ export async function PUT(request: NextRequest) {
     if (!auth.allowed) return auth.response;
 
     try {
-        const body = (await request.json()) as { order?: Array<{ id: number; order_index: number }> };
+        const body = (await request.json()) as {
+            order?: Array<{ id: number; order_index: number }>;
+        };
         if (!Array.isArray(body.order)) {
-            return NextResponse.json({ success: false, error: 'order array is required' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'order array is required' },
+                { status: 400 }
+            );
         }
 
         for (const item of body.order) {
@@ -36,11 +42,20 @@ export async function PUT(request: NextRequest) {
                 .where(eq(specialties.id, item.id));
         }
 
-        const rows = await db.select(specialtySelect).from(specialties).orderBy(asc(specialties.orderIndex));
+        const rows = await db
+            .select(specialtySelect)
+            .from(specialties)
+            .orderBy(asc(specialties.orderIndex));
         return NextResponse.json({ success: true, data: rows });
     } catch (error) {
-        console.error('Error reordering specialties:', error);
-        return NextResponse.json({ success: false, error: 'Failed to reorder specialties' }, { status: 500 });
+        log.error('Error reordering specialties', {
+            route: '/api/specialties/reorder',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to reorder specialties' },
+            { status: 500 }
+        );
     }
 }
 

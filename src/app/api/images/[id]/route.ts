@@ -1,15 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
-export async function PUT(
-    request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
 
@@ -25,20 +23,23 @@ export async function PUT(
         const body = (await request.json()) as { alt_text?: string; category?: string };
 
         const existing = existingRows[0] as Record<string, unknown>;
-        await query(
-            'UPDATE images SET alt_text = $1, category = $2 WHERE id = $3',
-            [
-                body.alt_text !== undefined ? body.alt_text : existing.alt_text,
-                body.category !== undefined ? body.category : existing.category,
-                imageId,
-            ]
-        );
+        await query('UPDATE images SET alt_text = $1, category = $2 WHERE id = $3', [
+            body.alt_text !== undefined ? body.alt_text : existing.alt_text,
+            body.category !== undefined ? body.category : existing.category,
+            imageId,
+        ]);
 
         const { rows } = await query('SELECT * FROM images WHERE id = $1', [imageId]);
         return NextResponse.json({ success: true, data: rows[0] });
     } catch (e) {
-        console.error('Error updating image:', e);
-        return NextResponse.json({ success: false, error: 'Failed to update image' }, { status: 500 });
+        log.error('Error updating image', {
+            route: '/api/images/[id]',
+            error: e,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to update image' },
+            { status: 500 }
+        );
     }
 }
 
@@ -61,8 +62,14 @@ export async function DELETE(
         await query('DELETE FROM images WHERE id = $1', [imageId]);
         return NextResponse.json({ success: true, message: 'Image deleted successfully' });
     } catch (e) {
-        console.error('Error deleting image:', e);
-        return NextResponse.json({ success: false, error: 'Failed to delete image' }, { status: 500 });
+        log.error('Error deleting image', {
+            route: '/api/images/[id]',
+            error: e,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to delete image' },
+            { status: 500 }
+        );
     }
 }
 

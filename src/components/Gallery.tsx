@@ -14,6 +14,11 @@ function getPhotoUrl(url: string): string {
     return url.startsWith('/') ? url : `/${url}`;
 }
 
+function getBlurDataURL(seed: string): string {
+    const encoded = encodeURIComponent(seed.slice(0, 64));
+    return `data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237f6699' stop-opacity='0.26'/%3E%3Cstop offset='55%25' stop-color='%23f0e8ef' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%23cea277' stop-opacity='0.22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='16' fill='url(%23g)'/%3E%3Ctext x='1' y='15' font-size='2' fill='rgba(0,0,0,0.08)'%3E${encoded}%3C/text%3E%3C/svg%3E`;
+}
+
 interface GallerySectionBlockProps {
     sectionKey: string;
     title: string;
@@ -93,6 +98,11 @@ const GallerySectionBlock = memo(
                                                 src={getPhotoUrl(photo.url)}
                                                 alt={photo.alt_text || photo.original_name}
                                                 index={i}
+                                                priority={index === 0 && i === 0}
+                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                blurDataURL={getBlurDataURL(
+                                                    photo.alt_text || photo.original_name
+                                                )}
                                                 onClick={() =>
                                                     setSelectedIndex(i + (expanded ? 0 : 0))
                                                 }
@@ -150,41 +160,46 @@ const Gallery = memo(() => {
                     <BackgroundDecoration variant="section" />
 
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 flex justify-end">
-                        <GlassPanel className="w-[32.5%]" showDecorations={false} hoverScale={1.01} hoverY={-2}>
+                        <GlassPanel
+                            className="w-[32.5%]"
+                            showDecorations={false}
+                            hoverScale={1.01}
+                            hoverY={-2}
+                        >
                             <div className="relative z-10 space-y-3">
-                                                {/* Top decorative line */}
-                                                <motion.div
-                                                    className="h-[2px] w-20 mx-auto"
-                                                    style={{
-                                                        background:
-                                                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
-                                                    }}
-                                                    initial={{ width: 0, opacity: 0 }}
-                                                    whileInView={{ width: 80, opacity: 1 }}
-                                                    viewport={{ once: true }}
-                                                    transition={{ duration: 0.8, delay: 0.2 }}
-                                                />
+                                {/* Top decorative line */}
+                                <motion.div
+                                    className="h-[2px] w-20 mx-auto"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                    }}
+                                    initial={{ width: 0, opacity: 0 }}
+                                    whileInView={{ width: 80, opacity: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.8, delay: 0.2 }}
+                                />
 
-                                                <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                                    <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                                        {t('gallery.title')}
-                                                        <br />
-                                                        {t('gallery.titleHighlight')}
-                                                    </span>
-                                                </h2>
+                                <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
+                                    <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                                        {t('gallery.title')}
+                                        <br />
+                                        {t('gallery.titleHighlight')}
+                                    </span>
+                                </h2>
 
-                                                {/* Bottom decorative line */}
-                                                <motion.div
-                                                    className="h-[2px] w-20 mx-auto"
-                                                    style={{
-                                                        background:
-                                                            'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
-                                                    }}
-                                                    initial={{ width: 0, opacity: 0 }}
-                                                    whileInView={{ width: 80, opacity: 1 }}
-                                                    viewport={{ once: true }}
-                                                    transition={{ duration: 0.8, delay: 0.3 }}
-                                                />
+                                {/* Bottom decorative line */}
+                                <motion.div
+                                    className="h-[2px] w-20 mx-auto"
+                                    style={{
+                                        background:
+                                            'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
+                                    }}
+                                    initial={{ width: 0, opacity: 0 }}
+                                    whileInView={{ width: 80, opacity: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.8, delay: 0.3 }}
+                                />
                             </div>
                         </GlassPanel>
                     </div>

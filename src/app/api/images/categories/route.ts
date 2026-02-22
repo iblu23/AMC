@@ -1,4 +1,5 @@
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -15,7 +16,10 @@ export async function GET() {
         `);
         return success(rows);
     } catch (e) {
-        console.error('Error fetching image categories:', e);
+        log.error('Error fetching image categories', {
+            route: '/api/images/categories',
+            error: e,
+        });
         return error('Failed to fetch image categories', 500);
     }
 }

@@ -1,6 +1,7 @@
 import bcrypt from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { PERMISSIONS, requirePermission } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -17,7 +18,10 @@ export async function POST(request: NextRequest) {
         const { ids, password } = body as { ids?: number[]; password?: string };
 
         if (!ids || !Array.isArray(ids) || ids.length === 0) {
-            return NextResponse.json({ success: false, error: 'No bookings selected' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'No bookings selected' },
+                { status: 400 }
+            );
         }
         if (!password) {
             return NextResponse.json(
@@ -26,7 +30,10 @@ export async function POST(request: NextRequest) {
             );
         }
         if (!adminId) {
-            return NextResponse.json({ success: false, error: 'Admin authentication required' }, { status: 401 });
+            return NextResponse.json(
+                { success: false, error: 'Admin authentication required' },
+                { status: 401 }
+            );
         }
 
         const { rows: adminRows } = await query<{ password_hash: string }>(
@@ -34,28 +41,45 @@ export async function POST(request: NextRequest) {
             [adminId]
         );
         if (!adminRows[0]) {
-            return NextResponse.json({ success: false, error: 'Admin user not found' }, { status: 404 });
+            return NextResponse.json(
+                { success: false, error: 'Admin user not found' },
+                { status: 404 }
+            );
         }
 
         const isValid = await bcrypt.compare(password, adminRows[0].password_hash);
         if (!isValid) {
-            return NextResponse.json({ success: false, error: 'Invalid admin password' }, { status: 403 });
+            return NextResponse.json(
+                { success: false, error: 'Invalid admin password' },
+                { status: 403 }
+            );
         }
 
         const normalizedIds = ids.map((id) => Number(id)).filter((id) => Number.isFinite(id));
         if (normalizedIds.length === 0) {
-            return NextResponse.json({ success: false, error: 'No valid booking IDs provided' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'No valid booking IDs provided' },
+                { status: 400 }
+            );
         }
 
-        const { rowCount } = await query('DELETE FROM bookings WHERE id = ANY($1::int[])', [normalizedIds]);
+        const { rowCount } = await query('DELETE FROM bookings WHERE id = ANY($1::int[])', [
+            normalizedIds,
+        ]);
 
         return NextResponse.json({
             success: true,
             message: `Successfully deleted ${rowCount ?? 0} booking records`,
         });
     } catch (error) {
-        console.error('Bulk delete error:', error);
-        return NextResponse.json({ success: false, error: 'Failed to delete bookings' }, { status: 500 });
+        log.error('Bulk delete error', {
+            route: '/api/bookings/bulk-delete',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to delete bookings' },
+            { status: 500 }
+        );
     }
 }
 

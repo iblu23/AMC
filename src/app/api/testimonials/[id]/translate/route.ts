@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireAdmin } from '../../auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -26,7 +27,11 @@ async function callGemini(apiKey: string, prompt: string): Promise<unknown> {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
     const body = {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.2, maxOutputTokens: 1024, responseMimeType: 'application/json' },
+        generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 1024,
+            responseMimeType: 'application/json',
+        },
     };
 
     const MAX_RETRIES = 2;
@@ -47,8 +52,12 @@ async function callGemini(apiKey: string, prompt: string): Promise<unknown> {
                     await new Promise((r) => setTimeout(r, 2000 * (attempt + 1)));
                     continue;
                 }
-                const err = (await res.json().catch(() => ({}))) as { error?: { message?: string } };
-                throw new Error(`Gemini error ${res.status}: ${err.error?.message || res.statusText}`);
+                const err = (await res.json().catch(() => ({}))) as {
+                    error?: { message?: string };
+                };
+                throw new Error(
+                    `Gemini error ${res.status}: ${err.error?.message || res.statusText}`
+                );
             }
 
             const data = (await res.json()) as {
@@ -57,21 +66,22 @@ async function callGemini(apiKey: string, prompt: string): Promise<unknown> {
             const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
             if (!text?.trim()) throw new Error('Empty Gemini response');
 
-            const clean = text.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+            const clean = text
+                .replace(/```json\s*/g, '')
+                .replace(/```\s*/g, '')
+                .trim();
             return JSON.parse(clean);
         } catch (err) {
             clearTimeout(tid);
-            if (err instanceof Error && err.name === 'AbortError' && attempt < MAX_RETRIES) continue;
+            if (err instanceof Error && err.name === 'AbortError' && attempt < MAX_RETRIES)
+                continue;
             if (attempt >= MAX_RETRIES) throw err;
         }
     }
     throw new Error('Gemini call failed');
 }
 
-export async function POST(
-    request: NextRequest,
-    { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
 
@@ -113,7 +123,10 @@ Rules:
 3. Translate procedure_name if it is a Polish medical term, otherwise keep as-is.
 4. Maintain a genuine patient voice.`;
 
-        const geminiResult = await callGemini(apiKey, prompt) as Record<string, Record<string, string>>;
+        const geminiResult = (await callGemini(apiKey, prompt)) as Record<
+            string,
+            Record<string, string>
+        >;
 
         const langs = ['en', 'de'];
         const fields = ['content', 'author', 'procedure_name'];
@@ -137,7 +150,10 @@ Rules:
 
         return success({ ...geminiResult, saved: savedCount });
     } catch (e) {
-        console.error('Error translating testimonial:', e);
+        log.error('Error translating testimonial', {
+            route: '/api/testimonials/[id]/translate',
+            error: e,
+        });
         return error(e instanceof Error ? e.message : 'Translation failed', 502);
     }
 }

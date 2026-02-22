@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -16,7 +17,10 @@ export async function POST(request: NextRequest) {
         const lang = body.lang;
 
         if (!Array.isArray(entities) || entities.length === 0) {
-            return NextResponse.json({ success: false, error: 'entities array is required' }, { status: 400 });
+            return NextResponse.json(
+                { success: false, error: 'entities array is required' },
+                { status: 400 }
+            );
         }
 
         if (!lang || !SUPPORTED_LANGS.includes(lang)) {
@@ -54,7 +58,10 @@ export async function POST(request: NextRequest) {
 
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
-        console.error('Error fetching batch translations:', error);
+        log.error('Error fetching batch translations', {
+            route: '/api/translations/batch',
+            error,
+        });
         return NextResponse.json(
             { success: false, error: 'Failed to fetch batch translations' },
             { status: 500 }

@@ -1,6 +1,6 @@
 'use client';
 
-import GallerySection from '@/components/Gallery';
+import GallerySection from '@/components/Gallery3D';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { SEO } from '@/components/SEO';
 import { buildImageGallerySchema } from '@/lib/medicalSchema';

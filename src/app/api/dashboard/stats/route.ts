@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -61,7 +62,8 @@ type BookingsByCategoryRow = {
 function getJwtSecret(): string | null {
     const secret = process.env.JWT_SECRET;
     if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production') return 'dev-only-insecure-fallback-do-not-use-in-production';
+    if (process.env.NODE_ENV !== 'production')
+        return 'dev-only-insecure-fallback-do-not-use-in-production';
     return null;
 }
 
@@ -116,14 +118,19 @@ export async function GET(request: NextRequest) {
         );
         const revenueStats = revenueStatsRows[0];
 
-        const [{ rows: staffCountRows }, { rows: newsCountRows }, { rows: servicesCountRows }, { rows: proceduresCountRows }, { rows: patientsCountRows }] =
-            await Promise.all([
-                query<CountRow>('SELECT COUNT(*) as count FROM staff WHERE is_active = 1'),
-                query<CountRow>('SELECT COUNT(*) as count FROM news'),
-                query<CountRow>('SELECT COUNT(*) as count FROM services WHERE is_active = 1'),
-                query<CountRow>('SELECT COUNT(*) as count FROM procedures WHERE is_active = 1'),
-                query<CountRow>('SELECT COUNT(*) as count FROM patients WHERE is_active = 1'),
-            ]);
+        const [
+            { rows: staffCountRows },
+            { rows: newsCountRows },
+            { rows: servicesCountRows },
+            { rows: proceduresCountRows },
+            { rows: patientsCountRows },
+        ] = await Promise.all([
+            query<CountRow>('SELECT COUNT(*) as count FROM staff WHERE is_active = 1'),
+            query<CountRow>('SELECT COUNT(*) as count FROM news'),
+            query<CountRow>('SELECT COUNT(*) as count FROM services WHERE is_active = 1'),
+            query<CountRow>('SELECT COUNT(*) as count FROM procedures WHERE is_active = 1'),
+            query<CountRow>('SELECT COUNT(*) as count FROM patients WHERE is_active = 1'),
+        ]);
 
         const { rows: patientBookingsRows } = await query<{
             total: string | number | null;
@@ -209,7 +216,10 @@ export async function GET(request: NextRequest) {
             bookingsByCategory,
         });
     } catch (e) {
-        console.error('Dashboard stats error:', e);
+        log.error('Dashboard stats error', {
+            route: '/api/dashboard/stats',
+            error: e,
+        });
         return error('Failed to fetch dashboard stats', 500);
     }
 }

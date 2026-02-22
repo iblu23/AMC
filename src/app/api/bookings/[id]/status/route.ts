@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { PERMISSIONS, requirePermission } from '../../auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -20,21 +21,32 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
             return NextResponse.json({ success: false, error: 'Invalid status' }, { status: 400 });
         }
 
-        const { rows: existing } = await query('SELECT id FROM bookings WHERE id = $1', [params.id]);
-        if (!existing[0]) {
-            return NextResponse.json({ success: false, error: 'Booking not found' }, { status: 404 });
-        }
-
-        await query('UPDATE bookings SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2', [
-            status,
+        const { rows: existing } = await query('SELECT id FROM bookings WHERE id = $1', [
             params.id,
         ]);
+        if (!existing[0]) {
+            return NextResponse.json(
+                { success: false, error: 'Booking not found' },
+                { status: 404 }
+            );
+        }
+
+        await query(
+            'UPDATE bookings SET status = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+            [status, params.id]
+        );
 
         const { rows } = await query('SELECT * FROM bookings WHERE id = $1', [params.id]);
         return NextResponse.json({ success: true, data: rows[0] });
     } catch (error) {
-        console.error('Error updating booking status:', error);
-        return NextResponse.json({ success: false, error: 'Failed to update booking status' }, { status: 500 });
+        log.error('Error updating booking status', {
+            route: '/api/bookings/[id]/status',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to update booking status' },
+            { status: 500 }
+        );
     }
 }
 

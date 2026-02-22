@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
@@ -16,13 +17,22 @@ export async function GET(_request: NextRequest, { params }: { params: { booking
         );
 
         if (!rows[0]) {
-            return NextResponse.json({ success: false, error: 'Payment not found' }, { status: 404 });
+            return NextResponse.json(
+                { success: false, error: 'Payment not found' },
+                { status: 404 }
+            );
         }
 
         return NextResponse.json({ success: true, data: rows[0] });
     } catch (error) {
-        console.error('Error fetching payment status:', error);
-        return NextResponse.json({ success: false, error: 'Failed to fetch payment' }, { status: 500 });
+        log.error('Error fetching payment status', {
+            route: '/api/payments/[booking_id]',
+            error,
+        });
+        return NextResponse.json(
+            { success: false, error: 'Failed to fetch payment' },
+            { status: 500 }
+        );
     }
 }
 

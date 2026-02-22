@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireImagesManage } from '../../../auth';
 import { methodNotAllowed } from '../../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -40,7 +41,10 @@ export async function PUT(
         const { rows } = await query('SELECT * FROM gallery_section_photos WHERE id = $1', [pid]);
         return success(rows[0]);
     } catch (e) {
-        console.error('Error updating section photo:', e);
+        log.error('Error updating section photo', {
+            route: '/api/gallery-sections/[sectionKey]/photos/[photoId]',
+            error: e,
+        });
         return error('Failed to update section photo', 500);
     }
 }
@@ -67,7 +71,10 @@ export async function DELETE(
         await query('DELETE FROM gallery_section_photos WHERE id = $1', [pid]);
         return success({ message: 'Photo deleted successfully' });
     } catch (e) {
-        console.error('Error deleting section photo:', e);
+        log.error('Error deleting section photo', {
+            route: '/api/gallery-sections/[sectionKey]/photos/[photoId]',
+            error: e,
+        });
         return error('Failed to delete section photo', 500);
     }
 }

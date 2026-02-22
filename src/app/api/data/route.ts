@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { success, error } from '@/lib/db';
+import { log } from '@/lib/logger';
 import { requireAdminManage } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -61,7 +62,10 @@ export async function GET(request: NextRequest) {
             },
         });
     } catch (e) {
-        console.error('Error fetching data items:', e);
+        log.error('Error fetching data items', {
+            route: '/api/data',
+            error: e,
+        });
         return error('Failed to fetch data items', 500);
     }
 }
@@ -88,7 +92,10 @@ export async function POST(request: NextRequest) {
         items.push(newItem);
         return Response.json({ success: true, data: newItem }, { status: 201 });
     } catch (e) {
-        console.error('Error creating data item:', e);
+        log.error('Error creating data item', {
+            route: '/api/data',
+            error: e,
+        });
         return error('Failed to create data item', 500);
     }
 }
