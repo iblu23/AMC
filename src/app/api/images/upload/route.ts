@@ -12,6 +12,12 @@ import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+function isStorageConfigError(error: unknown): error is Error {
+    return (
+        error instanceof Error && error.message.includes('Cloud image storage is not configured')
+    );
+}
+
 export async function POST(request: NextRequest) {
     const auth = await requireImagesManage(request);
     if (!auth.allowed) return auth.response;
@@ -83,6 +89,16 @@ export async function POST(request: NextRequest) {
                     error: error.message,
                 },
                 { status: 400 }
+            );
+        }
+
+        if (isStorageConfigError(error)) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: error.message,
+                },
+                { status: 503 }
             );
         }
 
