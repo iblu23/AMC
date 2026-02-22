@@ -91,36 +91,38 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
     const statCards = [
         {
             id: 'bookings',
-            title: 'Rezerwacje',
+            title: t('admin.nav.bookings'),
             value: stats.bookings.total,
-            subtitle: `${stats.bookings.pending} oczekujących`,
+            subtitle: t('admin.dashboard.pendingCount', { count: stats.bookings.pending }),
             color: 'purple',
             icon: Calendar,
             route: '/admin#bookings',
         },
         {
             id: 'patients',
-            title: 'Pacjenci',
+            title: t('admin.nav.patients'),
             value: stats.counts.patients,
-            subtitle: 'zarejestrowanych',
+            subtitle: t('admin.dashboard.registered'),
             color: 'blue',
             icon: UserCheck,
             route: '/admin#patients',
         },
         {
             id: 'procedures',
-            title: 'Zabiegi',
+            title: t('admin.nav.procedures'),
             value: stats.counts.procedures,
-            subtitle: 'aktywnych',
+            subtitle: t('admin.dashboard.active'),
             color: 'green',
             icon: Stethoscope,
             route: '/admin#procedures',
         },
         {
             id: 'revenue',
-            title: 'Przychody',
+            title: t('admin.dashboard.revenue'),
             value: `${(stats.revenue.total / 1000).toFixed(1)}k`,
-            subtitle: `ostatnie 30 dni: ${(stats.revenue.last30Days / 1000).toFixed(1)}k`,
+            subtitle: t('admin.dashboard.last30DaysValue', {
+                value: (stats.revenue.last30Days / 1000).toFixed(1),
+            }),
             color: 'orange',
             icon: DollarSign,
             route: '/admin#prices',
@@ -142,9 +144,11 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
     return (
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Panel główny</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    {t('admin.dashboard.title')}
+                </h2>
                 <div className="text-xs sm:text-sm text-gray-500">
-                    Aktualizacja: {new Date().toLocaleTimeString('pl-PL')}
+                    {t('admin.dashboard.updatedAt')} {new Date().toLocaleTimeString('pl-PL')}
                 </div>
             </div>
 
@@ -181,7 +185,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
             {/* Quick Actions */}
             <div className="bg-white rounded-xl shadow-sm p-6">
                 <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
-                    Szybkie akcje
+                    {t('admin.dashboard.quickActions')}
                 </h3>
                 <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4">
                     <button
@@ -191,10 +195,12 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
                         <div className="min-w-0">
                             <p className="font-medium text-gray-900 text-sm sm:text-base">
-                                Rezerwacje
+                                {t('admin.nav.bookings')}
                             </p>
                             <p className="text-xs sm:text-sm text-gray-500 truncate">
-                                {stats.bookings.pending} oczek.
+                                {t('admin.dashboard.pendingShortCount', {
+                                    count: stats.bookings.pending,
+                                })}
                             </p>
                         </div>
                     </button>
@@ -205,10 +211,10 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
                         <div className="min-w-0">
                             <p className="font-medium text-gray-900 text-sm sm:text-base">
-                                Pacjent
+                                {t('admin.dashboard.patient')}
                             </p>
                             <p className="text-xs sm:text-sm text-gray-500 truncate">
-                                Dodaj nowego
+                                {t('admin.dashboard.addNew')}
                             </p>
                         </div>
                     </button>
@@ -218,8 +224,12 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     >
                         <Stethoscope className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
                         <div className="min-w-0">
-                            <p className="font-medium text-gray-900 text-sm sm:text-base">Zabieg</p>
-                            <p className="text-xs sm:text-sm text-gray-500 truncate">Nowy</p>
+                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                                {t('admin.dashboard.procedure')}
+                            </p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                                {t('admin.dashboard.new')}
+                            </p>
                         </div>
                     </button>
                     <button
@@ -228,8 +238,12 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                     >
                         <DollarSign className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 flex-shrink-0" />
                         <div className="min-w-0">
-                            <p className="font-medium text-gray-900 text-sm sm:text-base">Ceny</p>
-                            <p className="text-xs sm:text-sm text-gray-500 truncate">Aktualizuj</p>
+                            <p className="font-medium text-gray-900 text-sm sm:text-base">
+                                {t('admin.dashboard.prices')}
+                            </p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">
+                                {t('admin.dashboard.update')}
+                            </p>
                         </div>
                     </button>
                 </div>
@@ -239,14 +253,14 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 mt-6">
                 <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
                     <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
-                        Dzisiejsze wizyty
+                        {t('admin.dashboard.todayVisits')}
                     </h3>
                     <div className="space-y-3">
                         {stats.upcomingToday.length === 0 ? (
                             <div className="text-center py-8 text-gray-500">
                                 <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                                <p>Brak wizyt na dziś</p>
-                                <p className="text-sm">Wszystkie wizyty pojawią się tutaj</p>
+                                <p>{t('admin.dashboard.noVisitsToday')}</p>
+                                <p className="text-sm">{t('admin.dashboard.visitsWillAppear')}</p>
                             </div>
                         ) : (
                             stats.upcomingToday.map((booking) => (
@@ -259,7 +273,8 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                             {booking.customer_name}
                                         </p>
                                         <p className="text-sm text-gray-500">
-                                            {booking.service_name || 'Konsultacja'}
+                                            {booking.service_name ||
+                                                t('admin.dashboard.consultation')}
                                         </p>
                                         {booking.staff_name && (
                                             <p className="text-xs text-gray-400">
@@ -278,7 +293,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                                     : 'bg-yellow-100 text-yellow-700'
                                             }`}
                                         >
-                                            {booking.status === 'confirmed' ? 'Potw.' : 'Oczek.'}
+                                            {getBookingStatusLabel(booking.status)}
                                         </span>
                                     </div>
                                 </div>
@@ -289,14 +304,16 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
                 <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
                     <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
-                        Ostatnie rezerwacje
+                        {t('admin.dashboard.recentBookings')}
                     </h3>
                     <div className="space-y-3">
                         {stats.recentBookings.length === 0 ? (
                             <div className="text-center py-8 text-gray-500">
                                 <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                                <p>Brak rezerwacji</p>
-                                <p className="text-sm">Nowe rezerwacje pojawią się tutaj</p>
+                                <p>{t('admin.dashboard.noBookings')}</p>
+                                <p className="text-sm">
+                                    {t('admin.dashboard.newBookingsWillAppear')}
+                                </p>
                             </div>
                         ) : (
                             stats.recentBookings.slice(0, 5).map((booking) => (
@@ -309,7 +326,8 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                             {booking.customer_name}
                                         </p>
                                         <p className="text-sm text-gray-500">
-                                            {booking.service_name || 'Konsultacja'}
+                                            {booking.service_name ||
+                                                t('admin.dashboard.consultation')}
                                         </p>
                                         <p className="text-xs text-gray-400">
                                             {new Date(booking.booking_date).toLocaleDateString(
@@ -331,11 +349,10 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                                       : 'bg-gray-100 text-gray-500'
                                             }`}
                                         >
-                                            {booking.status === 'confirmed'
-                                                ? 'Potw.'
-                                                : booking.status === 'pending'
-                                                  ? 'Oczek.'
-                                                  : booking.status}
+                                            {booking.status === 'confirmed' ||
+                                            booking.status === 'pending'
+                                                ? getBookingStatusLabel(booking.status)
+                                                : booking.status}
                                         </span>
                                     </div>
                                 </div>
@@ -346,14 +363,14 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
 
                 <div className="bg-white rounded-xl shadow-sm p-4 sm:p-6">
                     <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-4">
-                        Popularne kategorie
+                        {t('admin.dashboard.popularCategories')}
                     </h3>
                     <div className="space-y-3">
                         {stats.bookingsByCategory.length === 0 ? (
                             <div className="text-center py-8 text-gray-500">
                                 <TrendingUp className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                                <p>Brak danych</p>
-                                <p className="text-sm">Statystyki pojawią się tutaj</p>
+                                <p>{t('admin.dashboard.noData')}</p>
+                                <p className="text-sm">{t('admin.dashboard.statsWillAppear')}</p>
                             </div>
                         ) : (
                             stats.bookingsByCategory.slice(0, 5).map((category, index) => (
@@ -370,7 +387,9 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                                                 {category.category}
                                             </p>
                                             <p className="text-sm text-gray-500">
-                                                {category.count} wizyt
+                                                {t('admin.dashboard.visitsCount', {
+                                                    count: category.count,
+                                                })}
                                             </p>
                                         </div>
                                     </div>
@@ -389,12 +408,16 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
             {/* Revenue Overview */}
             <div className="bg-white rounded-xl shadow-sm p-6 mt-6">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-semibold text-gray-900">Przegląd przychodów</h3>
+                    <h3 className="text-lg font-semibold text-gray-900">
+                        {t('admin.dashboard.revenueOverview')}
+                    </h3>
                     {revenueReport && <BarChart3 size={20} className="text-gray-400" />}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="text-center">
-                        <p className="text-sm text-gray-500 mb-1">Ostatnie 7 dni</p>
+                        <p className="text-sm text-gray-500 mb-1">
+                            {t('admin.dashboard.last7Days')}
+                        </p>
                         <p className="text-2xl font-bold text-purple-600">
                             {(stats.revenue.last7Days / 1000).toFixed(1)}k PLN
                         </p>
@@ -403,22 +426,28 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                             {((stats.revenue.last7Days / stats.revenue.last30Days) * 100).toFixed(
                                 1
                             )}
-                            % z 30 dni
+                            {t('admin.dashboard.of30Days')}
                         </p>
                     </div>
                     <div className="text-center">
-                        <p className="text-sm text-gray-500 mb-1">Ostatnie 30 dni</p>
+                        <p className="text-sm text-gray-500 mb-1">
+                            {t('admin.dashboard.last30Days')}
+                        </p>
                         <p className="text-2xl font-bold text-green-600">
                             {(stats.revenue.last30Days / 1000).toFixed(1)}k PLN
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">Główny okres</p>
+                        <p className="text-xs text-gray-400 mt-1">
+                            {t('admin.dashboard.mainPeriod')}
+                        </p>
                     </div>
                     <div className="text-center">
-                        <p className="text-sm text-gray-500 mb-1">Całkowity przychód</p>
+                        <p className="text-sm text-gray-500 mb-1">
+                            {t('admin.dashboard.totalRevenue')}
+                        </p>
                         <p className="text-2xl font-bold text-blue-600">
                             {(stats.revenue.total / 1000).toFixed(1)}k PLN
                         </p>
-                        <p className="text-xs text-gray-400 mt-1">Wszystkie czasy</p>
+                        <p className="text-xs text-gray-400 mt-1">{t('admin.dashboard.allTime')}</p>
                     </div>
                 </div>
 
@@ -429,7 +458,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         {revenueReport.dailyRevenue.length > 0 && (
                             <div>
                                 <h4 className="text-sm font-semibold text-gray-700 mb-3">
-                                    Przychody dzienne
+                                    {t('admin.dashboard.dailyRevenue')}
                                 </h4>
                                 <div className="flex items-end gap-1 h-32">
                                     {revenueReport.dailyRevenue.slice(-14).map((day) => {
@@ -468,7 +497,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                             {revenueReport.categoryRevenue.length > 0 && (
                                 <div>
                                     <h4 className="text-sm font-semibold text-gray-700 mb-3">
-                                        Wg kategorii
+                                        {t('admin.dashboard.byCategory')}
                                     </h4>
                                     <div className="space-y-2">
                                         {revenueReport.categoryRevenue.slice(0, 5).map((cat) => (
@@ -496,7 +525,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                             {revenueReport.staffRevenue.length > 0 && (
                                 <div>
                                     <h4 className="text-sm font-semibold text-gray-700 mb-3">
-                                        Wg lekarza
+                                        {t('admin.dashboard.byDoctor')}
                                     </h4>
                                     <div className="space-y-2">
                                         {revenueReport.staffRevenue.slice(0, 5).map((staff) => (

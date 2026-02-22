@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { adminApi, type Booking } from '../../services/adminApi';
 import {
     Calendar,
@@ -19,6 +20,7 @@ import {
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function BookingManager() {
+    const { t } = useTranslation();
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState<string>('all');
@@ -32,7 +34,10 @@ export default function BookingManager() {
     const [password, setPassword] = useState('');
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState('');
-    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
 
     useEffect(() => {
         loadBookings();
@@ -95,7 +100,7 @@ export default function BookingManager() {
     const handleBulkDelete = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!password) {
-            setDeleteError('Hasło jest wymagane');
+            setDeleteError(t('admin.bookings.passwordRequired'));
             return;
         }
 
@@ -108,7 +113,10 @@ export default function BookingManager() {
             setShowDeleteModal(false);
             setPassword('');
             setSelectedIds([]);
-            setSaveStatus({ type: 'success', message: `Usunięto ${selectedIds.length} rezerwacji` });
+            setSaveStatus({
+                type: 'success',
+                message: `Usunięto ${selectedIds.length} rezerwacji`,
+            });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error: any) {
             console.error('Bulk delete error:', error);
@@ -138,17 +146,28 @@ export default function BookingManager() {
     const getStatusLabel = (status: string) => {
         switch (status) {
             case 'pending':
-                return 'Oczekująca';
+                return t('admin.status.pending');
             case 'confirmed':
-                return 'Potwierdzona';
+                return t('admin.status.confirmed');
             case 'completed':
-                return 'Zakończona';
+                return t('admin.status.completed');
             case 'cancelled':
-                return 'Anulowana';
+                return t('admin.status.cancelled');
             case 'no-show':
-                return 'Nieobecność';
+                return t('admin.status.noShow');
             default:
                 return status;
+        }
+    };
+
+    const getPaymentStatusLabel = (status: string) => {
+        switch (status) {
+            case 'paid':
+                return t('admin.payment.paid');
+            case 'refunded':
+                return t('admin.payment.refunded');
+            default:
+                return t('admin.payment.unpaid');
         }
     };
 
@@ -198,14 +217,16 @@ export default function BookingManager() {
     return (
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">Rezerwacje</h2>
+                <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
+                    {t('admin.nav.bookings')}
+                </h2>
                 {selectedIds.length > 0 && (
                     <button
                         onClick={() => setShowDeleteModal(true)}
                         className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors shadow-md text-sm sm:text-base"
                     >
                         <Trash2 size={18} />
-                        Usuń wybrane ({selectedIds.length})
+                        {t('admin.bookings.deleteSelected', { count: selectedIds.length })}
                     </button>
                 )}
             </div>
@@ -218,7 +239,7 @@ export default function BookingManager() {
                         onClick={() => setFilter(status)}
                         className={`px-4 py-2 rounded-lg transition-colors ${filter === status ? 'bg-purple-600 text-white' : 'bg-gray-100 hover:bg-gray-200 text-gray-700'}`}
                     >
-                        {status === 'all' ? 'Wszystkie' : getStatusLabel(status)}
+                        {status === 'all' ? t('admin.bookings.all') : getStatusLabel(status)}
                     </button>
                 ))}
             </div>
@@ -233,7 +254,7 @@ export default function BookingManager() {
                         onChange={toggleSelectAll}
                         className="rounded border-gray-300 text-purple-600 focus:ring-purple-500 w-4 h-4"
                     />
-                    <span className="text-sm text-gray-600">Zaznacz wszystkie</span>
+                    <span className="text-sm text-gray-600">{t('admin.bookings.selectAll')}</span>
                 </div>
                 {bookings.map((booking) => (
                     <div
@@ -281,7 +302,7 @@ export default function BookingManager() {
                             </div>
                             {booking.staff_name && (
                                 <div className="text-xs text-gray-500">
-                                    Specjalista: {booking.staff_name}
+                                    {t('admin.bookings.specialist')}: {booking.staff_name}
                                 </div>
                             )}
                         </div>
@@ -294,11 +315,7 @@ export default function BookingManager() {
                             <span
                                 className={`inline-flex px-2.5 py-0.5 text-xs font-medium rounded-full ${getPaymentStatusColor(booking.payment_status)}`}
                             >
-                                {booking.payment_status === 'paid'
-                                    ? 'Opłacona'
-                                    : booking.payment_status === 'refunded'
-                                      ? 'Zwrócona'
-                                      : 'Nieopłacona'}
+                                {getPaymentStatusLabel(booking.payment_status)}
                             </span>
                         </div>
                     </div>
@@ -306,7 +323,7 @@ export default function BookingManager() {
                 {bookings.length === 0 && (
                     <div className="text-center py-16 text-gray-500 bg-white rounded-xl shadow-sm">
                         <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                        <p className="text-lg">Brak rezerwacji</p>
+                        <p className="text-lg">{t('admin.bookings.noBookings')}</p>
                     </div>
                 )}
             </div>
@@ -332,19 +349,19 @@ export default function BookingManager() {
                                 onClick={() => handleSort('created')}
                             >
                                 <div className="flex items-center gap-2">
-                                    Rezerwacja
+                                    {t('admin.bookings.bookingRef')}
                                     {getSortIcon('created')}
                                 </div>
                             </th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Klient
+                                {t('admin.bookings.client')}
                             </th>
                             <th
                                 className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 transition-colors"
                                 onClick={() => handleSort('specialist')}
                             >
                                 <div className="flex items-center gap-2">
-                                    Specjalista
+                                    {t('admin.bookings.specialist')}
                                     {getSortIcon('specialist')}
                                 </div>
                             </th>
@@ -353,7 +370,7 @@ export default function BookingManager() {
                                 onClick={() => handleSort('date')}
                             >
                                 <div className="flex items-center gap-2">
-                                    Data i godzina
+                                    {t('admin.bookings.dateTime')}
                                     {getSortIcon('date')}
                                 </div>
                             </th>
@@ -362,7 +379,7 @@ export default function BookingManager() {
                                 onClick={() => handleSort('status')}
                             >
                                 <div className="flex items-center gap-2">
-                                    Status
+                                    {t('admin.bookings.status')}
                                     {getSortIcon('status')}
                                 </div>
                             </th>
@@ -371,12 +388,12 @@ export default function BookingManager() {
                                 onClick={() => handleSort('payment_status')}
                             >
                                 <div className="flex items-center gap-2">
-                                    Płatność
+                                    {t('admin.bookings.payment')}
                                     {getSortIcon('payment_status')}
                                 </div>
                             </th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                Kwota
+                                {t('admin.bookings.amount')}
                             </th>
                         </tr>
                     </thead>
@@ -412,7 +429,7 @@ export default function BookingManager() {
                                     <div className="text-sm text-gray-700">
                                         {booking.staff_name || (
                                             <span className="text-gray-400 italic">
-                                                Nie przypisano
+                                                {t('admin.bookings.unassigned')}
                                             </span>
                                         )}
                                     </div>
@@ -438,11 +455,7 @@ export default function BookingManager() {
                                     <span
                                         className={`inline-flex px-2.5 py-0.5 text-xs font-medium rounded-full ${getPaymentStatusColor(booking.payment_status)}`}
                                     >
-                                        {booking.payment_status === 'paid'
-                                            ? 'Opłacona'
-                                            : booking.payment_status === 'refunded'
-                                              ? 'Zwrócona'
-                                              : 'Nieopłacona'}
+                                        {getPaymentStatusLabel(booking.payment_status)}
                                     </span>
                                 </td>
                                 <td className="px-4 py-3 text-sm font-semibold text-gray-900 text-right">
@@ -456,7 +469,7 @@ export default function BookingManager() {
                 {bookings.length === 0 && (
                     <div className="text-center py-16 text-gray-500">
                         <Calendar className="mx-auto h-12 w-12 text-gray-300 mb-4" />
-                        <p className="text-lg">Brak rezerwacji dla wybranych filtrów</p>
+                        <p className="text-lg">{t('admin.bookings.noBookingsForFilters')}</p>
                     </div>
                 )}
             </div>
@@ -474,28 +487,30 @@ export default function BookingManager() {
                                 <ShieldAlert size={28} />
                             </div>
                             <div>
-                                <h3 className="text-xl font-bold">Potwierdź usunięcie</h3>
-                                <p className="text-sm">Tej operacji nie można cofnąć.</p>
+                                <h3 className="text-xl font-bold">
+                                    {t('admin.bookings.confirmDeleteTitle')}
+                                </h3>
+                                <p className="text-sm">{t('admin.bookings.confirmDeleteDesc')}</p>
                             </div>
                         </div>
 
                         <form onSubmit={handleBulkDelete} className="p-6 space-y-4">
                             <p className="text-gray-700">
-                                Czy na pewno chcesz trwale usunąć{' '}
-                                <span className="font-bold">{selectedIds.length}</span> wybrane
-                                wpisy z bazy danych?
+                                {t('admin.bookings.confirmDeletePrefix', {
+                                    count: selectedIds.length,
+                                })}
                             </p>
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Hasło administratora
+                                    {t('admin.bookings.adminPassword')}
                                 </label>
                                 <input
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent outline-none transition-all"
-                                    placeholder="Wprowadź hasło, aby potwierdzić"
+                                    placeholder={t('admin.bookings.adminPasswordPlaceholder')}
                                     autoFocus
                                 />
                                 {deleteError && (
@@ -515,14 +530,16 @@ export default function BookingManager() {
                                     }}
                                     className="flex-1 py-2.5 px-4 rounded-xl border border-gray-200 text-gray-700 font-medium hover:bg-gray-50 transition-colors"
                                 >
-                                    Anuluj
+                                    {t('buttons.close')}
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={deleting || !password}
                                     className="flex-1 py-2.5 px-4 rounded-xl bg-red-600 text-white font-medium hover:bg-red-700 disabled:opacity-50 transition-colors shadow-md"
                                 >
-                                    {deleting ? 'Usuwanie...' : 'Usuń trwale'}
+                                    {deleting
+                                        ? t('admin.bookings.deleting')
+                                        : t('admin.bookings.deleteForever')}
                                 </button>
                             </div>
                         </form>
@@ -550,7 +567,9 @@ export default function BookingManager() {
                     >
                         <div className="p-6 border-b flex justify-between items-center bg-gray-50">
                             <div>
-                                <h3 className="text-xl font-bold">Szczegóły rezerwacji</h3>
+                                <h3 className="text-xl font-bold">
+                                    {t('admin.bookings.detailsTitle')}
+                                </h3>
                                 <p className="text-sm text-purple-600 font-mono font-medium">
                                     {selectedBooking.booking_reference}
                                 </p>
@@ -567,15 +586,16 @@ export default function BookingManager() {
                             <div className="grid grid-cols-2 gap-6">
                                 <div>
                                     <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold">
-                                        Usługa
+                                        {t('admin.bookings.service')}
                                     </p>
                                     <p className="font-medium text-gray-900">
-                                        {selectedBooking.service_name || 'Bezpłatna konsultacja'}
+                                        {selectedBooking.service_name ||
+                                            t('admin.bookings.freeConsultation')}
                                     </p>
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold">
-                                        Kwota
+                                        {t('admin.bookings.amount')}
                                     </p>
                                     <p className="font-bold text-gray-900">
                                         {selectedBooking.amount.toFixed(2)} PLN
@@ -586,7 +606,7 @@ export default function BookingManager() {
                             <div className="grid grid-cols-2 gap-6">
                                 <div>
                                     <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold">
-                                        Data
+                                        {t('admin.bookings.date')}
                                     </p>
                                     <p className="font-medium flex items-center gap-2 text-gray-900">
                                         <Calendar size={16} className="text-purple-600" />
@@ -597,19 +617,20 @@ export default function BookingManager() {
                                 </div>
                                 <div>
                                     <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold">
-                                        Godzina
+                                        {t('admin.bookings.time')}
                                     </p>
                                     <p className="font-medium flex items-center gap-2 text-gray-900">
                                         <Clock size={16} className="text-purple-600" />
                                         {selectedBooking.booking_time} (
-                                        {selectedBooking.duration_minutes} min)
+                                        {selectedBooking.duration_minutes}{' '}
+                                        {t('procedureModal.minutes')})
                                     </p>
                                 </div>
                             </div>
 
                             <div className="bg-gray-50 p-4 rounded-xl space-y-3">
                                 <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold border-b pb-1 border-gray-200">
-                                    Dane klienta
+                                    {t('admin.bookings.clientData')}
                                 </p>
                                 <div className="space-y-2">
                                     <p className="flex items-center gap-3 text-sm">
@@ -632,7 +653,7 @@ export default function BookingManager() {
                             {selectedBooking.notes && (
                                 <div>
                                     <p className="text-xs text-gray-500 uppercase tracking-wider mb-1 font-semibold">
-                                        Notatki
+                                        {t('admin.bookings.notes')}
                                     </p>
                                     <p className="text-sm text-gray-700 bg-purple-50 p-3 rounded-lg border border-purple-100 italic">
                                         "{selectedBooking.notes}"
@@ -642,7 +663,7 @@ export default function BookingManager() {
 
                             <div>
                                 <p className="text-xs text-gray-500 uppercase tracking-wider mb-2 font-semibold">
-                                    Zmień status
+                                    {t('admin.bookings.changeStatus')}
                                 </p>
                                 <div className="grid grid-cols-2 gap-2">
                                     <button
@@ -651,7 +672,7 @@ export default function BookingManager() {
                                         }
                                         className="flex items-center justify-center gap-2 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors font-medium text-sm"
                                     >
-                                        <Check size={16} /> Potwierdź
+                                        <Check size={16} /> {t('admin.bookings.confirmAction')}
                                     </button>
                                     <button
                                         onClick={() =>
@@ -659,7 +680,7 @@ export default function BookingManager() {
                                         }
                                         className="flex items-center justify-center gap-2 px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors font-medium text-sm"
                                     >
-                                        <Check size={16} /> Zakończ
+                                        <Check size={16} /> {t('admin.bookings.completeAction')}
                                     </button>
                                     <button
                                         onClick={() =>
@@ -667,7 +688,7 @@ export default function BookingManager() {
                                         }
                                         className="flex items-center justify-center gap-2 px-3 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors font-medium text-sm"
                                     >
-                                        <X size={16} /> Anuluj
+                                        <X size={16} /> {t('admin.bookings.cancelAction')}
                                     </button>
                                     <button
                                         onClick={() =>
@@ -675,7 +696,7 @@ export default function BookingManager() {
                                         }
                                         className="flex items-center justify-center gap-2 px-3 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors font-medium text-sm"
                                     >
-                                        <AlertCircle size={16} /> Nieobecność
+                                        <AlertCircle size={16} /> {t('admin.status.noShow')}
                                     </button>
                                 </div>
                             </div>

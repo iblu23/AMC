@@ -56,12 +56,26 @@ function applyFontSettings(config: FontConfig) {
     root.style.setProperty('--font-body-size', `${sizes.body}px`);
     root.style.setProperty('--font-small-size', `${sizes.small}px`);
 
-    // Update Google Fonts stylesheet
+    // Update Google Fonts stylesheet only for non-bundled custom fonts
     loadGoogleFonts(config);
+}
+
+function usesBundledDefaultFonts(config: FontConfig) {
+    return (
+        config.headingFont === DEFAULT_FONT_CONFIG.headingFont &&
+        config.bodyFont === DEFAULT_FONT_CONFIG.bodyFont &&
+        config.accentFont === DEFAULT_FONT_CONFIG.accentFont
+    );
 }
 
 function loadGoogleFonts(config: FontConfig) {
     if (typeof window === 'undefined') return;
+
+    if (usesBundledDefaultFonts(config)) {
+        document.getElementById('google-fonts')?.remove();
+        return;
+    }
+
     let link = document.getElementById('google-fonts') as HTMLLinkElement | null;
     if (!link) {
         link = document.createElement('link');

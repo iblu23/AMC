@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import '../index.css';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { accentFont, bodyFont, headingFont } from './fonts';
 
 export const metadata: Metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl'),
@@ -49,7 +50,7 @@ export default async function RootLayout({
     return (
         <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head />
-            <body>
+            <body className={`${headingFont.variable} ${bodyFont.variable} ${accentFont.variable}`}>
                 <ErrorBoundary>{children}</ErrorBoundary>
             </body>
         </html>

@@ -46,6 +46,10 @@ img[width][height] {
 
 @layer base {
     :root {
+        --font-heading: var(--font-playfair-display), serif;
+        --font-body: var(--font-open-sans), sans-serif;
+        --font-accent: var(--font-cormorant), serif;
+
         /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
         --background: 280 20% 90% / 0;
         --foreground: 280 40% 15%;

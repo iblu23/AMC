@@ -24,8 +24,10 @@ import {
     Clock,
 } from 'lucide-react';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
+import { useTranslation } from 'react-i18next';
 
 export default function PatientsManager() {
+    const { t } = useTranslation();
     const [patients, setPatients] = useState<Patient[]>([]);
     const [staff, setStaff] = useState<Staff[]>([]);
     const [procedures, setProcedures] = useState<Procedure[]>([]);
@@ -68,7 +70,10 @@ export default function PatientsManager() {
     });
 
     const [saving, setSaving] = useState(false);
-    const [saveStatus, setSaveStatus] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
 
     useEffect(() => {
         loadData();
@@ -153,28 +158,35 @@ export default function PatientsManager() {
 
             setShowForm(false);
             loadData();
-            setSaveStatus({ type: 'success', message: editingPatient ? 'Pacjent zaktualizowany' : 'Pacjent utworzony' });
+            setSaveStatus({
+                type: 'success',
+                message: editingPatient
+                    ? t('admin.patients.status.patientUpdated')
+                    : t('admin.patients.status.patientCreated'),
+            });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to save patient:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać pacjenta' });
+            setSaveStatus({ type: 'error', message: t('admin.patients.status.patientSaveFailed') });
         } finally {
             setSaving(false);
         }
     };
 
     const handleDelete = async (id: number) => {
-        if (!confirm('Czy na pewno chcesz usunąć tego pacjenta? Ta operacja jest nieodwracalna.'))
-            return;
+        if (!confirm(t('admin.patients.confirmDelete'))) return;
 
         try {
             await adminApi.deletePatient(id);
             loadData();
-            setSaveStatus({ type: 'success', message: 'Pacjent usunięty' });
+            setSaveStatus({ type: 'success', message: t('admin.patients.status.patientDeleted') });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete patient:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć pacjenta' });
+            setSaveStatus({
+                type: 'error',
+                message: t('admin.patients.status.patientDeleteFailed'),
+            });
         }
     };
 
@@ -199,7 +211,7 @@ export default function PatientsManager() {
             setBookingFormData({ staff_id: '', procedure_id: '', booking_date: '', notes: '' });
         } catch (error) {
             console.error('Failed to create booking:', error);
-            alert('Nie udało się utworzyć rezerwacji');
+            alert(t('admin.patients.status.bookingCreateFailed'));
         } finally {
             setSaving(false);
         }
@@ -231,7 +243,7 @@ export default function PatientsManager() {
             setCommunicationFormData({ type: 'note', subject: '', content: '' });
         } catch (error) {
             console.error('Failed to add communication:', error);
-            alert('Nie udało się dodać wpisu');
+            alert(t('admin.patients.status.communicationAddFailed'));
         } finally {
             setSaving(false);
         }
@@ -239,43 +251,43 @@ export default function PatientsManager() {
 
     const handleSendSms = async () => {
         if (!selectedPatient?.phone) {
-            alert('Pacjent nie ma numeru telefonu');
+            alert(t('admin.patients.status.noPhone'));
             return;
         }
 
-        const message = prompt('Wpisz treść wiadomości SMS:');
+        const message = prompt(t('admin.patients.prompts.smsContent'));
         if (!message) return;
 
         try {
             await adminApi.sendPatientSms(selectedPatient.id, message);
-            alert('SMS został zalogowany (integracja w toku)');
+            alert(t('admin.patients.status.smsLogged'));
             const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
             setPatientCommunications(communicationsRes.data || []);
         } catch (error) {
             console.error('Failed to send SMS:', error);
-            alert('Nie udało się wysłać SMS');
+            alert(t('admin.patients.status.smsSendFailed'));
         }
     };
 
     const handleSendEmail = async () => {
         if (!selectedPatient?.email) {
-            alert('Pacjent nie ma adresu email');
+            alert(t('admin.patients.status.noEmail'));
             return;
         }
 
-        const subject = prompt('Temat wiadomości:');
+        const subject = prompt(t('admin.patients.prompts.emailSubject'));
         if (!subject) return;
-        const message = prompt('Treść wiadomości:');
+        const message = prompt(t('admin.patients.prompts.emailContent'));
         if (!message) return;
 
         try {
             await adminApi.sendPatientEmail(selectedPatient.id, subject, message);
-            alert('Email został zalogowany (integracja w toku)');
+            alert(t('admin.patients.status.emailLogged'));
             const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
             setPatientCommunications(communicationsRes.data || []);
         } catch (error) {
             console.error('Failed to send email:', error);
-            alert('Nie udało się wysłać email');
+            alert(t('admin.patients.status.emailSendFailed'));
         }
     };
 
@@ -308,15 +320,15 @@ export default function PatientsManager() {
     const getStatusLabel = (status: string) => {
         switch (status) {
             case 'pending':
-                return 'Oczekująca';
+                return t('admin.status.pending');
             case 'confirmed':
-                return 'Potwierdzona';
+                return t('admin.status.confirmed');
             case 'completed':
-                return 'Zakończona';
+                return t('admin.status.completed');
             case 'cancelled':
-                return 'Anulowana';
+                return t('admin.status.cancelled');
             case 'no-show':
-                return 'Nieobecność';
+                return t('admin.status.noShow');
             default:
                 return status;
         }
@@ -347,13 +359,13 @@ export default function PatientsManager() {
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
-                    Zarządzanie pacjentami
+                    {t('admin.patients.title')}
                 </h2>
                 <button
                     onClick={handleNew}
                     className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm sm:text-base"
                 >
-                    <Plus size={18} /> Dodaj pacjenta
+                    <Plus size={18} /> {t('admin.patients.addPatient')}
                 </button>
             </div>
 
@@ -366,7 +378,7 @@ export default function PatientsManager() {
                     />
                     <input
                         type="text"
-                        placeholder="Szukaj pacjenta (imię, nazwisko, email, telefon)..."
+                        placeholder={t('admin.patients.searchPlaceholder')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
@@ -401,7 +413,9 @@ export default function PatientsManager() {
                             <span
                                 className={`px-2 py-1 text-xs rounded-full flex-shrink-0 ${patient.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
                             >
-                                {patient.is_active ? 'Aktywny' : 'Nieaktywny'}
+                                {patient.is_active
+                                    ? t('admin.patients.active')
+                                    : t('admin.patients.inactive')}
                             </span>
                         </div>
                         <div className="flex items-center gap-2 mt-3 pt-3 border-t">
@@ -409,7 +423,7 @@ export default function PatientsManager() {
                                 onClick={() => handleViewDetails(patient)}
                                 className="flex-1 flex items-center justify-center gap-1 p-2 text-blue-600 bg-blue-50 rounded-lg text-sm"
                             >
-                                <User size={16} /> Szczegóły
+                                <User size={16} /> {t('admin.patients.details')}
                             </button>
                             <button
                                 onClick={() => handleEdit(patient)}
@@ -428,7 +442,9 @@ export default function PatientsManager() {
                 ))}
                 {filteredPatients.length === 0 && (
                     <div className="text-center py-12 text-gray-500 bg-white rounded-xl shadow-sm">
-                        {searchQuery ? 'Brak wyników' : 'Brak pacjentów'}
+                        {searchQuery
+                            ? t('admin.patients.noResults')
+                            : t('admin.patients.noPatients')}
                     </div>
                 )}
             </div>
@@ -439,19 +455,19 @@ export default function PatientsManager() {
                     <thead className="bg-gray-50">
                         <tr>
                             <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                                Pacjent
+                                {t('admin.patients.patient')}
                             </th>
                             <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                                Kontakt
+                                {t('admin.patients.contact')}
                             </th>
                             <th className="px-4 py-3 text-left text-sm font-medium text-gray-600">
-                                Data urodzenia
+                                {t('admin.patients.birthDate')}
                             </th>
                             <th className="px-4 py-3 text-center text-sm font-medium text-gray-600">
-                                Status
+                                {t('admin.patients.statusLabel')}
                             </th>
                             <th className="px-4 py-3 text-right text-sm font-medium text-gray-600">
-                                Akcje
+                                {t('admin.patients.actions')}
                             </th>
                         </tr>
                     </thead>
@@ -470,7 +486,7 @@ export default function PatientsManager() {
                                             </span>
                                             {patient.pesel && (
                                                 <span className="text-xs text-gray-500 block">
-                                                    PESEL: {patient.pesel}
+                                                    {t('admin.patients.pesel')}: {patient.pesel}
                                                 </span>
                                             )}
                                         </div>
@@ -501,7 +517,9 @@ export default function PatientsManager() {
                                     <span
                                         className={`px-2 py-1 text-xs rounded-full ${patient.is_active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}
                                     >
-                                        {patient.is_active ? 'Aktywny' : 'Nieaktywny'}
+                                        {patient.is_active
+                                            ? t('admin.patients.active')
+                                            : t('admin.patients.inactive')}
                                     </span>
                                 </td>
                                 <td className="px-4 py-3">
@@ -509,21 +527,21 @@ export default function PatientsManager() {
                                         <button
                                             onClick={() => handleViewDetails(patient)}
                                             className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                                            title="Szczegóły"
+                                            title={t('admin.patients.details')}
                                         >
                                             <User size={18} />
                                         </button>
                                         <button
                                             onClick={() => handleEdit(patient)}
                                             className="p-2 text-gray-400 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
-                                            title="Edytuj"
+                                            title={t('admin.patients.edit')}
                                         >
                                             <Edit2 size={18} />
                                         </button>
                                         <button
                                             onClick={() => handleDelete(patient.id)}
                                             className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                                            title="Usuń"
+                                            title={t('admin.patients.delete')}
                                         >
                                             <Trash2 size={18} />
                                         </button>
@@ -537,8 +555,8 @@ export default function PatientsManager() {
                 {filteredPatients.length === 0 && (
                     <div className="text-center py-12 text-gray-500">
                         {searchQuery
-                            ? 'Brak wyników dla podanego wyszukiwania'
-                            : 'Brak pacjentów. Kliknij "Dodaj pacjenta" aby dodać pierwszego.'}
+                            ? t('admin.patients.noResultsForSearch')
+                            : t('admin.patients.noPatientsAddFirst')}
                     </div>
                 )}
             </div>
@@ -557,7 +575,9 @@ export default function PatientsManager() {
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
                             <h3 className="text-xl font-bold">
-                                {editingPatient ? 'Edytuj pacjenta' : 'Nowy pacjent'}
+                                {editingPatient
+                                    ? t('admin.patients.form.editTitle')
+                                    : t('admin.patients.form.newTitle')}
                             </h3>
                             <button
                                 onClick={() => setShowForm(false)}
@@ -571,7 +591,7 @@ export default function PatientsManager() {
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Imię *
+                                        {t('admin.patients.form.firstNameRequired')}
                                     </label>
                                     <input
                                         type="text"
@@ -585,7 +605,7 @@ export default function PatientsManager() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Nazwisko *
+                                        {t('admin.patients.form.lastNameRequired')}
                                     </label>
                                     <input
                                         type="text"
@@ -602,7 +622,7 @@ export default function PatientsManager() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Email
+                                        {t('admin.patients.form.email')}
                                     </label>
                                     <input
                                         type="email"
@@ -615,7 +635,7 @@ export default function PatientsManager() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Telefon
+                                        {t('admin.patients.form.phone')}
                                     </label>
                                     <input
                                         type="tel"
@@ -631,7 +651,7 @@ export default function PatientsManager() {
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        Data urodzenia
+                                        {t('admin.patients.form.birthDate')}
                                     </label>
                                     <input
                                         type="date"
@@ -647,7 +667,7 @@ export default function PatientsManager() {
                                 </div>
                                 <div>
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        PESEL
+                                        {t('admin.patients.form.pesel')}
                                     </label>
                                     <input
                                         type="text"
@@ -663,7 +683,7 @@ export default function PatientsManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Adres
+                                    {t('admin.patients.form.address')}
                                 </label>
                                 <textarea
                                     value={formData.address}
@@ -677,7 +697,7 @@ export default function PatientsManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Notatki
+                                    {t('admin.patients.form.notes')}
                                 </label>
                                 <textarea
                                     value={formData.notes}
@@ -685,7 +705,7 @@ export default function PatientsManager() {
                                         setFormData({ ...formData, notes: e.target.value })
                                     }
                                     rows={3}
-                                    placeholder="Dodatkowe informacje o pacjencie..."
+                                    placeholder={t('admin.patients.form.notesPlaceholder')}
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                                 />
                             </div>
@@ -696,7 +716,7 @@ export default function PatientsManager() {
                                     onClick={() => setShowForm(false)}
                                     className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                                 >
-                                    Anuluj
+                                    {t('buttons.close')}
                                 </button>
                                 <button
                                     type="submit"
@@ -704,7 +724,7 @@ export default function PatientsManager() {
                                     className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
-                                    {saving ? 'Zapisywanie...' : 'Zapisz'}
+                                    {saving ? t('admin.save.saving') : t('admin.save.saveChanges')}
                                 </button>
                             </div>
                         </form>
@@ -745,13 +765,13 @@ export default function PatientsManager() {
                                     onClick={handleSendSms}
                                     className="flex items-center gap-1 px-3 py-2 bg-green-100 text-green-700 rounded-lg hover:bg-green-200 transition-colors text-sm"
                                 >
-                                    <Phone size={16} /> SMS
+                                    <Phone size={16} /> {t('admin.patients.communication.sms')}
                                 </button>
                                 <button
                                     onClick={handleSendEmail}
                                     className="flex items-center gap-1 px-3 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors text-sm"
                                 >
-                                    <Mail size={16} /> Email
+                                    <Mail size={16} /> {t('admin.patients.communication.email')}
                                 </button>
                                 <button
                                     onClick={() => setShowDetails(false)}
@@ -769,14 +789,18 @@ export default function PatientsManager() {
                                 className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'bookings' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-500 hover:text-gray-700'}`}
                             >
                                 <Calendar size={16} className="inline mr-2" />
-                                Rezerwacje ({patientBookings.length})
+                                {t('admin.patients.tabs.bookings', {
+                                    count: patientBookings.length,
+                                })}
                             </button>
                             <button
                                 onClick={() => setActiveTab('communications')}
                                 className={`px-6 py-3 text-sm font-medium transition-colors ${activeTab === 'communications' ? 'border-b-2 border-purple-600 text-purple-600' : 'text-gray-500 hover:text-gray-700'}`}
                             >
                                 <MessageSquare size={16} className="inline mr-2" />
-                                Komunikacja ({patientCommunications.length})
+                                {t('admin.patients.tabs.communications', {
+                                    count: patientCommunications.length,
+                                })}
                             </button>
                         </div>
 
@@ -786,19 +810,19 @@ export default function PatientsManager() {
                                 <div>
                                     <div className="flex justify-between items-center mb-4">
                                         <h4 className="font-semibold text-gray-800">
-                                            Historia rezerwacji
+                                            {t('admin.patients.detailsModal.bookingHistory')}
                                         </h4>
                                         <button
                                             onClick={() => setShowBookingForm(true)}
                                             className="flex items-center gap-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
                                         >
-                                            <Plus size={16} /> Nowa rezerwacja
+                                            <Plus size={16} /> {t('admin.patients.booking.new')}
                                         </button>
                                     </div>
 
                                     {patientBookings.length === 0 ? (
                                         <p className="text-center py-8 text-gray-500">
-                                            Brak rezerwacji
+                                            {t('admin.bookings.noBookings')}
                                         </p>
                                     ) : (
                                         <div className="space-y-3">
@@ -811,7 +835,9 @@ export default function PatientsManager() {
                                                         <div className="flex items-center gap-2">
                                                             <span className="font-medium">
                                                                 {booking.procedure_name ||
-                                                                    'Konsultacja'}
+                                                                    t(
+                                                                        'admin.dashboard.consultation'
+                                                                    )}
                                                             </span>
                                                             <span
                                                                 className={`px-2 py-0.5 text-xs rounded-full ${getStatusColor(booking.status)}`}
@@ -833,7 +859,10 @@ export default function PatientsManager() {
                                                             </span>
                                                             {booking.staff_name && (
                                                                 <span className="ml-4">
-                                                                    Lekarz: {booking.staff_name}
+                                                                    {t(
+                                                                        'admin.patients.booking.doctorLabel'
+                                                                    )}
+                                                                    : {booking.staff_name}
                                                                 </span>
                                                             )}
                                                         </div>
@@ -855,19 +884,19 @@ export default function PatientsManager() {
                                                             className="text-sm border rounded-lg px-2 py-1 focus:ring-2 focus:ring-purple-500"
                                                         >
                                                             <option value="pending">
-                                                                Oczekująca
+                                                                {t('admin.status.pending')}
                                                             </option>
                                                             <option value="confirmed">
-                                                                Potwierdzona
+                                                                {t('admin.status.confirmed')}
                                                             </option>
                                                             <option value="completed">
-                                                                Zakończona
+                                                                {t('admin.status.completed')}
                                                             </option>
                                                             <option value="cancelled">
-                                                                Anulowana
+                                                                {t('admin.status.cancelled')}
                                                             </option>
                                                             <option value="no-show">
-                                                                Nieobecność
+                                                                {t('admin.status.noShow')}
                                                             </option>
                                                         </select>
                                                     </div>
@@ -882,19 +911,20 @@ export default function PatientsManager() {
                                 <div>
                                     <div className="flex justify-between items-center mb-4">
                                         <h4 className="font-semibold text-gray-800">
-                                            Historia komunikacji
+                                            {t('admin.patients.detailsModal.communicationHistory')}
                                         </h4>
                                         <button
                                             onClick={() => setShowCommunicationForm(true)}
                                             className="flex items-center gap-1 px-3 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors text-sm"
                                         >
-                                            <Plus size={16} /> Dodaj wpis
+                                            <Plus size={16} />{' '}
+                                            {t('admin.patients.communication.addEntry')}
                                         </button>
                                     </div>
 
                                     {patientCommunications.length === 0 ? (
                                         <p className="text-center py-8 text-gray-500">
-                                            Brak wpisów komunikacji
+                                            {t('admin.patients.communication.noEntries')}
                                         </p>
                                     ) : (
                                         <div className="space-y-3">
@@ -929,7 +959,12 @@ export default function PatientsManager() {
                                                     </p>
                                                     {comm.sent_by_name && (
                                                         <p className="text-xs text-gray-400 mt-2">
-                                                            przez {comm.sent_by_name}
+                                                            {t(
+                                                                'admin.patients.communication.sentBy',
+                                                                {
+                                                                    name: comm.sent_by_name,
+                                                                }
+                                                            )}
                                                         </p>
                                                     )}
                                                 </div>
@@ -948,7 +983,7 @@ export default function PatientsManager() {
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
                         <div className="p-6 border-b flex justify-between items-center">
-                            <h3 className="text-lg font-bold">Nowa rezerwacja</h3>
+                            <h3 className="text-lg font-bold">{t('admin.patients.booking.new')}</h3>
                             <button
                                 onClick={() => setShowBookingForm(false)}
                                 className="p-2 hover:bg-gray-100 rounded-lg"
@@ -960,7 +995,7 @@ export default function PatientsManager() {
                         <form onSubmit={handleCreateBooking} className="p-6 space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Zabieg
+                                    {t('admin.bookings.service')}
                                 </label>
                                 <select
                                     value={bookingFormData.procedure_id}
@@ -972,7 +1007,9 @@ export default function PatientsManager() {
                                     }
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                                 >
-                                    <option value="">Wybierz zabieg...</option>
+                                    <option value="">
+                                        {t('admin.patients.booking.selectProcedure')}
+                                    </option>
                                     {procedures.map((p) => (
                                         <option key={p.id} value={p.id}>
                                             {p.name} ({p.price.toFixed(2)} PLN)
@@ -983,7 +1020,7 @@ export default function PatientsManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Lekarz
+                                    {t('admin.bookings.specialist')}
                                 </label>
                                 <select
                                     value={bookingFormData.staff_id}
@@ -995,7 +1032,9 @@ export default function PatientsManager() {
                                     }
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                                 >
-                                    <option value="">Wybierz lekarza...</option>
+                                    <option value="">
+                                        {t('admin.patients.booking.selectDoctor')}
+                                    </option>
                                     {staff.map((s) => (
                                         <option key={s.id} value={s.id}>
                                             {s.name}
@@ -1006,7 +1045,7 @@ export default function PatientsManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Data i godzina *
+                                    {t('admin.bookings.dateTime')} *
                                 </label>
                                 <input
                                     type="datetime-local"
@@ -1024,7 +1063,7 @@ export default function PatientsManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Notatki
+                                    {t('admin.bookings.notes')}
                                 </label>
                                 <textarea
                                     value={bookingFormData.notes}
@@ -1045,7 +1084,7 @@ export default function PatientsManager() {
                                     onClick={() => setShowBookingForm(false)}
                                     className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                                 >
-                                    Anuluj
+                                    {t('buttons.close')}
                                 </button>
                                 <button
                                     type="submit"
@@ -1053,7 +1092,9 @@ export default function PatientsManager() {
                                     className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
                                 >
                                     <Save size={18} />
-                                    {saving ? 'Zapisywanie...' : 'Utwórz'}
+                                    {saving
+                                        ? t('admin.save.saving')
+                                        : t('admin.patients.booking.create')}
                                 </button>
                             </div>
                         </form>
@@ -1066,7 +1107,9 @@ export default function PatientsManager() {
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
                     <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
                         <div className="p-6 border-b flex justify-between items-center">
-                            <h3 className="text-lg font-bold">Dodaj wpis komunikacji</h3>
+                            <h3 className="text-lg font-bold">
+                                {t('admin.patients.communication.addEntry')}
+                            </h3>
                             <button
                                 onClick={() => setShowCommunicationForm(false)}
                                 className="p-2 hover:bg-gray-100 rounded-lg"
@@ -1078,7 +1121,7 @@ export default function PatientsManager() {
                         <form onSubmit={handleAddCommunication} className="p-6 space-y-4">
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Typ
+                                    {t('admin.patients.communication.type')}
                                 </label>
                                 <select
                                     value={communicationFormData.type}
@@ -1094,16 +1137,24 @@ export default function PatientsManager() {
                                     }
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
                                 >
-                                    <option value="note">Notatka</option>
-                                    <option value="call">Rozmowa telefoniczna</option>
-                                    <option value="email">Email</option>
-                                    <option value="sms">SMS</option>
+                                    <option value="note">
+                                        {t('admin.patients.communication.note')}
+                                    </option>
+                                    <option value="call">
+                                        {t('admin.patients.communication.call')}
+                                    </option>
+                                    <option value="email">
+                                        {t('admin.patients.communication.email')}
+                                    </option>
+                                    <option value="sms">
+                                        {t('admin.patients.communication.sms')}
+                                    </option>
                                 </select>
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Temat
+                                    {t('admin.patients.communication.subject')}
                                 </label>
                                 <input
                                     type="text"
@@ -1120,7 +1171,7 @@ export default function PatientsManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                                    Treść *
+                                    {t('admin.patients.communication.contentRequired')}
                                 </label>
                                 <textarea
                                     value={communicationFormData.content}
@@ -1142,7 +1193,7 @@ export default function PatientsManager() {
                                     onClick={() => setShowCommunicationForm(false)}
                                     className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
                                 >
-                                    Anuluj
+                                    {t('buttons.close')}
                                 </button>
                                 <button
                                     type="submit"
@@ -1150,7 +1201,9 @@ export default function PatientsManager() {
                                     className="flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors disabled:opacity-50"
                                 >
                                     <Send size={18} />
-                                    {saving ? 'Zapisywanie...' : 'Dodaj'}
+                                    {saving
+                                        ? t('admin.save.saving')
+                                        : t('admin.patients.communication.add')}
                                 </button>
                             </div>
                         </form>
