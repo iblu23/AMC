@@ -1,4 +1,5 @@
 import type { FontConfig } from '../config/fonts';
+import { buildRequestHeaders } from '../lib/buildRequestHeaders';
 import { runtimeEnv } from '../lib/runtimeEnv';
 
 const API_BASE_URL = runtimeEnv.apiUrl;
@@ -482,19 +483,7 @@ class AdminApiService {
     }
 
     private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
-        const headers: Record<string, string> = {
-            'X-Requested-With': 'XMLHttpRequest',
-            ...(options.headers as Record<string, string>),
-        };
-
-        if (this.token) {
-            headers['Authorization'] = `Bearer ${this.token}`;
-        }
-
-        // Don't set Content-Type for FormData
-        if (!(options.body instanceof FormData)) {
-            headers['Content-Type'] = 'application/json';
-        }
+        const headers = buildRequestHeaders(options, this.token);
 
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             ...options,

@@ -1,4 +1,5 @@
 import { runtimeEnv } from '../lib/runtimeEnv';
+import { buildRequestHeaders } from '../lib/buildRequestHeaders';
 
 const API_BASE_URL = runtimeEnv.apiUrl;
 
@@ -53,11 +54,7 @@ class ApiService {
 
         const config: RequestInit = {
             ...options,
-            headers: {
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
-                ...options.headers,
-            },
+            headers: buildRequestHeaders(options),
         };
 
         try {

@@ -4,6 +4,23 @@ import { routing } from './src/app/i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
+function detectLocale(request: NextRequest): 'pl' | 'en' | 'de' {
+    const cookieLocale = request.cookies.get('NEXT_LOCALE')?.value;
+    if (cookieLocale && routing.locales.includes(cookieLocale as 'pl' | 'en' | 'de')) {
+        return cookieLocale as 'pl' | 'en' | 'de';
+    }
+
+    const acceptLanguage = request.headers.get('accept-language');
+    if (acceptLanguage) {
+        const normalized = acceptLanguage.toLowerCase();
+        if (normalized.includes('de')) return 'de';
+        if (normalized.includes('en')) return 'en';
+        if (normalized.includes('pl')) return 'pl';
+    }
+
+    return routing.defaultLocale;
+}
+
 const STATIC_FILE_PATTERN =
     /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|mp4|mp3|pdf)$/i;
 
@@ -59,6 +76,16 @@ export default function middleware(request: NextRequest): NextResponse {
 
         apiResponse.headers.set('x-request-id', requestId);
         return apiResponse;
+    }
+
+    const hasLocalePrefix = routing.locales.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`));
+    if (!hasLocalePrefix) {
+        const locale = detectLocale(request);
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = `/${locale}${pathname}`;
+        const redirectResponse = NextResponse.redirect(redirectUrl);
+        appendRequestOverrideHeaders(redirectResponse, requestId);
+        return redirectResponse;
     }
 
     const localeResponse = intlMiddleware(request);
