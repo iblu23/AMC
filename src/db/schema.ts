@@ -1,0 +1,641 @@
+import {
+    pgTable,
+    serial,
+    text,
+    integer,
+    timestamp,
+    decimal,
+    json,
+    index,
+    uniqueIndex,
+    varchar,
+    pgEnum,
+} from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
+
+// Enums
+export const bookingStatusEnum = pgEnum('booking_status', [
+    'pending',
+    'confirmed',
+    'completed',
+    'cancelled',
+    'no-show',
+]);
+export const paymentStatusEnum = pgEnum('payment_status', ['unpaid', 'paid', 'refunded', 'failed']);
+export const consultationStatusEnum = pgEnum('consultation_status', [
+    'available',
+    'unavailable',
+    'by_appointment',
+]);
+
+// Staff Table
+export const staff = pgTable(
+    'staff',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        title: text('title').notNull(),
+        specialization: text('specialization'),
+        bio: text('bio'),
+        imageUrl: text('image_url'),
+        email: text('email'),
+        phone: text('phone'),
+        isActive: integer('is_active').default(1).notNull(),
+        consultationStatus: text('consultation_status').default('available'),
+        weeklySchedule: json('weekly_schedule'),
+        consultationDurationMinutes: integer('consultation_duration_minutes').default(30),
+        orderIndex: integer('order_index').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        orderIdx: index('staff_order_idx').on(table.orderIndex),
+        activeIdx: index('staff_active_idx').on(table.isActive),
+    })
+);
+
+// News Table
+export const news = pgTable(
+    'news',
+    {
+        id: serial('id').primaryKey(),
+        title: text('title').notNull(),
+        slug: text('slug').notNull(),
+        excerpt: text('excerpt'),
+        content: text('content').notNull(),
+        imageUrl: text('image_url'),
+        authorId: integer('author_id').references(() => staff.id, { onDelete: 'set null' }),
+        isPublished: integer('is_published').default(0).notNull(),
+        publishedAt: timestamp('published_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        slugIdx: uniqueIndex('news_slug_idx').on(table.slug),
+        publishedIdx: index('news_published_idx').on(table.isPublished),
+    })
+);
+
+// Services Table
+export const services = pgTable(
+    'services',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        slug: text('slug').notNull(),
+        description: text('description'),
+        durationMinutes: integer('duration_minutes').notNull(),
+        price: decimal('price', { precision: 10, scale: 2 }).notNull(),
+        category: text('category'),
+        imageUrl: text('image_url'),
+        isActive: integer('is_active').default(1).notNull(),
+        requiresConsultation: integer('requires_consultation').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        slugIdx: uniqueIndex('services_slug_idx').on(table.slug),
+        categoryIdx: index('services_category_idx').on(table.category),
+        activeIdx: index('services_active_idx').on(table.isActive),
+    })
+);
+
+// Procedures Table
+export const procedures = pgTable(
+    'procedures',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        slug: text('slug').notNull(),
+        description: text('description'),
+        detailedDescription: text('detailed_description'),
+        category: text('category'),
+        serviceId: integer('service_id').references(() => services.id, { onDelete: 'set null' }),
+        duration: text('duration'),
+        recoveryTime: text('recovery_time'),
+        results: text('results'),
+        price: decimal('price', { precision: 10, scale: 2 }),
+        priceRange: text('price_range'),
+        imageUrl: text('image_url'),
+        beforeAfterImages: json('before_after_images'),
+        isActive: integer('is_active').default(1).notNull(),
+        isFeatured: integer('is_featured').default(0).notNull(),
+        orderIndex: integer('order_index').default(0).notNull(),
+        staffIds: json('staff_ids'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        slugIdx: uniqueIndex('procedures_slug_idx').on(table.slug),
+        categoryIdx: index('procedures_category_idx').on(table.category),
+        featuredIdx: index('procedures_featured_idx').on(table.isFeatured),
+        activeIdx: index('procedures_active_idx').on(table.isActive),
+    })
+);
+
+// Procedure Categories Table
+export const procedureCategories = pgTable(
+    'procedure_categories',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        slug: text('slug').notNull(),
+        description: text('description'),
+        imageUrl: text('image_url'),
+        iconUrl: text('icon_url'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        slugIdx: uniqueIndex('procedure_categories_slug_idx').on(table.slug),
+    })
+);
+
+// Procedure Steps Table
+export const procedureSteps = pgTable(
+    'procedure_steps',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        title: text('title').notNull(),
+        description: text('description'),
+        imageId: integer('image_id').references(() => images.id, { onDelete: 'set null' }),
+        orderIndex: integer('order_index').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        procedureIdx: index('procedure_steps_procedure_idx').on(table.procedureId),
+        orderIdx: index('procedure_steps_order_idx').on(table.orderIndex),
+    })
+);
+
+// Staff Procedures Junction Table
+export const staffProcedures = pgTable(
+    'staff_procedures',
+    {
+        id: serial('id').primaryKey(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        staffIdx: index('staff_procedures_staff_idx').on(table.staffId),
+        procedureIdx: index('staff_procedures_procedure_idx').on(table.procedureId),
+        uniqueStaffProcedure: uniqueIndex('staff_procedures_unique_idx').on(
+            table.staffId,
+            table.procedureId
+        ),
+    })
+);
+
+// Bookings Table
+export const bookings = pgTable(
+    'bookings',
+    {
+        id: serial('id').primaryKey(),
+        bookingReference: text('booking_reference').notNull(),
+        serviceId: integer('service_id').references(() => services.id, { onDelete: 'set null' }),
+        staffId: integer('staff_id').references(() => staff.id, { onDelete: 'set null' }),
+        customerName: text('customer_name').notNull(),
+        customerEmail: text('customer_email').notNull(),
+        customerPhone: text('customer_phone').notNull(),
+        bookingDate: text('booking_date').notNull(),
+        bookingTime: text('booking_time').notNull(),
+        durationMinutes: integer('duration_minutes'),
+        status: text('status').default('pending').notNull(),
+        paymentStatus: text('payment_status').default('unpaid').notNull(),
+        amount: decimal('amount', { precision: 10, scale: 2 }).default('0').notNull(),
+        notes: text('notes'),
+        stripePaymentIntentId: text('stripe_payment_intent_id'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        referenceIdx: uniqueIndex('bookings_reference_idx').on(table.bookingReference),
+        dateIdx: index('bookings_date_idx').on(table.bookingDate),
+        statusIdx: index('bookings_status_idx').on(table.status),
+        paymentStatusIdx: index('bookings_payment_status_idx').on(table.paymentStatus),
+    })
+);
+
+// Patients Table
+export const patients = pgTable(
+    'patients',
+    {
+        id: serial('id').primaryKey(),
+        firstName: text('first_name').notNull(),
+        lastName: text('last_name').notNull(),
+        email: text('email'),
+        phone: text('phone'),
+        dateOfBirth: text('date_of_birth'),
+        pesel: text('pesel'),
+        address: text('address'),
+        medicalHistory: text('medical_history'),
+        notes: text('notes'),
+        isActive: integer('is_active').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        emailIdx: index('patients_email_idx').on(table.email),
+        peselIdx: index('patients_pesel_idx').on(table.pesel),
+    })
+);
+
+// Patient Bookings Table
+export const patientBookings = pgTable(
+    'patient_bookings',
+    {
+        id: serial('id').primaryKey(),
+        patientId: integer('patient_id')
+            .references(() => patients.id, { onDelete: 'cascade' })
+            .notNull(),
+        staffId: integer('staff_id').references(() => staff.id, { onDelete: 'set null' }),
+        procedureId: integer('procedure_id').references(() => procedures.id, {
+            onDelete: 'set null',
+        }),
+        bookingDate: text('booking_date').notNull(),
+        status: text('status').default('pending').notNull(),
+        notes: text('notes'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        patientIdx: index('patient_bookings_patient_idx').on(table.patientId),
+        dateIdx: index('patient_bookings_date_idx').on(table.bookingDate),
+    })
+);
+
+// Patient Communications Table
+export const patientCommunications = pgTable(
+    'patient_communications',
+    {
+        id: serial('id').primaryKey(),
+        patientId: integer('patient_id')
+            .references(() => patients.id, { onDelete: 'cascade' })
+            .notNull(),
+        type: text('type').notNull(),
+        subject: text('subject'),
+        content: text('content').notNull(),
+        sentBy: integer('sent_by').references(() => adminUsers.id, { onDelete: 'set null' }),
+        sentAt: timestamp('sent_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        patientIdx: index('patient_communications_patient_idx').on(table.patientId),
+        typeIdx: index('patient_communications_type_idx').on(table.type),
+    })
+);
+
+// Admin Users Table
+export const adminUsers = pgTable(
+    'admin_users',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        email: text('email').notNull(),
+        password: text('password').notNull(),
+        role: text('role').default('admin').notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        emailIdx: uniqueIndex('admin_users_email_idx').on(table.email),
+    })
+);
+
+// Testimonials Table
+export const testimonials = pgTable(
+    'testimonials',
+    {
+        id: serial('id').primaryKey(),
+        author: text('author').notNull(),
+        content: text('content').notNull(),
+        rating: integer('rating').default(5).notNull(),
+        procedureName: text('procedure_name'),
+        reviewDate: text('review_date'),
+        source: text('source').default('manual'),
+        externalId: text('external_id'),
+        isVisible: integer('is_visible').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        visibleIdx: index('testimonials_visible_idx').on(table.isVisible),
+        sourceExternalIdx: uniqueIndex('testimonials_source_external_idx').on(
+            table.source,
+            table.externalId
+        ),
+    })
+);
+
+// Gallery Sections Table
+export const gallerySections = pgTable(
+    'gallery_sections',
+    {
+        id: serial('id').primaryKey(),
+        sectionKey: text('section_key').notNull(),
+        title: text('title').notNull(),
+        description: text('description'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        sectionKeyIdx: uniqueIndex('gallery_sections_key_idx').on(table.sectionKey),
+        orderIdx: index('gallery_sections_order_idx').on(table.orderIndex),
+    })
+);
+
+// Gallery Section Photos Table
+export const gallerySectionPhotos = pgTable(
+    'gallery_section_photos',
+    {
+        id: serial('id').primaryKey(),
+        sectionKey: text('section_key')
+            .references(() => gallerySections.sectionKey, { onDelete: 'cascade' })
+            .notNull(),
+        url: text('url').notNull(),
+        thumbnailUrl: text('thumbnail_url'),
+        altText: text('alt_text'),
+        caption: text('caption'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        sectionIdx: index('gallery_photos_section_idx').on(table.sectionKey),
+        orderIdx: index('gallery_photos_order_idx').on(table.orderIndex),
+    })
+);
+
+// Images Table
+export const images = pgTable(
+    'images',
+    {
+        id: serial('id').primaryKey(),
+        filename: text('filename').notNull(),
+        url: text('url').notNull(),
+        altText: text('alt_text'),
+        category: text('category'),
+        size: integer('size'),
+        mimeType: text('mime_type'),
+        width: integer('width'),
+        height: integer('height'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        categoryIdx: index('images_category_idx').on(table.category),
+    })
+);
+
+// Section Backgrounds Table
+export const sectionBackgrounds = pgTable(
+    'section_backgrounds',
+    {
+        id: serial('id').primaryKey(),
+        pageKey: text('page_key').notNull(),
+        filename: text('filename').notNull(),
+        originalName: text('original_name'),
+        url: text('url').notNull(),
+        size: integer('size'),
+        mimeType: text('mime_type'),
+        width: integer('width'),
+        height: integer('height'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        pageKeyIdx: uniqueIndex('section_backgrounds_page_key_idx').on(table.pageKey),
+    })
+);
+
+// Profiles Media Table
+export const profilesMedia = pgTable(
+    'profiles_media',
+    {
+        id: serial('id').primaryKey(),
+        entityType: text('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        mediaType: text('media_type').notNull(),
+        url: text('url').notNull(),
+        altText: text('alt_text'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('profiles_media_entity_idx').on(table.entityType, table.entityId),
+    })
+);
+
+// Specialties Table
+export const specialties = pgTable(
+    'specialties',
+    {
+        id: serial('id').primaryKey(),
+        labelKey: text('label_key').notNull(),
+        imageUrl: text('image_url'),
+        panelImageUrl: text('panel_image_url'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        labelKeyIdx: uniqueIndex('specialties_label_key_idx').on(table.labelKey),
+        orderIdx: index('specialties_order_idx').on(table.orderIndex),
+    })
+);
+
+// Content Translations Table
+export const contentTranslations = pgTable(
+    'content_translations',
+    {
+        id: serial('id').primaryKey(),
+        entityType: text('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        lang: text('lang').notNull(),
+        fieldName: text('field_name').notNull(),
+        value: text('value'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('content_translations_entity_idx').on(table.entityType, table.entityId),
+        langIdx: index('content_translations_lang_idx').on(table.lang),
+        uniqueTranslation: uniqueIndex('content_translations_unique_idx').on(
+            table.entityType,
+            table.entityId,
+            table.lang,
+            table.fieldName
+        ),
+    })
+);
+
+// Chatbot Conversations Table
+export const chatbotConversations = pgTable('chatbot_conversations', {
+    id: serial('id').primaryKey(),
+    userMessage: text('user_message').notNull(),
+    assistantReply: text('assistant_reply').notNull(),
+    createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
+// Staff Blocked Times Table
+export const staffBlockedTimes = pgTable(
+    'staff_blocked_times',
+    {
+        id: serial('id').primaryKey(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        startDatetime: timestamp('start_datetime').notNull(),
+        endDatetime: timestamp('end_datetime').notNull(),
+        reason: text('reason'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        staffIdx: index('staff_blocked_times_staff_idx').on(table.staffId),
+        datetimeIdx: index('staff_blocked_times_datetime_idx').on(
+            table.startDatetime,
+            table.endDatetime
+        ),
+    })
+);
+
+// Site Settings Table
+export const siteSettings = pgTable(
+    'site_settings',
+    {
+        id: serial('id').primaryKey(),
+        key: varchar('key', { length: 255 }).notNull(),
+        value: text('value'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        keyIdx: uniqueIndex('site_settings_key_idx').on(table.key),
+    })
+);
+
+// Relations
+export const staffRelations = relations(staff, ({ many }) => ({
+    news: many(news),
+    staffProcedures: many(staffProcedures),
+    bookings: many(bookings),
+    patientBookings: many(patientBookings),
+    blockedTimes: many(staffBlockedTimes),
+}));
+
+export const newsRelations = relations(news, ({ one }) => ({
+    author: one(staff, {
+        fields: [news.authorId],
+        references: [staff.id],
+    }),
+}));
+
+export const servicesRelations = relations(services, ({ many }) => ({
+    procedures: many(procedures),
+    bookings: many(bookings),
+}));
+
+export const proceduresRelations = relations(procedures, ({ one, many }) => ({
+    service: one(services, {
+        fields: [procedures.serviceId],
+        references: [services.id],
+    }),
+    staffProcedures: many(staffProcedures),
+    procedureSteps: many(procedureSteps),
+    patientBookings: many(patientBookings),
+}));
+
+export const procedureStepsRelations = relations(procedureSteps, ({ one }) => ({
+    procedure: one(procedures, {
+        fields: [procedureSteps.procedureId],
+        references: [procedures.id],
+    }),
+    image: one(images, {
+        fields: [procedureSteps.imageId],
+        references: [images.id],
+    }),
+}));
+
+export const staffProceduresRelations = relations(staffProcedures, ({ one }) => ({
+    staff: one(staff, {
+        fields: [staffProcedures.staffId],
+        references: [staff.id],
+    }),
+    procedure: one(procedures, {
+        fields: [staffProcedures.procedureId],
+        references: [procedures.id],
+    }),
+}));
+
+export const bookingsRelations = relations(bookings, ({ one }) => ({
+    service: one(services, {
+        fields: [bookings.serviceId],
+        references: [services.id],
+    }),
+    staff: one(staff, {
+        fields: [bookings.staffId],
+        references: [staff.id],
+    }),
+}));
+
+export const patientsRelations = relations(patients, ({ many }) => ({
+    patientBookings: many(patientBookings),
+    patientCommunications: many(patientCommunications),
+}));
+
+export const patientBookingsRelations = relations(patientBookings, ({ one }) => ({
+    patient: one(patients, {
+        fields: [patientBookings.patientId],
+        references: [patients.id],
+    }),
+    staff: one(staff, {
+        fields: [patientBookings.staffId],
+        references: [staff.id],
+    }),
+    procedure: one(procedures, {
+        fields: [patientBookings.procedureId],
+        references: [procedures.id],
+    }),
+}));
+
+export const patientCommunicationsRelations = relations(patientCommunications, ({ one }) => ({
+    patient: one(patients, {
+        fields: [patientCommunications.patientId],
+        references: [patients.id],
+    }),
+    sentByAdmin: one(adminUsers, {
+        fields: [patientCommunications.sentBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const gallerySectionsRelations = relations(gallerySections, ({ many }) => ({
+    photos: many(gallerySectionPhotos),
+}));
+
+export const gallerySectionPhotosRelations = relations(gallerySectionPhotos, ({ one }) => ({
+    section: one(gallerySections, {
+        fields: [gallerySectionPhotos.sectionKey],
+        references: [gallerySections.sectionKey],
+    }),
+}));
+
+export const staffBlockedTimesRelations = relations(staffBlockedTimes, ({ one }) => ({
+    staff: one(staff, {
+        fields: [staffBlockedTimes.staffId],
+        references: [staff.id],
+    }),
+}));

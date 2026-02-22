@@ -1,17 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { db } from '@/db/drizzle';
+import { specialties } from '@/db/schema';
+import { asc, eq } from 'drizzle-orm';
 import { requireSettingsAdmin } from './auth';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
+const specialtySelect = {
+    id: specialties.id,
+    label_key: specialties.labelKey,
+    image_url: specialties.imageUrl,
+    panel_image_url: specialties.panelImageUrl,
+    order_index: specialties.orderIndex,
+    is_active: specialties.isActive,
+    created_at: specialties.createdAt,
+    updated_at: specialties.updatedAt,
+};
+
 export async function GET(request: NextRequest) {
     try {
         const activeOnly = request.nextUrl.searchParams.get('active_only') ?? 'true';
-        const whereClause = activeOnly === 'true' ? 'WHERE is_active = 1' : '';
-
-        const { rows } = await query(`SELECT * FROM specialties ${whereClause} ORDER BY order_index ASC`);
+        const rows =
+            activeOnly === 'true'
+                ? await db
+                      .select(specialtySelect)
+                      .from(specialties)
+                      .where(eq(specialties.isActive, 1))
+                      .orderBy(asc(specialties.orderIndex))
+                : await db.select(specialtySelect).from(specialties).orderBy(asc(specialties.orderIndex));
         return NextResponse.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error fetching specialties:', error);
@@ -67,12 +85,16 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: false, error: 'label_key is required' }, { status: 400 });
         }
 
-        const { rows } = await query(
-            `INSERT INTO specialties (label_key, image_url, order_index, is_active, panel_image_url)
-             VALUES ($1, $2, $3, $4, $5)
-             RETURNING *`,
-            [labelKey, imageUrl, orderIndex, isActive, panelImageUrl]
-        );
+        const rows = await db
+            .insert(specialties)
+            .values({
+                labelKey,
+                imageUrl,
+                orderIndex,
+                isActive,
+                panelImageUrl,
+            })
+            .returning(specialtySelect);
 
         return NextResponse.json({ success: true, data: rows[0] }, { status: 201 });
     } catch (error) {

@@ -1,18 +1,52 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { db } from '@/db/drizzle';
+import { specialties } from '@/db/schema';
+import { eq } from 'drizzle-orm';
 import { requireSettingsAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
+function toSpecialtyResponse(row: {
+    id: number;
+    labelKey: string;
+    imageUrl: string | null;
+    panelImageUrl: string | null;
+    orderIndex: number;
+    isActive: number;
+    createdAt: Date;
+    updatedAt: Date;
+}) {
+    return {
+        id: row.id,
+        label_key: row.labelKey,
+        image_url: row.imageUrl,
+        panel_image_url: row.panelImageUrl,
+        order_index: row.orderIndex,
+        is_active: row.isActive,
+        created_at: row.createdAt,
+        updated_at: row.updatedAt,
+    };
+}
+
+function parseIdOrNull(value: string): number | null {
+    const parsed = Number.parseInt(value, 10);
+    return Number.isNaN(parsed) ? null : parsed;
+}
+
 export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
     try {
-        const { rows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
+        const id = parseIdOrNull(params.id);
+        if (id === null) {
+            return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
+        }
+
+        const rows = await db.select().from(specialties).where(eq(specialties.id, id)).limit(1);
         if (!rows[0]) {
             return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
         }
-        return NextResponse.json({ success: true, data: rows[0] });
+        return NextResponse.json({ success: true, data: toSpecialtyResponse(rows[0]) });
     } catch (error) {
         console.error('Error fetching specialty:', error);
         return NextResponse.json({ success: false, error: 'Failed to fetch specialty' }, { status: 500 });
@@ -24,7 +58,12 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     if (!auth.allowed) return auth.response;
 
     try {
-        const { rows: existingRows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
+        const id = parseIdOrNull(params.id);
+        if (id === null) {
+            return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
+        }
+
+        const existingRows = await db.select().from(specialties).where(eq(specialties.id, id)).limit(1);
         const existing = existingRows[0];
         if (!existing) {
             return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
@@ -33,11 +72,11 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
         const contentType = request.headers.get('content-type') ?? '';
         const isFormData = contentType.includes('multipart/form-data');
 
-        let labelKey = existing.label_key;
-        let orderIndex = existing.order_index;
-        let isActive = existing.is_active;
-        let panelImageUrl = existing.panel_image_url;
-        let imageUrl = existing.image_url;
+        let labelKey = existing.labelKey;
+        let orderIndex = existing.orderIndex;
+        let isActive = existing.isActive;
+        let panelImageUrl = existing.panelImageUrl;
+        let imageUrl = existing.imageUrl;
 
         if (isFormData) {
             const form = await request.formData();
@@ -76,14 +115,20 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
             if (body.image_url !== undefined) imageUrl = body.image_url;
         }
 
-        await query(
-            `UPDATE specialties SET label_key = $1, image_url = $2, order_index = $3, is_active = $4, panel_image_url = $5, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $6`,
-            [labelKey, imageUrl, orderIndex, isActive, panelImageUrl, params.id]
-        );
+        await db
+            .update(specialties)
+            .set({
+                labelKey,
+                imageUrl,
+                orderIndex,
+                isActive,
+                panelImageUrl,
+                updatedAt: new Date(),
+            })
+            .where(eq(specialties.id, id));
 
-        const { rows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
-        return NextResponse.json({ success: true, data: rows[0] });
+        const rows = await db.select().from(specialties).where(eq(specialties.id, id)).limit(1);
+        return NextResponse.json({ success: true, data: toSpecialtyResponse(rows[0]) });
     } catch (error) {
         console.error('Error updating specialty:', error);
         return NextResponse.json({ success: false, error: 'Failed to update specialty' }, { status: 500 });
@@ -95,12 +140,17 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     if (!auth.allowed) return auth.response;
 
     try {
-        const { rows } = await query('SELECT * FROM specialties WHERE id = $1', [params.id]);
+        const id = parseIdOrNull(params.id);
+        if (id === null) {
+            return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
+        }
+
+        const rows = await db.select().from(specialties).where(eq(specialties.id, id)).limit(1);
         if (!rows[0]) {
             return NextResponse.json({ success: false, error: 'Specialty not found' }, { status: 404 });
         }
 
-        await query('DELETE FROM specialties WHERE id = $1', [params.id]);
+        await db.delete(specialties).where(eq(specialties.id, id));
         return NextResponse.json({ success: true, message: 'Specialty deleted successfully' });
     } catch (error) {
         console.error('Error deleting specialty:', error);

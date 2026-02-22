@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import type { NextRequest } from 'next/server';
 import {
     countAdminUsers,
     findActiveAdminUserByEmailWithPassword,
@@ -12,7 +13,7 @@ import {
 } from '@/server/repositories/user.repository';
 import type { ChangePasswordInput, LoginInput, RegisterInput } from '@/server/validators/auth';
 
-type JwtPayload = {
+export type JwtPayload = {
     id: number;
     email: string;
     role: string;
@@ -44,6 +45,21 @@ export function verifyAuthToken(token: string, jwtSecret: string): JwtPayload {
         return jwt.verify(token, jwtSecret) as JwtPayload;
     } catch {
         throw new AuthDomainError('Invalid or expired token', 401);
+    }
+}
+
+export function verifyTokenFromRequest(request: NextRequest): JwtPayload | null {
+    const header = request.headers.get('authorization');
+    if (!header || !header.startsWith('Bearer ')) return null;
+
+    const token = header.split(' ')[1];
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) return null;
+
+    try {
+        return jwt.verify(token, jwtSecret) as JwtPayload;
+    } catch {
+        return null;
     }
 }
 

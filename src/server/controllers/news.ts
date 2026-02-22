@@ -1,0 +1,162 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { ZodError } from 'zod';
+import {
+    createNewsInService,
+    deleteNewsInService,
+    getNewsBySlugInService,
+    listNewsInService,
+    NewsDomainError,
+    updateNewsInService,
+} from '@/server/services/newsService';
+import { newsCreateSchema, newsListQuerySchema, newsUpdateSchema } from '@/server/validators/news';
+
+function unsupportedUploadResponse() {
+    return NextResponse.json(
+        {
+            success: false,
+            error: 'Direct news image upload is not migrated yet. Upload image first and pass image_url.',
+        },
+        { status: 501 }
+    );
+}
+
+function parseFormValue(value: FormDataEntryValue | null): string | undefined {
+    if (value === null) return undefined;
+    return String(value);
+}
+
+function handleError(error: unknown, fallbackMessage: string): NextResponse {
+    if (error instanceof ZodError) {
+        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
+    }
+
+    if (error instanceof NewsDomainError) {
+        return NextResponse.json(
+            { success: false, error: error.message },
+            { status: error.statusCode }
+        );
+    }
+
+    return NextResponse.json({ success: false, error: fallbackMessage }, { status: 500 });
+}
+
+async function parseCreatePayload(request: NextRequest) {
+    const contentType = request.headers.get('content-type') ?? '';
+
+    if (contentType.includes('multipart/form-data')) {
+        const form = await request.formData();
+        const uploadedImage = form.get('image');
+        if (uploadedImage instanceof File && uploadedImage.size > 0) {
+            throw unsupportedUploadResponse();
+        }
+
+        return newsCreateSchema.parse({
+            title: parseFormValue(form.get('title')),
+            excerpt: parseFormValue(form.get('excerpt')) ?? null,
+            content: parseFormValue(form.get('content')),
+            author_id: parseFormValue(form.get('author_id')) ?? null,
+            is_published: parseFormValue(form.get('is_published')),
+            image_url: parseFormValue(form.get('image_url')) ?? null,
+        });
+    }
+
+    const body = await request.json();
+    return newsCreateSchema.parse(body);
+}
+
+async function parseUpdatePayload(request: NextRequest) {
+    const contentType = request.headers.get('content-type') ?? '';
+
+    if (contentType.includes('multipart/form-data')) {
+        const form = await request.formData();
+        const uploadedImage = form.get('image');
+        if (uploadedImage instanceof File && uploadedImage.size > 0) {
+            throw unsupportedUploadResponse();
+        }
+
+        return newsUpdateSchema.parse({
+            title: parseFormValue(form.get('title')),
+            excerpt: parseFormValue(form.get('excerpt')),
+            content: parseFormValue(form.get('content')),
+            author_id: parseFormValue(form.get('author_id')),
+            is_published: parseFormValue(form.get('is_published')),
+            image_url: parseFormValue(form.get('image_url')),
+        });
+    }
+
+    const body = await request.json();
+    return newsUpdateSchema.parse(body);
+}
+
+export async function listNews(request: NextRequest) {
+    try {
+        const url = new URL(request.url);
+        const query = newsListQuerySchema.parse({
+            page: url.searchParams.get('page') ?? '1',
+            limit: url.searchParams.get('limit') ?? '10',
+            published_only: url.searchParams.get('published_only') ?? undefined,
+            lang: url.searchParams.get('lang') ?? undefined,
+        });
+
+        const result = await listNewsInService({
+            page: query.page,
+            limit: query.limit,
+            publishedOnly: query.published_only !== 'false',
+            lang: query.lang,
+        });
+
+        return NextResponse.json(
+            { success: true, data: result.rows },
+            { headers: { 'x-pagination-total': String(result.pagination.total) } }
+        );
+    } catch (error) {
+        return handleError(error, 'Failed to fetch news');
+    }
+}
+
+export async function createNews(request: NextRequest) {
+    try {
+        const payload = await parseCreatePayload(request);
+        const result = await createNewsInService(payload);
+        return NextResponse.json({ success: true, data: result }, { status: 201 });
+    } catch (error) {
+        if (error instanceof NextResponse) return error;
+        return handleError(error, 'Failed to create article');
+    }
+}
+
+export async function getNewsBySlug(request: NextRequest, slug: string) {
+    try {
+        const url = new URL(request.url);
+        const result = await getNewsBySlugInService(
+            slug,
+            url.searchParams.get('lang') ?? undefined
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleError(error, 'Failed to fetch article');
+    }
+}
+
+export async function updateNews(request: NextRequest, slug: string) {
+    try {
+        const payload = await parseUpdatePayload(request);
+        const result = await updateNewsInService(slug, payload);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        if (error instanceof NextResponse) return error;
+        return handleError(error, 'Failed to update article');
+    }
+}
+
+export async function removeNews(slug: string) {
+    try {
+        await deleteNewsInService(slug);
+        return NextResponse.json({
+            success: true,
+            data: { message: 'Article deleted successfully' },
+        });
+    } catch (error) {
+        return handleError(error, 'Failed to delete article');
+    }
+}

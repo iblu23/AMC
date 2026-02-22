@@ -1,10 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
+import { db } from '@/db/drizzle';
+import { specialties } from '@/db/schema';
+import { asc, eq } from 'drizzle-orm';
 import { requireSettingsAdmin } from '../auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
+
+const specialtySelect = {
+    id: specialties.id,
+    label_key: specialties.labelKey,
+    image_url: specialties.imageUrl,
+    panel_image_url: specialties.panelImageUrl,
+    order_index: specialties.orderIndex,
+    is_active: specialties.isActive,
+    created_at: specialties.createdAt,
+    updated_at: specialties.updatedAt,
+};
 
 export async function PUT(request: NextRequest) {
     const auth = await requireSettingsAdmin(request);
@@ -17,10 +30,13 @@ export async function PUT(request: NextRequest) {
         }
 
         for (const item of body.order) {
-            await query('UPDATE specialties SET order_index = $1 WHERE id = $2', [item.order_index, item.id]);
+            await db
+                .update(specialties)
+                .set({ orderIndex: item.order_index, updatedAt: new Date() })
+                .where(eq(specialties.id, item.id));
         }
 
-        const { rows } = await query('SELECT * FROM specialties ORDER BY order_index ASC');
+        const rows = await db.select(specialtySelect).from(specialties).orderBy(asc(specialties.orderIndex));
         return NextResponse.json({ success: true, data: rows });
     } catch (error) {
         console.error('Error reordering specialties:', error);

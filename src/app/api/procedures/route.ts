@@ -1,12 +1,12 @@
 import { NextRequest } from 'next/server';
-import { getProceduresHandler } from '@/domains/procedures/api/handlers';
+import { listProcedures } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
-export const runtime = 'nodejs';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
-    return getProceduresHandler(request);
+    return listProcedures(request);
 }
 
 export const POST = methodNotAllowed('POST');
