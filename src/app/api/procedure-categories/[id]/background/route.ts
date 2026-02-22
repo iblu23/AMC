@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
+    ImageUploadValidationError,
     processUploadedImage,
     UnsupportedImageFormatError,
 } from '@/server/services/imageUploadProcessing';
@@ -60,6 +61,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     } catch (e) {
         if (e instanceof UnsupportedImageFormatError) {
             return error(e.message, 415);
+        }
+        if (e instanceof ImageUploadValidationError) {
+            return error(e.message, 400);
         }
         log.error('Error uploading procedure category background', {
             route: '/api/procedure-categories/[id]/background',

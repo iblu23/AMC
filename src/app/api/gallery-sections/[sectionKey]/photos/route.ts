@@ -2,6 +2,7 @@ import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
+    ImageUploadValidationError,
     processUploadedImage,
     UnsupportedImageFormatError,
 } from '@/server/services/imageUploadProcessing';
@@ -92,6 +93,9 @@ export async function POST(
     } catch (e: unknown) {
         if (e instanceof UnsupportedImageFormatError) {
             return error(e.message, 415);
+        }
+        if (e instanceof ImageUploadValidationError) {
+            return error(e.message, 400);
         }
         const err = e instanceof Error ? e : new Error(String(e));
         log.error('Error uploading section photos', {

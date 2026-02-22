@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import {
+    ImageUploadValidationError,
     processUploadedImage,
     UnsupportedImageFormatError,
 } from '@/server/services/imageUploadProcessing';
@@ -78,6 +79,16 @@ export async function POST(request: NextRequest) {
                     error: error.message,
                 },
                 { status: 415 }
+            );
+        }
+
+        if (error instanceof ImageUploadValidationError) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: error.message,
+                },
+                { status: 400 }
             );
         }
 

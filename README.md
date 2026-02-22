@@ -56,6 +56,8 @@ See `.env.example` for complete list. Common required keys:
 - Marketing shell uses dynamic loading for non-critical widgets.
 - 3D background is loaded client-side with fallback.
 - Images support modern formats (`avif`, `webp`) in Next config.
+- Upload pipeline stores media in Cloudflare R2 (no local disk writes).
+- Uploaded images are resized and transcoded (JPEG/WebP/AVIF) with immutable caching.
 - Static assets under `/_next/static` are cached immutably.
 - Keep heavy client components isolated and lazy where possible.
 

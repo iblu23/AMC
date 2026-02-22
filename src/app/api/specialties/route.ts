@@ -4,6 +4,7 @@ import { specialties } from '@/db/schema';
 import { log } from '@/lib/logger';
 import { asc, eq } from 'drizzle-orm';
 import {
+    ImageUploadValidationError,
     processUploadedImage,
     UnsupportedImageFormatError,
 } from '@/server/services/imageUploadProcessing';
@@ -115,6 +116,9 @@ export async function POST(request: NextRequest) {
     } catch (error) {
         if (error instanceof UnsupportedImageFormatError) {
             return NextResponse.json({ success: false, error: error.message }, { status: 415 });
+        }
+        if (error instanceof ImageUploadValidationError) {
+            return NextResponse.json({ success: false, error: error.message }, { status: 400 });
         }
         log.error('Error creating specialty', {
             route: '/api/specialties',

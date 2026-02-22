@@ -1,12 +1,7 @@
 'use client';
 
-import { useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import Hero from '@/components/Hero';
-import AboutSection from '@/components/AboutSection';
-import FeaturedProcedures from '@/components/FeaturedProcedures';
-import FeaturedGallery from '@/components/FeaturedGallery';
-import News from '@/components/News';
-import Testimonials from '@/components/Testimonials';
 import { SEO } from '@/components/SEO';
 import {
     buildMedicalClinicSchema,
@@ -15,14 +10,13 @@ import {
     buildLocalBusinessSchema,
 } from '@/lib/medicalSchema';
 
-export default function HomePage() {
-    useEffect(() => {
-        const heroElement = document.getElementById('start');
-        if (heroElement) {
-            heroElement.scrollIntoView({ behavior: 'smooth' });
-        }
-    }, []);
+const AboutSection = dynamic(() => import('@/components/AboutSection'));
+const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'));
+const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'));
+const News = dynamic(() => import('@/components/News'));
+const Testimonials = dynamic(() => import('@/components/Testimonials'));
 
+export default function HomePage() {
     return (
         <div className="pt-0">
             <SEO

@@ -819,9 +819,10 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                                         />
                                                         <div className="flex-1">
                                                             <p className="text-sm text-[#5A6A7E] mb-2">
-                                                                Zdjęcie zostanie zapisane w:{' '}
+                                                                Zdjęcie zostanie zapisane w chmurze
+                                                                (R2):{' '}
                                                                 <span className="font-mono text-xs bg-gray-200 px-1 rounded">
-                                                                    /media/procedures/
+                                                                    /uploads/optimized/
                                                                 </span>
                                                             </p>
                                                             <div className="flex gap-2">

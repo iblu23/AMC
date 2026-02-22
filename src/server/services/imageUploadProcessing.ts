@@ -1,5 +1,4 @@
-import path from 'node:path';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import sharp from 'sharp';
 
 const SUPPORTED_MIME_TYPES = new Set([
@@ -12,19 +11,85 @@ const SUPPORTED_MIME_TYPES = new Set([
 
 const SHARP_SUPPORTED_FORMATS = new Set(['jpeg', 'jpg', 'png', 'webp', 'avif', 'tiff']);
 
-const DEFAULT_STORAGE_RELATIVE_DIR = 'uploads/optimized';
+const DEFAULT_STORAGE_PREFIX = 'uploads/optimized';
+const DEFAULT_MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
+const MAX_DIMENSION = 2560;
 
-function getStorageRelativeDir(): string {
-    const candidate = (process.env.IMAGE_STORAGE_DIR || DEFAULT_STORAGE_RELATIVE_DIR)
+type R2Config = {
+    accountId: string;
+    accessKeyId: string;
+    secretAccessKey: string;
+    bucket: string;
+    publicBaseUrl: string;
+    keyPrefix: string;
+};
+
+let r2Client: S3Client | null = null;
+
+function getMaxUploadBytes(): number {
+    const parsed = Number(process.env.IMAGE_UPLOAD_MAX_BYTES || DEFAULT_MAX_UPLOAD_BYTES);
+    if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed;
+    }
+
+    return DEFAULT_MAX_UPLOAD_BYTES;
+}
+
+function getStoragePrefix(): string {
+    const candidate = (process.env.R2_MEDIA_PREFIX || DEFAULT_STORAGE_PREFIX)
         .trim()
         .replace(/^\/+/, '')
+        .replace(/\/+$/, '')
         .replace(/\\/g, '/');
 
     if (!candidate || candidate.includes('..')) {
-        return DEFAULT_STORAGE_RELATIVE_DIR;
+        return DEFAULT_STORAGE_PREFIX;
     }
 
     return candidate;
+}
+
+function getR2Config(): R2Config {
+    const accountId = process.env.R2_ACCOUNT_ID?.trim() || '';
+    const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim() || '';
+    const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim() || '';
+    const bucket = process.env.R2_BUCKET?.trim() || '';
+    const explicitPublicBase = process.env.R2_PUBLIC_URL?.trim().replace(/\/$/, '') || '';
+
+    if (!accountId || !accessKeyId || !secretAccessKey || !bucket) {
+        throw new Error(
+            'Cloud image storage is not configured. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET.'
+        );
+    }
+
+    const publicBaseUrl =
+        explicitPublicBase || `https://${accountId}.r2.cloudflarestorage.com/${bucket}`;
+
+    return {
+        accountId,
+        accessKeyId,
+        secretAccessKey,
+        bucket,
+        publicBaseUrl,
+        keyPrefix: getStoragePrefix(),
+    };
+}
+
+function getR2Client(config: R2Config): S3Client {
+    if (r2Client) {
+        return r2Client;
+    }
+
+    r2Client = new S3Client({
+        region: 'auto',
+        endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
+        credentials: {
+            accessKeyId: config.accessKeyId,
+            secretAccessKey: config.secretAccessKey,
+        },
+    });
+
+    return r2Client;
 }
 
 function extFromMimeType(mimeType: string): string {
@@ -55,6 +120,13 @@ export class UnsupportedImageFormatError extends Error {
     }
 }
 
+export class ImageUploadValidationError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'ImageUploadValidationError';
+    }
+}
+
 export type ProcessedImageFiles = {
     filename: string;
     originalUrl: string;
@@ -71,6 +143,13 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
     if (!SUPPORTED_MIME_TYPES.has(file.type)) {
         throw new UnsupportedImageFormatError(
             `Unsupported format: ${file.type || 'unknown'}. Allowed formats: JPEG, PNG, WebP, AVIF, TIFF.`
+        );
+    }
+
+    const maxUploadBytes = getMaxUploadBytes();
+    if (file.size <= 0 || file.size > maxUploadBytes) {
+        throw new ImageUploadValidationError(
+            `Invalid image size. Max allowed upload is ${Math.round(maxUploadBytes / (1024 * 1024))}MB.`
         );
     }
 
@@ -93,11 +172,10 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
         throw new Error('Unable to read image dimensions from uploaded file');
     }
 
-    const storageRelativeDir = getStorageRelativeDir();
-    const storageAbsoluteDir = path.join(process.cwd(), 'public', storageRelativeDir);
-    await mkdir(storageAbsoluteDir, { recursive: true });
+    const config = getR2Config();
+    const s3 = getR2Client(config);
 
-    const sourceExt = extFromMimeType(file.type);
+    const sourceExt = extFromMimeType('image/jpeg');
     const safeBaseName = sanitizeBaseName(file.name);
     const uniqueBaseName = `${safeBaseName}-${Date.now()}-${crypto.randomUUID().slice(0, 8)}`;
 
@@ -105,43 +183,73 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
     const webpFilename = `${uniqueBaseName}.webp`;
     const avifFilename = `${uniqueBaseName}.avif`;
 
-    const originalFilePath = path.join(storageAbsoluteDir, originalFilename);
-    const webpFilePath = path.join(storageAbsoluteDir, webpFilename);
-    const avifFilePath = path.join(storageAbsoluteDir, avifFilename);
+    const transformBase = () =>
+        sharp(inputBuffer, {
+            limitInputPixels: 40_000_000,
+            sequentialRead: true,
+        })
+            .rotate()
+            .resize({
+                width: MAX_DIMENSION,
+                height: MAX_DIMENSION,
+                fit: 'inside',
+                withoutEnlargement: true,
+            });
 
-    const webpBuffer = await sharp(inputBuffer, {
-        limitInputPixels: 40_000_000,
-        sequentialRead: true,
-    })
-        .rotate()
-        .webp({ lossless: true, effort: 6 })
+    const originalBuffer = await transformBase()
+        .jpeg({ quality: 86, mozjpeg: true, progressive: true })
         .toBuffer();
 
-    const avifBuffer = await sharp(inputBuffer, {
-        limitInputPixels: 40_000_000,
-        sequentialRead: true,
-    })
-        .rotate()
-        .avif({ lossless: true, effort: 9 })
-        .toBuffer();
+    const webpBuffer = await transformBase().webp({ quality: 80, effort: 5 }).toBuffer();
+
+    const avifBuffer = await transformBase().avif({ quality: 58, effort: 4 }).toBuffer();
+
+    const keyPrefix = config.keyPrefix;
+    const originalKey = `${keyPrefix}/${originalFilename}`;
+    const webpKey = `${keyPrefix}/${webpFilename}`;
+    const avifKey = `${keyPrefix}/${avifFilename}`;
 
     await Promise.all([
-        writeFile(originalFilePath, inputBuffer),
-        writeFile(webpFilePath, webpBuffer),
-        writeFile(avifFilePath, avifBuffer),
+        s3.send(
+            new PutObjectCommand({
+                Bucket: config.bucket,
+                Key: originalKey,
+                Body: originalBuffer,
+                ContentType: 'image/jpeg',
+                CacheControl: 'public, max-age=31536000, immutable',
+            })
+        ),
+        s3.send(
+            new PutObjectCommand({
+                Bucket: config.bucket,
+                Key: webpKey,
+                Body: webpBuffer,
+                ContentType: 'image/webp',
+                CacheControl: 'public, max-age=31536000, immutable',
+            })
+        ),
+        s3.send(
+            new PutObjectCommand({
+                Bucket: config.bucket,
+                Key: avifKey,
+                Body: avifBuffer,
+                ContentType: 'image/avif',
+                CacheControl: 'public, max-age=31536000, immutable',
+            })
+        ),
     ]);
 
-    const publicBasePath = `/${storageRelativeDir}`;
+    const publicBasePath = config.publicBaseUrl;
 
     return {
         filename: originalFilename,
-        originalUrl: `${publicBasePath}/${originalFilename}`,
-        webpUrl: `${publicBasePath}/${webpFilename}`,
-        avifUrl: `${publicBasePath}/${avifFilename}`,
+        originalUrl: `${publicBasePath}/${originalKey}`,
+        webpUrl: `${publicBasePath}/${webpKey}`,
+        avifUrl: `${publicBasePath}/${avifKey}`,
         width: metadata.width,
         height: metadata.height,
-        size: file.size,
-        mimeType: file.type,
-        storageFolder: `public/${storageRelativeDir}`,
+        size: originalBuffer.length,
+        mimeType: 'image/jpeg',
+        storageFolder: `r2://${config.bucket}/${keyPrefix}`,
     };
 }

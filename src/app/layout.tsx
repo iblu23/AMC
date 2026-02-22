@@ -81,6 +81,11 @@ const alluraFont = Allura({
 
 export const metadata: Metadata = {
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl'),
+    icons: {
+        icon: [{ url: '/favicon.png', type: 'image/png' }],
+        shortcut: ['/favicon.png'],
+        apple: [{ url: '/favicon.png', type: 'image/png' }],
+    },
     title: {
         default: 'Art Medical Center – Plastic Surgery & Aesthetic Medicine Szczecin',
         template: '%s | Art Medical Center',

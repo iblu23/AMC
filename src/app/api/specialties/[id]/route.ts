@@ -4,6 +4,7 @@ import { db } from '@/db/drizzle';
 import { specialties } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import {
+    ImageUploadValidationError,
     processUploadedImage,
     UnsupportedImageFormatError,
 } from '@/server/services/imageUploadProcessing';
@@ -156,6 +157,9 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     } catch (error) {
         if (error instanceof UnsupportedImageFormatError) {
             return NextResponse.json({ success: false, error: error.message }, { status: 415 });
+        }
+        if (error instanceof ImageUploadValidationError) {
+            return NextResponse.json({ success: false, error: error.message }, { status: 400 });
         }
         log.error('Error updating specialty', { error, route: '/api/specialties/[id]' });
         return NextResponse.json(

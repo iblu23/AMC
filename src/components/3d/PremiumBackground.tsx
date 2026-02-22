@@ -287,10 +287,21 @@ export const PremiumBackground = () => {
 
         // Animation — clock created here (not in render), fresh per mount
         const clock = new Clock();
+        const targetFps = isMobile ? 45 : 60;
+        const frameIntervalMs = 1000 / targetFps;
+        let lastRenderMs = 0;
 
         const animate = () => {
             if (!isRunningRef.current) return;
             const elapsed = clock.getElapsedTime();
+            const nowMs = elapsed * 1000;
+
+            if (nowMs - lastRenderMs < frameIntervalMs) {
+                rafRef.current = requestAnimationFrame(animate);
+                return;
+            }
+
+            lastRenderMs = nowMs;
 
             for (const { material } of waves) {
                 material.uniforms.uTime.value = elapsed;
