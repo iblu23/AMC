@@ -1,5 +1,11 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { DEFAULT_FONT_CONFIG, FontConfig, calculateTypeScale } from '../config/fonts';
+import {
+    DEFAULT_FONT_CONFIG,
+    FontConfig,
+    calculateTypeScale,
+    isBundledDefaultFontSet,
+    resolveConfiguredFontStack,
+} from '../config/fonts';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { runtimeEnv } from '../lib/runtimeEnv';
 
@@ -29,18 +35,9 @@ function applyFontSettings(config: FontConfig) {
     root.style.setProperty('--font-heading-name', config.headingFont);
     root.style.setProperty('--font-body-name', config.bodyFont);
     root.style.setProperty('--font-accent-name', config.accentFont);
-    root.style.setProperty(
-        '--font-heading',
-        `'${config.headingFont}', '${config.headingFont} Fallback', serif`
-    );
-    root.style.setProperty(
-        '--font-body',
-        `'${config.bodyFont}', '${config.bodyFont} Fallback', sans-serif`
-    );
-    root.style.setProperty(
-        '--font-accent',
-        `'${config.accentFont}', '${config.accentFont} Fallback', serif`
-    );
+    root.style.setProperty('--font-heading', resolveConfiguredFontStack('heading', config));
+    root.style.setProperty('--font-body', resolveConfiguredFontStack('body', config));
+    root.style.setProperty('--font-accent', resolveConfiguredFontStack('accent', config));
 
     // Weights & line heights
     root.style.setProperty('--font-heading-weight', config.headingWeight);
@@ -61,11 +58,7 @@ function applyFontSettings(config: FontConfig) {
 }
 
 function usesBundledDefaultFonts(config: FontConfig) {
-    return (
-        config.headingFont === DEFAULT_FONT_CONFIG.headingFont &&
-        config.bodyFont === DEFAULT_FONT_CONFIG.bodyFont &&
-        config.accentFont === DEFAULT_FONT_CONFIG.accentFont
-    );
+    return isBundledDefaultFontSet(config);
 }
 
 const MANAGED_GOOGLE_FONT_LINK_SELECTOR = 'link[data-font-settings-google="true"]';

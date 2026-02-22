@@ -73,11 +73,11 @@ export default {
                 },
             },
             fontFamily: {
-                sans: ['var(--font-body-name)', 'sans-serif'],
-                serif: ['var(--font-heading-name)', 'serif'],
-                display: ['var(--font-heading-name)', 'serif'],
-                script: ['var(--font-heading-name)', 'serif'],
-                'script-alt': ['var(--font-accent-name)', 'serif'],
+                sans: ['var(--font-body)', 'sans-serif'],
+                serif: ['var(--font-heading)', 'serif'],
+                display: ['var(--font-heading)', 'serif'],
+                script: ['var(--font-heading)', 'serif'],
+                'script-alt': ['var(--font-accent)', 'serif'],
             },
             fontSize: {
                 xs: ['0.75rem', { lineHeight: '1rem' }],

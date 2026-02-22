@@ -18,6 +18,8 @@ import {
     LINE_HEIGHT_OPTIONS,
     buildGoogleFontsUrl,
     calculateTypeScale,
+    isBundledDefaultFontSet,
+    resolveConfiguredFontStack,
 } from '../../config/fonts';
 
 interface SectionProps {
@@ -153,17 +155,30 @@ export default function FontManager() {
 
     // Load Google Fonts for preview
     useEffect(() => {
+        const useBundledFonts = isBundledDefaultFontSet(config);
         const url = buildGoogleFontsUrl(config.headingFont, config.bodyFont, config.accentFont);
-        const existingLink = document.getElementById('font-manager-preview-fonts');
-        if (existingLink) {
-            (existingLink as HTMLLinkElement).href = url;
-        } else {
-            const link = document.createElement('link');
+
+        let link = document.getElementById('font-manager-preview-fonts') as HTMLLinkElement | null;
+
+        if (useBundledFonts) {
+            if (link) {
+                link.disabled = true;
+                link.href = '';
+            }
+            return;
+        }
+
+        if (!link) {
+            link = document.createElement('link');
             link.id = 'font-manager-preview-fonts';
             link.rel = 'stylesheet';
-            link.href = url;
             document.head.appendChild(link);
         }
+
+        if (link.disabled) {
+            link.disabled = false;
+        }
+        link.href = url;
     }, [config.headingFont, config.bodyFont, config.accentFont]);
 
     const updateConfig = (key: keyof FontConfig, value: string) => {
@@ -465,7 +480,7 @@ export default function FontManager() {
                             <div className="space-y-4 mb-8">
                                 <h1
                                     style={{
-                                        fontFamily: `'${config.headingFont}', serif`,
+                                        fontFamily: resolveConfiguredFontStack('heading', config),
                                         fontWeight: parseInt(config.headingWeight),
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h1}px`,
@@ -476,7 +491,7 @@ export default function FontManager() {
                                 </h1>
                                 <h2
                                     style={{
-                                        fontFamily: `'${config.headingFont}', serif`,
+                                        fontFamily: resolveConfiguredFontStack('heading', config),
                                         fontWeight: parseInt(config.headingWeight),
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h2}px`,
@@ -487,7 +502,7 @@ export default function FontManager() {
                                 </h2>
                                 <h3
                                     style={{
-                                        fontFamily: `'${config.headingFont}', serif`,
+                                        fontFamily: resolveConfiguredFontStack('heading', config),
                                         fontWeight: parseInt(config.headingWeight),
                                         lineHeight: config.headingLineHeight,
                                         fontSize: `${sizes.h3}px`,
@@ -502,7 +517,7 @@ export default function FontManager() {
                             <div className="space-y-3 mb-8">
                                 <p
                                     style={{
-                                        fontFamily: `'${config.bodyFont}', sans-serif`,
+                                        fontFamily: resolveConfiguredFontStack('body', config),
                                         fontWeight: parseInt(config.bodyWeight),
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.body}px`,
@@ -515,7 +530,7 @@ export default function FontManager() {
                                 </p>
                                 <p
                                     style={{
-                                        fontFamily: `'${config.bodyFont}', sans-serif`,
+                                        fontFamily: resolveConfiguredFontStack('body', config),
                                         fontWeight: parseInt(config.bodyWeight),
                                         lineHeight: config.bodyLineHeight,
                                         fontSize: `${sizes.small}px`,
@@ -533,7 +548,7 @@ export default function FontManager() {
                                 </p>
                                 <p
                                     style={{
-                                        fontFamily: `'${config.accentFont}', serif`,
+                                        fontFamily: resolveConfiguredFontStack('accent', config),
                                         fontWeight: 400,
                                         fontSize: `${parseFloat(sizes.h4)}px`,
                                         fontStyle: 'italic',

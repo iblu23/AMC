@@ -16,11 +16,19 @@ export interface FontConfig {
     googleFontsUrl: string;
 }
 
+export type FontSlot = 'heading' | 'body' | 'accent';
+
 export const DEFAULT_FONT_FAMILIES = {
     heading: 'Playfair Display',
     body: 'Open Sans',
     accent: 'Cormorant',
 } as const;
+
+export const BUNDLED_FONT_VARIABLES: Record<FontSlot, string> = {
+    heading: '--font-playfair-display',
+    body: '--font-open-sans',
+    accent: '--font-cormorant',
+};
 
 export const DEFAULT_FONT_CONFIG: FontConfig = {
     headingFont: DEFAULT_FONT_FAMILIES.heading,
@@ -119,4 +127,39 @@ export function calculateTypeScale(baseFontSize: string, scaleRatio: string) {
         body: base.toFixed(1),
         small: (base / scale).toFixed(1),
     };
+}
+
+function normalizeFontName(name: string): string {
+    return name.trim().replace(/\s+/g, ' ').toLowerCase();
+}
+
+export function isBundledDefaultFontSet(
+    config: Pick<FontConfig, 'headingFont' | 'bodyFont' | 'accentFont'>
+): boolean {
+    return (
+        normalizeFontName(config.headingFont) ===
+            normalizeFontName(DEFAULT_FONT_FAMILIES.heading) &&
+        normalizeFontName(config.bodyFont) === normalizeFontName(DEFAULT_FONT_FAMILIES.body) &&
+        normalizeFontName(config.accentFont) === normalizeFontName(DEFAULT_FONT_FAMILIES.accent)
+    );
+}
+
+export function resolveConfiguredFontStack(
+    slot: FontSlot,
+    config: Pick<FontConfig, 'headingFont' | 'bodyFont' | 'accentFont'>
+): string {
+    if (isBundledDefaultFontSet(config)) {
+        const fallback = slot === 'body' ? 'sans-serif' : 'serif';
+        return `var(${BUNDLED_FONT_VARIABLES[slot]}), ${fallback}`;
+    }
+
+    if (slot === 'body') {
+        return `'${config.bodyFont}', '${config.bodyFont} Fallback', sans-serif`;
+    }
+
+    if (slot === 'accent') {
+        return `'${config.accentFont}', '${config.accentFont} Fallback', serif`;
+    }
+
+    return `'${config.headingFont}', '${config.headingFont} Fallback', serif`;
 }
