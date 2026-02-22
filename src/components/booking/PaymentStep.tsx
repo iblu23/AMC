@@ -43,17 +43,25 @@ function PaymentForm({ amount, onSuccess }: { amount: number; onSuccess: () => v
     return (
         <form onSubmit={handleSubmit}>
             {error && (
-                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+                <div className="mb-5 px-5 py-4 rounded-xl border border-red-200/60 bg-red-50/40 text-red-600 text-sm tracking-wide">
                     {error}
                 </div>
             )}
 
-            <PaymentElement className="mb-4" />
+            <PaymentElement className="mb-6" />
 
             <button
                 type="submit"
                 disabled={!stripe || loading}
-                className="w-full py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+                className="
+                    w-full py-3.5 rounded-2xl font-medium tracking-wide
+                    bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
+                    hover:opacity-90 transition-all duration-200
+                    disabled:opacity-40 disabled:cursor-not-allowed
+                    flex items-center justify-center gap-2
+                    shadow-lg shadow-[hsl(var(--primary)/0.15)]
+                    font-display
+                "
             >
                 {loading ? (
                     <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -77,14 +85,22 @@ export default function PaymentStep({
 
     return (
         <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">Płatność</h2>
+            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                Płatność
+            </h2>
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
+                Dokończ rezerwację bezpieczną płatnością online
+            </p>
 
-            <div className="bg-secondary/30 border border-border rounded-lg p-4 mb-6">
-                <p className="font-medium text-gray-900">{bookingData.service_name}</p>
-                <p className="text-sm text-gray-600">
+            {/* Booking summary card */}
+            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] p-5 mb-7">
+                <p className="font-medium text-[hsl(var(--foreground))] tracking-tight">
+                    {bookingData.service_name}
+                </p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 capitalize">
                     {formatDate(selectedDate)} o {bookingData.booking_time}
                 </p>
-                <p className="text-primary font-bold mt-1">
+                <p className="text-[hsl(var(--primary))] font-semibold mt-2 tabular-nums">
                     {bookingData.service_price.toFixed(2)} PLN
                 </p>
             </div>

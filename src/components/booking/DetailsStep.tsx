@@ -63,30 +63,50 @@ export default function DetailsStep({
         }
     };
 
+    const inputBaseClass =
+        'w-full px-4 py-3 bg-[hsl(var(--secondary)/0.15)] backdrop-blur-md border border-[hsl(var(--border)/0.5)] focus:border-transparent focus:bg-[hsl(var(--secondary)/0.25)] focus:shadow-[0_0_20px_hsl(var(--primary)/0.15),inset_0_0_10px_hsl(var(--primary)/0.05)] rounded-xl outline-none transition-all duration-400 text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground)/0.5)]';
+
     return (
-        <div>
+        <div className="relative group">
+            {/* Ambient background glow */}
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none" />
+            
             <button
                 onClick={() => setStep('datetime')}
-                className="flex items-center gap-1 text-primary mb-4 hover:underline"
+                className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide relative z-10"
             >
-                <ChevronLeft size={16} /> Wróć
+                <ChevronLeft size={15} /> Wróć
             </button>
-            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">Twoje dane</h2>
 
-            <div className="bg-secondary/30 border border-border rounded-lg p-4 mb-6">
-                <p className="font-medium text-gray-900">{bookingData.service_name}</p>
-                <p className="text-sm text-gray-600">
-                    {formatDate(selectedDate)} o {bookingData.booking_time}
-                </p>
-                <p className="text-primary font-bold mt-1">
-                    {bookingData.service_price.toFixed(2)} PLN
-                </p>
+            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight relative z-10">
+                Twoje dane
+            </h2>
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide relative z-10">
+                Uzupełnij informacje potrzebne do rezerwacji
+            </p>
+
+            {/* Booking summary card - Enhanced with inner gradient and reflective top edge */}
+            <div className="relative rounded-2xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md p-5 mb-7 overflow-hidden z-10">
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.3)] to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--primary)/0.03)] to-transparent pointer-events-none" />
+                
+                <div className="relative z-10">
+                    <p className="font-medium text-[hsl(var(--foreground))] tracking-tight">
+                        {bookingData.service_name}
+                    </p>
+                    <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 capitalize">
+                        {formatDate(selectedDate)} o {bookingData.booking_time}
+                    </p>
+                    <p className="text-[hsl(var(--primary))] font-semibold mt-2 tabular-nums">
+                        {bookingData.service_price.toFixed(2)} PLN
+                    </p>
+                </div>
             </div>
 
-            <form onSubmit={handleDetailsSubmit} className="space-y-4">
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        <User className="inline mr-1 text-primary" size={14} /> Imię i nazwisko *
+            <form onSubmit={handleDetailsSubmit} className="space-y-5 relative z-10">
+                <div className="group/input relative">
+                    <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-2 ml-1">
+                        <User size={12} className="text-[hsl(var(--primary))]" /> Imię i nazwisko *
                     </label>
                     <input
                         type="text"
@@ -98,13 +118,13 @@ export default function DetailsStep({
                             })
                         }
                         required
-                        className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                        className={inputBaseClass}
                     />
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        <Mail className="inline mr-1 text-primary" size={14} /> Email *
+                <div className="group/input relative">
+                    <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-2 ml-1">
+                        <Mail size={12} className="text-[hsl(var(--primary))]" /> Email *
                     </label>
                     <input
                         type="email"
@@ -116,13 +136,13 @@ export default function DetailsStep({
                             })
                         }
                         required
-                        className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                        className={inputBaseClass}
                     />
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                        <Phone className="inline mr-1 text-primary" size={14} /> Telefon *
+                <div className="group/input relative">
+                    <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-2 ml-1">
+                        <Phone size={12} className="text-[hsl(var(--primary))]" /> Telefon *
                     </label>
                     <input
                         type="tel"
@@ -134,19 +154,19 @@ export default function DetailsStep({
                             })
                         }
                         required
-                        className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                        className={inputBaseClass}
                     />
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                <div className="group/input relative">
+                    <label className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] mb-2 ml-1">
                         Uwagi (opcjonalnie)
                     </label>
                     <textarea
                         value={bookingData.notes}
                         onChange={(e) => setBookingData({ ...bookingData, notes: e.target.value })}
                         rows={3}
-                        className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all"
+                        className={inputBaseClass + ' resize-none'}
                     />
                 </div>
 
@@ -159,20 +179,28 @@ export default function DetailsStep({
                         !bookingData.customer_email ||
                         !bookingData.customer_phone
                     }
-                    className="w-full py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-sm"
+                    className="
+                        w-full py-3.5 rounded-2xl font-medium tracking-wide
+                        bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
+                        hover:opacity-90 transition-all duration-200
+                        disabled:opacity-40 disabled:cursor-not-allowed
+                        flex items-center justify-center gap-2
+                        shadow-lg shadow-[hsl(var(--primary)/0.15)]
+                        font-display
+                    "
                 >
                     {submitting ? (
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                     ) : (
                         <>
-                            <CreditCard size={18} /> Przejdź do płatności
+                            <CreditCard size={17} /> Przejdź do płatności
                         </>
                     )}
                 </button>
                 {(!bookingData.customer_name ||
                     !bookingData.customer_email ||
                     !bookingData.customer_phone) && (
-                    <p className="text-sm text-gray-500 text-center">
+                    <p className="text-[10px] text-[hsl(var(--muted-foreground))] text-center uppercase tracking-[0.15em]">
                         Wypełnij wszystkie wymagane pola aby kontynuować
                     </p>
                 )}

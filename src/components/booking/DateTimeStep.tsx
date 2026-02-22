@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { getDaysInMonth, isDateDisabled, formatDate, type DateTimeStepProps } from './types';
 
 export default function DateTimeStep({
@@ -21,130 +21,151 @@ export default function DateTimeStep({
         setStep('details');
     };
 
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
     return (
         <div>
             <button
                 onClick={() => setStep('service')}
-                className="flex items-center gap-1 text-primary mb-4 hover:underline"
+                className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
             >
-                <ChevronLeft size={16} /> Wróć
+                <ChevronLeft size={15} /> Wróć
             </button>
-            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">
+
+            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
                 Wybierz termin
             </h2>
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
+                Wybierz dzień i godzinę wizyty
+            </p>
 
-            {/* Calendar - 4 Layer Panel Style */}
-            <div className="relative group mb-6">
-                {/* Layer 1: Glow effect */}
-                <div className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300" style={{ background: 'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)', opacity: 'var(--glow-opacity, 0.35)' }} />
+            {/* Calendar panel */}
+            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] p-5 sm:p-6 mb-6">
 
-                {/* Layer 2: Gradient border */}
-                <div className="absolute -inset-[1px] bg-gradient-to-r from-primary to-accent dark:from-accent dark:to-primary rounded-[1.25rem] opacity-30 group-hover:opacity-60 group-hover:shadow-2xl transition-all duration-300" />
+                {/* Month navigation */}
+                <div className="flex items-center justify-between mb-5">
+                    <button
+                        onClick={() =>
+                            setCurrentMonth(
+                                new Date(
+                                    currentMonth.getFullYear(),
+                                    currentMonth.getMonth() - 1
+                                )
+                            )
+                        }
+                        className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
+                    >
+                        <ChevronLeft size={18} />
+                    </button>
+                    <span className="font-display font-medium text-[hsl(var(--foreground))] tracking-tight capitalize">
+                        {currentMonth.toLocaleDateString('pl-PL', {
+                            month: 'long',
+                            year: 'numeric',
+                        })}
+                    </span>
+                    <button
+                        onClick={() =>
+                            setCurrentMonth(
+                                new Date(
+                                    currentMonth.getFullYear(),
+                                    currentMonth.getMonth() + 1
+                                )
+                            )
+                        }
+                        className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
+                    >
+                        <ChevronRight size={18} />
+                    </button>
+                </div>
 
-                {/* Layer 3: Main panel */}
-                <div className="relative overflow-hidden rounded-[1.25rem] surface-elevated shadow-xl group-hover:shadow-2xl transition-all duration-300">
-                    <div className="relative z-10 flex flex-col p-3 md:p-4">
-                        {/* Layer 4: Interior Glass Panel */}
-                        <div className="w-full rounded-[1rem] surface-glass p-4 sm:p-5 shadow-xl group-hover:shadow-2xl transition-all duration-300 overflow-hidden">
-                            <div className="flex items-center justify-between mb-4">
-                                <button
-                                    onClick={() =>
-                                        setCurrentMonth(
-                                            new Date(
-                                                currentMonth.getFullYear(),
-                                                currentMonth.getMonth() - 1
-                                            )
-                                        )
-                                    }
-                                    className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors"
-                                >
-                                    <ChevronLeft size={20} />
-                                </button>
-                                <span className="font-medium font-display text-lg">
-                                    {currentMonth.toLocaleDateString('pl-PL', {
-                                        month: 'long',
-                                        year: 'numeric',
-                                    })}
-                                </span>
-                                <button
-                                    onClick={() =>
-                                        setCurrentMonth(
-                                            new Date(
-                                                currentMonth.getFullYear(),
-                                                currentMonth.getMonth() + 1
-                                            )
-                                        )
-                                    }
-                                    className="p-2 hover:bg-secondary rounded-lg text-primary transition-colors"
-                                >
-                                    <ChevronRight size={20} />
-                                </button>
+                {/* Day-of-week headers */}
+                <div className="grid grid-cols-7 gap-1 mb-2">
+                    {['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'].map(
+                        (day) => (
+                            <div
+                                key={day}
+                                className="text-center text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] py-2"
+                            >
+                                {day}
                             </div>
+                        )
+                    )}
+                </div>
 
-                            <div className="grid grid-cols-7 gap-1 text-center text-sm">
-                                {['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'].map(
-                                    (day) => (
-                                        <div
-                                            key={day}
-                                            className="py-2 text-muted-foreground font-medium"
-                                        >
-                                            {day}
-                                        </div>
-                                    )
+                {/* Calendar grid */}
+                <div className="grid grid-cols-7 gap-1 relative z-10">
+                    {/* Ambient calendar glow */}
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.03)_0%,transparent_70%)] pointer-events-none" />
+
+                    {getDaysInMonth(currentMonth).map((date, i) => {
+                        const isDisabled = !date || isDateDisabled(date);
+                        const isSelected = date && selectedDate.toDateString() === date.toDateString();
+
+                        return (
+                            <button
+                                key={i}
+                                disabled={isDisabled}
+                                onClick={() => date && handleDateSelect(date)}
+                                className={`
+                                    relative h-10 w-full rounded-xl flex items-center justify-center text-sm transition-all duration-300
+                                    ${!date ? 'invisible' : ''}
+                                    ${isDisabled
+                                        ? 'text-[hsl(var(--muted-foreground))] opacity-20 cursor-not-allowed'
+                                        : isSelected
+                                          ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] font-medium scale-105 z-10'
+                                          : 'text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary)/0.5)] hover:text-[hsl(var(--primary))] hover:shadow-[0_2px_8px_hsl(var(--primary)/0.1)]'
+                                    }
+                                `}
+                            >
+                                {date?.getDate()}
+                                {isSelected && (
+                                    <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
                                 )}
-                                {getDaysInMonth(currentMonth).map((date, i) => (
-                                    <button
-                                        key={i}
-                                        onClick={() =>
-                                            date &&
-                                            !isDateDisabled(date) &&
-                                            handleDateSelect(date)
-                                        }
-                                        disabled={!date || isDateDisabled(date)}
-                                        className={`py-2 rounded-lg transition-colors ${
-                                            !date
-                                                ? ''
-                                                : isDateDisabled(date)
-                                                  ? 'text-gray-300 cursor-not-allowed'
-                                                  : selectedDate.toDateString() ===
-                                                      date.toDateString()
-                                                    ? 'bg-primary text-primary-foreground'
-                                                    : 'hover:bg-primary/10 text-gray-700'
-                                        }`}
-                                    >
-                                        {date?.getDate()}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
 
             {/* Time Slots */}
             {bookingData.booking_date && (
                 <div>
-                    <h3 className="font-medium text-gray-900 mb-3 flex items-center">
-                        <Calendar className="inline mr-2 text-primary" size={16} />
-                        {formatDate(selectedDate)}
+                    <h3 className="font-medium text-[hsl(var(--foreground))] mb-4 flex items-center gap-2 tracking-tight">
+                        <Clock className="text-[hsl(var(--primary))]" size={15} />
+                        <span className="capitalize">{formatDate(selectedDate)}</span>
                     </h3>
-                    <div className="grid grid-cols-4 gap-2">
-                        {availableSlots.map((slot) => (
-                            <button
-                                key={slot.time}
-                                onClick={() => handleTimeSelect(slot.time)}
-                                className={`py-2 px-3 rounded-lg border text-sm transition-colors ${
-                                    bookingData.booking_time === slot.time
-                                        ? 'bg-primary text-primary-foreground border-primary'
-                                        : 'border-border hover:border-primary/50 hover:bg-secondary/50'
-                                }`}
-                            >
-                                {slot.time}
-                            </button>
-                        ))}
+                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                        {availableSlots.map((slot) => {
+                            const isActive = bookingData.booking_time === slot.time;
+                            return (
+                                <button
+                                    key={slot.time}
+                                    onClick={() => handleTimeSelect(slot.time)}
+                                    className={`
+                                        relative py-2.5 px-3 rounded-xl text-sm font-medium tabular-nums
+                                        transition-all duration-300 overflow-hidden group
+                                        ${isActive
+                                            ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] scale-105 z-10'
+                                            : 'border border-[hsl(var(--border)/0.5)] text-[hsl(var(--foreground))] hover:border-[hsl(var(--primary)/0.4)] hover:shadow-[0_4px_12px_hsl(var(--primary)/0.08)] bg-[hsl(var(--card)/0.3)] backdrop-blur-sm'
+                                        }
+                                    `}
+                                >
+                                    {/* Inner ambient glow on hover for inactive slots */}
+                                    {!isActive && (
+                                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.05)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                                    )}
+                                    <span className="relative z-10">{slot.time}</span>
+                                    
+                                    {isActive && (
+                                        <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
+                                    )}
+                                </button>
+                            );
+                        })}
                     </div>
                     {availableSlots.length === 0 && (
-                        <p className="text-center text-gray-500 py-4">
+                        <p className="text-center text-[hsl(var(--muted-foreground))] py-8 text-sm tracking-wide">
                             Brak dostępnych terminów w tym dniu
                         </p>
                     )}

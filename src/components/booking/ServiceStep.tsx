@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import type { ServiceStepProps } from './types';
 
 export default function ServiceStep({ services, bookingData, setBookingData, setStep }: ServiceStepProps) {
@@ -13,27 +14,57 @@ export default function ServiceStep({ services, bookingData, setBookingData, set
 
     return (
         <div>
-            <h2 className="text-xl font-bold text-gray-900 mb-4 font-display">
+            <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
                 Wybierz usługę
             </h2>
-            <div className="space-y-3">
+            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
+                Wybierz zabieg, na który chcesz się umówić
+            </p>
+
+            <div className="space-y-4">
                 {services.map((service) => (
                     <button
                         key={service.id}
                         onClick={() => handleServiceSelect(service)}
-                        className="w-full p-4 border border-border rounded-xl hover:border-primary/50 hover:bg-secondary/30 transition-all text-left flex justify-between items-center group"
+                        className="
+                            w-full relative group text-left
+                            rounded-2xl border border-[hsl(var(--border)/0.5)]
+                            bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md
+                            hover:border-[hsl(var(--primary)/0.6)]
+                            hover:shadow-[0_8px_30px_hsl(var(--primary)/0.12)]
+                            hover:-translate-y-1
+                            transition-all duration-400 ease-out
+                            overflow-hidden
+                        "
                     >
-                        <div>
-                            <h3 className="font-medium text-gray-900 group-hover:text-primary transition-colors">
-                                {service.name}
-                            </h3>
-                            <p className="text-sm text-gray-500">
-                                {service.duration_minutes} min
-                            </p>
+                        {/* Ambient inner glow on hover */}
+                        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(var(--primary)/0.03)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+                        {/* Top inner gradient border for metallic feel */}
+                        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.2)] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+                        {/* Left accent bar */}
+                        <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl bg-[hsl(var(--primary)/0.2)] group-hover:bg-[hsl(var(--primary))] group-hover:shadow-[0_0_12px_hsl(var(--primary)/0.6)] transition-all duration-300" />
+
+                        <div className="flex items-center justify-between px-6 py-5 relative z-10">
+                            <div className="pl-2">
+                                <h3 className="font-medium text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))] transition-colors duration-200 tracking-tight">
+                                    {service.name}
+                                </h3>
+                                <p className="text-xs text-[hsl(var(--muted-foreground))] mt-1 tracking-wider uppercase">
+                                    {service.duration_minutes} min
+                                </p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                                <span className="text-[hsl(var(--primary))] font-semibold tabular-nums tracking-tight">
+                                    {service.price.toFixed(2)} PLN
+                                </span>
+                                <ChevronRight
+                                    size={16}
+                                    className="text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--primary))] group-hover:translate-x-1 transition-all duration-300"
+                                />
+                            </div>
                         </div>
-                        <span className="text-primary font-semibold">
-                            {service.price.toFixed(2)} PLN
-                        </span>
                     </button>
                 ))}
             </div>

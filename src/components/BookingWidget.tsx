@@ -1,5 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { adminApi, type Service, type TimeSlot } from '../services/adminApi';
+import { Check } from 'lucide-react';
 import {
     STEP_ORDER,
     INITIAL_BOOKING_DATA,
@@ -14,9 +15,20 @@ const DetailsStep = lazy(() => import('./booking/DetailsStep'));
 const PaymentStep = lazy(() => import('./booking/PaymentStep'));
 const ConfirmationStep = lazy(() => import('./booking/ConfirmationStep'));
 
+const STEP_LABELS: Record<BookingStep, string> = {
+    service: 'Usługa',
+    datetime: 'Termin',
+    details: 'Dane',
+    payment: 'Płatność',
+    confirmation: 'Gotowe',
+};
+
 const StepSpinner = () => (
-    <div className="flex justify-center py-8">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    <div className="flex justify-center py-12">
+        <div className="relative w-10 h-10">
+            <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
+            <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
+        </div>
     </div>
 );
 
@@ -71,25 +83,27 @@ export default function BookingWidget() {
 
     if (loading && step === 'service') {
         return (
-            <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            <div className="flex justify-center py-16">
+                <StepSpinner />
             </div>
         );
     }
 
     if (error && step === 'service' && services.length === 0) {
         return (
-            <div className="flex flex-col items-center justify-center py-12 gap-4">
-                <p className="text-red-600 text-sm">{error}</p>
+            <div className="flex flex-col items-center justify-center py-16 gap-5">
+                <p className="text-[hsl(var(--error,0_84%_60%))] text-sm tracking-wide">{error}</p>
                 <button
                     onClick={loadServices}
-                    className="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90 transition-colors"
+                    className="px-6 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] rounded-full text-sm font-medium tracking-wide hover:opacity-90 transition-opacity"
                 >
                     Spróbuj ponownie
                 </button>
             </div>
         );
     }
+
+    const currentStepIndex = STEP_ORDER.indexOf(step);
 
     // Shared props for all steps
     const sharedProps = {
@@ -103,75 +117,137 @@ export default function BookingWidget() {
     };
 
     return (
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-border">
-            {/* Progress Steps */}
-            <div className="bg-secondary/30 px-6 py-4 border-b border-border">
-                <div className="flex items-center justify-between">
-                    {STEP_ORDER.map((s, i) => (
-                        <div key={s} className="flex items-center">
-                            <div
-                                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium transition-colors ${
-                                    step === s
-                                        ? 'bg-primary text-primary-foreground'
-                                        : STEP_ORDER.indexOf(step) > i
-                                          ? 'bg-primary/20 text-primary'
-                                          : 'bg-muted text-muted-foreground'
-                                }`}
-                            >
-                                {i + 1}
-                            </div>
-                            {i < 4 && <div className="w-8 h-0.5 bg-border mx-1" />}
-                        </div>
-                    ))}
-                </div>
-            </div>
+        <div className="max-w-2xl mx-auto relative group">
+            {/* Ambient Background Glow Effect */}
+            <div className="absolute -inset-4 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none rounded-[3rem]" />
+            
+            {/* Outer glassmorphic shell */}
+            <div className="surface-glass rounded-3xl overflow-hidden border border-[hsl(var(--border)/0.5)] shadow-[0_8px_32px_-4px_rgba(0,0,0,0.1)] backdrop-blur-2xl relative z-10 transition-all duration-500">
+                {/* Top accent line — thin geometric highlight */}
+                <div
+                    className="h-[2px] w-full"
+                    style={{
+                        background: 'linear-gradient(90deg, transparent 0%, hsl(var(--primary) / 0.5) 30%, hsl(var(--primary) / 0.8) 50%, hsl(var(--primary) / 0.5) 70%, transparent 100%)',
+                        boxShadow: '0 1px 10px 0 hsl(var(--primary) / 0.3)'
+                    }}
+                />
 
-            <div className="p-6">
-                {error && (
-                    <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
-                        {error}
+                {/* Progress Stepper — geometric rail */}
+                <div className="px-6 sm:px-8 pt-8 pb-6 bg-gradient-to-b from-[hsl(var(--primary)/0.02)] to-transparent">
+                    <div className="flex items-center justify-between">
+                        {STEP_ORDER.map((s, i) => {
+                            const isCompleted = currentStepIndex > i;
+                            const isCurrent = step === s;
+
+                            return (
+                                <div key={s} className="flex items-center flex-1 last:flex-none">
+                                    {/* Step indicator */}
+                                    <div className="flex flex-col items-center gap-2">
+                                        <div
+                                            className={`
+                                                w-9 h-9 rounded-full flex items-center justify-center text-xs font-medium
+                                                transition-all duration-500 ease-out relative z-10
+                                                ${isCurrent
+                                                    ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_0_20px_hsl(var(--primary)/0.4)] scale-110'
+                                                    : isCompleted
+                                                      ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] border border-[hsl(var(--primary)/0.4)] shadow-[inset_0_0_10px_hsl(var(--primary)/0.1)]'
+                                                      : 'bg-[hsl(var(--secondary)/0.3)] text-[hsl(var(--muted-foreground)/0.7)] border border-[hsl(var(--border))] backdrop-blur-md'
+                                                }
+                                            `}
+                                        >
+                                            {isCompleted ? (
+                                                <Check size={14} strokeWidth={2.5} />
+                                            ) : (
+                                                <span>{i + 1}</span>
+                                            )}
+                                        </div>
+                                        <span
+                                            className={`
+                                                text-[10px] uppercase tracking-[0.15em] font-medium hidden sm:block
+                                                transition-all duration-500
+                                                ${isCurrent
+                                                    ? 'text-[hsl(var(--foreground))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
+                                                    : isCompleted
+                                                      ? 'text-[hsl(var(--muted-foreground))]'
+                                                      : 'text-[hsl(var(--muted-foreground)/0.5)]'
+                                                }
+                                            `}
+                                        >
+                                            {STEP_LABELS[s]}
+                                        </span>
+                                    </div>
+
+                                    {/* Connecting hairline */}
+                                    {i < STEP_ORDER.length - 1 && (
+                                        <div className="flex-1 mx-2 sm:mx-3 mt-[-1.25rem] sm:mt-[-1.25rem] relative">
+                                            <div
+                                                className={`
+                                                    h-[2px] w-full transition-all duration-500 rounded-full
+                                                    ${isCompleted
+                                                        ? 'bg-[hsl(var(--primary)/0.5)] shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
+                                                        : 'bg-[hsl(var(--border)/0.5)]'
+                                                    }
+                                                `}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })}
                     </div>
-                )}
+                </div>
 
-                <Suspense fallback={<StepSpinner />}>
-                    {step === 'service' && <ServiceStep {...sharedProps} services={services} />}
+                {/* Separator */}
+                <div className="h-px bg-[hsl(var(--border)/0.5)] mx-6 sm:mx-8" />
 
-                    {step === 'datetime' && (
-                        <DateTimeStep
-                            {...sharedProps}
-                            selectedDate={selectedDate}
-                            setSelectedDate={setSelectedDate}
-                            currentMonth={currentMonth}
-                            setCurrentMonth={setCurrentMonth}
-                            availableSlots={availableSlots}
-                        />
+                {/* Content area */}
+                <div className="p-6 sm:p-8">
+                    {error && (
+                        <div className="mb-6 px-5 py-4 rounded-xl border border-red-200/60 bg-red-50/40 text-red-600 text-sm tracking-wide">
+                            {error}
+                        </div>
                     )}
 
-                    {step === 'details' && (
-                        <DetailsStep
-                            {...sharedProps}
-                            selectedDate={selectedDate}
-                            setClientSecret={setClientSecret}
-                            setBookingReference={setBookingReference}
-                        />
-                    )}
+                    <Suspense fallback={<StepSpinner />}>
+                        {step === 'service' && <ServiceStep {...sharedProps} services={services} />}
 
-                    {step === 'payment' && clientSecret && (
-                        <PaymentStep
-                            {...sharedProps}
-                            clientSecret={clientSecret}
-                            selectedDate={selectedDate}
-                        />
-                    )}
+                        {step === 'datetime' && (
+                            <DateTimeStep
+                                {...sharedProps}
+                                selectedDate={selectedDate}
+                                setSelectedDate={setSelectedDate}
+                                currentMonth={currentMonth}
+                                setCurrentMonth={setCurrentMonth}
+                                availableSlots={availableSlots}
+                            />
+                        )}
 
-                    {step === 'confirmation' && (
-                        <ConfirmationStep
-                            bookingData={bookingData}
-                            bookingReference={bookingReference}
-                            selectedDate={selectedDate}
-                        />
-                    )}
-                </Suspense>
+                        {step === 'details' && (
+                            <DetailsStep
+                                {...sharedProps}
+                                selectedDate={selectedDate}
+                                setClientSecret={setClientSecret}
+                                setBookingReference={setBookingReference}
+                            />
+                        )}
+
+                        {step === 'payment' && clientSecret && (
+                            <PaymentStep
+                                {...sharedProps}
+                                clientSecret={clientSecret}
+                                selectedDate={selectedDate}
+                            />
+                        )}
+
+                        {step === 'confirmation' && (
+                            <ConfirmationStep
+                                bookingData={bookingData}
+                                bookingReference={bookingReference}
+                                selectedDate={selectedDate}
+                            />
+                        )}
+                    </Suspense>
+                </div>
             </div>
         </div>
     );

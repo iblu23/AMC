@@ -7,7 +7,7 @@ import { SEO } from '@/components/SEO';
 
 export default function BookingPage() {
     return (
-        <div className="min-h-screen py-20 px-4 relative overflow-hidden">
+        <div className="min-h-screen py-24 px-4 relative overflow-hidden">
             <SEO
                 title="Book an Appointment – Online Reservation"
                 description="Book your plastic surgery or aesthetic medicine appointment online at Art Medical Center AMC. Secure, fast reservation with our board-certified specialists."
@@ -22,11 +22,13 @@ export default function BookingPage() {
             />
             <PageIntroBackground />
             <div className="max-w-4xl mx-auto">
-                <section className="relative text-center mb-12">
+                <section className="relative text-center mb-14">
                     <SectionIntroBackground pageKey="booking" />
                     <div className="relative z-10">
-                        <h1 className="text-4xl font-bold text-gray-900 mb-4">Zarezerwuj wizytę</h1>
-                        <p className="text-lg text-gray-600">
+                        <h1 className="text-4xl font-semibold text-[hsl(var(--foreground))] mb-4 font-display tracking-tight">
+                            Zarezerwuj wizytę
+                        </h1>
+                        <p className="text-lg text-[hsl(var(--muted-foreground))] max-w-xl mx-auto tracking-wide leading-relaxed">
                             Wybierz usługę i termin, który Ci odpowiada. Płatność online zapewnia
                             szybką i bezpieczną rezerwację.
                         </p>

@@ -5,28 +5,37 @@ export default function ConfirmationStep({
     bookingData, bookingReference, selectedDate,
 }: ConfirmationStepProps) {
     return (
-        <div className="text-center py-8">
-            <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Check className="text-green-600" size={32} />
+        <div className="text-center py-10">
+            {/* Geometric checkmark ring */}
+            <div className="w-16 h-16 rounded-full border-2 border-[hsl(var(--primary))] flex items-center justify-center mx-auto mb-5">
+                <Check className="text-[hsl(var(--primary))]" size={28} strokeWidth={2.5} />
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 mb-2 font-display">
+
+            <h2 className="text-2xl font-semibold text-[hsl(var(--foreground))] mb-2 font-display tracking-tight">
                 Rezerwacja potwierdzona!
             </h2>
-            <p className="text-gray-600 mb-4">Dziękujemy za rezerwację</p>
+            <p className="text-[hsl(var(--muted-foreground))] mb-7 tracking-wide text-sm">
+                Dziękujemy za rezerwację
+            </p>
 
-            <div className="bg-secondary/20 border border-border rounded-lg p-4 text-left max-w-sm mx-auto">
-                <p className="text-sm text-gray-500">Numer rezerwacji</p>
-                <p className="font-mono text-lg font-bold text-primary">
+            {/* Reference card */}
+            <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] p-6 text-left max-w-sm mx-auto">
+                <p className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
+                    Numer rezerwacji
+                </p>
+                <p className="font-mono text-lg font-bold text-[hsl(var(--primary))] mt-1 tabular-nums">
                     {bookingReference}
                 </p>
-                <hr className="my-3 border-border" />
-                <p className="font-medium text-gray-900">{bookingData.service_name}</p>
-                <p className="text-sm text-gray-600">
+                <div className="h-px bg-[hsl(var(--border)/0.5)] my-4" />
+                <p className="font-medium text-[hsl(var(--foreground))] tracking-tight">
+                    {bookingData.service_name}
+                </p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1 capitalize">
                     {formatDate(selectedDate)} o {bookingData.booking_time}
                 </p>
             </div>
 
-            <p className="text-sm text-gray-500 mt-6">
+            <p className="text-xs text-[hsl(var(--muted-foreground))] mt-8 tracking-wide">
                 Potwierdzenie zostało wysłane na {bookingData.customer_email}
             </p>
         </div>
