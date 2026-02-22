@@ -482,9 +482,16 @@ function injectCSSVariables(theme: ThemeConfig) {
 }
 
 export function ThemeConfigProvider({ children }: { children: React.ReactNode }) {
-    const [initialData] = useState(() => loadThemeFromStorage());
-    const [theme] = useState<ThemeConfig>(() => initialData.theme);
-    const [activePresetId] = useState<string>(() => initialData.presetId);
+    // Initialize with default theme for SSR, then load from storage on client
+    const [theme, setTheme] = useState<ThemeConfig>(getDefaultTheme());
+    const [activePresetId, setActivePresetId] = useState<string>('royal-wellness');
+
+    // Load theme from storage on client mount
+    useEffect(() => {
+        const { theme: storedTheme, presetId } = loadThemeFromStorage();
+        setTheme(storedTheme);
+        setActivePresetId(presetId);
+    }, []);
 
     // Inject CSS vars + persist on every theme change
     useEffect(() => {
