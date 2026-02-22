@@ -1,6 +1,8 @@
+'use client';
+
 import { useState, useEffect, useRef, memo } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -13,7 +15,6 @@ const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const scrolled = useOptimizedScroll(20);
     const pathname = usePathname();
-    const router = useRouter();
     const { t, i18n } = useTranslation();
     const [langOpen, setLangOpen] = useState(false);
 
@@ -53,9 +54,11 @@ const LandingHeader = memo(() => {
         { labelKey: 'nav.contact', href: '/kontakt' },
     ];
 
-    const handleLanguageChange = (language: string) => {
+    const handleLanguageChange = async (language: string) => {
         setLangOpen(false);
         setIsMenuOpen(false);
+
+        await i18n.changeLanguage(language);
 
         // Strip current locale prefix from pathname to get the bare path
         const locales = ['pl', 'en', 'de'];
@@ -72,10 +75,11 @@ const LandingHeader = memo(() => {
             }
         }
 
-        // For default locale (pl), next-intl uses localePrefix: 'as-needed' so no prefix
-        // For other locales, prepend the locale
-        const newPath = language === 'pl' ? barePath : `/${language}${barePath}`;
-        router.push(newPath);
+        const normalizedPath = barePath === '/' ? '' : barePath;
+        const newPath = `/${language}${normalizedPath}`;
+        if (typeof window !== 'undefined' && window.location.pathname !== newPath) {
+            window.history.replaceState(window.history.state, '', newPath);
+        }
     };
 
     return (
@@ -173,7 +177,6 @@ const LandingHeader = memo(() => {
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                                 aria-label={t('language.switcherLabel', {
-                                    defaultValue: 'Zmień język na {{language}}',
                                     language: currentLangObj.label,
                                 })}
                             >
@@ -235,7 +238,7 @@ const LandingHeader = memo(() => {
                             className="lg:hidden p-2 rounded-full bg-white/40 dark:bg-white/5 backdrop-blur-sm border border-white/20 text-foreground/80"
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.9 }}
-                            aria-label={isMenuOpen ? 'Zamknij menu' : 'Otwórz menu'}
+                            aria-label={isMenuOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
                         >
                             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
                         </motion.button>

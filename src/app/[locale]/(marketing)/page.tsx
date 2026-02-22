@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import dynamic from 'next/dynamic';
 import Hero from '@/components/Hero';
 import AboutSection from '@/components/AboutSection';
 import FeaturedProcedures from '@/components/FeaturedProcedures';
+import FeaturedGallery from '@/components/FeaturedGallery';
+import News from '@/components/News';
+import Testimonials from '@/components/Testimonials';
 import { SEO } from '@/components/SEO';
 import {
     buildMedicalClinicSchema,
@@ -12,18 +14,6 @@ import {
     buildOrganizationSchema,
     buildLocalBusinessSchema,
 } from '@/lib/medicalSchema';
-
-const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'), {
-    ssr: false,
-});
-
-const News = dynamic(() => import('@/components/News'), {
-    ssr: false,
-});
-
-const Testimonials = dynamic(() => import('@/components/Testimonials'), {
-    ssr: false,
-});
 
 export default function HomePage() {
     useEffect(() => {

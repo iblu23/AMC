@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { queryClient } from '@/lib/queryClient';
 import { ThemeConfigProvider } from '@/contexts/ThemeConfigContext';
 import { FontSettingsProvider } from '@/contexts/FontSettingsContext';
+import { LocaleProvider } from '@/contexts/LocaleContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
 
@@ -13,9 +14,11 @@ export function Providers({ children }: { children: ReactNode }) {
         <ErrorBoundary>
             <HelmetProvider>
                 <QueryClientProvider client={queryClient}>
-                    <ThemeConfigProvider>
-                        <FontSettingsProvider>{children}</FontSettingsProvider>
-                    </ThemeConfigProvider>
+                    <LocaleProvider>
+                        <ThemeConfigProvider>
+                            <FontSettingsProvider>{children}</FontSettingsProvider>
+                        </ThemeConfigProvider>
+                    </LocaleProvider>
                 </QueryClientProvider>
             </HelmetProvider>
         </ErrorBoundary>

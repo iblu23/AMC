@@ -2,10 +2,10 @@
 
 import dynamic from 'next/dynamic';
 import OurCenterContent from '@/components/OurCenterContent';
+import PageIntroBackground from '@/components/PageIntroBackground';
 import { SEO } from '@/components/SEO';
 import { buildMedicalClinicSchema, buildOrganizationSchema } from '@/lib/medicalSchema';
 
-const PageIntroBackground = dynamic(() => import('@/components/PageIntroBackground'));
 const Services = dynamic(() => import('@/components/Services'));
 const Testimonials = dynamic(() => import('@/components/Testimonials'));
 const News = dynamic(() => import('@/components/News'));

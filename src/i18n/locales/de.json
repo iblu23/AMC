@@ -106,7 +106,10 @@
         "imageUnavailable": "Bild nicht verfügbar",
         "previous": "Zurück",
         "next": "Weiter",
-        "slide": "Folie {index}"
+        "slide": "Folie {index}",
+        "skipToMain": "Zum Hauptinhalt springen",
+        "openMenu": "Menü öffnen",
+        "closeMenu": "Menü schließen"
     },
     "chatbot": {
         "title": "AMC Assistent",

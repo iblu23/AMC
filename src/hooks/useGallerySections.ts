@@ -6,6 +6,43 @@ import { galleryImages as staticGalleryImages } from '../data/galleryImages';
 export type GallerySectionPublic = GallerySection;
 export type { GallerySectionPhoto };
 
+const DEFAULT_SECTION_KEYS = ['home_featured', 'home_team', 'our_center', 'gallery_main'] as const;
+
+const createFallbackSections = (): GallerySectionPublic[] =>
+    DEFAULT_SECTION_KEYS.map((sectionKey, index) => ({
+        id: -(index + 1),
+        section_key: sectionKey,
+        title:
+            sectionKey === 'home_featured'
+                ? 'Featured'
+                : sectionKey === 'home_team'
+                  ? 'Team'
+                  : sectionKey === 'our_center'
+                    ? 'Our Center'
+                    : 'Gallery',
+        description: undefined,
+        order_index: index,
+        is_active: true,
+        created_at: '',
+        updated_at: '',
+    }));
+
+const createFallbackPhotos = (sectionKey: string): GallerySectionPhoto[] =>
+    staticGalleryImages.map((url, i) => ({
+        id: -(i + 1),
+        section_key: sectionKey,
+        filename: url.split('/').pop() || `gallery-${i}.jpg`,
+        original_name: url.split('/').pop() || `gallery-${i}.jpg`,
+        url,
+        alt_text: undefined,
+        order_index: i,
+        size: 0,
+        mime_type: 'image/jpeg',
+        width: undefined,
+        height: undefined,
+        created_at: '',
+    }));
+
 export function useGallerySections() {
     const [sections, setSections] = useState<GallerySectionPublic[]>([]);
     const [loading, setLoading] = useState(true);
@@ -15,11 +52,17 @@ export function useGallerySections() {
         const load = async () => {
             try {
                 const response = await fetchWithRetry(() => adminApi.getGallerySections());
-                if (response.data) {
-                    setSections(response.data.filter((s: GallerySectionPublic) => s.is_active));
+                const activeSections = response.data?.filter(
+                    (s: GallerySectionPublic) => s.is_active
+                );
+                if (activeSections && activeSections.length > 0) {
+                    setSections(activeSections);
+                } else {
+                    setSections(createFallbackSections());
                 }
             } catch (e) {
                 setError(e instanceof Error ? e.message : 'Failed to load sections');
+                setSections(createFallbackSections());
             } finally {
                 setLoading(false);
             }
@@ -41,22 +84,6 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
         if (!sectionKey) return;
         let cancelled = false;
 
-        const toStaticPhotos = (): GallerySectionPhoto[] =>
-            staticGalleryImages.map((url, i) => ({
-                id: -(i + 1),
-                section_key: sectionKey,
-                filename: url.split('/').pop() || `gallery-${i}.jpg`,
-                original_name: url.split('/').pop() || `gallery-${i}.jpg`,
-                url,
-                alt_text: undefined,
-                order_index: i,
-                size: 0,
-                mime_type: 'image/jpeg',
-                width: undefined,
-                height: undefined,
-                created_at: '',
-            }));
-
         const load = async () => {
             setLoading(true);
             setError(null);
@@ -73,7 +100,7 @@ export function useSectionPhotos(sectionKey: string, options?: { fallbackToImage
             }
 
             if (!cancelled && !hasPhotos && fallback && staticGalleryImages.length > 0) {
-                setPhotos(toStaticPhotos());
+                setPhotos(createFallbackPhotos(sectionKey));
             }
 
             if (!cancelled) setLoading(false);

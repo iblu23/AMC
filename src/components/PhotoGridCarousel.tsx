@@ -2,6 +2,7 @@ import { useRef, useState, useEffect, useMemo, memo } from 'react';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
+import { galleryImages as staticGalleryImages } from '../data/galleryImages';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -34,9 +35,13 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                     .filter(Boolean);
                 if (allImages.length > 0) {
                     setImages(allImages);
+                } else if (staticGalleryImages.length > 0) {
+                    setImages(staticGalleryImages);
                 }
             } catch {
-                // Keep empty; placeholder will show
+                if (staticGalleryImages.length > 0) {
+                    setImages(staticGalleryImages);
+                }
             } finally {
                 setLoading(false);
             }

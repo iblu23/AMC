@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations, useLocale } from 'next-intl';
+import { useLocaleContext } from '@/contexts/LocaleContext';
 
 /**
  * Compatibility wrapper for react-i18next's useTranslation hook
@@ -13,56 +13,16 @@ import { useTranslations, useLocale } from 'next-intl';
  *   t('key', { defaultValue: '…' }) → lookup with defaultValue in options
  */
 export function useTranslation() {
-    const translations = useTranslations();
-    const locale = useLocale();
+    const { t: translate, locale, changeLanguage } = useLocaleContext();
 
     const t = (key: string, optionsOrDefault?: string | Record<string, unknown>): string => {
         try {
-            // If second arg is an object, it may contain interpolation params
             if (optionsOrDefault && typeof optionsOrDefault === 'object') {
-                // Extract defaultValue if present (react-i18next convention)
-                const { defaultValue, ...params } = optionsOrDefault as Record<string, unknown>;
-                
-                // Check if key exists by trying to access it
-                // next-intl throws on missing keys, so we wrap in try-catch
-                try {
-                    const result = translations(key, params as Record<string, string | number>);
-                    // Ensure result is a string
-                    const resultStr = typeof result === 'string' ? result : String(result);
-                    // If result is the key itself (not found), use default
-                    if (resultStr === key && defaultValue) {
-                        return typeof defaultValue === 'string' ? defaultValue : key;
-                    }
-                    return resultStr;
-                } catch {
-                    // next-intl threw an error - key missing or invalid message
-                    if (typeof defaultValue === 'string') return defaultValue;
-                    // For count/pluralization errors, try to return a simple fallback
-                    if (params?.count !== undefined) {
-                        return `${params.count} ${key}`;
-                    }
-                    return key;
-                }
+                return translate(key, optionsOrDefault);
             }
-            
-            // Simple key lookup with string default
-            try {
-                const result = translations(key);
-                // Ensure result is a string
-                const resultStr = typeof result === 'string' ? result : String(result);
-                if (resultStr === key && typeof optionsOrDefault === 'string') {
-                    return optionsOrDefault;
-                }
-                return resultStr;
-            } catch {
-                // Key missing - return default or key
-                if (typeof optionsOrDefault === 'string') {
-                    return optionsOrDefault;
-                }
-                return key;
-            }
+
+            return translate(key, optionsOrDefault);
         } catch {
-            // Final fallback - suppress all errors
             if (typeof optionsOrDefault === 'string') {
                 return optionsOrDefault;
             }
@@ -79,16 +39,21 @@ export function useTranslation() {
         i18n: {
             language: locale,
             resolvedLanguage: locale,
-            changeLanguage: (_lang: string) => {
-                // Language switching handled by next-intl middleware + router.push
-                return Promise.resolve();
+            changeLanguage: (lang: string) => {
+                const normalized = (lang || '').split('-')[0] as 'pl' | 'en' | 'de';
+                if (normalized !== 'pl' && normalized !== 'en' && normalized !== 'de') {
+                    return Promise.resolve();
+                }
+                return changeLanguage(normalized);
             },
         },
     };
 }
 
-// Re-export for components that import directly
-export { useTranslations };
+export function useTranslations() {
+    const { t } = useLocaleContext();
+    return t;
+}
 
 // Mock initReactI18next for compatibility with legacy i18n setup
 export const initReactI18next = {

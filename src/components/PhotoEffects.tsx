@@ -23,7 +23,7 @@ import { VelvetFrame } from './effects/VelvetFrame';
 import { GlassElevation } from './effects/GlassElevation';
 
 export const getPhotoEffect = () => {
-    return SilkReveal;
+    return MagneticTilt3D;
 };
 
 export default {
