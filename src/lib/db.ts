@@ -8,13 +8,10 @@ const DATABASE_URL =
 
 const connectionConfig = DATABASE_URL
     ? {
-          connectionString: DATABASE_URL,
-          ssl:
-              process.env.DB_SSL === 'false'
-                  ? false
-                  : DATABASE_URL.includes('localhost') || DATABASE_URL.includes('127.0.0.1')
-                    ? false
-                    : { rejectUnauthorized: false },
+          connectionString: DATABASE_URL.includes('sslmode')
+              ? DATABASE_URL
+              : `${DATABASE_URL}${DATABASE_URL.includes('?') ? '&' : '?'}sslmode=verify-full`,
+          ssl: false, // sslmode is in the connection string
           // Add connection timeout and retry settings for WebSocket connections
           connectionTimeoutMillis: 10000,
           query_timeout: 30000,
@@ -84,13 +81,14 @@ export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
             error: error instanceof Error ? error.message : error,
             stack: error instanceof Error ? error.stack : undefined,
         });
-        
+
         // If it's a connection error, try to recreate the pool
-        if (error instanceof Error && (
-            error.message.includes('Connection terminated') ||
-            error.message.includes('ECONNRESET') ||
-            error.message.includes('timeout')
-        )) {
+        if (
+            error instanceof Error &&
+            (error.message.includes('Connection terminated') ||
+                error.message.includes('ECONNRESET') ||
+                error.message.includes('timeout'))
+        ) {
             console.warn('Connection error detected, attempting to reconnect...');
             try {
                 // Recreate pool and update singleton reference for subsequent requests.
@@ -111,7 +109,7 @@ export async function query<T extends pg.QueryResultRow = pg.QueryResultRow>(
                 throw retryError;
             }
         }
-        
+
         throw error;
     }
 }
