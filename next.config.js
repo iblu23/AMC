@@ -72,8 +72,9 @@ const nextConfig = {
         serverActions: {
             bodySizeLimit: '10mb',
         },
-        serverComponentsExternalPackages: ['dompurify'],
     },
+
+    serverExternalPackages: ['dompurify'],
 
     webpack(config, { isServer }) {
         config.externals = config.externals || [];

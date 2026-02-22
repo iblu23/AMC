@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, memo } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -13,6 +13,7 @@ const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const scrolled = useOptimizedScroll(20);
     const pathname = usePathname();
+    const router = useRouter();
     const { t, i18n } = useTranslation();
     const [langOpen, setLangOpen] = useState(false);
 
@@ -53,9 +54,28 @@ const LandingHeader = memo(() => {
     ];
 
     const handleLanguageChange = (language: string) => {
-        i18n.changeLanguage(language);
         setLangOpen(false);
         setIsMenuOpen(false);
+
+        // Strip current locale prefix from pathname to get the bare path
+        const locales = ['pl', 'en', 'de'];
+        const currentPath = pathname || '/';
+        let barePath = currentPath;
+        for (const loc of locales) {
+            if (currentPath === `/${loc}`) {
+                barePath = '/';
+                break;
+            }
+            if (currentPath.startsWith(`/${loc}/`)) {
+                barePath = currentPath.slice(loc.length + 1);
+                break;
+            }
+        }
+
+        // For default locale (pl), next-intl uses localePrefix: 'as-needed' so no prefix
+        // For other locales, prepend the locale
+        const newPath = language === 'pl' ? barePath : `/${language}${barePath}`;
+        router.push(newPath);
     };
 
     return (

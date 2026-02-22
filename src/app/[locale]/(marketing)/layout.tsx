@@ -1,10 +1,13 @@
 'use client';
 
 import { Suspense, lazy } from 'react';
+import dynamic from 'next/dynamic';
 import LandingHeader from '@/components/LandingHeader';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 
-const PremiumBackground = lazy(() => import('@/components/3d/PremiumBackground'));
+const PremiumBackground = dynamic(() => import('@/components/3d/PremiumBackground'), {
+    ssr: false,
+});
 const Partners = lazy(() => import('@/components/Partners'));
 const Footer = lazy(() => import('@/components/Footer'));
 const ChatWidget = lazy(() => import('@/components/ChatWidget'));

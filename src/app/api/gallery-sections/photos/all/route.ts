@@ -1,0 +1,18 @@
+import { query, success, error } from '@/lib/db';
+
+export async function GET() {
+    try {
+        const { rows } = await query(`
+            SELECT gsp.*
+            FROM gallery_section_photos gsp
+            JOIN gallery_sections gs ON gs.section_key = gsp.section_key
+            WHERE gs.is_active = 1
+            ORDER BY gs.order_index ASC, gsp.order_index ASC, gsp.created_at DESC
+        `);
+
+        return success(rows);
+    } catch (e) {
+        console.error('Error fetching all gallery photos:', e);
+        return error('Failed to fetch gallery photos', 500);
+    }
+}

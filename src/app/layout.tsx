@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import '../index.css';
-import ErrorBoundary from '../../components/ErrorBoundary';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 export const metadata: Metadata = {
     metadataBase: new URL(
@@ -38,9 +38,18 @@ export const metadata: Metadata = {
     },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({
+    children,
+    params,
+}: {
+    children: React.ReactNode;
+    params: Promise<{ locale?: string }>;
+}) {
+    const { locale } = await params;
+    const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
+
     return (
-        <html suppressHydrationWarning>
+        <html lang={lang} suppressHydrationWarning>
             <head />
             <body>
                 <ErrorBoundary>{children}</ErrorBoundary>
