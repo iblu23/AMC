@@ -4,6 +4,14 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
     try {
+        // Check database connection first
+        try {
+            await query('SELECT 1');
+        } catch (dbError) {
+            console.error('Database connection check failed:', dbError);
+            return error('Database temporarily unavailable', 503);
+        }
+
         const { rows } = await query(`
             SELECT gsp.*
             FROM gallery_section_photos gsp
