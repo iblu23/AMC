@@ -41,12 +41,12 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             componentStack: errorInfo.componentStack,
             errorBoundary: this.constructor.name,
             timestamp: new Date().toISOString(),
-            url: window.location.href,
-            userAgent: navigator.userAgent,
-            viewport: {
+            url: typeof window !== 'undefined' ? window.location.href : 'SSR',
+            userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'SSR',
+            viewport: typeof window !== 'undefined' ? {
                 width: window.innerWidth,
                 height: window.innerHeight,
-            },
+            } : null,
         };
 
         console.error('Error caught by boundary:', errorData);

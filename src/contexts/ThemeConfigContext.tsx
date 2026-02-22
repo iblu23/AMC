@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import type { ThemeConfig } from '@/types/theme';
 import { themePresets, getDefaultTheme } from '@/data/themePresets';
 import { hslToCssVar, hslToHex, hslToRgb } from '@/utils/themeContrast';
@@ -486,15 +486,12 @@ export function ThemeConfigProvider({ children }: { children: React.ReactNode })
     const [theme] = useState<ThemeConfig>(() => initialData.theme);
     const [activePresetId] = useState<string>(() => initialData.presetId);
 
-    // Inject CSS variables before paint so production matches dev (no theme flash)
-    useLayoutEffect(() => {
+    // Inject CSS vars + persist on every theme change
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
         injectCSSVariables(theme);
-    }, [theme]);
-
-    // Persist to localStorage (runs once on mount with current values)
-    useState(() => {
         saveThemeToStorage(theme, activePresetId);
-    });
+    }, [theme, activePresetId]);
 
     const value: ThemeConfigContextValue = {
         theme,

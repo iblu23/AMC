@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, useLayoutEffect, ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
 import { DEFAULT_FONT_CONFIG, FontConfig, calculateTypeScale } from '../config/fonts';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { runtimeEnv } from '../lib/runtimeEnv';
@@ -21,6 +21,7 @@ interface FontSettingsProviderProps {
 
 /** Inject font CSS variables into :root */
 function applyFontSettings(config: FontConfig) {
+    if (typeof window === 'undefined') return;
     const root = document.documentElement;
     const sizes = calculateTypeScale(config.baseFontSize, config.scaleRatio);
 
@@ -56,6 +57,11 @@ function applyFontSettings(config: FontConfig) {
     root.style.setProperty('--font-small-size', `${sizes.small}px`);
 
     // Update Google Fonts stylesheet
+    loadGoogleFonts(config);
+}
+
+function loadGoogleFonts(config: FontConfig) {
+    if (typeof window === 'undefined') return;
     let link = document.getElementById('google-fonts') as HTMLLinkElement | null;
     if (!link) {
         link = document.createElement('link');
@@ -77,8 +83,9 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    // Apply defaults immediately (before paint)
-    useLayoutEffect(() => {
+    // Apply defaults immediately (client-side only)
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
         applyFontSettings(config);
     }, [config]);
 

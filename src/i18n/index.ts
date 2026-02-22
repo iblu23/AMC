@@ -20,9 +20,15 @@ const resources = {
 };
 
 // Clear any cached language on first load to ensure Polish default
-if (typeof window !== 'undefined' && !localStorage.getItem('amc-language-initialized')) {
-    localStorage.removeItem('i18nextLng');
-    localStorage.setItem('amc-language-initialized', 'true');
+if (typeof window !== 'undefined') {
+    try {
+        if (!localStorage.getItem('amc-language-initialized')) {
+            localStorage.removeItem('i18nextLng');
+            localStorage.setItem('amc-language-initialized', 'true');
+        }
+    } catch {
+        // localStorage may be unavailable
+    }
 }
 
 i18n.use(LanguageDetector)
