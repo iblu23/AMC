@@ -34,6 +34,9 @@ const CategoryCard = memo(
         const { t } = useTranslation();
         const cardRef = useRef<HTMLDivElement>(null);
         const isInView = useInView(cardRef, { once: true, amount: 0.2 });
+        const backgroundImage =
+            config.backgroundImageUrl || '/images/procedures/default.png';
+        const iconImage = config.iconUrl || '/images/procedures/default.png';
 
         return (
             <motion.div
@@ -71,7 +74,7 @@ const CategoryCard = memo(
                         {/* Background Image */}
                         <div className="absolute inset-0">
                             <Image
-                                src={config.image}
+                                src={backgroundImage}
                                 alt=""
                                 className={`
                                 w-full h-full object-cover transition-all duration-700
@@ -79,6 +82,7 @@ const CategoryCard = memo(
                             `}
                                 width={400}
                                 height={320}
+                                unoptimized
                             />
                         </div>
 
@@ -126,11 +130,12 @@ const CategoryCard = memo(
                             `}
                                 >
                                     <Image
-                                        src={config.iconImage}
+                                        src={iconImage}
                                         alt=""
                                         className="w-6 h-6 object-contain brightness-0 invert"
                                         width={24}
                                         height={24}
+                                        unoptimized
                                     />
                                 </div>
                                 {count > 0 && (
