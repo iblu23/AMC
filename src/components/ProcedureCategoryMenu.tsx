@@ -3,61 +3,15 @@ import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 
-interface CategoryConfig {
-    name: string;
+interface ProcedureCategoryMenuCategory {
     key: string;
-    iconImage: string;
-    image: string;
-    accent: string;
+    name: string;
+    iconUrl?: string;
+    backgroundImageUrl?: string;
 }
 
-const CATEGORY_CONFIG: CategoryConfig[] = [
-    {
-        name: 'Chirurgia Plastyczna',
-        key: 'chirurgia-plastyczna',
-        iconImage: '/icons/cosmetic surgery.png',
-        image: '/icons/cosmetic surgery.avif',
-        accent: 'from-purple-600/80 via-purple-500/60 to-fuchsia-400/40',
-    },
-    {
-        name: 'Chirurgia Ogólna',
-        key: 'chirurgia-ogólna',
-        iconImage: '/icons/general surgery.png',
-        image: '/icons/general surgery.avif',
-        accent: 'from-blue-600/80 via-blue-500/60 to-sky-400/40',
-    },
-    {
-        name: 'Medycyna Estetyczna',
-        key: 'medycyna-estetyczna',
-        iconImage: '/icons/aesthetic medicine.png',
-        image: '/icons/aesthetic medicine.avif',
-        accent: 'from-rose-600/80 via-rose-500/60 to-pink-400/40',
-    },
-    {
-        name: 'Laryngologia',
-        key: 'laryngologia',
-        iconImage: '/icons/laryngology.png',
-        image: '/icons/laryngology.avif',
-        accent: 'from-teal-600/80 via-teal-500/60 to-emerald-400/40',
-    },
-    {
-        name: 'Ortopedia',
-        key: 'ortopedia',
-        iconImage: '/icons/orthopedics.png',
-        image: '/icons/orthopedics.avif',
-        accent: 'from-amber-600/80 via-amber-500/60 to-yellow-400/40',
-    },
-    {
-        name: 'Ginekologia Estetyczna',
-        key: 'ginekologia-estetyczna',
-        iconImage: '/icons/aesthetic gynecology.png',
-        image: '/icons/aesthetic gynecology.avif',
-        accent: 'from-pink-600/80 via-pink-500/60 to-rose-400/40',
-    },
-];
-
 interface ProcedureCategoryMenuProps {
-    availableCategories: string[];
+    categories: ProcedureCategoryMenuCategory[];
     procedureCounts: Record<string, number>;
     activeCategory: string | null;
     onCategorySelect: (categoryKey: string) => void;
@@ -71,7 +25,7 @@ const CategoryCard = memo(
         index,
         onClick,
     }: {
-        config: CategoryConfig;
+        config: ProcedureCategoryMenuCategory & { accent: string };
         count: number;
         isActive: boolean;
         index: number;
@@ -233,19 +187,21 @@ const CategoryCard = memo(
 CategoryCard.displayName = 'CategoryCard';
 
 const ProcedureCategoryMenu = memo(
-    ({
-        availableCategories,
-        procedureCounts,
-        activeCategory,
-        onCategorySelect,
-    }: ProcedureCategoryMenuProps) => {
+    ({ categories, procedureCounts, activeCategory, onCategorySelect }: ProcedureCategoryMenuProps) => {
         const { t } = useTranslation();
         const sectionRef = useRef<HTMLDivElement>(null);
         const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
 
-        const visibleCategories = CATEGORY_CONFIG.filter((config) =>
-            availableCategories.includes(config.key)
-        );
+        const accents = [
+            'from-purple-600/80 via-purple-500/60 to-fuchsia-400/40',
+            'from-blue-600/80 via-blue-500/60 to-sky-400/40',
+            'from-rose-600/80 via-rose-500/60 to-pink-400/40',
+            'from-teal-600/80 via-teal-500/60 to-emerald-400/40',
+            'from-amber-600/80 via-amber-500/60 to-yellow-400/40',
+            'from-pink-600/80 via-pink-500/60 to-rose-400/40',
+        ];
+
+        const visibleCategories = categories;
 
         if (visibleCategories.length === 0) return null;
 
@@ -280,16 +236,24 @@ const ProcedureCategoryMenu = memo(
 
                 {/* Category Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                    {visibleCategories.map((config, index) => (
-                        <CategoryCard
-                            key={config.key}
-                            config={config}
-                            count={procedureCounts[config.key] || 0}
-                            isActive={activeCategory === config.key}
-                            index={index}
-                            onClick={() => onCategorySelect(config.key)}
-                        />
-                    ))}
+                    {visibleCategories.map((config, index) => {
+                        const accent = accents[index % accents.length];
+                        const cardConfig: ProcedureCategoryMenuCategory & { accent: string } = {
+                            ...config,
+                            accent,
+                        };
+
+                        return (
+                            <CategoryCard
+                                key={config.key}
+                                config={cardConfig}
+                                count={procedureCounts[config.key] || 0}
+                                isActive={activeCategory === config.key}
+                                index={index}
+                                onClick={() => onCategorySelect(config.key)}
+                            />
+                        );
+                    })}
                 </div>
             </div>
         );
@@ -299,5 +263,4 @@ const ProcedureCategoryMenu = memo(
 ProcedureCategoryMenu.displayName = 'ProcedureCategoryMenu';
 
 export default ProcedureCategoryMenu;
-export { CATEGORY_CONFIG };
-export type { CategoryConfig };
+

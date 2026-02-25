@@ -5,15 +5,15 @@ import { ProcedureModal } from './ProcedureModal';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
 import ProcedureCategoryMenu from './ProcedureCategoryMenu';
-import { adminApi, type Procedure } from '../services/adminApi';
+import { adminApi, type Procedure, type ProcedureCategory as DbProcedureCategory } from '../services/adminApi';
 import SectionIntroBackground from './SectionIntroBackground';
 import { GlassPanel } from './shared/GlassPanel';
 
 type ProcedureCategoryView = {
     key: string;
     name: string;
-    iconName: string;
-    iconColor: string;
+    iconUrl?: string;
+    backgroundImageUrl?: string;
     subcategories?: ProcedureSubcategoryView[];
     items?: ProcedureItemView[];
 };
@@ -38,6 +38,7 @@ const DetailedProcedures = memo(() => {
     const { t, i18n } = useTranslation();
     const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
+    const [dbCategories, setDbCategories] = useState<DbProcedureCategory[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -72,11 +73,21 @@ const DetailedProcedures = memo(() => {
     const loadProcedures = async () => {
         try {
             setLoading(true);
-            const response = await adminApi.getProcedures({ activeOnly: true, lang: currentLang });
+            const [proceduresRes, dbCategoriesRes] = await Promise.all([
+                adminApi.getProcedures({ activeOnly: true, lang: currentLang }),
+                adminApi.getProcedureCategories(true),
+            ]);
 
-            if (response.data) {
-                const formattedCategories = formatProceduresToCategories(response.data);
+            const procedures = proceduresRes.data || [];
+            const dbCats = dbCategoriesRes.data || [];
+
+            setDbCategories(dbCats);
+
+            if (procedures.length > 0) {
+                const formattedCategories = formatProceduresToCategories(procedures, dbCats);
                 setCategories(formattedCategories);
+            } else {
+                setCategories([]);
             }
         } catch (err) {
             console.error('Failed to load procedures:', err);
@@ -86,45 +97,39 @@ const DetailedProcedures = memo(() => {
         }
     };
 
-    const formatProceduresToCategories = (procedures: Procedure[]): ProcedureCategoryView[] => {
+    const formatProceduresToCategories = (
+        procedures: Procedure[],
+        dbCats: DbProcedureCategory[]
+    ): ProcedureCategoryView[] => {
         const categoryMap = new Map<string, ProcedureCategoryView>();
-        const iconMap: Record<string, { iconName: string; iconColor: string }> = {
-            'Chirurgia Plastyczna': { iconName: 'cosmetic-surgery', iconColor: 'text-primary' },
-            'Chirurgia Ogólna': { iconName: 'general-surgery', iconColor: 'text-blue-500' },
-            'Medycyna Estetyczna': { iconName: 'aesthetic-medicine', iconColor: 'text-rose-500' },
-            Laryngologia: { iconName: 'laryngology', iconColor: 'text-teal-500' },
-            Ortopedia: { iconName: 'orthopedics', iconColor: 'text-amber-500' },
-            'Ginekologia Estetyczna': {
-                iconName: 'aesthetic-gynecology',
-                iconColor: 'text-pink-500',
-            },
-        };
+        const dbByName = new Map<string, DbProcedureCategory>();
+        dbCats.forEach((c) => dbByName.set(c.name, c));
 
         procedures.forEach((procedure) => {
-            const categoryKey = procedure.category || 'Inne';
+            const categoryName = procedure.category || 'Inne';
             const subcategoryKey = procedure.subcategory;
 
             // Skip konsultacje category
-            if (categoryKey.toLowerCase() === 'konsultacje') {
+            if (categoryName.toLowerCase() === 'konsultacje') {
                 return;
             }
 
-            if (!categoryMap.has(categoryKey)) {
-                const iconConfig = iconMap[categoryKey] || {
-                    iconName: 'cosmetic-surgery',
-                    iconColor: 'text-gray-500',
-                };
-                categoryMap.set(categoryKey, {
-                    key: categoryKey.toLowerCase().replace(/\s+/g, '-'),
-                    name: categoryKey,
-                    iconName: iconConfig.iconName,
-                    iconColor: iconConfig.iconColor,
+            if (!categoryMap.has(categoryName)) {
+                const dbCategory = dbByName.get(categoryName);
+                const slug =
+                    dbCategory?.slug || categoryName.toLowerCase().replace(/\s+/g, '-');
+
+                categoryMap.set(categoryName, {
+                    key: slug,
+                    name: categoryName,
+                    iconUrl: dbCategory?.icon_url,
+                    backgroundImageUrl: dbCategory?.background_image_url,
                     subcategories: [],
                     items: [],
                 });
             }
 
-            const category = categoryMap.get(categoryKey)!;
+            const category = categoryMap.get(categoryName)!;
 
             const item: ProcedureItemView = {
                 key: procedure.slug,
@@ -155,8 +160,8 @@ const DetailedProcedures = memo(() => {
         return Array.from(categoryMap.values());
     };
 
-    const availableCategories = useMemo(
-        () => categories.map((cat) => cat.key).filter((key) => key !== 'konsultacje'),
+    const visibleCategories = useMemo(
+        () => categories.filter((cat) => cat.key !== 'konsultacje'),
         [categories]
     );
 
@@ -354,7 +359,12 @@ const DetailedProcedures = memo(() => {
                 {/* Category Menu */}
                 <div data-bp="procedure-category-menu">
                     <ProcedureCategoryMenu
-                        availableCategories={availableCategories}
+                        categories={visibleCategories.map((cat) => ({
+                            key: cat.key,
+                            name: cat.name,
+                            iconUrl: cat.iconUrl,
+                            backgroundImageUrl: cat.backgroundImageUrl,
+                        }))}
                         procedureCounts={procedureCounts}
                         activeCategory={activeCategory}
                         onCategorySelect={handleCategorySelect}

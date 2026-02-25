@@ -4,14 +4,12 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import ProcedureCard from './ProcedureCard';
-import ProcedureIcon from './ProcedureIcon';
-import { CATEGORY_CONFIG } from './ProcedureCategoryMenu';
 
 interface ProcedureCategory {
     key: string;
     name: string;
-    iconName: string;
-    iconColor: string;
+    iconUrl?: string;
+    backgroundImageUrl?: string;
     subcategories?: ProcedureSubcategoryView[];
     items?: ProcedureItemView[];
 }
@@ -42,17 +40,6 @@ interface ProcedureFiltersProps {
         itemKey: string
     ) => void;
 }
-
-const getCategoryImage = (categoryKey: string): string | undefined => {
-    return CATEGORY_CONFIG.find((c) => c.key === categoryKey)?.image;
-};
-
-const getCategoryAccent = (categoryKey: string): string => {
-    return (
-        CATEGORY_CONFIG.find((c) => c.key === categoryKey)?.accent ||
-        'from-primary/80 via-primary/60 to-accent/40'
-    );
-};
 
 const SubcategorySection = memo(
     ({
@@ -170,8 +157,8 @@ const CategorySection = memo(
         const { t } = useTranslation();
         const sectionRef = useRef<HTMLDivElement>(null);
         const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
-        const categoryImage = getCategoryImage(category.key);
-        const categoryAccent = getCategoryAccent(category.key);
+        const categoryImage = category.backgroundImageUrl;
+        const categoryAccent = 'from-primary/80 via-primary/60 to-accent/40';
         const totalItems =
             (category.items?.length || 0) +
             (category.subcategories?.reduce((sum, sub) => sum + sub.items.length, 0) || 0);
@@ -225,12 +212,17 @@ const CategorySection = memo(
                         {/* Content */}
                         <div className="relative z-10 flex items-center justify-between p-5 sm:p-7">
                             <div className="flex items-center gap-4">
-                                <div className="p-3 rounded-xl bg-white/15 backdrop-blur-md group-hover:bg-white/25 transition-all duration-300 shadow-lg">
-                                    <ProcedureIcon
-                                        iconName={category.iconName}
-                                        iconColor="text-white"
-                                    />
-                                </div>
+                                {category.iconUrl && (
+                                    <div className="p-3 rounded-xl bg-white/15 backdrop-blur-md group-hover:bg-white/25 transition-all duration-300 shadow-lg">
+                                        <Image
+                                            src={category.iconUrl}
+                                            alt=""
+                                            className="w-7 h-7 object-contain brightness-0 invert"
+                                            width={28}
+                                            height={28}
+                                        />
+                                    </div>
+                                )}
                                 <div className="text-left">
                                     <h3 className="text-xl sm:text-2xl md:text-3xl font-semibold text-white tracking-tight drop-shadow-md">
                                         {t(`proceduresDetailed.categories.${category.key}.title`, {
