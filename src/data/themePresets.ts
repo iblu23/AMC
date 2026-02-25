@@ -32,7 +32,7 @@ const lightPreset: ThemeConfig = {
     description: 'Warm, elegant light theme matching the AMC brand',
     version: '1.0.1',
     colors: {
-        primary: { h: 305, s: 33, l: 40 },
+        primary: { h: 310, s: 30, l: 14 }, // #2d202c
         primaryForeground: { h: 0, s: 0, l: 100 },
         secondary: { h: 30, s: 15, l: 88 },
         secondaryForeground: { h: 0, s: 0, l: 0 },
@@ -81,8 +81,8 @@ const lightPreset: ThemeConfig = {
         },
     },
     typography: {
-        headingColor: { h: 0, s: 0, l: 10 },
-        bodyColor: { h: 0, s: 0, l: 15 },
+        headingColor: { h: 0, s: 0, l: 7 }, // 30% darker than 10%
+        bodyColor: { h: 0, s: 0, l: 10 }, // slightly darker
         linkColor: { h: 30, s: 22, l: 50 },
         linkHoverColor: { h: 30, s: 30, l: 40 },
         barrierEffect: {
@@ -157,7 +157,7 @@ const darkPreset: ThemeConfig = {
     name: 'Dark',
     description: 'Sophisticated dark theme with warm accents',
     colors: {
-        primary: { h: 300, s: 12, l: 60 },
+        primary: { h: 310, s: 25, l: 35 }, // darker #2d202c variant
         primaryForeground: { h: 0, s: 0, l: 100 },
         secondary: { h: 30, s: 18, l: 25 },
         secondaryForeground: { h: 0, s: 0, l: 95 },
@@ -207,8 +207,8 @@ const darkPreset: ThemeConfig = {
         },
     },
     typography: {
-        headingColor: { h: 30, s: 15, l: 92 },
-        bodyColor: { h: 30, s: 10, l: 80 },
+        headingColor: { h: 30, s: 15, l: 85 }, // 30% darker than 92%
+        bodyColor: { h: 30, s: 10, l: 75 },
         linkColor: { h: 30, s: 30, l: 70 },
         linkHoverColor: { h: 30, s: 40, l: 80 },
         barrierEffect: {
@@ -298,7 +298,7 @@ const midnightPreset: ThemeConfig = {
     name: 'Midnight',
     description: 'Deep blue-black theme with cool undertones',
     colors: {
-        primary: { h: 220, s: 60, l: 55 },
+        primary: { h: 310, s: 40, l: 20 }, // closer to #2d202c
         primaryForeground: { h: 0, s: 0, l: 100 },
         secondary: { h: 230, s: 25, l: 20 },
         secondaryForeground: { h: 220, s: 20, l: 90 },

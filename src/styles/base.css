@@ -52,23 +52,23 @@ img[width][height] {
 
         /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
         --background: 280 20% 90% / 0;
-        --foreground: 280 40% 15%;
-        --primary: 305 33% 40%;
+        --foreground: 280 35% 12%;
+        --primary: 310 30% 14%; /* #2d202c */
         --primary-foreground: 0 0% 100%;
         --secondary: 38 40% 85%;
-        --secondary-foreground: 280 30% 15%;
+        --secondary-foreground: 280 30% 12%;
         --muted: 38 15% 88%;
-        --muted-foreground: 280 20% 30%;
-        --accent: 280 35% 60%;
+        --muted-foreground: 280 20% 25%;
+        --accent: 280 35% 55%;
         --accent-foreground: 0 0% 100%;
         --card: 0 0% 100% / 0.6;
-        --card-foreground: 280 40% 15%;
+        --card-foreground: 280 35% 12%;
         --border: 40 35% 72%;
         --warm: 40 50% 65%;
-        --warm-foreground: 280 40% 15%;
+        --warm-foreground: 280 35% 12%;
 
         /* RGB fallbacks for Tailwind opacity modifiers & Safari compatibility */
-        --primary-rgb: 114, 80, 111;
+        --primary-rgb: 45, 32, 44; /* #2d202c */
         --primary-foreground-rgb: 255, 255, 255;
         --primary-shadow: rgba(114, 80, 111, 0.5);
         --secondary-rgb: 224, 211, 189;
@@ -118,13 +118,13 @@ img[width][height] {
         /* Dark theme palette */
         --background: 280 30% 8% / 0;
         --foreground: 38 20% 90%;
-        --primary: 300 12% 60%;
+        --primary: 310 25% 50%; /* darker purple #2d202c influence */
         --primary-foreground: 0 0% 100%;
         --secondary: 280 20% 20%;
         --secondary-foreground: 38 30% 90%;
         --muted: 280 15% 20%;
         --muted-foreground: 38 15% 75%;
-        --accent: 280 35% 55%;
+        --accent: 280 35% 50%;
         --accent-foreground: 0 0% 100%;
         --card: 280 20% 12% / 0.8;
         --card-foreground: 38 15% 90%;
@@ -133,7 +133,7 @@ img[width][height] {
         --warm-foreground: 0 0% 100%;
 
         /* Dark mode RGB fallbacks */
-        --primary-rgb: 165, 143, 164;
+        --primary-rgb: 130, 100, 120;
         --primary-foreground-rgb: 255, 255, 255;
         --secondary-rgb: 46, 36, 56;
         --secondary-foreground-rgb: 222, 211, 233;

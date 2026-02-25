@@ -90,6 +90,7 @@ const LandingHeader = memo(() => {
             initial={{ y: -100 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+            suppressHydrationWarning
         >
             <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
                 <div
@@ -99,6 +100,7 @@ const LandingHeader = memo(() => {
                                 ? 'bg-transparent dark:bg-transparent backdrop-blur-none shadow-none border border-transparent dark:border-transparent'
                                 : 'bg-transparent dark:bg-transparent backdrop-blur-none border border-transparent dark:border-transparent'
                         }`}
+                    suppressHydrationWarning
                 >
                     {/* Logo Section */}
                     <div className="flex-shrink-0 relative z-50">
@@ -128,6 +130,7 @@ const LandingHeader = memo(() => {
                                         key={item.href}
                                         href={item.href}
                                         className="relative overflow-hidden rounded-full bg-transparent px-6 py-3 text-sm font-medium tracking-widest text-sm uppercase text-foreground shadow-lg border border-primary/20 group hover:border-primary/40 transition-all duration-300 whitespace-nowrap"
+                                        suppressHydrationWarning
                                     >
                                         {isActive && (
                                             <motion.div
