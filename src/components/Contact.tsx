@@ -17,8 +17,8 @@ const Contact = () => {
                 <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
                     <SectionIntroBackground pageKey="contact" />
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 flex justify-end">
-                        <GlassPanel className="w-1/2" showDecorations={false} hoverScale={1.01} hoverY={-2}>
-                            <div className="relative z-10 space-y-3">
+                        <GlassPanel className="w-full max-w-[400px] aspect-square flex flex-col justify-center items-center" showDecorations={false} hoverScale={1.01} hoverY={-2}>
+                            <div className="relative z-10 space-y-3 w-full">
                                                 {/* Top decorative line */}
                                                 <motion.div
                                                     className="h-[2px] w-20 mx-auto"
