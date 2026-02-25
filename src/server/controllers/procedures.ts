@@ -43,6 +43,14 @@ function unsupportedUploadResponse() {
     );
 }
 
+function getPgCode(error: unknown): string | undefined {
+    if (typeof error === 'object' && error !== null && 'code' in error) {
+        const code = (error as { code?: unknown }).code;
+        if (typeof code === 'string') return code;
+    }
+    return undefined;
+}
+
 function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     if (value === null) return undefined;
     return String(value);
@@ -69,6 +77,31 @@ function parseJsonNumberArray(input: string): number[] {
 }
 
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
+    const pgCode = getPgCode(error);
+
+    if (pgCode === '23503') {
+        // Foreign key violation – record is still referenced elsewhere
+        return NextResponse.json(
+            {
+                success: false,
+                error:
+                    'Nie można usunąć tego rekordu, ponieważ jest powiązany z innymi danymi (np. rezerwacjami lub historią). Dezaktywuj go zamiast usuwać.',
+            },
+            { status: 409 }
+        );
+    }
+
+    if (pgCode === '23505') {
+        // Unique constraint violation
+        return NextResponse.json(
+            {
+                success: false,
+                error: 'Rekord o tej nazwie już istnieje. Użyj innej nazwy.',
+            },
+            { status: 409 }
+        );
+    }
+
     if (error instanceof ZodError) {
         return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
     }
