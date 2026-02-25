@@ -34,6 +34,21 @@ type ProcedureItemView = {
     requirements?: string;
 };
 
+const normalizeCategoryName = (name: string | null | undefined): string => {
+    if (!name) return 'Inne';
+    const trimmed = name.trim();
+    if (!trimmed) return 'Inne';
+
+    const lower = trimmed.toLowerCase();
+
+    // Normalize legacy English category into canonical Polish category name
+    if (lower === 'plastic surgery') {
+        return 'Chirurgia plastyczna';
+    }
+
+    return trimmed;
+};
+
 const DetailedProcedures = memo(() => {
     const { t, i18n } = useTranslation();
     const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
@@ -103,7 +118,7 @@ const DetailedProcedures = memo(() => {
         dbCats.forEach((c) => dbByName.set(c.name, c));
 
         procedures.forEach((procedure) => {
-            const categoryName = procedure.category || 'Inne';
+            const categoryName = normalizeCategoryName(procedure.category);
             const subcategoryKey = procedure.subcategory;
 
             // Skip konsultacje category
