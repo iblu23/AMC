@@ -43,7 +43,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         const processed = await processUploadedImage(background);
 
         await query(
-            'UPDATE procedure_categories SET image_url = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
+            'UPDATE procedure_categories SET background_image_url = $1, updated_at = CURRENT_TIMESTAMP WHERE id = $2',
             [processed.webpUrl, categoryId]
         );
 
@@ -93,7 +93,7 @@ export async function DELETE(
         }
 
         await query(
-            'UPDATE procedure_categories SET image_url = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = $1',
+            'UPDATE procedure_categories SET background_image_url = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = $1',
             [categoryId]
         );
 

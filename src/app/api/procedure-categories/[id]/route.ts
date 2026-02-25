@@ -13,7 +13,7 @@ type CategoryRow = {
     slug: string;
     description: string | null;
     icon_url: string | null;
-    image_url: string | null;
+    background_image_url: string | null;
     order_index: number;
     is_active: number;
     created_at: Date;
@@ -27,7 +27,7 @@ function transformCategoryRow(row: CategoryRow): Record<string, unknown> {
         slug: row.slug,
         description: row.description,
         icon_url: row.icon_url,
-        background_image_url: row.image_url, // Map image_url to background_image_url for frontend
+        background_image_url: row.background_image_url,
         order_index: row.order_index,
         is_active: row.is_active === 1,
         created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,

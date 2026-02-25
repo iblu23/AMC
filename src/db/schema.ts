@@ -144,7 +144,7 @@ export const procedureCategories = pgTable(
         name: text('name').notNull(),
         slug: text('slug').notNull(),
         description: text('description'),
-        imageUrl: text('image_url'),
+        backgroundImageUrl: text('background_image_url'),
         iconUrl: text('icon_url'),
         orderIndex: integer('order_index').default(0).notNull(),
         isActive: integer('is_active').default(1).notNull(),
