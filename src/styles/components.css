@@ -66,38 +66,38 @@
     );
 }
 
-.bg-gradient-glass-purple-teal {
+.bg-gradient-glass-beige {
     background: linear-gradient(
         135deg,
-        rgba(var(--primary-rgb), 0.15) 0%,
-        rgba(var(--accent-rgb), 0.12) 25%,
+        rgba(var(--beige-richest-rgb), 0.15) 0%,
+        rgba(var(--warm-rgb), 0.12) 25%,
         rgba(var(--border-rgb), 0.1) 50%,
-        rgba(var(--primary-rgb), 0.08) 75%,
-        rgba(var(--accent-rgb), 0.12) 100%
+        rgba(var(--beige-richest-rgb), 0.08) 75%,
+        rgba(var(--warm-rgb), 0.12) 100%
     );
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(255, 255, 255, 0.18);
     box-shadow:
-        0 8px 32px 0 rgba(var(--primary-rgb), 0.15),
+        0 8px 32px 0 rgba(var(--beige-richest-rgb), 0.15),
         inset 0 1px 0 0 rgba(255, 255, 255, 0.1),
-        0 0 0 1px rgba(var(--primary-rgb), 0.05);
+        0 0 0 1px rgba(var(--beige-richest-rgb), 0.05);
 }
 
-.dark .bg-gradient-glass-purple-teal {
+.dark .bg-gradient-glass-beige {
     background: linear-gradient(
         135deg,
-        rgba(var(--primary-rgb), 0.25) 0%,
-        rgba(var(--accent-rgb), 0.2) 25%,
+        rgba(var(--beige-richest-rgb), 0.25) 0%,
+        rgba(var(--warm-rgb), 0.2) 25%,
         rgba(var(--border-rgb), 0.18) 50%,
-        rgba(var(--primary-rgb), 0.15) 75%,
-        rgba(var(--accent-rgb), 0.22) 100%
+        rgba(var(--beige-richest-rgb), 0.15) 75%,
+        rgba(var(--warm-rgb), 0.22) 100%
     );
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
         0 8px 32px 0 rgba(0, 0, 0, 0.3),
         inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
-        0 0 0 1px rgba(var(--primary-rgb), 0.1);
+        0 0 0 1px rgba(var(--beige-richest-rgb), 0.1);
 }
 
 /* Text Gradients */

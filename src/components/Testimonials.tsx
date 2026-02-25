@@ -115,12 +115,7 @@ const Testimonials = () => {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    whileHover={{
-                        scale: 1.01,
-                        y: -2,
-                        transition: { duration: 0.3, ease: 'easeOut' },
-                    }}
-                    className="group relative max-w-[1200px] mx-auto mb-1.5"
+                    className="group relative max-w-[1200px] mx-auto mb-1.5 theme-hover transition-all duration-300"
                 >
                     {/* Layer 0: Beige glow (behind purple) */}
                     <div
@@ -148,10 +143,10 @@ const Testimonials = () => {
                     {/* Layer 3: Main panel */}
                     <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
                         <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                            {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
-                            <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
+                            {/* Layer 4: Outer Glass Panel */}
+                            <div className="relative rounded-[2rem] surface-glass shadow-xl p-2 w-full">
                                 {/* Layer 5: Inner Glass Panel */}
-                                <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
+                                <div className="w-full rounded-[1.5rem] surface-gloss p-8 transition-all duration-300 overflow-hidden">
                                     <div className="relative z-10 space-y-3">
                                         {/* Top decorative line */}
                                         <motion.div
@@ -266,7 +261,16 @@ const Testimonials = () => {
                                         total: testimonials.length,
                                     })}
                                 >
-                                    <div className="relative group/card h-full">
+                                    <div className="relative group/card h-full theme-hover transition-all duration-300">
+                                        {/* Layer 0: Beige glow (behind purple) */}
+                                        <div
+                                            className="absolute -inset-4 rounded-[1.5rem] blur-2xl group-hover/card:blur-3xl transition-all duration-500"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
+                                                opacity: '0.18',
+                                            }}
+                                        />
                                         {/* Layer 1: Glow effect */}
                                         <div
                                             className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover/card:blur-xl transition-all duration-300"
@@ -281,36 +285,46 @@ const Testimonials = () => {
                                         {/* Layer 3: Main panel */}
                                         <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-lg border border-primary/10 group-hover/card:shadow-xl transition-all duration-300 h-full">
                                             {/* Layer 4: Outer glass */}
-                                            <div className="relative rounded-[1rem] bg-white/30 dark:bg-white/5 backdrop-blur-md border border-white/20 p-2 m-2 h-[calc(100%-1rem)]">
+                                            <div className="relative rounded-[1rem] surface-glass p-2 m-2 h-[calc(100%-1rem)]">
                                                 {/* Layer 5: Inner glass */}
-                                                <div className="w-full h-full rounded-[0.75rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-5 flex flex-col transition-all duration-300">
-                                                    <div className="flex gap-1 mb-4">
-                                                        {[...Array(testimonial.rating)].map(
-                                                            (_, i) => (
-                                                                <Star
-                                                                    key={i}
-                                                                    className="w-4 h-4 fill-yellow-400 text-yellow-400"
-                                                                />
-                                                            )
-                                                        )}
-                                                    </div>
+                                                <div className="relative w-full h-full rounded-[0.75rem] surface-gloss p-5 flex flex-col transition-all duration-300 overflow-hidden">
+                                                    {/* Inner shimmer */}
+                                                    <div
+                                                        className="absolute inset-0 pointer-events-none opacity-50"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(to bottom right, rgba(255,255,255,0.4) 0%, transparent 50%, transparent 100%)',
+                                                        }}
+                                                    />
+                                                    <div className="relative z-10 flex flex-col flex-grow">
+                                                        <div className="flex gap-1 mb-4">
+                                                            {[...Array(testimonial.rating)].map(
+                                                                (_, i) => (
+                                                                    <Star
+                                                                        key={i}
+                                                                        className="w-4 h-4 fill-yellow-400 text-yellow-400"
+                                                                    />
+                                                                )
+                                                            )}
+                                                        </div>
 
-                                                    <blockquote className="flex-grow mb-4">
-                                                        <p className="text-foreground/80 leading-relaxed text-sm md:text-base line-clamp-6">
-                                                            &ldquo;{testimonial.text}&rdquo;
-                                                        </p>
-                                                    </blockquote>
+                                                        <blockquote className="flex-grow mb-4">
+                                                            <p className="text-foreground/80 leading-relaxed text-sm md:text-base line-clamp-6">
+                                                                &ldquo;{testimonial.text}&rdquo;
+                                                            </p>
+                                                        </blockquote>
 
-                                                    <div className="border-t border-primary/10 pt-4 mt-auto">
-                                                        <p className="font-normal text-foreground mb-1">
-                                                            {testimonial.author}
-                                                        </p>
-                                                        <p className="text-sm text-primary font-medium mb-1">
-                                                            {testimonial.procedure}
-                                                        </p>
-                                                        <p className="text-xs text-foreground/50">
-                                                            {testimonial.date}
-                                                        </p>
+                                                        <div className="border-t border-primary/10 pt-4 mt-auto">
+                                                            <p className="font-normal text-foreground mb-1">
+                                                                {testimonial.author}
+                                                            </p>
+                                                            <p className="text-sm text-primary font-medium mb-1">
+                                                                {testimonial.procedure}
+                                                            </p>
+                                                            <p className="text-xs text-foreground/50">
+                                                                {testimonial.date}
+                                                            </p>
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>

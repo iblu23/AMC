@@ -99,7 +99,7 @@ const WAVE_FRAGMENT = `
     color = mix(color, uColorLight, highlight);
 
     // Add a warm white overlay to increase overall lightness
-    color = mix(color, vec3(1.0, 0.98, 0.95), 0.25);
+    color = mix(color, vec3(1.0, 1.0, 0.998), 0.52);
 
     float edgeFade = smoothstep(0.0, 0.15, uv.x) * smoothstep(1.0, 0.85, uv.x);
     edgeFade *= smoothstep(0.0, 0.15, uv.y) * smoothstep(1.0, 0.85, uv.y);

@@ -13,8 +13,8 @@ interface ThemeConfigContextValue {
 
 const ThemeConfigContext = createContext<ThemeConfigContextValue | null>(null);
 
-// Bump this when stored themes must be invalidated (e.g. after fixing themeEnforcer bug)
-const THEME_STORAGE_VERSION = 6;
+// Bump this when stored themes must be invalidated (e.g. glass panel purple→beige)
+const THEME_STORAGE_VERSION = 7;
 const THEME_STORAGE_VERSION_KEY = 'amc-theme-storage-version';
 
 function loadThemeFromStorage(): { theme: ThemeConfig; presetId: string } {
@@ -235,10 +235,10 @@ function injectCSSVariables(theme: ThemeConfig) {
         beigeLight: { h: 30, s: 28, l: 86 },
         beigeLightest: { h: 30, s: 22, l: 93 },
         beigePearl: { h: 30, s: 15, l: 97 },
-        beigeIris: { h: 285, s: 18, l: 91 },
-        beigeCashmere: { h: 315, s: 12, l: 88 },
-        beigePlum: { h: 310, s: 25, l: 75 },
-        beigeOrchid: { h: 300, s: 20, l: 82 },
+        beigeIris: { h: 35, s: 18, l: 91 },
+        beigeCashmere: { h: 35, s: 14, l: 88 },
+        beigePlum: { h: 35, s: 22, l: 75 },
+        beigeOrchid: { h: 35, s: 20, l: 82 },
         beigeDeep: { h: 30, s: 38, l: 48 },
         beigeDark: { h: 28, s: 35, l: 35 },
         beigeEbony: { h: 25, s: 32, l: 22 },

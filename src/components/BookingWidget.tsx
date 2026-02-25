@@ -127,8 +127,8 @@ export default function BookingWidget() {
                 <div
                     className="h-[2px] w-full"
                     style={{
-                        background: 'linear-gradient(90deg, transparent 0%, hsl(var(--primary) / 0.5) 30%, hsl(var(--primary) / 0.8) 50%, hsl(var(--primary) / 0.5) 70%, transparent 100%)',
-                        boxShadow: '0 1px 10px 0 hsl(var(--primary) / 0.3)'
+                        background: 'linear-gradient(90deg, transparent 0%, hsl(var(--warm) / 0.6) 30%, hsl(var(--warm) / 0.9) 50%, hsl(var(--warm) / 0.6) 70%, transparent 100%)',
+                        boxShadow: '0 1px 10px 0 hsl(var(--warm) / 0.35)'
                     }}
                 />
 

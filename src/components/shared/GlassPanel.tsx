@@ -70,7 +70,7 @@ export const GlassPanel = ({
                                 {/* Decorative top accent line */}
                                 {showDecorations && (
                                     <motion.div
-                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/40 to-transparent"
                                         initial={{ scaleX: 0 }}
                                         whileInView={{ scaleX: 1 }}
                                         viewport={{ once: true }}

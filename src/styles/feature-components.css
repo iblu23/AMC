@@ -132,12 +132,12 @@
 }
 
 .luxury-shadow-play {
-    box-shadow: 0 40px 100px hsla(268, 25%, 50%, 0.03);
+    box-shadow: 0 40px 100px hsla(35, 25%, 50%, 0.03);
     transition: box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .luxury-shadow-play:hover {
-    box-shadow: 0 45px 110px hsla(268, 28%, 50%, 0.05);
+    box-shadow: 0 45px 110px hsla(35, 28%, 50%, 0.05);
 }
 
 /* Theme Component Classes */
@@ -208,7 +208,7 @@
 /* Print Styles */
 @media print {
     .glass,
-    .bg-gradient-glass-purple-teal,
+    .bg-gradient-glass-beige,
     .panel-glass-hover {
         background: white !important;
         backdrop-filter: none !important;
