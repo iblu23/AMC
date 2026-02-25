@@ -216,19 +216,8 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
         <div data-bp="team-carousel" className="w-full mx-auto relative py-12 bg-transparent">
             {/* CSS for conic gradient border animation - matching hero icons */}
             <style>{`
-                @property --staff-gradient-angle {
-                    syntax: '<angle>';
-                    initial-value: 0deg;
-                    inherits: false;
-                }
-                
-                @keyframes staffBorderSpin {
-                    0% { --staff-gradient-angle: 0deg; }
-                    100% { --staff-gradient-angle: 360deg; }
-                }
-                
                 .staff-card-border {
-                    background: conic-gradient(from var(--staff-gradient-angle),
+                    background: conic-gradient(from 0deg,
                         rgba(var(--primary-rgb), 0.2) 0deg,
                         rgba(255, 255, 255, 0.95) 40deg,
                         rgba(var(--primary-rgb), 0.3) 80deg,
@@ -239,11 +228,10 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                         rgba(255, 255, 255, 0.95) 280deg,
                         rgba(var(--primary-rgb), 0.3) 320deg,
                         rgba(var(--primary-rgb), 0.2) 360deg);
-                    animation: staffBorderSpin 6.2s linear infinite;
                 }
                 
                 .dark .staff-card-border {
-                    background: conic-gradient(from var(--staff-gradient-angle),
+                    background: conic-gradient(from 0deg,
                         rgba(var(--accent-rgb), 0.3) 0deg,
                         rgba(255, 255, 255, 0.8) 40deg,
                         rgba(var(--primary-rgb), 0.4) 80deg,
@@ -262,10 +250,6 @@ export const StaffCarousel = ({ specialists, onSelectStaff }: StaffCarouselProps
                 
                 .premium-staff-card:hover {
                     transform: scale(1.02);
-                }
-                
-                .premium-staff-card:hover .staff-card-border {
-                    animation: staffBorderSpin 3.1s linear infinite;
                 }
                 
                 @media (prefers-reduced-motion: reduce) {
