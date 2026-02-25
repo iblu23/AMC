@@ -1,6 +1,6 @@
 # AMC-VISION — Copilot / Agent Instructions
 
-Branch: feature/nextjs15-2026-architecture
+Branch: main
 
 These rules are STRICT.
 Prefer small, safe, incremental changes.
@@ -31,7 +31,7 @@ Frontend:
 • TailwindCSS
 
 Runtime:
-• React 18.x
+• React 19.x
 
 State:
 • @tanstack/react-query

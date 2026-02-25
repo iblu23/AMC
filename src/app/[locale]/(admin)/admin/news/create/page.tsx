@@ -1,0 +1,1305 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import {
+    Plus,
+    GripVertical,
+    Trash2,
+    Image as ImageIcon,
+    Type,
+    Video,
+    Layout,
+    BarChart3,
+    MousePointer2,
+    Link as LinkIcon,
+    ChevronRight,
+    Save,
+    Rocket,
+    Eye,
+    Sparkles,
+    FileText,
+    Clock,
+    CheckCircle,
+    AlertCircle,
+    Smartphone,
+    Monitor,
+    X,
+    Upload,
+    Loader2,
+    PlusCircle,
+    Facebook,
+    Twitter,
+} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+    DndContext,
+    closestCenter,
+    KeyboardSensor,
+    PointerSensor,
+    useSensor,
+    useSensors,
+    DragEndEvent,
+} from '@dnd-kit/core';
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+    useSortable,
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { adminApi } from '@/services/adminApi';
+// import toast, { Toaster } from "react-hot-toast";
+// Note: Toast library not found in project, using local notifications or console for now.
+
+// --- Types ---
+
+export type BlockType = 'text' | 'image' | 'video' | 'embed' | 'gallery' | 'poll' | 'cta';
+
+export interface Block {
+    id: string;
+    type: BlockType;
+    content: any;
+    settings?: Record<string, any>;
+}
+
+export interface NewsContent {
+    title: string;
+    slug: string;
+    excerpt: string;
+    blocks: Block[];
+    imageUrl?: string;
+    authorId?: number;
+    isPublished: boolean;
+    publishedAt?: string;
+    platforms: {
+        twitter: boolean;
+        facebook: boolean;
+        linkedin: boolean;
+    };
+}
+
+// --- Block Component Shell ---
+
+interface SortableBlockHookProps {
+    id: string;
+    children: React.ReactNode;
+    onRemove: () => void;
+    type: BlockType;
+}
+
+const SortableBlock = ({ id, children, onRemove, type }: SortableBlockHookProps) => {
+    const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+        id,
+    });
+
+    const style = {
+        transform: CSS.Transform.toString(transform),
+        transition,
+        zIndex: isDragging ? 50 : 0,
+        opacity: isDragging ? 0.5 : 1,
+    };
+
+    return (
+        <div ref={setNodeRef} style={style} className="group relative mb-4">
+            <div className="flex items-start gap-2">
+                <div
+                    {...attributes}
+                    {...listeners}
+                    className="mt-4 p-2 cursor-grab active:cursor-grabbing text-[#8FA0B4] hover:text-[#1D5394] transition-colors bg-[#F7F9FB] rounded-lg border border-[#E2E6EA]"
+                >
+                    <GripVertical size={18} />
+                </div>
+
+                <div className="flex-1 bg-white border border-[#E2E6EA] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+                    <div className="px-4 py-2 bg-[#F7F9FB] border-b border-[#E2E6EA] flex justify-between items-center">
+                        <span className="text-[10px] font-bold text-[#8FA0B4] uppercase tracking-wider flex items-center gap-1.5">
+                            {type === 'text' && <Type size={12} />}
+                            {type === 'image' && <ImageIcon size={12} />}
+                            {type === 'video' && <Video size={12} />}
+                            {type === 'gallery' && <Layout size={12} />}
+                            {type === 'poll' && <BarChart3 size={12} />}
+                            {type === 'cta' && <MousePointer2 size={12} />}
+                            {type === 'embed' && <LinkIcon size={12} />}
+                            {type}
+                        </span>
+                        <button
+                            onClick={onRemove}
+                            className="p-1.5 text-[#8FA0B4] hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                        >
+                            <Trash2 size={14} />
+                        </button>
+                    </div>
+                    <div className="p-4">{children}</div>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- Specialized Block Renderers ---
+
+const ImageBlock = ({
+    block,
+    updateBlock,
+}: {
+    block: Block;
+    updateBlock: (content: any) => void;
+}) => {
+    const [uploading, setUploading] = useState(false);
+    const [progress, setProgress] = useState(0);
+
+    const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setUploading(true);
+        setProgress(0);
+
+        try {
+            const result = await adminApi.uploadImage(file, undefined, undefined, (p: number) =>
+                setProgress(p)
+            );
+            if (result.success && result.data) {
+                updateBlock({
+                    ...block.content,
+                    url: result.data.url,
+                    alt: result.data.alt_text || '',
+                });
+                console.log('Zdjęcie wgrane pomyślnie');
+            } else {
+                console.error('Błąd podczas wgrywania zdjęcia', result.error);
+            }
+        } catch (error) {
+            console.error('Błąd podczas wgrywania zdjęcia', error);
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    return (
+        <div className="space-y-4">
+            {block.content.url ? (
+                <div className="relative group rounded-xl overflow-hidden border border-[#E2E6EA]">
+                    <img
+                        src={block.content.url}
+                        alt={block.content.alt}
+                        className="w-full h-auto max-h-[500px] object-contain bg-gray-50"
+                    />
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                        <label className="p-2 bg-white text-[#1D5394] rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                            <Upload size={18} />
+                            <input
+                                type="file"
+                                className="hidden"
+                                accept="image/*"
+                                onChange={handleFileChange}
+                            />
+                        </label>
+                        <button
+                            onClick={() => updateBlock({ ...block.content, url: '' })}
+                            className="p-2 bg-white text-red-500 rounded-lg hover:bg-gray-100 transition-colors"
+                        >
+                            <Trash2 size={18} />
+                        </button>
+                    </div>
+                </div>
+            ) : (
+                <label className="flex flex-col items-center justify-center py-12 border-2 border-dashed border-[#E2E6EA] rounded-2xl hover:bg-[#F7F9FB] transition-all cursor-pointer group">
+                    {uploading ? (
+                        <div className="flex flex-col items-center gap-3">
+                            <Loader2 size={32} className="text-[#1D5394] animate-spin" />
+                            <span className="text-xs font-bold text-[#1D5394]">{progress}%</span>
+                        </div>
+                    ) : (
+                        <>
+                            <div className="p-4 bg-[#EAF1FB] text-[#1D5394] rounded-full group-hover:scale-110 transition-transform mb-4">
+                                <ImageIcon size={32} />
+                            </div>
+                            <span className="text-sm font-bold text-[#5A6A7E]">
+                                Kliknij aby wgrać zdjęcie
+                            </span>
+                            <span className="text-[10px] text-[#8FA0B4] mt-1 uppercase tracking-widest">
+                                JPG, PNG, WebP do 5MB
+                            </span>
+                        </>
+                    )}
+                    <input
+                        type="file"
+                        className="hidden"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        disabled={uploading}
+                    />
+                </label>
+            )}
+
+            <div className="grid grid-cols-2 gap-4">
+                <div>
+                    <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase mb-1.5 tracking-wider">
+                        Alt text (SEO)
+                    </label>
+                    <input
+                        type="text"
+                        value={block.content.alt}
+                        onChange={(e) => updateBlock({ ...block.content, alt: e.target.value })}
+                        placeholder="Opisz co jest na zdjęciu..."
+                        className="w-full px-4 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-xs focus:ring-2 focus:ring-[#1D5394] transition-all"
+                    />
+                </div>
+                <div>
+                    <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase mb-1.5 tracking-wider">
+                        Podpis
+                    </label>
+                    <input
+                        type="text"
+                        value={block.content.caption}
+                        onChange={(e) => updateBlock({ ...block.content, caption: e.target.value })}
+                        placeholder="Podpis pod zdjęciem..."
+                        className="w-full px-4 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-xs focus:ring-2 focus:ring-[#1D5394] transition-all"
+                    />
+                </div>
+            </div>
+        </div>
+    );
+};
+
+const VideoBlock = ({
+    block,
+    updateBlock,
+}: {
+    block: Block;
+    updateBlock: (content: any) => void;
+}) => {
+    return (
+        <div className="space-y-4">
+            <div className="flex gap-2">
+                <div className="flex-1">
+                    <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase mb-1.5 tracking-wider">
+                        URL Wideo (YouTube / Vimeo)
+                    </label>
+                    <div className="flex gap-2">
+                        <input
+                            type="text"
+                            value={block.content.url}
+                            onChange={(e) => updateBlock({ ...block.content, url: e.target.value })}
+                            placeholder="https://www.youtube.com/watch?v=..."
+                            className="flex-1 px-4 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-xs focus:ring-2 focus:ring-[#1D5394] transition-all"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            {block.content.url && (
+                <div className="aspect-video rounded-xl overflow-hidden bg-black flex items-center justify-center border border-[#E2E6EA]">
+                    <span className="text-white/40 text-xs font-bold uppercase tracking-[0.2em] flex flex-col items-center gap-2">
+                        <Video size={32} />
+                        Podgląd wideo
+                    </span>
+                </div>
+            )}
+
+            <div className="flex items-center gap-3 p-3 bg-[#F7F9FB] rounded-xl border border-[#E2E6EA]">
+                <div className="flex-1">
+                    <h4 className="text-xs font-bold text-[#1A2332]">Generuj napisy AI</h4>
+                    <p className="text-[10px] text-[#8FA0B4]">
+                        Automatycznie wygeneruj transkrypcję dla tego wideo
+                    </p>
+                </div>
+                <input
+                    type="checkbox"
+                    checked={block.content.subtitleTags}
+                    onChange={(e) =>
+                        updateBlock({ ...block.content, subtitleTags: e.target.checked })
+                    }
+                    className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394] transition-all"
+                />
+            </div>
+        </div>
+    );
+};
+
+const GalleryBlock = ({
+    block,
+    updateBlock,
+}: {
+    block: Block;
+    updateBlock: (content: any) => void;
+}) => {
+    const [uploading, setUploading] = useState(false);
+
+    const handleFilesChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = Array.from(e.target.files || []);
+        if (files.length === 0) return;
+
+        setUploading(true);
+        try {
+            const results = await adminApi.uploadImages(files);
+            if (results.success && results.data) {
+                const newImages = results.data.map((r) => ({ url: r.url, alt: r.alt_text || '' }));
+                updateBlock({ ...block.content, images: [...block.content.images, ...newImages] });
+                console.log(`Wgrano ${files.length} zdjęć`);
+            }
+        } catch (error) {
+            console.error('Błąd podczas wgrywania galerii', error);
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    return (
+        <div className="space-y-4">
+            <div className="grid grid-cols-4 gap-2">
+                {block.content.images.map((img: any, idx: number) => (
+                    <div
+                        key={idx}
+                        className="relative aspect-square rounded-lg overflow-hidden border border-[#E2E6EA] group"
+                    >
+                        <img src={img.url} className="w-full h-full object-cover" />
+                        <button
+                            onClick={() => {
+                                const newImgs = [...block.content.images];
+                                newImgs.splice(idx, 1);
+                                updateBlock({ ...block.content, images: newImgs });
+                            }}
+                            className="absolute top-1 right-1 p-1 bg-white/80 text-red-500 rounded-md opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                            <Trash2 size={12} />
+                        </button>
+                    </div>
+                ))}
+                <label className="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-[#E2E6EA] rounded-lg hover:bg-[#F7F9FB] cursor-pointer transition-all">
+                    {uploading ? (
+                        <Loader2 size={16} className="animate-spin text-[#1D5394]" />
+                    ) : (
+                        <>
+                            <PlusCircle size={16} className="text-[#8FA0B4]" />
+                            <span className="text-[10px] font-bold text-[#8FA0B4] mt-1">DODAJ</span>
+                        </>
+                    )}
+                    <input
+                        type="file"
+                        className="hidden"
+                        multiple
+                        accept="image/*"
+                        onChange={handleFilesChange}
+                        disabled={uploading}
+                    />
+                </label>
+            </div>
+        </div>
+    );
+};
+
+const EmbedBlock = ({
+    block,
+    updateBlock,
+}: {
+    block: Block;
+    updateBlock: (content: any) => void;
+}) => {
+    return (
+        <div className="space-y-4">
+            <div>
+                <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase mb-1.5 tracking-wider">
+                    URL do osadzenia (Instagram, TikTok, Twitter)
+                </label>
+                <input
+                    type="text"
+                    value={block.content.url}
+                    onChange={(e) => updateBlock({ ...block.content, url: e.target.value })}
+                    placeholder="Wlej link do postu..."
+                    className="w-full px-4 py-2.5 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-xs focus:ring-2 focus:ring-[#1D5394]"
+                />
+            </div>
+            {block.content.url && (
+                <div className="py-12 bg-gray-50 rounded-xl border border-[#E2E6EA] flex flex-col items-center justify-center text-[#8FA0B4] gap-2">
+                    <LinkIcon size={24} />
+                    <span className="text-[10px] font-bold uppercase tracking-widest">
+                        Podgląd elementu osadzonego
+                    </span>
+                    <span className="text-[9px] max-w-[200px] text-center truncate">
+                        {block.content.url}
+                    </span>
+                </div>
+            )}
+        </div>
+    );
+};
+
+const PollBlock = ({
+    block,
+    updateBlock,
+}: {
+    block: Block;
+    updateBlock: (content: any) => void;
+}) => {
+    return (
+        <div className="space-y-4">
+            <div>
+                <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase mb-1.5 tracking-wider">
+                    Pytanie ankiety
+                </label>
+                <input
+                    type="text"
+                    value={block.content.question}
+                    onChange={(e) => updateBlock({ ...block.content, question: e.target.value })}
+                    placeholder="Np. Który zabieg najbardziej Cię interesuje?"
+                    className="w-full px-4 py-2.5 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-xs focus:ring-2 focus:ring-[#1D5394] font-bold"
+                />
+            </div>
+            <div className="space-y-2">
+                {block.content.options.map((opt: string, idx: number) => (
+                    <div key={idx} className="flex gap-2">
+                        <input
+                            type="text"
+                            value={opt}
+                            onChange={(e) => {
+                                const newOpts = [...block.content.options];
+                                newOpts[idx] = e.target.value;
+                                updateBlock({ ...block.content, options: newOpts });
+                            }}
+                            placeholder={`Opcja ${idx + 1}`}
+                            className="flex-1 px-4 py-2 bg-white border border-[#E2E6EA] rounded-xl text-xs focus:ring-2 focus:ring-[#1D5394]"
+                        />
+                        <button
+                            onClick={() => {
+                                const newOpts = block.content.options.filter(
+                                    (_: any, i: number) => i !== idx
+                                );
+                                updateBlock({ ...block.content, options: newOpts });
+                            }}
+                            className="p-2 text-red-400 hover:text-red-600"
+                        >
+                            <Trash2 size={14} />
+                        </button>
+                    </div>
+                ))}
+                <button
+                    onClick={() =>
+                        updateBlock({ ...block.content, options: [...block.content.options, ''] })
+                    }
+                    className="w-full py-2 border-2 border-dotted border-[#E2E6EA] text-[#8FA0B4] rounded-xl text-[10px] font-bold uppercase tracking-widest hover:bg-[#F7F9FB] transition-all"
+                >
+                    + Dodaj opcję
+                </button>
+            </div>
+        </div>
+    );
+};
+
+const CTABlock = ({
+    block,
+    updateBlock,
+}: {
+    block: Block;
+    updateBlock: (content: any) => void;
+}) => {
+    return (
+        <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+                <div>
+                    <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase mb-1.5 tracking-wider">
+                        Tekst przycisku
+                    </label>
+                    <input
+                        type="text"
+                        value={block.content.label}
+                        onChange={(e) => updateBlock({ ...block.content, label: e.target.value })}
+                        className="w-full px-4 py-2.5 bg-white border border-[#E2E6EA] rounded-xl text-xs font-bold"
+                    />
+                </div>
+                <div>
+                    <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase mb-1.5 tracking-wider">
+                        Link docelowy
+                    </label>
+                    <input
+                        type="text"
+                        value={block.content.url}
+                        onChange={(e) => updateBlock({ ...block.content, url: e.target.value })}
+                        placeholder="https://..."
+                        className="w-full px-4 py-2.5 bg-white border border-[#E2E6EA] rounded-xl text-xs"
+                    />
+                </div>
+            </div>
+            <div className="flex justify-center p-4">
+                <button className="px-8 py-3 bg-[#1D5394] text-white rounded-full font-bold shadow-lg shadow-[#1D5394]/20">
+                    {block.content.label}
+                </button>
+            </div>
+        </div>
+    );
+};
+
+const INITIAL_BLOCKS: Block[] = [
+    {
+        id: '1',
+        type: 'text',
+        content: { text: 'Witaj w nowym edytorze blokowym Art Medical Center.' },
+    },
+];
+
+// --- Main Page Component ---
+
+export default function NewsCreatePage() {
+    const [content, setContent] = useState<NewsContent>({
+        title: '',
+        slug: '',
+        excerpt: '',
+        blocks: INITIAL_BLOCKS,
+        isPublished: false,
+        platforms: { twitter: false, facebook: false, linkedin: false },
+    });
+    const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
+    const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+    const [isAiPanelOpen, setIsAiPanelOpen] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [lastSaved, setLastSaved] = useState<Date | null>(null);
+
+    // AI Assistant State
+    const [aiMessage, setAiMessage] = useState('');
+    const [aiHistory, setAiHistory] = useState<
+        Array<{ role: 'user' | 'assistant'; content: string }>
+    >([]);
+    const [isAiLoading, setIsAiLoading] = useState(false);
+
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, {
+            coordinateGetter: sortableKeyboardCoordinates,
+        })
+    );
+
+    const calculateSeoScore = () => {
+        let score = 0;
+        if (content.title.length > 30 && content.title.length < 70) score += 30;
+        if (content.excerpt.length > 50) score += 20;
+        if (content.blocks.length > 3) score += 20;
+        const hasImages = content.blocks.some((b) => b.type === 'image' && b.content.url);
+        if (hasImages) score += 20;
+        const allImagesHaveAlt = content.blocks
+            .filter((b) => b.type === 'image')
+            .every((b) => b.content.alt && b.content.alt.length > 0);
+        if (hasImages && allImagesHaveAlt) score += 10;
+        return Math.min(score, 100);
+    };
+
+    const seoScore = calculateSeoScore();
+
+    const handleSendAiMessage = async () => {
+        if (!aiMessage.trim() || isAiLoading) return;
+
+        const userMsg = aiMessage.trim();
+        const newHistory = [...aiHistory, { role: 'user' as const, content: userMsg }];
+        setAiHistory(newHistory);
+        setAiMessage('');
+        setIsAiLoading(true);
+
+        try {
+            const res = await fetch('/api/chatbot/message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: userMsg,
+                    conversationHistory: newHistory,
+                }),
+            });
+            const data = await res.json();
+            if (data.success && data.data) {
+                setAiHistory((prev) => [...prev, { role: 'assistant', content: data.data.reply }]);
+            }
+        } catch (error) {
+            console.error('AI Error', error);
+        } finally {
+            setIsAiLoading(false);
+        }
+    };
+
+    // Auto-save simulation
+    useEffect(() => {
+        const timer = setInterval(() => {
+            // Autosave logic here
+            setLastSaved(new Date());
+        }, 30000);
+        return () => clearInterval(timer);
+    }, []);
+
+    // Slug generation logic
+    useEffect(() => {
+        if (content.title && !content.slug) {
+            const generatedSlug = content.title
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/(^-|-$)+/g, '');
+            setContent((prev) => ({ ...prev, slug: generatedSlug }));
+        }
+    }, [content.title]);
+
+    const handlePublish = async () => {
+        if (!content.title || !content.slug) {
+            console.error('Tytuł i slug są wymagane');
+            return;
+        }
+
+        setIsSaving(true);
+        try {
+            const formData = new FormData();
+            formData.append('title', content.title);
+            formData.append('slug', content.slug);
+            formData.append('excerpt', content.excerpt);
+            // Serialize blocks to JSON for the content field
+            formData.append('content', JSON.stringify(content.blocks));
+            formData.append('is_published', content.isPublished ? 'true' : 'false');
+
+            const result = await adminApi.createNews(formData);
+            if (result.success) {
+                console.log('Artykuł opublikowany pomyślnie');
+                setLastSaved(new Date());
+            } else {
+                console.error('Błąd publikacji:', result.error);
+            }
+        } catch (error) {
+            console.error('Błąd publikacji:', error);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    // Drag handles
+    const handleDragEnd = (event: DragEndEvent) => {
+        const { active, over } = event;
+        if (over && active.id !== over.id) {
+            setContent((prev) => {
+                const oldIndex = prev.blocks.findIndex((b) => b.id === active.id);
+                const newIndex = prev.blocks.findIndex((b) => b.id === over.id);
+                return { ...prev, blocks: arrayMove(prev.blocks, oldIndex, newIndex) };
+            });
+        }
+    };
+
+    const addBlock = (type: BlockType, index?: number) => {
+        const newBlock: Block = {
+            id: Math.random().toString(36).substr(2, 9),
+            type,
+            content: getInitialContent(type),
+        };
+
+        setContent((prev) => {
+            const newBlocks = [...prev.blocks];
+            if (typeof index === 'number') {
+                newBlocks.splice(index + 1, 0, newBlock);
+            } else {
+                newBlocks.push(newBlock);
+            }
+            return { ...prev, blocks: newBlocks };
+        });
+    };
+
+    const removeBlock = (id: string) => {
+        setContent((prev) => ({
+            ...prev,
+            blocks: prev.blocks.filter((b) => b.id !== id),
+        }));
+    };
+
+    const updateBlockContent = (id: string, newContent: any) => {
+        setContent((prev) => ({
+            ...prev,
+            blocks: prev.blocks.map((b) => (b.id === id ? { ...b, content: newContent } : b)),
+        }));
+    };
+
+    const getInitialContent = (type: BlockType) => {
+        switch (type) {
+            case 'text':
+                return { text: '' };
+            case 'image':
+                return { url: '', alt: '', caption: '' };
+            case 'video':
+                return { url: '', subtitleTags: false };
+            case 'gallery':
+                return { images: [] };
+            case 'poll':
+                return { question: '', options: ['', ''] };
+            case 'cta':
+                return { label: 'Dowiedz się więcej', url: '' };
+            case 'embed':
+                return { url: '', provider: '' };
+            default:
+                return {};
+        }
+    };
+
+    return (
+        <div className="min-h-screen bg-[#F4F6F8] flex flex-col h-screen overflow-hidden">
+            {/* <Toaster position="top-right" /> */}
+
+            {/* Top Header */}
+            <header className="h-16 bg-white border-b border-[#E2E6EA] flex items-center justify-between px-6 flex-shrink-0 z-20">
+                <div className="flex items-center gap-4">
+                    <button className="p-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-xl transition-colors">
+                        <X size={20} />
+                    </button>
+                    <div className="h-8 w-[1px] bg-[#E2E6EA] mx-2" />
+                    <div>
+                        <h1 className="text-lg font-bold text-[#1A2332]">
+                            {content.title || 'Nowy artykuł'}
+                        </h1>
+                        <p className="text-[10px] text-[#8FA0B4] font-medium tracking-wide uppercase">
+                            {lastSaved
+                                ? `Zapisano ${lastSaved.toLocaleTimeString('pl-PL')}`
+                                : 'Niezapisane zmiany'}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                    <div className="flex bg-[#F0F4F8] p-1 rounded-xl mr-4">
+                        <button
+                            onClick={() => setViewMode('edit')}
+                            className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${viewMode === 'edit' ? 'bg-white text-[#1D5394] shadow-sm' : 'text-[#8FA0B4]'}`}
+                        >
+                            Edytor
+                        </button>
+                        <button
+                            onClick={() => setViewMode('preview')}
+                            className={`px-4 py-1.5 text-xs font-semibold rounded-lg transition-all ${viewMode === 'preview' ? 'bg-white text-[#1D5394] shadow-sm' : 'text-[#8FA0B4]'}`}
+                        >
+                            Podgląd
+                        </button>
+                    </div>
+
+                    <button
+                        onClick={() => setIsAiPanelOpen(!isAiPanelOpen)}
+                        className="flex items-center gap-2 px-4 py-2 bg-[#EAF1FB] text-[#1D5394] rounded-xl hover:bg-[#DDE9F8] transition-colors text-sm font-semibold"
+                    >
+                        <Sparkles size={16} />
+                        Asystent AI
+                    </button>
+
+                    <button className="flex items-center gap-2 px-4 py-2 border border-[#E2E6EA] text-[#5A6A7E] rounded-xl hover:bg-[#F0F4F8] transition-colors text-sm font-semibold">
+                        <Eye size={16} />
+                        Podgląd
+                    </button>
+
+                    <button
+                        onClick={handlePublish}
+                        disabled={isSaving}
+                        className="flex items-center gap-2 px-6 py-2 bg-[#1D5394] text-white rounded-xl hover:bg-[#174680] shadow-lg shadow-[#1D5394]/20 transition-all text-sm font-bold disabled:opacity-50"
+                    >
+                        {isSaving ? (
+                            <Loader2 size={16} className="animate-spin" />
+                        ) : (
+                            <Rocket size={16} />
+                        )}
+                        Publikuj
+                    </button>
+                </div>
+            </header>
+
+            {/* Main Area */}
+            <div className="flex-1 flex overflow-hidden relative">
+                {/* Left Sidebar - Meta & Tools */}
+                <aside className="w-80 bg-white border-r border-[#E2E6EA] flex flex-col overflow-y-auto hidden lg:flex">
+                    <div className="p-6 space-y-8">
+                        {/* General Meta */}
+                        <section>
+                            <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-4">
+                                Główne informacje
+                            </label>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-xs font-semibold text-[#5A6A7E] mb-1.5">
+                                        Tytuł artykułu
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={content.title}
+                                        onChange={(e) =>
+                                            setContent({ ...content, title: e.target.value })
+                                        }
+                                        placeholder="Wpisz tytuł..."
+                                        className="w-full px-4 py-2.5 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-semibold text-[#5A6A7E] mb-1.5">
+                                        Slug (URL)
+                                    </label>
+                                    <div className="flex items-center bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl px-4 py-2.5">
+                                        <span className="text-xs text-[#8FA0B4] mr-1">/news/</span>
+                                        <input
+                                            type="text"
+                                            value={content.slug}
+                                            onChange={(e) =>
+                                                setContent({ ...content, slug: e.target.value })
+                                            }
+                                            placeholder="tytul-artykulu"
+                                            className="flex-1 bg-transparent text-sm border-none p-0 focus:ring-0"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        {/* SEO Meter */}
+                        <section className="bg-[#F7F9FB] p-4 rounded-2xl border border-[#E2E6EA]">
+                            <div className="flex justify-between items-center mb-3">
+                                <label className="text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                    SEO Score
+                                </label>
+                                <span className="text-lg font-bold text-[#1D5394]">{seoScore}</span>
+                            </div>
+                            <div className="w-full bg-[#E2E6EA] h-1.5 rounded-full overflow-hidden mb-4">
+                                <div
+                                    className={`h-full transition-all duration-500 rounded-full ${seoScore > 70 ? 'bg-[#0F7A52]' : seoScore > 40 ? 'bg-[#D4A017]' : 'bg-red-500'}`}
+                                    style={{ width: `${seoScore}%` }}
+                                />
+                            </div>
+                            <ul className="space-y-2">
+                                <li
+                                    className={`flex items-center gap-2 text-xs ${content.title.length > 30 ? 'text-[#0F7A52]' : 'text-[#8FA0B4]'}`}
+                                >
+                                    <CheckCircle size={14} /> Tytuł ma optymalną długość
+                                </li>
+                                {content.blocks.some(
+                                    (b) => b.type === 'image' && !b.content.alt
+                                ) && (
+                                    <li className="flex items-center gap-2 text-xs text-[#D4A017]">
+                                        <AlertCircle size={14} /> Brak alt textów w obrazach
+                                    </li>
+                                )}
+                            </ul>
+                        </section>
+
+                        {/* Platform Toggles */}
+                        <section>
+                            <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-4">
+                                Dystrybucja
+                            </label>
+                            <div className="space-y-3">
+                                <div className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-xl border border-[#E2E6EA]">
+                                    <div className="flex items-center gap-3">
+                                        <Twitter size={18} className="text-[#1DA1F2]" />
+                                        <span className="text-xs font-semibold text-[#5A6A7E]">
+                                            Twitter
+                                        </span>
+                                    </div>
+                                    <input
+                                        type="checkbox"
+                                        className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
+                                    />
+                                </div>
+                                <div className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-xl border border-[#E2E6EA]">
+                                    <div className="flex items-center gap-3">
+                                        <Facebook size={18} className="text-[#1877F2]" />
+                                        <span className="text-xs font-semibold text-[#5A6A7E]">
+                                            Facebook
+                                        </span>
+                                    </div>
+                                    <input
+                                        type="checkbox"
+                                        className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
+                                    />
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+
+                    <div className="mt-auto p-6 border-t border-[#E2E6EA] bg-[#F7F9FB]">
+                        <div className="flex items-center justify-between text-xs text-[#8FA0B4] mb-4">
+                            <div className="flex items-center gap-1.5">
+                                <Clock size={14} />
+                                {Math.ceil(
+                                    content.blocks.reduce(
+                                        (acc, b) =>
+                                            acc + (b.type === 'text' ? b.content.text.length : 0),
+                                        0
+                                    ) / 1000
+                                ) || 1}{' '}
+                                min
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <FileText size={14} />
+                                {content.blocks.reduce(
+                                    (acc, b) =>
+                                        acc + (b.type === 'text' ? b.content.text.length : 0),
+                                    0
+                                )}{' '}
+                                znaków
+                            </div>
+                        </div>
+                        <button className="w-full py-3 bg-[#1D5394] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                            Zapisz jako szkic
+                        </button>
+                    </div>
+                </aside>
+
+                {/* Editor Central Canvas */}
+                <main className="flex-1 bg-[#F4F6F8] overflow-y-auto p-8 lg:p-12 relative">
+                    <div className="max-w-4xl mx-auto">
+                        {viewMode === 'edit' ? (
+                            <div className="space-y-6">
+                                {/* News Title Header in canvas */}
+                                <div className="mb-12">
+                                    <textarea
+                                        value={content.title}
+                                        onChange={(e) =>
+                                            setContent({ ...content, title: e.target.value })
+                                        }
+                                        placeholder="Wpisz chwytliwy tytuł..."
+                                        className="w-full bg-transparent border-none text-4xl lg:text-5xl font-black text-[#1A2332] focus:ring-0 p-0 resize-none overflow-hidden placeholder:text-gray-300"
+                                        rows={2}
+                                    />
+                                    <textarea
+                                        value={content.excerpt}
+                                        onChange={(e) =>
+                                            setContent({ ...content, excerpt: e.target.value })
+                                        }
+                                        placeholder="Krótki wstęp, który zainteresuje czytelnika..."
+                                        className="w-full bg-transparent border-none text-xl text-[#5A6A7E] focus:ring-0 p-0 mt-4 resize-none overflow-hidden placeholder:text-gray-200 leading-relaxed font-medium"
+                                        rows={2}
+                                    />
+                                </div>
+
+                                <DndContext
+                                    sensors={sensors}
+                                    collisionDetection={closestCenter}
+                                    onDragEnd={handleDragEnd}
+                                >
+                                    <SortableContext
+                                        items={content.blocks.map((b) => b.id)}
+                                        strategy={verticalListSortingStrategy}
+                                    >
+                                        {content.blocks.map((block, index) => (
+                                            <React.Fragment key={block.id}>
+                                                {/* Add button BEFORE first block is handled by canvas start, 
+                            but we'll use a floating one BETWEEN blocks */}
+                                                <div className="relative group/insert h-2 flex items-center justify-center -my-2 opacity-0 hover:opacity-100 transition-opacity z-10">
+                                                    <div className="absolute inset-x-0 h-[1px] bg-[#1D5394]/30" />
+                                                    <button
+                                                        onClick={() => addBlock('text', index - 1)}
+                                                        className="relative bg-[#1D5394] text-white p-1 rounded-full shadow-md scale-75 hover:scale-100 transition-all"
+                                                    >
+                                                        <Plus size={14} />
+                                                    </button>
+                                                </div>
+
+                                                <SortableBlock
+                                                    id={block.id}
+                                                    type={block.type}
+                                                    onRemove={() => removeBlock(block.id)}
+                                                >
+                                                    {block.type === 'text' && (
+                                                        <textarea
+                                                            value={block.content.text}
+                                                            onChange={(e) =>
+                                                                updateBlockContent(block.id, {
+                                                                    ...block.content,
+                                                                    text: e.target.value,
+                                                                })
+                                                            }
+                                                            className="w-full border-none focus:ring-0 p-0 min-h-[100px] resize-none text-[#1A2332] leading-relaxed text-sm sm:text-base placeholder:text-gray-300"
+                                                            placeholder="Wpisz teść lub użyj '/' aby wywołać menu..."
+                                                        />
+                                                    )}
+                                                    {block.type === 'image' && (
+                                                        <ImageBlock
+                                                            block={block}
+                                                            updateBlock={(newContent) =>
+                                                                updateBlockContent(
+                                                                    block.id,
+                                                                    newContent
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
+                                                    {block.type === 'video' && (
+                                                        <VideoBlock
+                                                            block={block}
+                                                            updateBlock={(newContent) =>
+                                                                updateBlockContent(
+                                                                    block.id,
+                                                                    newContent
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
+                                                    {block.type === 'gallery' && (
+                                                        <GalleryBlock
+                                                            block={block}
+                                                            updateBlock={(newContent) =>
+                                                                updateBlockContent(
+                                                                    block.id,
+                                                                    newContent
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
+                                                    {block.type === 'poll' && (
+                                                        <PollBlock
+                                                            block={block}
+                                                            updateBlock={(newContent) =>
+                                                                updateBlockContent(
+                                                                    block.id,
+                                                                    newContent
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
+                                                    {block.type === 'cta' && (
+                                                        <CTABlock
+                                                            block={block}
+                                                            updateBlock={(newContent) =>
+                                                                updateBlockContent(
+                                                                    block.id,
+                                                                    newContent
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
+                                                    {block.type === 'embed' && (
+                                                        <EmbedBlock
+                                                            block={block}
+                                                            updateBlock={(newContent) =>
+                                                                updateBlockContent(
+                                                                    block.id,
+                                                                    newContent
+                                                                )
+                                                            }
+                                                        />
+                                                    )}
+                                                </SortableBlock>
+                                            </React.Fragment>
+                                        ))}
+                                    </SortableContext>
+                                </DndContext>
+
+                                {/* Bottom Add Block Bar */}
+                                <div className="mt-12 p-6 bg-white border border-[#E2E6EA] rounded-2xl shadow-sm">
+                                    <div className="text-center mb-6">
+                                        <span className="text-[10px] font-bold text-[#8FA0B4] uppercase tracking-[0.2em]">
+                                            Dodaj element do artykułu
+                                        </span>
+                                    </div>
+                                    <div className="grid grid-cols-4 sm:grid-cols-7 gap-3">
+                                        <button
+                                            onClick={() => addBlock('text')}
+                                            className="flex flex-col items-center gap-2 p-3 hover:bg-[#F7F9FB] rounded-xl transition-all group"
+                                        >
+                                            <div className="p-3 bg-[#EAF1FB] text-[#1D5394] rounded-xl group-hover:scale-110 transition-transform">
+                                                <Type size={20} />
+                                            </div>
+                                            <span className="text-[10px] font-bold text-[#5A6A7E]">
+                                                Tekst
+                                            </span>
+                                        </button>
+                                        <button
+                                            onClick={() => addBlock('image')}
+                                            className="flex flex-col items-center gap-2 p-3 hover:bg-[#F7F9FB] rounded-xl transition-all group"
+                                        >
+                                            <div className="p-3 bg-pink-50 text-pink-600 rounded-xl group-hover:scale-110 transition-transform">
+                                                <ImageIcon size={20} />
+                                            </div>
+                                            <span className="text-[10px] font-bold text-[#5A6A7E]">
+                                                Obraz
+                                            </span>
+                                        </button>
+                                        <button
+                                            onClick={() => addBlock('video')}
+                                            className="flex flex-col items-center gap-2 p-3 hover:bg-[#F7F9FB] rounded-xl transition-all group"
+                                        >
+                                            <div className="p-3 bg-red-50 text-red-600 rounded-xl group-hover:scale-110 transition-transform">
+                                                <Video size={20} />
+                                            </div>
+                                            <span className="text-[10px] font-bold text-[#5A6A7E]">
+                                                Wideo
+                                            </span>
+                                        </button>
+                                        <button
+                                            onClick={() => addBlock('gallery')}
+                                            className="flex flex-col items-center gap-2 p-3 hover:bg-[#F7F9FB] rounded-xl transition-all group"
+                                        >
+                                            <div className="p-3 bg-amber-50 text-amber-600 rounded-xl group-hover:scale-110 transition-transform">
+                                                <Layout size={20} />
+                                            </div>
+                                            <span className="text-[10px] font-bold text-[#5A6A7E]">
+                                                Galeria
+                                            </span>
+                                        </button>
+                                        <button
+                                            onClick={() => addBlock('poll')}
+                                            className="flex flex-col items-center gap-2 p-3 hover:bg-[#F7F9FB] rounded-xl transition-all group"
+                                        >
+                                            <div className="p-3 bg-purple-50 text-purple-600 rounded-xl group-hover:scale-110 transition-transform">
+                                                <BarChart3 size={20} />
+                                            </div>
+                                            <span className="text-[10px] font-bold text-[#5A6A7E]">
+                                                Ankieta
+                                            </span>
+                                        </button>
+                                        <button
+                                            onClick={() => addBlock('cta')}
+                                            className="flex flex-col items-center gap-2 p-3 hover:bg-[#F7F9FB] rounded-xl transition-all group"
+                                        >
+                                            <div className="p-3 bg-emerald-50 text-emerald-600 rounded-xl group-hover:scale-110 transition-transform">
+                                                <MousePointer2 size={20} />
+                                            </div>
+                                            <span className="text-[10px] font-bold text-[#5A6A7E]">
+                                                CTA
+                                            </span>
+                                        </button>
+                                        <button
+                                            onClick={() => addBlock('embed')}
+                                            className="flex flex-col items-center gap-2 p-3 hover:bg-[#F7F9FB] rounded-xl transition-all group"
+                                        >
+                                            <div className="p-3 bg-indigo-50 text-indigo-600 rounded-xl group-hover:scale-110 transition-transform">
+                                                <LinkIcon size={20} />
+                                            </div>
+                                            <span className="text-[10px] font-bold text-[#5A6A7E]">
+                                                Embed
+                                            </span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="bg-white rounded-3xl shadow-2xl overflow-hidden min-h-[80vh]">
+                                <div className="aspect-video bg-gray-100 flex items-center justify-center text-gray-300">
+                                    <ImageIcon size={64} />
+                                </div>
+                                <div className="p-8 lg:p-16 max-w-3xl mx-auto">
+                                    <h1 className="text-4xl lg:text-6xl font-black mb-8 leading-tight">
+                                        {content.title || 'Bez tytułu'}
+                                    </h1>
+                                    <p className="text-xl text-[#5A6A7E] font-medium mb-12 leading-relaxed italic border-l-4 border-[#1D5394] pl-6">
+                                        {content.excerpt || 'Brak wstępu.'}
+                                    </p>
+                                    <div className="space-y-8">
+                                        {content.blocks.map((block) => (
+                                            <div key={block.id}>
+                                                {block.type === 'text' && (
+                                                    <div className="prose prose-lg max-w-none text-[#1A2332] leading-relaxed whitespace-pre-wrap font-serif">
+                                                        {block.content.text}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+                </main>
+
+                {/* AI Sidebar - Floating */}
+                <AnimatePresence>
+                    {isAiPanelOpen && (
+                        <motion.aside
+                            initial={{ x: '100%' }}
+                            animate={{ x: 0 }}
+                            exit={{ x: '100%' }}
+                            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+                            className="absolute right-0 top-0 bottom-0 w-96 bg-white border-l border-[#E2E6EA] shadow-2xl z-30 flex flex-col"
+                        >
+                            <div className="p-6 border-b border-[#E2E6EA] flex justify-between items-center bg-[#F7F9FB]">
+                                <div className="flex items-center gap-2">
+                                    <Sparkles size={20} className="text-[#1D5394]" />
+                                    <h3 className="font-bold text-[#1A2332]">Asystent Gemini</h3>
+                                </div>
+                                <button
+                                    onClick={() => setIsAiPanelOpen(false)}
+                                    className="p-2 hover:bg-white rounded-xl transition-colors"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
+
+                            <div className="flex-1 p-6 overflow-y-auto space-y-4">
+                                {aiHistory.length === 0 && (
+                                    <div className="p-4 bg-[#EAF1FB] rounded-2xl border border-[#DDE9F8]">
+                                        <p className="text-sm text-[#1D5394] leading-relaxed font-medium">
+                                            Witaj! Mogę pomóc Ci napisać artykuł, wygenerować obrazy
+                                            lub zoptymalizować treść pod SEO. O czym piszemy
+                                            dzisiaj?
+                                        </p>
+                                    </div>
+                                )}
+
+                                {aiHistory.map((msg, i) => (
+                                    <div
+                                        key={i}
+                                        className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                                    >
+                                        <div
+                                            className={`max-w-[85%] p-3 rounded-2xl text-sm ${msg.role === 'user' ? 'bg-[#1D5394] text-white' : 'bg-gray-100 text-[#1A2332]'}`}
+                                        >
+                                            {msg.content}
+                                        </div>
+                                    </div>
+                                ))}
+
+                                {isAiLoading && (
+                                    <div className="flex justify-start">
+                                        <div className="bg-gray-100 p-3 rounded-2xl flex items-center gap-2">
+                                            <Loader2
+                                                size={14}
+                                                className="animate-spin text-[#1D5394]"
+                                            />
+                                            <span className="text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                                Gemini myśli...
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="p-6 border-t border-[#E2E6EA] bg-white">
+                                <div className="relative">
+                                    <input
+                                        type="text"
+                                        value={aiMessage}
+                                        onChange={(e) => setAiMessage(e.target.value)}
+                                        onKeyDown={(e) =>
+                                            e.key === 'Enter' && handleSendAiMessage()
+                                        }
+                                        placeholder="Zapytaj AI..."
+                                        disabled={isAiLoading}
+                                        className="w-full pl-4 pr-12 py-3 bg-[#F7F9FB] border border-[#E2E6EA] rounded-2xl text-sm focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all disabled:opacity-50"
+                                    />
+                                    <button
+                                        onClick={handleSendAiMessage}
+                                        disabled={isAiLoading}
+                                        className="absolute right-2 top-1.5 p-1.5 bg-[#1D5394] text-white rounded-xl hover:bg-[#174680] transition-colors disabled:opacity-50"
+                                    >
+                                        <ChevronRight size={18} />
+                                    </button>
+                                </div>
+                            </div>
+                        </motion.aside>
+                    )}
+                </AnimatePresence>
+            </div>
+
+            {/* Mobile Nav Overlay */}
+            <div className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#1A2332]/90 backdrop-blur-md px-6 py-3 rounded-2xl flex items-center gap-6 shadow-2xl z-50 text-white border border-white/10">
+                <button
+                    onClick={() => setDevice('desktop')}
+                    className={`p-2 rounded-xl transition-colors ${device === 'desktop' ? 'bg-[#1D5394] text-white' : 'text-gray-400'}`}
+                >
+                    <Monitor size={20} />
+                </button>
+                <button
+                    onClick={() => setDevice('mobile')}
+                    className={`p-2 rounded-xl transition-colors ${device === 'mobile' ? 'bg-[#1D5394] text-white' : 'text-gray-400'}`}
+                >
+                    <Smartphone size={20} />
+                </button>
+                <div className="h-6 w-[1px] bg-white/20 mx-2" />
+                <button className="p-2 bg-[#1D5394] rounded-xl">
+                    <Save size={20} />
+                </button>
+            </div>
+        </div>
+    );
+}

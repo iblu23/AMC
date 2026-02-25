@@ -138,14 +138,15 @@ export async function POST(
             try {
                 const insertWithExtendedMetadata = await query(
                     `INSERT INTO gallery_section_photos (
-                        section_key, url, thumbnail_url, alt_text, order_index,
+                        section_key, filename, url, thumbnail_url, alt_text, order_index,
                         original_name, original_url, webp_url, avif_url, storage_folder,
                         size, mime_type, width, height
                     )
-                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+                     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
                      RETURNING *`,
                     [
                         sectionKey,
+                        processed.filename,
                         processed.webpUrl,
                         processed.avifUrl,
                         altText,
@@ -179,10 +180,10 @@ export async function POST(
 
                 try {
                     const insertWithThumbnail = await query(
-                        `INSERT INTO gallery_section_photos (section_key, url, thumbnail_url, alt_text, order_index)
-                         VALUES ($1, $2, $3, $4, $5)
+                        `INSERT INTO gallery_section_photos (section_key, filename, url, thumbnail_url, alt_text, order_index)
+                         VALUES ($1, $2, $3, $4, $5, $6)
                          RETURNING *`,
-                        [sectionKey, processed.webpUrl, processed.avifUrl, altText, nextOrder]
+                        [sectionKey, processed.filename, processed.webpUrl, processed.avifUrl, altText, nextOrder]
                     );
                     rows = insertWithThumbnail.rows;
                 } catch (thumbnailInsertError) {
@@ -191,10 +192,10 @@ export async function POST(
                     }
 
                     const insertWithoutThumbnail = await query(
-                        `INSERT INTO gallery_section_photos (section_key, url, alt_text, order_index)
-                         VALUES ($1, $2, $3, $4)
+                        `INSERT INTO gallery_section_photos (section_key, filename, url, alt_text, order_index)
+                         VALUES ($1, $2, $3, $4, $5)
                          RETURNING *`,
-                        [sectionKey, processed.webpUrl, altText, nextOrder]
+                        [sectionKey, processed.filename, processed.webpUrl, altText, nextOrder]
                     );
                     rows = insertWithoutThumbnail.rows;
                 }

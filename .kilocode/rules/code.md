@@ -23,11 +23,11 @@ Make careful, minimal, production-safe changes only.
 ## Stack (DO NOT CHANGE)
 
 - Next.js 15 App Router + TypeScript (strict) + TailwindCSS
-- React 18.x
+- React 19.x
 - State: @tanstack/react-query, zustand, Context
 - 3D: three + @react-three/fiber + drei
-- Backend: Next route handlers (App Router) + Express (raw SQL only)
-- Database: PostgreSQL via Neon + pg (SQL only, no ORM, no Prisma)
+- Backend: Next route handlers (App Router) + `src/server` controllers/services/repositories
+- Database: PostgreSQL via Neon + pg + Drizzle ORM (`src/db/schema.ts`, `src/db/drizzle.ts`)
 - i18n: next-intl (locales: pl, en, de)
 
 ---
@@ -68,12 +68,12 @@ Always:
 
 ## Database
 
-Source of truth: `server/config/database.js`
+Source of truth: `src/db/schema.ts` + `drizzle.config.ts`
 
 - Write idempotent SQL
 - Use guarded ALTERs
 - Backward compatible migrations only
-- Never use Prisma or ORM abstractions
+- Never use Prisma or additional ORM layers
 
 ---
 
@@ -143,7 +143,8 @@ If any fail → fix before returning.
 - `src/app/[locale]/layout.tsx`
 - `src/app/providers/index.tsx`
 - `middleware.ts`
-- `next.config.js`
+- `next.config.ts`
 - `lib/logger.ts`
 - `lib/withErrorHandling.ts`
-- `server/config/database.js`
+- `src/db/drizzle.ts`
+- `src/db/schema.ts`

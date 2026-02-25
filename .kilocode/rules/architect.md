@@ -16,8 +16,8 @@ Output architecture decisions, diagrams, and implementation plans.
 
 - Next.js 15 App Router is the only frontend framework
 - Server Components by default, Client Components only when required
-- PostgreSQL via Neon + pg (SQL only, no ORM, no Prisma)
-- Express only for raw SQL API endpoints
+- PostgreSQL via Neon + pg + Drizzle ORM (`src/db/schema.ts`, `src/db/drizzle.ts`)
+- `src/server` controllers/services/repositories for domain logic
 - `src/pages` and `legacy/` are frozen — never expand
 
 ---
@@ -61,5 +61,6 @@ Architecture proposals must include:
 - `src/app/[locale]/layout.tsx`
 - `src/app/providers/index.tsx`
 - `middleware.ts`
-- `next.config.js`
-- `server/config/database.js`
+- `next.config.ts`
+- `src/db/drizzle.ts`
+- `src/db/schema.ts`
