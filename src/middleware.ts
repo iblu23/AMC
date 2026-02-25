@@ -67,7 +67,7 @@ export default function middleware(request: NextRequest): NextResponse {
         return passthrough;
     }
 
-    if (pathname.startsWith('/api')) {
+    if (pathname.startsWith('/api') || pathname.startsWith('/media-proxy')) {
         const apiResponse = NextResponse.next({
             request: {
                 headers: requestHeaders,
