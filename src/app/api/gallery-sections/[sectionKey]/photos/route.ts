@@ -106,20 +106,19 @@ export async function POST(
             const processed = await processUploadedImage(file);
             const { rows } = await query(
                 `INSERT INTO gallery_section_photos (
-                    section_key, filename, url, thumbnail_url, alt_text, order_index,
-                    original_name, original_url, webp_url, avif_url, storage_folder,
+                    section_key, filename, original_name, url, alt_text, order_index,
+                    original_url, webp_url, avif_url, storage_folder,
                     size, mime_type, width, height
                 )
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
                  RETURNING *`,
                 [
                     sectionKey,
                     processed.filename,
+                    file.name,
                     processed.webpUrl,
-                    processed.avifUrl,
                     altText,
                     nextOrder,
-                    file.name,
                     processed.originalUrl,
                     processed.webpUrl,
                     processed.avifUrl,
