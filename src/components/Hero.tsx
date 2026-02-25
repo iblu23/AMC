@@ -312,13 +312,6 @@ const Hero = memo(() => {
                     <div
                         data-bp="hero-team-carousel"
                         className="relative z-30 w-full"
-                        style={{
-                            marginLeft: '-1.25rem',
-                            marginRight: '-1.25rem',
-                            marginTop: '-0.625rem',
-                            marginBottom: '-0.625rem',
-                            width: 'calc(100% + 2.5rem)',
-                        }}
                     >
                         <TeamPhotosCarousel />
                     </div>
