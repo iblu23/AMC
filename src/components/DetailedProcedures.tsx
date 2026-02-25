@@ -38,7 +38,6 @@ const DetailedProcedures = memo(() => {
     const { t, i18n } = useTranslation();
     const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
-    const [dbCategories, setDbCategories] = useState<DbProcedureCategory[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -80,8 +79,6 @@ const DetailedProcedures = memo(() => {
 
             const procedures = proceduresRes.data || [];
             const dbCats = dbCategoriesRes.data || [];
-
-            setDbCategories(dbCats);
 
             if (procedures.length > 0) {
                 const formattedCategories = formatProceduresToCategories(procedures, dbCats);
