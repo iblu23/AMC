@@ -75,6 +75,27 @@ function getBearerToken(request: NextRequest): string | null {
     return token;
 }
 
+function getCookieToken(request: NextRequest): string | null {
+    const cookieHeader = request.headers.get('cookie') ?? '';
+    const cookies = cookieHeader
+        .split(';')
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+    for (const cookie of cookies) {
+        const [name, ...valueParts] = cookie.split('=');
+        if (name === 'admin_token') {
+            return decodeURIComponent(valueParts.join('='));
+        }
+    }
+
+    return null;
+}
+
+function getAuthToken(request: NextRequest): string | null {
+    return getBearerToken(request) ?? getCookieToken(request);
+}
+
 function parseNumber(value: string | number | null | undefined): number {
     if (typeof value === 'number') return value;
     if (typeof value === 'string') return Number.parseFloat(value) || 0;
@@ -85,7 +106,7 @@ export async function GET(request: NextRequest) {
     const jwtSecret = getJwtSecret();
     if (!jwtSecret) return error('Server configuration error: JWT_SECRET not set', 500);
 
-    const token = getBearerToken(request);
+    const token = getAuthToken(request);
     if (!token) return error('No token provided', 401);
 
     try {

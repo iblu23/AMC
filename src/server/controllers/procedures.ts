@@ -233,8 +233,8 @@ export async function removeProcedureCategory(request: NextRequest, category: st
 
         const subcategory = request.nextUrl.searchParams.get('subcategory');
         const deletedCount = await removeProcedureCategoryInService(
-            decodeURIComponent(category),
-            subcategory ? decodeURIComponent(subcategory) : undefined
+            category,
+            subcategory ?? undefined
         );
         return NextResponse.json({
             success: true,
