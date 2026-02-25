@@ -130,6 +130,7 @@ export async function createProcedureStepInService(input: {
     title?: string | null;
     instructions?: string | null;
     orderIndex?: number;
+    imageId?: number | null;
 }) {
     const procedure = await findProcedureById(input.procedureId);
     if (!procedure) {
@@ -144,6 +145,7 @@ export async function createProcedureStepInService(input: {
         orderIndex: resolvedOrder,
         title: input.title ?? null,
         instructions: input.instructions ?? null,
+        imageId: input.imageId ?? null,
     });
 
     if (stepId == null) {
@@ -160,6 +162,7 @@ export async function updateProcedureStepInService(input: {
     instructions?: string | null;
     orderIndex?: number;
     removeImage?: boolean;
+    imageId?: number | null;
 }) {
     const existing = (await findProcedureStepById(input.stepId, input.procedureId)) as
         | (Record<string, unknown> & { image_id?: number | null })
@@ -176,7 +179,19 @@ export async function updateProcedureStepInService(input: {
             : ((existing.instructions as string | null) ?? null);
     const nextOrder =
         input.orderIndex !== undefined ? input.orderIndex : Number(existing.order_index);
-    const nextImageId = input.removeImage ? null : (existing.image_id ?? null);
+
+    // Determine the next imageId:
+    // - If imageId is explicitly provided (not undefined), use it
+    // - If removeImage is true, set to null
+    // - Otherwise keep the existing imageId
+    let nextImageId: number | null;
+    if (input.imageId !== undefined) {
+        nextImageId = input.imageId;
+    } else if (input.removeImage) {
+        nextImageId = null;
+    } else {
+        nextImageId = existing.image_id ?? null;
+    }
 
     await updateProcedureStep({
         stepId: input.stepId,

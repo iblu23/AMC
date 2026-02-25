@@ -337,11 +337,18 @@ export async function insertProcedureStep(input: {
     orderIndex: number;
     title: string | null;
     instructions: string | null;
+    imageId?: number | null;
 }) {
     const { rows } = await query<{ id: number }>(
-        `INSERT INTO procedure_steps (procedure_id, order_index, title, instructions)
-         VALUES ($1, $2, $3, $4) RETURNING id`,
-        [input.procedureId, input.orderIndex, input.title, input.instructions]
+        `INSERT INTO procedure_steps (procedure_id, order_index, title, instructions, image_id)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+        [
+            input.procedureId,
+            input.orderIndex,
+            input.title,
+            input.instructions,
+            input.imageId ?? null,
+        ]
     );
     return rows[0]?.id ?? null;
 }

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { requireServicesManage } from '@/app/api/procedures/auth';
 import { verifyTokenFromRequest } from '@/server/services/authService';
+import { processUploadedImage } from '@/server/services/imageUploadProcessing';
+import { query } from '@/db/drizzle';
 import {
     assignProcedureStaffInService,
     bulkDeleteProceduresInService,
@@ -59,6 +61,61 @@ function parseFormValue(value: FormDataEntryValue | null): string | undefined {
 function parseNumericId(value: string): number | null {
     const parsed = Number.parseInt(value, 10);
     return Number.isNaN(parsed) ? null : parsed;
+}
+
+async function uploadStepImage(uploadedFile: File): Promise<number> {
+    const processed = await processUploadedImage(uploadedFile);
+    const category = 'procedure-step';
+
+    // Try with extended metadata first, fallback to legacy schema
+    let rows: Record<string, unknown>[] = [];
+    try {
+        const result = await query(
+            `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height, original_name, original_url, webp_url, avif_url, storage_folder)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+             RETURNING id`,
+            [
+                processed.filename,
+                processed.webpUrl,
+                null,
+                category,
+                processed.size,
+                processed.mimeType,
+                processed.width,
+                processed.height,
+                uploadedFile.name,
+                processed.originalUrl,
+                processed.webpUrl,
+                processed.avifUrl,
+                processed.storageFolder,
+            ]
+        );
+        rows = result.rows;
+    } catch {
+        // Fallback for legacy schema
+        const result = await query(
+            `INSERT INTO images (filename, url, alt_text, category, size, mime_type, width, height)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+             RETURNING id`,
+            [
+                processed.filename,
+                processed.webpUrl,
+                null,
+                category,
+                processed.size,
+                processed.mimeType,
+                processed.width,
+                processed.height,
+            ]
+        );
+        rows = result.rows;
+    }
+
+    if (!rows[0]?.id) {
+        throw new ProceduresDomainError('Failed to save step image', 500);
+    }
+
+    return rows[0].id as number;
 }
 
 function parseJsonNumberArray(input: string): number[] {
@@ -399,16 +456,21 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
         }
 
         const contentType = request.headers.get('content-type') ?? '';
-        let input: { title?: string | null; instructions?: string | null; order_index?: number };
+        let input: {
+            title?: string | null;
+            instructions?: string | null;
+            order_index?: number;
+            imageId?: number | null;
+        };
 
         if (contentType.includes('multipart/form-data')) {
             const form = await request.formData();
             const uploadedImage = form.get('image');
+            let imageId: number | null = null;
+
             if (uploadedImage instanceof File && uploadedImage.size > 0) {
-                return NextResponse.json(
-                    { success: false, error: 'Direct step image upload not migrated yet.' },
-                    { status: 501 }
-                );
+                // Upload the image and get the image ID
+                imageId = await uploadStepImage(uploadedImage);
             }
 
             input = {
@@ -417,9 +479,15 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
                 order_index: parseFormValue(form.get('order_index'))
                     ? Number.parseInt(String(form.get('order_index')), 10)
                     : undefined,
+                imageId,
             };
         } else {
-            input = procedureStepSchema.parse(await request.json());
+            const parsed = procedureStepSchema.parse(await request.json());
+            input = {
+                title: parsed.title,
+                instructions: parsed.instructions,
+                order_index: parsed.order_index,
+            };
         }
 
         const createdStep = await createProcedureStepInService({
@@ -427,6 +495,7 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
             title: input.title ?? null,
             instructions: input.instructions ?? null,
             orderIndex: input.order_index,
+            imageId: input.imageId ?? null,
         });
 
         return NextResponse.json({ success: true, data: createdStep }, { status: 201 });
@@ -452,16 +521,17 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
             instructions?: string | null;
             order_index?: number;
             remove_image?: unknown;
+            imageId?: number | null;
         };
 
         if (contentType.includes('multipart/form-data')) {
             const form = await request.formData();
             const uploadedImage = form.get('image');
+            let imageId: number | null | undefined = undefined;
+
             if (uploadedImage instanceof File && uploadedImage.size > 0) {
-                return NextResponse.json(
-                    { success: false, error: 'Direct step image upload not migrated yet.' },
-                    { status: 501 }
-                );
+                // Upload the image and get the image ID
+                imageId = await uploadStepImage(uploadedImage);
             }
 
             input = {
@@ -471,6 +541,7 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
                     ? Number.parseInt(String(form.get('order_index')), 10)
                     : undefined,
                 remove_image: parseFormValue(form.get('remove_image')),
+                imageId,
             };
         } else {
             input = procedureStepUpdateSchema.parse(await request.json());
@@ -486,6 +557,7 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
                     : undefined,
             orderIndex: input.order_index,
             removeImage: input.remove_image === 'true' || input.remove_image === true,
+            imageId: input.imageId,
         });
 
         return NextResponse.json({ success: true, data: result });
