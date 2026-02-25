@@ -153,17 +153,11 @@ const Services = memo(() => {
     // Split services into 3 columns, each offset so different procedures are visible at the same time
     const columns = useMemo(() => {
         if (services.length === 0) return [[], [], []];
-        const len = services.length;
-        const repeats = 4; // enough items per column to scroll through
-        const buildColumn = (offset: number) => {
-            const col: ServiceItem[] = [];
-            for (let i = 0; i < len * repeats; i++) {
-                col.push(services[(i + offset) % len]);
-            }
-            return col;
-        };
-        // Offset each column by 2 so adjacent columns show different procedures
-        return [buildColumn(0), buildColumn(2), buildColumn(4)];
+        const cols: ServiceItem[][] = [[], [], []];
+        services.forEach((service, i) => {
+            cols[i % 3].push(service);
+        });
+        return cols;
     }, [services]);
 
     const getOffsets = useCallback((progress: number, overflows: number[]) => {
