@@ -400,9 +400,15 @@ export default function ProceduresManager() {
         {} as Record<string, Record<string, Procedure[]>>
     );
 
-    const uniqueCategories = [
-        ...new Set(procedures.map((p) => p.category).filter(Boolean)),
-    ] as string[];
+    const managedCategoryNames = managedCategories.map((c) => c.name);
+    const uniqueCategories = Array.from(
+        new Set(
+            [
+                ...procedures.map((p) => p.category || '').filter(Boolean),
+                ...managedCategoryNames,
+            ].filter(Boolean)
+        )
+    );
 
     if (loading) {
         return (
