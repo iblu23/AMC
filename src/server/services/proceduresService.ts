@@ -95,9 +95,6 @@ export async function reorderProceduresInService(
 
 export async function removeProcedureCategoryInService(category: string, subcategory?: string) {
     const count = await countProceduresInCategory(category, subcategory);
-    if (count === 0) {
-        throw new ProceduresDomainError('No procedures found in this category', 404);
-    }
 
     await deleteProceduresInCategory(category, subcategory);
     return count;
