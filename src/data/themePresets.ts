@@ -9,18 +9,18 @@ const baseStateful: ThemeConfig['stateful'] = {
 // Default 3D premium background (warm AMC palette)
 // Default 3D premium background (warm AMC palette matching Hero bottom)
 const basePremiumBg: ThemeConfig['premiumBackground'] = {
-    // Light beige — wave peaks (whiteness reduced 25%)
-    colorLight: { h: 40, s: 22, l: 93 },
+    // Light beige — wave peaks
+    colorLight: { h: 40, s: 22, l: 96 },
     // Warm beige — wave body (visible)
-    colorMid: { h: 35, s: 28, l: 82 },
+    colorMid: { h: 35, s: 28, l: 88 },
     // Soft taupe — wave troughs (visible)
-    colorDark: { h: 38, s: 25, l: 70 },
+    colorDark: { h: 38, s: 25, l: 78 },
     // Golden accent
-    colorWarm: { h: 35, s: 40, l: 68 },
+    colorWarm: { h: 35, s: 40, l: 72 },
     fallbackGradient: {
-        from: { h: 35, s: 25, l: 85 },
-        via: { h: 40, s: 22, l: 88 },
-        to: { h: 40, s: 28, l: 90 },
+        from: { h: 35, s: 25, l: 90 },
+        via: { h: 40, s: 22, l: 92 },
+        to: { h: 40, s: 28, l: 94 },
     },
     opacity: 0.7,
 };
@@ -641,14 +641,14 @@ const royalWellnessPreset: ThemeConfig = {
         spread: 8,
     },
     premiumBackground: {
-        colorLight: { h: 38, s: 20, l: 93 }, // Light champagne (whiteness reduced 25%)
-        colorMid: { h: 300, s: 22, l: 80 },  // Soft purple (wave body)
-        colorDark: { h: 35, s: 30, l: 70 },  // Warm beige (wave troughs)
-        colorWarm: { h: 40, s: 35, l: 68 },  // Gold accent
+        colorLight: { h: 38, s: 20, l: 96 }, // Light champagne
+        colorMid: { h: 300, s: 22, l: 85 }, // Soft purple (wave body)
+        colorDark: { h: 35, s: 30, l: 78 }, // Warm beige (wave troughs)
+        colorWarm: { h: 40, s: 35, l: 75 }, // Gold accent
         fallbackGradient: {
-            from: { h: 285, s: 20, l: 82 },
-            via: { h: 35, s: 22, l: 85 },
-            to: { h: 38, s: 25, l: 88 },
+            from: { h: 285, s: 20, l: 88 },
+            via: { h: 35, s: 22, l: 90 },
+            to: { h: 38, s: 25, l: 92 },
         },
         opacity: 0.8,
     },
@@ -783,14 +783,14 @@ const clinicalCalmPreset: ThemeConfig = {
         focus: { ringColor: { h: 270, s: 30, l: 65 }, ringWidth: 2, ringOffset: 2 },
     },
     premiumBackground: {
-        colorLight: { h: 40, s: 15, l: 93 },
-        colorMid: { h: 270, s: 20, l: 82 },  // Soft lavender (wave body)
-        colorDark: { h: 35, s: 28, l: 74 },  // Warm beige (wave troughs)
-        colorWarm: { h: 270, s: 25, l: 72 }, // Lavender accent
+        colorLight: { h: 40, s: 15, l: 96 },
+        colorMid: { h: 270, s: 20, l: 88 }, // Soft lavender (wave body)
+        colorDark: { h: 35, s: 28, l: 82 }, // Warm beige (wave troughs)
+        colorWarm: { h: 270, s: 25, l: 78 }, // Lavender accent
         fallbackGradient: {
-            from: { h: 265, s: 18, l: 85 },
-            via: { h: 40, s: 18, l: 88 },
-            to: { h: 0, s: 0, l: 93 },
+            from: { h: 265, s: 18, l: 90 },
+            via: { h: 40, s: 18, l: 92 },
+            to: { h: 0, s: 0, l: 98 },
         },
         opacity: 0.6,
     },
