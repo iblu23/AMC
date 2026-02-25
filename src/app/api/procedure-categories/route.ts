@@ -110,6 +110,34 @@ async function parseCreatePayload(
     };
 }
 
+type CategoryRow = {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    icon_url: string | null;
+    image_url: string | null;
+    order_index: number;
+    is_active: number;
+    created_at: Date;
+    updated_at: Date;
+};
+
+function transformCategoryRow(row: CategoryRow): Record<string, unknown> {
+    return {
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        description: row.description,
+        icon_url: row.icon_url,
+        background_image_url: row.image_url, // Map image_url to background_image_url for frontend
+        order_index: row.order_index,
+        is_active: row.is_active === 1,
+        created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+        updated_at: row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at,
+    };
+}
+
 export async function GET(request: NextRequest) {
     try {
         const activeOnlyParam =
@@ -123,8 +151,9 @@ export async function GET(request: NextRequest) {
         }
         sql += ' ORDER BY order_index ASC, name ASC';
 
-        const { rows } = await query(sql);
-        return success(rows);
+        const { rows } = await query<CategoryRow>(sql);
+        const transformed = rows.map(transformCategoryRow);
+        return success(transformed);
     } catch (e) {
         log.error('Error fetching procedure categories', {
             route: '/api/procedure-categories',

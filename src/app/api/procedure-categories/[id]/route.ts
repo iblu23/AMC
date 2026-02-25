@@ -7,6 +7,34 @@ export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
+type CategoryRow = {
+    id: number;
+    name: string;
+    slug: string;
+    description: string | null;
+    icon_url: string | null;
+    image_url: string | null;
+    order_index: number;
+    is_active: number;
+    created_at: Date;
+    updated_at: Date;
+};
+
+function transformCategoryRow(row: CategoryRow): Record<string, unknown> {
+    return {
+        id: row.id,
+        name: row.name,
+        slug: row.slug,
+        description: row.description,
+        icon_url: row.icon_url,
+        background_image_url: row.image_url, // Map image_url to background_image_url for frontend
+        order_index: row.order_index,
+        is_active: row.is_active === 1,
+        created_at: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
+        updated_at: row.updated_at instanceof Date ? row.updated_at.toISOString() : row.updated_at,
+    };
+}
+
 function parseId(input: string): number {
     const parsed = Number.parseInt(input, 10);
     return Number.isNaN(parsed) ? -1 : parsed;
@@ -36,14 +64,15 @@ export async function GET(_request: NextRequest, { params }: { params: Promise<{
         const { id } = await params;
         const categoryId = parseId(id);
 
-        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
-            categoryId,
-        ]);
+        const { rows } = await query<CategoryRow>(
+            'SELECT * FROM procedure_categories WHERE id = $1',
+            [categoryId]
+        );
         if (!rows[0]) {
             return error('Category not found', 404);
         }
 
-        return success(rows[0]);
+        return success(transformCategoryRow(rows[0]));
     } catch (e) {
         log.error('Error fetching procedure category', {
             error: e,
@@ -110,10 +139,11 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
             [name, description, orderIndex, isActive ? 1 : 0, categoryId]
         );
 
-        const { rows } = await query('SELECT * FROM procedure_categories WHERE id = $1', [
-            categoryId,
-        ]);
-        return success(rows[0]);
+        const { rows } = await query<CategoryRow>(
+            'SELECT * FROM procedure_categories WHERE id = $1',
+            [categoryId]
+        );
+        return success(transformCategoryRow(rows[0]));
     } catch (e) {
         log.error('Error updating procedure category', {
             error: e,
