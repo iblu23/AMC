@@ -10,7 +10,7 @@ const baseStateful: ThemeConfig['stateful'] = {
 // Default 3D premium background (warm AMC palette matching Hero bottom)
 const basePremiumBg: ThemeConfig['premiumBackground'] = {
     // Light beige — wave peaks
-    colorLight: { h: 40, s: 22, l: 96 },
+    colorLight: { h: 40, s: 22, l: 95 },
     // Warm beige — wave body (visible)
     colorMid: { h: 35, s: 28, l: 88 },
     // Soft taupe — wave troughs (visible)
@@ -18,9 +18,9 @@ const basePremiumBg: ThemeConfig['premiumBackground'] = {
     // Golden accent
     colorWarm: { h: 35, s: 40, l: 72 },
     fallbackGradient: {
-        from: { h: 35, s: 25, l: 90 },
-        via: { h: 40, s: 22, l: 92 },
-        to: { h: 40, s: 28, l: 94 },
+        from: { h: 35, s: 25, l: 88 },
+        via: { h: 40, s: 22, l: 90 },
+        to: { h: 40, s: 28, l: 92 },
     },
     opacity: 0.7,
 };
@@ -42,7 +42,7 @@ const lightPreset: ThemeConfig = {
         warmForeground: { h: 0, s: 0, l: 100 },
         muted: { h: 30, s: 10, l: 85 },
         mutedForeground: { h: 0, s: 0, l: 0 },
-        background: { h: 30, s: 12, l: 98, a: 0 },
+        background: { h: 30, s: 12, l: 97, a: 0 },
         foreground: { h: 0, s: 0, l: 0 },
         border: { h: 30, s: 18, l: 75 },
         card: { h: 0, s: 0, l: 100, a: 0.5 },
@@ -59,7 +59,7 @@ const lightPreset: ThemeConfig = {
         infoForeground: { h: 0, s: 0, l: 100 },
     },
     surfaces: {
-        baseLayer: { color: { h: 30, s: 12, l: 98 }, opacity: 1 },
+        baseLayer: { color: { h: 30, s: 12, l: 97 }, opacity: 1 },
         elevatedPanel: { color: { h: 0, s: 0, l: 100 }, opacity: 0.8, blur: 12, elevation: 2 },
         glassmorphism: {
             color: { h: 0, s: 0, l: 100 },
@@ -74,8 +74,8 @@ const lightPreset: ThemeConfig = {
         linearGradient: {
             angle: 135,
             stops: [
-                { color: { h: 30, s: 12, l: 96 }, position: 0 },
-                { color: { h: 25, s: 10, l: 98 }, position: 50 },
+                { color: { h: 30, s: 12, l: 95 }, position: 0 },
+                { color: { h: 25, s: 10, l: 97 }, position: 50 },
                 { color: { h: 0, s: 0, l: 100 }, position: 100 },
             ],
         },
@@ -547,7 +547,7 @@ const royalWellnessPreset: ThemeConfig = {
         warmForeground: { h: 280, s: 40, l: 15 },
         muted: { h: 38, s: 15, l: 88 },
         mutedForeground: { h: 280, s: 20, l: 30 },
-        background: { h: 280, s: 12, l: 97, a: 0 }, // Light Purple (from primary hue)
+        background: { h: 280, s: 12, l: 95, a: 0 }, // Light Purple (from primary hue)
         foreground: { h: 280, s: 40, l: 15 }, // Darkest Plum text (#422057)
         border: { h: 40, s: 35, l: 72 }, // Gold-tinted border
         card: { h: 0, s: 0, l: 100, a: 0.6 },
@@ -564,7 +564,7 @@ const royalWellnessPreset: ThemeConfig = {
         infoForeground: { h: 0, s: 0, l: 100 },
     },
     surfaces: {
-        baseLayer: { color: { h: 38, s: 18, l: 97 }, opacity: 1 },
+        baseLayer: { color: { h: 38, s: 18, l: 96 }, opacity: 1 },
         elevatedPanel: { color: { h: 0, s: 0, l: 100 }, opacity: 0.75, blur: 16, elevation: 2 },
         glassmorphism: {
             color: { h: 40, s: 20, l: 95 },
@@ -579,9 +579,9 @@ const royalWellnessPreset: ThemeConfig = {
         linearGradient: {
             angle: 145,
             stops: [
-                { color: { h: 38, s: 18, l: 96 }, position: 0 },
-                { color: { h: 35, s: 14, l: 97 }, position: 45 },
-                { color: { h: 40, s: 12, l: 99 }, position: 100 },
+                { color: { h: 38, s: 18, l: 95 }, position: 0 },
+                { color: { h: 35, s: 14, l: 96 }, position: 45 },
+                { color: { h: 40, s: 12, l: 98 }, position: 100 },
             ],
         },
     },
@@ -641,14 +641,14 @@ const royalWellnessPreset: ThemeConfig = {
         spread: 8,
     },
     premiumBackground: {
-        colorLight: { h: 38, s: 20, l: 96 }, // Light champagne
+        colorLight: { h: 38, s: 20, l: 95 }, // Light champagne
         colorMid: { h: 300, s: 22, l: 85 },  // Soft purple (wave body)
         colorDark: { h: 35, s: 30, l: 78 },  // Warm beige (wave troughs)
         colorWarm: { h: 40, s: 35, l: 75 },  // Gold accent
         fallbackGradient: {
-            from: { h: 285, s: 20, l: 88 },
-            via: { h: 35, s: 22, l: 90 },
-            to: { h: 38, s: 25, l: 92 },
+            from: { h: 285, s: 20, l: 86 },
+            via: { h: 35, s: 22, l: 88 },
+            to: { h: 38, s: 25, l: 90 },
         },
         opacity: 0.8,
     },
@@ -698,7 +698,7 @@ const clinicalCalmPreset: ThemeConfig = {
         warmForeground: { h: 270, s: 30, l: 20 },
         muted: { h: 40, s: 12, l: 90 },
         mutedForeground: { h: 270, s: 15, l: 40 },
-        background: { h: 40, s: 15, l: 98, a: 0 }, // Pale parchment base
+        background: { h: 40, s: 15, l: 97, a: 0 }, // Pale parchment base
         foreground: { h: 270, s: 15, l: 18 },
         border: { h: 270, s: 15, l: 85 },
         card: { h: 0, s: 0, l: 100, a: 0.7 },
@@ -715,7 +715,7 @@ const clinicalCalmPreset: ThemeConfig = {
         infoForeground: { h: 0, s: 0, l: 100 },
     },
     surfaces: {
-        baseLayer: { color: { h: 40, s: 15, l: 98 }, opacity: 1 },
+        baseLayer: { color: { h: 40, s: 15, l: 97 }, opacity: 1 },
         elevatedPanel: { color: { h: 0, s: 0, l: 100 }, opacity: 0.85, blur: 10, elevation: 1 },
         glassmorphism: {
             color: { h: 0, s: 0, l: 100 },
@@ -783,14 +783,14 @@ const clinicalCalmPreset: ThemeConfig = {
         focus: { ringColor: { h: 270, s: 30, l: 65 }, ringWidth: 2, ringOffset: 2 },
     },
     premiumBackground: {
-        colorLight: { h: 40, s: 15, l: 96 },
+        colorLight: { h: 40, s: 15, l: 95 },
         colorMid: { h: 270, s: 20, l: 88 },  // Soft lavender (wave body)
         colorDark: { h: 35, s: 28, l: 82 },  // Warm beige (wave troughs)
         colorWarm: { h: 270, s: 25, l: 78 }, // Lavender accent
         fallbackGradient: {
-            from: { h: 265, s: 18, l: 90 },
-            via: { h: 40, s: 18, l: 92 },
-            to: { h: 0, s: 0, l: 98 },
+            from: { h: 265, s: 18, l: 88 },
+            via: { h: 40, s: 18, l: 90 },
+            to: { h: 0, s: 0, l: 96 },
         },
         opacity: 0.6,
     },

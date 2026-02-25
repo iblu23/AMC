@@ -99,7 +99,7 @@ const WAVE_FRAGMENT = `
     color = mix(color, uColorLight, highlight);
 
     // Add a subtle warm white overlay — keep low so purple/beige waves stay visible
-    color = mix(color, vec3(1.0, 0.99, 0.97), 0.18);
+    color = mix(color, vec3(1.0, 0.99, 0.97), 0.14);
 
     float edgeFade = smoothstep(0.0, 0.15, uv.x) * smoothstep(1.0, 0.85, uv.x);
     edgeFade *= smoothstep(0.0, 0.15, uv.y) * smoothstep(1.0, 0.85, uv.y);
