@@ -234,19 +234,19 @@ const Services = memo(() => {
                         <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
                             <Link
                                 href="/cennik"
-                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center justify-center gap-2"
                             >
                                 {t('services.section.priceListButton')}
                             </Link>
                             <Link
                                 href="/galeria"
-                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center justify-center gap-2"
                             >
                                 {t('services.section.galleryButton')}
                             </Link>
                             <Link
                                 href="/zabiegi"
-                                className="btn-premium inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary/80 text-white rounded-full font-medium uppercase tracking-widest text-xs border border-primary/20 transition-all hover:bg-primary hover:text-white hover:border-primary hover:shadow-lg hover:shadow-primary/30 hover:scale-105"
+                                className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center justify-center gap-2"
                             >
                                 {t('services.section.allButton')}
                             </Link>

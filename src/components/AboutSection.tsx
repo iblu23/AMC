@@ -64,9 +64,9 @@ const AboutSection = () => {
                                     >
                                         <Link
                                             href="/nasze-centrum"
-                                            className="btn-premium inline-flex items-center gap-3 self-start rounded-full bg-primary/80 px-6 py-3 text-xs font-normal uppercase tracking-widest text-white transition shadow-lg shadow-primary/20 hover:bg-primary/90 hover:shadow-primary/30 hover:scale-105 transform group-hover:bg-primary/90 group-hover:shadow-primary/30"
+                                            className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center gap-3"
                                         >
-                                            {t('buttons.readMore')} <ArrowRight size={16} />
+                                            {t('buttons.readMore')} <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
                                         </Link>
                                     </motion.div>
 

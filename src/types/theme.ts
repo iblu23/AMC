@@ -356,23 +356,7 @@ export interface ExtendedColorPalette {
 }
 
 // Theme preset identifier
-export type ThemePresetId =
-    | 'light'
-    | 'dark'
-    | 'midnight'
-    | 'cyberpunk'
-    | 'royal-wellness'
-    | 'clinical-calm'
-    | 'digital-health'
-    | 'holistic-earth'
-    | 'velvet-suite'
-    | 'amethyst-alabaster'
-    | 'obsidian-orchid'
-    | 'imperial-wellness'
-    | 'gilded-orchid'
-    | 'ethereal-sanctuary'
-    | 'night-clinic'
-    | 'imperial-silk';
+export type ThemePresetId = 'light' | 'dark' | 'midnight' | 'royal-wellness' | 'clinical-calm';
 
 // Export format
 export type ExportFormat = 'json' | 'css';

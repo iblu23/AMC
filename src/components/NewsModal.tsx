@@ -82,7 +82,7 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                             </div>
                             <button
                                 onClick={onClose}
-                                className="mt-10 w-full md:w-auto px-8 py-4 bg-primary text-white rounded-full font-normal text-sm hover:scale-105 transition-transform shadow-lg shadow-primary/20"
+                                className="mt-10 w-full md:w-auto px-8 py-4 bg-primary text-white rounded-full font-normal text-sm transition-transform shadow-lg shadow-primary/20"
                             >
                                 Zamknij
                             </button>

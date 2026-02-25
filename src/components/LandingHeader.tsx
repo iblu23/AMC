@@ -91,13 +91,13 @@ const LandingHeader = memo(() => {
             animate={{ y: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
-            <div className="w-full mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
+            <div className="w-full mx-auto px-4 sm:px-6 lg:px-8">
                 <div
                     className={`relative mx-auto transition-all duration-500 rounded-full px-4 sm:px-6 py-2 sm:py-3 flex items-center justify-between
                         ${
                             scrolled
-                                ? 'bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl shadow-lg border border-white/20 dark:border-white/10'
-                                : 'bg-white/30 dark:bg-slate-900/30 backdrop-blur-md border border-white/10 dark:border-white/5'
+                                ? 'bg-transparent dark:bg-transparent backdrop-blur-none shadow-none border border-transparent dark:border-transparent'
+                                : 'bg-transparent dark:bg-transparent backdrop-blur-none border border-transparent dark:border-transparent'
                         }`}
                 >
                     {/* Logo Section */}
@@ -120,14 +120,14 @@ const LandingHeader = memo(() => {
                         ref={navBarRef}
                         className="hidden lg:flex items-center flex-1 justify-center px-4"
                     >
-                        <nav ref={desktopNavScroll.navRef} className="flex items-center space-x-1">
+                        <nav ref={desktopNavScroll.navRef} className="flex items-center gap-2">
                             {navItems.map((item) => {
                                 const isActive = pathname === item.href;
                                 return (
                                     <Link
                                         key={item.href}
                                         href={item.href}
-                                        className="relative px-4 py-2 rounded-full group outline-none"
+                                        className="relative overflow-hidden rounded-full bg-transparent px-6 py-3 text-sm font-medium tracking-widest text-sm uppercase text-foreground shadow-lg border border-primary/20 group hover:border-primary/40 transition-all duration-300 whitespace-nowrap"
                                     >
                                         {isActive && (
                                             <motion.div
@@ -141,26 +141,14 @@ const LandingHeader = memo(() => {
                                             />
                                         )}
                                         <span
-                                            className={`relative text-sm font-medium tracking-wide transition-colors duration-200 ${
+                                            className={`relative transition-colors duration-200 ${
                                                 isActive
                                                     ? 'text-primary font-semibold'
-                                                    : 'text-foreground/70 group-hover:text-primary'
+                                                    : 'group-hover:text-primary'
                                             }`}
                                         >
                                             {t(item.labelKey)}
                                         </span>
-                                        {isActive && (
-                                            <motion.span
-                                                layoutId="nav-underline"
-                                                className="absolute bottom-1.5 left-4 right-4 h-0.5 bg-primary rounded-full opacity-60"
-                                                transition={{
-                                                    type: 'spring',
-                                                    bounce: 0.2,
-                                                    duration: 0.6,
-                                                }}
-                                            />
-                                        )}
-                                        <div className="absolute inset-0 rounded-full bg-white/50 dark:bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 scale-95 group-hover:scale-100" />
                                     </Link>
                                 );
                             })}
@@ -173,7 +161,7 @@ const LandingHeader = memo(() => {
                         <div className="relative">
                             <motion.button
                                 onClick={() => setLangOpen(!langOpen)}
-                                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/40 dark:bg-white/5 backdrop-blur-sm border border-white/20 hover:bg-white/60 dark:hover:bg-white/10 transition-colors"
+                                className="flex items-center gap-2 px-4 py-3 rounded-full bg-transparent border border-primary/20 hover:border-primary/40 text-foreground transition-all duration-300"
                                 whileHover={{ scale: 1.05 }}
                                 whileTap={{ scale: 0.95 }}
                                 aria-label={t('language.switcherLabel', {
@@ -222,12 +210,11 @@ const LandingHeader = memo(() => {
                                 <motion.button
                                     whileHover={{ scale: 1.05 }}
                                     whileTap={{ scale: 0.95 }}
-                                    className="relative overflow-hidden rounded-full bg-primary px-6 py-2 text-sm font-medium text-white shadow-lg shadow-primary/25 border border-white/20 group"
+                                    className="relative overflow-hidden rounded-full bg-transparent px-8 py-4 text-sm font-medium text-foreground shadow-lg border border-primary/20 group"
                                 >
-                                    <span className="relative z-10 flex items-center gap-2 tracking-wide uppercase text-xs">
+                                    <span className="relative z-10 flex items-center gap-2 tracking-widest uppercase text-sm">
                                         {t('buttons.bookAppointment')}
                                     </span>
-                                    <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 ease-in-out" />
                                 </motion.button>
                             </Link>
                         </div>
@@ -235,7 +222,7 @@ const LandingHeader = memo(() => {
                         {/* Mobile Menu Toggle */}
                         <motion.button
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="lg:hidden p-2 rounded-full bg-white/40 dark:bg-white/5 backdrop-blur-sm border border-white/20 text-foreground/80"
+                            className="lg:hidden p-3 rounded-full bg-transparent border border-primary/20 text-foreground"
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.9 }}
                             aria-label={isMenuOpen ? t('a11y.closeMenu') : t('a11y.openMenu')}
@@ -265,11 +252,7 @@ const LandingHeader = memo(() => {
                                     >
                                         <Link
                                             href={item.href}
-                                            className={`block px-4 py-3 rounded-xl text-lg font-medium transition-colors ${
-                                                pathname === item.href
-                                                    ? 'bg-primary/10 text-primary'
-                                                    : 'text-foreground/80 hover:bg-white/50 dark:hover:bg-white/5'
-                                            }`}
+                                            className="relative overflow-hidden rounded-full bg-transparent px-8 py-4 text-sm font-medium text-foreground shadow-lg border border-primary/20 group text-center uppercase tracking-widest text-lg block w-full transition-all duration-300"
                                         >
                                             {t(item.labelKey)}
                                         </Link>
@@ -283,7 +266,7 @@ const LandingHeader = memo(() => {
                                 >
                                     <Link
                                         href="/konsultacje"
-                                        className="block w-full py-3.5 bg-primary text-white rounded-xl text-center font-medium shadow-lg shadow-primary/20"
+                                        className="block w-full py-4 px-8 bg-transparent text-foreground rounded-full text-center font-medium tracking-widest text-sm uppercase border border-primary/20"
                                     >
                                         {t('buttons.bookAppointment')}
                                     </Link>

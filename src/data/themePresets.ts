@@ -32,11 +32,11 @@ const lightPreset: ThemeConfig = {
     description: 'Warm, elegant light theme matching the AMC brand',
     version: '1.0.1',
     colors: {
-        primary: { h: 30, s: 22, l: 63 },
+        primary: { h: 305, s: 33, l: 40 },
         primaryForeground: { h: 0, s: 0, l: 100 },
         secondary: { h: 30, s: 15, l: 88 },
         secondaryForeground: { h: 0, s: 0, l: 0 },
-        accent: { h: 25, s: 18, l: 72 },
+        accent: { h: 300, s: 12, l: 60 },
         accentForeground: { h: 0, s: 0, l: 0 },
         warm: { h: 30, s: 22, l: 63 },
         warmForeground: { h: 0, s: 0, l: 100 },
@@ -157,11 +157,11 @@ const darkPreset: ThemeConfig = {
     name: 'Dark',
     description: 'Sophisticated dark theme with warm accents',
     colors: {
-        primary: { h: 30, s: 22, l: 63 },
+        primary: { h: 300, s: 12, l: 60 },
         primaryForeground: { h: 0, s: 0, l: 100 },
         secondary: { h: 30, s: 18, l: 25 },
         secondaryForeground: { h: 0, s: 0, l: 95 },
-        accent: { h: 25, s: 22, l: 55 },
+        accent: { h: 305, s: 33, l: 40 },
         accentForeground: { h: 0, s: 0, l: 100 },
         warm: { h: 30, s: 22, l: 63 },
         warmForeground: { h: 0, s: 0, l: 100 },
@@ -411,7 +411,7 @@ const midnightPreset: ThemeConfig = {
 };
 
 // ── Cyberpunk ──
-const cyberpunkPreset: ThemeConfig = {
+const _cyberpunkPreset: ThemeConfig = {
     ...darkPreset,
     id: 'cyberpunk',
     name: 'Cyberpunk',
@@ -537,11 +537,11 @@ const royalWellnessPreset: ThemeConfig = {
     description: 'Premium aesthetic with deep plum and warm champagne — elegant and authoritative',
     version: '1.0.0',
     colors: {
-        primary: { h: 280, s: 45, l: 30 }, // Deep Plum / Royal Amethyst
+        primary: { h: 305, s: 33, l: 40 }, // Dusty Rose #72506f
         primaryForeground: { h: 0, s: 0, l: 100 },
         secondary: { h: 38, s: 40, l: 85 }, // Warm Champagne / Soft Sand
         secondaryForeground: { h: 280, s: 30, l: 15 },
-        accent: { h: 280, s: 35, l: 60 }, // Soft Purple accent (#A084CA range)
+        accent: { h: 300, s: 12, l: 60 }, // Light purple #A58FA4
         accentForeground: { h: 0, s: 0, l: 100 },
         warm: { h: 40, s: 50, l: 65 }, // Gold-tinted warm
         warmForeground: { h: 280, s: 40, l: 15 },
@@ -791,7 +791,7 @@ const clinicalCalmPreset: ThemeConfig = {
 
 // ── Digital Health (The Tech-Forward Aesthetic) ──
 // Electric violet primary with cool greige secondary. Neon glow borders, animated mesh gradient.
-const digitalHealthPreset: ThemeConfig = {
+const _digitalHealthPreset: ThemeConfig = {
     id: 'digital-health',
     name: 'Digital Health',
     description: 'Tech-forward with electric violet and cool greige — precision and innovation',
@@ -911,7 +911,7 @@ const digitalHealthPreset: ThemeConfig = {
 
 // ── Holistic Earth (The Organic Aesthetic) ──
 // Eggplant primary with desert sand/terracotta secondary. High-contrast sandwich layout, serif feel.
-const holisticEarthPreset: ThemeConfig = {
+const _holisticEarthPreset: ThemeConfig = {
     id: 'holistic-earth',
     name: 'Holistic Earth',
     description: 'Grounded and earthy with eggplant and desert sand — organic and restorative',
@@ -1031,7 +1031,7 @@ const holisticEarthPreset: ThemeConfig = {
 // ── The Velvet Suite (Ultra-Premium Concierge) ──
 // Midnight Fig (#2D1B33) primary with Silk Chiffon (#E6D5B8) secondary.
 // High-contrast zoning, deep floating shadows, gold-leaf thin borders.
-const velvetSuitePreset: ThemeConfig = {
+const _velvetSuitePreset: ThemeConfig = {
     id: 'velvet-suite',
     name: 'The Velvet Suite',
     description: 'Ultra-premium concierge — midnight fig and silk chiffon for VIP environments',
@@ -1153,7 +1153,7 @@ const velvetSuitePreset: ThemeConfig = {
 // ── Amethyst & Alabaster (The Boutique Spa-Med) ──
 // Dusty Amethyst (#8E7AB5) primary with Polished Alabaster (#F9F6F0) secondary.
 // Heavy translucency, ethereal mesh gradient, inner-glow "carved stone" borders.
-const amethystAlabasterPreset: ThemeConfig = {
+const _amethystAlabasterPreset: ThemeConfig = {
     id: 'amethyst-alabaster',
     name: 'Amethyst & Alabaster',
     description:
@@ -1275,7 +1275,7 @@ const amethystAlabasterPreset: ThemeConfig = {
 // ── The Obsidian Orchid (Modern Tech-Luxury) ──
 // Royal Tyrian (#66023C) primary with Sahara Dust (#D4C4A8) secondary.
 // Metallic sheen gradients on buttons, crisp 2px "horizon line" separator.
-const obsidianOrchidPreset: ThemeConfig = {
+const _obsidianOrchidPreset: ThemeConfig = {
     id: 'obsidian-orchid',
     name: 'The Obsidian Orchid',
     description: 'Modern tech-luxury with Royal Tyrian and Sahara Dust — surgical precision',
@@ -1395,7 +1395,7 @@ const obsidianOrchidPreset: ThemeConfig = {
 // ── Imperial Wellness (The Heritage Trust) ──
 // Dark Byzantium (#5D3954) primary with Antique Parchment (#EFDFBB) secondary.
 // Typography dominance, vast beige space, double-border framed panels.
-const imperialWellnessPreset: ThemeConfig = {
+const _imperialWellnessPreset: ThemeConfig = {
     id: 'imperial-wellness',
     name: 'Imperial Wellness',
     description:
@@ -1515,7 +1515,7 @@ const imperialWellnessPreset: ThemeConfig = {
 // Primary: Royal Tyrian (#4B0082) — deep saturated violet with reddish undertone
 // Secondary: Champagne Dust (#F1E5AC) — pale metallic-leaning beige
 // Luxury: Gold hairline dividers, negative-space borders, jewel-in-a-box framing
-const gildedOrchidPreset: ThemeConfig = {
+const _gildedOrchidPreset: ThemeConfig = {
     id: 'gilded-orchid',
     name: 'The Gilded Orchid',
     description:
@@ -1638,7 +1638,7 @@ const gildedOrchidPreset: ThemeConfig = {
 // Primary: Haze Lavender (#967BB6) — desaturated smoky purple
 // Secondary: Raw Linen (#EFEBE0) — very light organic beige
 // Luxury: Diffusion layers (blur 40px), ink-in-water animated bg, exhaling shadow play
-const etherealSanctuaryPreset: ThemeConfig = {
+const _etherealSanctuaryPreset: ThemeConfig = {
     id: 'ethereal-sanctuary',
     name: 'Ethereal Sanctuary',
     description:
@@ -1763,7 +1763,7 @@ const etherealSanctuaryPreset: ThemeConfig = {
 // Primary: Blackened Currant (#1E0F1C) — purple so dark it functions as rich black
 // Secondary: Desert Bone (#D2B48C) — dry sophisticated high-contrast tan
 // Luxury: Matte vs gloss tactile contrast, rim lighting (1px lavender top-border at 40%)
-const nightClinicPreset: ThemeConfig = {
+const _nightClinicPreset: ThemeConfig = {
     id: 'night-clinic',
     name: 'The Night Clinic',
     description:
@@ -1887,7 +1887,7 @@ const nightClinicPreset: ThemeConfig = {
 // Primary: Byzantine Plum (#5D3954) — muted professional historic purple
 // Secondary: Antique Lace (#FFF5E1) — warm comforting prestigious off-white/beige
 // Luxury: Monogram watermark textures (2% opacity), double-stroke card borders
-const imperialSilkPreset: ThemeConfig = {
+const _imperialSilkPreset: ThemeConfig = {
     id: 'imperial-silk',
     name: 'Imperial Silk',
     description:
@@ -2003,26 +2003,14 @@ export const themePresets: Record<ThemePresetId, ThemeConfig> = {
     light: lightPreset,
     dark: darkPreset,
     midnight: midnightPreset,
-    cyberpunk: cyberpunkPreset,
     'royal-wellness': royalWellnessPreset,
     'clinical-calm': clinicalCalmPreset,
-    'digital-health': digitalHealthPreset,
-    'holistic-earth': holisticEarthPreset,
-    'velvet-suite': velvetSuitePreset,
-    'amethyst-alabaster': amethystAlabasterPreset,
-    'obsidian-orchid': obsidianOrchidPreset,
-    'imperial-wellness': imperialWellnessPreset,
-    'gilded-orchid': gildedOrchidPreset,
-    'ethereal-sanctuary': etherealSanctuaryPreset,
-    'night-clinic': nightClinicPreset,
-    'imperial-silk': imperialSilkPreset,
 };
 
 export const presetList: Array<{ id: ThemePresetId; name: string; description: string }> = [
     { id: 'light', name: 'Light', description: 'Warm, elegant light theme' },
     { id: 'dark', name: 'Dark', description: 'Sophisticated dark theme' },
     { id: 'midnight', name: 'Midnight', description: 'Deep blue-black theme' },
-    { id: 'cyberpunk', name: 'Cyberpunk', description: 'Neon-infused dark theme' },
     {
         id: 'royal-wellness',
         name: 'Royal Wellness',
@@ -2032,48 +2020,6 @@ export const presetList: Array<{ id: ThemePresetId; name: string; description: s
         id: 'clinical-calm',
         name: 'Clinical Calm',
         description: 'Approachable lavender & parchment',
-    },
-    { id: 'digital-health', name: 'Digital Health', description: 'Tech-forward violet & greige' },
-    { id: 'holistic-earth', name: 'Holistic Earth', description: 'Earthy eggplant & desert sand' },
-    {
-        id: 'velvet-suite',
-        name: 'The Velvet Suite',
-        description: 'Ultra-premium midnight fig & silk chiffon',
-    },
-    {
-        id: 'amethyst-alabaster',
-        name: 'Amethyst & Alabaster',
-        description: 'Ethereal spa-med translucency',
-    },
-    {
-        id: 'obsidian-orchid',
-        name: 'The Obsidian Orchid',
-        description: 'Tech-luxury Royal Tyrian & Sahara Dust',
-    },
-    {
-        id: 'imperial-wellness',
-        name: 'Imperial Wellness',
-        description: 'Heritage Byzantium & antique parchment',
-    },
-    {
-        id: 'gilded-orchid',
-        name: 'The Gilded Orchid',
-        description: 'High-fashion Royal Tyrian & champagne dust',
-    },
-    {
-        id: 'ethereal-sanctuary',
-        name: 'Ethereal Sanctuary',
-        description: 'Silent luxury — haze lavender & raw linen',
-    },
-    {
-        id: 'night-clinic',
-        name: 'The Night Clinic',
-        description: 'Modern noir — blackened currant & desert bone',
-    },
-    {
-        id: 'imperial-silk',
-        name: 'Imperial Silk',
-        description: 'Heritage elite — Byzantine plum & antique lace',
     },
 ];
 

@@ -369,17 +369,14 @@ export default function AdminDashboard() {
                             <button
                                 key={item.id}
                                 onClick={() => handleNavClick(item.id)}
-                                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm transition-colors ${
+                                className={`w-full flex items-center gap-3 px-8 py-4 rounded-full bg-transparent text-sm font-medium text-foreground shadow-lg border border-primary/20 group transition-all duration-300 overflow-hidden ${
                                     activeTab === item.id
-                                        ? 'bg-[#EAF1FB] text-[#1D5394] font-medium'
-                                        : 'text-[#6B7C93] hover:bg-[#F0F4F8] hover:text-[#1A2332]'
+                                        ? 'bg-primary/10 text-primary font-semibold border-primary/40'
+                                        : 'hover:border-primary/40 hover:bg-primary/5'
                                 }`}
                             >
                                 <item.icon size={18} className="flex-shrink-0" />
                                 <span>{item.label}</span>
-                                {activeTab === item.id && (
-                                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#1D5394]" />
-                                )}
                             </button>
                         ))}
                     </nav>

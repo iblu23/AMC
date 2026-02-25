@@ -53,7 +53,7 @@ img[width][height] {
         /* Core brand palette (Royal Wellness — Deep Plum & Warm Champagne) */
         --background: 280 20% 90% / 0;
         --foreground: 280 40% 15%;
-        --primary: 280 45% 30%;
+        --primary: 305 33% 40%;
         --primary-foreground: 0 0% 100%;
         --secondary: 38 40% 85%;
         --secondary-foreground: 280 30% 15%;
@@ -68,12 +68,12 @@ img[width][height] {
         --warm-foreground: 280 40% 15%;
 
         /* RGB fallbacks for Tailwind opacity modifiers & Safari compatibility */
-        --primary-rgb: 55, 42, 111;
+        --primary-rgb: 114, 80, 111;
         --primary-foreground-rgb: 255, 255, 255;
-        --primary-shadow: rgba(55, 42, 111, 0.5);
+        --primary-shadow: rgba(114, 80, 111, 0.5);
         --secondary-rgb: 224, 211, 189;
         --secondary-foreground-rgb: 33, 23, 46;
-        --accent-rgb: 160, 122, 194;
+        --accent-rgb: 165, 143, 164;
         --accent-foreground-rgb: 255, 255, 255;
         --warm-rgb: 204, 172, 89;
         --warm-foreground-rgb: 46, 31, 61;
@@ -118,7 +118,7 @@ img[width][height] {
         /* Dark theme palette */
         --background: 280 30% 8% / 0;
         --foreground: 38 20% 90%;
-        --primary: 280 45% 40%;
+        --primary: 300 12% 60%;
         --primary-foreground: 0 0% 100%;
         --secondary: 280 20% 20%;
         --secondary-foreground: 38 30% 90%;
@@ -133,11 +133,11 @@ img[width][height] {
         --warm-foreground: 0 0% 100%;
 
         /* Dark mode RGB fallbacks */
-        --primary-rgb: 82, 56, 143;
+        --primary-rgb: 165, 143, 164;
         --primary-foreground-rgb: 255, 255, 255;
         --secondary-rgb: 46, 36, 56;
         --secondary-foreground-rgb: 222, 211, 233;
-        --accent-rgb: 148, 107, 189;
+        --accent-rgb: 114, 80, 111;
         --accent-foreground-rgb: 255, 255, 255;
         --warm-rgb: 191, 155, 70;
         --warm-foreground-rgb: 255, 255, 255;

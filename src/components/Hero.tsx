@@ -282,7 +282,7 @@ const Hero = memo(() => {
                                     >
                                         <Link
                                             href="/kontakt"
-                                            className="group relative px-8 py-4 rounded-full bg-primary text-white font-medium tracking-widest text-sm uppercase overflow-hidden shadow-lg shadow-primary/30 hover:shadow-primary/50 transition-all duration-300 hover:-translate-y-1"
+                                            className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300"
                                         >
                                             <span className="relative z-10 flex items-center gap-2">
                                                 {t('hero.primaryCta')}
@@ -291,12 +291,11 @@ const Hero = memo(() => {
                                                     className="group-hover:translate-x-1 transition-transform"
                                                 />
                                             </span>
-                                            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
                                         </Link>
 
                                         <Link
                                             href="/nasze-centrum"
-                                            className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300"
+                                            className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300"
                                         >
                                             <span className="relative z-10">
                                                 {t('hero.secondaryCta')}
@@ -309,10 +308,7 @@ const Hero = memo(() => {
                     </motion.div>
 
                     {/* Team Photos Carousel */}
-                    <div
-                        data-bp="hero-team-carousel"
-                        className="relative z-30 w-full"
-                    >
+                    <div data-bp="hero-team-carousel" className="relative z-30 w-full">
                         <TeamPhotosCarousel />
                     </div>
                 </div>
