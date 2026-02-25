@@ -218,8 +218,8 @@ const DetailedProcedures = memo(() => {
 
         if (procedureSummary?.key) {
             try {
-                // Fetch full procedure details including staff and steps
-                const response = await adminApi.getProcedure(procedureSummary.key);
+                // Fetch full procedure details including staff and steps, respecting current language
+                const response = await adminApi.getProcedure(procedureSummary.key, currentLang);
                 if (response.data) {
                     const fullProcedure = response.data;
                     setSelectedProcedure({
