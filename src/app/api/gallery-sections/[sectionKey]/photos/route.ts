@@ -8,9 +8,10 @@ import {
 } from '@/server/services/imageUploadProcessing';
 import { requireImagesManage } from '../../auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
-export const runtime = 'nodejs';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 function isStorageConfigError(error: unknown): error is Error {
     return (
@@ -221,12 +222,60 @@ export async function POST(
         if (isStorageConfigError(e)) {
             return error(e.message, 503);
         }
+
         const err = e instanceof Error ? e : new Error(String(e));
+
+        // Detect sharp/image processing errors
+        const errorMessage = err.message.toLowerCase();
+        if (
+            errorMessage.includes('memory') ||
+            errorMessage.includes('alloc') ||
+            errorMessage.includes('heap')
+        ) {
+            log.error('Image processing memory error', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                error: err.message,
+            });
+            return error(
+                'Image processing failed due to memory constraints. Please try a smaller image file.',
+                500
+            );
+        }
+
+        if (
+            errorMessage.includes('unsupported') ||
+            errorMessage.includes('corrupt') ||
+            errorMessage.includes('invalid image')
+        ) {
+            log.error('Invalid or corrupt image uploaded', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                error: err.message,
+            });
+            return error(
+                'The uploaded image appears to be corrupt or invalid. Please try a different file.',
+                400
+            );
+        }
+
+        if (errorMessage.includes('timeout') || errorMessage.includes('timed out')) {
+            log.error('Upload timeout', {
+                route: '/api/gallery-sections/[sectionKey]/photos',
+                error: err.message,
+            });
+            return error(
+                'Upload timed out. Please try again with a smaller file or check your connection.',
+                504
+            );
+        }
+
         log.error('Error uploading section photos', {
             route: '/api/gallery-sections/[sectionKey]/photos',
             error: err,
         });
-        return error('Failed to upload section photos', 500);
+        return error(
+            'Failed to upload section photos. Please try again with smaller JPG/PNG/WebP files.',
+            500
+        );
     }
 }
 
