@@ -85,7 +85,15 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
         } catch (err) {
             console.error('Failed to save category:', err);
             const message = err instanceof Error ? err.message : 'Nieznany błąd';
-            setError(`Nie udało się zapisać kategorii: ${message}`);
+
+            // Map known backend errors to friendly, localized messages
+            if (message.includes('Category with this name already exists')) {
+                setError(
+                    'Kategoria o tej nazwie już istnieje. Wybierz inną nazwę lub edytuj istniejącą kategorię.'
+                );
+            } else {
+                setError(`Nie udało się zapisać kategorii: ${message}`);
+            }
         } finally {
             setSaving(false);
         }
