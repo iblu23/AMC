@@ -113,6 +113,7 @@
         "previousImage": "Vorheriges Bild",
         "nextImage": "Nächstes Bild",
         "galleryViewer": "Galerie-Bildansicht",
+        "galleryImage": "Galeriebild",
         "closeGallery": "Galerie schließen",
         "testimonialsRegion": "Patientenempfehlungen"
     },

@@ -84,8 +84,7 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
         return NextResponse.json(
             {
                 success: false,
-                error:
-                    'Nie można usunąć tego rekordu, ponieważ jest powiązany z innymi danymi (np. rezerwacjami lub historią). Dezaktywuj go zamiast usuwać.',
+                error: 'Nie można usunąć tego rekordu, ponieważ jest powiązany z innymi danymi (np. rezerwacjami lub historią). Dezaktywuj go zamiast usuwać.',
             },
             { status: 409 }
         );
@@ -300,11 +299,20 @@ export async function listProcedurePriceList(request: NextRequest) {
         for (const proc of procedures) {
             const category = (proc.category as string) || 'Inne';
             if (!grouped[category]) grouped[category] = [];
+
+            const priceText = (proc.price_text as string | null) ?? null;
+            const rawPrice = proc.price as number | null | undefined;
+            let formattedPrice = '—';
+
+            if (priceText && priceText.trim()) {
+                formattedPrice = priceText.trim();
+            } else if (rawPrice != null && !Number.isNaN(Number(rawPrice))) {
+                formattedPrice = `${Number(rawPrice).toLocaleString('pl-PL')} zł`;
+            }
+
             grouped[category].push({
                 name: String(proc.name),
-                price:
-                    (proc.price_text as string | null) ||
-                    `${Number(proc.price).toLocaleString('pl-PL')} zł`,
+                price: formattedPrice,
             });
         }
 

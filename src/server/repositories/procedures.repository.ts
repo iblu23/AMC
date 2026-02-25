@@ -13,7 +13,10 @@ type ProcedureFieldTranslationRow = {
 
 export async function listProcedures() {
     const { rows } = await query(`
-        SELECT p.*, s.name as service_name
+        SELECT 
+            p.*,
+            p.price::float8 as price,
+            s.name as service_name
         FROM procedures p
         LEFT JOIN services s ON p.service_id = s.id
         ORDER BY p.name ASC
@@ -33,7 +36,9 @@ export async function listProcedureTranslations(lang: string, ids: number[]) {
 
 export async function findProcedureBySlugOrId(slugOrId: string, routeId: number) {
     const { rows } = await query(
-        `SELECT p.*,
+        `SELECT 
+            p.*,
+            p.price::float8 as price,
             STRING_AGG(DISTINCT sp.staff_id::text, ',') as assigned_staff_ids
          FROM procedures p
          LEFT JOIN staff_procedures sp ON p.id = sp.procedure_id
@@ -185,7 +190,10 @@ export async function bulkDeleteProcedures(ids: number[]) {
 
 export async function listFeaturedProcedures(limit: number) {
     const { rows } = await query(
-        `SELECT p.*, s.name as service_name
+        `SELECT 
+            p.*,
+            p.price::float8 as price,
+            s.name as service_name
          FROM procedures p
          LEFT JOIN services s ON p.service_id = s.id
          WHERE p.is_featured = 1
@@ -213,7 +221,11 @@ export async function updateProcedureOrder(id: number, orderIndex: number) {
 
 export async function listPriceList() {
     const { rows } = await query(`
-        SELECT p.*, s.name as service_name, s.slug as service_slug
+        SELECT 
+            p.*,
+            p.price::float8 as price,
+            s.name as service_name,
+            s.slug as service_slug
         FROM procedures p
         LEFT JOIN services s ON p.service_id = s.id
         WHERE p.is_active = 1
@@ -228,7 +240,14 @@ export async function updateProcedureFeaturedStatus(id: number, isFeatured: bool
 
 export async function listPriceHistoryForProcedure(procedureId: number) {
     const { rows } = await query(
-        `SELECT ph.*, au.name as changed_by_name
+        `SELECT 
+            ph.id,
+            ph.procedure_id,
+            ph.old_price::float8 as old_price,
+            ph.new_price::float8 as new_price,
+            ph.changed_by,
+            ph.changed_at,
+            au.name as changed_by_name
          FROM price_history ph
          LEFT JOIN admin_users au ON ph.changed_by = au.id
          WHERE ph.procedure_id = $1
