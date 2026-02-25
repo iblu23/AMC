@@ -22,11 +22,11 @@ export async function PUT(
 }
 
 export async function DELETE(
-    _request: NextRequest,
+    request: NextRequest,
     { params }: { params: Promise<{ slugOrId: string }> }
 ) {
     const { slugOrId } = await params;
-    return removeProcedure(slugOrId);
+    return removeProcedure(request, slugOrId);
 }
 
 export const POST = methodNotAllowed('POST');

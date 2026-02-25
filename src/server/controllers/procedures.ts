@@ -244,7 +244,10 @@ export async function updateProcedure(request: NextRequest, slugOrId: string) {
     }
 }
 
-export async function removeProcedure(slugOrId: string) {
+export async function removeProcedure(request: NextRequest, slugOrId: string) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         await deleteProcedureInService(slugOrId);
         return NextResponse.json({

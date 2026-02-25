@@ -256,7 +256,9 @@ export default function ProceduresManager() {
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete procedure:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć zabiegu' });
+            const errorMessage =
+                error instanceof Error ? error.message : 'Nie udało się usunąć zabiegu';
+            setSaveStatus({ type: 'error', message: errorMessage });
         }
     };
 
@@ -275,7 +277,9 @@ export default function ProceduresManager() {
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to bulk delete procedures:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć zabiegów' });
+            const errorMessage =
+                error instanceof Error ? error.message : 'Nie udało się usunąć zabiegów';
+            setSaveStatus({ type: 'error', message: errorMessage });
         }
     };
 
