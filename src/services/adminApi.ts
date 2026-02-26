@@ -381,6 +381,8 @@ export interface ChatbotConfig {
     hasHuggingFaceKey?: boolean;
     openaiApiKey?: string;
     geminiApiKey?: string;
+    openaiApiKeys?: string[];
+    geminiApiKeys?: string[];
     huggingfaceApiKey?: string;
     geminiMemoryEnabled?: boolean;
 }
@@ -390,6 +392,8 @@ export interface ChatbotConfigUpdate {
     provider?: 'openai' | 'gemini' | 'huggingface';
     openaiApiKey?: string;
     geminiApiKey?: string;
+    openaiApiKeys?: string[];
+    geminiApiKeys?: string[];
     huggingfaceApiKey?: string;
     model: string;
     systemPrompt: string;

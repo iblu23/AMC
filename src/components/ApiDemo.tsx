@@ -7,6 +7,9 @@ export function ApiDemo() {
     const { healthy, checking, checkHealth } = useHealthCheck();
 
     const [newItemTitle, setNewItemTitle] = useState('');
+    const [newItemDescription, setNewItemDescription] = useState('');
+    const [useGeminiDescription, setUseGeminiDescription] = useState(false);
+    const [aiProvider, setAiProvider] = useState<'gemini' | 'openai'>('gemini');
     const [contactForm, setContactForm] = useState({
         name: '',
         email: '',
@@ -27,8 +30,17 @@ export function ApiDemo() {
         if (!newItemTitle.trim()) return;
 
         try {
-            await createItem({ title: newItemTitle, description: 'Created from frontend' });
+            await createItem({
+                title: newItemTitle,
+                description: newItemDescription.trim() || undefined,
+                useGemini: useGeminiDescription,
+                useAI: useGeminiDescription,
+                aiProvider,
+            });
             setNewItemTitle('');
+            setNewItemDescription('');
+            setUseGeminiDescription(false);
+            setAiProvider('gemini');
         } catch (err) {
             console.error('Failed to create item:', err);
         }
@@ -80,20 +92,52 @@ export function ApiDemo() {
             <div className="bg-white rounded-lg shadow p-4">
                 <h2 className="text-xl font-semibold mb-4">Data Items (CRUD Demo)</h2>
 
-                <form onSubmit={handleCreateItem} className="flex gap-2 mb-4">
+                <form onSubmit={handleCreateItem} className="space-y-3 mb-4">
+                    <div className="flex gap-2">
+                        <input
+                            type="text"
+                            value={newItemTitle}
+                            onChange={(e) => setNewItemTitle(e.target.value)}
+                            placeholder="New item title..."
+                            className="flex-1 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        />
+                        <button
+                            type="submit"
+                            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+                        >
+                            Add Item
+                        </button>
+                    </div>
+
                     <input
                         type="text"
-                        value={newItemTitle}
-                        onChange={(e) => setNewItemTitle(e.target.value)}
-                        placeholder="New item title..."
-                        className="flex-1 px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        value={newItemDescription}
+                        onChange={(e) => setNewItemDescription(e.target.value)}
+                        placeholder="Optional description..."
+                        className="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
-                    <button
-                        type="submit"
-                        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                        Add Item
-                    </button>
+
+                    <label className="flex items-center gap-2 text-sm text-gray-700">
+                        <input
+                            type="checkbox"
+                            checked={useGeminiDescription}
+                            onChange={(e) => setUseGeminiDescription(e.target.checked)}
+                        />
+                        Generate description with AI when description is empty
+                    </label>
+
+                    {useGeminiDescription && (
+                        <select
+                            value={aiProvider}
+                            onChange={(e) =>
+                                setAiProvider(e.target.value === 'openai' ? 'openai' : 'gemini')
+                            }
+                            className="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                            <option value="gemini">Gemini</option>
+                            <option value="openai">OpenAI</option>
+                        </select>
+                    )}
                 </form>
 
                 {loading && <p className="text-gray-500">Loading...</p>}

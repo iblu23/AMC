@@ -42,6 +42,24 @@ const DEFAULT_CONFIG = {
     geminiMemoryEnabled: false,
 };
 
+function parseKeyPoolInput(value: unknown): string[] {
+    if (Array.isArray(value)) {
+        return value.map((item) => String(item ?? '').trim()).filter(Boolean);
+    }
+    if (typeof value === 'string') {
+        return value
+            .split(/[\n,;]+/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+    }
+    return [];
+}
+
+function maskKey(value: string): string {
+    if (value.length <= 11) return '***';
+    return value.slice(0, 7) + '...' + value.slice(-4);
+}
+
 async function getConfig() {
     const { rows } = await query(
         "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
@@ -61,28 +79,33 @@ export async function GET(request: NextRequest) {
         // Mask API keys
         const masked = { ...config } as Record<string, unknown>;
         if (masked.openaiApiKey) {
-            masked.openaiApiKey =
-                String(masked.openaiApiKey).slice(0, 7) +
-                '...' +
-                String(masked.openaiApiKey).slice(-4);
+            masked.openaiApiKey = maskKey(String(masked.openaiApiKey));
             masked.hasOpenAIKey = true;
         } else {
             masked.hasOpenAIKey = false;
         }
+        if (Array.isArray(masked.openaiApiKeys)) {
+            const keys = (masked.openaiApiKeys as unknown[])
+                .map((key) => String(key ?? '').trim())
+                .filter(Boolean);
+            masked.openaiApiKeys = keys.map(maskKey);
+            if (keys.length > 0) masked.hasOpenAIKey = true;
+        }
         if (masked.geminiApiKey) {
-            masked.geminiApiKey =
-                String(masked.geminiApiKey).slice(0, 7) +
-                '...' +
-                String(masked.geminiApiKey).slice(-4);
+            masked.geminiApiKey = maskKey(String(masked.geminiApiKey));
             masked.hasGeminiKey = true;
         } else {
             masked.hasGeminiKey = false;
         }
+        if (Array.isArray(masked.geminiApiKeys)) {
+            const keys = (masked.geminiApiKeys as unknown[])
+                .map((key) => String(key ?? '').trim())
+                .filter(Boolean);
+            masked.geminiApiKeys = keys.map(maskKey);
+            if (keys.length > 0) masked.hasGeminiKey = true;
+        }
         if (masked.huggingfaceApiKey) {
-            masked.huggingfaceApiKey =
-                String(masked.huggingfaceApiKey).slice(0, 7) +
-                '...' +
-                String(masked.huggingfaceApiKey).slice(-4);
+            masked.huggingfaceApiKey = maskKey(String(masked.huggingfaceApiKey));
             masked.hasHuggingFaceKey = true;
         } else {
             masked.hasHuggingFaceKey = false;
@@ -106,6 +129,11 @@ export async function PUT(request: NextRequest) {
         const body = (await request.json()) as Record<string, unknown>;
         const existing = await getConfig();
 
+        const incomingOpenAiKeys = parseKeyPoolInput(body.openaiApiKeys);
+        const existingOpenAiKeys = parseKeyPoolInput(existing?.openaiApiKeys);
+        const incomingGeminiKeys = parseKeyPoolInput(body.geminiApiKeys);
+        const existingGeminiKeys = parseKeyPoolInput(existing?.geminiApiKeys);
+
         const newConfig = {
             enabled: body.enabled ?? existing?.enabled ?? false,
             provider: body.provider || existing?.provider || 'openai',
@@ -117,6 +145,8 @@ export async function PUT(request: NextRequest) {
                 (body.geminiApiKey && !String(body.geminiApiKey).includes('...')
                     ? body.geminiApiKey
                     : existing?.geminiApiKey) || '',
+            openaiApiKeys: incomingOpenAiKeys.length > 0 ? incomingOpenAiKeys : existingOpenAiKeys,
+            geminiApiKeys: incomingGeminiKeys.length > 0 ? incomingGeminiKeys : existingGeminiKeys,
             huggingfaceApiKey:
                 (body.huggingfaceApiKey && !String(body.huggingfaceApiKey).includes('...')
                     ? body.huggingfaceApiKey

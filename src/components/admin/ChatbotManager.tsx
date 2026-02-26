@@ -61,6 +61,13 @@ const HUGGINGFACE_MODELS = [
     { value: 'google/gemma-2-9b-it', label: 'Gemma 2 9B IT' },
 ];
 
+function parseKeyPoolInput(value: string): string[] {
+    return value
+        .split(/[\n,;]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+}
+
 export default function ChatbotManager() {
     const [config, setConfig] = useState<ChatbotConfig | null>(null);
     const [loading, setLoading] = useState(true);
@@ -74,6 +81,8 @@ export default function ChatbotManager() {
     const [openaiApiKeyInput, setOpenaiApiKeyInput] = useState('');
     const [geminiApiKeyInput, setGeminiApiKeyInput] = useState('');
     const [huggingfaceApiKeyInput, setHuggingfaceApiKeyInput] = useState('');
+    const [openaiApiKeysInput, setOpenaiApiKeysInput] = useState('');
+    const [geminiApiKeysInput, setGeminiApiKeysInput] = useState('');
     const [showPrompt, setShowPrompt] = useState(false);
     const [showConversations, setShowConversations] = useState(false);
     const [conversations, setConversations] = useState<ChatbotConversation[]>([]);
@@ -114,7 +123,9 @@ export default function ChatbotManager() {
                 setWelcomeMessage(c.welcomeMessage);
             }
         } catch (error) {
-            logger.error('Failed to load chatbot config:', { error: error instanceof Error ? error : new Error(String(error)) });
+            logger.error('Failed to load chatbot config:', {
+                error: error instanceof Error ? error : new Error(String(error)),
+            });
             setMessage({ type: 'error', text: 'Failed to load chatbot configuration' });
         } finally {
             setLoading(false);
@@ -149,8 +160,14 @@ export default function ChatbotManager() {
             if (openaiApiKeyInput.trim()) {
                 updateData.openaiApiKey = openaiApiKeyInput.trim();
             }
+            if (openaiApiKeysInput.trim()) {
+                updateData.openaiApiKeys = parseKeyPoolInput(openaiApiKeysInput);
+            }
             if (geminiApiKeyInput.trim()) {
                 updateData.geminiApiKey = geminiApiKeyInput.trim();
+            }
+            if (geminiApiKeysInput.trim()) {
+                updateData.geminiApiKeys = parseKeyPoolInput(geminiApiKeysInput);
             }
             if (huggingfaceApiKeyInput.trim()) {
                 updateData.huggingfaceApiKey = huggingfaceApiKeyInput.trim();
@@ -160,6 +177,8 @@ export default function ChatbotManager() {
                 ...updateData,
                 openaiApiKey: updateData.openaiApiKey ? '***' : undefined,
                 geminiApiKey: updateData.geminiApiKey ? '***' : undefined,
+                openaiApiKeys: updateData.openaiApiKeys ? '***' : undefined,
+                geminiApiKeys: updateData.geminiApiKeys ? '***' : undefined,
                 huggingfaceApiKey: updateData.huggingfaceApiKey ? '***' : undefined,
             });
 
@@ -171,6 +190,8 @@ export default function ChatbotManager() {
                 setOpenaiApiKeyInput('');
                 setGeminiApiKeyInput('');
                 setHuggingfaceApiKeyInput('');
+                setOpenaiApiKeysInput('');
+                setGeminiApiKeysInput('');
                 setMessage({ type: 'success', text: 'Chatbot configuration saved successfully' });
             } else {
                 logger.log('No data in response:', response);
@@ -180,7 +201,9 @@ export default function ChatbotManager() {
                 });
             }
         } catch (error) {
-            logger.error('Failed to save chatbot config:', { error: error instanceof Error ? error : new Error(String(error)) });
+            logger.error('Failed to save chatbot config:', {
+                error: error instanceof Error ? error : new Error(String(error)),
+            });
             const errorMessage = error instanceof Error ? error.message : 'Unknown error';
             setMessage({
                 type: 'error',
@@ -203,7 +226,9 @@ export default function ChatbotManager() {
                 setConversations(response.data);
             }
         } catch (error) {
-            logger.error('Failed to load conversations:', { error: error instanceof Error ? error : new Error(String(error)) });
+            logger.error('Failed to load conversations:', {
+                error: error instanceof Error ? error : new Error(String(error)),
+            });
         } finally {
             setConversationsLoading(false);
         }
@@ -216,7 +241,9 @@ export default function ChatbotManager() {
             setConversations([]);
             setMessage({ type: 'success', text: 'Conversation logs cleared' });
         } catch (error) {
-            logger.error('Failed to clear conversations:', { error: error instanceof Error ? error : new Error(String(error)) });
+            logger.error('Failed to clear conversations:', {
+                error: error instanceof Error ? error : new Error(String(error)),
+            });
             setMessage({ type: 'error', text: 'Failed to clear conversations' });
         }
     };
@@ -348,7 +375,9 @@ export default function ChatbotManager() {
                                     : 'border-[#DDE2E8] hover:border-[#DDE2E8]'
                             }`}
                         >
-                            <div className="font-semibold text-[#1A2332] text-sm">Google Gemini</div>
+                            <div className="font-semibold text-[#1A2332] text-sm">
+                                Google Gemini
+                            </div>
                             <div className="text-xs text-[#5A6A7E] mt-1">
                                 Free Tier - 2.5 Flash, Pro
                             </div>
@@ -409,6 +438,22 @@ export default function ChatbotManager() {
                             </a>
                             . The key is stored securely and never exposed to the frontend.
                         </p>
+                        <div className="mt-3">
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                OpenAI API Key Pool (optional, for quota failover)
+                            </label>
+                            <textarea
+                                value={openaiApiKeysInput}
+                                onChange={(e) => setOpenaiApiKeysInput(e.target.value)}
+                                placeholder="sk-proj-...\nsk-proj-..."
+                                rows={3}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
+                            />
+                            <p className="text-xs text-[#8FA0B4] mt-1">
+                                Enter one key per line (or comma separated). These keys are used in
+                                rotation when quota is hit.
+                            </p>
+                        </div>
                     </div>
                 )}
 
@@ -450,6 +495,22 @@ export default function ChatbotManager() {
                             </a>
                             . The key is stored securely and never exposed to the frontend.
                         </p>
+                        <div className="mt-3">
+                            <label className="block text-xs font-medium text-[#5A6A7E] mb-1">
+                                Gemini API Key Pool (optional, for quota failover)
+                            </label>
+                            <textarea
+                                value={geminiApiKeysInput}
+                                onChange={(e) => setGeminiApiKeysInput(e.target.value)}
+                                placeholder="AIza...\nAIza..."
+                                rows={3}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
+                            />
+                            <p className="text-xs text-[#8FA0B4] mt-1">
+                                Enter one key per line (or comma separated). These keys are used in
+                                rotation when quota is hit.
+                            </p>
+                        </div>
 
                         {/* Gemini Free Tier Info */}
                         <div className="mt-3 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-700">
@@ -553,7 +614,9 @@ export default function ChatbotManager() {
 
                 {/* Model Selection */}
                 <div>
-                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">AI Model</label>
+                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                        AI Model
+                    </label>
                     {provider === 'huggingface' ? (
                         <div className="space-y-2">
                             <select

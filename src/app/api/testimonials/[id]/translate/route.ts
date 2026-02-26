@@ -2,25 +2,11 @@ import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { requireAdmin } from '../../auth';
+import { getGeminiApiKey } from '../../../ai/gemini';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
-
-async function getGeminiApiKey(): Promise<string | null> {
-    try {
-        const { rows } = await query<{ setting_value: string }>(
-            "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
-        );
-        if (rows[0]) {
-            const config = JSON.parse(rows[0].setting_value) as { geminiApiKey?: string };
-            if (config.geminiApiKey) return config.geminiApiKey.trim();
-        }
-    } catch {
-        // fallback to env
-    }
-    return process.env.GEMINI_API_KEY?.trim() || null;
-}
 
 async function callGemini(apiKey: string, prompt: string): Promise<unknown> {
     const model = 'gemini-2.5-flash';

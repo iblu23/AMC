@@ -75,7 +75,13 @@ export function useDataItems() {
     );
 
     const createItem = useCallback(
-        async (data: { title: string; description?: string }) => {
+        async (data: {
+            title: string;
+            description?: string;
+            useGemini?: boolean;
+            useAI?: boolean;
+            aiProvider?: 'gemini' | 'openai';
+        }) => {
             const response = await apiService.createItem(data);
             // Refresh the list after creating
             await fetchItems();

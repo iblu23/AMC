@@ -7,6 +7,134 @@ export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
+class ProviderApiError extends Error {
+    status: number;
+    constructor(message: string, status: number) {
+        super(message);
+        this.name = 'ProviderApiError';
+        this.status = status;
+    }
+}
+
+function parseKeyPool(value?: string | null): string[] {
+    if (!value) return [];
+    return value
+        .split(/[\n,;]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+}
+
+function uniqueKeys(keys: string[]): string[] {
+    return Array.from(new Set(keys.map((key) => key.trim()).filter(Boolean)));
+}
+
+function getGeminiKeys(config: Record<string, unknown>): string[] {
+    const configKeys = Array.isArray(config.geminiApiKeys)
+        ? config.geminiApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
+        : [];
+    const configSingle = String(config.geminiApiKey || '').trim();
+    const envKeys = parseKeyPool(process.env.GEMINI_API_KEYS);
+    const envSingle = process.env.GEMINI_API_KEY?.trim() || '';
+
+    return uniqueKeys([
+        ...configKeys,
+        ...(configSingle ? [configSingle] : []),
+        ...envKeys,
+        ...(envSingle ? [envSingle] : []),
+    ]);
+}
+
+function getOpenAIKeys(config: Record<string, unknown>): string[] {
+    const configKeys = Array.isArray(config.openaiApiKeys)
+        ? config.openaiApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
+        : [];
+    const configSingle = String(config.openaiApiKey || '').trim();
+    const envKeys = parseKeyPool(process.env.OPENAI_API_KEYS);
+    const envSingle = process.env.OPENAI_API_KEY?.trim() || '';
+
+    return uniqueKeys([
+        ...configKeys,
+        ...(configSingle ? [configSingle] : []),
+        ...envKeys,
+        ...(envSingle ? [envSingle] : []),
+    ]);
+}
+
+async function callGeminiChat(
+    apiKey: string,
+    model: string,
+    contents: Array<{ role: string; parts: Array<{ text: string }> }>,
+    temperature: number,
+    maxOutputTokens: number
+): Promise<string> {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            contents,
+            generationConfig: {
+                temperature,
+                maxOutputTokens,
+            },
+        }),
+    });
+
+    if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as {
+            error?: { message?: string };
+        };
+        throw new ProviderApiError(
+            `Gemini error ${res.status}: ${err.error?.message || res.statusText}`,
+            res.status
+        );
+    }
+
+    const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    return (
+        data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I could not generate a response.'
+    );
+}
+
+async function callOpenAIChat(
+    apiKey: string,
+    model: string,
+    messages: Array<{ role: string; content: string }>,
+    temperature: number,
+    maxTokens: number
+): Promise<string> {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+            model,
+            messages,
+            temperature,
+            max_tokens: maxTokens,
+        }),
+    });
+
+    if (!res.ok) {
+        const err = (await res.json().catch(() => ({}))) as {
+            error?: { message?: string };
+        };
+        throw new ProviderApiError(
+            `OpenAI error ${res.status}: ${err.error?.message || res.statusText}`,
+            res.status
+        );
+    }
+
+    const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+    };
+    return data.choices?.[0]?.message?.content || 'Sorry, I could not generate a response.';
+}
+
 async function getChatbotConfig(): Promise<Record<string, unknown> | null> {
     try {
         const { rows } = await query<{ setting_value: string }>(
@@ -150,23 +278,6 @@ export async function POST(request: NextRequest) {
         }
 
         const provider = String(config.provider || 'gemini');
-        let apiKey: string | null = null;
-
-        if (provider === 'gemini') {
-            apiKey =
-                String(config.geminiApiKey || '').trim() ||
-                process.env.GEMINI_API_KEY?.trim() ||
-                null;
-        } else if (provider === 'openai') {
-            apiKey =
-                String(config.openaiApiKey || '').trim() ||
-                process.env.OPENAI_API_KEY?.trim() ||
-                null;
-        }
-
-        if (!apiKey) {
-            return error(`${provider} API key not configured`, 503);
-        }
 
         const clinicContext = await getClinicContext(userMessage);
         const systemPrompt = String(
@@ -177,8 +288,12 @@ export async function POST(request: NextRequest) {
         let reply: string;
 
         if (provider === 'gemini') {
+            const apiKeys = getGeminiKeys(config);
+            if (apiKeys.length === 0) {
+                return error('Gemini API key not configured', 503);
+            }
+
             const model = String(config.model || 'gemini-2.5-flash');
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
             const contents = [];
             if (body.conversationHistory) {
@@ -196,74 +311,92 @@ export async function POST(request: NextRequest) {
 
             contents.push({ role: 'user', parts: [{ text: fullPrompt }] });
 
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents,
-                    generationConfig: {
-                        temperature: Number(config.temperature ?? 0.7),
-                        maxOutputTokens: Number(config.maxTokens ?? 1024),
-                    },
-                }),
-            });
-
-            if (!res.ok) {
-                const err = (await res.json().catch(() => ({}))) as {
-                    error?: { message?: string };
-                };
-                throw new Error(
-                    `Gemini error ${res.status}: ${err.error?.message || res.statusText}`
-                );
+            let lastProviderError: ProviderApiError | null = null;
+            reply = '';
+            for (let i = 0; i < apiKeys.length; i += 1) {
+                try {
+                    reply = await callGeminiChat(
+                        apiKeys[i],
+                        model,
+                        contents,
+                        Number(config.temperature ?? 0.7),
+                        Number(config.maxTokens ?? 1024)
+                    );
+                    break;
+                } catch (providerError) {
+                    if (
+                        providerError instanceof ProviderApiError &&
+                        providerError.status === 429 &&
+                        i < apiKeys.length - 1
+                    ) {
+                        log.warn('Chatbot Gemini quota reached, switching API key', {
+                            route: '/api/chatbot/message',
+                            keyIndex: i,
+                            availableKeys: apiKeys.length,
+                        });
+                        lastProviderError = providerError;
+                        continue;
+                    }
+                    throw providerError;
+                }
             }
 
-            const data = (await res.json()) as {
-                candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-            };
-            reply =
-                data.candidates?.[0]?.content?.parts?.[0]?.text ||
-                'Sorry, I could not generate a response.';
+            if (!reply) {
+                throw lastProviderError || new ProviderApiError('Gemini quota exhausted', 429);
+            }
         } else {
-            const res = await fetch('https://api.openai.com/v1/chat/completions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${apiKey}`,
-                },
-                body: JSON.stringify({
-                    model: String(config.model || 'gpt-4o-mini'),
-                    messages: [
-                        {
-                            role: 'system',
-                            content:
-                                systemPrompt +
-                                (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
-                        },
-                        ...(body.conversationHistory || []).map((m) => ({
-                            role: m.role,
-                            content: m.content || '',
-                        })),
-                        { role: 'user', content: userMessage },
-                    ],
-                    temperature: Number(config.temperature ?? 0.7),
-                    max_tokens: Number(config.maxTokens ?? 1024),
-                }),
-            });
-
-            if (!res.ok) {
-                const err = (await res.json().catch(() => ({}))) as {
-                    error?: { message?: string };
-                };
-                throw new Error(
-                    `OpenAI error ${res.status}: ${err.error?.message || res.statusText}`
-                );
+            const apiKeys = getOpenAIKeys(config);
+            if (apiKeys.length === 0) {
+                return error('OpenAI API key not configured', 503);
             }
 
-            const data = (await res.json()) as {
-                choices?: Array<{ message?: { content?: string } }>;
-            };
-            reply =
-                data.choices?.[0]?.message?.content || 'Sorry, I could not generate a response.';
+            const messages = [
+                {
+                    role: 'system',
+                    content:
+                        systemPrompt +
+                        (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
+                },
+                ...(body.conversationHistory || []).map((m) => ({
+                    role: m.role,
+                    content: m.content || '',
+                })),
+                { role: 'user', content: userMessage },
+            ];
+
+            let lastProviderError: ProviderApiError | null = null;
+            reply = '';
+            for (let i = 0; i < apiKeys.length; i += 1) {
+                try {
+                    reply = await callOpenAIChat(
+                        apiKeys[i],
+                        String(config.model || 'gpt-4o-mini'),
+                        messages,
+                        Number(config.temperature ?? 0.7),
+                        Number(config.maxTokens ?? 1024)
+                    );
+                    break;
+                } catch (providerError) {
+                    if (
+                        providerError instanceof ProviderApiError &&
+                        providerError.status === 429 &&
+                        i < apiKeys.length - 1
+                    ) {
+                        log.warn('Chatbot OpenAI quota reached, switching API key', {
+                            route: '/api/chatbot/message',
+                            keyIndex: i,
+                            availableKeys: apiKeys.length,
+                        });
+                        lastProviderError = providerError;
+                        continue;
+                    }
+                    throw providerError;
+                }
+            }
+
+            if (!reply) {
+                throw lastProviderError || new ProviderApiError('OpenAI quota exhausted', 429);
+            }
         }
 
         try {
@@ -281,6 +414,9 @@ export async function POST(request: NextRequest) {
             route: '/api/chatbot/message',
             error: e,
         });
+        if (e instanceof ProviderApiError) {
+            return error(e.message, e.status);
+        }
         return error(e instanceof Error ? e.message : 'Chatbot error', 500);
     }
 }
