@@ -214,7 +214,12 @@ export async function listProcedures(request: NextRequest) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
-        const result = await listProceduresInService(lang);
+        const activeOnly = url.searchParams.get('active_only') === 'true' 
+            ? true 
+            : url.searchParams.get('active_only') === 'false' 
+                ? false 
+                : undefined;
+        const result = await listProceduresInService(lang, activeOnly);
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to fetch procedures');

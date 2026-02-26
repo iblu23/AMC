@@ -330,8 +330,8 @@ function applyTranslations<T extends Record<string, unknown>>(
     });
 }
 
-export async function listProceduresInService(lang?: string) {
-    const rows = (await listProcedures()) as Array<Record<string, unknown> & { id: number }>;
+export async function listProceduresInService(lang?: string, activeOnly?: boolean) {
+    const rows = (await listProcedures(activeOnly)) as Array<Record<string, unknown> & { id: number }>;
 
     if (lang && lang !== 'pl' && rows.length > 0) {
         const translations = await listProcedureTranslations(

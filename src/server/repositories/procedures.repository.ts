@@ -11,7 +11,16 @@ type ProcedureFieldTranslationRow = {
     value: string;
 };
 
-export async function listProcedures() {
+export async function listProcedures(activeOnly?: boolean) {
+    let whereClause = '';
+    const params: (string | number)[] = [];
+    
+    if (activeOnly === true) {
+        whereClause = 'WHERE p.is_active = 1';
+    } else if (activeOnly === false) {
+        whereClause = 'WHERE p.is_active = 0';
+    }
+    
     const { rows } = await query(`
         SELECT 
             p.*,
@@ -19,6 +28,7 @@ export async function listProcedures() {
             s.name as service_name
         FROM procedures p
         LEFT JOIN services s ON p.service_id = s.id
+        ${whereClause}
         ORDER BY p.name ASC
     `);
     return rows;

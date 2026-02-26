@@ -108,7 +108,7 @@ export default function ProceduresManager() {
 
             // Load procedures and staff (critical)
             const [proceduresRes, staffRes, categoriesRes] = await Promise.all([
-                adminApi.getProcedures({ activeOnly: false }),
+                adminApi.getProcedures({ activeOnly: true }),
                 adminApi.getStaff(false),
                 adminApi.getProcedureCategoryStats(),
             ]);
