@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import { useTranslation } from 'react-i18next';
+import { TableSkeleton, PatientNotesSkeleton } from '../../components/SkeletonLoader';
 
 export default function PatientsManager() {
     const { t } = useTranslation();
@@ -74,6 +75,7 @@ export default function PatientsManager() {
         type: 'success' | 'error';
         message: string;
     } | null>(null);
+    const [loadingDetails, setLoadingDetails] = useState(false);
 
     useEffect(() => {
         loadData();
@@ -132,6 +134,10 @@ export default function PatientsManager() {
     const handleViewDetails = async (patient: Patient) => {
         setSelectedPatient(patient);
         setActiveTab('bookings');
+        // Show the panel immediately — patient header renders from the already-
+        // loaded row data; tab content shows skeletons until API calls return.
+        setLoadingDetails(true);
+        setShowDetails(true);
         try {
             const [bookingsRes, communicationsRes] = await Promise.all([
                 adminApi.getPatientBookings(patient.id),
@@ -139,9 +145,10 @@ export default function PatientsManager() {
             ]);
             setPatientBookings(bookingsRes.data || []);
             setPatientCommunications(communicationsRes.data || []);
-            setShowDetails(true);
         } catch (error) {
             console.error('Failed to load patient details:', error);
+        } finally {
+            setLoadingDetails(false);
         }
     };
 
@@ -220,11 +227,21 @@ export default function PatientsManager() {
     const handleUpdateBookingStatus = async (bookingId: number, status: string) => {
         if (!selectedPatient) return;
 
+        // Optimistic: flip the status in local state immediately
+        const snapshot = patientBookings;
+        const typedStatus = status as PatientBooking['status'];
+        setPatientBookings((prev) =>
+            prev.map((b) => (b.id === bookingId ? { ...b, status: typedStatus } : b))
+        );
+
         try {
             await adminApi.updatePatientBooking(selectedPatient.id, bookingId, { status });
+            // Sync with server to get any server-computed fields
             const bookingsRes = await adminApi.getPatientBookings(selectedPatient.id);
             setPatientBookings(bookingsRes.data || []);
         } catch (error) {
+            // Roll back
+            setPatientBookings(snapshot);
             console.error('Failed to update booking:', error);
         }
     };
@@ -234,16 +251,36 @@ export default function PatientsManager() {
         if (!selectedPatient) return;
         setSaving(true);
 
-        try {
-            await adminApi.addPatientCommunication(selectedPatient.id, communicationFormData);
+        // --- Optimistic update: append a temporary entry immediately so the
+        //     doctor sees their note without waiting for the server roundtrip.
+        const snapshot = patientCommunications;
+        const optimisticEntry: PatientCommunication = {
+            id: -Date.now(), // temporary negative id
+            patient_id: selectedPatient.id,
+            ...communicationFormData,
+            sent_at: new Date().toISOString(),
+        };
+        setPatientCommunications([optimisticEntry, ...patientCommunications]);
+        setShowCommunicationForm(false);
+        const pendingForm = { ...communicationFormData };
+        setCommunicationFormData({ type: 'note', subject: '', content: '' });
 
+        try {
+            await adminApi.addPatientCommunication(selectedPatient.id, pendingForm);
+            // Replace optimistic entry with canonical server data
             const communicationsRes = await adminApi.getPatientCommunications(selectedPatient.id);
             setPatientCommunications(communicationsRes.data || []);
-            setShowCommunicationForm(false);
-            setCommunicationFormData({ type: 'note', subject: '', content: '' });
         } catch (error) {
+            // Roll back optimistic change
+            setPatientCommunications(snapshot);
+            setShowCommunicationForm(true);
+            setCommunicationFormData(pendingForm);
             console.error('Failed to add communication:', error);
-            alert(t('admin.patients.status.communicationAddFailed'));
+            setSaveStatus({
+                type: 'error',
+                message: t('admin.patients.status.communicationAddFailed'),
+            });
+            setTimeout(() => setSaveStatus(null), 4000);
         } finally {
             setSaving(false);
         }
@@ -349,8 +386,12 @@ export default function PatientsManager() {
 
     if (loading) {
         return (
-            <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
+            <div className="p-6 space-y-4">
+                <div className="flex justify-between items-center">
+                    <div className="h-7 w-40 rounded-lg bg-slate-200/60 animate-pulse" />
+                    <div className="h-9 w-32 rounded-lg bg-slate-200/60 animate-pulse" />
+                </div>
+                <TableSkeleton rows={10} />
             </div>
         );
     }
@@ -389,7 +430,10 @@ export default function PatientsManager() {
             {/* Patients List - Mobile Cards */}
             <div className="lg:hidden space-y-3">
                 {filteredPatients.map((patient) => (
-                    <div key={patient.id} className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4">
+                    <div
+                        key={patient.id}
+                        className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4"
+                    >
                         <div className="flex items-start gap-3">
                             <div className="w-10 h-10 rounded-full bg-[#EAF1FB] flex items-center justify-center text-[#1D5394] font-bold flex-shrink-0">
                                 {patient.first_name.charAt(0)}
@@ -806,108 +850,116 @@ export default function PatientsManager() {
 
                         {/* Tab Content */}
                         <div className="flex-1 overflow-y-auto p-6">
-                            {activeTab === 'bookings' && (
-                                <div>
-                                    <div className="flex justify-between items-center mb-4">
-                                        <h4 className="font-semibold text-[#1A2332]">
-                                            {t('admin.patients.detailsModal.bookingHistory')}
-                                        </h4>
-                                        <button
-                                            onClick={() => setShowBookingForm(true)}
-                                            className="flex items-center gap-1 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm"
-                                        >
-                                            <Plus size={16} /> {t('admin.patients.booking.new')}
-                                        </button>
-                                    </div>
+                            {loadingDetails ? (
+                                activeTab === 'communications' ? (
+                                    <PatientNotesSkeleton />
+                                ) : (
+                                    <TableSkeleton rows={5} />
+                                )
+                            ) : (
+                                activeTab === 'bookings' && (
+                                    <div>
+                                        <div className="flex justify-between items-center mb-4">
+                                            <h4 className="font-semibold text-[#1A2332]">
+                                                {t('admin.patients.detailsModal.bookingHistory')}
+                                            </h4>
+                                            <button
+                                                onClick={() => setShowBookingForm(true)}
+                                                className="flex items-center gap-1 px-3 py-2 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors text-sm"
+                                            >
+                                                <Plus size={16} /> {t('admin.patients.booking.new')}
+                                            </button>
+                                        </div>
 
-                                    {patientBookings.length === 0 ? (
-                                        <p className="text-center py-8 text-[#5A6A7E]">
-                                            {t('admin.bookings.noBookings')}
-                                        </p>
-                                    ) : (
-                                        <div className="space-y-3">
-                                            {patientBookings.map((booking) => (
-                                                <div
-                                                    key={booking.id}
-                                                    className="bg-[#F7F9FB] rounded-lg p-4 flex items-center justify-between"
-                                                >
-                                                    <div>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="font-medium">
-                                                                {booking.procedure_name ||
-                                                                    t(
-                                                                        'admin.dashboard.consultation'
-                                                                    )}
-                                                            </span>
-                                                            <span
-                                                                className={`px-2 py-0.5 text-xs rounded-full ${getStatusColor(booking.status)}`}
-                                                            >
-                                                                {getStatusLabel(booking.status)}
-                                                            </span>
-                                                        </div>
-                                                        <div className="text-sm text-[#5A6A7E] mt-1">
-                                                            <span className="flex items-center gap-1">
-                                                                <Clock size={14} />
-                                                                {new Date(
-                                                                    booking.booking_date
-                                                                ).toLocaleDateString('pl-PL', {
-                                                                    weekday: 'long',
-                                                                    day: 'numeric',
-                                                                    month: 'long',
-                                                                    year: 'numeric',
-                                                                })}
-                                                            </span>
-                                                            {booking.staff_name && (
-                                                                <span className="ml-4">
-                                                                    {t(
-                                                                        'admin.patients.booking.doctorLabel'
-                                                                    )}
-                                                                    : {booking.staff_name}
+                                        {patientBookings.length === 0 ? (
+                                            <p className="text-center py-8 text-[#5A6A7E]">
+                                                {t('admin.bookings.noBookings')}
+                                            </p>
+                                        ) : (
+                                            <div className="space-y-3">
+                                                {patientBookings.map((booking) => (
+                                                    <div
+                                                        key={booking.id}
+                                                        className="bg-[#F7F9FB] rounded-lg p-4 flex items-center justify-between"
+                                                    >
+                                                        <div>
+                                                            <div className="flex items-center gap-2">
+                                                                <span className="font-medium">
+                                                                    {booking.procedure_name ||
+                                                                        t(
+                                                                            'admin.dashboard.consultation'
+                                                                        )}
                                                                 </span>
+                                                                <span
+                                                                    className={`px-2 py-0.5 text-xs rounded-full ${getStatusColor(booking.status)}`}
+                                                                >
+                                                                    {getStatusLabel(booking.status)}
+                                                                </span>
+                                                            </div>
+                                                            <div className="text-sm text-[#5A6A7E] mt-1">
+                                                                <span className="flex items-center gap-1">
+                                                                    <Clock size={14} />
+                                                                    {new Date(
+                                                                        booking.booking_date
+                                                                    ).toLocaleDateString('pl-PL', {
+                                                                        weekday: 'long',
+                                                                        day: 'numeric',
+                                                                        month: 'long',
+                                                                        year: 'numeric',
+                                                                    })}
+                                                                </span>
+                                                                {booking.staff_name && (
+                                                                    <span className="ml-4">
+                                                                        {t(
+                                                                            'admin.patients.booking.doctorLabel'
+                                                                        )}
+                                                                        : {booking.staff_name}
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            {booking.notes && (
+                                                                <p className="text-sm text-[#5A6A7E] mt-1">
+                                                                    {booking.notes}
+                                                                </p>
                                                             )}
                                                         </div>
-                                                        {booking.notes && (
-                                                            <p className="text-sm text-[#5A6A7E] mt-1">
-                                                                {booking.notes}
-                                                            </p>
-                                                        )}
+                                                        <div className="flex items-center gap-2">
+                                                            <select
+                                                                value={booking.status}
+                                                                onChange={(e) =>
+                                                                    handleUpdateBookingStatus(
+                                                                        booking.id,
+                                                                        e.target.value
+                                                                    )
+                                                                }
+                                                                className="text-sm border rounded-lg px-2 py-1 focus:ring-2 focus:ring-[#1D5394]"
+                                                            >
+                                                                <option value="pending">
+                                                                    {t('admin.status.pending')}
+                                                                </option>
+                                                                <option value="confirmed">
+                                                                    {t('admin.status.confirmed')}
+                                                                </option>
+                                                                <option value="completed">
+                                                                    {t('admin.status.completed')}
+                                                                </option>
+                                                                <option value="cancelled">
+                                                                    {t('admin.status.cancelled')}
+                                                                </option>
+                                                                <option value="no-show">
+                                                                    {t('admin.status.noShow')}
+                                                                </option>
+                                                            </select>
+                                                        </div>
                                                     </div>
-                                                    <div className="flex items-center gap-2">
-                                                        <select
-                                                            value={booking.status}
-                                                            onChange={(e) =>
-                                                                handleUpdateBookingStatus(
-                                                                    booking.id,
-                                                                    e.target.value
-                                                                )
-                                                            }
-                                                            className="text-sm border rounded-lg px-2 py-1 focus:ring-2 focus:ring-[#1D5394]"
-                                                        >
-                                                            <option value="pending">
-                                                                {t('admin.status.pending')}
-                                                            </option>
-                                                            <option value="confirmed">
-                                                                {t('admin.status.confirmed')}
-                                                            </option>
-                                                            <option value="completed">
-                                                                {t('admin.status.completed')}
-                                                            </option>
-                                                            <option value="cancelled">
-                                                                {t('admin.status.cancelled')}
-                                                            </option>
-                                                            <option value="no-show">
-                                                                {t('admin.status.noShow')}
-                                                            </option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                )
                             )}
 
-                            {activeTab === 'communications' && (
+                            {!loadingDetails && activeTab === 'communications' && (
                                 <div>
                                     <div className="flex justify-between items-center mb-4">
                                         <h4 className="font-semibold text-[#1A2332]">

@@ -247,6 +247,10 @@ export default function AdminDashboard() {
 
     const handleLogout = () => {
         adminApi.clearToken();
+        // Clear the session auth cache so the next login performs a full auth check
+        if (typeof window !== 'undefined') {
+            sessionStorage.removeItem('amc_sc_auth:verified');
+        }
         window.location.href = '/admin/login';
     };
 

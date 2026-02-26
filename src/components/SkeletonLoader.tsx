@@ -116,4 +116,92 @@ export const HomeSkeleton = memo(() => (
 ));
 HomeSkeleton.displayName = 'HomeSkeleton';
 
+/** Table row skeleton — matches admin list tables */
+export const TableSkeleton = memo(({ rows = 8 }: { rows?: number }) => (
+    <div className="rounded-xl overflow-hidden border border-white/20 animate-pulse">
+        {/* Header row */}
+        <div className="bg-slate-100/80 px-4 py-3 flex gap-4">
+            <Block className="h-4 w-24 rounded" />
+            <Block className="h-4 w-32 rounded" />
+            <Block className="h-4 w-20 rounded" />
+            <Block className="h-4 w-28 rounded ml-auto" />
+        </div>
+        {/* Data rows */}
+        {Array.from({ length: rows }).map((_, i) => (
+            <div key={i} className="px-4 py-3 flex gap-4 items-center border-t border-slate-100/60">
+                <Block className="h-8 w-8 rounded-full shrink-0" />
+                <Block className="h-4 flex-1 max-w-[160px] rounded" />
+                <Block className="h-4 flex-1 max-w-[200px] rounded" />
+                <Block className="h-4 w-20 rounded ml-auto" />
+            </div>
+        ))}
+    </div>
+));
+TableSkeleton.displayName = 'TableSkeleton';
+
+/** Patient notes panel skeleton — matches 3-column layout */
+export const PatientNotesSkeleton = memo(() => (
+    <div className="space-y-3 animate-pulse px-1">
+        {Array.from({ length: 4 }).map((_, i) => (
+            <div
+                key={i}
+                className="rounded-xl bg-white/60 border border-white/30 shadow-sm p-4 space-y-2"
+            >
+                {/* Meta row: icon + label + date */}
+                <div className="flex items-center gap-2">
+                    <Block className="h-5 w-5 rounded-full shrink-0" />
+                    <Block className="h-4 w-24 rounded" />
+                    <Block className="h-3 w-20 rounded ml-auto" />
+                </div>
+                {/* Note body lines */}
+                <Block className="h-3 w-full rounded" />
+                <Block className="h-3 w-4/5 rounded" />
+            </div>
+        ))}
+    </div>
+));
+PatientNotesSkeleton.displayName = 'PatientNotesSkeleton';
+
+/** Patient detail panel skeleton — 2-column sidebar + main */
+export const PatientDetailSkeleton = memo(() => (
+    <div className="flex gap-6 animate-pulse min-h-[500px]">
+        {/* Left info panel */}
+        <div className="w-72 shrink-0 space-y-4">
+            <div className="rounded-2xl bg-white/60 border border-white/30 p-5 space-y-3">
+                <Block className="h-16 w-16 rounded-full mx-auto" />
+                <Block className="h-5 w-36 mx-auto rounded" />
+                <Block className="h-4 w-28 mx-auto rounded" />
+            </div>
+            <div className="rounded-2xl bg-white/60 border border-white/30 p-4 space-y-2">
+                {Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} className="flex gap-3 items-center">
+                        <Block className="h-4 w-4 rounded shrink-0" />
+                        <Block className="h-3 flex-1 rounded" />
+                    </div>
+                ))}
+            </div>
+        </div>
+        {/* Right content */}
+        <div className="flex-1 space-y-4">
+            {/* Tabs */}
+            <div className="flex gap-2">
+                {Array.from({ length: 3 }).map((_, i) => (
+                    <Block key={i} className="h-9 w-28 rounded-full" />
+                ))}
+            </div>
+            <PatientNotesSkeleton />
+        </div>
+    </div>
+));
+PatientDetailSkeleton.displayName = 'PatientDetailSkeleton';
+
+/** Inline save indicator — replaces spinners during optimistic saves */
+export const SaveIndicatorSkeleton = memo(() => (
+    <div className="flex items-center gap-2 text-sm text-slate-400 animate-pulse">
+        <Block className="h-3 w-3 rounded-full" />
+        <Block className="h-3 w-20 rounded" />
+    </div>
+));
+SaveIndicatorSkeleton.displayName = 'SaveIndicatorSkeleton';
+
 export default PageSkeleton;

@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useRef, memo } from 'react';
+import { useState, useEffect, useRef, memo, useCallback } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -15,8 +15,20 @@ const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const scrolled = useOptimizedScroll(20);
     const pathname = usePathname();
+    const router = useRouter();
     const { t, i18n } = useTranslation();
     const [langOpen, setLangOpen] = useState(false);
+
+    // Pre-fetch a route the moment the user hovers a nav link.
+    // Next.js deduplicates identical prefetch calls so this is safe to call on
+    // every mouseenter — it only fires a network request once per route.
+    const prefetchRoute = useCallback(
+        (href: string) => {
+            const locale = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+            router.prefetch(`/${locale}${href}`);
+        },
+        [router, i18n]
+    );
 
     // Navigation scrolling hook for desktop
     const desktopNavScroll = useNavigationScroll({
@@ -129,6 +141,7 @@ const LandingHeader = memo(() => {
                                     <Link
                                         key={item.href}
                                         href={item.href}
+                                        onMouseEnter={() => prefetchRoute(item.href)}
                                         className="relative overflow-hidden rounded-full bg-transparent px-6 py-3 text-sm font-medium tracking-widest text-sm uppercase text-foreground shadow-lg border border-primary/20 group hover:border-primary/40 transition-all duration-300 whitespace-nowrap"
                                         suppressHydrationWarning
                                     >
