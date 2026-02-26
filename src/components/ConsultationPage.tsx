@@ -1,14 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Check, ArrowRight } from 'lucide-react';
+import { ChevronLeft, Check, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { adminApi } from '../services/adminApi';
+import BookingCalendar from './booking/BookingCalendar';
 import PageIntroBackground from '../components/PageIntroBackground';
 import { SEO } from '../components/SEO';
 
-type BookingStep = 'specialist' | 'calendar' | 'time' | 'form' | 'confirmation';
+type BookingStep = 'specialist' | 'calendar' | 'form' | 'confirmation';
 
 interface ConsultationData {
     date: string;
@@ -42,7 +43,7 @@ export default function Consultation() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [availableSlots, setAvailableSlots] = useState<TimeSlot[]>([]);
-    const [loadingSlots, setLoadingSlots] = useState(false);
+    const [_loadingSlots, setLoadingSlots] = useState(false);
     const [bookingId, setBookingId] = useState<string | null>(null);
     const [availableStaff, setAvailableStaff] = useState<
         Array<{
@@ -161,47 +162,17 @@ export default function Consultation() {
         }
     };
 
-    const handleContinueToTime = () => {
-        if (consultationData.date) {
-            setStep('time');
-        }
+    const handleCalendarTimeSelect = (time: string) => {
+        handleTimeSelect(time);
+        setStep('form');
     };
 
-    const handleContinueToForm = () => {
-        if (consultationData.time) {
-            setStep('form');
-        }
-    };
-
-    // Get calendar days for the current month
-    const getMonthDays = () => {
-        const year = currentMonth.getFullYear();
-        const month = currentMonth.getMonth();
-        const firstDay = new Date(year, month, 1);
-        const lastDay = new Date(year, month + 1, 0);
-        const days: (Date | null)[] = [];
-
-        // Add empty slots for days before the first day
-        const startDay = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // Monday = 0
-        for (let i = 0; i < startDay; i++) {
-            days.push(null);
-        }
-
-        // Add all days of the month
-        for (let d = 1; d <= lastDay.getDate(); d++) {
-            days.push(new Date(year, month, d));
-        }
-
-        return days;
-    };
-
-    const isDateAvailable = (date: Date | null): boolean => {
-        if (!date) return false;
-        const dateStr = date.toISOString().split('T')[0];
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return date >= today && availableDates.includes(dateStr);
-    };
+    const availableDateSlotMap = useMemo(() => {
+        return availableDates.reduce<Record<string, string[]>>((acc, date) => {
+            acc[date] = ['available'];
+            return acc;
+        }, {});
+    }, [availableDates]);
 
     const getSelectedStaff = () => {
         return availableStaff.find((s) => s.id === parseInt(consultationData.staff_id));
@@ -443,9 +414,8 @@ export default function Consultation() {
                                     },
                                     {
                                         key: 'calendar',
-                                        label: t('consultation.steps.date', 'Data'),
+                                        label: t('consultation.steps.date', 'Termin'),
                                     },
-                                    { key: 'time', label: t('consultation.steps.time', 'Godzina') },
                                     { key: 'form', label: t('consultation.steps.data', 'Dane') },
                                     {
                                         key: 'confirmation',
@@ -458,7 +428,6 @@ export default function Consultation() {
                                     const stepOrder = [
                                         'specialist',
                                         'calendar',
-                                        'time',
                                         'form',
                                         'confirmation',
                                     ];
@@ -698,279 +667,57 @@ export default function Consultation() {
                                             {getSelectedStaff()?.name} - {getSelectedStaff()?.title}
                                         </p>
 
-                                        <div className="rounded-2xl border border-[hsl(var(--border))] bg-[hsl(var(--card)/var(--card-opacity,0.5))] p-5 sm:p-6 mb-8">
-                                            {/* Month Navigation */}
-                                            <div className="flex items-center justify-between mb-5">
-                                                <button
-                                                    onClick={() =>
-                                                        setCurrentMonth(
-                                                            (prev) =>
-                                                                new Date(
-                                                                    prev.getFullYear(),
-                                                                    prev.getMonth() - 1,
-                                                                    1
-                                                                )
-                                                        )
-                                                    }
-                                                    className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
-                                                >
-                                                    <ChevronLeft size={18} />
-                                                </button>
-                                                <span className="font-display font-medium text-[hsl(var(--foreground))] tracking-tight capitalize">
-                                                    {currentMonth.toLocaleDateString(
-                                                        i18n.language,
-                                                        { month: 'long', year: 'numeric' }
-                                                    )}
-                                                </span>
-                                                <button
-                                                    onClick={() =>
-                                                        setCurrentMonth(
-                                                            (prev) =>
-                                                                new Date(
-                                                                    prev.getFullYear(),
-                                                                    prev.getMonth() + 1,
-                                                                    1
-                                                                )
-                                                        )
-                                                    }
-                                                    className="w-9 h-9 rounded-full flex items-center justify-center text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))] transition-all duration-200"
-                                                >
-                                                    <ChevronRight size={18} />
-                                                </button>
+                                        {loadingDates ? (
+                                            <div className="flex justify-center py-12">
+                                                <div className="relative w-10 h-10">
+                                                    <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
+                                                    <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
+                                                </div>
                                             </div>
+                                        ) : (
+                                            <BookingCalendar
+                                                className="mb-8"
+                                                showHeader={false}
+                                                showConfirmationState={false}
+                                                selectedDate={
+                                                    consultationData.date
+                                                        ? new Date(consultationData.date)
+                                                        : null
+                                                }
+                                                currentMonth={currentMonth}
+                                                onMonthChange={setCurrentMonth}
+                                                availableSlots={availableDateSlotMap}
+                                                timeSlots={availableSlots
+                                                    .filter((slot) => slot.available)
+                                                    .map((slot) => slot.time)}
+                                                onDateChange={(date) => {
+                                                    handleDateSelect(
+                                                        date.toISOString().split('T')[0]
+                                                    );
+                                                    setCurrentMonth(
+                                                        new Date(
+                                                            date.getFullYear(),
+                                                            date.getMonth(),
+                                                            1
+                                                        )
+                                                    );
+                                                }}
+                                                onTimeSelect={handleCalendarTimeSelect}
+                                            />
+                                        )}
 
-                                            {loadingDates ? (
-                                                <div className="flex justify-center py-12">
-                                                    <div className="relative w-10 h-10">
-                                                        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-                                                        <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <>
-                                                    {/* Weekday Headers */}
-                                                    <div className="grid grid-cols-7 gap-1 mb-2">
-                                                        {[
-                                                            'Pon',
-                                                            'Wt',
-                                                            'Śr',
-                                                            'Czw',
-                                                            'Pt',
-                                                            'Sob',
-                                                            'Nd',
-                                                        ].map((day) => (
-                                                            <div
-                                                                key={day}
-                                                                className="text-center text-[10px] uppercase tracking-[0.15em] font-medium text-[hsl(var(--muted-foreground))] py-2"
-                                                            >
-                                                                {day}
-                                                            </div>
-                                                        ))}
-                                                    </div>
-
-                                                    {/* Calendar Grid */}
-                                                    <div className="grid grid-cols-7 gap-1 relative z-10">
-                                                        {/* Ambient calendar glow */}
-                                                        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.03)_0%,transparent_70%)] pointer-events-none" />
-
-                                                        {getMonthDays().map((date, i) => {
-                                                            if (!date)
-                                                                return (
-                                                                    <div
-                                                                        key={`empty-${i}`}
-                                                                        className="p-3"
-                                                                    />
-                                                                );
-
-                                                            const dateStr = date
-                                                                .toISOString()
-                                                                .split('T')[0];
-                                                            const isAvailable =
-                                                                isDateAvailable(date);
-                                                            const isSelected =
-                                                                consultationData.date === dateStr;
-
-                                                            return (
-                                                                <button
-                                                                    key={dateStr}
-                                                                    onClick={() =>
-                                                                        isAvailable &&
-                                                                        handleDateSelect(dateStr)
-                                                                    }
-                                                                    disabled={!isAvailable}
-                                                                    className={`
-                                                            relative h-10 w-full rounded-xl flex items-center justify-center text-sm transition-all duration-300
-                                                            ${
-                                                                !isAvailable
-                                                                    ? 'text-[hsl(var(--muted-foreground))] opacity-20 cursor-not-allowed'
-                                                                    : isSelected
-                                                                      ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] font-medium scale-105 z-10'
-                                                                      : 'text-[hsl(var(--foreground))] hover:bg-[hsl(var(--secondary)/0.5)] hover:text-[hsl(var(--primary))] hover:shadow-[0_2px_8px_hsl(var(--primary)/0.1)]'
-                                                            }
-                                                        `}
-                                                                >
-                                                                    {date.getDate()}
-                                                                    {isSelected && (
-                                                                        <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
-                                                                    )}
-                                                                </button>
-                                                            );
-                                                        })}
-                                                    </div>
-                                                    {availableDates.length === 0 && (
-                                                        <p className="text-center text-[hsl(var(--muted-foreground))] py-4 text-xs tracking-wide">
-                                                            {t(
-                                                                'consultation.calendar.noAvailableDates',
-                                                                'Brak dostępnych terminów. Specjalista nie ma ustawionego harmonogramu.'
-                                                            )}
-                                                        </p>
-                                                    )}
-                                                </>
-                                            )}
-                                        </div>
-
-                                        <button
-                                            onClick={handleContinueToTime}
-                                            disabled={!consultationData.date}
-                                            className="
-                                    w-full py-3.5 rounded-2xl font-medium tracking-wide
-                                    bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
-                                    hover:opacity-90 transition-all duration-200
-                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                    flex items-center justify-center gap-2
-                                    shadow-lg shadow-[hsl(var(--primary)/0.15)]
-                                    font-display
-                                "
-                                        >
-                                            {consultationData.date ? (
-                                                <>
-                                                    {t('consultation.calendar.continue', 'Dalej')} -{' '}
-                                                    {formatFullDate(consultationData.date)}
-                                                    <ArrowRight size={17} />
-                                                </>
-                                            ) : (
-                                                t(
-                                                    'consultation.calendar.selectPrompt',
-                                                    'Wybierz datę aby kontynuować'
-                                                )
-                                            )}
-                                        </button>
+                                        {availableDates.length === 0 && !loadingDates && (
+                                            <p className="text-center text-[hsl(var(--muted-foreground))] py-2 text-xs tracking-wide">
+                                                {t(
+                                                    'consultation.calendar.noAvailableDates',
+                                                    'Brak dostępnych terminów. Specjalista nie ma ustawionego harmonogramu.'
+                                                )}
+                                            </p>
+                                        )}
                                     </motion.div>
                                 )}
 
-                                {/* Step 3: Time Slot Selection */}
-                                {step === 'time' && (
-                                    <motion.div
-                                        key="time"
-                                        initial={{ opacity: 0, x: 20 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: -20 }}
-                                    >
-                                        <button
-                                            onClick={() => setStep('calendar')}
-                                            className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
-                                        >
-                                            <ChevronLeft size={15} />{' '}
-                                            {t('consultation.time.changeDate', 'Zmień datę')}
-                                        </button>
-
-                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
-                                            {t('consultation.time.selectTime', 'Wybierz godzinę')}
-                                        </h2>
-                                        <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
-                                            {getSelectedStaff()?.name} •{' '}
-                                            {formatFullDate(consultationData.date)}
-                                        </p>
-
-                                        <div className="mb-8">
-                                            {loadingSlots ? (
-                                                <div className="flex justify-center py-12">
-                                                    <div className="relative w-10 h-10">
-                                                        <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[hsl(var(--primary))] animate-spin" />
-                                                        <div className="absolute inset-1 rounded-full border border-[hsl(var(--border))]" />
-                                                    </div>
-                                                </div>
-                                            ) : availableSlots.length === 0 ? (
-                                                <p className="text-center text-[hsl(var(--muted-foreground))] py-8 text-sm tracking-wide">
-                                                    {t(
-                                                        'consultation.time.noSlots',
-                                                        'Brak dostępnych godzin w tym dniu.'
-                                                    )}
-                                                </p>
-                                            ) : (
-                                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                                                    {availableSlots.map((slot) => {
-                                                        const isActive =
-                                                            consultationData.time === slot.time;
-                                                        return (
-                                                            <button
-                                                                key={slot.time}
-                                                                onClick={() =>
-                                                                    handleTimeSelect(slot.time)
-                                                                }
-                                                                className={`
-                                                            relative py-2.5 px-3 rounded-xl text-center tabular-nums
-                                                            transition-all duration-300 overflow-hidden group
-                                                            ${
-                                                                isActive
-                                                                    ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_4px_15px_hsl(var(--primary)/0.4)] scale-105 z-10'
-                                                                    : 'border border-[hsl(var(--border)/0.5)] text-[hsl(var(--foreground))] hover:border-[hsl(var(--primary)/0.4)] hover:shadow-[0_4px_12px_hsl(var(--primary)/0.08)] bg-[hsl(var(--card)/0.3)] backdrop-blur-sm'
-                                                            }
-                                                        `}
-                                                            >
-                                                                {/* Inner ambient glow on hover for inactive slots */}
-                                                                {!isActive && (
-                                                                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.05)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                                                                )}
-                                                                <span className="relative z-10 text-sm font-medium block">
-                                                                    {slot.time}
-                                                                </span>
-                                                                <span className="relative z-10 block text-[10px] mt-0.5 opacity-70">
-                                                                    - {slot.end_time}
-                                                                </span>
-
-                                                                {isActive && (
-                                                                    <div className="absolute inset-0 rounded-xl border border-[hsl(var(--primary-foreground)/0.3)] shadow-[inset_0_0_8px_hsl(var(--primary-foreground)/0.2)] pointer-events-none" />
-                                                                )}
-                                                            </button>
-                                                        );
-                                                    })}
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        <button
-                                            onClick={handleContinueToForm}
-                                            disabled={!consultationData.time}
-                                            className="
-                                    w-full py-3.5 rounded-2xl font-medium tracking-wide
-                                    bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
-                                    hover:opacity-90 transition-all duration-200
-                                    disabled:opacity-40 disabled:cursor-not-allowed
-                                    flex items-center justify-center gap-2
-                                    shadow-lg shadow-[hsl(var(--primary)/0.15)]
-                                    font-display
-                                "
-                                        >
-                                            {consultationData.time ? (
-                                                <>
-                                                    {t(
-                                                        'consultation.time.continue',
-                                                        'Dalej - Podaj swoje dane'
-                                                    )}
-                                                    <ArrowRight size={17} />
-                                                </>
-                                            ) : (
-                                                t(
-                                                    'consultation.time.selectPrompt',
-                                                    'Wybierz godzinę aby kontynuować'
-                                                )
-                                            )}
-                                        </button>
-                                    </motion.div>
-                                )}
-
-                                {/* Step 4: Contact Form */}
+                                {/* Step 3: Contact Form */}
                                 {step === 'form' && (
                                     <motion.div
                                         key="form"
@@ -979,7 +726,7 @@ export default function Consultation() {
                                         exit={{ opacity: 0, x: -20 }}
                                     >
                                         <button
-                                            onClick={() => setStep('time')}
+                                            onClick={() => setStep('calendar')}
                                             className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide"
                                         >
                                             <ChevronLeft size={15} />{' '}
