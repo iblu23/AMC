@@ -1,66 +1,213 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useState, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useNews, type NewsArticlePublic } from '../hooks/useNews';
 import { NewsModal } from './NewsModal';
-import { GlassPanel } from './shared/GlassPanel';
 
 const News = () => {
     const { t } = useTranslation();
     const { articles, loading } = useNews(1, 3);
     const [selectedItem, setSelectedItem] = useState<NewsArticlePublic | null>(null);
+    const sectionRef = useRef<HTMLElement>(null);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
     return (
-        <section id="aktualnosci" className="py-6 bg-transparent text-primary">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                <GlassPanel className="mb-6" showDecorations={true} hoverScale={1.01} hoverY={-2}>
-                    <div className="relative z-10 flex flex-col items-center justify-center w-full">
-                        <div className="space-y-8 relative w-full">
-                            {/* Top decorative line */}
+        <section
+            id="aktualnosci"
+            ref={sectionRef}
+            className="py-16 md:py-24 bg-transparent relative overflow-hidden"
+        >
+            {/* Background Layer - matching hero/testimonials */}
+            <div className="absolute inset-0 pointer-events-none">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/25 via-transparent to-transparent dark:from-purple-900/08" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/25 via-transparent to-transparent dark:from-amber-900/06" />
+                {/* Subtle glow orbs */}
+                <motion.div
+                    className="absolute top-1/4 right-1/3 w-[400px] h-[400px] rounded-full pointer-events-none"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(139, 92, 246, 0.06) 0%, transparent 70%)',
+                        filter: 'blur(50px)',
+                    }}
+                    initial={{ opacity: 0 }}
+                    animate={isInView ? { opacity: 1 } : {}}
+                    transition={{ duration: 1.5 }}
+                />
+                <motion.div
+                    className="absolute bottom-1/4 left-1/3 w-[350px] h-[350px] rounded-full pointer-events-none"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(206, 162, 119, 0.05) 0%, transparent 70%)',
+                        filter: 'blur(50px)',
+                    }}
+                    initial={{ opacity: 0 }}
+                    animate={isInView ? { opacity: 1 } : {}}
+                    transition={{ duration: 1.5, delay: 0.3 }}
+                />
+            </div>
+
+            <div className="max-w-[1400px] mx-auto px-4 sm:px-6 md:px-8 relative z-10">
+                {/* Premium Header - Hero-style Glass Panel */}
+                <motion.div
+                    initial={{ opacity: 0, y: 40 }}
+                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                    transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                    className="group relative max-w-[800px] mx-auto mb-16"
+                >
+                    {/* Layer 1: Outer glow */}
+                    <div
+                        className="absolute -inset-8 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                            opacity: '0.25',
+                        }}
+                    />
+
+                    {/* Layer 2: Gradient border */}
+                    <div className="absolute inset-0 rounded-[3rem] -z-10">
+                        <div className="w-full h-full rounded-[3rem] p-px">
+                            <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
+                        </div>
+                    </div>
+
+                    {/* Layer 3: Main glass panel */}
+                    <div className="relative rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/05 dark:to-white/08 backdrop-blur-[24px] shadow-2xl border border-white/20 dark:border-white/06 transition-all duration-500 overflow-hidden">
+                        {/* Inner shimmer */}
+                        <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-35 pointer-events-none" />
+                        <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-white/12 via-white/06 to-white/10 dark:from-white/04 dark:via-white/02 dark:to-white/03 backdrop-blur-[16px] opacity-45 pointer-events-none" />
+                        <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-2 pointer-events-none" />
+
+                        <div className="relative z-10 px-6 py-10 md:py-12">
+                            {/* Top decorative lines */}
                             <motion.div
-                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                                initial={{ width: 0, opacity: 0 }}
-                                whileInView={{ width: 96, opacity: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.8, delay: 0.2 }}
+                                className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
+                                initial={{ scaleX: 0 }}
+                                animate={isInView ? { scaleX: 1 } : {}}
+                                transition={{ duration: 1.2, delay: 0.1 }}
+                            />
+                            <motion.div
+                                className="absolute top-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/12 to-transparent"
+                                initial={{ scaleX: 0 }}
+                                animate={isInView ? { scaleX: 1 } : {}}
+                                transition={{ duration: 1.5, delay: 0.2 }}
                             />
 
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                                <div className="text-center md:text-left">
-                                    <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                        <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                            {t('news.title')}
-                                        </span>
-                                    </h2>
+                            {/* Premium label */}
+                            <motion.div
+                                initial={{ opacity: 0, y: 10 }}
+                                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                transition={{ duration: 0.6, delay: 0.15 }}
+                                className="flex items-center gap-3 mb-5"
+                            >
+                                <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/25" />
+                                <span className="text-xs uppercase tracking-[0.25em] text-foreground/35 font-medium">
+                                    {t('news.label', 'Aktualności')}
+                                </span>
+                                <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/25" />
+                            </motion.div>
+
+                            {/* Decorative icon */}
+                            <motion.div
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={isInView ? { opacity: 1, scale: 1 } : {}}
+                                transition={{ duration: 0.6, delay: 0.2 }}
+                                className="mb-5"
+                            >
+                                <div className="relative">
+                                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/10 via-primary/5 to-transparent flex items-center justify-center border border-primary/15">
+                                        <svg
+                                            className="w-4 h-4 text-primary/50"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            stroke="currentColor"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                strokeWidth={1.5}
+                                                d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <div
+                                        className="absolute inset-0 rounded-full -z-10 blur-md"
+                                        style={{
+                                            background:
+                                                'radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, transparent 70%)',
+                                        }}
+                                    />
                                 </div>
-                                <Link
-                                    href="/aktualnosci"
-                                    className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center justify-center gap-2"
+                            </motion.div>
+
+                            {/* Title and CTA row */}
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <motion.h2
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{
+                                        duration: 0.6,
+                                        delay: 0.25,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                    className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-center md:text-left leading-tight"
                                 >
-                                    {t('news.seeAll')} <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                                </Link>
+                                    <span className="bg-gradient-to-r from-foreground via-foreground/85 to-foreground bg-clip-text text-transparent">
+                                        {t('news.title')}
+                                    </span>
+                                </motion.h2>
+                                <motion.div
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{
+                                        duration: 0.6,
+                                        delay: 0.35,
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                >
+                                    <Link
+                                        href="/aktualnosci"
+                                        className="group/cta relative inline-flex items-center gap-2 px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
+                                    >
+                                        {t('news.seeAll')}
+                                        <ArrowRight
+                                            size={16}
+                                            className="group-hover/cta:translate-x-1 transition-transform duration-300"
+                                        />
+                                        <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/cta:opacity-100 transition-opacity duration-300" />
+                                    </Link>
+                                </motion.div>
                             </div>
 
-                            {/* Bottom decorative line */}
+                            {/* Bottom decorative lines */}
                             <motion.div
-                                className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                                initial={{ width: 0, opacity: 0 }}
-                                whileInView={{ width: 96, opacity: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.8, delay: 0.3 }}
+                                className="absolute bottom-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/12 to-transparent"
+                                initial={{ scaleX: 0 }}
+                                animate={isInView ? { scaleX: 1 } : {}}
+                                transition={{ duration: 1.5, delay: 0.3 }}
+                            />
+                            <motion.div
+                                className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
+                                initial={{ scaleX: 0 }}
+                                animate={isInView ? { scaleX: 1 } : {}}
+                                transition={{ duration: 1.2, delay: 0.4 }}
                             />
                         </div>
                     </div>
-                </GlassPanel>
+                </motion.div>
 
+                {/* News Cards Grid */}
                 {loading ? (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
                         {Array.from({ length: 3 }).map((_, i) => (
-                            <div
+                            <motion.div
                                 key={i}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: i * 0.1 }}
                                 className="animate-pulse bg-card rounded-3xl shadow-lg border border-primary/10 overflow-hidden"
                             >
                                 <div className="aspect-[4/3] bg-primary/5" />
@@ -71,53 +218,118 @@ const News = () => {
                                         <div className="h-3 bg-primary/5 rounded w-2/3" />
                                     </div>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                     </div>
                 ) : articles.length === 0 ? null : (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        {articles.map((article) => (
-                            <div
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
+                        {articles.map((article, index) => (
+                            <motion.article
                                 key={article.id}
+                                initial={{ opacity: 0, y: 25 }}
+                                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                transition={{
+                                    duration: 0.6,
+                                    delay: 0.4 + index * 0.1,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="group cursor-pointer"
                                 onClick={() => setSelectedItem(article)}
-                                className="group cursor-pointer block bg-card rounded-3xl shadow-lg border border-primary/10 hover:border-primary/30 transition-colors"
                             >
-                                <div className="relative overflow-hidden rounded-3xl aspect-[4/3] mb-6">
-                                    {article.image_url && (
-                                        <Image
-                                            src={article.image_url}
-                                            alt={article.title}
-                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                                            width={800}
-                                            height={600}
-                                            unoptimized
-                                        />
-                                    )}
-                                    <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent opacity-60" />
-                                    <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-normal bg-primary/40 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                                        <Calendar size={12} className="text-primary" />
-                                        {article.published_at
-                                            ? new Date(article.published_at).toLocaleDateString(
-                                                  'pl-PL',
-                                                  {
-                                                      day: '2-digit',
-                                                      month: 'short',
-                                                      year: 'numeric',
-                                                  }
-                                              )
-                                            : ''}
+                                {/* Card Layer 1: Outer glow */}
+                                <div
+                                    className="absolute -inset-5 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-500 -z-10"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.04) 100%)',
+                                        opacity: '0.2',
+                                    }}
+                                />
+
+                                {/* Card Layer 2: Gradient border */}
+                                <div className="absolute inset-0 rounded-[2.5rem] -z-10">
+                                    <div className="w-full h-full rounded-[2.5rem] p-px">
+                                        <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/12 dark:via-white/05 dark:to-white/08" />
                                     </div>
                                 </div>
-                                <h3 className="px-6 text-xl font-normal mb-3 text-foreground group-hover:text-primary transition-colors">
-                                    {article.title}
-                                </h3>
-                                <p className="px-6 text-muted-foreground text-sm leading-relaxed mb-4">
-                                    {article.excerpt}
-                                </p>
-                                <span className="px-6 pb-6 text-sm font-medium text-primary flex items-center gap-2 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
-                                    {t('news.readMore')} <ArrowRight size={16} />
-                                </span>
-                            </div>
+
+                                {/* Card Layer 3: Main glass panel */}
+                                <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-lg border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 h-full">
+                                    {/* Inner shimmer */}
+                                    <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-25 pointer-events-none" />
+                                    <div className="absolute inset-0 rounded-[2.5rem] bg-gradient-to-tl from-white/08 via-transparent to-transparent opacity-15 pointer-events-none" />
+
+                                    <div className="relative z-10">
+                                        {/* Image */}
+                                        <div className="relative overflow-hidden rounded-t-[2.5rem] aspect-[4/3]">
+                                            {article.image_url && (
+                                                <motion.div
+                                                    whileHover={{ scale: 1.08 }}
+                                                    transition={{ duration: 0.5 }}
+                                                    className="w-full h-full"
+                                                >
+                                                    <Image
+                                                        src={article.image_url}
+                                                        alt={article.title}
+                                                        className="w-full h-full object-cover"
+                                                        width={800}
+                                                        height={600}
+                                                        unoptimized
+                                                    />
+                                                </motion.div>
+                                            )}
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+
+                                            {/* Date badge */}
+                                            <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs font-medium bg-white/20 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/30">
+                                                <Calendar size={12} className="text-white/80" />
+                                                <span className="text-white/90">
+                                                    {article.published_at
+                                                        ? new Date(
+                                                              article.published_at
+                                                          ).toLocaleDateString('pl-PL', {
+                                                              day: '2-digit',
+                                                              month: 'short',
+                                                              year: 'numeric',
+                                                          })
+                                                        : ''}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* Content */}
+                                        <div className="p-6 md:p-7">
+                                            <h3 className="text-lg md:text-xl font-medium mb-3 text-foreground group-hover:text-primary transition-colors duration-300 line-clamp-2">
+                                                {article.title}
+                                            </h3>
+                                            <p className="text-sm leading-relaxed mb-5 text-foreground/60 line-clamp-3">
+                                                {article.excerpt}
+                                            </p>
+
+                                            {/* Read more indicator */}
+                                            <motion.div
+                                                className="flex items-center gap-2 text-sm font-medium text-primary"
+                                                initial={{ opacity: 0, x: -8 }}
+                                                whileHover={{ opacity: 1, x: 0 }}
+                                                transition={{ duration: 0.3 }}
+                                            >
+                                                <span className="opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-300">
+                                                    {t('news.readMore')}
+                                                </span>
+                                                <ArrowRight
+                                                    size={16}
+                                                    className="group-hover:translate-x-1 transition-transform duration-300"
+                                                />
+                                            </motion.div>
+                                        </div>
+                                    </div>
+
+                                    {/* Corner accent */}
+                                    <div className="absolute top-0 right-0 w-20 h-20 overflow-hidden pointer-events-none">
+                                        <div className="absolute top-1 right-1 w-10 h-10 rotate-45 translate-x-6 -translate-y-6 bg-gradient-to-br from-primary/10 to-transparent" />
+                                    </div>
+                                </div>
+                            </motion.article>
                         ))}
                     </div>
                 )}
