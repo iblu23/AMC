@@ -444,8 +444,16 @@ export interface AIFormSchema {
 
 type UploadProgressCallback = (progressPercent: number) => void;
 
+interface InMemoryCacheEntry<T> {
+    value: ApiResponse<T>;
+    freshUntil: number;
+    staleUntil: number;
+}
+
 class AdminApiService {
     private token: string | null = null;
+    private readonly memoryCache = new Map<string, InMemoryCacheEntry<unknown>>();
+    private readonly inflightCacheRequests = new Map<string, Promise<ApiResponse<unknown>>>();
 
     constructor() {
         // SSR safety: localStorage only exists in browser
@@ -457,12 +465,27 @@ class AdminApiService {
         if (typeof window !== 'undefined') {
             localStorage.setItem('admin_token', token);
         }
+        this.clearCacheByPrefix('auth:');
     }
 
     clearToken() {
         this.token = null;
         if (typeof window !== 'undefined') {
             localStorage.removeItem('admin_token');
+        }
+        this.clearCacheByPrefix('auth:');
+    }
+
+    private clearCacheByPrefix(prefix: string) {
+        for (const key of this.memoryCache.keys()) {
+            if (key.startsWith(prefix)) {
+                this.memoryCache.delete(key);
+            }
+        }
+        for (const key of this.inflightCacheRequests.keys()) {
+            if (key.startsWith(prefix)) {
+                this.inflightCacheRequests.delete(key);
+            }
         }
     }
 
@@ -518,6 +541,54 @@ class AdminApiService {
         }
 
         return data;
+    }
+
+    private async requestWithSWRCache<T>(
+        cacheKey: string,
+        endpoint: string,
+        options: RequestInit,
+        config: { ttlMs: number; swrMs: number }
+    ): Promise<ApiResponse<T>> {
+        const now = Date.now();
+        const cached = this.memoryCache.get(cacheKey) as InMemoryCacheEntry<T> | undefined;
+
+        if (cached && now < cached.freshUntil) {
+            return cached.value;
+        }
+
+        const runFetch = async (): Promise<ApiResponse<T>> => {
+            const response = await this.request<T>(endpoint, options);
+            this.memoryCache.set(cacheKey, {
+                value: response,
+                freshUntil: Date.now() + config.ttlMs,
+                staleUntil: Date.now() + config.ttlMs + config.swrMs,
+            });
+            return response;
+        };
+
+        const inflight = this.inflightCacheRequests.get(cacheKey) as
+            | Promise<ApiResponse<T>>
+            | undefined;
+        if (inflight) {
+            return inflight;
+        }
+
+        if (cached && now < cached.staleUntil) {
+            const backgroundFetch = runFetch().finally(() => {
+                this.inflightCacheRequests.delete(cacheKey);
+            });
+            this.inflightCacheRequests.set(
+                cacheKey,
+                backgroundFetch as Promise<ApiResponse<unknown>>
+            );
+            return cached.value;
+        }
+
+        const fetchPromise = runFetch().finally(() => {
+            this.inflightCacheRequests.delete(cacheKey);
+        });
+        this.inflightCacheRequests.set(cacheKey, fetchPromise as Promise<ApiResponse<unknown>>);
+        return fetchPromise;
     }
 
     private async requestWithUploadProgress<T>(
@@ -638,7 +709,12 @@ class AdminApiService {
     }
 
     async getCurrentUser() {
-        return this.request<{ id: number; email: string; name: string; role: string }>('/auth/me');
+        return this.requestWithSWRCache<{ id: number; email: string; name: string; role: string }>(
+            'auth:me',
+            '/auth/me',
+            {},
+            { ttlMs: 60_000, swrMs: 240_000 }
+        );
     }
 
     async changePassword(currentPassword: string, newPassword: string) {
@@ -1246,20 +1322,32 @@ class AdminApiService {
 
     // Font Settings
     async getFontSettings() {
-        return this.request<FontConfig>('/settings/fonts');
+        return this.requestWithSWRCache<FontConfig>(
+            'settings:fonts',
+            '/settings/fonts',
+            {},
+            {
+                ttlMs: 300_000,
+                swrMs: 1_800_000,
+            }
+        );
     }
 
     async updateFontSettings(config: Partial<FontConfig>) {
-        return this.request<FontConfig>('/settings/fonts', {
+        const response = await this.request<FontConfig>('/settings/fonts', {
             method: 'PUT',
             body: JSON.stringify(config),
         });
+        this.clearCacheByPrefix('settings:fonts');
+        return response;
     }
 
     async resetFontSettings() {
-        return this.request<FontConfig>('/settings/fonts/reset', {
+        const response = await this.request<FontConfig>('/settings/fonts/reset', {
             method: 'POST',
         });
+        this.clearCacheByPrefix('settings:fonts');
+        return response;
     }
 
     // Gallery Sections
@@ -1343,17 +1431,79 @@ class AdminApiService {
     }
 
     // Dashboard
-    async getDashboardStats() {
-        return this.request<DashboardStats>('/dashboard/stats');
+    async getDashboardStats(options?: {
+        fields?: Array<
+            | 'bookings'
+            | 'revenue'
+            | 'counts'
+            | 'patientBookings'
+            | 'recentBookings'
+            | 'upcomingToday'
+            | 'bookingsByCategory'
+        >;
+        recentLimit?: number;
+        upcomingLimit?: number;
+        categoriesLimit?: number;
+    }) {
+        const params = new URLSearchParams();
+        if (options?.fields?.length) params.append('fields', options.fields.join(','));
+        if (options?.recentLimit) params.append('recent_limit', options.recentLimit.toString());
+        if (options?.upcomingLimit)
+            params.append('upcoming_limit', options.upcomingLimit.toString());
+        if (options?.categoriesLimit)
+            params.append('categories_limit', options.categoriesLimit.toString());
+
+        const query = params.toString();
+        const endpoint = `/dashboard/stats${query ? `?${query}` : ''}`;
+
+        return this.requestWithSWRCache<DashboardStats>(
+            `dashboard:stats:${query}`,
+            endpoint,
+            {},
+            {
+                ttlMs: 30_000,
+                swrMs: 120_000,
+            }
+        );
     }
 
-    async getRevenueReport(period?: '7days' | '30days' | '90days' | 'year') {
-        const params = period ? `?period=${period}` : '';
-        return this.request<{
+    async getRevenueReport(
+        period?: '7days' | '30days' | '90days' | 'year',
+        options?: {
+            fields?: Array<'dailyRevenue' | 'categoryRevenue' | 'staffRevenue'>;
+            dailyLimit?: number;
+            categoryLimit?: number;
+            categoryPage?: number;
+            staffLimit?: number;
+            staffPage?: number;
+        }
+    ) {
+        const params = new URLSearchParams();
+        if (period) params.append('period', period);
+        if (options?.fields?.length) params.append('fields', options.fields.join(','));
+        if (options?.dailyLimit) params.append('daily_limit', options.dailyLimit.toString());
+        if (options?.categoryLimit)
+            params.append('category_limit', options.categoryLimit.toString());
+        if (options?.categoryPage) params.append('category_page', options.categoryPage.toString());
+        if (options?.staffLimit) params.append('staff_limit', options.staffLimit.toString());
+        if (options?.staffPage) params.append('staff_page', options.staffPage.toString());
+
+        const query = params.toString();
+        const endpoint = `/dashboard/revenue${query ? `?${query}` : ''}`;
+
+        return this.requestWithSWRCache<{
             dailyRevenue: { date: string; bookings: number; revenue: number }[];
             categoryRevenue: { category: string; bookings: number; revenue: number }[];
             staffRevenue: { staff_name: string; bookings: number; revenue: number }[];
-        }>(`/dashboard/revenue${params}`);
+        }>(
+            `dashboard:revenue:${query}`,
+            endpoint,
+            {},
+            {
+                ttlMs: 60_000,
+                swrMs: 180_000,
+            }
+        );
     }
 
     // Section Backgrounds

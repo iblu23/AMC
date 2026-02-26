@@ -144,6 +144,8 @@ export default function AdminDashboard() {
         categoryRevenue: { category: string; bookings: number; revenue: number }[];
         staffRevenue: { staff_name: string; bookings: number; revenue: number }[];
     } | null>(null);
+    const [isRevenueLoading, setIsRevenueLoading] = useState(false);
+    const [hasLoadedRevenue, setHasLoadedRevenue] = useState(false);
 
     useEffect(() => {
         loadDashboard();
@@ -187,6 +189,14 @@ export default function AdminDashboard() {
         return () => window.removeEventListener('hashchange', handleHashChange);
     }, []);
 
+    useEffect(() => {
+        if (!user || hasLoadedRevenue || isRevenueLoading || activeTab !== 'dashboard') {
+            return;
+        }
+
+        void loadRevenueReport();
+    }, [activeTab, hasLoadedRevenue, isRevenueLoading, user]);
+
     const loadDashboard = async () => {
         try {
             const userResponse = await adminApi.getCurrentUser();
@@ -197,20 +207,22 @@ export default function AdminDashboard() {
                 return;
             }
 
-            const dashboardStats = await adminApi.getDashboardStats();
+            const dashboardStats = await adminApi.getDashboardStats({
+                fields: [
+                    'bookings',
+                    'revenue',
+                    'counts',
+                    'patientBookings',
+                    'recentBookings',
+                    'upcomingToday',
+                    'bookingsByCategory',
+                ],
+                recentLimit: 5,
+                upcomingLimit: 20,
+                categoriesLimit: 10,
+            });
             if (dashboardStats.data) {
                 setStats(dashboardStats.data);
-            }
-
-            // Fetch detailed revenue report
-            try {
-                const revenueResponse = await adminApi.getRevenueReport('30days');
-                if (revenueResponse.data) {
-                    setRevenueReport(revenueResponse.data);
-                }
-            } catch {
-                // Revenue report is optional — don't block dashboard load
-                console.warn('Revenue report unavailable');
             }
         } catch (error) {
             console.error('Failed to load dashboard:', error);
@@ -242,6 +254,26 @@ export default function AdminDashboard() {
             }
         } finally {
             setLoading(false);
+        }
+    };
+
+    const loadRevenueReport = async () => {
+        try {
+            setIsRevenueLoading(true);
+            const revenueResponse = await adminApi.getRevenueReport('30days', {
+                fields: ['dailyRevenue', 'categoryRevenue', 'staffRevenue'],
+                dailyLimit: 120,
+                categoryLimit: 10,
+                staffLimit: 10,
+            });
+            if (revenueResponse.data) {
+                setRevenueReport(revenueResponse.data);
+            }
+        } catch {
+            // Revenue report is optional and should not block dashboard usage.
+        } finally {
+            setHasLoadedRevenue(true);
+            setIsRevenueLoading(false);
         }
     };
 

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import jwt from 'jsonwebtoken';
-import { query, success, error } from '@/db/drizzle';
+import { query, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -59,6 +59,47 @@ type BookingsByCategoryRow = {
     revenue: string | number | null;
 };
 
+const DASHBOARD_STATS_FIELDS = [
+    'bookings',
+    'revenue',
+    'counts',
+    'patientBookings',
+    'recentBookings',
+    'upcomingToday',
+    'bookingsByCategory',
+] as const;
+
+type DashboardStatsField = (typeof DASHBOARD_STATS_FIELDS)[number];
+
+function parseFieldsParam(raw: string | null): Set<DashboardStatsField> {
+    if (!raw) {
+        return new Set<DashboardStatsField>(DASHBOARD_STATS_FIELDS);
+    }
+
+    const requested = raw
+        .split(',')
+        .map((field) => field.trim())
+        .filter((field): field is DashboardStatsField =>
+            (DASHBOARD_STATS_FIELDS as readonly string[]).includes(field)
+        );
+
+    return requested.length
+        ? new Set<DashboardStatsField>(requested)
+        : new Set<DashboardStatsField>(DASHBOARD_STATS_FIELDS);
+}
+
+function parsePositiveInt(
+    value: string | null,
+    defaultValue: number,
+    maxValue: number,
+    minValue = 1
+): number {
+    if (!value) return defaultValue;
+    const parsed = Number.parseInt(value, 10);
+    if (!Number.isFinite(parsed)) return defaultValue;
+    return Math.max(minValue, Math.min(parsed, maxValue));
+}
+
 function getJwtSecret(): string | null {
     const secret = process.env.JWT_SECRET;
     if (secret) return secret;
@@ -116,126 +157,161 @@ export async function GET(request: NextRequest) {
     }
 
     try {
+        const { searchParams } = request.nextUrl;
+        const fields = parseFieldsParam(searchParams.get('fields'));
+        const recentLimit = parsePositiveInt(searchParams.get('recent_limit'), 5, 25);
+        const upcomingLimit = parsePositiveInt(searchParams.get('upcoming_limit'), 20, 100);
+        const categoriesLimit = parsePositiveInt(searchParams.get('categories_limit'), 10, 30);
+
         const today = new Date().toISOString().split('T')[0];
 
-        const { rows: bookingStatsRows } = await query<BookingStatsRow>(
-            `SELECT 
-                COUNT(*) as total_bookings,
-                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_bookings,
-                SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed_bookings,
-                SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_bookings,
-                SUM(CASE WHEN booking_date = $1 THEN 1 ELSE 0 END) as bookings_today
-             FROM bookings`,
-            [today]
-        );
-        const bookingsStats = bookingStatsRows[0];
+        const data: Record<string, unknown> = {};
 
-        const { rows: revenueStatsRows } = await query<RevenueStatsRow>(
-            `SELECT 
-                COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN amount ELSE 0 END), 0) as total_revenue,
-                COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= CURRENT_DATE - INTERVAL '30 days' THEN amount ELSE 0 END), 0) as revenue_30_days,
-                COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= CURRENT_DATE - INTERVAL '7 days' THEN amount ELSE 0 END), 0) as revenue_7_days
-             FROM bookings`
-        );
-        const revenueStats = revenueStatsRows[0];
+        if (fields.has('bookings')) {
+            const { rows: bookingStatsRows } = await query<BookingStatsRow>(
+                `SELECT 
+                    COUNT(*) as total_bookings,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_bookings,
+                    SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed_bookings,
+                    SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END) as completed_bookings,
+                    SUM(CASE WHEN booking_date = $1 THEN 1 ELSE 0 END) as bookings_today
+                 FROM bookings`,
+                [today]
+            );
+            const bookingsStats = bookingStatsRows[0];
 
-        const [
-            { rows: staffCountRows },
-            { rows: newsCountRows },
-            { rows: servicesCountRows },
-            { rows: proceduresCountRows },
-            { rows: patientsCountRows },
-        ] = await Promise.all([
-            query<CountRow>('SELECT COUNT(*) as count FROM staff WHERE is_active = 1'),
-            query<CountRow>('SELECT COUNT(*) as count FROM news'),
-            query<CountRow>('SELECT COUNT(*) as count FROM services WHERE is_active = 1'),
-            query<CountRow>('SELECT COUNT(*) as count FROM procedures WHERE is_active = 1'),
-            query<CountRow>('SELECT COUNT(*) as count FROM patients WHERE is_active = 1'),
-        ]);
-
-        const { rows: patientBookingsRows } = await query<{
-            total: string | number | null;
-            pending: string | number | null;
-            confirmed: string | number | null;
-        }>(
-            `SELECT 
-                COUNT(*) as total,
-                SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
-                SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed
-             FROM patient_bookings`
-        );
-        const patientBookingsStats = patientBookingsRows[0];
-
-        const { rows: recentBookings } = await query<RecentBookingRow>(
-            `SELECT 
-                b.id, b.booking_reference, b.customer_name, b.booking_date, b.booking_time,
-                b.status, b.amount, s.name as staff_name, sv.name as service_name
-             FROM bookings b
-             LEFT JOIN staff s ON b.staff_id = s.id
-             LEFT JOIN services sv ON b.service_id = sv.id
-             ORDER BY b.created_at DESC
-             LIMIT 5`
-        );
-
-        const { rows: upcomingToday } = await query<UpcomingTodayRow>(
-            `SELECT 
-                b.id, b.booking_reference, b.customer_name, b.booking_time,
-                b.status, s.name as staff_name, sv.name as service_name
-             FROM bookings b
-             LEFT JOIN staff s ON b.staff_id = s.id
-             LEFT JOIN services sv ON b.service_id = sv.id
-             WHERE b.booking_date = $1 AND b.status IN ('pending', 'confirmed')
-             ORDER BY b.booking_time ASC`,
-            [today]
-        );
-
-        const { rows: bookingsByCategoryRows } = await query<BookingsByCategoryRow>(
-            `SELECT 
-                COALESCE(sv.category, 'Inne') as category,
-                COUNT(*) as count,
-                SUM(b.amount) as revenue
-             FROM bookings b
-             LEFT JOIN services sv ON b.service_id = sv.id
-             WHERE b.booking_date >= CURRENT_DATE - INTERVAL '30 days'
-             GROUP BY sv.category
-             ORDER BY count DESC`
-        );
-
-        const bookingsByCategory = bookingsByCategoryRows.map((row) => ({
-            category: row.category,
-            count: parseNumber(row.count),
-            revenue: parseNumber(row.revenue),
-        }));
-
-        return success({
-            bookings: {
+            data.bookings = {
                 total: parseNumber(bookingsStats?.total_bookings),
                 pending: parseNumber(bookingsStats?.pending_bookings),
                 confirmed: parseNumber(bookingsStats?.confirmed_bookings),
                 completed: parseNumber(bookingsStats?.completed_bookings),
                 today: parseNumber(bookingsStats?.bookings_today),
-            },
-            revenue: {
+            };
+        }
+
+        if (fields.has('revenue')) {
+            const { rows: revenueStatsRows } = await query<RevenueStatsRow>(
+                `SELECT 
+                    COALESCE(SUM(CASE WHEN payment_status = 'paid' THEN amount ELSE 0 END), 0) as total_revenue,
+                    COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= CURRENT_DATE - INTERVAL '30 days' THEN amount ELSE 0 END), 0) as revenue_30_days,
+                    COALESCE(SUM(CASE WHEN payment_status = 'paid' AND booking_date >= CURRENT_DATE - INTERVAL '7 days' THEN amount ELSE 0 END), 0) as revenue_7_days
+                 FROM bookings`
+            );
+            const revenueStats = revenueStatsRows[0];
+
+            data.revenue = {
                 total: parseNumber(revenueStats?.total_revenue),
                 last30Days: parseNumber(revenueStats?.revenue_30_days),
                 last7Days: parseNumber(revenueStats?.revenue_7_days),
-            },
-            counts: {
+            };
+        }
+
+        if (fields.has('counts')) {
+            const [
+                { rows: staffCountRows },
+                { rows: newsCountRows },
+                { rows: servicesCountRows },
+                { rows: proceduresCountRows },
+                { rows: patientsCountRows },
+            ] = await Promise.all([
+                query<CountRow>('SELECT COUNT(*) as count FROM staff WHERE is_active = 1'),
+                query<CountRow>('SELECT COUNT(*) as count FROM news'),
+                query<CountRow>('SELECT COUNT(*) as count FROM services WHERE is_active = 1'),
+                query<CountRow>('SELECT COUNT(*) as count FROM procedures WHERE is_active = 1'),
+                query<CountRow>('SELECT COUNT(*) as count FROM patients WHERE is_active = 1'),
+            ]);
+
+            data.counts = {
                 staff: parseNumber(staffCountRows[0]?.count),
                 news: parseNumber(newsCountRows[0]?.count),
                 services: parseNumber(servicesCountRows[0]?.count),
                 procedures: parseNumber(proceduresCountRows[0]?.count),
                 patients: parseNumber(patientsCountRows[0]?.count),
-            },
-            patientBookings: {
+            };
+        }
+
+        if (fields.has('patientBookings')) {
+            const { rows: patientBookingsRows } = await query<{
+                total: string | number | null;
+                pending: string | number | null;
+                confirmed: string | number | null;
+            }>(
+                `SELECT 
+                    COUNT(*) as total,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending,
+                    SUM(CASE WHEN status = 'confirmed' THEN 1 ELSE 0 END) as confirmed
+                 FROM patient_bookings`
+            );
+            const patientBookingsStats = patientBookingsRows[0];
+
+            data.patientBookings = {
                 total: parseNumber(patientBookingsStats?.total),
                 pending: parseNumber(patientBookingsStats?.pending),
                 confirmed: parseNumber(patientBookingsStats?.confirmed),
-            },
-            recentBookings,
-            upcomingToday,
-            bookingsByCategory,
-        });
+            };
+        }
+
+        if (fields.has('recentBookings')) {
+            const { rows: recentBookings } = await query<RecentBookingRow>(
+                `SELECT 
+                    b.id, b.booking_reference, b.customer_name, b.booking_date, b.booking_time,
+                    b.status, b.amount, s.name as staff_name, sv.name as service_name
+                 FROM bookings b
+                 LEFT JOIN staff s ON b.staff_id = s.id
+                 LEFT JOIN services sv ON b.service_id = sv.id
+                 ORDER BY b.created_at DESC
+                 LIMIT $1`,
+                [recentLimit]
+            );
+            data.recentBookings = recentBookings;
+        }
+
+        if (fields.has('upcomingToday')) {
+            const { rows: upcomingToday } = await query<UpcomingTodayRow>(
+                `SELECT 
+                    b.id, b.booking_reference, b.customer_name, b.booking_time,
+                    b.status, s.name as staff_name, sv.name as service_name
+                 FROM bookings b
+                 LEFT JOIN staff s ON b.staff_id = s.id
+                 LEFT JOIN services sv ON b.service_id = sv.id
+                 WHERE b.booking_date = $1 AND b.status IN ('pending', 'confirmed')
+                 ORDER BY b.booking_time ASC
+                 LIMIT $2`,
+                [today, upcomingLimit]
+            );
+            data.upcomingToday = upcomingToday;
+        }
+
+        if (fields.has('bookingsByCategory')) {
+            const { rows: bookingsByCategoryRows } = await query<BookingsByCategoryRow>(
+                `SELECT 
+                    COALESCE(sv.category, 'Inne') as category,
+                    COUNT(*) as count,
+                    SUM(b.amount) as revenue
+                 FROM bookings b
+                 LEFT JOIN services sv ON b.service_id = sv.id
+                 WHERE b.booking_date >= CURRENT_DATE - INTERVAL '30 days'
+                 GROUP BY sv.category
+                 ORDER BY count DESC
+                 LIMIT $1`,
+                [categoriesLimit]
+            );
+
+            data.bookingsByCategory = bookingsByCategoryRows.map((row) => ({
+                category: row.category,
+                count: parseNumber(row.count),
+                revenue: parseNumber(row.revenue),
+            }));
+        }
+
+        return Response.json(
+            { success: true, data },
+            {
+                headers: {
+                    'Cache-Control': 'private, max-age=30, stale-while-revalidate=120',
+                },
+            }
+        );
     } catch (e) {
         log.error('Dashboard stats error', {
             route: '/api/dashboard/stats',
