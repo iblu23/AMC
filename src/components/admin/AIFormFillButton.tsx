@@ -20,6 +20,7 @@ export default function AIFormFillButton({
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [mode, setMode] = useState<'single' | 'multilingual'>('single');
+    const isProcedureForm = formType === 'procedure';
 
     const handleFill = async () => {
         if (!text.trim()) return;
@@ -84,7 +85,9 @@ export default function AIFormFillButton({
                                         Wypełnij formularz z AI
                                     </h3>
                                     <p className="text-xs text-[#5A6A7E]">
-                                        Gemini wyodrębni dane z tekstu i wypełni formularz
+                                        {isProcedureForm
+                                            ? 'Podaj nazwę zabiegu, a AI wygeneruje komplet treści medycznych.'
+                                            : 'Gemini wyodrębni dane z tekstu i wypełni formularz.'}
                                     </p>
                                 </div>
                             </div>
@@ -125,14 +128,34 @@ export default function AIFormFillButton({
                                 </div>
                             )}
 
-                            <textarea
-                                value={text}
-                                onChange={(e) => setText(e.target.value)}
-                                placeholder={placeholders[formType] || 'Wklej tekst do analizy...'}
-                                rows={10}
-                                className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-none"
-                                autoFocus
-                            />
+                            {isProcedureForm ? (
+                                <div className="space-y-2">
+                                    <label className="block text-sm font-medium text-[#1A2332]">
+                                        Nazwa zabiegu
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={text}
+                                        onChange={(e) => setText(e.target.value)}
+                                        placeholder="np. Plastyka powiek górnych"
+                                        className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                        autoFocus
+                                    />
+                                    <p className="text-xs text-[#5A6A7E]">
+                                        AI wygeneruje: Opis, Wymagania przygotowawcze, Przygotowania
+                                        do zabiegu, Przeciwwskazania i Zdarzenia niepożądane.
+                                    </p>
+                                </div>
+                            ) : (
+                                <textarea
+                                    value={text}
+                                    onChange={(e) => setText(e.target.value)}
+                                    placeholder={placeholders[formType] || 'Wklej tekst do analizy...'}
+                                    rows={10}
+                                    className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-none"
+                                    autoFocus
+                                />
+                            )}
 
                             {error && (
                                 <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
@@ -163,7 +186,9 @@ export default function AIFormFillButton({
                                         ? 'Analizuję...'
                                         : mode === 'multilingual'
                                           ? 'Wypełnij w 3 językach'
-                                          : 'Wypełnij formularz'}
+                                          : isProcedureForm
+                                            ? 'Generuj treść zabiegu'
+                                            : 'Wypełnij formularz'}
                                 </button>
                             </div>
                         </div>

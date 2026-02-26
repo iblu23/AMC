@@ -57,8 +57,37 @@ export async function POST(request: NextRequest) {
             .join('\n');
 
         const langName = { pl: 'Polish', en: 'English', de: 'German' }[lang] || 'Polish';
+        const isProcedureGeneration = formType === 'procedure';
 
-        const prompt = `You are a data extraction assistant for a luxury medical clinic (Art Medical Center, Szczecin, Poland).
+        const prompt = isProcedureGeneration
+            ? `You are a senior medical copywriter for a luxury plastic surgery clinic (Art Medical Center, Szczecin, Poland).
+
+Generate a structured JSON object for a procedure form based ONLY on the provided procedure name.
+The output language should be ${langName}.
+
+FORM TYPE: ${formType}
+EXPECTED FIELDS:
+${fieldDescriptions}
+
+EXAMPLE OUTPUT:
+${JSON.stringify(schema.example, null, 2)}
+
+MANDATORY CONTENT RULES FOR PROCEDURE:
+1. "name" must match the provided procedure name exactly (minor cleanup allowed, no meaning change).
+2. Generate rich, medically responsible content for:
+   - description
+   - requirements
+   - preparations
+   - contraindications
+   - adverse_events
+3. Keep claims realistic and ethical. Never guarantee outcomes.
+4. Use professional clinic tone and clear patient language.
+5. Return ONLY a valid JSON object with the exact field names listed above.
+6. If numeric values (price, duration) are uncertain, use conservative defaults (0 for price, realistic estimate for duration).
+
+PROCEDURE NAME:
+${text.trim()}`
+            : `You are a data extraction assistant for a luxury medical clinic (Art Medical Center, Szczecin, Poland).
 
 Extract structured data from the following text and return it as a JSON object.
 The output language should be ${langName}.
