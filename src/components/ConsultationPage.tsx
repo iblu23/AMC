@@ -9,7 +9,6 @@ import Image from 'next/image';
 import { adminApi } from '../services/adminApi';
 import BookingCalendar from './booking/BookingCalendar';
 import PageIntroBackground from '../components/PageIntroBackground';
-import { SEO } from '../components/SEO';
 
 type BookingStep = 'specialist' | 'calendar' | 'form' | 'confirmation';
 
@@ -228,18 +227,6 @@ export default function Consultation() {
 
     return (
         <div className="min-h-screen pt-32 pb-20 px-4 bg-transparent relative overflow-hidden">
-            <SEO
-                title="Free Consultation – Schedule Today"
-                description="Schedule a free consultation with our board-certified plastic surgeons at Art Medical Center AMC in Szczecin. Choose your specialist, date, and time online."
-                canonical="/konsultacja"
-                keywords={[
-                    'free consultation',
-                    'plastic surgery consultation',
-                    'schedule appointment',
-                    'bezpłatna konsultacja',
-                    'konsultacja chirurgia plastyczna',
-                ]}
-            />
             <PageIntroBackground />
             <div className="max-w-4xl mx-auto">
                 {/* Premium Glass Panel Intro */}
