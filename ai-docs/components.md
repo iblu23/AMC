@@ -2,7 +2,7 @@
 
 ## Marketing Shell
 
-- `LandingHeader`, `SafePremiumBackground`, `Footer`, `Partners`, `ChatWidget`.
+- `LandingHeader`, `MedicalHeader`, `Hero`, `HeroSection`, `SafePremiumBackground`, `Footer`, `Partners`, `ChatWidget`.
 - Loaded from `src/app/[locale]/(marketing)/layout.tsx`.
 
 ## Content Sections

@@ -187,6 +187,26 @@ ALWAYS:
 • Safari-safe rgba(var(--token-rgb), alpha)
 • bump THEME_STORAGE_VERSION when schema changes
 
+## Design Patterns
+
+### Transparent Header Design
+
+The platform uses a transparent header approach that adapts based on scroll state:
+
+- **Scrolled state**: `bg-transparent backdrop-blur-none shadow-none border border-transparent`
+- **Default state**: `bg-transparent backdrop-blur-none border border-transparent`
+- Navigation items use: `rounded-full bg-transparent px-6 py-3 text-sm font-medium tracking-widest uppercase`
+- Buttons use: `rounded-full bg-transparent px-8 py-4 border border-primary/20`
+
+### GlassPanel Enhancements
+
+GlassPanel component uses multi-layer glassmorphism:
+
+- Layer 4: Gradient border frame using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`
+- Layer 5: Inner glass with `bg-gradient-to-br from-white/45 via-white/30 to-white/40`
+- Radial highlights: `ellipse at 30% 0%` and `ellipse at 70% 100%`
+- Optional texture overlay with SVG noise filter
+
 ---
 
 # FILE CONVENTIONS

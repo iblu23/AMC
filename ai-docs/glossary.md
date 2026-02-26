@@ -16,3 +16,8 @@
 - **next-intl**: Internationalization library for Next.js App Router.
 - **Theme Presets**: Theme configuration stored in `src/data/themePresets.ts`.
 - **Font Settings**: Custom font configuration managed via `src/config/fonts.ts` and `FontSettingsContext`.
+- **LandingHeader**: Primary navigation header component with transparent styling, scroll-based state, and multi-language support.
+- **MedicalHeader**: Medical-themed header component with silk layer effects for premium visual presentation.
+- **GlassPanel**: Multi-layered glassmorphism component with gradient borders and radial highlights.
+- **HeroSection**: Reusable hero component with customizable title, subtitle, logo, and CTA buttons.
+- **Transparent Header Design**: Pattern using `bg-transparent backdrop-blur-none border border-transparent` for seamless page integration.

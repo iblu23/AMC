@@ -30,7 +30,7 @@
 ### Observability / Telemetry
 
 - `@sentry/react` v10.38.0
-- `@vercel/analytics` v1.6.1, `@vercel/speed-insights` v1.1.0
+- `@vercel/analytics` v1.6.1, `@vercel/speed-insights` v1.1.0 (available but not actively used in layout)
 - OpenTelemetry instrumentation present (`@opentelemetry/*` packages)
 
 ### Dev & Tooling
