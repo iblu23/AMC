@@ -24,5 +24,13 @@
         }
     },
     "include": ["**/*.ts", "**/*.tsx", "next-env.d.ts", ".next/types/**/*.ts"],
-    "exclude": ["node_modules", ".next", "server", "api", "scripts", "legacy"]
+    "exclude": [
+        "node_modules",
+        ".next",
+        "server",
+        "api",
+        "scripts",
+        "legacy",
+        "src/instrumentation.node.ts"
+    ]
 }
