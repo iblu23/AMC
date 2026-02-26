@@ -11,6 +11,24 @@ type ProcedureFieldTranslationRow = {
     value: string;
 };
 
+function generateSlug(name: string) {
+    return name
+        .toLowerCase()
+        .replace(/[ąàáâãäå]/g, 'a')
+        .replace(/[ęèéêë]/g, 'e')
+        .replace(/[ìíîï]/g, 'i')
+        .replace(/[ółòóôõö]/g, 'o')
+        .replace(/[ùúûü]/g, 'u')
+        .replace(/[ćç]/g, 'c')
+        .replace(/[ńñ]/g, 'n')
+        .replace(/[śš]/g, 's')
+        .replace(/[źżž]/g, 'z')
+        .replace(/[łľ]/g, 'l')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .substring(0, 100);
+}
+
 export async function createProcedure(input: {
     name: string;
     category: string | null;
@@ -26,15 +44,31 @@ export async function createProcedure(input: {
     staffIdsJson: string;
     serviceId: number | null;
 }) {
+    // Generate slug and handle potential collisions
+    const slug = generateSlug(input.name);
+    let slugSuffix = 0;
+    let finalSlug = slug;
+
+    // Check for existing slug and append suffix if needed
+    while (true) {
+        const { rows: existing } = await query('SELECT id FROM procedures WHERE slug = $1', [
+            finalSlug,
+        ]);
+        if (existing.length === 0) break;
+        slugSuffix++;
+        finalSlug = `${slug}-${slugSuffix}`;
+    }
+
     const { rows } = await query(
         `INSERT INTO procedures (
-            name, category, subcategory, description, requirements,
+            name, slug, category, subcategory, description, requirements,
             price, price_text, duration_minutes, image_url, is_active,
             is_featured, staff_ids, service_id, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
         RETURNING id`,
         [
             input.name,
+            finalSlug,
             input.category,
             input.subcategory,
             input.description,
