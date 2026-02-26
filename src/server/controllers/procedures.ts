@@ -37,16 +37,6 @@ import {
     reorderStepsSchema,
 } from '@/server/validators/procedures';
 
-function unsupportedUploadResponse() {
-    return NextResponse.json(
-        {
-            success: false,
-            error: 'Direct procedure image upload not migrated yet. Upload image first and pass image_url.',
-        },
-        { status: 501 }
-    );
-}
-
 function getPgCode(error: unknown): string | undefined {
     if (typeof error === 'object' && error !== null && 'code' in error) {
         const code = (error as { code?: unknown }).code;
@@ -180,8 +170,10 @@ async function parseUpdatePayload(request: NextRequest) {
     if (contentType.includes('multipart/form-data')) {
         const form = await request.formData();
         const uploadedImage = form.get('image');
+        let imageUrl: string | undefined;
         if (uploadedImage instanceof File && uploadedImage.size > 0) {
-            throw unsupportedUploadResponse();
+            const processed = await processUploadedImage(uploadedImage);
+            imageUrl = processed.webpUrl;
         }
 
         const staffIdsRaw = form.get('staff_ids');
@@ -204,7 +196,7 @@ async function parseUpdatePayload(request: NextRequest) {
             price: parseFormValue(form.get('price')),
             price_text: parseFormValue(form.get('price_text')),
             duration_minutes: parseFormValue(form.get('duration_minutes')),
-            image_url: parseFormValue(form.get('image_url')),
+            image_url: imageUrl ?? parseFormValue(form.get('image_url')),
             service_id: parseFormValue(form.get('service_id')),
             is_active: parseFormValue(form.get('is_active')),
             is_featured: parseFormValue(form.get('is_featured')),
@@ -251,8 +243,10 @@ async function parseCreatePayload(request: NextRequest) {
     if (contentType.includes('multipart/form-data')) {
         const form = await request.formData();
         const uploadedImage = form.get('image');
+        let imageUrl: string | undefined;
         if (uploadedImage instanceof File && uploadedImage.size > 0) {
-            throw unsupportedUploadResponse();
+            const processed = await processUploadedImage(uploadedImage);
+            imageUrl = processed.webpUrl;
         }
 
         const staffIdsRaw = form.get('staff_ids');
@@ -275,7 +269,7 @@ async function parseCreatePayload(request: NextRequest) {
             price: parseFormValue(form.get('price')),
             price_text: parseFormValue(form.get('price_text')),
             duration_minutes: parseFormValue(form.get('duration_minutes')),
-            image_url: parseFormValue(form.get('image_url')),
+            image_url: imageUrl ?? parseFormValue(form.get('image_url')),
             service_id: parseFormValue(form.get('service_id')),
             is_active: parseFormValue(form.get('is_active')),
             is_featured: parseFormValue(form.get('is_featured')),
