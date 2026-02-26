@@ -35,6 +35,9 @@ type ProcedureItemView = {
     price?: number;
     duration?: number;
     requirements?: string;
+    preparations?: string;
+    contraindications?: string;
+    adverseEvents?: string;
 };
 
 const normalizeCategoryName = (name: string | null | undefined): string => {
@@ -137,6 +140,9 @@ const DetailedProcedures = memo(() => {
                 price: procedure.price,
                 duration: procedure.duration_minutes,
                 requirements: procedure.requirements,
+                preparations: procedure.preparations,
+                contraindications: procedure.contraindications,
+                adverseEvents: procedure.adverse_events,
             };
 
             if (subcategoryKey) {
@@ -191,10 +197,11 @@ const DetailedProcedures = memo(() => {
                         image: fullProcedure.image_url || procedureSummary.image,
                         price: fullProcedure.price,
                         duration: fullProcedure.duration_minutes,
-                        requirements: fullProcedure.requirements,
-                        preparations: fullProcedure.preparations,
-                        contraindications: fullProcedure.contraindications,
-                        adverseEvents: fullProcedure.adverse_events,
+                        requirements: fullProcedure.requirements || procedureSummary.requirements,
+                        preparations: fullProcedure.preparations || procedureSummary.preparations,
+                        contraindications:
+                            fullProcedure.contraindications || procedureSummary.contraindications,
+                        adverseEvents: fullProcedure.adverse_events || procedureSummary.adverseEvents,
                         subcategory: fullProcedure.subcategory,
                         assignedStaff: fullProcedure.assigned_staff,
                         steps: fullProcedure.steps,
@@ -210,6 +217,9 @@ const DetailedProcedures = memo(() => {
                     price: procedureSummary.price,
                     duration: procedureSummary.duration,
                     requirements: procedureSummary.requirements,
+                    preparations: procedureSummary.preparations,
+                    contraindications: procedureSummary.contraindications,
+                    adverseEvents: procedureSummary.adverseEvents,
                 });
             }
         }

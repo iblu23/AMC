@@ -14,6 +14,7 @@ import {
 import '../index.css';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
+import { VercelInsights } from '@/app/components/VercelInsights';
 
 const headingFont = Playfair_Display({
     subsets: ['latin', 'latin-ext'],
@@ -157,6 +158,7 @@ export default async function RootLayout({
                 data-font-accent={DEFAULT_FONT_FAMILIES.accent}
             >
                 <ErrorBoundary>{children}</ErrorBoundary>
+                <VercelInsights />
             </body>
         </html>
     );
