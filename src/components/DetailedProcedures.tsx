@@ -387,13 +387,13 @@ const DetailedProcedures = memo(() => {
                                                 viewport={{ once: true }}
                                                 transition={{ duration: 0.6, delay: 0.2 }}
                                             >
-                                                <div className="relative w-32 h-32 md:w-40 md:h-40">
+                                                <div className="relative w-12 h-12 md:w-14 md:h-14">
                                                     <Image
-                                                        src="/icons/listlogo.png"
+                                                        src="/listlogo.png"
                                                         alt="Art Medical Center"
                                                         fill
-                                                        className="object-contain"
-                                                        sizes="(max-width: 768px) 128px, 160px"
+                                                        className="object-contain p-1"
+                                                        sizes="(max-width: 768px) 48px, 56px"
                                                     />
                                                     {/* Subtle glow behind logo */}
                                                     <div

@@ -158,9 +158,9 @@ const Gallery = memo(() => {
                     <SectionIntroBackground pageKey="gallery" />
                     <BackgroundDecoration variant="section" />
 
-                    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 flex justify-end">
+                    <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
                         {/* Outer ambient glow */}
-                        <div className="relative w-full max-w-sm">
+                        <div className="relative w-full max-w-sm mx-auto">
                             {/* Layer 0: Deep ambient glow */}
                             <div
                                 className="absolute -inset-5 rounded-[2rem] blur-xl"
@@ -218,13 +218,13 @@ const Gallery = memo(() => {
                                                 viewport={{ once: true }}
                                                 transition={{ duration: 0.5, delay: 0.1 }}
                                             >
-                                                <div className="relative w-14 h-14 md:w-16 md:h-16">
+                                                <div className="relative w-8 h-8 md:w-10 md:h-10">
                                                     <Image
-                                                        src="/icons/listlogo.png"
+                                                        src="/listlogo.png"
                                                         alt="Art Medical Center"
                                                         fill
-                                                        className="object-contain"
-                                                        sizes="(max-width: 768px) 56px, 64px"
+                                                        className="object-contain p-0.5"
+                                                        sizes="(max-width: 768px) 32px, 40px"
                                                     />
                                                     {/* Subtle glow behind logo */}
                                                     <div

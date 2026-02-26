@@ -76,13 +76,13 @@ const Contact = () => {
                                                 viewport={{ once: true }}
                                                 transition={{ duration: 0.5, delay: 0.1 }}
                                             >
-                                                <div className="relative w-20 h-20 md:w-24 md:h-24">
+                                                <div className="relative w-10 h-10 md:w-12 md:h-12">
                                                     <Image
-                                                        src="/icons/listlogo.png"
+                                                        src="/listlogo.png"
                                                         alt="Art Medical Center"
                                                         fill
-                                                        className="object-contain"
-                                                        sizes="(max-width: 768px) 80px, 96px"
+                                                        className="object-contain p-1"
+                                                        sizes="(max-width: 768px) 40px, 48px"
                                                     />
                                                     {/* Subtle glow behind logo */}
                                                     <div
