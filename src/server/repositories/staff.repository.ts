@@ -2,8 +2,8 @@ import { query } from '@/db/drizzle';
 
 let staffColumnsCache: Set<string> | null = null;
 
-async function getStaffColumns(): Promise<Set<string>> {
-    if (staffColumnsCache) {
+async function getStaffColumns(forceRefresh = false): Promise<Set<string>> {
+    if (staffColumnsCache && !forceRefresh) {
         return staffColumnsCache;
     }
 
@@ -116,9 +116,9 @@ export async function updateStaff(input: {
     is_active: number;
     consultation_status: string;
 }) {
-    const staffColumns = await getStaffColumns();
+    let staffColumns = await getStaffColumns();
 
-    const updateMap: Array<{ column: string; value: unknown }> = [
+    const incomingUpdates: Array<{ column: string; value: unknown }> = [
         { column: 'name', value: input.name },
         { column: 'title', value: input.title },
         { column: 'specialization', value: input.specialization },
@@ -137,7 +137,43 @@ export async function updateStaff(input: {
         { column: 'order_index', value: input.order_index },
         { column: 'is_active', value: input.is_active },
         { column: 'consultation_status', value: input.consultation_status },
-    ].filter((entry) => staffColumns.has(entry.column));
+    ];
+
+    const hasMeaningfulValue = (value: unknown) => {
+        if (value === null || value === undefined) {
+            return false;
+        }
+
+        if (typeof value === 'string') {
+            return value.trim().length > 0;
+        }
+
+        return true;
+    };
+
+    const getMissingRequestedColumns = (columns: Set<string>) =>
+        incomingUpdates
+            .filter((entry) => hasMeaningfulValue(entry.value))
+            .map((entry) => entry.column)
+            .filter((column) => !columns.has(column));
+
+    let missingRequestedColumns = getMissingRequestedColumns(staffColumns);
+
+    if (missingRequestedColumns.length > 0) {
+        staffColumns = await getStaffColumns(true);
+        missingRequestedColumns = getMissingRequestedColumns(staffColumns);
+    }
+
+    if (missingRequestedColumns.length > 0) {
+        const missingList = Array.from(new Set(missingRequestedColumns)).join(', ');
+        throw new Error(
+            `Staff profile columns missing in database: ${missingList}. Run schema migration before updating staff.`
+        );
+    }
+
+    const updateMap: Array<{ column: string; value: unknown }> = incomingUpdates.filter((entry) =>
+        staffColumns.has(entry.column)
+    );
 
     if (updateMap.length === 0) {
         return;

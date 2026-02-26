@@ -164,13 +164,20 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
     useEffect(() => {
         setMounted(true);
+    }, []);
+
+    useEffect(() => {
+        if (!selectedItem) return;
+
+        const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         window.addEventListener('keydown', handleEsc);
+
         return () => {
-            document.body.style.overflow = '';
+            document.body.style.overflow = previousOverflow;
             window.removeEventListener('keydown', handleEsc);
         };
-    }, [handleEsc]);
+    }, [selectedItem, handleEsc]);
 
     if (!selectedItem || !mounted) return null;
 
