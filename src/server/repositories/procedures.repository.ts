@@ -295,6 +295,34 @@ export async function updateProcedure(input: {
         );
     };
 
+    const updateLegacyWithMedicalDetails = async () => {
+        await query(
+            `UPDATE procedures SET
+                name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
+                requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
+                price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
+                updated_at = CURRENT_TIMESTAMP
+             WHERE id = $15`,
+            [
+                input.name,
+                input.category,
+                input.subcategory,
+                input.description,
+                input.detailedDescription,
+                input.requirements,
+                input.preparations,
+                input.contraindications,
+                input.adverseEvents,
+                input.price,
+                input.priceText,
+                input.durationMinutes,
+                input.imageUrl,
+                input.isActive ? 1 : 0,
+                input.id,
+            ]
+        );
+    };
+
     try {
         await updateWithMedicalDetails();
         return;
@@ -343,27 +371,39 @@ export async function updateProcedure(input: {
         }
 
         if (code === '42703') {
-            // Legacy schema fallback when newer optional columns are not present yet.
-            await query(
-                `UPDATE procedures SET
-                    name = $1, category = $2, subcategory = $3, description = $4,
-                    requirements = $5, price = $6, duration_minutes = $7, image_url = $8,
-                    is_active = $9, updated_at = CURRENT_TIMESTAMP
-                 WHERE id = $10`,
-                [
-                    input.name,
-                    input.category,
-                    input.subcategory,
-                    input.description,
-                    input.requirements,
-                    input.price,
-                    input.durationMinutes,
-                    input.imageUrl,
-                    input.isActive ? 1 : 0,
-                    input.id,
-                ]
-            );
-            return;
+            // Legacy schema fallback: preserve medical detail fields whenever possible.
+            try {
+                await updateLegacyWithMedicalDetails();
+                return;
+            } catch (legacyError) {
+                if (isMissingMedicalDetailColumnError(legacyError)) {
+                    await ensureProcedureMedicalDetailColumns();
+                    await updateLegacyWithMedicalDetails();
+                    return;
+                }
+
+                // Final fallback for very old schemas lacking multiple newer columns.
+                await query(
+                    `UPDATE procedures SET
+                        name = $1, category = $2, subcategory = $3, description = $4,
+                        requirements = $5, price = $6, duration_minutes = $7, image_url = $8,
+                        is_active = $9, updated_at = CURRENT_TIMESTAMP
+                     WHERE id = $10`,
+                    [
+                        input.name,
+                        input.category,
+                        input.subcategory,
+                        input.description,
+                        input.requirements,
+                        input.price,
+                        input.durationMinutes,
+                        input.imageUrl,
+                        input.isActive ? 1 : 0,
+                        input.id,
+                    ]
+                );
+                return;
+            }
         }
 
         throw error;

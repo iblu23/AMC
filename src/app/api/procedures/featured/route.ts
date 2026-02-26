@@ -1,8 +1,8 @@
 import { NextRequest } from 'next/server';
 import { listFeaturedProcedures } from '@/server/controllers/procedures';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
-export const runtime = 'nodejs';
 
+export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
