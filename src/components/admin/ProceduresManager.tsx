@@ -246,9 +246,16 @@ export default function ProceduresManager() {
 
             // If there's a new image file, upload it first and get the URL
             if (imageFile) {
-                const uploadResult = await adminApi.uploadImage(imageFile, 'procedure');
-                if (uploadResult.data?.url) {
-                    data.append('image_url', uploadResult.data.url);
+                try {
+                    const uploadResult = await adminApi.uploadImage(imageFile, 'procedure');
+                    if (uploadResult.success && uploadResult.data?.url) {
+                        data.append('image_url', uploadResult.data.url);
+                    } else if (uploadResult.error) {
+                        throw new Error(uploadResult.error);
+                    }
+                } catch (uploadError) {
+                    console.error('Image upload failed:', uploadError);
+                    throw new Error('Nie udało się przesłać zdjęcia. Spróbuj ponownie.');
                 }
             }
 
