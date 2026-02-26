@@ -28,7 +28,7 @@ No refactors, no feature additions, no style changes.
 - Read error messages, stack traces, and logs carefully
 - Check `lib/logger.ts` output and `x-request-id` propagation
 - Verify the fix doesn't break related functionality
-- If the bug is in `middleware.ts`, `next.config.js`, or `server/config/database.js` — proceed with extreme caution
+- If the bug is in `middleware.ts`, `next.config.ts`, or `server/config/database.js` — proceed with extreme caution
 
 ---
 
@@ -42,7 +42,7 @@ No refactors, no feature additions, no style changes.
 | Hydration mismatch | Server vs Client Component boundary             |
 | i18n issues        | `src/app/i18n/request.ts`, locale routing       |
 | Theme glitches     | `src/data/themePresets.ts`, CSS variable format |
-| Build failures     | `next.config.js`, `tsconfig.json`, imports      |
+| Build failures     | `next.config.ts`, `tsconfig.json`, imports      |
 
 ---
 

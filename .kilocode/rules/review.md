@@ -68,7 +68,7 @@ Structure feedback as:
 ## High-Value Files (extra scrutiny)
 
 - `middleware.ts`
-- `next.config.js`
+- `next.config.ts`
 - `server/config/database.js`
 - `lib/logger.ts`
 - `lib/withErrorHandling.ts`

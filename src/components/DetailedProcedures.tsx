@@ -1,11 +1,10 @@
-import { useEffect, memo, useState, useCallback, useMemo } from 'react';
+import { useEffect, memo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { ProcedureModal } from './ProcedureModal';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
-import ProcedureCategoryMenu from './ProcedureCategoryMenu';
 import {
     adminApi,
     type Procedure,
@@ -50,7 +49,6 @@ const DetailedProcedures = memo(() => {
     const [categories, setCategories] = useState<ProcedureCategoryView[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
-    const [activeCategory, setActiveCategory] = useState<string | null>(null);
 
     const {
         selectedProcedure,
@@ -59,7 +57,6 @@ const DetailedProcedures = memo(() => {
         expandedSubcategory,
         handleCategoryToggle,
         handleSubcategoryToggle,
-        setExpandedCategory,
     } = useProcedureFiltering();
 
     const hash = typeof window !== 'undefined' ? window.location.hash : '';
@@ -116,8 +113,6 @@ const DetailedProcedures = memo(() => {
             const categoryName = normalizeCategoryName(procedure.category);
             const subcategoryKey = procedure.subcategory;
 
-
-
             if (!categoryMap.has(categoryName)) {
                 const dbCategory = dbByName.get(categoryName);
                 const slug = dbCategory?.slug || categoryName.toLowerCase().replace(/\s+/g, '-');
@@ -162,42 +157,6 @@ const DetailedProcedures = memo(() => {
 
         return Array.from(categoryMap.values());
     };
-
-    const visibleCategories = categories;
-
-    const procedureCounts = useMemo(() => {
-        const counts: Record<string, number> = {};
-        categories.forEach((cat) => {
-            const directItems = cat.items?.length || 0;
-            const subItems =
-                cat.subcategories?.reduce((sum, sub) => sum + sub.items.length, 0) || 0;
-            counts[cat.key] = directItems + subItems;
-        });
-        return counts;
-    }, [categories]);
-
-    const handleCategorySelect = useCallback(
-        (categoryKey: string) => {
-            setActiveCategory((prev) => (prev === categoryKey ? null : categoryKey));
-
-            setExpandedCategory((prev: string[]) => {
-                if (prev.includes(categoryKey)) {
-                    return prev.filter((k: string) => k !== categoryKey);
-                }
-                return [categoryKey];
-            });
-
-            setTimeout(() => {
-                const element = document.getElementById(categoryKey);
-                if (element) {
-                    const offset = 100;
-                    const top = element.getBoundingClientRect().top + window.scrollY - offset;
-                    window.scrollTo({ top, behavior: 'smooth' });
-                }
-            }, 100);
-        },
-        [setExpandedCategory]
-    );
 
     const handleProcedureClickWithData = async (
         e: React.MouseEvent,
@@ -461,21 +420,6 @@ const DetailedProcedures = memo(() => {
                         </div>
                     </div>
                 </section>
-
-                {/* Category Menu */}
-                <div data-bp="procedure-category-menu">
-                    <ProcedureCategoryMenu
-                        categories={visibleCategories.map((cat) => ({
-                            key: cat.key,
-                            name: cat.name,
-                            iconUrl: cat.iconUrl,
-                            backgroundImageUrl: cat.backgroundImageUrl,
-                        }))}
-                        procedureCounts={procedureCounts}
-                        activeCategory={activeCategory}
-                        onCategorySelect={handleCategorySelect}
-                    />
-                </div>
 
                 {/* Procedure Listings */}
                 <div data-bp="procedure-filters">

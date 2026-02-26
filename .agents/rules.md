@@ -32,6 +32,13 @@ This is a production luxury medical platform. Every change must be: secure, fast
 - **i18n**: `next-intl`. Locales: `pl`, `en`, `de`.
 - **Theme**: `src/data/themePresets.ts`. Safari-safe colors.
 
+## DESIGN PATTERNS (Frontend Visual)
+
+- **Transparent Header**: Uses `bg-transparent backdrop-blur-none border border-transparent` with scroll-based state
+- **GlassPanel**: Multi-layer glassmorphism with gradient borders and radial highlights
+- **Color Palette**: Warm beige (#cea277 gold, #f0e8ef cashmere, #ede8f5 iris), Dark Plum (#2d202c)
+- **Animations**: Framer Motion, scroll-triggered, reduced motion support
+
 ## AI OPTIMIZATION & WORKFLOW
 
 - **Read Order**: ALWAYS read `ai-docs/*` files first (architecture, file-map, api-map, etc.).

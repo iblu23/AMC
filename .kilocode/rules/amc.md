@@ -134,7 +134,7 @@ NEVER:
 
 Files:
 middleware.ts
-next.config.js
+next.config.ts
 lib/logger.ts
 
 Must remain intact.
@@ -254,7 +254,7 @@ src/app/layout.tsx
 src/app/[locale]/layout.tsx
 src/app/providers/index.tsx
 middleware.ts
-next.config.js
+next.config.ts
 lib/logger.ts
 lib/withErrorHandling.ts
 src/db/drizzle.ts

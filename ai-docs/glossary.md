@@ -18,7 +18,7 @@
 - **Font Settings**: Custom font configuration managed via `src/config/fonts.ts` and `FontSettingsContext`.
 - **LandingHeader**: Primary navigation header component with transparent styling, scroll-based state, and multi-language support.
 - **MedicalHeader**: Medical-themed header component with silk layer effects for premium visual presentation.
-- **GlassPanel**: Multi-layered glassmorphism component with gradient borders and radial highlights.
+- **GlassPanel**: Multi-layered glassmorphism component with gradient borders, radial highlights, and ambient glows.
 - **HeroSection**: Reusable hero component with customizable title, subtitle, logo, and CTA buttons.
 - **Transparent Header Design**: Pattern using `bg-transparent backdrop-blur-none border border-transparent` for seamless page integration.
 - **Glassmorphism**: Premium UI design pattern with multi-layer glass effects, gradient borders, ambient glows, and backdrop blur.
@@ -30,3 +30,7 @@
 - **Dark Plum**: Base color (#2d202c) used throughout the luxury medical platform.
 - **Radial Highlight**: Visual effect using radial gradients for depth and premium appearance.
 - **Ambient Glow**: Background blur effect behind glassmorphism cards for soft light effect.
+- **Gradient Border Frame**: GlassPanel border using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`.
+- **Silk Layer Effect**: MedicalHeader visual effect using silk-like gradients and subtle animations.
+- **OKLCH Colors**: Modern color space used for theme palette in `src/data/themePresets.ts`.
+- **Safari-safe Colors**: RGBA format `rgba(var(--token-rgb), alpha)` for cross-browser compatibility.

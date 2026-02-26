@@ -1,4 +1,4 @@
-import { memo, useRef } from 'react';
+import { memo, useMemo, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
@@ -66,19 +66,19 @@ const SubcategorySection = memo(
             <div className="group/sub-section">
                 <button
                     onClick={onToggle}
-                    className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 rounded-xl"
+                    className="w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--beige-richest-hex,#cea277)]/50 rounded-xl"
                     aria-expanded={isExpanded}
                 >
-                    <div className="flex items-center justify-between p-4 sm:p-5 rounded-xl bg-white/60 dark:bg-white/5 backdrop-blur-sm border border-primary/8 hover:border-primary/20 hover:bg-white/80 dark:hover:bg-white/8 transition-all duration-300 shadow-sm hover:shadow-md">
+                    <div className="flex items-center justify-between p-4 sm:p-5 rounded-xl bg-[color:var(--beige-lightest-hex,#f6ede3)]/80 backdrop-blur-sm border border-[color:var(--beige-medium-hex,#ddcab7)]/70 hover:border-[color:var(--beige-rich-hex,#d6b79a)] hover:bg-[color:var(--beige-pearl-hex,#fbf7f1)] transition-all duration-300 shadow-[0_12px_28px_rgba(133,96,68,0.08)] hover:shadow-[0_16px_36px_rgba(133,96,68,0.12)]">
                         <div className="flex items-center gap-3">
-                            <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-primary/60 to-accent/40" />
-                            <h4 className="text-lg sm:text-xl font-medium text-slate-800 dark:text-white tracking-tight">
+                            <div className="w-1.5 h-8 rounded-full bg-gradient-to-b from-[color:var(--beige-richest-hex,#cea277)] to-[color:var(--beige-rich-hex,#d6b79a)]" />
+                            <h4 className="text-lg sm:text-xl font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
                                 {t(
                                     `proceduresDetailed.categories.${categoryKey}.subcategories.${sub.key}.title`,
                                     { defaultValue: sub.name }
                                 )}
                             </h4>
-                            <span className="text-xs text-slate-400 dark:text-slate-500 font-medium">
+                            <span className="text-xs text-[color:var(--beige-dark-hex,#6f5542)]/80 font-medium">
                                 ({sub.items.length})
                             </span>
                         </div>
@@ -86,9 +86,9 @@ const SubcategorySection = memo(
                             <motion.div
                                 animate={{ rotate: isExpanded ? 180 : 0 }}
                                 transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-                                className="p-1.5 rounded-full bg-primary/8 group-hover/sub-section:bg-primary/15 transition-colors"
+                                className="p-1.5 rounded-full bg-[color:var(--beige-medium-hex,#ddcab7)]/40 group-hover/sub-section:bg-[color:var(--beige-rich-hex,#d6b79a)]/45 transition-colors"
                             >
-                                <ChevronDown className="w-4 h-4 text-primary" />
+                                <ChevronDown className="w-4 h-4 text-[color:var(--beige-ebony-hex,#3e2f25)]" />
                             </motion.div>
                         </div>
                     </div>
@@ -158,7 +158,8 @@ const CategorySection = memo(
         const sectionRef = useRef<HTMLDivElement>(null);
         const isInView = useInView(sectionRef, { once: true, amount: 0.1 });
         const categoryImage = category.backgroundImageUrl;
-        const categoryAccent = 'from-primary/80 via-primary/60 to-accent/40';
+        const categoryAccent =
+            'from-[color:var(--beige-pearl-hex,#fbf7f1)]/90 via-[color:var(--beige-light-hex,#e8d9ca)]/70 to-[color:var(--beige-rich-hex,#d6b79a)]/60';
         const totalItems =
             (category.items?.length || 0) +
             (category.subcategories?.reduce((sum, sub) => sum + sub.items.length, 0) || 0);
@@ -175,13 +176,17 @@ const CategorySection = memo(
                 {/* Category Header with Image Banner */}
                 <button
                     onClick={() => onCategoryToggle(category.key)}
-                    className="w-full group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 rounded-2xl"
+                    className="w-full group focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--beige-richest-hex,#cea277)]/50 focus-visible:ring-offset-2 rounded-2xl"
                     aria-expanded={isExpanded}
                 >
                     <div
                         className={`
                     relative overflow-hidden rounded-2xl transition-all duration-500
-                    ${isExpanded ? 'shadow-xl ring-1 ring-primary/20' : 'shadow-md hover:shadow-lg'}
+                    ${
+                        isExpanded
+                            ? 'shadow-[0_20px_42px_rgba(135,99,72,0.18)] ring-1 ring-[color:var(--beige-rich-hex,#d6b79a)]/70'
+                            : 'shadow-[0_14px_30px_rgba(135,99,72,0.12)] hover:shadow-[0_20px_38px_rgba(135,99,72,0.17)]'
+                    }
                 `}
                     >
                         {/* Background Image */}
@@ -192,7 +197,7 @@ const CategorySection = memo(
                                     alt=""
                                     className={`
                                     w-full h-full object-cover transition-all duration-700
-                                    ${isExpanded ? 'scale-105 brightness-[0.4]' : 'scale-100 group-hover:scale-105 brightness-[0.35] group-hover:brightness-[0.45]'}
+                                    ${isExpanded ? 'scale-105 brightness-[1.02]' : 'scale-100 group-hover:scale-105 brightness-[0.96] group-hover:brightness-[1.04]'}
                                 `}
                                     width={1200}
                                     height={200}
@@ -200,36 +205,36 @@ const CategorySection = memo(
                                 <div
                                     className={`absolute inset-0 bg-gradient-to-r ${categoryAccent} mix-blend-multiply`}
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/30 to-transparent" />
+                                <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--beige-pearl-hex,#fbf7f1)]/75 via-[color:var(--beige-lightest-hex,#f6ede3)]/45 to-transparent" />
                             </div>
                         )}
 
                         {/* Fallback bg when no image */}
                         {!categoryImage && (
-                            <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700" />
+                            <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--beige-pearl-hex,#fbf7f1)] via-[color:var(--beige-lightest-hex,#f6ede3)] to-[color:var(--beige-light-hex,#e8d9ca)]" />
                         )}
 
                         {/* Content */}
                         <div className="relative z-10 flex items-center justify-between p-5 sm:p-7">
                             <div className="flex items-center gap-4">
                                 {category.iconUrl && (
-                                    <div className="p-3 rounded-xl bg-white/15 backdrop-blur-md group-hover:bg-white/25 transition-all duration-300 shadow-lg">
+                                    <div className="p-3 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60">
                                         <Image
                                             src={category.iconUrl}
                                             alt=""
-                                            className="w-7 h-7 object-contain brightness-0 invert"
+                                            className="w-7 h-7 object-contain"
                                             width={28}
                                             height={28}
                                         />
                                     </div>
                                 )}
                                 <div className="text-left">
-                                    <h3 className="text-xl sm:text-2xl md:text-3xl font-semibold text-white tracking-tight drop-shadow-md">
+                                    <h3 className="text-xl sm:text-2xl md:text-3xl font-semibold text-[color:var(--beige-ebony-hex,#3e2f25)] tracking-tight">
                                         {t(`proceduresDetailed.categories.${category.key}.title`, {
                                             defaultValue: category.name,
                                         })}
                                     </h3>
-                                    <p className="text-white/60 text-sm mt-0.5 hidden sm:block">
+                                    <p className="text-[color:var(--beige-dark-hex,#6f5542)] text-sm mt-0.5 hidden sm:block">
                                         {totalItems} {totalItems === 1 ? 'zabieg' : 'zabiegów'}
                                     </p>
                                 </div>
@@ -239,9 +244,9 @@ const CategorySection = memo(
                                 <motion.div
                                     animate={{ rotate: isExpanded ? 180 : 0 }}
                                     transition={{ duration: 0.3, ease: 'easeInOut' }}
-                                    className="p-2 rounded-full bg-white/15 backdrop-blur-sm group-hover:bg-white/25 transition-all duration-300"
+                                    className="p-2 rounded-full bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-sm group-hover:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 border border-[color:var(--beige-medium-hex,#ddcab7)]/65"
                                 >
-                                    <ChevronDown className="w-5 h-5 text-white" />
+                                    <ChevronDown className="w-5 h-5 text-[color:var(--beige-ebony-hex,#3e2f25)]" />
                                 </motion.div>
                             </div>
                         </div>
@@ -251,7 +256,7 @@ const CategorySection = memo(
                             className="absolute inset-0 pointer-events-none"
                             style={{
                                 background:
-                                    'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%)',
+                                    'linear-gradient(105deg, transparent 40%, rgba(255, 245, 234, 0.65) 50%, transparent 60%)',
                             }}
                             initial={{ x: '-100%' }}
                             whileHover={{ x: '200%' }}
@@ -275,7 +280,7 @@ const CategorySection = memo(
                                 {t(`proceduresDetailed.categories.${category.key}.description`, {
                                     defaultValue: '',
                                 }) && (
-                                    <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed px-1 max-w-3xl">
+                                    <p className="text-base text-[color:var(--beige-dark-hex,#6f5542)] leading-relaxed px-1 max-w-3xl">
                                         {t(
                                             `proceduresDetailed.categories.${category.key}.description`,
                                             { defaultValue: '' }
@@ -339,8 +344,49 @@ const ProcedureFilters = ({
     onSubcategoryToggle,
     onProcedureClick,
 }: ProcedureFiltersProps) => {
+    const selectedCategory = useMemo(
+        () => expandedCategory.find((key) => categories.some((category) => category.key === key)) || '',
+        [expandedCategory, categories]
+    );
+
+    const handleCategorySelect = (categoryKey: string) => {
+        if (!categoryKey) return;
+        if (!expandedCategory.includes(categoryKey)) {
+            onCategoryToggle(categoryKey);
+        }
+
+        if (typeof document !== 'undefined') {
+            const section = document.getElementById(categoryKey);
+            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    };
+
     return (
         <div className="space-y-5">
+            <div className="rounded-2xl border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-gradient-to-br from-[color:var(--beige-pearl-hex,#fbf7f1)] via-[color:var(--beige-lightest-hex,#f6ede3)] to-[color:var(--beige-light-hex,#e8d9ca)] p-4 sm:p-5 shadow-[0_18px_40px_rgba(131,97,70,0.14)]">
+                <label
+                    htmlFor="procedure-category-select"
+                    className="block text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[color:var(--beige-dark-hex,#6f5542)]/90 mb-2"
+                >
+                    Wybierz kategorię zabiegów
+                </label>
+                <div className="relative">
+                    <select
+                        id="procedure-category-select"
+                        value={selectedCategory}
+                        onChange={(e) => handleCategorySelect(e.target.value)}
+                        className="w-full appearance-none rounded-xl border border-[color:var(--beige-medium-hex,#ddcab7)] bg-[color:var(--beige-pearl-hex,#fbf7f1)] px-4 py-3 pr-10 text-sm sm:text-base font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[color:var(--beige-richest-hex,#cea277)]/40 focus:border-[color:var(--beige-richest-hex,#cea277)] hover:border-[color:var(--beige-rich-hex,#d6b79a)] hover:shadow-[0_10px_25px_rgba(131,97,70,0.14)]"
+                    >
+                        <option value="">Wybierz kategorię...</option>
+                        {categories.map((category) => (
+                            <option key={category.key} value={category.key}>
+                                {category.name}
+                            </option>
+                        ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[color:var(--beige-dark-hex,#6f5542)]" />
+                </div>
+            </div>
             {categories.map((category, index) => (
                 <CategorySection
                     key={category.key}
