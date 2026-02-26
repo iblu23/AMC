@@ -1,5 +1,22 @@
 import { query } from '@/db/drizzle';
 
+let staffColumnsCache: Set<string> | null = null;
+
+async function getStaffColumns(): Promise<Set<string>> {
+    if (staffColumnsCache) {
+        return staffColumnsCache;
+    }
+
+    const { rows } = await query<{ column_name: string }>(
+        `SELECT column_name
+         FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name = 'staff'`
+    );
+
+    staffColumnsCache = new Set(rows.map((row) => row.column_name));
+    return staffColumnsCache;
+}
+
 export async function listStaff(activeOnly: boolean) {
     let sql = 'SELECT * FROM staff';
     if (activeOnly) sql += ' WHERE is_active = 1';
@@ -99,36 +116,47 @@ export async function updateStaff(input: {
     is_active: number;
     consultation_status: string;
 }) {
-    await query(
-        `UPDATE staff SET
-            name = $1, title = $2, specialization = $3, specialties = $4,
-            top_skills = $5, achievements = $6, patient_style = $7, groups_clubs = $8,
-            best_procedures = $9, total_surgeries = $10, happy_patients_percent = $11,
-            bio = $12, image_url = $13, email = $14, phone = $15, order_index = $16,
-            is_active = $17, consultation_status = $18, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $19`,
-        [
-            input.name,
-            input.title,
-            input.specialization,
-            input.specialties,
-            input.top_skills,
-            input.achievements,
-            input.patient_style,
-            input.groups_clubs,
-            input.best_procedures,
-            input.total_surgeries,
-            input.happy_patients_percent,
-            input.bio,
-            input.image_url,
-            input.email,
-            input.phone,
-            input.order_index,
-            input.is_active,
-            input.consultation_status,
-            input.staffId,
-        ]
-    );
+    const staffColumns = await getStaffColumns();
+
+    const updateMap: Array<{ column: string; value: unknown }> = [
+        { column: 'name', value: input.name },
+        { column: 'title', value: input.title },
+        { column: 'specialization', value: input.specialization },
+        { column: 'specialties', value: input.specialties },
+        { column: 'top_skills', value: input.top_skills },
+        { column: 'achievements', value: input.achievements },
+        { column: 'patient_style', value: input.patient_style },
+        { column: 'groups_clubs', value: input.groups_clubs },
+        { column: 'best_procedures', value: input.best_procedures },
+        { column: 'total_surgeries', value: input.total_surgeries },
+        { column: 'happy_patients_percent', value: input.happy_patients_percent },
+        { column: 'bio', value: input.bio },
+        { column: 'image_url', value: input.image_url },
+        { column: 'email', value: input.email },
+        { column: 'phone', value: input.phone },
+        { column: 'order_index', value: input.order_index },
+        { column: 'is_active', value: input.is_active },
+        { column: 'consultation_status', value: input.consultation_status },
+    ].filter((entry) => staffColumns.has(entry.column));
+
+    if (updateMap.length === 0) {
+        return;
+    }
+
+    const values: unknown[] = [];
+    const setClauses: string[] = [];
+
+    for (const entry of updateMap) {
+        values.push(entry.value);
+        setClauses.push(`${entry.column} = $${values.length}`);
+    }
+
+    if (staffColumns.has('updated_at')) {
+        setClauses.push('updated_at = CURRENT_TIMESTAMP');
+    }
+
+    values.push(input.staffId);
+    await query(`UPDATE staff SET ${setClauses.join(', ')} WHERE id = $${values.length}`, values);
 }
 
 export async function deleteStaffDependencies(staffId: number) {
