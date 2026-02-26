@@ -4,6 +4,22 @@ import { log } from '@/lib/logger';
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 30000;
 
+export type GeminiErrorCode =
+    | 'rate_limit'
+    | 'timeout'
+    | 'parse_error'
+    | 'api_error'
+    | 'empty_response';
+
+export class GeminiError extends Error {
+    code: GeminiErrorCode;
+    constructor(message: string, code: GeminiErrorCode) {
+        super(message);
+        this.name = 'GeminiError';
+        this.code = code;
+    }
+}
+
 export interface GeminiConfig {
     maxOutputTokens?: number;
     temperature?: number;
@@ -59,7 +75,10 @@ function extractBalancedJsonSegment(input: string, startIndex: number): string |
 }
 
 function extractJSON(input: string): unknown {
-    const withoutCodeFences = input.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '').trim();
+    const withoutCodeFences = input
+        .replace(/```(?:json)?\s*/gi, '')
+        .replace(/```/g, '')
+        .trim();
 
     // First parse the full text exactly as returned.
     try {
@@ -144,8 +163,9 @@ export async function callGeminiWithRetries(
                     await new Promise((resolve) => setTimeout(resolve, delay));
                     continue;
                 }
-                throw new Error(
-                    `Gemini API error (${response.status}): ${payload.error?.message || response.statusText}`
+                throw new GeminiError(
+                    `Gemini API error (${response.status}): ${payload.error?.message || response.statusText}`,
+                    response.status === 429 ? 'rate_limit' : 'api_error'
                 );
             }
 
@@ -159,7 +179,10 @@ export async function callGeminiWithRetries(
                     await new Promise((resolve) => setTimeout(resolve, 1000));
                     continue;
                 }
-                throw new Error('Gemini returned empty response after all retries');
+                throw new GeminiError(
+                    'Gemini returned empty response after all retries',
+                    'empty_response'
+                );
             }
 
             const cleanText = text
@@ -183,7 +206,7 @@ export async function callGeminiWithRetries(
                     await new Promise((resolve) => setTimeout(resolve, 500));
                     continue;
                 }
-                throw new Error('Invalid JSON in Gemini response');
+                throw new GeminiError('Invalid JSON in Gemini response', 'parse_error');
             }
         } catch (error) {
             const isAbort = error instanceof Error && error.name === 'AbortError';
@@ -191,10 +214,13 @@ export async function callGeminiWithRetries(
                 continue;
             }
             if (attempt >= MAX_RETRIES) {
+                if (isAbort) {
+                    throw new GeminiError('Gemini request timed out', 'timeout');
+                }
                 throw error;
             }
         }
     }
 
-    throw new Error('Failed to process Gemini response');
+    throw new GeminiError('Failed to process Gemini response', 'api_error');
 }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireSettingsAdmin } from '../auth';
-import { callGeminiWithRetries, getGeminiApiKey } from '../gemini';
+import { callGeminiWithRetries, GeminiError, getGeminiApiKey } from '../gemini';
 import { FORM_SCHEMAS } from '../schemas';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -108,7 +108,22 @@ ${text}`;
             route: '/api/ai/fill-form-multilingual',
             error: message,
         });
-        return NextResponse.json({ success: false, error: message }, { status: 502 });
+
+        let status = 502;
+        if (error instanceof GeminiError) {
+            switch (error.code) {
+                case 'rate_limit':
+                    status = 429;
+                    break;
+                case 'timeout':
+                    status = 504;
+                    break;
+                default:
+                    status = 502;
+            }
+        }
+
+        return NextResponse.json({ success: false, error: message }, { status });
     }
 }
 
