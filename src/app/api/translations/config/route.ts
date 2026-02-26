@@ -12,7 +12,18 @@ const LANG_NAMES: Record<(typeof SUPPORTED_LANGS)[number], string> = {
 };
 
 const TRANSLATABLE_FIELDS: Record<string, string[]> = {
-    staff: ['name', 'title', 'specialization', 'bio'],
+    staff: [
+        'name',
+        'title',
+        'specialization',
+        'specialties',
+        'top_skills',
+        'achievements',
+        'patient_style',
+        'groups_clubs',
+        'best_procedures',
+        'bio',
+    ],
     procedures: [
         'name',
         'description',

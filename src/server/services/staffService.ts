@@ -84,6 +84,14 @@ export async function createStaffInService(payload: {
     name: string;
     title: string;
     specialization?: string | null;
+    specialties?: string | null;
+    top_skills?: string | null;
+    achievements?: string | null;
+    patient_style?: string | null;
+    groups_clubs?: string | null;
+    best_procedures?: string | null;
+    total_surgeries?: number | null;
+    happy_patients_percent?: number | null;
     bio?: string | null;
     image_url?: string | null;
     email?: string | null;
@@ -94,6 +102,14 @@ export async function createStaffInService(payload: {
         name: payload.name,
         title: payload.title,
         specialization: payload.specialization ?? null,
+        specialties: payload.specialties ?? null,
+        top_skills: payload.top_skills ?? null,
+        achievements: payload.achievements ?? null,
+        patient_style: payload.patient_style ?? null,
+        groups_clubs: payload.groups_clubs ?? null,
+        best_procedures: payload.best_procedures ?? null,
+        total_surgeries: payload.total_surgeries ?? null,
+        happy_patients_percent: payload.happy_patients_percent ?? null,
         bio: payload.bio ?? null,
         image_url: payload.image_url ?? null,
         email: payload.email ?? null,
@@ -130,6 +146,14 @@ export async function updateStaffInService(
         name?: string;
         title?: string;
         specialization?: string | null;
+        specialties?: string | null;
+        top_skills?: string | null;
+        achievements?: string | null;
+        patient_style?: string | null;
+        groups_clubs?: string | null;
+        best_procedures?: string | null;
+        total_surgeries?: number | null;
+        happy_patients_percent?: number | null;
         bio?: string | null;
         image_url?: string | null;
         email?: string | null;
@@ -152,6 +176,38 @@ export async function updateStaffInService(
             payload.specialization !== undefined
                 ? payload.specialization
                 : ((existing.specialization as string | null | undefined) ?? null),
+        specialties:
+            payload.specialties !== undefined
+                ? payload.specialties
+                : ((existing.specialties as string | null | undefined) ?? null),
+        top_skills:
+            payload.top_skills !== undefined
+                ? payload.top_skills
+                : ((existing.top_skills as string | null | undefined) ?? null),
+        achievements:
+            payload.achievements !== undefined
+                ? payload.achievements
+                : ((existing.achievements as string | null | undefined) ?? null),
+        patient_style:
+            payload.patient_style !== undefined
+                ? payload.patient_style
+                : ((existing.patient_style as string | null | undefined) ?? null),
+        groups_clubs:
+            payload.groups_clubs !== undefined
+                ? payload.groups_clubs
+                : ((existing.groups_clubs as string | null | undefined) ?? null),
+        best_procedures:
+            payload.best_procedures !== undefined
+                ? payload.best_procedures
+                : ((existing.best_procedures as string | null | undefined) ?? null),
+        total_surgeries:
+            payload.total_surgeries !== undefined
+                ? payload.total_surgeries
+                : ((existing.total_surgeries as number | null | undefined) ?? null),
+        happy_patients_percent:
+            payload.happy_patients_percent !== undefined
+                ? payload.happy_patients_percent
+                : ((existing.happy_patients_percent as number | null | undefined) ?? null),
         bio:
             payload.bio !== undefined
                 ? payload.bio

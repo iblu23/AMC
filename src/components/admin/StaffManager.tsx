@@ -35,6 +35,14 @@ export default function StaffManager() {
         name: '',
         title: '',
         specialization: '',
+        specialties: '',
+        top_skills: '',
+        achievements: '',
+        patient_style: '',
+        groups_clubs: '',
+        best_procedures: '',
+        total_surgeries: '',
+        happy_patients_percent: '',
         bio: '',
         email: '',
         phone: '',
@@ -91,6 +99,21 @@ export default function StaffManager() {
             name: member.name,
             title: member.title,
             specialization: member.specialization || '',
+            specialties: member.specialties || '',
+            top_skills: member.top_skills || '',
+            achievements: member.achievements || '',
+            patient_style: member.patient_style || '',
+            groups_clubs: member.groups_clubs || '',
+            best_procedures: member.best_procedures || '',
+            total_surgeries:
+                member.total_surgeries !== undefined && member.total_surgeries !== null
+                    ? String(member.total_surgeries)
+                    : '',
+            happy_patients_percent:
+                member.happy_patients_percent !== undefined &&
+                member.happy_patients_percent !== null
+                    ? String(member.happy_patients_percent)
+                    : '',
             bio: member.bio || '',
             email: member.email || '',
             phone: member.phone || '',
@@ -160,6 +183,14 @@ export default function StaffManager() {
             name: '',
             title: '',
             specialization: '',
+            specialties: '',
+            top_skills: '',
+            achievements: '',
+            patient_style: '',
+            groups_clubs: '',
+            best_procedures: '',
+            total_surgeries: '',
+            happy_patients_percent: '',
             bio: '',
             email: '',
             phone: '',
@@ -319,6 +350,29 @@ export default function StaffManager() {
                                             specialization: String(
                                                 data.specialization || prev.specialization
                                             ),
+                                            specialties: String(
+                                                data.specialties || prev.specialties
+                                            ),
+                                            top_skills: String(data.top_skills || prev.top_skills),
+                                            achievements: String(
+                                                data.achievements || prev.achievements
+                                            ),
+                                            patient_style: String(
+                                                data.patient_style || prev.patient_style
+                                            ),
+                                            groups_clubs: String(
+                                                data.groups_clubs || prev.groups_clubs
+                                            ),
+                                            best_procedures: String(
+                                                data.best_procedures || prev.best_procedures
+                                            ),
+                                            total_surgeries: String(
+                                                data.total_surgeries || prev.total_surgeries
+                                            ),
+                                            happy_patients_percent: String(
+                                                data.happy_patients_percent ||
+                                                    prev.happy_patients_percent
+                                            ),
                                             bio: String(data.bio || prev.bio),
                                             email: String(data.email || prev.email),
                                             phone: String(data.phone || prev.phone),
@@ -418,6 +472,150 @@ export default function StaffManager() {
 
                             <div>
                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Specialties (lista, oddziel przecinkami)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={formData.specialties}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, specialties: e.target.value })
+                                    }
+                                    placeholder="np. rhinoplasty, liposuction"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Top Skills
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.top_skills}
+                                        onChange={(e) =>
+                                            setFormData({ ...formData, top_skills: e.target.value })
+                                        }
+                                        placeholder="np. precision surgery, revision cases"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Patient Style
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={formData.patient_style}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                patient_style: e.target.value,
+                                            })
+                                        }
+                                        placeholder="np. calm, caring"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Achievements (lista)
+                                    </label>
+                                    <textarea
+                                        value={formData.achievements}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                achievements: e.target.value,
+                                            })
+                                        }
+                                        rows={2}
+                                        placeholder="np. 500+ surgeries, international speaker"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Groups/Clubs (lista)
+                                    </label>
+                                    <textarea
+                                        value={formData.groups_clubs}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                groups_clubs: e.target.value,
+                                            })
+                                        }
+                                        rows={2}
+                                        placeholder="np. PTChP"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Best Procedures (lista)
+                                </label>
+                                <textarea
+                                    value={formData.best_procedures}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            best_procedures: e.target.value,
+                                        })
+                                    }
+                                    rows={2}
+                                    placeholder="np. rhinoplasty, facelift"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Stats: Total Surgeries
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        value={formData.total_surgeries}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                total_surgeries: e.target.value,
+                                            })
+                                        }
+                                        placeholder="np. 2000"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                        Stats: Happy Patients (%)
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min={0}
+                                        max={100}
+                                        value={formData.happy_patients_percent}
+                                        onChange={(e) =>
+                                            setFormData({
+                                                ...formData,
+                                                happy_patients_percent: e.target.value,
+                                            })
+                                        }
+                                        placeholder="np. 98"
+                                        className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                                     Bio
                                 </label>
                                 <textarea
@@ -473,12 +671,40 @@ export default function StaffManager() {
                                     { key: 'name', label: 'Imię i nazwisko', type: 'text' },
                                     { key: 'title', label: 'Stanowisko', type: 'text' },
                                     { key: 'specialization', label: 'Specjalizacja', type: 'text' },
+                                    {
+                                        key: 'specialties',
+                                        label: 'Specialties (lista)',
+                                        type: 'textarea',
+                                    },
+                                    { key: 'top_skills', label: 'Top Skills', type: 'text' },
+                                    {
+                                        key: 'achievements',
+                                        label: 'Achievements (lista)',
+                                        type: 'textarea',
+                                    },
+                                    { key: 'patient_style', label: 'Patient Style', type: 'text' },
+                                    {
+                                        key: 'groups_clubs',
+                                        label: 'Groups/Clubs (lista)',
+                                        type: 'textarea',
+                                    },
+                                    {
+                                        key: 'best_procedures',
+                                        label: 'Best Procedures (lista)',
+                                        type: 'textarea',
+                                    },
                                     { key: 'bio', label: 'Bio', type: 'textarea' },
                                 ]}
                                 sourceValues={{
                                     name: formData.name,
                                     title: formData.title,
                                     specialization: formData.specialization,
+                                    specialties: formData.specialties,
+                                    top_skills: formData.top_skills,
+                                    achievements: formData.achievements,
+                                    patient_style: formData.patient_style,
+                                    groups_clubs: formData.groups_clubs,
+                                    best_procedures: formData.best_procedures,
                                     bio: formData.bio,
                                 }}
                             />
@@ -649,6 +875,36 @@ function SortableStaffItem({
                         placeholder="Specjalizacja"
                         className="text-xs text-[#1D5394] bg-white border border-[#DDE2E8] rounded px-2 py-1 w-full focus:border-[#1D5394] focus:outline-none focus:ring-1 focus:ring-[#1D5394]"
                     />
+
+                    <div className="mt-2 space-y-1.5">
+                        {member.specialties && (
+                            <p className="text-[11px] text-[#5A6A7E] leading-relaxed">
+                                <span className="font-medium text-[#1A2332]">Specialties:</span>{' '}
+                                {member.specialties}
+                            </p>
+                        )}
+                        {member.top_skills && (
+                            <p className="text-[11px] text-[#5A6A7E] leading-relaxed">
+                                <span className="font-medium text-[#1A2332]">Top Skills:</span>{' '}
+                                {member.top_skills}
+                            </p>
+                        )}
+                        {(member.total_surgeries !== undefined ||
+                            member.happy_patients_percent !== undefined) && (
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                {member.total_surgeries !== undefined && (
+                                    <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#EAF1FB] text-[#1D5394]">
+                                        {member.total_surgeries.toLocaleString()}+ surgeries
+                                    </span>
+                                )}
+                                {member.happy_patients_percent !== undefined && (
+                                    <span className="px-2 py-0.5 text-[10px] rounded-full bg-[#EAF6EF] text-[#0F7A52]">
+                                        {member.happy_patients_percent}% happy patients
+                                    </span>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </div>
             </div>
             <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">

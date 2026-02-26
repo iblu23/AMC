@@ -8,7 +8,18 @@ export const LANG_NAMES: Record<SupportedLang, string> = {
 };
 
 export const TRANSLATABLE_FIELDS: Record<string, string[]> = {
-    staff: ['name', 'title', 'specialization', 'bio'],
+    staff: [
+        'name',
+        'title',
+        'specialization',
+        'specialties',
+        'top_skills',
+        'achievements',
+        'patient_style',
+        'groups_clubs',
+        'best_procedures',
+        'bio',
+    ],
     procedures: [
         'name',
         'description',

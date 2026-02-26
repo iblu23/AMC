@@ -92,6 +92,14 @@ export async function createStaff(request: Request) {
                 name: String(form.get('name') ?? ''),
                 title: String(form.get('title') ?? ''),
                 specialization: String(form.get('specialization') ?? '') || null,
+                specialties: String(form.get('specialties') ?? '') || null,
+                top_skills: String(form.get('top_skills') ?? '') || null,
+                achievements: String(form.get('achievements') ?? '') || null,
+                patient_style: String(form.get('patient_style') ?? '') || null,
+                groups_clubs: String(form.get('groups_clubs') ?? '') || null,
+                best_procedures: String(form.get('best_procedures') ?? '') || null,
+                total_surgeries: String(form.get('total_surgeries') ?? '') || null,
+                happy_patients_percent: String(form.get('happy_patients_percent') ?? '') || null,
                 bio: String(form.get('bio') ?? '') || null,
                 image_url: String(form.get('image_url') ?? '') || null,
                 email: String(form.get('email') ?? '') || null,
@@ -131,6 +139,12 @@ export async function updateStaff(request: Request, staffId: number) {
 
         if (contentType.includes('multipart/form-data')) {
             const form = await request.formData();
+            const optionalValue = (key: string) => {
+                const value = form.get(key);
+                if (value === null) return undefined;
+                const normalized = String(value).trim();
+                return normalized === '' ? null : normalized;
+            };
             const uploadedImage = form.get('image');
             if (uploadedImage instanceof File && uploadedImage.size > 0) {
                 return NextResponse.json(
@@ -145,11 +159,19 @@ export async function updateStaff(request: Request, staffId: number) {
             const payload = staffPayloadSchema.partial().parse({
                 name: form.get('name') ?? undefined,
                 title: form.get('title') ?? undefined,
-                specialization: form.get('specialization') ?? undefined,
-                bio: form.get('bio') ?? undefined,
-                image_url: form.get('image_url') ?? undefined,
-                email: form.get('email') ?? undefined,
-                phone: form.get('phone') ?? undefined,
+                specialization: optionalValue('specialization'),
+                specialties: optionalValue('specialties'),
+                top_skills: optionalValue('top_skills'),
+                achievements: optionalValue('achievements'),
+                patient_style: optionalValue('patient_style'),
+                groups_clubs: optionalValue('groups_clubs'),
+                best_procedures: optionalValue('best_procedures'),
+                total_surgeries: optionalValue('total_surgeries'),
+                happy_patients_percent: optionalValue('happy_patients_percent'),
+                bio: optionalValue('bio'),
+                image_url: optionalValue('image_url'),
+                email: optionalValue('email'),
+                phone: optionalValue('phone'),
                 order_index: form.get('order_index') ?? undefined,
                 is_active: form.get('is_active') ?? undefined,
                 consultation_status: form.get('consultation_status') ?? undefined,

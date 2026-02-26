@@ -37,6 +37,14 @@ export async function createStaff(input: {
     name: string;
     title: string;
     specialization: string | null;
+    specialties: string | null;
+    top_skills: string | null;
+    achievements: string | null;
+    patient_style: string | null;
+    groups_clubs: string | null;
+    best_procedures: string | null;
+    total_surgeries: number | null;
+    happy_patients_percent: number | null;
     bio: string | null;
     image_url: string | null;
     email: string | null;
@@ -45,13 +53,21 @@ export async function createStaff(input: {
 }) {
     const { rows } = await query(
         `INSERT INTO staff
-            (name, title, specialization, bio, image_url, email, phone, order_index)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            (name, title, specialization, specialties, top_skills, achievements, patient_style, groups_clubs, best_procedures, total_surgeries, happy_patients_percent, bio, image_url, email, phone, order_index)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
          RETURNING *`,
         [
             input.name,
             input.title,
             input.specialization,
+            input.specialties,
+            input.top_skills,
+            input.achievements,
+            input.patient_style,
+            input.groups_clubs,
+            input.best_procedures,
+            input.total_surgeries,
+            input.happy_patients_percent,
             input.bio,
             input.image_url,
             input.email,
@@ -67,6 +83,14 @@ export async function updateStaff(input: {
     name: string;
     title: string;
     specialization: string | null;
+    specialties: string | null;
+    top_skills: string | null;
+    achievements: string | null;
+    patient_style: string | null;
+    groups_clubs: string | null;
+    best_procedures: string | null;
+    total_surgeries: number | null;
+    happy_patients_percent: number | null;
     bio: string | null;
     image_url: string | null;
     email: string | null;
@@ -77,14 +101,24 @@ export async function updateStaff(input: {
 }) {
     await query(
         `UPDATE staff SET
-            name = $1, title = $2, specialization = $3, bio = $4,
-            image_url = $5, email = $6, phone = $7, order_index = $8,
-            is_active = $9, consultation_status = $10, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $11`,
+            name = $1, title = $2, specialization = $3, specialties = $4,
+            top_skills = $5, achievements = $6, patient_style = $7, groups_clubs = $8,
+            best_procedures = $9, total_surgeries = $10, happy_patients_percent = $11,
+            bio = $12, image_url = $13, email = $14, phone = $15, order_index = $16,
+            is_active = $17, consultation_status = $18, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $19`,
         [
             input.name,
             input.title,
             input.specialization,
+            input.specialties,
+            input.top_skills,
+            input.achievements,
+            input.patient_style,
+            input.groups_clubs,
+            input.best_procedures,
+            input.total_surgeries,
+            input.happy_patients_percent,
             input.bio,
             input.image_url,
             input.email,

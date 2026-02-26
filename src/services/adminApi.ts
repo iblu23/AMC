@@ -12,6 +12,14 @@ export interface Staff {
     name: string;
     title: string;
     specialization?: string;
+    specialties?: string;
+    top_skills?: string;
+    achievements?: string;
+    patient_style?: string;
+    groups_clubs?: string;
+    best_procedures?: string;
+    total_surgeries?: number;
+    happy_patients_percent?: number;
     bio?: string;
     image_url?: string;
     email?: string;

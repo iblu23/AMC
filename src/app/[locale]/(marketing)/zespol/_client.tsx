@@ -4,15 +4,12 @@ import { useMemo, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
-import { StaffModal } from '@/components/StaffModal';
+import { StaffModal, type StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
 
-interface StaffMember {
-    id?: number;
-    name: string;
-    role: string;
+interface StaffMember extends ModalStaffMember {
     image: string;
     bio: string;
     isArturSliwinski: boolean;
@@ -50,18 +47,39 @@ export default function StaffPageClient() {
         .map((segment) => segment.trim())
         .filter(Boolean);
 
+    const parseList = (value?: string) =>
+        (value ?? '')
+            .split(/[,\n]/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+
     const specialists: StaffMember[] = useMemo(() => {
         return staffFromApi
             .filter((member) => member.is_active)
             .sort((a, b) => a.order_index - b.order_index)
-            .map((member) => ({
-                id: member.id,
-                name: member.name,
-                role: member.title + (member.specialization ? ` - ${member.specialization}` : ''),
-                image: member.image_url || '/team/artursliwinski.jpg',
-                bio: member.bio || t('staff.member.bio'),
-                isArturSliwinski: member.name.toLowerCase().includes('artur'),
-            }));
+            .map((member) => {
+                const specializations = parseList(member.specialties || member.specialization);
+
+                return {
+                    id: member.id,
+                    name: member.name,
+                    role:
+                        member.title + (member.specialization ? ` - ${member.specialization}` : ''),
+                    image: member.image_url || '/team/artursliwinski.jpg',
+                    bio: member.bio || t('staff.member.bio'),
+                    isArturSliwinski: member.name.toLowerCase().includes('artur'),
+                    specializations: specializations.length > 0 ? specializations : undefined,
+                    topSkills: member.top_skills || undefined,
+                    patientStyle: member.patient_style || undefined,
+                    groupsClubs: parseList(member.groups_clubs),
+                    bestProcedures: parseList(member.best_procedures),
+                    notableAchievements: parseList(member.achievements),
+                    stats: {
+                        totalSurgeries: member.total_surgeries,
+                        happyPatientsPercent: member.happy_patients_percent,
+                    },
+                };
+            });
     }, [staffFromApi, t]);
 
     return (
