@@ -344,6 +344,9 @@
         "aboutTitle": "About the procedure",
         "stepsTitle": "Procedure steps",
         "requirementsTitle": "Requirements and preparation",
+        "preparationsTitle": "Preparations for the procedure",
+        "contraindicationsTitle": "Contraindications",
+        "adverseEventsTitle": "Adverse events",
         "specialistsTitle": "Specialists",
         "stepFallback": "Step"
     },
@@ -455,6 +458,76 @@
         "title": "Procedures",
         "subtitle": "Detailed descriptions of medical procedures are presented to promote understanding, safety, and informed patient care.",
         "categories": {
+            "plasticSurgery": {
+                "title": "Plastic Surgery",
+                "description": "Highest-precision surgical procedures for body contouring and facial refinement.",
+                "subcategories": {
+                    "face": {
+                        "title": "Face",
+                        "items": {
+                            "silhouette": {
+                                "name": "Face lifting (Silhouette threads)",
+                                "desc": "Minimally invasive facial rejuvenation using Silhouette threads."
+                            },
+                            "upperEyels": {
+                                "name": "Upper eyelid surgery",
+                                "desc": "Reduction of excess upper eyelid skin to restore a refreshed look."
+                            },
+                            "lowerEyels": {
+                                "name": "Lower eyelid surgery",
+                                "desc": "Removal of under-eye bags and smoothing of the lower eyelid."
+                            },
+                            "nose": {
+                                "name": "Nose correction",
+                                "desc": "Precise plastic surgery of the nose for better facial harmony."
+                            },
+                            "lips": {
+                                "name": "Lip correction",
+                                "desc": "Improvement of lip contour and volume."
+                            },
+                            "ears": {
+                                "name": "Ear correction",
+                                "desc": "Correction of protruding ears and cartilage reshaping."
+                            },
+                            "facelift": {
+                                "name": "Facial surgery (facelift)",
+                                "desc": "Surgical tightening of tissues and removal of excess facial skin.",
+                                "longDescription": "A procedure based on lifting the facial skin layer and enabling removal of excess skin and fat tissue. It can be performed as a full facelift, covering both face and neck correction, or as a partial facelift focused on the jawline area. For the most satisfying results, this procedure is often combined with eyelid surgery. A facelift does not stop the aging process but offers significant rejuvenation, making patients of middle age the best candidates.\n\nClassic facelift includes:\n- Subcutaneous facelift (preparation of the adipocutaneous flap within the subcutaneous layer)\n- Rotation and elevation of the flap upward and backward until ptosis is reduced\n- Removal of excess skin\n\nThis technique does not affect the aging of deeper facial and neck structures in the SMAS layer. Incisions are planned to allow scars to be hidden. The procedure is performed in an operating theatre under general anesthesia with a full surgical and anesthesiology team. Surgery lasts between 2 and 4 hours. The patient typically remains in the clinic for 3 to 5 days."
+                            }
+                        }
+                    },
+                    "breasts": {
+                        "title": "Breasts",
+                        "items": {
+                            "lift": {
+                                "name": "Breast lift",
+                                "desc": "Restoring firmness and shape to the breasts."
+                            },
+                            "augmentation": {
+                                "name": "Breast augmentation",
+                                "desc": "Breast enlargement using modern implants."
+                            }
+                        }
+                    },
+                    "body": {
+                        "title": "Body",
+                        "items": {
+                            "abdomen": {
+                                "name": "Abdominoplasty",
+                                "desc": "Abdominal contouring by removing excess skin and fat."
+                            },
+                            "thighs": {
+                                "name": "Thigh lift",
+                                "desc": "Firming and shaping the contour of the thighs."
+                            },
+                            "arms": {
+                                "name": "Arm lift",
+                                "desc": "Reduction of loose skin on the arms."
+                            }
+                        }
+                    }
+                }
+            },
             "generalSurgery": {
                 "title": "General Surgery",
                 "description": "Professional surgical procedures performed to the highest safety standards.",

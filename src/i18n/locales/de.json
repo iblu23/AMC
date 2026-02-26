@@ -344,6 +344,9 @@
         "aboutTitle": "Über den Eingriff",
         "stepsTitle": "Ablauf des Eingriffs",
         "requirementsTitle": "Anforderungen und Vorbereitung",
+        "preparationsTitle": "Vorbereitung auf den Eingriff",
+        "contraindicationsTitle": "Kontraindikationen",
+        "adverseEventsTitle": "Mögliche Nebenwirkungen",
         "specialistsTitle": "Spezialisten",
         "stepFallback": "Schritt"
     },

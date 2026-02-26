@@ -344,6 +344,9 @@
         "aboutTitle": "O zabiegu",
         "stepsTitle": "Przebieg zabiegu",
         "requirementsTitle": "Wymagania i przygotowanie",
+        "preparationsTitle": "Przygotowanie do zabiegu",
+        "contraindicationsTitle": "Przeciwwskazania do zabiegu",
+        "adverseEventsTitle": "Zdarzenia niepożądane",
         "specialistsTitle": "Specjaliści",
         "stepFallback": "Krok"
     },
