@@ -10,6 +10,9 @@ export interface SelectedProcedure {
     price?: number;
     duration?: number;
     requirements?: string;
+    preparations?: string;
+    contraindications?: string;
+    adverseEvents?: string;
     subcategory?: string;
     assignedStaff?: Staff[];
     steps?: ProcedureStep[];
