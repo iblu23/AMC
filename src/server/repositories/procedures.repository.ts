@@ -13,7 +13,6 @@ type ProcedureFieldTranslationRow = {
 
 export async function listProcedures(activeOnly?: boolean) {
     let whereClause = '';
-    const params: (string | number)[] = [];
     
     if (activeOnly === true) {
         whereClause = 'WHERE p.is_active = 1';
