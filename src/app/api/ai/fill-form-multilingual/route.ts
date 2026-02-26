@@ -74,10 +74,11 @@ Return only valid JSON in this shape:
 TEXT:
 ${text}`;
 
-        const rawResult = (await callGeminiWithRetries(apiKey, prompt)) as Record<
-            string,
-            Record<string, unknown>
-        >;
+        const isProcedureGeneration = formType === 'procedure';
+
+        const rawResult = (await callGeminiWithRetries(apiKey, prompt, {
+            maxOutputTokens: isProcedureGeneration ? 4096 : 2048,
+        })) as Record<string, Record<string, unknown>>;
 
         const validated: Record<LangCode, Record<string, string | number>> = {
             pl: {},

@@ -1,7 +1,65 @@
 import { query } from '@/db/drizzle';
+import { log } from '@/lib/logger';
 
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 30000;
+
+export interface GeminiConfig {
+    maxOutputTokens?: number;
+    temperature?: number;
+}
+
+/**
+ * Extracts valid JSON from a string that might contain markdown code blocks,
+ * partial JSON, or other formatting issues.
+ */
+function extractJSON(input: string): unknown {
+    const cleaned = input
+        .replace(/```json\s*/g, '')
+        .replace(/```\s*/g, '')
+        .replace(/^\s*[\[\{]/, '') // Remove leading [ or {
+        .replace(/[\]\}]\s*$/, '') // Remove trailing ] or }
+        .trim();
+
+    // First try direct parse
+    try {
+        return JSON.parse(cleaned);
+    } catch {
+        // Try to find JSON object in the text
+        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+            try {
+                return JSON.parse(jsonMatch[0]);
+            } catch {
+                // Continue to fallback
+            }
+        }
+
+        // Try to find JSON array in the text
+        const arrayMatch = cleaned.match(/\[[\s\S]*\]/);
+        if (arrayMatch) {
+            try {
+                return JSON.parse(arrayMatch[0]);
+            } catch {
+                // Continue to fallback
+            }
+        }
+
+        // Last resort: try to parse the original with more aggressive cleanup
+        const aggressive = input
+            .replace(/```json[\s\S]*?```/g, '')
+            .replace(/```[\s\S]*?```/g, '')
+            .replace(/^\s*[\[\{]/, '')
+            .replace(/[\]\}]\s*$/, '')
+            .trim();
+
+        try {
+            return JSON.parse(aggressive);
+        } catch {
+            throw new Error('Invalid JSON in Gemini response');
+        }
+    }
+}
 
 export async function getGeminiApiKey(): Promise<string | null> {
     try {
@@ -20,15 +78,19 @@ export async function getGeminiApiKey(): Promise<string | null> {
     return envKey || null;
 }
 
-export async function callGeminiWithRetries(apiKey: string, prompt: string): Promise<unknown> {
+export async function callGeminiWithRetries(
+    apiKey: string,
+    prompt: string,
+    config?: GeminiConfig
+): Promise<unknown> {
     const model = 'gemini-2.5-flash';
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
 
     const requestBody = {
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
         generationConfig: {
-            temperature: 0.1,
-            maxOutputTokens: 2048,
+            temperature: config?.temperature ?? 0.1,
+            maxOutputTokens: config?.maxOutputTokens ?? 2048,
             responseMimeType: 'application/json',
         },
     };
@@ -80,8 +142,17 @@ export async function callGeminiWithRetries(apiKey: string, prompt: string): Pro
                 .trim();
 
             try {
-                return JSON.parse(cleanText) as unknown;
-            } catch {
+                return extractJSON(cleanText);
+            } catch (extractError) {
+                const errorDetails =
+                    extractError instanceof Error ? extractError.message : 'Unknown extract error';
+                log.warn('JSON extraction failed', {
+                    route: '/api/ai/gemini',
+                    cleanTextLength: cleanText.length,
+                    cleanTextPreview: cleanText.substring(0, 500),
+                    extractError: errorDetails,
+                });
+
                 if (attempt < MAX_RETRIES) {
                     await new Promise((resolve) => setTimeout(resolve, 500));
                     continue;

@@ -109,7 +109,9 @@ RULES:
 TEXT TO EXTRACT FROM:
 ${text}`;
 
-        const rawResult = (await callGeminiWithRetries(apiKey, prompt)) as Record<string, unknown>;
+        const rawResult = (await callGeminiWithRetries(apiKey, prompt, {
+            maxOutputTokens: isProcedureGeneration ? 4096 : 2048,
+        })) as Record<string, unknown>;
 
         const validated: Record<string, string | number> = {};
         for (const [fieldName, info] of Object.entries(schema.fields)) {
