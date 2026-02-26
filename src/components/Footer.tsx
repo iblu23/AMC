@@ -1,13 +1,18 @@
+'use client';
+
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { memo } from 'react';
-import _logo from '../../icons/logo.png';
-const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
 
-const Footer = memo(() => {
+interface FooterProps {
+    year?: number;
+}
+
+const Footer = memo(({ year }: FooterProps) => {
     const { t } = useTranslation();
+    const currentYear = year ?? new Date().getFullYear();
 
     const navigationLinks = [
         { to: '/nasze-centrum', labelKey: 'nav.about' },
@@ -27,7 +32,7 @@ const Footer = memo(() => {
                     <div className="space-y-6">
                         <Link href="/" className="flex items-center">
                             <Image
-                                src={logo}
+                                src="/listlogo.png"
                                 alt="Art Medical Center"
                                 width={160}
                                 height={48}
@@ -132,7 +137,7 @@ const Footer = memo(() => {
 
                 <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
                     <p className="text-slate-500 dark:text-slate-500 text-sm">
-                        {t('footer.copyright', { year: new Date().getFullYear() })}
+                        {t('footer.copyright', { year: currentYear })}
                     </p>
                     <div className="flex gap-8">
                         <a
