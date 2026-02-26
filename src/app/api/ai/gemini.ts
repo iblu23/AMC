@@ -14,51 +14,38 @@ export interface GeminiConfig {
  * partial JSON, or other formatting issues.
  */
 function extractJSON(input: string): unknown {
-    const cleaned = input
-        .replace(/```json\s*/g, '')
-        .replace(/```\s*/g, '')
-        .replace(/^\s*[[{]/, '') // Remove leading [ or {
-        .replace(/[\]}]\s*$/, '') // Remove trailing ] or }
-        .trim();
+    const withoutCodeFences = input.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '').trim();
 
-    // First try direct parse
+    // First parse the full text exactly as returned.
     try {
-        return JSON.parse(cleaned);
+        return JSON.parse(withoutCodeFences);
     } catch {
-        // Try to find JSON object in the text
-        const jsonMatch = cleaned.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-            try {
-                return JSON.parse(jsonMatch[0]);
-            } catch {
-                // Continue to fallback
-            }
-        }
+        // Continue with bounded extraction fallbacks.
+    }
 
-        // Try to find JSON array in the text
-        const arrayMatch = cleaned.match(/\[[\s\S]*\]/);
-        if (arrayMatch) {
-            try {
-                return JSON.parse(arrayMatch[0]);
-            } catch {
-                // Continue to fallback
-            }
-        }
-
-        // Last resort: try to parse the original with more aggressive cleanup
-        const aggressive = input
-            .replace(/```json[\s\S]*?```/g, '')
-            .replace(/```[\s\S]*?```/g, '')
-            .replace(/^\s*[[{]/, '')
-            .replace(/[\]}]\s*$/, '')
-            .trim();
-
+    const firstObjectStart = withoutCodeFences.indexOf('{');
+    const lastObjectEnd = withoutCodeFences.lastIndexOf('}');
+    if (firstObjectStart !== -1 && lastObjectEnd > firstObjectStart) {
+        const objectSlice = withoutCodeFences.slice(firstObjectStart, lastObjectEnd + 1);
         try {
-            return JSON.parse(aggressive);
+            return JSON.parse(objectSlice);
         } catch {
-            throw new Error('Invalid JSON in Gemini response');
+            // Try array fallback next.
         }
     }
+
+    const firstArrayStart = withoutCodeFences.indexOf('[');
+    const lastArrayEnd = withoutCodeFences.lastIndexOf(']');
+    if (firstArrayStart !== -1 && lastArrayEnd > firstArrayStart) {
+        const arraySlice = withoutCodeFences.slice(firstArrayStart, lastArrayEnd + 1);
+        try {
+            return JSON.parse(arraySlice);
+        } catch {
+            // Fall through to final error.
+        }
+    }
+
+    throw new Error('Invalid JSON in Gemini response');
 }
 
 export async function getGeminiApiKey(): Promise<string | null> {
