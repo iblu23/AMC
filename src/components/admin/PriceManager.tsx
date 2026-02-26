@@ -37,6 +37,9 @@ export default function PriceManager() {
         subcategory: '',
         description: '',
         requirements: '',
+        preparations: '',
+        contraindications: '',
+        adverse_events: '',
         price: 0,
         price_text: '',
         duration_minutes: 60,
@@ -78,6 +81,9 @@ export default function PriceManager() {
             subcategory: procedure.subcategory || '',
             description: procedure.description || '',
             requirements: procedure.requirements || '',
+            preparations: procedure.preparations || '',
+            contraindications: procedure.contraindications || '',
+            adverse_events: procedure.adverse_events || '',
             price: procedure.price,
             price_text: procedure.price_text || '',
             duration_minutes: procedure.duration_minutes,
@@ -95,6 +101,9 @@ export default function PriceManager() {
             subcategory: '',
             description: '',
             requirements: '',
+            preparations: '',
+            contraindications: '',
+            adverse_events: '',
             price: 0,
             price_text: '',
             duration_minutes: 60,
@@ -135,6 +144,9 @@ export default function PriceManager() {
             data.append('subcategory', formData.subcategory);
             data.append('description', formData.description);
             data.append('requirements', formData.requirements);
+            data.append('preparations', formData.preparations);
+            data.append('contraindications', formData.contraindications);
+            data.append('adverse_events', formData.adverse_events);
             data.append('price', String(formData.price));
             data.append('price_text', formData.price_text);
             data.append('duration_minutes', String(formData.duration_minutes));
@@ -536,6 +548,51 @@ export default function PriceManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, requirements: e.target.value })
                                     }
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Przygotowania do zabiegu
+                                </label>
+                                <textarea
+                                    value={formData.preparations}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, preparations: e.target.value })
+                                    }
+                                    rows={3}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Przeciwwskazania
+                                </label>
+                                <textarea
+                                    value={formData.contraindications}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            contraindications: e.target.value,
+                                        })
+                                    }
+                                    rows={3}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Zdarzenia niepożądane
+                                </label>
+                                <textarea
+                                    value={formData.adverse_events}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, adverse_events: e.target.value })
+                                    }
+                                    rows={3}
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>

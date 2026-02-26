@@ -64,6 +64,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
         subcategory: '',
         description: '',
         requirements: '',
+        preparations: '',
+        contraindications: '',
+        adverse_events: '',
         price: 0,
         price_text: '',
         duration_minutes: 60,
@@ -112,6 +115,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                         subcategory: proc.subcategory || '',
                         description: proc.description || '',
                         requirements: proc.requirements || '',
+                        preparations: proc.preparations || '',
+                        contraindications: proc.contraindications || '',
+                        adverse_events: proc.adverse_events || '',
                         price: proc.price,
                         price_text: proc.price_text || '',
                         duration_minutes: proc.duration_minutes,
@@ -307,6 +313,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('subcategory', formData.subcategory);
             procedureFormData.append('description', formData.description);
             procedureFormData.append('requirements', formData.requirements);
+            procedureFormData.append('preparations', formData.preparations);
+            procedureFormData.append('contraindications', formData.contraindications);
+            procedureFormData.append('adverse_events', formData.adverse_events);
             procedureFormData.append('price', String(formData.price));
             procedureFormData.append('price_text', formData.price_text);
             procedureFormData.append('duration_minutes', String(formData.duration_minutes));
@@ -593,6 +602,51 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             }
                             className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                             placeholder='np. "Na czczo", "Bez makijażu"'
+                        />
+                    </div>
+
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                            Przygotowania do zabiegu
+                        </label>
+                        <textarea
+                            value={formData.preparations}
+                            onChange={(e) =>
+                                setFormData({ ...formData, preparations: e.target.value })
+                            }
+                            rows={3}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            placeholder="Wpisz zalecenia przygotowawcze przed zabiegiem..."
+                        />
+                    </div>
+
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                            Przeciwwskazania
+                        </label>
+                        <textarea
+                            value={formData.contraindications}
+                            onChange={(e) =>
+                                setFormData({ ...formData, contraindications: e.target.value })
+                            }
+                            rows={3}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            placeholder="Wpisz przeciwwskazania do zabiegu..."
+                        />
+                    </div>
+
+                    <div className="mt-4">
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                            Zdarzenia niepożądane
+                        </label>
+                        <textarea
+                            value={formData.adverse_events}
+                            onChange={(e) =>
+                                setFormData({ ...formData, adverse_events: e.target.value })
+                            }
+                            rows={3}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            placeholder="Wpisz możliwe zdarzenia niepożądane po zabiegu..."
                         />
                     </div>
 

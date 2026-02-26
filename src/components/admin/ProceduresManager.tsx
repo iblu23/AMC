@@ -71,6 +71,9 @@ export default function ProceduresManager() {
         subcategory: '',
         description: '',
         requirements: '',
+        preparations: '',
+        contraindications: '',
+        adverse_events: '',
         price: 0,
         price_text: '',
         duration_minutes: 60,
@@ -168,6 +171,9 @@ export default function ProceduresManager() {
             subcategory: procedure.subcategory || '',
             description: procedure.description || '',
             requirements: procedure.requirements || '',
+            preparations: procedure.preparations || '',
+            contraindications: procedure.contraindications || '',
+            adverse_events: procedure.adverse_events || '',
             price: procedure.price,
             price_text: procedure.price_text || '',
             duration_minutes: procedure.duration_minutes,
@@ -187,6 +193,9 @@ export default function ProceduresManager() {
             subcategory: '',
             description: '',
             requirements: '',
+            preparations: '',
+            contraindications: '',
+            adverse_events: '',
             price: 0,
             price_text: '',
             duration_minutes: 60,
@@ -237,6 +246,9 @@ export default function ProceduresManager() {
             data.append('subcategory', formData.subcategory);
             data.append('description', formData.description);
             data.append('requirements', formData.requirements);
+            data.append('preparations', formData.preparations);
+            data.append('contraindications', formData.contraindications);
+            data.append('adverse_events', formData.adverse_events);
             data.append('price', String(formData.price));
             data.append('price_text', formData.price_text);
             data.append('duration_minutes', String(formData.duration_minutes));
@@ -741,6 +753,39 @@ export default function ProceduresManager() {
                                                             {procedure.description || 'Brak opisu'}
                                                         </p>
 
+                                                        {(procedure.preparations ||
+                                                            procedure.contraindications ||
+                                                            procedure.adverse_events) && (
+                                                            <div className="space-y-1 mb-3">
+                                                                {procedure.preparations && (
+                                                                    <p className="text-xs text-[#5A6A7E] line-clamp-1">
+                                                                        <span className="font-semibold">
+                                                                            Przygotowania:
+                                                                        </span>{' '}
+                                                                        {procedure.preparations}
+                                                                    </p>
+                                                                )}
+                                                                {procedure.contraindications && (
+                                                                    <p className="text-xs text-[#5A6A7E] line-clamp-1">
+                                                                        <span className="font-semibold">
+                                                                            Przeciwwskazania:
+                                                                        </span>{' '}
+                                                                        {
+                                                                            procedure.contraindications
+                                                                        }
+                                                                    </p>
+                                                                )}
+                                                                {procedure.adverse_events && (
+                                                                    <p className="text-xs text-[#5A6A7E] line-clamp-1">
+                                                                        <span className="font-semibold">
+                                                                            Zdarzenia:
+                                                                        </span>{' '}
+                                                                        {procedure.adverse_events}
+                                                                    </p>
+                                                                )}
+                                                            </div>
+                                                        )}
+
                                                         <div className="flex items-center justify-between pt-4 border-t border-[#E8ECF0] mt-auto">
                                                             <div className="flex items-center gap-4 text-sm text-[#5A6A7E]">
                                                                 <span
@@ -880,6 +925,15 @@ export default function ProceduresManager() {
                                             requirements: String(
                                                 data.requirements || prev.requirements
                                             ),
+                                            preparations: String(
+                                                data.preparations || prev.preparations
+                                            ),
+                                            contraindications: String(
+                                                data.contraindications || prev.contraindications
+                                            ),
+                                            adverse_events: String(
+                                                data.adverse_events || prev.adverse_events
+                                            ),
                                             price: Number(data.price) || prev.price,
                                             price_text: String(data.price_text || prev.price_text),
                                             duration_minutes:
@@ -1012,6 +1066,51 @@ export default function ProceduresManager() {
                                         setFormData({ ...formData, requirements: e.target.value })
                                     }
                                     placeholder='np. "Na czczo", "Bez makijażu"'
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Przygotowania do zabiegu
+                                </label>
+                                <textarea
+                                    value={formData.preparations}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, preparations: e.target.value })
+                                    }
+                                    rows={3}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Przeciwwskazania
+                                </label>
+                                <textarea
+                                    value={formData.contraindications}
+                                    onChange={(e) =>
+                                        setFormData({
+                                            ...formData,
+                                            contraindications: e.target.value,
+                                        })
+                                    }
+                                    rows={3}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                    Zdarzenia niepożądane
+                                </label>
+                                <textarea
+                                    value={formData.adverse_events}
+                                    onChange={(e) =>
+                                        setFormData({ ...formData, adverse_events: e.target.value })
+                                    }
+                                    rows={3}
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
                             </div>
@@ -1161,6 +1260,21 @@ export default function ProceduresManager() {
                                     { key: 'subcategory', label: 'Podkategoria', type: 'text' },
                                     { key: 'description', label: 'Opis', type: 'textarea' },
                                     { key: 'requirements', label: 'Wymagania', type: 'text' },
+                                    {
+                                        key: 'preparations',
+                                        label: 'Przygotowania do zabiegu',
+                                        type: 'textarea',
+                                    },
+                                    {
+                                        key: 'contraindications',
+                                        label: 'Przeciwwskazania',
+                                        type: 'textarea',
+                                    },
+                                    {
+                                        key: 'adverse_events',
+                                        label: 'Zdarzenia niepożądane',
+                                        type: 'textarea',
+                                    },
                                     { key: 'price_text', label: 'Cena (tekst)', type: 'text' },
                                 ]}
                                 sourceValues={{
@@ -1169,6 +1283,9 @@ export default function ProceduresManager() {
                                     subcategory: formData.subcategory,
                                     description: formData.description,
                                     requirements: formData.requirements,
+                                    preparations: formData.preparations,
+                                    contraindications: formData.contraindications,
+                                    adverse_events: formData.adverse_events,
                                     price_text: formData.price_text,
                                 }}
                             />
