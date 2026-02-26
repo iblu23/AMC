@@ -59,26 +59,71 @@ export const GlassPanel = ({
             {/* Layer 3: Main panel */}
             <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300">
                 <div className="relative z-10 flex flex-col items-center justify-center p-3 md:p-4">
-                    {/* Layer 4: Outer Glass Panel (Hero Icon Panel Style) */}
-                    <div className="relative rounded-[2rem] bg-white/30 dark:bg-white/5 backdrop-blur-md shadow-xl border border-white/20 p-2 w-full">
-                        {/* Layer 5: Inner Glass Panel */}
-                        <div className="w-full rounded-[1.5rem] bg-white/40 dark:bg-black/20 backdrop-blur-sm p-8 transition-all duration-300 overflow-hidden">
-                            {/* Inner Shimmer */}
-                            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-50 pointer-events-none" />
+                    {/* Layer 4: Outer Glass Panel with Gradient Border Frame */}
+                    <div className="relative rounded-[2rem] w-full">
+                        {/* Gradient border frame effect */}
+                        <div className="absolute inset-0 rounded-[2rem] p-px">
+                            <div
+                                className="w-full h-full rounded-[2rem]"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)',
+                                }}
+                            />
+                        </div>
 
-                            <div className="relative z-10 flex flex-col items-center justify-center">
-                                {/* Decorative top accent line */}
-                                {showDecorations && (
-                                    <motion.div
-                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/40 to-transparent"
-                                        initial={{ scaleX: 0 }}
-                                        whileInView={{ scaleX: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 1.5, delay: 0.2 }}
-                                    />
-                                )}
+                        {/* Glass background with refined layers */}
+                        <div
+                            className="relative rounded-[2rem] bg-gradient-to-br from-white/45 via-white/30 to-white/40 dark:from-white/12 dark:via-white/6 dark:to-white/18 backdrop-blur-2xl"
+                            style={{
+                                boxShadow:
+                                    '0 25px 50px -12px rgba(0,0,0,0.15), 0 12px 24px -8px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.1)',
+                            }}
+                        >
+                            {/* Inner highlight layers */}
+                            <div
+                                className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                style={{
+                                    background:
+                                        'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206, 162, 119, 0.08) 0%, transparent 40%)',
+                                }}
+                            />
 
-                                <div className="relative z-10">{children}</div>
+                            {/* Subtle texture overlay */}
+                            <div
+                                className="absolute inset-0 rounded-[2rem] pointer-events-none opacity-30"
+                                style={{
+                                    backgroundImage:
+                                        "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E\")",
+                                    opacity: 0.03,
+                                }}
+                            />
+
+                            <div className="relative z-10 p-8">
+                                {/* Layer 5: Inner Glass Panel */}
+                                <div className="w-full rounded-[1.5rem] bg-white/20 dark:bg-white/5 backdrop-blur-sm transition-all duration-300 overflow-hidden">
+                                    {/* Inner Shimmer */}
+                                    <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-50 pointer-events-none" />
+
+                                    <div className="relative z-10 flex flex-col items-center justify-center">
+                                        {/* Decorative top accent line */}
+                                        {showDecorations && (
+                                            <motion.div
+                                                className="absolute top-0 inset-x-0 h-px"
+                                                initial={{ scaleX: 0 }}
+                                                whileInView={{ scaleX: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{ duration: 1.5, delay: 0.2 }}
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.3) 20%, rgba(206, 162, 119, 0.3) 80%, transparent 100%)',
+                                                }}
+                                            />
+                                        )}
+
+                                        <div className="relative z-10">{children}</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
