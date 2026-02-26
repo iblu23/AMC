@@ -296,7 +296,7 @@ export async function deleteProceduresInCategory(category: string, subcategory?:
 export async function deleteCategoryRecord(category: string) {
     await query(
         `UPDATE procedure_categories
-         SET is_active = false, updated_at = CURRENT_TIMESTAMP
+         SET is_active = 0, updated_at = CURRENT_TIMESTAMP
          WHERE name = $1`,
         [category]
     );
