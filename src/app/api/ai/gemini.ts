@@ -17,8 +17,8 @@ function extractJSON(input: string): unknown {
     const cleaned = input
         .replace(/```json\s*/g, '')
         .replace(/```\s*/g, '')
-        .replace(/^\s*[\[\{]/, '') // Remove leading [ or {
-        .replace(/[\]\}]\s*$/, '') // Remove trailing ] or }
+        .replace(/^\s*[[{]/, '') // Remove leading [ or {
+        .replace(/[\]}]\s*$/, '') // Remove trailing ] or }
         .trim();
 
     // First try direct parse
@@ -49,8 +49,8 @@ function extractJSON(input: string): unknown {
         const aggressive = input
             .replace(/```json[\s\S]*?```/g, '')
             .replace(/```[\s\S]*?```/g, '')
-            .replace(/^\s*[\[\{]/, '')
-            .replace(/[\]\}]\s*$/, '')
+            .replace(/^\s*[[{]/, '')
+            .replace(/[\]}]\s*$/, '')
             .trim();
 
         try {
