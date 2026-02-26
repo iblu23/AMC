@@ -1,12 +1,11 @@
-import { useState, useEffect, useRef, useMemo, memo, useCallback } from 'react';
-import { m, useMotionValueEvent, useScroll } from 'framer-motion';
+import { useState, useEffect, useRef, useMemo, memo } from 'react';
+import { m, useMotionValueEvent, useScroll, motion, useInView } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse, Ear, Bone, Users } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { adminApi, type Specialty } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
-import { GlassPanel } from './shared/GlassPanel';
 
 interface ServiceItem {
     icon: React.ReactNode;
@@ -97,175 +96,229 @@ const Services = memo(() => {
     const progressRef = useRef(0);
     const { shouldReduceAnimations } = usePerformanceMode();
     const [columnOffsets, setColumnOffsets] = useState<number[]>([]);
+    const sectionRef = useRef<HTMLElement>(null);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
-    const [services, setServices] = useState<ServiceItem[]>(fallbackServices);
+    const [specialties, setSpecialties] = useState<Specialty[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchSpecialties = async () => {
+            try {
+                const response = await adminApi.getSpecialties();
+                if (response.success && response.data) {
+                    setSpecialties(response.data);
+                }
+            } catch {
+                // Use fallback
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchSpecialties();
+    }, []);
+
+    const services: ServiceItem[] = useMemo(() => {
+        if (loading || specialties.length === 0) {
+            return fallbackServices;
+        }
+        return specialties.map((s) => {
+            const meta = specialtyMeta[s.label_key] || {
+                icon: <Sparkles className="text-primary" size={32} />,
+                key: s.label_key,
+                color: 'plum',
+            };
+            return {
+                ...meta,
+                panelImage: null,
+            };
+        });
+    }, [specialties, loading]);
+
+    const columns = useMemo(() => {
+        const col1: ServiceItem[] = [];
+        const col2: ServiceItem[] = [];
+        const col3: ServiceItem[] = [];
+        services.forEach((service, index) => {
+            if (index % 3 === 0) col1.push(service);
+            else if (index % 3 === 1) col2.push(service);
+            else col3.push(service);
+        });
+        return [col1, col2, col3];
+    }, [services]);
+
+    useEffect(() => {
+        const calculateOverflow = () => {
+            if (!scrollRef.current) return;
+            const newOverflow: number[] = [];
+            listRefs.current.forEach((list) => {
+                if (list) {
+                    const scrollHeight = list.scrollHeight;
+                    const clientHeight = list.clientHeight;
+                    newOverflow.push(Math.max(0, scrollHeight - clientHeight));
+                }
+            });
+            overflowRef.current = newOverflow;
+        };
+        calculateOverflow();
+        window.addEventListener('resize', calculateOverflow);
+        return () => window.removeEventListener('resize', calculateOverflow);
+    }, [services]);
+
     const { scrollYProgress } = useScroll({
         target: scrollRef,
         offset: ['start end', 'end start'],
     });
 
-    // Fetch specialties from backend — auto-retries once on failure
-    useEffect(() => {
-        let cancelled = false;
-
-        const mapSpecialties = (data: Specialty[]): ServiceItem[] =>
-            data
-                .filter((s) => s.is_active)
-                .sort((a, b) => a.order_index - b.order_index)
-                .map((s) => {
-                    const meta = specialtyMeta[s.label_key];
-                    if (!meta) return null;
-                    return {
-                        icon: meta.icon,
-                        key: meta.key,
-                        color: meta.color,
-                        panelImage: s.panel_image_url || null,
-                    };
-                })
-                .filter(Boolean) as ServiceItem[];
-
-        const loadSpecialties = async (isRetry = false) => {
-            try {
-                const response = await adminApi.getSpecialties();
-                if (cancelled) return;
-                if (response.data && response.data.length > 0) {
-                    const mapped = mapSpecialties(response.data);
-                    if (mapped.length > 0) {
-                        setServices(mapped);
-                    }
-                }
-            } catch (err) {
-                if (cancelled) return;
-                console.warn('Failed to load specialties from backend, using fallback:', err);
-                // Auto-retry once after 3 seconds
-                if (!isRetry) {
-                    setTimeout(() => loadSpecialties(true), 3000);
-                }
-            }
-        };
-
-        loadSpecialties();
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
-    // Split services into 3 columns, each offset so different procedures are visible at the same time
-    const columns = useMemo(() => {
-        if (services.length === 0) return [[], [], []];
-        const cols: ServiceItem[][] = [[], [], []];
-        services.forEach((service, i) => {
-            cols[i % 3].push(service);
-        });
-        return cols;
-    }, [services]);
-
-    const getOffsets = useCallback((progress: number, overflows: number[]) => {
-        return overflows.map((overflow, index) => {
-            if (overflow <= 0) return 0;
-            return index % 2 === 0 ? -overflow + overflow * progress : -overflow * progress;
-        });
-    }, []);
-
-    const recalculateOverflows = useCallback(() => {
-        const overflows = listRefs.current.map((list) => {
-            if (!list?.parentElement) return 0;
-            return Math.max(0, list.scrollHeight - list.parentElement.clientHeight);
-        });
-
-        overflowRef.current = overflows;
-
-        if (shouldReduceAnimations) {
-            setColumnOffsets(overflows.map(() => 0));
-            return;
-        }
-
-        setColumnOffsets(getOffsets(progressRef.current, overflows));
-    }, [getOffsets, shouldReduceAnimations]);
-
     useMotionValueEvent(scrollYProgress, 'change', (latest) => {
         progressRef.current = latest;
-        if (shouldReduceAnimations) return;
-        setColumnOffsets(getOffsets(latest, overflowRef.current));
+        const newOffsets: number[] = [];
+        overflowRef.current.forEach((overflow) => {
+            const colScroll = latest * overflow;
+            newOffsets.push(-colScroll);
+        });
+        setColumnOffsets(newOffsets);
     });
-
-    useEffect(() => {
-        listRefs.current = listRefs.current.slice(0, columns.length);
-        recalculateOverflows();
-        window.addEventListener('resize', recalculateOverflows, { passive: true });
-        return () => {
-            window.removeEventListener('resize', recalculateOverflows);
-        };
-    }, [columns.length, recalculateOverflows]);
 
     return (
         <section
+            ref={sectionRef}
             id="uslugi"
             data-bp="services"
-            className="pt-20 pb-4 overflow-hidden bg-transparent"
+            className="pt-20 pb-4 overflow-hidden bg-transparent relative"
         >
-            <GlassPanel
-                className="max-w-[1200px] mx-auto mb-14"
-                showDecorations={true}
-                hoverScale={1.01}
-                hoverY={-2}
+            {/* Background Layer */}
+            <div className="absolute inset-0 pointer-events-none">
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-purple-100/20 via-transparent to-transparent dark:from-purple-900/08" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/20 via-transparent to-transparent dark:from-amber-900/06" />
+            </div>
+
+            {/* Premium Header - Hero-style Glass Panel */}
+            <motion.div
+                initial={{ opacity: 0, y: 40 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                className="relative group max-w-[900px] mx-auto mb-16"
             >
-                <div className="relative z-10 flex flex-col items-center justify-center w-full">
-                    <div className="space-y-8 relative w-full">
-                        {/* Top decorative line */}
-                        <m.div
-                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mb-6"
-                            initial={{ width: 0, opacity: 0 }}
-                            whileInView={{ width: 96, opacity: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.8, delay: 0.2 }}
+                {/* Layer 1: Outer glow */}
+                <div
+                    className="absolute -inset-8 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700 -z-10"
+                    style={{
+                        background:
+                            'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                        opacity: '0.25',
+                    }}
+                />
+
+                {/* Layer 2: Gradient border */}
+                <div className="absolute inset-0 rounded-[3rem] -z-10">
+                    <div className="w-full h-full rounded-[3rem] p-px">
+                        <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
+                    </div>
+                </div>
+
+                {/* Layer 3: Main glass panel */}
+                <div className="relative rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/05 dark:to-white/08 backdrop-blur-[24px] shadow-2xl border border-white/20 dark:border-white/06 transition-all duration-500 overflow-hidden">
+                    {/* Inner shimmer */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-transparent opacity-35 pointer-events-none" />
+                    <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-white/12 via-white/06 to-white/10 dark:from-white/04 dark:via-white/02 dark:to-white/03 backdrop-blur-[16px] opacity-45 pointer-events-none" />
+
+                    <div className="relative z-10 px-6 py-12 md:py-14">
+                        {/* Top decorative lines */}
+                        <motion.div
+                            className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.2, delay: 0.1 }}
+                        />
+                        <motion.div
+                            className="absolute top-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/10 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.5, delay: 0.2 }}
                         />
 
-                        <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
-                            {t('services.section.tag')}
-                        </p>
-                        <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                            <span className="text-foreground drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
+                        {/* Premium label */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.15 }}
+                            className="flex items-center justify-center gap-3 mb-5"
+                        >
+                            <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/25" />
+                            <span className="text-xs uppercase tracking-[0.25em] text-foreground/35 font-medium">
+                                {t('services.section.tag')}
+                            </span>
+                            <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/25" />
+                        </motion.div>
+
+                        {/* Title */}
+                        <motion.h3
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                            className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight text-center mb-8"
+                        >
+                            <span className="bg-gradient-to-r from-foreground via-foreground/85 to-foreground bg-clip-text text-transparent">
                                 {t('services.section.title')} {t('services.section.titleHighlight')}
                             </span>
-                        </h3>
+                        </motion.h3>
 
-                        {/* Buttons */}
-                        <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
+                        {/* Buttons - Premium style */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                            className="flex flex-wrap items-center justify-center gap-3"
+                        >
                             <Link
                                 href="/cennik"
-                                className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center justify-center gap-2"
+                                className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                             >
-                                {t('services.section.priceListButton')}
+                                <span className="relative z-10">
+                                    {t('services.section.priceListButton')}
+                                </span>
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
                             </Link>
                             <Link
                                 href="/galeria"
-                                className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center justify-center gap-2"
+                                className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                             >
-                                {t('services.section.galleryButton')}
+                                <span className="relative z-10">
+                                    {t('services.section.galleryButton')}
+                                </span>
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
                             </Link>
                             <Link
                                 href="/zabiegi"
-                                className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center justify-center gap-2"
+                                className="group/btn relative px-8 py-3 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                             >
-                                {t('services.section.allButton')}
+                                <span className="relative z-10">
+                                    {t('services.section.allButton')}
+                                </span>
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300" />
                             </Link>
-                        </div>
+                        </motion.div>
 
-                        {/* Bottom decorative line */}
-                        <m.div
-                            className="h-[1px] w-24 mx-auto bg-primary/40 leading-none mt-6"
-                            initial={{ width: 0, opacity: 0 }}
-                            whileInView={{ width: 96, opacity: 1 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.8, delay: 0.3 }}
+                        {/* Bottom decorative lines */}
+                        <motion.div
+                            className="absolute bottom-0.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/10 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.5, delay: 0.3 }}
+                        />
+                        <motion.div
+                            className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.2, delay: 0.4 }}
                         />
                     </div>
                 </div>
-            </GlassPanel>
+            </motion.div>
 
             {/* Column Scroll Gallery */}
-            <div ref={scrollRef} className="col-scroll relative">
+            <div ref={scrollRef} className="col-scroll relative max-w-[1600px] mx-auto">
                 {columns.map((colItems, colIndex) => (
                     <div key={colIndex} className="col-scroll__box">
                         <m.div

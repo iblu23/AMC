@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { UserCheck, BedDouble, Stethoscope, Droplets, Microscope } from 'lucide-react';
-import { GlassPanel } from '../shared/GlassPanel';
 
 interface SafetyPillar {
     icon: React.JSX.Element;
@@ -11,6 +10,8 @@ interface SafetyPillar {
 
 const SafetyPillars = () => {
     const { t } = useTranslation();
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
     // Top 5 Safety Pillars from the website
     const safetyPillars = useMemo<SafetyPillar[]>(
@@ -25,58 +26,102 @@ const SafetyPillars = () => {
     );
 
     return (
-        <div className="lg:col-span-5 flex flex-col justify-between">
-            <GlassPanel className="h-full" showDecorations={false} hoverScale={1.01} hoverY={-2}>
-                <div className="flex flex-col justify-between h-full space-y-2">
-                                    {safetyPillars.map((pillar, idx) => (
-                                        <motion.div
-                                            key={idx}
-                                            whileHover={{
-                                                scale: 1.03,
-                                                y: -2,
-                                                zIndex: 10,
-                                            }}
-                                            className="group relative security-pillar-card p-5 rounded-2xl flex items-center gap-5 cursor-pointer ring-1 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
-                                        >
-                                            <div className="relative flex-shrink-0 w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 ring-1 ring-primary/10 group-hover:ring-primary/40">
-                                                <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                                                <motion.div
-                                                    animate={{ y: [0, -4, 0] }}
-                                                    whileHover={{ rotate: 15, scale: 1.1 }}
-                                                    transition={{
-                                                        y: {
-                                                            duration: 3,
-                                                            repeat: Infinity,
-                                                            ease: 'easeInOut',
-                                                        },
-                                                        rotate: {
-                                                            type: 'spring',
-                                                            stiffness: 300,
-                                                            damping: 10,
-                                                        },
-                                                    }}
-                                                    className="relative z-10 flex items-center justify-center transition-all duration-500"
-                                                >
-                                                    {pillar.icon}
-                                                </motion.div>
-                                            </div>
-                                            <div>
-                                                <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 uppercase tracking-normal">
-                                                    {t(
-                                                        `ourCenter.safety.pillars.${pillar.key}.title`
-                                                    )}
-                                                </h4>
-                                                <p className="text-sm text-slate-600 dark:text-slate-400 leading-tight mt-1">
-                                                    {t(
-                                                        `ourCenter.safety.pillars.${pillar.key}.desc`
-                                                    )}
-                                                </p>
-                                            </div>
-                                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                                        </motion.div>
-                                    ))}
+        <div
+            ref={sectionRef}
+            className="lg:col-span-5 flex flex-col justify-between relative group"
+        >
+            {/* Container glow */}
+            <div
+                className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-700 -z-10"
+                style={{
+                    background:
+                        'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.06) 50%, rgba(255, 255, 255, 0.04) 100%)',
+                    opacity: '0.2',
+                }}
+            />
+
+            {/* Gradient border */}
+            <div className="absolute inset-0 rounded-[2.5rem] -z-10">
+                <div className="w-full h-full rounded-[2.5rem] p-px">
+                    <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/15 dark:via-white/05 dark:to-white/10" />
                 </div>
-            </GlassPanel>
+            </div>
+
+            {/* Main glass panel */}
+            <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/06 dark:via-white/03 dark:to-white/05 backdrop-blur-[20px] shadow-xl border border-white/15 dark:border-white/04 group-hover:shadow-xl transition-all duration-500 p-6">
+                {/* Inner shimmer */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-15 pointer-events-none" />
+
+                <div className="relative z-10 flex flex-col justify-between h-full space-y-3">
+                    {safetyPillars.map((pillar, idx) => (
+                        <motion.div
+                            key={idx}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={isInView ? { opacity: 1, x: 0 } : {}}
+                            transition={{
+                                duration: 0.5,
+                                delay: 0.2 + idx * 0.1,
+                                ease: [0.22, 1, 0.36, 1],
+                            }}
+                            whileHover={{ scale: 1.02, y: -2 }}
+                            className="group/pillar relative"
+                        >
+                            {/* Card glow */}
+                            <div
+                                className="absolute -inset-2 rounded-[1.25rem] blur-xl group-hover/pillar:blur-2xl transition-all duration-500 -z-10"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(206, 162, 119, 0.03) 50%, rgba(255, 255, 255, 0.02) 100%)',
+                                    opacity: '0.1',
+                                }}
+                            />
+
+                            {/* Card border */}
+                            <div className="absolute inset-0 rounded-[1.25rem] -z-10">
+                                <div className="w-full h-full rounded-[1.25rem] p-px">
+                                    <div className="w-full h-full rounded-[1.25rem] bg-gradient-to-br from-white/20 via-white/06 to-white/12 dark:from-white/08 dark:via-white/03 dark:to-white/05" />
+                                </div>
+                            </div>
+
+                            {/* Main card */}
+                            <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-white/30 via-white/15 to-white/25 dark:from-white/05 dark:via-white/02 dark:to-white/03 backdrop-blur-[12px] shadow-md border border-white/10 dark:border-white/03 group-hover/pillar:shadow-lg transition-all duration-300 p-4 flex items-center gap-4 cursor-pointer">
+                                {/* Inner shimmer */}
+                                <div className="absolute inset-0 bg-gradient-to-br from-white/12 via-transparent to-transparent opacity-10 pointer-events-none" />
+
+                                {/* Icon container */}
+                                <div className="relative flex-shrink-0 w-11 h-11 bg-gradient-to-br from-white/35 to-white/15 dark:from-white/08 dark:to-white/03 rounded-xl flex items-center justify-center ring-1 ring-white/15 group-hover/pillar:ring-primary/25 transition-all duration-500">
+                                    <div className="absolute inset-0 bg-primary/8 blur-md opacity-0 group-hover/pillar:opacity-100 transition-opacity duration-500 rounded-xl" />
+                                    <motion.div
+                                        animate={{ y: [0, -3, 0] }}
+                                        whileHover={{ rotate: 10, scale: 1.1 }}
+                                        transition={{
+                                            y: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+                                        }}
+                                        className="relative z-10"
+                                    >
+                                        {pillar.icon}
+                                    </motion.div>
+                                </div>
+
+                                {/* Content */}
+                                <div className="flex-grow min-w-0">
+                                    <h4 className="font-medium text-foreground text-sm group-hover/pillar:text-primary transition-colors duration-300 truncate">
+                                        {t(`ourCenter.safety.pillars.${pillar.key}.title`)}
+                                    </h4>
+                                    <p className="text-xs text-foreground/60 leading-tight mt-0.5 line-clamp-2">
+                                        {t(`ourCenter.safety.pillars.${pillar.key}.desc`)}
+                                    </p>
+                                </div>
+
+                                {/* Corner accent */}
+                                <div className="absolute top-0 right-0 w-10 h-10 overflow-hidden pointer-events-none">
+                                    <div className="absolute top-1 right-1 w-5 h-5 rotate-45 translate-x-3 -translate-y-3 bg-gradient-to-br from-primary/10 to-transparent" />
+                                </div>
+                            </div>
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
         </div>
     );
 };

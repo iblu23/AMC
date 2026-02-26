@@ -1,8 +1,7 @@
-import { useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { MonitorPlay, ShieldCheck, Thermometer, Wifi, Building2 } from 'lucide-react';
-import { GlassPanel } from '../shared/GlassPanel';
 
 interface TechFeature {
     key: string;
@@ -11,6 +10,8 @@ interface TechFeature {
 
 const TechnologyFeatures = () => {
     const { t } = useTranslation();
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
     // Technology Features
     const techFeatures = useMemo<TechFeature[]>(
@@ -40,94 +41,140 @@ const TechnologyFeatures = () => {
     );
 
     return (
-        <div data-bp="technology">
-            <GlassPanel className="mb-8" showDecorations={false} hoverScale={1.01} hoverY={-2}>
-                <div className="relative z-10 space-y-3">
-                                    {/* Top decorative line */}
-                                    <motion.div
-                                        className="h-[2px] w-20 mx-auto"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
-                                        }}
-                                        initial={{ width: 0, opacity: 0 }}
-                                        whileInView={{ width: 80, opacity: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.8, delay: 0.2 }}
-                                    />
+        <div ref={sectionRef} data-bp="technology" className="relative group">
+            {/* Premium Header Panel */}
+            <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                className="relative mb-8"
+            >
+                {/* Outer glow */}
+                <div
+                    className="absolute -inset-4 rounded-[2.5rem] blur-2xl group-hover:blur-3xl transition-all duration-700 -z-10"
+                    style={{
+                        background:
+                            'linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.06) 50%, rgba(255, 255, 255, 0.04) 100%)',
+                        opacity: '0.2',
+                    }}
+                />
 
-                                    <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center group-hover:scale-105 transition-transform duration-300">
-                                        {t('ourCenter.innovation.tag')}
-                                    </p>
-                                    <h3 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                        <span className="text-slate-600 dark:text-slate-400 drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                            {t('ourCenter.innovation.title')
-                                                .split('\n')
-                                                .map((line, i) => (
-                                                    <span key={i}>
-                                                        {line}
-                                                        {i === 0 && <br />}
-                                                    </span>
-                                                ))}
-                                        </span>
-                                    </h3>
-
-                                    {/* Bottom decorative line */}
-                                    <motion.div
-                                        className="h-[2px] w-20 mx-auto"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
-                                        }}
-                                        initial={{ width: 0, opacity: 0 }}
-                                        whileInView={{ width: 80, opacity: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.8, delay: 0.3 }}
-                                    />
+                {/* Gradient border */}
+                <div className="absolute inset-0 rounded-[2.5rem] -z-10">
+                    <div className="w-full h-full rounded-[2.5rem] p-px">
+                        <div className="w-full h-full rounded-[2.5rem] bg-gradient-to-br from-white/30 via-white/10 to-white/20 dark:from-white/15 dark:via-white/05 dark:to-white/10" />
+                    </div>
                 </div>
-            </GlassPanel>
 
+                {/* Main glass panel */}
+                <div className="relative rounded-[2.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-xl border border-white/15 dark:border-white/05 transition-all duration-500 overflow-hidden">
+                    {/* Inner shimmer */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-20 pointer-events-none" />
+
+                    <div className="relative z-10 px-6 py-8 space-y-3">
+                        {/* Premium label */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.15 }}
+                            className="flex items-center justify-center gap-3"
+                        >
+                            <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/20" />
+                            <span className="text-xs uppercase tracking-[0.2em] text-foreground/40 font-medium">
+                                {t('ourCenter.innovation.tag')}
+                            </span>
+                            <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/20" />
+                        </motion.div>
+
+                        {/* Title */}
+                        <motion.h3
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                            className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight"
+                        >
+                            <span className="bg-gradient-to-r from-foreground via-foreground/80 to-foreground bg-clip-text text-transparent">
+                                {t('ourCenter.innovation.title')
+                                    .split('\n')
+                                    .map((line, i) => (
+                                        <span key={i}>
+                                            {line}
+                                            {i === 0 && <br />}
+                                        </span>
+                                    ))}
+                            </span>
+                        </motion.h3>
+                    </div>
+                </div>
+            </motion.div>
+
+            {/* Feature Cards */}
             <div className="space-y-4">
                 {techFeatures.map((tech, idx) => (
                     <motion.div
                         key={idx}
-                        whileHover={{
-                            scale: 1.05,
-                            zIndex: 10,
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={isInView ? { opacity: 1, y: 0 } : {}}
+                        transition={{
+                            duration: 0.5,
+                            delay: 0.35 + idx * 0.08,
+                            ease: [0.22, 1, 0.36, 1],
                         }}
-                        className="group relative bg-white dark:bg-[#201526] border border-primary/10 p-5 rounded-2xl flex items-center gap-5 cursor-pointer ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
+                        whileHover={{ scale: 1.02, y: -2 }}
+                        className="group/tech relative"
                     >
-                        <div className="relative flex-shrink-0 w-12 h-12 bg-slate-100 dark:bg-white/5 rounded-xl flex items-center justify-center text-primary group-hover:text-white transition-all duration-500 ring-1 ring-primary/10 group-hover:ring-primary/40">
-                            <div className="absolute inset-0 bg-primary/40 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-full" />
-                            <motion.div
-                                animate={{ y: [0, -4, 0] }}
-                                whileHover={{ rotate: 15, scale: 1.1 }}
-                                transition={{
-                                    y: {
-                                        duration: 3,
-                                        repeat: Infinity,
-                                        ease: 'easeInOut',
-                                    },
-                                    rotate: {
-                                        type: 'spring',
-                                        stiffness: 300,
-                                        damping: 10,
-                                    },
-                                }}
-                                className="relative z-10 flex items-center justify-center transition-all duration-500"
-                            >
-                                {tech.icon}
-                            </motion.div>
+                        {/* Card glow */}
+                        <div
+                            className="absolute -inset-2 rounded-[1.5rem] blur-xl group-hover/tech:blur-2xl transition-all duration-500 -z-10"
+                            style={{
+                                background:
+                                    'linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, rgba(206, 162, 119, 0.04) 50%, rgba(255, 255, 255, 0.03) 100%)',
+                                opacity: '0.15',
+                            }}
+                        />
+
+                        {/* Card border */}
+                        <div className="absolute inset-0 rounded-[1.5rem] -z-10">
+                            <div className="w-full h-full rounded-[1.5rem] p-px">
+                                <div className="w-full h-full rounded-[1.5rem] bg-gradient-to-br from-white/25 via-white/08 to-white/15 dark:from-white/1 dark:via-white/05 dark:to-white/08" />
+                            </div>
                         </div>
-                        <div>
-                            <h4 className="font-normal text-base text-slate-600 dark:text-slate-400 group-hover:text-primary transition-colors duration-300 uppercase tracking-normal">
-                                {t(`ourCenter.innovation.items.${tech.key}.title`)}
-                            </h4>
-                            <p className="text-sm text-slate-700 dark:text-slate-300 leading-tight mt-1">
-                                {t(`ourCenter.innovation.items.${tech.key}.desc`)}
-                            </p>
+
+                        {/* Main card */}
+                        <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/06 dark:via-white/03 dark:to-white/05 backdrop-blur-[16px] shadow-lg border border-white/12 dark:border-white/04 group-hover/tech:shadow-xl transition-all duration-500 p-5 flex items-center gap-5">
+                            {/* Inner shimmer */}
+                            <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent opacity-15 pointer-events-none" />
+
+                            {/* Icon container */}
+                            <div className="relative flex-shrink-0 w-12 h-12 bg-gradient-to-br from-white/40 to-white/10 dark:from-white/10 dark:to-white/05 rounded-xl flex items-center justify-center ring-1 ring-white/20 group-hover/tech:ring-primary/30 transition-all duration-500">
+                                <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover/tech:opacity-100 transition-opacity duration-500 rounded-xl" />
+                                <motion.div
+                                    animate={{ y: [0, -3, 0] }}
+                                    whileHover={{ rotate: 10, scale: 1.1 }}
+                                    transition={{
+                                        y: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+                                    }}
+                                    className="relative z-10"
+                                >
+                                    {tech.icon}
+                                </motion.div>
+                            </div>
+
+                            {/* Content */}
+                            <div className="flex-grow">
+                                <h4 className="font-medium text-foreground group-hover/tech:text-primary transition-colors duration-300">
+                                    {t(`ourCenter.innovation.items.${tech.key}.title`)}
+                                </h4>
+                                <p className="text-sm text-foreground/60 mt-1">
+                                    {t(`ourCenter.innovation.items.${tech.key}.desc`)}
+                                </p>
+                            </div>
+
+                            {/* Corner accent */}
+                            <div className="absolute top-0 right-0 w-12 h-12 overflow-hidden pointer-events-none">
+                                <div className="absolute top-1 right-1 w-6 h-6 rotate-45 translate-x-4 -translate-y-4 bg-gradient-to-br from-primary/10 to-transparent" />
+                            </div>
                         </div>
-                        <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                     </motion.div>
                 ))}
             </div>
