@@ -7,7 +7,6 @@ import Image from 'next/image';
 import { StaffModal } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
-import SectionIntroBackground from '@/components/SectionIntroBackground';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { SEO } from '@/components/SEO';
 import { DOCTORS } from '@/lib/seoConfig';
