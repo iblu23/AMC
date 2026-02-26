@@ -353,7 +353,11 @@ export async function createProcedureInService(
         category?: string | null;
         subcategory?: string | null;
         description?: string | null;
+        detailed_description?: string | null;
         requirements?: string | null;
+        preparations?: string | null;
+        contraindications?: string | null;
+        adverse_events?: string | null;
         price?: number;
         price_text?: string | null;
         duration_minutes?: number;
@@ -372,7 +376,11 @@ export async function createProcedureInService(
         category: input.category ?? null,
         subcategory: input.subcategory ?? null,
         description: input.description ?? null,
+        detailedDescription: input.detailed_description ?? null,
         requirements: input.requirements ?? null,
+        preparations: input.preparations ?? null,
+        contraindications: input.contraindications ?? null,
+        adverseEvents: input.adverse_events ?? null,
         price: input.price ?? 0,
         priceText: input.price_text ?? null,
         durationMinutes: input.duration_minutes ?? 60,
@@ -450,7 +458,11 @@ export async function updateProcedureInService(
         category?: string | null;
         subcategory?: string | null;
         description?: string | null;
+        detailed_description?: string | null;
         requirements?: string | null;
+        preparations?: string | null;
+        contraindications?: string | null;
+        adverse_events?: string | null;
         price?: number;
         price_text?: string | null;
         duration_minutes?: number;
@@ -498,10 +510,26 @@ export async function updateProcedureInService(
             input.description !== undefined
                 ? input.description
                 : (existing.description as string | null),
+        detailedDescription:
+            input.detailed_description !== undefined
+                ? input.detailed_description
+                : (existing.detailed_description as string | null),
         requirements:
             input.requirements !== undefined
                 ? input.requirements
                 : (existing.requirements as string | null),
+        preparations:
+            input.preparations !== undefined
+                ? input.preparations
+                : (existing.preparations as string | null),
+        contraindications:
+            input.contraindications !== undefined
+                ? input.contraindications
+                : (existing.contraindications as string | null),
+        adverseEvents:
+            input.adverse_events !== undefined
+                ? input.adverse_events
+                : (existing.adverse_events as string | null),
         price: newPrice,
         priceText:
             input.price_text !== undefined

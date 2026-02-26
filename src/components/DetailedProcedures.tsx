@@ -187,7 +187,7 @@ const DetailedProcedures = memo(() => {
                     setSelectedProcedure({
                         title: fullProcedure.name,
                         description: fullProcedure.description || '',
-                        longDescription: undefined,
+                        longDescription: fullProcedure.detailed_description || undefined,
                         image: fullProcedure.image_url || procedureSummary.image,
                         price: fullProcedure.price,
                         duration: fullProcedure.duration_minutes,

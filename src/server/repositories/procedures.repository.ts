@@ -34,7 +34,11 @@ export async function createProcedure(input: {
     category: string | null;
     subcategory: string | null;
     description: string | null;
+    detailedDescription: string | null;
     requirements: string | null;
+    preparations: string | null;
+    contraindications: string | null;
+    adverseEvents: string | null;
     price: number;
     priceText: string | null;
     durationMinutes: number;
@@ -61,10 +65,11 @@ export async function createProcedure(input: {
 
     const { rows } = await query(
         `INSERT INTO procedures (
-            name, slug, category, subcategory, description, requirements,
-            price, price_text, duration_minutes, image_url, is_active,
-            is_featured, staff_ids, service_id, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            name, slug, category, subcategory, description, detailed_description,
+            requirements, preparations, contraindications, adverse_events, price,
+            price_text, duration_minutes, image_url, is_active, is_featured,
+            staff_ids, service_id, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
         RETURNING id`,
         [
             input.name,
@@ -72,7 +77,11 @@ export async function createProcedure(input: {
             input.category,
             input.subcategory,
             input.description,
+            input.detailedDescription,
             input.requirements,
+            input.preparations,
+            input.contraindications,
+            input.adverseEvents,
             input.price,
             input.priceText,
             input.durationMinutes,
@@ -192,7 +201,11 @@ export async function updateProcedure(input: {
     category: string | null;
     subcategory: string | null;
     description: string | null;
+    detailedDescription: string | null;
     requirements: string | null;
+    preparations: string | null;
+    contraindications: string | null;
+    adverseEvents: string | null;
     price: number;
     priceText: string | null;
     durationMinutes: number;
@@ -204,16 +217,21 @@ export async function updateProcedure(input: {
 }) {
     await query(
         `UPDATE procedures SET
-            name = $1, category = $2, subcategory = $3, description = $4, requirements = $5,
-            price = $6, price_text = $7, duration_minutes = $8, image_url = $9, is_active = $10,
-            is_featured = $11, staff_ids = $12, service_id = $13, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $14`,
+            name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
+            requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
+            price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
+            is_featured = $15, staff_ids = $16, service_id = $17, updated_at = CURRENT_TIMESTAMP
+         WHERE id = $18`,
         [
             input.name,
             input.category,
             input.subcategory,
             input.description,
+            input.detailedDescription,
             input.requirements,
+            input.preparations,
+            input.contraindications,
+            input.adverseEvents,
             input.price,
             input.priceText,
             input.durationMinutes,

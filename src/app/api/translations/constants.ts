@@ -9,7 +9,18 @@ export const LANG_NAMES: Record<SupportedLang, string> = {
 
 export const TRANSLATABLE_FIELDS: Record<string, string[]> = {
     staff: ['name', 'title', 'specialization', 'bio'],
-    procedures: ['name', 'description', 'requirements', 'category', 'subcategory', 'price_text'],
+    procedures: [
+        'name',
+        'description',
+        'detailed_description',
+        'requirements',
+        'preparations',
+        'contraindications',
+        'adverse_events',
+        'category',
+        'subcategory',
+        'price_text',
+    ],
     news: ['title', 'excerpt', 'content'],
     services: ['name', 'description', 'category'],
     procedure_steps: ['title', 'instructions'],

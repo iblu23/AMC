@@ -29,7 +29,23 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
             category: { type: 'string', description: 'Procedure category' },
             subcategory: { type: 'string', description: 'Procedure subcategory' },
             description: { type: 'string', description: 'Detailed description' },
+            detailed_description: {
+                type: 'string',
+                description: 'Long-form procedure details shown in procedure modal',
+            },
             requirements: { type: 'string', description: 'Pre-procedure requirements' },
+            preparations: {
+                type: 'string',
+                description: 'Preparations required before the procedure',
+            },
+            contraindications: {
+                type: 'string',
+                description: 'Contraindications for the procedure',
+            },
+            adverse_events: {
+                type: 'string',
+                description: 'Possible adverse events and side effects',
+            },
             duration_minutes: { type: 'number', description: 'Estimated duration in minutes' },
             price: { type: 'number', description: 'Price in PLN if mentioned' },
             price_text: { type: 'string', description: 'Price text (e.g., od 5000 zł)' },
@@ -39,7 +55,12 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
             category: 'Chirurgia Plastyczna',
             subcategory: 'Twarz',
             description: 'Zabieg chirurgiczny mający na celu korektę opadających powiek...',
+            detailed_description:
+                'Zabieg wykonywany w znieczuleniu miejscowym lub ogólnym. Obejmuje usunięcie nadmiaru skóry i modelowanie tkanek...',
             requirements: 'Konsultacja wstępna, badania krwi',
+            preparations: 'Odstawienie leków przeciwkrzepliwych po konsultacji z lekarzem.',
+            contraindications: 'Aktywne infekcje, nieuregulowane choroby przewlekłe.',
+            adverse_events: 'Obrzęk, zasinienie, przejściowy dyskomfort, rzadko infekcja.',
             duration_minutes: 90,
             price: 5000,
             price_text: 'od 5 000 zł',

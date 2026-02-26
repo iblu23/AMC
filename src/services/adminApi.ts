@@ -126,6 +126,7 @@ export interface Procedure {
     category?: string;
     subcategory?: string;
     description?: string;
+    detailed_description?: string;
     requirements?: string;
     preparations?: string;
     contraindications?: string;
