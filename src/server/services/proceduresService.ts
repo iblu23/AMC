@@ -3,6 +3,7 @@ import {
     clearStaffAssignments,
     compactProcedureStepsOrder,
     countProceduresInCategory,
+    createProcedure,
     deleteCategoryRecord,
     deleteProcedure,
     deleteProcedureStep,
@@ -331,7 +332,9 @@ function applyTranslations<T extends Record<string, unknown>>(
 }
 
 export async function listProceduresInService(lang?: string, activeOnly?: boolean) {
-    const rows = (await listProcedures(activeOnly)) as Array<Record<string, unknown> & { id: number }>;
+    const rows = (await listProcedures(activeOnly)) as Array<
+        Record<string, unknown> & { id: number }
+    >;
 
     if (lang && lang !== 'pl' && rows.length > 0) {
         const translations = await listProcedureTranslations(
@@ -342,6 +345,55 @@ export async function listProceduresInService(lang?: string, activeOnly?: boolea
     }
 
     return rows;
+}
+
+export async function createProcedureInService(
+    input: {
+        name: string;
+        category?: string | null;
+        subcategory?: string | null;
+        description?: string | null;
+        requirements?: string | null;
+        price?: number;
+        price_text?: string | null;
+        duration_minutes?: number;
+        image_url?: string | null;
+        service_id?: number | null;
+        is_active?: unknown;
+        is_featured?: unknown;
+        staff_ids?: number[];
+    },
+    _user: JwtPayload | null
+) {
+    const staffIdsJson = input.staff_ids ? JSON.stringify(input.staff_ids) : '[]';
+
+    const procedureId = await createProcedure({
+        name: input.name,
+        category: input.category ?? null,
+        subcategory: input.subcategory ?? null,
+        description: input.description ?? null,
+        requirements: input.requirements ?? null,
+        price: input.price ?? 0,
+        priceText: input.price_text ?? null,
+        durationMinutes: input.duration_minutes ?? 60,
+        imageUrl: input.image_url ?? null,
+        isActive: toBool(input.is_active, true),
+        isFeatured: toBool(input.is_featured, false),
+        staffIdsJson,
+        serviceId: input.service_id ?? null,
+    });
+
+    if (!procedureId) {
+        throw new ProceduresDomainError('Failed to create procedure', 500);
+    }
+
+    if (input.staff_ids && input.staff_ids.length > 0) {
+        for (const sid of input.staff_ids) {
+            await assignStaffToProcedure(sid, procedureId);
+        }
+    }
+
+    return findProcedureById(procedureId);
 }
 
 export async function getProcedureInService(slugOrId: string, lang?: string) {

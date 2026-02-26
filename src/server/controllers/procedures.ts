@@ -7,6 +7,7 @@ import { query } from '@/db/drizzle';
 import {
     assignProcedureStaffInService,
     bulkDeleteProceduresInService,
+    createProcedureInService,
     createProcedureStepInService,
     deleteProcedureStepInService,
     listCategoriesInService,
@@ -28,6 +29,7 @@ import {
     assignStaffSchema,
     procedureBulkDeleteSchema,
     procedureBulkPriceUpdateSchema,
+    procedureCreateSchema,
     procedureStepSchema,
     procedureStepsBulkSchema,
     procedureStepUpdateSchema,
@@ -214,16 +216,67 @@ export async function listProcedures(request: NextRequest) {
     try {
         const url = new URL(request.url);
         const lang = url.searchParams.get('lang') ?? undefined;
-        const activeOnly = url.searchParams.get('active_only') === 'true' 
-            ? true 
-            : url.searchParams.get('active_only') === 'false' 
-                ? false 
-                : undefined;
+        const activeOnly =
+            url.searchParams.get('active_only') === 'true'
+                ? true
+                : url.searchParams.get('active_only') === 'false'
+                  ? false
+                  : undefined;
         const result = await listProceduresInService(lang, activeOnly);
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to fetch procedures');
     }
+}
+
+export async function createProcedure(request: NextRequest) {
+    try {
+        const user = verifyTokenFromRequest(request);
+        const payload = await parseCreatePayload(request);
+        const result = await createProcedureInService(payload, user);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        if (error instanceof NextResponse) return error;
+        return handleError(error, 'Failed to create procedure');
+    }
+}
+
+async function parseCreatePayload(request: NextRequest) {
+    const contentType = request.headers.get('content-type') ?? '';
+
+    if (contentType.includes('multipart/form-data')) {
+        const form = await request.formData();
+        const uploadedImage = form.get('image');
+        if (uploadedImage instanceof File && uploadedImage.size > 0) {
+            throw unsupportedUploadResponse();
+        }
+
+        const staffIdsRaw = form.get('staff_ids');
+        const staff_ids = staffIdsRaw
+            ? Array.isArray(staffIdsRaw)
+                ? staffIdsRaw
+                : parseJsonNumberArray(String(staffIdsRaw))
+            : undefined;
+
+        return procedureCreateSchema.parse({
+            name: parseFormValue(form.get('name')),
+            category: parseFormValue(form.get('category')),
+            subcategory: parseFormValue(form.get('subcategory')),
+            description: parseFormValue(form.get('description')),
+            requirements: parseFormValue(form.get('requirements')),
+            price: parseFormValue(form.get('price')),
+            price_text: parseFormValue(form.get('price_text')),
+            duration_minutes: parseFormValue(form.get('duration_minutes')),
+            image_url: parseFormValue(form.get('image_url')),
+            service_id: parseFormValue(form.get('service_id')),
+            is_active: parseFormValue(form.get('is_active')),
+            is_featured: parseFormValue(form.get('is_featured')),
+            staff_ids,
+        });
+    }
+
+    const body = await request.json();
+    return procedureCreateSchema.parse(body);
 }
 
 export async function getProcedure(request: NextRequest, slugOrId: string) {

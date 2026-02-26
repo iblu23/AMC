@@ -11,15 +11,56 @@ type ProcedureFieldTranslationRow = {
     value: string;
 };
 
+export async function createProcedure(input: {
+    name: string;
+    category: string | null;
+    subcategory: string | null;
+    description: string | null;
+    requirements: string | null;
+    price: number;
+    priceText: string | null;
+    durationMinutes: number;
+    imageUrl: string | null;
+    isActive: boolean;
+    isFeatured: boolean;
+    staffIdsJson: string;
+    serviceId: number | null;
+}) {
+    const { rows } = await query(
+        `INSERT INTO procedures (
+            name, category, subcategory, description, requirements,
+            price, price_text, duration_minutes, image_url, is_active,
+            is_featured, staff_ids, service_id, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+        RETURNING id`,
+        [
+            input.name,
+            input.category,
+            input.subcategory,
+            input.description,
+            input.requirements,
+            input.price,
+            input.priceText,
+            input.durationMinutes,
+            input.imageUrl,
+            input.isActive ? 1 : 0,
+            input.isFeatured ? 1 : 0,
+            input.staffIdsJson,
+            input.serviceId,
+        ]
+    );
+    return rows[0]?.id;
+}
+
 export async function listProcedures(activeOnly?: boolean) {
     let whereClause = '';
-    
+
     if (activeOnly === true) {
         whereClause = 'WHERE p.is_active = 1';
     } else if (activeOnly === false) {
         whereClause = 'WHERE p.is_active = 0';
     }
-    
+
     const { rows } = await query(`
         SELECT 
             p.*,

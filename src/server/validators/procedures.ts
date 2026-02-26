@@ -20,6 +20,22 @@ export const procedureUpdateSchema = z.object({
     staff_ids: z.array(z.number().int()).optional(),
 });
 
+export const procedureCreateSchema = z.object({
+    name: z.string().trim().min(1),
+    category: z.string().trim().optional().nullable(),
+    subcategory: z.string().trim().optional().nullable(),
+    description: z.string().trim().optional().nullable(),
+    requirements: z.string().trim().optional().nullable(),
+    price: z.coerce.number().finite().optional(),
+    price_text: z.string().trim().optional().nullable(),
+    duration_minutes: z.coerce.number().int().positive().optional().default(60),
+    image_url: z.string().trim().optional().nullable(),
+    service_id: z.coerce.number().int().optional().nullable(),
+    is_active: boolLike.default(true),
+    is_featured: boolLike.default(false),
+    staff_ids: z.array(z.number().int()).optional(),
+});
+
 export const procedureBulkDeleteSchema = z.object({
     ids: z.array(z.number().int()).min(1),
 });

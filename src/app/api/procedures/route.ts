@@ -1,6 +1,5 @@
 import { NextRequest } from 'next/server';
-import { listProcedures } from '@/server/controllers/procedures';
-import { methodNotAllowed } from '../_lib/methodNotAllowed';
+import { createProcedure, listProcedures } from '@/server/controllers/procedures';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,6 +8,6 @@ export async function GET(request: NextRequest) {
     return listProcedures(request);
 }
 
-export const POST = methodNotAllowed('POST');
-export const PUT = methodNotAllowed('PUT');
-export const DELETE = methodNotAllowed('DELETE');
+export async function POST(request: NextRequest) {
+    return createProcedure(request);
+}
