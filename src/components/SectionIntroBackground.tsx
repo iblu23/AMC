@@ -1,3 +1,5 @@
+'use client';
+
 import { useSectionBackground } from '../hooks/useSectionBackground';
 import Image from 'next/image';
 

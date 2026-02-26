@@ -1,14 +1,13 @@
-'use client';
-
+import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import Hero from '@/components/Hero';
-import { SEO } from '@/components/SEO';
 import {
     buildMedicalClinicSchema,
     buildWebSiteSchema,
     buildOrganizationSchema,
     buildLocalBusinessSchema,
 } from '@/lib/medicalSchema';
+import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
 const AboutSection = dynamic(() => import('@/components/AboutSection'));
 const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'));
@@ -16,28 +15,46 @@ const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'));
 const News = dynamic(() => import('@/components/News'));
 const Testimonials = dynamic(() => import('@/components/Testimonials'));
 
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
+    return generatePageMetadata({
+        title: 'Plastic Surgery & Aesthetic Medicine Clinic Szczecin',
+        description:
+            'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.',
+        canonical: '/',
+        keywords: [
+            'plastic surgery Szczecin',
+            'aesthetic medicine',
+            'rhinoplasty Europe',
+            'breast augmentation Poland',
+            'chirurgia plastyczna',
+            'medycyna estetyczna Szczecin',
+        ],
+        locale,
+    });
+}
+
+const schemas = [
+    buildMedicalClinicSchema(),
+    buildWebSiteSchema(),
+    buildOrganizationSchema(),
+    buildLocalBusinessSchema(),
+];
+
 export default function HomePage() {
     return (
         <div className="pt-0">
-            <SEO
-                title="Plastic Surgery & Aesthetic Medicine Clinic Szczecin"
-                description="Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more."
-                canonical="/"
-                keywords={[
-                    'plastic surgery Szczecin',
-                    'aesthetic medicine',
-                    'rhinoplasty Europe',
-                    'breast augmentation Poland',
-                    'chirurgia plastyczna',
-                    'medycyna estetyczna Szczecin',
-                ]}
-                structuredData={[
-                    buildMedicalClinicSchema(),
-                    buildWebSiteSchema(),
-                    buildOrganizationSchema(),
-                    buildLocalBusinessSchema(),
-                ]}
-            />
+            {schemas.map((schema, i) => (
+                <script
+                    key={i}
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                />
+            ))}
             <Hero />
 
             <section

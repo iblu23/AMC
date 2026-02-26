@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { adminApi, type Service, type TimeSlot } from '../services/adminApi';
 import { Check } from 'lucide-react';

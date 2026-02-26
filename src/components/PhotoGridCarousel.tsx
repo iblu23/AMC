@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef, useState, useEffect, useMemo, memo } from 'react';
 import { adminApi } from '../services/adminApi';
 import { usePerformanceMode } from '../hooks/useReducedMotion';

@@ -26,7 +26,7 @@ const withBundleAnalyzer: NextConfigEnhancer = (() => {
 const nextConfig: NextConfig = {
     poweredByHeader: false,
     reactStrictMode: true,
-    productionBrowserSourceMaps: true,
+    productionBrowserSourceMaps: false,
     eslint: {
         ignoreDuringBuilds: false,
     },
@@ -144,10 +144,27 @@ const nextConfig: NextConfig = {
             '@tanstack/react-query',
             'zod',
             'zustand',
+            '@sentry/react',
+            'colord',
+            'oklch',
+            '@dnd-kit/core',
+            '@dnd-kit/sortable',
         ],
     },
 
-    serverExternalPackages: ['dompurify', 'ws', 'sharp'],
+    serverExternalPackages: [
+        'dompurify',
+        'ws',
+        'sharp',
+        'nodemailer',
+        'bcryptjs',
+        'jsonwebtoken',
+        'stripe',
+        'pg',
+        'express',
+        '@neondatabase/serverless',
+        'drizzle-orm',
+    ],
 
     webpack(config, { isServer, nextRuntime }) {
         config.externals = config.externals || [];

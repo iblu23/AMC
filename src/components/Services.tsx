@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useEffect, useRef, useMemo, memo } from 'react';
 import { m, useMotionValueEvent, useScroll, motion, useInView } from 'framer-motion';
 import { Shield, Sparkles, HeartPulse, Ear, Bone, Users } from 'lucide-react';

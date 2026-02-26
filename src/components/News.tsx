@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
