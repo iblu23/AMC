@@ -1,6 +1,27 @@
 import { query } from '@/db/drizzle';
+import { log } from '@/lib/logger';
 
 let staffColumnsCache: Set<string> | null = null;
+
+const STAFF_OPTIONAL_COLUMN_DEFINITIONS: Record<string, string> = {
+    specialization: 'TEXT',
+    specialties: 'TEXT',
+    top_skills: 'TEXT',
+    achievements: 'TEXT',
+    patient_style: 'TEXT',
+    groups_clubs: 'TEXT',
+    best_procedures: 'TEXT',
+    total_surgeries: 'INTEGER',
+    happy_patients_percent: 'INTEGER',
+    bio: 'TEXT',
+    image_url: 'TEXT',
+    email: 'TEXT',
+    phone: 'TEXT',
+    is_active: 'INTEGER DEFAULT 1 NOT NULL',
+    consultation_status: "TEXT DEFAULT 'available'",
+    order_index: 'INTEGER DEFAULT 0 NOT NULL',
+    updated_at: 'TIMESTAMP DEFAULT NOW() NOT NULL',
+};
 
 async function getStaffColumns(forceRefresh = false): Promise<Set<string>> {
     if (staffColumnsCache && !forceRefresh) {
@@ -15,6 +36,29 @@ async function getStaffColumns(forceRefresh = false): Promise<Set<string>> {
 
     staffColumnsCache = new Set(rows.map((row) => row.column_name));
     return staffColumnsCache;
+}
+
+async function ensureStaffOptionalColumns(columns: string[]) {
+    const supportedMissingColumns = Array.from(new Set(columns)).filter(
+        (column) => STAFF_OPTIONAL_COLUMN_DEFINITIONS[column]
+    );
+
+    if (supportedMissingColumns.length === 0) {
+        return;
+    }
+
+    const alterClauses = supportedMissingColumns.map(
+        (column) =>
+            `ADD COLUMN IF NOT EXISTS ${column} ${STAFF_OPTIONAL_COLUMN_DEFINITIONS[column]}`
+    );
+
+    log.warn('Auto-adding missing staff profile columns', {
+        route: 'staff.repository',
+        table: 'staff',
+        columns: supportedMissingColumns,
+    });
+
+    await query(`ALTER TABLE staff ${alterClauses.join(', ')}`);
 }
 
 export async function listStaff(activeOnly: boolean) {
@@ -160,6 +204,7 @@ export async function updateStaff(input: {
     let missingRequestedColumns = getMissingRequestedColumns(staffColumns);
 
     if (missingRequestedColumns.length > 0) {
+        await ensureStaffOptionalColumns(missingRequestedColumns);
         staffColumns = await getStaffColumns(true);
         missingRequestedColumns = getMissingRequestedColumns(staffColumns);
     }
