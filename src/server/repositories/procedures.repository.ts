@@ -215,34 +215,100 @@ export async function updateProcedure(input: {
     staffIdsJson: string;
     serviceId: number | null;
 }) {
-    await query(
-        `UPDATE procedures SET
-            name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
-            requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
-            price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
-            is_featured = $15, staff_ids = $16, service_id = $17, updated_at = CURRENT_TIMESTAMP
-         WHERE id = $18`,
-        [
-            input.name,
-            input.category,
-            input.subcategory,
-            input.description,
-            input.detailedDescription,
-            input.requirements,
-            input.preparations,
-            input.contraindications,
-            input.adverseEvents,
-            input.price,
-            input.priceText,
-            input.durationMinutes,
-            input.imageUrl,
-            input.isActive ? 1 : 0,
-            input.isFeatured ? 1 : 0,
-            input.staffIdsJson,
-            input.serviceId,
-            input.id,
-        ]
-    );
+    try {
+        await query(
+            `UPDATE procedures SET
+                name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
+                requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
+                price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
+                is_featured = $15, staff_ids = $16, service_id = $17, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $18`,
+            [
+                input.name,
+                input.category,
+                input.subcategory,
+                input.description,
+                input.detailedDescription,
+                input.requirements,
+                input.preparations,
+                input.contraindications,
+                input.adverseEvents,
+                input.price,
+                input.priceText,
+                input.durationMinutes,
+                input.imageUrl,
+                input.isActive ? 1 : 0,
+                input.isFeatured ? 1 : 0,
+                input.staffIdsJson,
+                input.serviceId,
+                input.id,
+            ]
+        );
+        return;
+    } catch (error) {
+        const code = (error as { code?: string } | null)?.code;
+        const message = String((error as { message?: string } | null)?.message || '').toLowerCase();
+        const isStaffColumnIssue =
+            message.includes('staff_ids') &&
+            (code === '42703' || code === '42804' || code === '22P02');
+
+        if (isStaffColumnIssue) {
+            await query(
+                `UPDATE procedures SET
+                    name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
+                    requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
+                    price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
+                    is_featured = $15, service_id = $16, updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $17`,
+                [
+                    input.name,
+                    input.category,
+                    input.subcategory,
+                    input.description,
+                    input.detailedDescription,
+                    input.requirements,
+                    input.preparations,
+                    input.contraindications,
+                    input.adverseEvents,
+                    input.price,
+                    input.priceText,
+                    input.durationMinutes,
+                    input.imageUrl,
+                    input.isActive ? 1 : 0,
+                    input.isFeatured ? 1 : 0,
+                    input.serviceId,
+                    input.id,
+                ]
+            );
+            return;
+        }
+
+        if (code === '42703') {
+            // Legacy schema fallback when newer optional columns are not present yet.
+            await query(
+                `UPDATE procedures SET
+                    name = $1, category = $2, subcategory = $3, description = $4,
+                    requirements = $5, price = $6, duration_minutes = $7, image_url = $8,
+                    is_active = $9, updated_at = CURRENT_TIMESTAMP
+                 WHERE id = $10`,
+                [
+                    input.name,
+                    input.category,
+                    input.subcategory,
+                    input.description,
+                    input.requirements,
+                    input.price,
+                    input.durationMinutes,
+                    input.imageUrl,
+                    input.isActive ? 1 : 0,
+                    input.id,
+                ]
+            );
+            return;
+        }
+
+        throw error;
+    }
 }
 
 export async function clearStaffAssignments(procedureId: number) {

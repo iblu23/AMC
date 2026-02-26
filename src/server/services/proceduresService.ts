@@ -484,12 +484,16 @@ export async function updateProcedureInService(
 
     const newPrice = input.price ?? existing.price;
     if (input.price !== undefined && newPrice !== existing.price) {
-        await recordPriceChange({
-            procedureId: existing.id,
-            oldPrice: existing.price,
-            newPrice,
-            changedBy: user?.id ?? null,
-        });
+        try {
+            await recordPriceChange({
+                procedureId: existing.id,
+                oldPrice: existing.price,
+                newPrice,
+                changedBy: user?.id ?? null,
+            });
+        } catch {
+            // Price history is auxiliary audit data; updates should not fail if logging fails.
+        }
     }
 
     const staffIdsJson =
