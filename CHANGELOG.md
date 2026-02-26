@@ -1,0 +1,169 @@
+# Changelog
+
+All notable changes to the AMC luxury medical platform are documented here.
+
+## [Unreleased]
+
+### UI/Theme Enhancements
+
+#### Glassmorphism Design System
+
+The platform has been updated with a comprehensive glassmorphism design system featuring:
+
+- **Premium Visual Effects**: Multi-layer glass panels with gradient borders, radial highlights, and ambient glows
+- **Scroll-Triggered Animations**: Components now animate into view with refined timing
+- **Accessibility**: Reduced motion support for users who prefer less animation
+- **Warm Beige Color Palette**: Transitioned from purple to warm beige tones (#cea277, #f0e8ef, #ede8f5)
+- **Dark Plum Base**: Updated color palette to consistent dark plum (#2d202c)
+
+#### Components Enhanced
+
+| Component            | Changes                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `StaffCarousel`      | Premium glass card design with multi-layer glassmorphism, wave pattern animations, ambient glows, and hover effects |
+| `GlassPanel`         | Enhanced with scroll-triggered animations, gradient borders, radial highlights                                      |
+| `HeroSection`        | Premium glassmorphism effects with animated gradient elements                                                       |
+| `Hero`               | Added premium logo section with animated gradient                                                                   |
+| `Partners`           | Premium glassmorphism section design                                                                                |
+| `Testimonials`       | Glassmorphism with navigation, enhanced card styling                                                                |
+| `News`               | Premium glassmorphism design                                                                                        |
+| `AboutSection`       | Glassmorphism enhancements                                                                                          |
+| `FeaturedGallery`    | Glassmorphism visual effects                                                                                        |
+| `CenterGallery`      | Scroll-triggered animations                                                                                         |
+| `SafetyPillars`      | Scroll-triggered animations                                                                                         |
+| `TechnologyFeatures` | Scroll-triggered animations                                                                                         |
+| `Services`           | Glassmorphism with scroll animations                                                                                |
+| `ConsultationPage`   | Premium glassmorphism effects                                                                                       |
+
+#### Theme Updates
+
+- **3D Background**: Improved wave visibility with increased lightness
+- **3D Background**: Added subtle purple tones for better wave visibility
+- **Logo**: Updated logo path and sizing across components
+
+---
+
+## [2026-02-XX] - Recent Changes Detail
+
+### Commit History
+
+| Commit     | Description                                                                               |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `52a23e00` | Style: enhance StaffCarousel with glassmorphism and refined animations                    |
+| `637a802d` | Style: enhance glassmorphism with scroll-triggered animations                             |
+| `74b896ac` | Style: enhance glassmorphism components with premium visual effects and scroll animations |
+| `c51fd59d` | Style: enhance News component with premium glassmorphism design                           |
+| `710be4be` | Style: enhance Partners section with premium glassmorphism                                |
+| `ae8befd2` | Style: enhance testimonials component with premium glassmorphism and navigation           |
+| `9c08c32e` | Style: add premium logo section to hero with animated gradient                            |
+| `7a7ec25a` | Style: enhance consultation page intro with premium glassmorphism effects                 |
+| `931901d7` | Style: enhance hero component with premium glassmorphism effects                          |
+| `ae9ec264` | Style: redesign staff page intro with premium glass panel                                 |
+| `0fb1a3ee` | Style: update logo path and sizing across components                                      |
+| `494784c6` | Style: increase 3D background wave lightness for better visibility                        |
+| `0d65e60f` | Style: enhance 3D background with subtle purple tones for better wave visibility          |
+| `187d02f7` | Refactor: switch from purple to warm beige glass panel styling                            |
+| `df535c8e` | Refactor: update color palette to consistent dark plum (#2d202c)                          |
+
+### StaffCarousel Technical Details
+
+The StaffCarousel component (`src/components/StaffCarousel.tsx`) was significantly enhanced with:
+
+- **Multi-layer glassmorphism**:
+    - Layer 0: Ambient glow behind card (blur-2xl)
+    - Layer 1: Purple/gold glow effect
+    - Layer 2: Gradient border frame
+    - Layer 3: Main glass panel with backdrop blur
+    - Layer 4: Radial highlights
+
+- **Animations**:
+    - Wave pattern entrance animation (staggered by row/column)
+    - Hover effects with scale transforms
+    - "Zobacz" (View) button with animated arrow
+    - Reduced motion support
+
+- **Design Elements**:
+    - Portrait images with object-position: 50% 15%
+    - Gradient overlays for text readability
+    - Premium typography with script font for names
+    - "Dyrektor" / "Specjalista" badge indicators
+
+### GlassPanel Technical Details
+
+The shared GlassPanel component (`src/components/shared/GlassPanel.tsx`) received:
+
+- Scroll-triggered animations using framer-motion
+- Gradient border frames
+- Radial highlight effects
+- Improved accessibility with prefers-reduced-motion
+
+---
+
+## Architecture Notes
+
+### Stack Updates
+
+- **Framework**: Next.js 15 App Router + React 19
+- **Animation**: Framer Motion for complex animations
+- **3D**: Three.js with R3F for PremiumBackground
+- **Database**: PostgreSQL via Neon + Drizzle ORM
+
+### Performance Considerations
+
+- 3D components are lazily loaded
+- Effect modules are performance-sensitive
+- Reduced motion support for accessibility
+- Lighthouse ≥ 90 target maintained
+
+### Security
+
+- Security headers preserved in middleware
+- x-request-id propagation for traceability
+- Input validation on all API endpoints
+
+---
+
+## Migration Notes
+
+### For Developers
+
+When working with the new glassmorphism components:
+
+1. Use CSS custom properties for colors (e.g., `var(--beige-richest-hex, #cea277)`)
+2. Always test with `prefers-reduced-motion: reduce`
+3. Maintain accessibility contrast ratios
+4. Use the gradient border technique for premium effects
+
+### Theme Variables
+
+The following CSS variables are now available:
+
+```css
+--beige-iris-hex: #ede8f5;
+--beige-cashmere-hex: #f0e8ef;
+--beige-richest-hex: #cea277;
+--dark-plum: #2d202c;
+```
+
+---
+
+## Previous Changes
+
+For earlier changes, please refer to the git history:
+
+```bash
+git log --oneline
+```
+
+## Known Issues
+
+- None at this time.
+
+## Contributing
+
+When making UI changes:
+
+1. Follow the glassmorphism design patterns established in StaffCarousel
+2. Test with reduced motion enabled
+3. Maintain the warm beige color palette
+4. Update this changelog with your changes

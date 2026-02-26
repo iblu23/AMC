@@ -21,3 +21,12 @@
 - **GlassPanel**: Multi-layered glassmorphism component with gradient borders and radial highlights.
 - **HeroSection**: Reusable hero component with customizable title, subtitle, logo, and CTA buttons.
 - **Transparent Header Design**: Pattern using `bg-transparent backdrop-blur-none border border-transparent` for seamless page integration.
+- **Glassmorphism**: Premium UI design pattern with multi-layer glass effects, gradient borders, ambient glows, and backdrop blur.
+- **StaffCarousel**: Staff member carousel with premium glass card design, wave pattern animations, and hover effects.
+- **Wave Pattern Animation**: Staggered entrance animation based on row/column position for visual interest.
+- **Scroll-Triggered Animation**: Animation that activates when component enters viewport using Framer Motion's `useInView`.
+- **Reduced Motion**: Accessibility feature using CSS `prefers-reduced-motion` and Framer Motion's `useReducedMotion`.
+- **Warm Beige Palette**: Current theme color scheme (#cea277 gold, #f0e8ef cashmere, #ede8f5 iris).
+- **Dark Plum**: Base color (#2d202c) used throughout the luxury medical platform.
+- **Radial Highlight**: Visual effect using radial gradients for depth and premium appearance.
+- **Ambient Glow**: Background blur effect behind glassmorphism cards for soft light effect.

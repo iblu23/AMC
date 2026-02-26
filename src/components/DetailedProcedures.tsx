@@ -41,16 +41,7 @@ type ProcedureItemView = {
 const normalizeCategoryName = (name: string | null | undefined): string => {
     if (!name) return 'Inne';
     const trimmed = name.trim();
-    if (!trimmed) return 'Inne';
-
-    const lower = trimmed.toLowerCase();
-
-    // Normalize legacy English category into canonical Polish category name
-    if (lower === 'plastic surgery') {
-        return 'Chirurgia plastyczna';
-    }
-
-    return trimmed;
+    return trimmed || 'Inne';
 };
 
 const DetailedProcedures = memo(() => {
@@ -125,10 +116,7 @@ const DetailedProcedures = memo(() => {
             const categoryName = normalizeCategoryName(procedure.category);
             const subcategoryKey = procedure.subcategory;
 
-            // Skip konsultacje category
-            if (categoryName.toLowerCase() === 'konsultacje') {
-                return;
-            }
+
 
             if (!categoryMap.has(categoryName)) {
                 const dbCategory = dbByName.get(categoryName);
@@ -175,10 +163,7 @@ const DetailedProcedures = memo(() => {
         return Array.from(categoryMap.values());
     };
 
-    const visibleCategories = useMemo(
-        () => categories.filter((cat) => cat.key !== 'konsultacje'),
-        [categories]
-    );
+    const visibleCategories = categories;
 
     const procedureCounts = useMemo(() => {
         const counts: Record<string, number> = {};

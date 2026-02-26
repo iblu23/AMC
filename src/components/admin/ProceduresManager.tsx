@@ -26,6 +26,7 @@ import {
     CheckSquare,
     Square,
     FolderX,
+    AlertTriangle,
 } from 'lucide-react';
 import ProcedureEditor from './ProcedureEditor';
 import TranslationTabs from '../../components/admin/TranslationTabs';
@@ -80,6 +81,14 @@ export default function ProceduresManager() {
     const [showCategoryEditor, setShowCategoryEditor] = useState(false);
     const [editingCategory, setEditingCategory] = useState<ProcedureCategory | null>(null);
     const [managedCategories, setManagedCategories] = useState<ProcedureCategory[]>([]);
+    const [deleteConfirm, setDeleteConfirm] = useState<{
+        show: boolean;
+        category: string;
+        subcategory?: string;
+        displayName: string;
+        procedureCount: number;
+    } | null>(null);
+    const [deletingCategory, setDeletingCategory] = useState(false);
 
     useEffect(() => {
         loadData();
@@ -283,19 +292,40 @@ export default function ProceduresManager() {
         }
     };
 
-    const handleDeleteCategory = async (category: string, subcategory?: string) => {
-        const categoryName = subcategory ? `${category} > ${subcategory}` : category;
-        if (!confirm(`Czy na pewno chcesz usunąć wszystkie zabiegi z kategorii "${categoryName}"?`))
-            return;
+    const handleDeleteCategory = (category: string, subcategory?: string) => {
+        const displayName = subcategory ? `${category} > ${subcategory}` : category;
+        // Count procedures in this category/subcategory from the current data
+        const count = procedures.filter((p) => {
+            if (subcategory) {
+                return p.category === category && p.subcategory === subcategory;
+            }
+            return p.category === category;
+        }).length;
 
+        setDeleteConfirm({
+            show: true,
+            category,
+            subcategory,
+            displayName,
+            procedureCount: count,
+        });
+    };
+
+    const confirmDeleteCategory = async () => {
+        if (!deleteConfirm) return;
+
+        setDeletingCategory(true);
         try {
-            await adminApi.deleteCategory(category, subcategory);
+            await adminApi.deleteCategory(deleteConfirm.category, deleteConfirm.subcategory);
+            setDeleteConfirm(null);
             loadData();
-            setSaveStatus({ type: 'success', message: `Usunięto kategorię "${categoryName}"` });
+            setSaveStatus({ type: 'success', message: `Usunięto kategorię "${deleteConfirm.displayName}"` });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete category:', error);
             setSaveStatus({ type: 'error', message: 'Nie udało się usunąć kategorii' });
+        } finally {
+            setDeletingCategory(false);
         }
     };
 
@@ -1271,6 +1301,62 @@ export default function ProceduresManager() {
                     onClose={handleCategoryEditorClose}
                     onSave={handleCategoryEditorSave}
                 />
+            )}
+
+            {/* Delete Category Confirmation Modal */}
+            {deleteConfirm?.show && (
+                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-white/95 backdrop-blur-xl border border-[#E8ECF0] rounded-2xl shadow-[0_8px_32px_rgba(45,65,90,0.18)] w-full max-w-md overflow-hidden">
+                        {/* Header */}
+                        <div className="p-6 pb-4 flex items-start gap-4">
+                            <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-red-50 border border-red-100 flex items-center justify-center">
+                                <AlertTriangle size={24} className="text-red-500" />
+                            </div>
+                            <div className="flex-1">
+                                <h3 className="text-lg font-bold text-[#1A2332] mb-1">
+                                    Usuń kategorię
+                                </h3>
+                                <p className="text-sm text-[#5A6A7E]">
+                                    Czy na pewno chcesz usunąć kategorię{' '}
+                                    <span className="font-semibold text-[#1A2332]">
+                                        &ldquo;{deleteConfirm.displayName}&rdquo;
+                                    </span>
+                                    ?
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Warning */}
+                        <div className="mx-6 mb-4 p-3 bg-red-50/80 border border-red-100 rounded-xl">
+                            <p className="text-sm text-red-700 leading-relaxed">
+                                <strong>{deleteConfirm.procedureCount}</strong>{' '}
+                                {deleteConfirm.procedureCount === 1
+                                    ? 'zabieg zostanie trwale usunięty'
+                                    : 'zabiegów zostanie trwale usuniętych'}
+                                {' '}wraz z krokami, zdjęciami i przypisanym personelem. Tej operacji nie można cofnąć.
+                            </p>
+                        </div>
+
+                        {/* Actions */}
+                        <div className="px-6 pb-6 flex justify-end gap-3">
+                            <button
+                                onClick={() => setDeleteConfirm(null)}
+                                disabled={deletingCategory}
+                                className="px-4 py-2.5 text-sm font-medium text-[#5A6A7E] bg-[#F0F4F8] hover:bg-[#E8ECF0] rounded-xl transition-colors disabled:opacity-50"
+                            >
+                                Anuluj
+                            </button>
+                            <button
+                                onClick={confirmDeleteCategory}
+                                disabled={deletingCategory}
+                                className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium bg-red-600 text-white rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50"
+                            >
+                                <Trash2 size={16} />
+                                {deletingCategory ? 'Usuwanie...' : 'Usuń trwale'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

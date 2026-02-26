@@ -3,6 +3,7 @@ import {
     clearStaffAssignments,
     compactProcedureStepsOrder,
     countProceduresInCategory,
+    deleteCategoryRecord,
     deleteProcedure,
     deleteProcedureStep,
     deleteProceduresInCategory,
@@ -97,6 +98,12 @@ export async function removeProcedureCategoryInService(category: string, subcate
     const count = await countProceduresInCategory(category, subcategory);
 
     await deleteProceduresInCategory(category, subcategory);
+
+    // Also remove the procedure_categories record when deleting a full category
+    if (!subcategory) {
+        await deleteCategoryRecord(category);
+    }
+
     return count;
 }
 

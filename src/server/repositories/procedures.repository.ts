@@ -261,14 +261,14 @@ export async function listPriceHistoryForProcedure(procedureId: number) {
 export async function countProceduresInCategory(category: string, subcategory?: string) {
     if (subcategory) {
         const { rows } = await query<{ count: string }>(
-            'SELECT COUNT(*) as count FROM procedures WHERE category = $1 AND subcategory = $2 AND is_active = 1',
+            'SELECT COUNT(*) as count FROM procedures WHERE category = $1 AND subcategory = $2',
             [category, subcategory]
         );
         return Number.parseInt(rows[0]?.count ?? '0', 10);
     }
 
     const { rows } = await query<{ count: string }>(
-        'SELECT COUNT(*) as count FROM procedures WHERE category = $1 AND is_active = 1',
+        'SELECT COUNT(*) as count FROM procedures WHERE category = $1',
         [category]
     );
     return Number.parseInt(rows[0]?.count ?? '0', 10);
@@ -277,22 +277,21 @@ export async function countProceduresInCategory(category: string, subcategory?: 
 export async function deleteProceduresInCategory(category: string, subcategory?: string) {
     if (subcategory) {
         await query(
-            `UPDATE procedures
-             SET is_active = 0,
-                 is_featured = 0,
-                 updated_at = CURRENT_TIMESTAMP
-             WHERE category = $1 AND subcategory = $2`,
+            'DELETE FROM procedures WHERE category = $1 AND subcategory = $2',
             [category, subcategory]
         );
         return;
     }
 
     await query(
-        `UPDATE procedures
-         SET is_active = 0,
-             is_featured = 0,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE category = $1`,
+        'DELETE FROM procedures WHERE category = $1',
+        [category]
+    );
+}
+
+export async function deleteCategoryRecord(category: string) {
+    await query(
+        'DELETE FROM procedure_categories WHERE name = $1',
         [category]
     );
 }

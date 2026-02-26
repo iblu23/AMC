@@ -7,7 +7,7 @@
 
 ## Content Sections
 
-- Home/marketing sections: `Hero`, `FeaturedProcedures`, `News`, `Testimonials`, `Gallery`, `Contact`, `About`, `Services`, `Staff`, `Pricing`, `ForPatients`.
+- Home/marketing sections: `Hero`, `FeaturedProcedures`, `News`, `Testimonials`, `Gallery`, `Contact`, `About`, `Services`, `Staff`, `Pricing`, `ForPatients`, `StaffCarousel`.
 - Shared primitives: `src/components/shared/*` (Modal, Panel, Dividers, Section headers, GlassPanel, BackgroundDecoration).
 
 ## Admin
