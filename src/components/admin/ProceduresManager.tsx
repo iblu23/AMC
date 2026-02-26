@@ -260,9 +260,15 @@ export default function ProceduresManager() {
             }
 
             if (editingProcedure) {
-                await adminApi.updateProcedure(editingProcedure.id, data);
+                const result = await adminApi.updateProcedure(editingProcedure.id, data);
+                if (!result.success) {
+                    throw new Error(result.error || 'Nie udało się zaktualizować zabiegu');
+                }
             } else {
-                await adminApi.createProcedure(data);
+                const result = await adminApi.createProcedure(data);
+                if (!result.success) {
+                    throw new Error(result.error || 'Nie udało się utworzyć zabiegu');
+                }
             }
 
             setShowForm(false);
