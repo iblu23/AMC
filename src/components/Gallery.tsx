@@ -1,5 +1,6 @@
 import { memo, useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import { GalleryModal } from './GalleryModal';
@@ -7,7 +8,6 @@ import BackgroundDecoration from './shared/BackgroundDecoration';
 import { getPhotoEffect } from './PhotoEffects';
 import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySections';
 import SectionIntroBackground from './SectionIntroBackground';
-import { GlassPanel } from './shared/GlassPanel';
 import { resolveMediaUrl } from '../utils/mediaUrl';
 
 function getBlurDataURL(seed: string): string {
@@ -159,48 +159,137 @@ const Gallery = memo(() => {
                     <BackgroundDecoration variant="section" />
 
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 flex justify-end">
-                        <GlassPanel
-                            className="w-[32.5%]"
-                            showDecorations={false}
-                            hoverScale={1.01}
-                            hoverY={-2}
-                        >
-                            <div className="relative z-10 space-y-3">
-                                {/* Top decorative line */}
-                                <motion.div
-                                    className="h-[2px] w-20 mx-auto"
-                                    style={{
-                                        background:
-                                            'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
-                                    }}
-                                    initial={{ width: 0, opacity: 0 }}
-                                    whileInView={{ width: 80, opacity: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.8, delay: 0.2 }}
-                                />
+                        {/* Outer ambient glow */}
+                        <div className="relative w-full max-w-sm">
+                            {/* Layer 0: Deep ambient glow */}
+                            <div
+                                className="absolute -inset-5 rounded-[2rem] blur-xl"
+                                style={{
+                                    background:
+                                        'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.1) 0%, transparent 70%)',
+                                }}
+                            />
 
-                                <h2 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight group-hover:scale-[1.02] transition-transform duration-300 leading-tight">
-                                    <span className="text-black font-black drop-shadow-sm group-hover:drop-shadow-md transition-all duration-300">
-                                        {t('gallery.title')}
-                                        <br />
-                                        {t('gallery.titleHighlight')}
-                                    </span>
-                                </h2>
+                            {/* Main Glass Panel Container */}
+                            <motion.div
+                                className="relative group"
+                                initial={{ opacity: 0, y: 25 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                            >
+                                {/* Glass panel frame with gradient border */}
+                                <div className="relative rounded-[1.75rem] overflow-hidden">
+                                    {/* Gradient border effect */}
+                                    <div className="absolute inset-0 rounded-[1.75rem] p-px">
+                                        <div
+                                            className="w-full h-full rounded-[1.75rem]"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 50%, rgba(206, 162, 119, 0.3) 100%)',
+                                            }}
+                                        />
+                                    </div>
 
-                                {/* Bottom decorative line */}
-                                <motion.div
-                                    className="h-[2px] w-20 mx-auto"
-                                    style={{
-                                        background:
-                                            'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
-                                    }}
-                                    initial={{ width: 0, opacity: 0 }}
-                                    whileInView={{ width: 80, opacity: 1 }}
-                                    viewport={{ once: true }}
-                                    transition={{ duration: 0.8, delay: 0.3 }}
-                                />
-                            </div>
-                        </GlassPanel>
+                                    {/* Glass background layers */}
+                                    <div
+                                        className="relative rounded-[1.75rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
+                                        style={{
+                                            boxShadow:
+                                                '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',
+                                        }}
+                                    >
+                                        {/* Subtle inner glow */}
+                                        <div
+                                            className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
+                                            style={{
+                                                background:
+                                                    'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                                            }}
+                                        />
+
+                                        {/* Content */}
+                                        <div className="relative z-10 px-5 py-7">
+                                            {/* Top decorative element - logo */}
+                                            <motion.div
+                                                className="flex justify-center mb-5"
+                                                initial={{ opacity: 0, scale: 0.8 }}
+                                                whileInView={{ opacity: 1, scale: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{ duration: 0.5, delay: 0.1 }}
+                                            >
+                                                <div className="relative w-14 h-14 md:w-16 md:h-16">
+                                                    <Image
+                                                        src="/icons/listlogo.png"
+                                                        alt="Art Medical Center"
+                                                        fill
+                                                        className="object-contain"
+                                                        sizes="(max-width: 768px) 56px, 64px"
+                                                    />
+                                                    {/* Subtle glow behind logo */}
+                                                    <div
+                                                        className="absolute inset-0 -z-10 w-full h-full rounded-full blur-lg"
+                                                        style={{
+                                                            background:
+                                                                'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)',
+                                                        }}
+                                                    />
+                                                </div>
+                                            </motion.div>
+
+                                            {/* Main title - elegant typography */}
+                                            <motion.h2
+                                                className="font-script text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight leading-[1.2] text-center mb-5"
+                                                initial={{ opacity: 0, y: 15 }}
+                                                whileInView={{ opacity: 1, y: 0 }}
+                                                viewport={{ once: true }}
+                                                transition={{ duration: 0.5, delay: 0.2 }}
+                                            >
+                                                <span className="text-foreground">
+                                                    {t('gallery.title')}
+                                                    <br />
+                                                    {t('gallery.titleHighlight')}
+                                                </span>
+                                            </motion.h2>
+
+                                            {/* Decorative line with gradient */}
+                                            <motion.div
+                                                className="flex justify-center mb-4"
+                                                initial={{ opacity: 0, scaleX: 0 }}
+                                                whileInView={{ opacity: 1, scaleX: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{ duration: 0.5, delay: 0.3 }}
+                                            >
+                                                <div className="h-px w-16 relative overflow-hidden">
+                                                    <div
+                                                        className="absolute inset-0"
+                                                        style={{
+                                                            background:
+                                                                'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)',
+                                                        }}
+                                                    />
+                                                </div>
+                                            </motion.div>
+
+                                            {/* Bottom decorative element */}
+                                            <motion.div
+                                                className="flex justify-center"
+                                                initial={{ opacity: 0 }}
+                                                whileInView={{ opacity: 1 }}
+                                                viewport={{ once: true }}
+                                                transition={{ duration: 0.4, delay: 0.4 }}
+                                            >
+                                                <div className="flex items-center gap-2">
+                                                    <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
+                                                    <div className="w-1 h-1 rounded-full bg-primary/40" />
+                                                    <div className="h-px w-5 bg-gradient-to-l from-transparent to-primary/30" />
+                                                </div>
+                                            </motion.div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        </div>
                     </div>
                 </section>
 

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 
 // Import split components
 import FacilityStats from './OurCenter/FacilityStats';
@@ -8,7 +9,6 @@ import TechnologyFeatures from './OurCenter/TechnologyFeatures';
 import CenterGallery from './OurCenter/CenterGallery';
 import SectionHeader from './shared/SectionHeader';
 import SectionIntroBackground from './SectionIntroBackground';
-import { GlassPanel } from './shared/GlassPanel';
 
 const OurCenterContent = () => {
     const { t } = useTranslation();
@@ -34,54 +34,180 @@ const OurCenterContent = () => {
 
     return (
         <div className="space-y-8">
-            {/* 1. Intro & Mission */}
+            {/* 1. Intro & Mission - Luxurious Glass Panel Design */}
             <section
                 data-bp="center-intro"
                 className="relative pt-12 pb-16 overflow-visible bg-transparent"
             >
                 <SectionIntroBackground pageKey="our-center" />
                 <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                    <GlassPanel className="max-w-4xl mx-auto" showDecorations={false} hoverScale={1.01} hoverY={-2}>
-                        <div className="relative z-10 space-y-4">
-                            {/* Top decorative line */}
-                            <motion.div
-                                className="h-[2px] w-20 mx-auto"
-                                style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
-                                }}
-                                initial={{ width: 0, opacity: 0 }}
-                                whileInView={{ width: 80, opacity: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.8, delay: 0.2 }}
-                            />
+                    {/* Outer ambient glow */}
+                    <div className="relative max-w-4xl mx-auto">
+                        {/* Layer 0: Deep ambient glow */}
+                        <div
+                            className="absolute -inset-8 rounded-[3rem] blur-3xl"
+                            style={{
+                                background:
+                                    'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0.05) 40%, transparent 70%)',
+                            }}
+                        />
 
-                            <motion.h1 className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight leading-tight text-center">
-                                <span className="text-black font-black">
-                                    {formattedTitle}
-                                </span>
-                            </motion.h1>
+                        {/* Layer 1: Secondary warmth glow */}
+                        <div
+                            className="absolute -inset-4 rounded-[2.5rem] blur-2xl"
+                            style={{
+                                background:
+                                    'radial-gradient(ellipse at 30% 20%, rgba(206, 162, 119, 0.12) 0%, transparent 50%)',
+                            }}
+                        />
 
-                            <motion.p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center">
-                                <span className="text-black font-bold drop-shadow-sm">
-                                    {t('ourCenter.intro.mission')}
-                                </span>
-                            </motion.p>
+                        {/* Main Glass Panel Container */}
+                        <motion.div
+                            className="relative group"
+                            initial={{ opacity: 0, y: 40 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                            {/* Glass panel frame with gradient border */}
+                            <div className="relative rounded-[2rem] overflow-hidden">
+                                {/* Gradient border effect */}
+                                <div className="absolute inset-0 rounded-[2rem] p-px">
+                                    <div
+                                        className="w-full h-full rounded-[2rem]"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 50%, rgba(206, 162, 119, 0.3) 100%)',
+                                        }}
+                                    />
+                                </div>
 
-                            {/* Bottom decorative line */}
-                            <motion.div
-                                className="h-[2px] w-20 mx-auto"
-                                style={{
-                                    background:
-                                        'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 30%, var(--line-color-1-hex) 70%, transparent 100%)',
-                                }}
-                                initial={{ width: 0, opacity: 0 }}
-                                whileInView={{ width: 80, opacity: 1 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.8, delay: 0.3 }}
-                            />
-                        </div>
-                    </GlassPanel>
+                                {/* Glass background layers */}
+                                <div
+                                    className="relative rounded-[2rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
+                                    style={{
+                                        boxShadow:
+                                            '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',
+                                    }}
+                                >
+                                    {/* Subtle inner glow */}
+                                    <div
+                                        className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                        style={{
+                                            background:
+                                                'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                                        }}
+                                    />
+
+                                    {/* Content */}
+                                    <div className="relative z-10 px-6 py-10 md:px-12 md:py-14">
+                                        {/* Top decorative element - logo */}
+                                        <motion.div
+                                            className="flex justify-center mb-8"
+                                            initial={{ opacity: 0, scale: 0.8 }}
+                                            whileInView={{ opacity: 1, scale: 1 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.6, delay: 0.2 }}
+                                        >
+                                            <div className="relative w-32 h-32 md:w-40 md:h-40">
+                                                <Image
+                                                    src="/icons/listlogo.png"
+                                                    alt="Art Medical Center"
+                                                    fill
+                                                    className="object-contain"
+                                                    sizes="(max-width: 768px) 128px, 160px"
+                                                />
+                                                {/* Subtle glow behind logo */}
+                                                <div
+                                                    className="absolute inset-0 -z-10 w-full h-full rounded-full blur-2xl"
+                                                    style={{
+                                                        background:
+                                                            'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)',
+                                                    }}
+                                                />
+                                            </div>
+                                        </motion.div>
+
+                                        {/* Welcome text - refined */}
+                                        <motion.p
+                                            className="text-xs sm:text-sm tracking-[0.25em] uppercase mb-6"
+                                            initial={{ opacity: 0, y: 20 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.6, delay: 0.3 }}
+                                        >
+                                            <span
+                                                className="text-transparent bg-clip-text bg-gradient-to-r from-primary/80 via-primary to-primary/80"
+                                                style={{ color: 'var(--primary)' }}
+                                            >
+                                                {t('ourCenter.intro.welcome')}
+                                            </span>
+                                        </motion.p>
+
+                                        {/* Main title - elegant typography */}
+                                        <motion.h1
+                                            className="font-script text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight leading-[1.25] text-center mb-8"
+                                            initial={{ opacity: 0, y: 25 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.7, delay: 0.4 }}
+                                        >
+                                            <span className="text-foreground">
+                                                {formattedTitle}
+                                            </span>
+                                        </motion.h1>
+
+                                        {/* Decorative line with gradient */}
+                                        <motion.div
+                                            className="flex justify-center mb-8"
+                                            initial={{ opacity: 0, scaleX: 0 }}
+                                            whileInView={{ opacity: 1, scaleX: 1 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.8, delay: 0.5 }}
+                                        >
+                                            <div className="h-px w-24 relative overflow-hidden">
+                                                <div
+                                                    className="absolute inset-0"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.5) 30%, rgba(206, 162, 119, 0.5) 70%, transparent 100%)',
+                                                    }}
+                                                />
+                                            </div>
+                                        </motion.div>
+
+                                        {/* Mission statement - elegant typography */}
+                                        <motion.p
+                                            className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed text-center"
+                                            initial={{ opacity: 0, y: 20 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.7, delay: 0.6 }}
+                                        >
+                                            <span className="text-foreground/85">
+                                                {t('ourCenter.intro.mission')}
+                                            </span>
+                                        </motion.p>
+
+                                        {/* Bottom decorative element */}
+                                        <motion.div
+                                            className="flex justify-center mt-10"
+                                            initial={{ opacity: 0 }}
+                                            whileInView={{ opacity: 1 }}
+                                            viewport={{ once: true }}
+                                            transition={{ duration: 0.6, delay: 0.7 }}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/30" />
+                                                <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
+                                                <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/30" />
+                                            </div>
+                                        </motion.div>
+                                    </div>
+                                </div>
+                            </div>
+                        </motion.div>
+                    </div>
                 </div>
             </section>
 
