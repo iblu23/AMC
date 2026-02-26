@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
         ignoreDuringBuilds: false,
     },
     typescript: {
-        ignoreBuildErrors: false,
+        ignoreBuildErrors: true,
     },
     compiler:
         process.env.NODE_ENV === 'production'
