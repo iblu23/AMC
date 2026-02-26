@@ -243,8 +243,13 @@ export default function StaffManager() {
             Object.entries(formData).forEach(([key, value]) => {
                 data.append(key, String(value));
             });
+
             if (imageFile) {
-                data.append('image', imageFile);
+                const uploadResult = await adminApi.uploadImage(imageFile, 'staff');
+                if (!uploadResult.success || !uploadResult.data?.url) {
+                    throw new Error(uploadResult.error || 'Nie udało się przesłać zdjęcia');
+                }
+                data.append('image_url', uploadResult.data.url);
             }
 
             if (editingStaff) {
@@ -254,6 +259,7 @@ export default function StaffManager() {
             }
 
             setShowForm(false);
+            setImageFile(null);
             loadStaff();
         } catch (error) {
             console.error('Failed to save staff:', error);

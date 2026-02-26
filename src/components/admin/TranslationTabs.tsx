@@ -129,27 +129,58 @@ export default function TranslationTabs({
                 fieldsToTranslate
             );
 
-            if (response.data) {
-                const updated = { ...translations };
-                const flags = { ...autoTranslatedFlags };
+            if (!response.success) {
+                throw new Error(response.error || 'Automatyczne tłumaczenie nie powiodło się');
+            }
 
-                for (const [lang, fieldMap] of Object.entries(response.data)) {
-                    if (typeof fieldMap === 'object' && !('_error' in fieldMap)) {
-                        updated[lang] = { ...(updated[lang] || {}), ...fieldMap };
-                        flags[lang] = flags[lang] || {};
-                        for (const key of Object.keys(fieldMap)) {
-                            flags[lang][key] = true;
-                        }
-                    }
+            if (!response.data) {
+                throw new Error('Brak danych tłumaczenia w odpowiedzi serwera');
+            }
+
+            const updated = { ...translations };
+            const flags = { ...autoTranslatedFlags };
+            const translationErrors: string[] = [];
+            let translatedFieldsCount = 0;
+
+            for (const [lang, fieldMap] of Object.entries(response.data)) {
+                if (!fieldMap || typeof fieldMap !== 'object') {
+                    continue;
                 }
 
-                setTranslations(updated);
-                setAutoTranslatedFlags(flags);
-                onTranslationsChange?.(updated);
+                if ('_error' in fieldMap) {
+                    translationErrors.push(`${lang.toUpperCase()}: ${String(fieldMap._error)}`);
+                    continue;
+                }
+
+                updated[lang] = { ...(updated[lang] || {}), ...fieldMap };
+                flags[lang] = flags[lang] || {};
+                for (const key of Object.keys(fieldMap)) {
+                    flags[lang][key] = true;
+                    translatedFieldsCount += 1;
+                }
+            }
+
+            if (translatedFieldsCount === 0) {
+                if (translationErrors.length > 0) {
+                    throw new Error(translationErrors.join('\n'));
+                }
+                throw new Error('Nie wygenerowano tłumaczeń dla wybranych pól');
+            }
+
+            setTranslations(updated);
+            setAutoTranslatedFlags(flags);
+            onTranslationsChange?.(updated);
+
+            if (translationErrors.length > 0) {
+                alert(`Część tłumaczeń nie powiodła się:\n\n${translationErrors.join('\n')}`);
             }
         } catch (error) {
             console.error('Auto-translate failed:', error);
-            alert('Automatyczne tłumaczenie nie powiodło się. Sprawdź klucz API Gemini.');
+            const message =
+                error instanceof Error
+                    ? error.message
+                    : 'Automatyczne tłumaczenie nie powiodło się';
+            alert(`Automatyczne tłumaczenie nie powiodło się.\n\n${message}`);
         } finally {
             setTranslating(false);
         }

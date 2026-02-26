@@ -77,16 +77,6 @@ export async function createStaff(request: Request) {
 
         if (contentType.includes('multipart/form-data')) {
             const form = await request.formData();
-            const uploadedImage = form.get('image');
-            if (uploadedImage instanceof File && uploadedImage.size > 0) {
-                return NextResponse.json(
-                    {
-                        success: false,
-                        error: 'Direct staff image upload is not migrated yet. Upload image first and pass image_url.',
-                    },
-                    { status: 501 }
-                );
-            }
 
             const payload = staffPayloadSchema.parse({
                 name: String(form.get('name') ?? ''),
@@ -145,16 +135,6 @@ export async function updateStaff(request: Request, staffId: number) {
                 const normalized = String(value).trim();
                 return normalized === '' ? null : normalized;
             };
-            const uploadedImage = form.get('image');
-            if (uploadedImage instanceof File && uploadedImage.size > 0) {
-                return NextResponse.json(
-                    {
-                        success: false,
-                        error: 'Direct staff image upload not migrated yet. Upload image first and pass image_url.',
-                    },
-                    { status: 501 }
-                );
-            }
 
             const payload = staffPayloadSchema.partial().parse({
                 name: form.get('name') ?? undefined,
