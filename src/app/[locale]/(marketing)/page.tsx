@@ -59,7 +59,7 @@ export default function HomePage() {
 
             <section
                 data-bp="gallery-about"
-                className="bg-transparent relative z-10"
+                className="bg-transparent relative z-10 contain-content"
                 style={{
                     paddingTop: 'var(--section-gap-hero-gallery, 1rem)',
                     paddingBottom: 'var(--section-gap-gallery-procedures, 0)',
@@ -79,14 +79,21 @@ export default function HomePage() {
 
             <div
                 data-bp="featured-procedures"
+                className="content-defer"
                 style={{ paddingBottom: 'var(--section-gap-procedures-news, 0)' }}
             >
                 <FeaturedProcedures />
             </div>
-            <div data-bp="news" style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}>
+            <div
+                data-bp="news"
+                className="content-defer"
+                style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}
+            >
                 <News />
             </div>
-            <Testimonials />
+            <div className="content-defer">
+                <Testimonials />
+            </div>
         </div>
     );
 }

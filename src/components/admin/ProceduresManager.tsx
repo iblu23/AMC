@@ -1,5 +1,5 @@
 import { logger } from '../../lib/client-logger';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useDeferredValue } from 'react';
 import Image from 'next/image';
 import {
     adminApi,
@@ -56,6 +56,7 @@ export default function ProceduresManager() {
     const [editingProcedure, setEditingProcedure] = useState<Procedure | null>(null);
     const [selectedProcedure, setSelectedProcedure] = useState<Procedure | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearchQuery = useDeferredValue(searchQuery);
     const [editorView, setEditorView] = useState<{ show: boolean; procedureId?: number }>({
         show: false,
     });
@@ -464,9 +465,9 @@ export default function ProceduresManager() {
 
     const filteredProcedures = procedures.filter((p) => {
         const matchesSearch =
-            !searchQuery ||
-            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.description?.toLowerCase().includes(searchQuery.toLowerCase());
+            !deferredSearchQuery ||
+            p.name.toLowerCase().includes(deferredSearchQuery.toLowerCase()) ||
+            p.description?.toLowerCase().includes(deferredSearchQuery.toLowerCase());
         const matchesCategory = !categoryFilter || p.category === categoryFilter;
         return matchesSearch && matchesCategory;
     });

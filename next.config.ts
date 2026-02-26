@@ -161,6 +161,9 @@ const nextConfig: NextConfig = {
             'oklch',
             '@dnd-kit/core',
             '@dnd-kit/sortable',
+            '@dnd-kit/utilities',
+            '@stripe/react-stripe-js',
+            'date-fns',
         ],
     },
 
@@ -186,6 +189,39 @@ const nextConfig: NextConfig = {
             if (nextRuntime !== 'edge') {
                 config.externals.push(/^@opentelemetry\//);
             }
+        }
+
+        if (!isServer) {
+            config.optimization = config.optimization || {};
+            config.optimization.splitChunks = {
+                ...config.optimization.splitChunks,
+                cacheGroups: {
+                    ...(typeof config.optimization.splitChunks === 'object'
+                        ? config.optimization.splitChunks.cacheGroups
+                        : {}),
+                    three: {
+                        test: /[\\/]node_modules[\\/](three|@react-three)[\\/]/,
+                        name: 'three-vendor',
+                        chunks: 'async' as const,
+                        priority: 30,
+                        reuseExistingChunk: true,
+                    },
+                    framerMotion: {
+                        test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
+                        name: 'framer-motion-vendor',
+                        chunks: 'async' as const,
+                        priority: 25,
+                        reuseExistingChunk: true,
+                    },
+                    stripe: {
+                        test: /[\\/]node_modules[\\/]@?stripe[\\/]/,
+                        name: 'stripe-vendor',
+                        chunks: 'async' as const,
+                        priority: 20,
+                        reuseExistingChunk: true,
+                    },
+                },
+            };
         }
 
         config.resolve = config.resolve || {};

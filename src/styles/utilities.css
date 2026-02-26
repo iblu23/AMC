@@ -385,3 +385,67 @@
         background: none;
     }
 }
+
+/* --- CSS Containment & Paint Optimization --- */
+
+/**
+ * Contain layout/style/paint to reduce the scope and complexity
+ * of style recalculations and avoid layout thrashing.
+ * Apply to independent sections that don't affect siblings.
+ */
+.contain-strict {
+    contain: strict;
+}
+
+.contain-content {
+    contain: content;
+}
+
+.contain-layout-paint {
+    contain: layout paint;
+}
+
+.contain-layout {
+    contain: layout;
+}
+
+/**
+ * content-visibility: auto defers rendering of off-screen content.
+ * The browser skips layout and paint work for invisible sections.
+ * Pair with contain-intrinsic-size to prevent layout shift.
+ */
+.content-defer {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 500px;
+}
+
+.content-defer-sm {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 300px;
+}
+
+.content-defer-lg {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 800px;
+}
+
+/**
+ * Compositor-only animation helpers.
+ * Use these instead of animating layout-triggering properties
+ * (width, height, top, left, margin, padding, font-size).
+ * Only transform and opacity run on the compositor thread.
+ */
+.animate-compositor {
+    will-change: transform, opacity;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+}
+
+/**
+ * Paint isolation — prevents paint from bleeding into parent layers.
+ * Use on overlay/modal containers and complex visual effects.
+ */
+.paint-isolated {
+    isolation: isolate;
+    contain: paint;
+}

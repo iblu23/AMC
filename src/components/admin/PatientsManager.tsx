@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useDeferredValue } from 'react';
 import {
     adminApi,
     type Patient,
@@ -42,6 +42,7 @@ export default function PatientsManager() {
     const [patientBookings, setPatientBookings] = useState<PatientBooking[]>([]);
     const [patientCommunications, setPatientCommunications] = useState<PatientCommunication[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearchQuery = useDeferredValue(searchQuery);
     const [activeTab, setActiveTab] = useState<'bookings' | 'communications' | 'history'>(
         'bookings'
     );
@@ -329,8 +330,8 @@ export default function PatientsManager() {
     };
 
     const filteredPatients = patients.filter((p) => {
-        if (!searchQuery) return true;
-        const query = searchQuery.toLowerCase();
+        if (!deferredSearchQuery) return true;
+        const query = deferredSearchQuery.toLowerCase();
         return (
             p.first_name.toLowerCase().includes(query) ||
             p.last_name.toLowerCase().includes(query) ||

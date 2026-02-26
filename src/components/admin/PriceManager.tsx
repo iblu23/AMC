@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useDeferredValue } from 'react';
 import Image from 'next/image';
 import { adminApi, type Procedure, type PriceHistory, type Staff } from '../../services/adminApi';
 import {
@@ -27,6 +27,7 @@ export default function PriceManager() {
     const [selectedProcedure, setSelectedProcedure] = useState<Procedure | null>(null);
     const [priceHistory, setPriceHistory] = useState<PriceHistory[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const deferredSearchQuery = useDeferredValue(searchQuery);
     const [categoryFilter, setCategoryFilter] = useState('');
     const [categories, setCategories] = useState<string[]>([]);
     const [bulkPrices, setBulkPrices] = useState<{ id: number; price: number; name: string }[]>([]);
@@ -217,9 +218,9 @@ export default function PriceManager() {
 
     const filteredProcedures = procedures.filter((p) => {
         const matchesSearch =
-            !searchQuery ||
-            p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            p.description?.toLowerCase().includes(searchQuery.toLowerCase());
+            !deferredSearchQuery ||
+            p.name.toLowerCase().includes(deferredSearchQuery.toLowerCase()) ||
+            p.description?.toLowerCase().includes(deferredSearchQuery.toLowerCase());
         const matchesCategory = !categoryFilter || p.category === categoryFilter;
         return matchesSearch && matchesCategory;
     });
