@@ -37,7 +37,12 @@ import CategoryEditor from '../../components/admin/CategoryEditor';
 const ensureArray = (val: unknown): number[] => {
     if (Array.isArray(val)) return val;
     if (typeof val === 'string') {
-        try { const parsed = JSON.parse(val); return Array.isArray(parsed) ? parsed : []; } catch { return []; }
+        try {
+            const parsed = JSON.parse(val);
+            return Array.isArray(parsed) ? parsed : [];
+        } catch {
+            return [];
+        }
     }
     return [];
 };
@@ -238,8 +243,13 @@ export default function ProceduresManager() {
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             data.append('is_active', formData.is_active ? 'true' : 'false');
             data.append('is_featured', formData.is_featured ? 'true' : 'false');
+
+            // If there's a new image file, upload it first and get the URL
             if (imageFile) {
-                data.append('image', imageFile);
+                const uploadResult = await adminApi.uploadImage(imageFile, 'procedure');
+                if (uploadResult.data?.url) {
+                    data.append('image_url', uploadResult.data.url);
+                }
             }
 
             if (editingProcedure) {
@@ -327,11 +337,15 @@ export default function ProceduresManager() {
             await adminApi.deleteCategory(deleteConfirm.category, deleteConfirm.subcategory);
             setDeleteConfirm(null);
             loadData();
-            setSaveStatus({ type: 'success', message: `Usunięto kategorię "${deleteConfirm.displayName}"` });
+            setSaveStatus({
+                type: 'success',
+                message: `Usunięto kategorię "${deleteConfirm.displayName}"`,
+            });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete category:', error);
-            const errorMessage = error instanceof Error ? error.message : 'Nie udało się usunąć kategorii';
+            const errorMessage =
+                error instanceof Error ? error.message : 'Nie udało się usunąć kategorii';
             setSaveStatus({ type: 'error', message: errorMessage });
         } finally {
             setDeletingCategory(false);
@@ -1091,16 +1105,15 @@ export default function ProceduresManager() {
                                         >
                                             <input
                                                 type="checkbox"
-                                                checked={ensureArray(formData.staff_ids).includes(member.id)}
+                                                checked={ensureArray(formData.staff_ids).includes(
+                                                    member.id
+                                                )}
                                                 onChange={(e) => {
                                                     const ids = ensureArray(formData.staff_ids);
                                                     if (e.target.checked) {
                                                         setFormData({
                                                             ...formData,
-                                                            staff_ids: [
-                                                                ...ids,
-                                                                member.id,
-                                                            ],
+                                                            staff_ids: [...ids, member.id],
                                                         });
                                                     } else {
                                                         setFormData({
@@ -1342,8 +1355,9 @@ export default function ProceduresManager() {
                                 <strong>{deleteConfirm.procedureCount}</strong>{' '}
                                 {deleteConfirm.procedureCount === 1
                                     ? 'zabieg zostanie trwale usunięty'
-                                    : 'zabiegów zostanie trwale usuniętych'}
-                                {' '}wraz z krokami, zdjęciami i przypisanym personelem. Tej operacji nie można cofnąć.
+                                    : 'zabiegów zostanie trwale usuniętych'}{' '}
+                                wraz z krokami, zdjęciami i przypisanym personelem. Tej operacji nie
+                                można cofnąć.
                             </p>
                         </div>
 
