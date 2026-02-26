@@ -1,4 +1,5 @@
 import { query } from '@/db/drizzle';
+import { log } from '@/lib/logger';
 
 type TranslationRow = {
     entity_id: number;
@@ -27,6 +28,34 @@ function generateSlug(name: string) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .substring(0, 100);
+}
+
+async function ensureProcedureMedicalDetailColumns() {
+    log.warn('Auto-adding missing procedure medical detail columns', {
+        route: 'procedures.repository',
+        table: 'procedures',
+        columns: ['preparations', 'contraindications', 'adverse_events'],
+    });
+
+    await query(
+        `ALTER TABLE procedures
+         ADD COLUMN IF NOT EXISTS preparations TEXT,
+         ADD COLUMN IF NOT EXISTS contraindications TEXT,
+         ADD COLUMN IF NOT EXISTS adverse_events TEXT`
+    );
+}
+
+function isMissingMedicalDetailColumnError(error: unknown): boolean {
+    const code = (error as { code?: string } | null)?.code;
+    const message = String((error as { message?: string } | null)?.message || '').toLowerCase();
+
+    if (code !== '42703') return false;
+
+    return (
+        message.includes('preparations') ||
+        message.includes('contraindications') ||
+        message.includes('adverse_events')
+    );
 }
 
 export async function createProcedure(input: {
@@ -63,36 +92,56 @@ export async function createProcedure(input: {
         finalSlug = `${slug}-${slugSuffix}`;
     }
 
-    const { rows } = await query(
-        `INSERT INTO procedures (
-            name, slug, category, subcategory, description, detailed_description,
-            requirements, preparations, contraindications, adverse_events, price,
-            price_text, duration_minutes, image_url, is_active, is_featured,
-            staff_ids, service_id, created_at, updated_at
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-        RETURNING id`,
-        [
-            input.name,
-            finalSlug,
-            input.category,
-            input.subcategory,
-            input.description,
-            input.detailedDescription,
-            input.requirements,
-            input.preparations,
-            input.contraindications,
-            input.adverseEvents,
-            input.price,
-            input.priceText,
-            input.durationMinutes,
-            input.imageUrl,
-            input.isActive ? 1 : 0,
-            input.isFeatured ? 1 : 0,
-            input.staffIdsJson,
-            input.serviceId,
-        ]
-    );
-    return rows[0]?.id;
+    const insertValues = [
+        input.name,
+        finalSlug,
+        input.category,
+        input.subcategory,
+        input.description,
+        input.detailedDescription,
+        input.requirements,
+        input.preparations,
+        input.contraindications,
+        input.adverseEvents,
+        input.price,
+        input.priceText,
+        input.durationMinutes,
+        input.imageUrl,
+        input.isActive ? 1 : 0,
+        input.isFeatured ? 1 : 0,
+        input.staffIdsJson,
+        input.serviceId,
+    ];
+
+    try {
+        const { rows } = await query(
+            `INSERT INTO procedures (
+                name, slug, category, subcategory, description, detailed_description,
+                requirements, preparations, contraindications, adverse_events, price,
+                price_text, duration_minutes, image_url, is_active, is_featured,
+                staff_ids, service_id, created_at, updated_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            RETURNING id`,
+            insertValues
+        );
+        return rows[0]?.id;
+    } catch (error) {
+        if (isMissingMedicalDetailColumnError(error)) {
+            await ensureProcedureMedicalDetailColumns();
+            const { rows } = await query(
+                `INSERT INTO procedures (
+                    name, slug, category, subcategory, description, detailed_description,
+                    requirements, preparations, contraindications, adverse_events, price,
+                    price_text, duration_minutes, image_url, is_active, is_featured,
+                    staff_ids, service_id, created_at, updated_at
+                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                RETURNING id`,
+                insertValues
+            );
+            return rows[0]?.id;
+        }
+        throw error;
+    }
 }
 
 export async function listProcedures(activeOnly?: boolean) {
@@ -215,7 +264,7 @@ export async function updateProcedure(input: {
     staffIdsJson: string;
     serviceId: number | null;
 }) {
-    try {
+    const updateWithMedicalDetails = async () => {
         await query(
             `UPDATE procedures SET
                 name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
@@ -244,6 +293,10 @@ export async function updateProcedure(input: {
                 input.id,
             ]
         );
+    };
+
+    try {
+        await updateWithMedicalDetails();
         return;
     } catch (error) {
         const code = (error as { code?: string } | null)?.code;
@@ -280,6 +333,12 @@ export async function updateProcedure(input: {
                     input.id,
                 ]
             );
+            return;
+        }
+
+        if (isMissingMedicalDetailColumnError(error)) {
+            await ensureProcedureMedicalDetailColumns();
+            await updateWithMedicalDetails();
             return;
         }
 

@@ -310,10 +310,13 @@ function toBool(input: unknown, fallback = false): boolean {
 
 function applyTranslations<T extends Record<string, unknown>>(
     rows: T[],
-    translations: Array<{ entity_id: number; field_name: string; value: string }>
+    translations: Array<{ entity_id: number; field_name: string; value: string }>,
+    skipFields: string[] = []
 ): T[] {
     const tMap = new Map<string, Map<string, string>>();
+    const skip = new Set(skipFields);
     for (const item of translations) {
+        if (skip.has(item.field_name)) continue;
         if (!tMap.has(String(item.entity_id))) tMap.set(String(item.entity_id), new Map());
         tMap.get(String(item.entity_id))!.set(item.field_name, item.value);
     }
@@ -341,7 +344,9 @@ export async function listProceduresInService(lang?: string, activeOnly?: boolea
             lang,
             rows.map((row) => row.id)
         );
-        return applyTranslations(rows, translations);
+        // Keep structural grouping fields canonical across locales to avoid
+        // locale-specific duplicate categories/subcategories and icon drift.
+        return applyTranslations(rows, translations, ['category', 'subcategory']);
     }
 
     return rows;
@@ -436,6 +441,7 @@ export async function getProcedureInService(slugOrId: string, lang?: string) {
         if (procTranslations.length > 0) {
             const translated: Record<string, string> = {};
             for (const t of procTranslations) {
+                if (t.field_name === 'category' || t.field_name === 'subcategory') continue;
                 if (t.value) translated[t.field_name] = t.value;
             }
             result = { ...result, ...translated };
