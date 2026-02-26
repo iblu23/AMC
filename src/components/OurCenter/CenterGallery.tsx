@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useSectionPhotos } from '../../hooks/useGallerySections';
 
 const ROTATE_MS = 5000;
@@ -7,6 +7,8 @@ const SLOT_COUNT = 4;
 
 const CenterGallery = () => {
     const { photos, loading } = useSectionPhotos('our_center');
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
     const images = useMemo(
         () =>
@@ -36,7 +38,10 @@ const CenterGallery = () => {
 
     if (loading) {
         return (
-            <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 min-h-[600px] flex items-center justify-center">
+            <div
+                ref={sectionRef}
+                className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 min-h-[600px] flex items-center justify-center"
+            >
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
             </div>
         );
@@ -87,61 +92,93 @@ const CenterGallery = () => {
     ];
 
     return (
-        <div data-bp="center-gallery" className="relative group w-full">
-            {/* Glow layer */}
+        <motion.div
+            ref={sectionRef}
+            data-bp="center-gallery"
+            className="relative group w-full"
+            initial={{ opacity: 0, y: 40 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+        >
+            {/* Layer 1: Outer glow - Premium hero style */}
             <div
-                className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300 pointer-events-none"
+                className="absolute -inset-6 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700 pointer-events-none"
                 style={{
                     background:
-                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
-                    opacity: 'var(--glow-opacity, 0.35)',
+                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                    opacity: '0.2',
                 }}
             />
 
-            {/* Main panel */}
-            <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300 p-4">
-                <div className="relative z-10 grid grid-cols-2 gap-4">
+            {/* Layer 2: Gradient border */}
+            <div className="absolute inset-0 rounded-[3rem] -z-10 pointer-events-none">
+                <div className="w-full h-full rounded-[3rem] p-px">
+                    <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
+                </div>
+            </div>
+
+            {/* Layer 3: Main glass panel */}
+            <div className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 p-4 md:p-6">
+                {/* Inner shimmer */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-15 pointer-events-none" />
+
+                <div className="relative z-10 grid grid-cols-2 gap-4 md:gap-6">
                     {slots.map((imgIdx, slotIdx) => {
                         const cfg = slotConfig[slotIdx];
                         const img = images[imgIdx];
                         if (!cfg || !img) return null;
 
                         return (
-                            <div
+                            <motion.div
                                 key={slotIdx}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                transition={{
+                                    duration: 0.5,
+                                    delay: slotIdx * 0.1,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
                                 className={`${cfg.colSpan} overflow-hidden ${cfg.radius} ${cfg.height} relative group/img`}
                             >
-                                <AnimatePresence>
+                                <AnimatePresence mode="wait">
                                     <motion.img
                                         key={imgIdx}
                                         src={img.url}
                                         alt={img.alt || cfg.alt}
-                                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/img:scale-105"
+                                        className="absolute inset-0 w-full h-full object-cover"
                                         width={cfg.w}
                                         height={cfg.h}
                                         loading={slotIdx === 0 ? 'eager' : 'lazy'}
                                         decoding="async"
-                                        initial={{ opacity: 0, scale: 0.97 }}
+                                        initial={{ opacity: 0, scale: 0.98 }}
                                         animate={{ opacity: 1, scale: 1 }}
                                         exit={{ opacity: 0, scale: 0.97 }}
-                                        transition={{ duration: 0.8, ease: 'easeInOut' }}
+                                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                                     />
                                 </AnimatePresence>
 
-                                {/* Warm cinematic vignette */}
+                                {/* Image hover zoom */}
+                                <div className="absolute inset-0 transition-transform duration-500 group-hover/img:scale-105" />
+
+                                {/* Warm cinematic vignette - premium */}
                                 <div
                                     className="absolute inset-0 pointer-events-none"
                                     style={{
                                         background:
-                                            'radial-gradient(ellipse at center, transparent 40%, rgba(138,117,104,0.2) 100%), linear-gradient(to top, rgba(138,117,104,0.25) 0%, transparent 25%)',
+                                            'radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.2) 100%), linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 30%)',
                                     }}
                                 />
-                            </div>
+
+                                {/* Corner accent */}
+                                <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden pointer-events-none">
+                                    <div className="absolute top-1 right-1 w-8 h-8 rotate-45 translate-x-5 -translate-y-5 bg-gradient-to-br from-primary/15 to-transparent" />
+                                </div>
+                            </motion.div>
                         );
                     })}
                 </div>
             </div>
-        </div>
+        </motion.div>
     );
 };
 

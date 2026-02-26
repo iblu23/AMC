@@ -1,86 +1,137 @@
-import { motion } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { GlassPanel } from './shared/GlassPanel';
 
 const AboutSection = () => {
     const { t } = useTranslation();
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.3 });
 
     return (
-        <GlassPanel
+        <motion.div
+            ref={sectionRef}
             data-bp="about"
-            className="h-full"
-            showDecorations={true}
-            hoverScale={1.01}
-            hoverY={-2}
+            className="relative group h-full"
+            initial={{ opacity: 0, y: 40 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
-            <div className="relative z-10 flex h-full items-start justify-center w-full">
-                <div className="space-y-6 relative z-10 w-full">
-                                    {/* Top decorative line */}
-                                    <motion.div
-                                        className="h-[1px] w-24 bg-primary/40 leading-none mb-6"
-                                        initial={{ width: 0, opacity: 0 }}
-                                        whileInView={{ width: 96, opacity: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.8, delay: 0.2 }}
-                                    />
+            {/* Layer 1: Outer glow - Premium hero style */}
+            <div
+                className="absolute -inset-6 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700 -z-10"
+                style={{
+                    background:
+                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                    opacity: '0.25',
+                }}
+            />
 
-                                    <div className="space-y-2">
-                                        <motion.p
-                                            initial={{ opacity: 0, y: 20 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
-                                            viewport={{ once: true }}
-                                            transition={{ duration: 0.8, delay: 0.1 }}
-                                            className="text-xs font-normal text-primary uppercase tracking-[0.08em] group-hover:scale-105 transition-transform duration-300"
-                                        >
-                                            {t('home.about.tag')}
-                                        </motion.p>
-                                        <motion.h3
-                                            initial={{ opacity: 0, y: 20 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
-                                            viewport={{ once: true }}
-                                            transition={{ duration: 0.8, delay: 0.2 }}
-                                            className="font-script text-3xl md:text-4xl font-semibold tracking-tight text-foreground group-hover:scale-[1.02] transition-transform duration-300"
-                                        >
-                                            {t('home.about.title')}
-                                        </motion.h3>
-                                    </div>
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 20 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.8, delay: 0.3 }}
-                                        className="space-y-4 text-sm md:text-base leading-relaxed text-foreground/70 font-light"
-                                    >
-                                        <p>{t('home.about.paragraph1')}</p>
-                                        <p>{t('home.about.paragraph2')}</p>
-                                    </motion.div>
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 20 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.8, delay: 0.4 }}
-                                    >
-                                        <Link
-                                            href="/nasze-centrum"
-                                            className="group relative px-8 py-4 rounded-full bg-transparent text-foreground font-medium tracking-widest text-sm uppercase border border-primary/20 hover:border-primary/20 transition-all duration-300 inline-flex items-center gap-3"
-                                        >
-                                            {t('buttons.readMore')} <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
-                                        </Link>
-                                    </motion.div>
-
-                                    {/* Bottom decorative line */}
-                                    <motion.div
-                                        className="h-[1px] w-24 bg-primary/40 leading-none mt-6"
-                                        initial={{ width: 0, opacity: 0 }}
-                                        whileInView={{ width: 96, opacity: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.8, delay: 0.3 }}
-                                    />
+            {/* Layer 2: Gradient border */}
+            <div className="absolute inset-0 rounded-[3rem] -z-10">
+                <div className="w-full h-full rounded-[3rem] p-px">
+                    <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
                 </div>
             </div>
-        </GlassPanel>
+
+            {/* Layer 3: Main glass panel */}
+            <div className="relative h-full overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500">
+                {/* Inner shimmer layers */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none" />
+                <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/10 via-transparent to-transparent opacity-15 pointer-events-none" />
+
+                <div className="relative z-10 flex h-full items-start justify-center w-full p-6 md:p-8 lg:p-10">
+                    <div className="space-y-6 relative z-10 w-full max-w-md">
+                        {/* Top decorative lines */}
+                        <motion.div
+                            className="absolute -top-2 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.2, delay: 0.1 }}
+                        />
+                        <motion.div
+                            className="absolute -top-1.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/10 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.5, delay: 0.2 }}
+                        />
+
+                        {/* Premium label */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 10 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.15 }}
+                            className="flex items-center gap-3"
+                        >
+                            <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/25" />
+                            <span className="text-xs uppercase tracking-[0.2em] text-foreground/40 font-medium">
+                                {t('home.about.tag')}
+                            </span>
+                            <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/25" />
+                        </motion.div>
+
+                        {/* Title */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                            className="space-y-1"
+                        >
+                            <h3 className="font-script text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-tight">
+                                {t('home.about.title')}
+                            </h3>
+                        </motion.div>
+
+                        {/* Description */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                            className="space-y-4 text-sm md:text-base leading-relaxed text-foreground/60 font-light"
+                        >
+                            <p>{t('home.about.paragraph1')}</p>
+                            <p>{t('home.about.paragraph2')}</p>
+                        </motion.div>
+
+                        {/* CTA Button - Premium style */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 15 }}
+                            animate={isInView ? { opacity: 1, y: 0 } : {}}
+                            transition={{ duration: 0.6, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                        >
+                            <Link
+                                href="/nasze-centrum"
+                                className="group/cta relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_25px_rgba(139,92,�12)]"
+                            >
+                                <span className="relative z-10 flex items-center gap-2">
+                                    {t('buttons.readMore')}
+                                    <ArrowRight
+                                        size={16}
+                                        className="group-hover/cta:translate-x-1 transition-transform duration-300"
+                                    />
+                                </span>
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/cta:opacity-100 transition-opacity duration-300" />
+                            </Link>
+                        </motion.div>
+
+                        {/* Bottom decorative lines */}
+                        <motion.div
+                            className="absolute -bottom-1.5 inset-x-0 h-px bg-gradient-to-r from-transparent via-warm/10 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.5, delay: 0.3 }}
+                        />
+                        <motion.div
+                            className="absolute -bottom-2 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/20 to-transparent"
+                            initial={{ scaleX: 0 }}
+                            animate={isInView ? { scaleX: 1 } : {}}
+                            transition={{ duration: 1.2, delay: 0.4 }}
+                        />
+                    </div>
+                </div>
+            </div>
+        </motion.div>
     );
 };
 

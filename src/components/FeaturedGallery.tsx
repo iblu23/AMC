@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import {
     buildOptimizedImageUrl,
@@ -8,10 +8,12 @@ import {
 } from '../utils/responsiveImageUrl';
 
 const AUTOPLAY_MS = 5000;
-const MIN_HEIGHT = 400;
+const MIN_HEIGHT = 450;
 
 const FeaturedGallery = () => {
     const { photos, loading } = useSectionPhotos('home_featured');
+    const sectionRef = useRef<HTMLDivElement>(null);
+    const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
 
     const images = useMemo(
         () =>
@@ -25,51 +27,57 @@ const FeaturedGallery = () => {
     );
 
     const [current, setCurrent] = useState(0);
+    const [isHovering, setIsHovering] = useState(false);
     const count = images.length;
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
 
     useEffect(() => {
-        if (count <= 1) return;
+        if (count <= 1 || isHovering) return;
         const id = setInterval(next, AUTOPLAY_MS);
         return () => clearInterval(id);
-    }, [count, next]);
+    }, [count, next, isHovering]);
 
     return (
         <motion.div
+            ref={sectionRef}
             data-bp="featured-gallery"
-            className="relative group w-full h-full"
+            className="relative group w-full"
             style={{ minHeight: MIN_HEIGHT }}
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+            initial={{ opacity: 0, y: 40 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ scale: 1.01, y: -2, transition: { duration: 0.3, ease: 'easeOut' } }}
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
         >
-            {/* Glow layers */}
+            {/* Layer 1: Outer glow - Premium hero style */}
             <div
-                className="absolute -inset-6 rounded-[2.5rem] blur-3xl group-hover:blur-[3.5rem] transition-all duration-700 pointer-events-none"
+                className="absolute -inset-8 rounded-[3rem] blur-3xl group-hover:blur-[4rem] transition-all duration-700 pointer-events-none"
                 style={{
                     background:
-                        'linear-gradient(135deg, var(--beige-iris-hex, #ede8f5) 0%, var(--beige-cashmere-hex, #f0e8ef) 50%, var(--beige-richest-hex, #cea277) 100%)',
-                    opacity: 0.18,
-                }}
-            />
-            <div
-                className="absolute -inset-1 rounded-[1.25rem] blur-lg group-hover:blur-xl transition-all duration-300 pointer-events-none"
-                style={{
-                    background:
-                        'linear-gradient(135deg, var(--glow-color-1-hex) 0%, var(--glow-color-2-hex) 100%)',
-                    opacity: 'var(--glow-opacity, 0.35)',
+                        'linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(206, 162, 119, 0.08) 50%, rgba(255, 255, 255, 0.05) 100%)',
+                    opacity: '0.25',
                 }}
             />
 
-            {/* Glass frame */}
-            <div
-                className="relative w-full h-full overflow-hidden rounded-[1.25rem] bg-gradient-medical shadow-xl border border-primary/10 group-hover:shadow-2xl transition-all duration-300"
+            {/* Layer 2: Gradient border */}
+            <div className="absolute inset-0 rounded-[3rem] -z-10 pointer-events-none">
+                <div className="w-full h-full rounded-[3rem] p-px">
+                    <div className="w-full h-full rounded-[3rem] bg-gradient-to-br from-white/35 via-white/12 to-white/25 dark:from-white/2 dark:via-white/08 dark:to-white/15" />
+                </div>
+            </div>
+
+            {/* Layer 3: Main glass panel */}
+            <motion.div
+                className="relative w-full h-full overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500"
                 style={{ minHeight: MIN_HEIGHT }}
+                whileHover={{ scale: 1.005, y: -2 }}
             >
+                {/* Inner shimmer layers */}
+                <div className="absolute inset-0 bg-gradient-to-br from-white/25 via-transparent to-transparent opacity-20 pointer-events-none z-10" />
+                <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-tl from-white/08 via-transparent to-transparent opacity-15 pointer-events-none z-10" />
+
                 {loading && (
                     <div className="absolute inset-0 flex items-center justify-center">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
@@ -88,10 +96,10 @@ const FeaturedGallery = () => {
                             <motion.div
                                 key={current}
                                 className="absolute inset-0 w-full h-full"
-                                initial={{ opacity: 0, scale: 1.04 }}
+                                initial={{ opacity: 0, scale: 1.05 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0, scale: 0.97 }}
-                                transition={{ duration: 0.7, ease: 'easeInOut' }}
+                                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                             >
                                 <picture>
                                     <source
@@ -130,25 +138,27 @@ const FeaturedGallery = () => {
                             </motion.div>
                         </AnimatePresence>
 
-                        {/* Warm cinematic vignette */}
+                        {/* Warm cinematic vignette - premium */}
                         <div
-                            className="absolute inset-0 pointer-events-none"
+                            className="absolute inset-0 pointer-events-none z-10"
                             style={{
                                 background:
-                                    'radial-gradient(ellipse at center, transparent 40%, rgba(138,117,104,0.2) 100%), linear-gradient(to top, rgba(138,117,104,0.3) 0%, transparent 30%)',
+                                    'radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.25) 100%), linear-gradient(to top, rgba(0,0,0,0.35) 0%, transparent 35%)',
                             }}
                         />
 
-                        {/* Navigation arrows */}
+                        {/* Premium Navigation arrows - glass style */}
                         {count > 1 && (
                             <>
-                                <button
+                                <motion.button
                                     onClick={prev}
-                                    className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center text-white/80 hover:bg-black/50 hover:text-white transition-all"
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
+                                    whileHover={{ scale: 1.08 }}
+                                    whileTap={{ scale: 0.95 }}
                                     aria-label="Previous image"
                                 >
                                     <svg
-                                        className="w-4 h-4"
+                                        className="w-5 h-5"
                                         fill="none"
                                         viewBox="0 0 24 24"
                                         stroke="currentColor"
@@ -160,14 +170,18 @@ const FeaturedGallery = () => {
                                             d="M15 19l-7-7 7-7"
                                         />
                                     </svg>
-                                </button>
-                                <button
+                                    {/* Glow on hover */}
+                                    <div className="absolute inset-0 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/30 to-accent/30" />
+                                </motion.button>
+                                <motion.button
                                     onClick={next}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/30 backdrop-blur-sm flex items-center justify-center text-white/80 hover:bg-black/50 hover:text-white transition-all"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white/90 hover:bg-white/35 hover:scale-110 active:scale-95 transition-all duration-300"
+                                    whileHover={{ scale: 1.08 }}
+                                    whileTap={{ scale: 0.95 }}
                                     aria-label="Next image"
                                 >
                                     <svg
-                                        className="w-4 h-4"
+                                        className="w-5 h-5"
                                         fill="none"
                                         viewBox="0 0 24 24"
                                         stroke="currentColor"
@@ -179,30 +193,53 @@ const FeaturedGallery = () => {
                                             d="M9 5l7 7-7 7"
                                         />
                                     </svg>
-                                </button>
+                                    {/* Glow on hover */}
+                                    <div className="absolute inset-0 rounded-full opacity-0 hover:opacity-100 transition-opacity duration-300 -z-10 blur-md bg-gradient-to-r from-primary/30 to-accent/30" />
+                                </motion.button>
                             </>
                         )}
 
-                        {/* Dot indicators */}
+                        {/* Premium Dot indicators */}
                         {count > 1 && (
-                            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
+                            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 flex gap-2 px-3 py-1.5 rounded-full bg-black/20 backdrop-blur-md">
                                 {images.map((_, i) => (
-                                    <button
+                                    <motion.button
                                         key={i}
                                         onClick={() => setCurrent(i)}
-                                        className={`h-2 rounded-full transition-all duration-300 ${
+                                        className={`relative h-1.5 rounded-full transition-all duration-300 ${
                                             i === current
-                                                ? 'bg-white w-5'
-                                                : 'w-2 bg-white/50 hover:bg-white/70'
+                                                ? 'w-8 bg-gradient-to-r from-white to-white/80'
+                                                : 'w-1.5 bg-white/40 hover:bg-white/60'
                                         }`}
-                                        aria-label={`Go to image ${i + 1}`}
-                                    />
+                                        whileHover={{ scale: 1.2 }}
+                                    >
+                                        {i === current && (
+                                            <motion.div
+                                                className="absolute inset-0 rounded-full bg-white/30"
+                                                layoutId="activeDot"
+                                                transition={{
+                                                    type: 'spring',
+                                                    stiffness: 300,
+                                                    damping: 30,
+                                                }}
+                                            />
+                                        )}
+                                    </motion.button>
                                 ))}
+                            </div>
+                        )}
+
+                        {/* Image counter */}
+                        {count > 1 && (
+                            <div className="absolute top-4 right-4 z-20 px-3 py-1 rounded-full bg-black/20 backdrop-blur-md">
+                                <span className="text-xs text-white/70 font-light">
+                                    {current + 1} / {count}
+                                </span>
                             </div>
                         )}
                     </>
                 )}
-            </div>
+            </motion.div>
         </motion.div>
     );
 };
