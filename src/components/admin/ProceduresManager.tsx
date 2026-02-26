@@ -34,6 +34,14 @@ import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
 
+const ensureArray = (val: unknown): number[] => {
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string') {
+        try { const parsed = JSON.parse(val); return Array.isArray(parsed) ? parsed : []; } catch { return []; }
+    }
+    return [];
+};
+
 export default function ProceduresManager() {
     const [procedures, setProcedures] = useState<Procedure[]>([]);
     const [staff, setStaff] = useState<Staff[]>([]);
@@ -158,7 +166,7 @@ export default function ProceduresManager() {
             price: procedure.price,
             price_text: procedure.price_text || '',
             duration_minutes: procedure.duration_minutes,
-            staff_ids: procedure.assigned_staff_ids || procedure.staff_ids || [],
+            staff_ids: ensureArray(procedure.assigned_staff_ids ?? procedure.staff_ids),
             is_active: Boolean(procedure.is_active),
             is_featured: Boolean(procedure.is_featured),
         });
@@ -323,7 +331,8 @@ export default function ProceduresManager() {
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
             console.error('Failed to delete category:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć kategorii' });
+            const errorMessage = error instanceof Error ? error.message : 'Nie udało się usunąć kategorii';
+            setSaveStatus({ type: 'error', message: errorMessage });
         } finally {
             setDeletingCategory(false);
         }
@@ -1082,20 +1091,21 @@ export default function ProceduresManager() {
                                         >
                                             <input
                                                 type="checkbox"
-                                                checked={formData.staff_ids.includes(member.id)}
+                                                checked={ensureArray(formData.staff_ids).includes(member.id)}
                                                 onChange={(e) => {
+                                                    const ids = ensureArray(formData.staff_ids);
                                                     if (e.target.checked) {
                                                         setFormData({
                                                             ...formData,
                                                             staff_ids: [
-                                                                ...formData.staff_ids,
+                                                                ...ids,
                                                                 member.id,
                                                             ],
                                                         });
                                                     } else {
                                                         setFormData({
                                                             ...formData,
-                                                            staff_ids: formData.staff_ids.filter(
+                                                            staff_ids: ids.filter(
                                                                 (id) => id !== member.id
                                                             ),
                                                         });

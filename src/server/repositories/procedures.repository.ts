@@ -277,21 +277,27 @@ export async function countProceduresInCategory(category: string, subcategory?: 
 export async function deleteProceduresInCategory(category: string, subcategory?: string) {
     if (subcategory) {
         await query(
-            'DELETE FROM procedures WHERE category = $1 AND subcategory = $2',
+            `UPDATE procedures
+             SET is_active = 0, is_featured = 0, updated_at = CURRENT_TIMESTAMP
+             WHERE category = $1 AND subcategory = $2`,
             [category, subcategory]
         );
         return;
     }
 
     await query(
-        'DELETE FROM procedures WHERE category = $1',
+        `UPDATE procedures
+         SET is_active = 0, is_featured = 0, updated_at = CURRENT_TIMESTAMP
+         WHERE category = $1`,
         [category]
     );
 }
 
 export async function deleteCategoryRecord(category: string) {
     await query(
-        'DELETE FROM procedure_categories WHERE name = $1',
+        `UPDATE procedure_categories
+         SET is_active = false, updated_at = CURRENT_TIMESTAMP
+         WHERE name = $1`,
         [category]
     );
 }
