@@ -76,13 +76,28 @@ export default function NewsManager() {
         setSaving(true);
 
         try {
+            let uploadedImageUrl: string | null = null;
+
+            if (imageFile) {
+                const uploadResult = await adminApi.uploadImage(imageFile, 'news');
+                if (uploadResult.success && uploadResult.data) {
+                    uploadedImageUrl = uploadResult.data.url;
+                } else {
+                    setSaveStatus({ type: 'error', message: 'Nie udało się przesłać zdjęcia' });
+                    setSaving(false);
+                    return;
+                }
+            }
+
             const data = new FormData();
             data.append('title', formData.title);
             data.append('excerpt', formData.excerpt);
             data.append('content', formData.content);
             data.append('is_published', formData.is_published ? 'true' : 'false');
-            if (imageFile) {
-                data.append('image', imageFile);
+
+            const finalImageUrl = uploadedImageUrl ?? imagePreview;
+            if (finalImageUrl) {
+                data.append('image_url', finalImageUrl);
             }
 
             if (editingNews) {
@@ -92,6 +107,7 @@ export default function NewsManager() {
             }
 
             setShowForm(false);
+            setImageFile(null);
             loadNews();
             setSaveStatus({
                 type: 'success',
@@ -99,8 +115,8 @@ export default function NewsManager() {
             });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch (error) {
-            console.error('Failed to save news:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się zapisać artykułu' });
+            const msg = error instanceof Error ? error.message : 'Nie udało się zapisać artykułu';
+            setSaveStatus({ type: 'error', message: msg });
         } finally {
             setSaving(false);
         }

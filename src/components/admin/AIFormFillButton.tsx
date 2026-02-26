@@ -49,8 +49,11 @@ export default function AIFormFillButton({
                 }
             }
         } catch (err) {
-            const message =
-                err instanceof Error ? err.message : 'Nie udało się wypełnić formularza';
+            const raw = err instanceof Error ? err.message : '';
+            const isRateLimit = raw.includes('429');
+            const message = isRateLimit
+                ? 'Zbyt wiele żądań do AI. Spróbuj ponownie za minutę.'
+                : raw || 'Nie udało się wypełnić formularza';
             setError(message);
         } finally {
             setLoading(false);
