@@ -34,14 +34,15 @@ async function ensureProcedureMedicalDetailColumns() {
     log.warn('Auto-adding missing procedure medical detail columns', {
         route: 'procedures.repository',
         table: 'procedures',
-        columns: ['preparations', 'contraindications', 'adverse_events'],
+        columns: ['preparations', 'contraindications', 'adverse_events', 'is_featured'],
     });
 
     await query(
         `ALTER TABLE procedures
          ADD COLUMN IF NOT EXISTS preparations TEXT,
          ADD COLUMN IF NOT EXISTS contraindications TEXT,
-         ADD COLUMN IF NOT EXISTS adverse_events TEXT`
+         ADD COLUMN IF NOT EXISTS adverse_events TEXT,
+         ADD COLUMN IF NOT EXISTS is_featured INTEGER DEFAULT 0`
     );
 }
 
@@ -54,7 +55,8 @@ function isMissingMedicalDetailColumnError(error: unknown): boolean {
     return (
         message.includes('preparations') ||
         message.includes('contraindications') ||
-        message.includes('adverse_events')
+        message.includes('adverse_events') ||
+        message.includes('is_featured')
     );
 }
 
@@ -301,8 +303,8 @@ export async function updateProcedure(input: {
                 name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
                 requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
                 price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
-                updated_at = CURRENT_TIMESTAMP
-             WHERE id = $15`,
+                is_featured = $15, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $16`,
             [
                 input.name,
                 input.category,
@@ -318,6 +320,7 @@ export async function updateProcedure(input: {
                 input.durationMinutes,
                 input.imageUrl,
                 input.isActive ? 1 : 0,
+                input.isFeatured ? 1 : 0,
                 input.id,
             ]
         );
@@ -382,27 +385,86 @@ export async function updateProcedure(input: {
                     return;
                 }
 
-                // Final fallback for very old schemas lacking multiple newer columns.
-                await query(
-                    `UPDATE procedures SET
-                        name = $1, category = $2, subcategory = $3, description = $4,
-                        requirements = $5, price = $6, duration_minutes = $7, image_url = $8,
-                        is_active = $9, updated_at = CURRENT_TIMESTAMP
-                     WHERE id = $10`,
-                    [
-                        input.name,
-                        input.category,
-                        input.subcategory,
-                        input.description,
-                        input.requirements,
-                        input.price,
-                        input.durationMinutes,
-                        input.imageUrl,
-                        input.isActive ? 1 : 0,
-                        input.id,
-                    ]
-                );
-                return;
+                try {
+                    // Secondary fallback: keep medical/featured fields even when some newer
+                    // columns (for example service_id/staff_ids) are absent.
+                    await query(
+                        `UPDATE procedures SET
+                            name = $1, category = $2, subcategory = $3, description = $4,
+                            requirements = $5, preparations = $6, contraindications = $7, adverse_events = $8,
+                            price = $9, duration_minutes = $10, image_url = $11,
+                            is_active = $12, is_featured = $13, updated_at = CURRENT_TIMESTAMP
+                         WHERE id = $14`,
+                        [
+                            input.name,
+                            input.category,
+                            input.subcategory,
+                            input.description,
+                            input.requirements,
+                            input.preparations,
+                            input.contraindications,
+                            input.adverseEvents,
+                            input.price,
+                            input.durationMinutes,
+                            input.imageUrl,
+                            input.isActive ? 1 : 0,
+                            input.isFeatured ? 1 : 0,
+                            input.id,
+                        ]
+                    );
+                    return;
+                } catch (secondaryFallbackError) {
+                    if (isMissingMedicalDetailColumnError(secondaryFallbackError)) {
+                        await ensureProcedureMedicalDetailColumns();
+                        await query(
+                            `UPDATE procedures SET
+                                name = $1, category = $2, subcategory = $3, description = $4,
+                                requirements = $5, preparations = $6, contraindications = $7, adverse_events = $8,
+                                price = $9, duration_minutes = $10, image_url = $11,
+                                is_active = $12, is_featured = $13, updated_at = CURRENT_TIMESTAMP
+                             WHERE id = $14`,
+                            [
+                                input.name,
+                                input.category,
+                                input.subcategory,
+                                input.description,
+                                input.requirements,
+                                input.preparations,
+                                input.contraindications,
+                                input.adverseEvents,
+                                input.price,
+                                input.durationMinutes,
+                                input.imageUrl,
+                                input.isActive ? 1 : 0,
+                                input.isFeatured ? 1 : 0,
+                                input.id,
+                            ]
+                        );
+                        return;
+                    }
+
+                    // Final fallback for very old schemas lacking multiple newer columns.
+                    await query(
+                        `UPDATE procedures SET
+                            name = $1, category = $2, subcategory = $3, description = $4,
+                            requirements = $5, price = $6, duration_minutes = $7, image_url = $8,
+                            is_active = $9, updated_at = CURRENT_TIMESTAMP
+                         WHERE id = $10`,
+                        [
+                            input.name,
+                            input.category,
+                            input.subcategory,
+                            input.description,
+                            input.requirements,
+                            input.price,
+                            input.durationMinutes,
+                            input.imageUrl,
+                            input.isActive ? 1 : 0,
+                            input.id,
+                        ]
+                    );
+                    return;
+                }
             }
         }
 
