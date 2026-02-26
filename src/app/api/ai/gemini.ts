@@ -13,6 +13,51 @@ export interface GeminiConfig {
  * Extracts valid JSON from a string that might contain markdown code blocks,
  * partial JSON, or other formatting issues.
  */
+function extractBalancedJsonSegment(input: string, startIndex: number): string | null {
+    const opening = input[startIndex];
+    const closing = opening === '{' ? '}' : opening === '[' ? ']' : '';
+    if (!closing) return null;
+
+    let depth = 0;
+    let inString = false;
+    let isEscaped = false;
+
+    for (let index = startIndex; index < input.length; index += 1) {
+        const char = input[index];
+
+        if (inString) {
+            if (isEscaped) {
+                isEscaped = false;
+                continue;
+            }
+            if (char === '\\') {
+                isEscaped = true;
+                continue;
+            }
+            if (char === '"') {
+                inString = false;
+            }
+            continue;
+        }
+
+        if (char === '"') {
+            inString = true;
+            continue;
+        }
+
+        if (char === opening) {
+            depth += 1;
+        } else if (char === closing) {
+            depth -= 1;
+            if (depth === 0) {
+                return input.slice(startIndex, index + 1);
+            }
+        }
+    }
+
+    return null;
+}
+
 function extractJSON(input: string): unknown {
     const withoutCodeFences = input.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '').trim();
 
@@ -23,25 +68,19 @@ function extractJSON(input: string): unknown {
         // Continue with bounded extraction fallbacks.
     }
 
-    const firstObjectStart = withoutCodeFences.indexOf('{');
-    const lastObjectEnd = withoutCodeFences.lastIndexOf('}');
-    if (firstObjectStart !== -1 && lastObjectEnd > firstObjectStart) {
-        const objectSlice = withoutCodeFences.slice(firstObjectStart, lastObjectEnd + 1);
-        try {
-            return JSON.parse(objectSlice);
-        } catch {
-            // Try array fallback next.
+    for (let index = 0; index < withoutCodeFences.length; index += 1) {
+        const char = withoutCodeFences[index];
+        if (char !== '{' && char !== '[') {
+            continue;
         }
-    }
-
-    const firstArrayStart = withoutCodeFences.indexOf('[');
-    const lastArrayEnd = withoutCodeFences.lastIndexOf(']');
-    if (firstArrayStart !== -1 && lastArrayEnd > firstArrayStart) {
-        const arraySlice = withoutCodeFences.slice(firstArrayStart, lastArrayEnd + 1);
+        const jsonSegment = extractBalancedJsonSegment(withoutCodeFences, index);
+        if (!jsonSegment) {
+            continue;
+        }
         try {
-            return JSON.parse(arraySlice);
+            return JSON.parse(jsonSegment);
         } catch {
-            // Fall through to final error.
+            // Continue scanning for the next potential segment.
         }
     }
 
