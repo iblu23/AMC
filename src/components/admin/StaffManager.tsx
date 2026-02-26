@@ -56,6 +56,30 @@ export default function StaffManager() {
     const [originalStaff, setOriginalStaff] = useState<Staff[]>([]);
     const [calendarStaff, setCalendarStaff] = useState<Staff | null>(null);
 
+    const buildStaffAutoFillText = () => {
+        const values = [
+            ['name', formData.name],
+            ['title', formData.title],
+            ['specialization', formData.specialization],
+            ['specialties', formData.specialties],
+            ['top_skills', formData.top_skills],
+            ['achievements', formData.achievements],
+            ['patient_style', formData.patient_style],
+            ['groups_clubs', formData.groups_clubs],
+            ['best_procedures', formData.best_procedures],
+            ['total_surgeries', formData.total_surgeries],
+            ['happy_patients_percent', formData.happy_patients_percent],
+            ['bio', formData.bio],
+            ['email', formData.email],
+            ['phone', formData.phone],
+        ]
+            .filter(([, value]) => String(value).trim().length > 0)
+            .map(([key, value]) => `${key}: ${String(value).trim()}`)
+            .join('\n');
+
+        return values || 'name: staff member';
+    };
+
     const sensors = useSensors(
         useSensor(PointerSensor),
         useSensor(KeyboardSensor, {
@@ -342,40 +366,73 @@ export default function StaffManager() {
                                 </h3>
                                 <AIFormFillButton
                                     formType="staff"
+                                    autoFillText={buildStaffAutoFillText()}
                                     onFill={(data) => {
                                         setFormData((prev) => ({
                                             ...prev,
-                                            name: String(data.name || prev.name),
-                                            title: String(data.title || prev.title),
-                                            specialization: String(
-                                                data.specialization || prev.specialization
-                                            ),
-                                            specialties: String(
-                                                data.specialties || prev.specialties
-                                            ),
-                                            top_skills: String(data.top_skills || prev.top_skills),
-                                            achievements: String(
-                                                data.achievements || prev.achievements
-                                            ),
-                                            patient_style: String(
-                                                data.patient_style || prev.patient_style
-                                            ),
-                                            groups_clubs: String(
-                                                data.groups_clubs || prev.groups_clubs
-                                            ),
-                                            best_procedures: String(
-                                                data.best_procedures || prev.best_procedures
-                                            ),
-                                            total_surgeries: String(
-                                                data.total_surgeries || prev.total_surgeries
-                                            ),
-                                            happy_patients_percent: String(
-                                                data.happy_patients_percent ||
-                                                    prev.happy_patients_percent
-                                            ),
-                                            bio: String(data.bio || prev.bio),
-                                            email: String(data.email || prev.email),
-                                            phone: String(data.phone || prev.phone),
+                                            name:
+                                                typeof data.name === 'string' && data.name
+                                                    ? data.name
+                                                    : prev.name,
+                                            title:
+                                                typeof data.title === 'string' && data.title
+                                                    ? data.title
+                                                    : prev.title,
+                                            specialization:
+                                                typeof data.specialization === 'string' &&
+                                                data.specialization
+                                                    ? data.specialization
+                                                    : prev.specialization,
+                                            specialties:
+                                                typeof data.specialties === 'string' &&
+                                                data.specialties
+                                                    ? data.specialties
+                                                    : prev.specialties,
+                                            top_skills:
+                                                typeof data.top_skills === 'string' &&
+                                                data.top_skills
+                                                    ? data.top_skills
+                                                    : prev.top_skills,
+                                            achievements:
+                                                typeof data.achievements === 'string' &&
+                                                data.achievements
+                                                    ? data.achievements
+                                                    : prev.achievements,
+                                            patient_style:
+                                                typeof data.patient_style === 'string' &&
+                                                data.patient_style
+                                                    ? data.patient_style
+                                                    : prev.patient_style,
+                                            groups_clubs:
+                                                typeof data.groups_clubs === 'string' &&
+                                                data.groups_clubs
+                                                    ? data.groups_clubs
+                                                    : prev.groups_clubs,
+                                            best_procedures:
+                                                typeof data.best_procedures === 'string' &&
+                                                data.best_procedures
+                                                    ? data.best_procedures
+                                                    : prev.best_procedures,
+                                            total_surgeries:
+                                                typeof data.total_surgeries === 'number'
+                                                    ? String(data.total_surgeries)
+                                                    : prev.total_surgeries,
+                                            happy_patients_percent:
+                                                typeof data.happy_patients_percent === 'number'
+                                                    ? String(data.happy_patients_percent)
+                                                    : prev.happy_patients_percent,
+                                            bio:
+                                                typeof data.bio === 'string' && data.bio
+                                                    ? data.bio
+                                                    : prev.bio,
+                                            email:
+                                                typeof data.email === 'string' && data.email
+                                                    ? data.email
+                                                    : prev.email,
+                                            phone:
+                                                typeof data.phone === 'string' && data.phone
+                                                    ? data.phone
+                                                    : prev.phone,
                                         }));
                                     }}
                                 />

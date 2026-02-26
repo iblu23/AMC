@@ -7,6 +7,7 @@ interface AIFormFillButtonProps {
     onFill: (data: Record<string, string | number>) => void;
     onFillMultilingual?: (data: Record<string, Record<string, string | number>>) => void;
     disabled?: boolean;
+    autoFillText?: string;
 }
 
 export default function AIFormFillButton({
@@ -14,6 +15,7 @@ export default function AIFormFillButton({
     onFill,
     onFillMultilingual,
     disabled = false,
+    autoFillText,
 }: AIFormFillButtonProps) {
     const [showModal, setShowModal] = useState(false);
     const [text, setText] = useState('');
@@ -21,23 +23,25 @@ export default function AIFormFillButton({
     const [error, setError] = useState<string | null>(null);
     const [mode, setMode] = useState<'single' | 'multilingual'>('single');
     const isProcedureForm = formType === 'procedure';
+    const isAutoFillMode = typeof autoFillText === 'string';
 
-    const handleFill = async () => {
-        if (!text.trim()) return;
+    const handleFill = async (sourceText?: string) => {
+        const payload = sourceText ?? text;
+        if (!payload.trim()) return;
 
         setLoading(true);
         setError(null);
 
         try {
             if (mode === 'multilingual' && onFillMultilingual) {
-                const response = await adminApi.fillFormMultilingual(formType, text.trim());
+                const response = await adminApi.fillFormMultilingual(formType, payload.trim());
                 if (response.data) {
                     onFillMultilingual(response.data);
                     setShowModal(false);
                     setText('');
                 }
             } else {
-                const response = await adminApi.fillFormWithAI(formType, text.trim());
+                const response = await adminApi.fillFormWithAI(formType, payload.trim());
                 if (response.data) {
                     onFill(response.data);
                     setShowModal(false);
@@ -66,15 +70,21 @@ export default function AIFormFillButton({
         <>
             <button
                 type="button"
-                onClick={() => setShowModal(true)}
-                disabled={disabled}
+                onClick={() => {
+                    if (isAutoFillMode) {
+                        void handleFill(autoFillText);
+                        return;
+                    }
+                    setShowModal(true);
+                }}
+                disabled={disabled || (isAutoFillMode && loading)}
                 className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50"
             >
-                <Sparkles size={14} />
-                Wypełnij z AI
+                {loading ? <Loader2 size={14} className="animate-spin" /> : <Sparkles size={14} />}
+                {loading && isAutoFillMode ? 'Uzupełniam...' : 'Wypełnij z AI'}
             </button>
 
-            {showModal && (
+            {!isAutoFillMode && showModal && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
                     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
                         <div className="p-5 border-b flex justify-between items-center bg-[#F7F9FB]">
@@ -150,7 +160,9 @@ export default function AIFormFillButton({
                                 <textarea
                                     value={text}
                                     onChange={(e) => setText(e.target.value)}
-                                    placeholder={placeholders[formType] || 'Wklej tekst do analizy...'}
+                                    placeholder={
+                                        placeholders[formType] || 'Wklej tekst do analizy...'
+                                    }
                                     rows={10}
                                     className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-none"
                                     autoFocus
@@ -173,7 +185,9 @@ export default function AIFormFillButton({
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={handleFill}
+                                    onClick={() => {
+                                        void handleFill();
+                                    }}
                                     disabled={loading || !text.trim()}
                                     className="flex items-center gap-2 px-5 py-2 text-sm font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] disabled:opacity-50"
                                 >
