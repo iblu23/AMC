@@ -153,6 +153,24 @@
     background: linear-gradient(135deg, #d4af37, #c5a028, #e8c547);
 }
 
+/* Premium Animated Gradient */
+@keyframes gradient-shift {
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+.animate-gradient {
+    animation: gradient-shift 8s ease infinite;
+    -webkit-animation: gradient-shift 8s ease infinite;
+}
+
 /* Frosted Glass Panel */
 .panel-frosted {
     backdrop-filter: blur(var(--surface-glass-blur, 40px))
