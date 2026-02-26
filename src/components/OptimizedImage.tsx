@@ -87,6 +87,7 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
                         style={{ opacity: loaded || loadedRef.current ? 1 : 0 }}
                         loading={priority ? 'eager' : 'lazy'}
                         decoding="async"
+                        fetchPriority={priority ? 'high' : 'auto'}
                         sizes={sizes}
                         onLoad={handleLoad}
                         onError={handleError}

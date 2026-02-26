@@ -14,6 +14,8 @@ const SHARP_SUPPORTED_FORMATS = new Set(['jpeg', 'jpg', 'png', 'webp', 'avif', '
 const DEFAULT_STORAGE_PREFIX = 'uploads/optimized';
 const DEFAULT_MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_DIMENSION = 2560;
+const THUMBNAIL_WIDTH = 320;
+const THUMBNAIL_QUALITY = 60;
 
 type R2Config = {
     accountId: string;
@@ -132,6 +134,7 @@ export type ProcessedImageFiles = {
     originalUrl: string;
     webpUrl: string;
     avifUrl: string;
+    thumbnailUrl: string;
     width: number;
     height: number;
     size: number;
@@ -182,6 +185,7 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
     const originalFilename = `${uniqueBaseName}.${sourceExt}`;
     const webpFilename = `${uniqueBaseName}.webp`;
     const avifFilename = `${uniqueBaseName}.avif`;
+    const thumbnailFilename = `${uniqueBaseName}-thumb.webp`;
 
     const transformBase = () =>
         sharp(inputBuffer, {
@@ -198,14 +202,21 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
 
     const originalBuffer = inputBuffer;
 
-    const webpBuffer = await transformBase().webp({ quality: 80, effort: 5 }).toBuffer();
-
-    const avifBuffer = await transformBase().avif({ quality: 58, effort: 4 }).toBuffer();
+    const [webpBuffer, avifBuffer, thumbnailBuffer] = await Promise.all([
+        transformBase().webp({ quality: 80, effort: 5 }).toBuffer(),
+        transformBase().avif({ quality: 58, effort: 4 }).toBuffer(),
+        sharp(inputBuffer, { limitInputPixels: 40_000_000, sequentialRead: true })
+            .rotate()
+            .resize({ width: THUMBNAIL_WIDTH, fit: 'inside', withoutEnlargement: true })
+            .webp({ quality: THUMBNAIL_QUALITY, effort: 3 })
+            .toBuffer(),
+    ]);
 
     const keyPrefix = config.keyPrefix;
     const originalKey = `${keyPrefix}/${originalFilename}`;
     const webpKey = `${keyPrefix}/${webpFilename}`;
     const avifKey = `${keyPrefix}/${avifFilename}`;
+    const thumbnailKey = `${keyPrefix}/${thumbnailFilename}`;
 
     await Promise.all([
         s3.send(
@@ -235,6 +246,15 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
                 CacheControl: 'public, max-age=31536000, immutable',
             })
         ),
+        s3.send(
+            new PutObjectCommand({
+                Bucket: config.bucket,
+                Key: thumbnailKey,
+                Body: thumbnailBuffer,
+                ContentType: 'image/webp',
+                CacheControl: 'public, max-age=31536000, immutable',
+            })
+        ),
     ]);
 
     const publicBasePath = config.publicBaseUrl;
@@ -244,6 +264,7 @@ export async function processUploadedImage(file: File): Promise<ProcessedImageFi
         originalUrl: `${publicBasePath}/${originalKey}`,
         webpUrl: `${publicBasePath}/${webpKey}`,
         avifUrl: `${publicBasePath}/${avifKey}`,
+        thumbnailUrl: `${publicBasePath}/${thumbnailKey}`,
         width: metadata.width,
         height: metadata.height,
         size: file.size,
