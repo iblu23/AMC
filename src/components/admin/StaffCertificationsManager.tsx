@@ -34,7 +34,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
 
     const fetchPhotos = async () => {
         try {
-            const token = localStorage.getItem('adminToken');
+            const token = localStorage.getItem('admin_token') || localStorage.getItem('adminToken');
             const response = await fetch(`/api/staff/${staffId}/certifications/photos`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -55,7 +55,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
         if (files.length === 0) return;
         setUploading(true);
         try {
-            const token = localStorage.getItem('adminToken');
+            const token = localStorage.getItem('admin_token') || localStorage.getItem('adminToken');
             const formData = new FormData();
             files.forEach((file) => formData.append('photos', file));
 
@@ -87,7 +87,7 @@ export const StaffCertificationsManager: React.FC<StaffCertificationsManagerProp
         }
 
         try {
-            const token = localStorage.getItem('adminToken');
+            const token = localStorage.getItem('admin_token') || localStorage.getItem('adminToken');
             const response = await fetch(`/api/staff/${staffId}/certifications/photos/${photoId}`, {
                 method: 'DELETE',
                 headers: {

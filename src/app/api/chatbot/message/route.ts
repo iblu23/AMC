@@ -16,6 +16,38 @@ class ProviderApiError extends Error {
     }
 }
 
+type ChatbotProvider = 'openai' | 'gemini' | 'huggingface';
+
+const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
+    openai: 'gpt-4o-mini',
+    gemini: 'gemini-2.5-flash',
+    huggingface: 'mistralai/Mistral-7B-Instruct-v0.3',
+};
+
+function normalizeProvider(value: unknown): ChatbotProvider {
+    if (value === 'openai' || value === 'gemini' || value === 'huggingface') return value;
+    return 'openai';
+}
+
+function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
+    const model = String(rawModel ?? '').trim();
+    if (!model) return DEFAULT_MODEL_BY_PROVIDER[provider];
+
+    if (provider === 'openai' && model.startsWith('gemini-')) {
+        return DEFAULT_MODEL_BY_PROVIDER.openai;
+    }
+
+    if (provider === 'gemini' && model.startsWith('gpt-')) {
+        return DEFAULT_MODEL_BY_PROVIDER.gemini;
+    }
+
+    if (provider === 'huggingface' && (model.startsWith('gpt-') || model.startsWith('gemini-'))) {
+        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+    }
+
+    return model;
+}
+
 function parseKeyPool(value?: string | null): string[] {
     if (!value) return [];
     return value
@@ -277,7 +309,8 @@ export async function POST(request: NextRequest) {
             return error('Chatbot is not enabled', 503);
         }
 
-        const provider = String(config.provider || 'gemini');
+        const provider = normalizeProvider(config.provider);
+        const model = resolveModelForProvider(provider, config.model);
 
         const clinicContext = await getClinicContext(userMessage);
         const systemPrompt = String(
@@ -292,8 +325,6 @@ export async function POST(request: NextRequest) {
             if (apiKeys.length === 0) {
                 return error('Gemini API key not configured', 503);
             }
-
-            const model = String(config.model || 'gemini-2.5-flash');
 
             const contents = [];
             if (body.conversationHistory) {
@@ -344,7 +375,7 @@ export async function POST(request: NextRequest) {
             if (!reply) {
                 throw lastProviderError || new ProviderApiError('Gemini quota exhausted', 429);
             }
-        } else {
+        } else if (provider === 'openai') {
             const apiKeys = getOpenAIKeys(config);
             if (apiKeys.length === 0) {
                 return error('OpenAI API key not configured', 503);
@@ -370,7 +401,7 @@ export async function POST(request: NextRequest) {
                 try {
                     reply = await callOpenAIChat(
                         apiKeys[i],
-                        String(config.model || 'gpt-4o-mini'),
+                        model,
                         messages,
                         Number(config.temperature ?? 0.7),
                         Number(config.maxTokens ?? 1024)
@@ -397,6 +428,8 @@ export async function POST(request: NextRequest) {
             if (!reply) {
                 throw lastProviderError || new ProviderApiError('OpenAI quota exhausted', 429);
             }
+        } else {
+            return error('Selected AI provider is not yet supported by this backend', 503);
         }
 
         try {
@@ -408,7 +441,7 @@ export async function POST(request: NextRequest) {
             // non-critical
         }
 
-        return success({ reply, model: String(config.model || provider) });
+        return success({ reply, model });
     } catch (e) {
         log.error('Chatbot error', {
             route: '/api/chatbot/message',

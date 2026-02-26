@@ -42,6 +42,38 @@ const DEFAULT_CONFIG = {
     geminiMemoryEnabled: false,
 };
 
+type ChatbotProvider = 'openai' | 'gemini' | 'huggingface';
+
+const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
+    openai: 'gpt-4o-mini',
+    gemini: 'gemini-2.5-flash',
+    huggingface: 'mistralai/Mistral-7B-Instruct-v0.3',
+};
+
+function normalizeProvider(value: unknown, fallback: ChatbotProvider = 'openai'): ChatbotProvider {
+    if (value === 'openai' || value === 'gemini' || value === 'huggingface') return value;
+    return fallback;
+}
+
+function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
+    const model = String(rawModel ?? '').trim();
+    if (!model) return DEFAULT_MODEL_BY_PROVIDER[provider];
+
+    if (provider === 'openai' && model.startsWith('gemini-')) {
+        return DEFAULT_MODEL_BY_PROVIDER.openai;
+    }
+
+    if (provider === 'gemini' && model.startsWith('gpt-')) {
+        return DEFAULT_MODEL_BY_PROVIDER.gemini;
+    }
+
+    if (provider === 'huggingface' && (model.startsWith('gpt-') || model.startsWith('gemini-'))) {
+        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+    }
+
+    return model;
+}
+
 function parseKeyPoolInput(value: unknown): string[] {
     if (Array.isArray(value)) {
         return value.map((item) => String(item ?? '').trim()).filter(Boolean);
@@ -134,9 +166,12 @@ export async function PUT(request: NextRequest) {
         const incomingGeminiKeys = parseKeyPoolInput(body.geminiApiKeys);
         const existingGeminiKeys = parseKeyPoolInput(existing?.geminiApiKeys);
 
+        const provider = normalizeProvider(body.provider, normalizeProvider(existing?.provider));
+        const requestedModel = body.model ?? existing?.model;
+
         const newConfig = {
             enabled: body.enabled ?? existing?.enabled ?? false,
-            provider: body.provider || existing?.provider || 'openai',
+            provider,
             openaiApiKey:
                 (body.openaiApiKey && !String(body.openaiApiKey).includes('...')
                     ? body.openaiApiKey
@@ -151,7 +186,7 @@ export async function PUT(request: NextRequest) {
                 (body.huggingfaceApiKey && !String(body.huggingfaceApiKey).includes('...')
                     ? body.huggingfaceApiKey
                     : existing?.huggingfaceApiKey) || '',
-            model: body.model || existing?.model || 'gpt-4o-mini',
+            model: resolveModelForProvider(provider, requestedModel),
             systemPrompt: body.systemPrompt || existing?.systemPrompt || '',
             maxTokens: body.maxTokens || existing?.maxTokens || 500,
             temperature: body.temperature ?? existing?.temperature ?? 0.7,

@@ -35,11 +35,22 @@ import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
 
 const ensureArray = (val: unknown): number[] => {
-    if (Array.isArray(val)) return val;
+    const normalize = (input: unknown[]): number[] =>
+        input
+            .map((item) => {
+                if (typeof item === 'number') return Number.isInteger(item) ? item : NaN;
+                if (typeof item === 'string' && item.trim() !== '') {
+                    return Number.parseInt(item, 10);
+                }
+                return NaN;
+            })
+            .filter((item) => Number.isInteger(item));
+
+    if (Array.isArray(val)) return normalize(val);
     if (typeof val === 'string') {
         try {
             const parsed = JSON.parse(val);
-            return Array.isArray(parsed) ? parsed : [];
+            return Array.isArray(parsed) ? normalize(parsed) : [];
         } catch {
             return [];
         }
@@ -211,7 +222,7 @@ export default function ProceduresManager() {
 
     const handleManageStaff = (procedure: Procedure) => {
         setSelectedProcedure(procedure);
-        setSelectedStaffIds(procedure.assigned_staff_ids || procedure.staff_ids || []);
+        setSelectedStaffIds(ensureArray(procedure.assigned_staff_ids ?? procedure.staff_ids));
         setShowStaffModal(true);
     };
 
@@ -219,7 +230,10 @@ export default function ProceduresManager() {
         if (!selectedProcedure) return;
 
         try {
-            await adminApi.assignStaffToProcedure(selectedProcedure.id, selectedStaffIds);
+            await adminApi.assignStaffToProcedure(
+                selectedProcedure.id,
+                ensureArray(selectedStaffIds)
+            );
             setShowStaffModal(false);
             loadData();
         } catch (error) {
