@@ -218,13 +218,15 @@ const Pricing = () => {
                                     <div
                                         className="absolute -inset-4 rounded-[2.5rem] blur-2xl opacity-0 group-hover:opacity-100 transition-all duration-700"
                                         style={{
-                                            background: `radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.05) 50%, transparent 70%)`,
+                                            background:
+                                                'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.05) 50%, transparent 70%)',
                                         }}
                                     />
                                     <div
                                         className="absolute -inset-2 rounded-[2rem] blur-xl opacity-60 group-hover:opacity-80 transition-all duration-500"
                                         style={{
-                                            background: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(206, 162, 119, 0.08) 40%, rgba(139, 92, 246, 0.06) 100%)`,
+                                            background:
+                                                'linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(206, 162, 119, 0.08) 40%, rgba(139, 92, 246, 0.06) 100%)',
                                         }}
                                     />
 
@@ -262,7 +264,8 @@ const Pricing = () => {
                                                     <div
                                                         className="absolute inset-0"
                                                         style={{
-                                                            background: `linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.3) 20%, rgba(206, 162, 119, 0.4) 50%, rgba(139, 92, 246, 0.3) 80%, transparent 100%)`,
+                                                            background:
+                                                                'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.3) 20%, rgba(206, 162, 119, 0.4) 50%, rgba(139, 92, 246, 0.3) 80%, transparent 100%)',
                                                         }}
                                                     />
                                                 </div>
@@ -345,7 +348,8 @@ const Pricing = () => {
                     <div
                         className="absolute inset-0 -mx-20 -my-10 rounded-full blur-3xl opacity-30"
                         style={{
-                            background: `radial-gradient(ellipse at center, rgba(var(--beige-richest-rgb), 0.18) 0%, rgba(255, 255, 255, 0.2) 45%, transparent 72%)`,
+                            background:
+                                'radial-gradient(ellipse at center, rgba(var(--beige-richest-rgb), 0.18) 0%, rgba(255, 255, 255, 0.2) 45%, transparent 72%)',
                         }}
                     />
 
@@ -355,7 +359,8 @@ const Pricing = () => {
                             whileHover={{ y: -2 }}
                             whileTap={{ scale: 0.98 }}
                             style={{
-                                background: `linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(var(--beige-richest-rgb), 0.34) 100%)`,
+                                background:
+                                    'linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(var(--beige-richest-rgb), 0.34) 100%)',
                                 boxShadow: `
                                     0 16px 30px -14px rgba(var(--beige-richest-rgb), 0.32),
                                     0 8px 20px -12px rgba(var(--warm-rgb), 0.2),
