@@ -18,6 +18,12 @@ class ProviderApiError extends Error {
 
 type ChatbotProvider = 'openai' | 'gemini' | 'huggingface';
 
+type NewsDraft = {
+    title: string;
+    excerpt: string;
+    content: string;
+};
+
 const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
     openai: 'gpt-4o-mini',
     gemini: 'gemini-2.5-flash',
@@ -90,6 +96,95 @@ function getOpenAIKeys(config: Record<string, unknown>): string[] {
         ...envKeys,
         ...(envSingle ? [envSingle] : []),
     ]);
+}
+
+function extractBalancedJsonSegment(input: string, startIndex: number): string | null {
+    const opening = input[startIndex];
+    const closing = opening === '{' ? '}' : opening === '[' ? ']' : '';
+    if (!closing) return null;
+
+    let depth = 0;
+    let inString = false;
+    let isEscaped = false;
+
+    for (let index = startIndex; index < input.length; index += 1) {
+        const char = input[index];
+
+        if (inString) {
+            if (isEscaped) {
+                isEscaped = false;
+                continue;
+            }
+            if (char === '\\') {
+                isEscaped = true;
+                continue;
+            }
+            if (char === '"') {
+                inString = false;
+            }
+            continue;
+        }
+
+        if (char === '"') {
+            inString = true;
+            continue;
+        }
+
+        if (char === opening) {
+            depth += 1;
+        } else if (char === closing) {
+            depth -= 1;
+            if (depth === 0) {
+                return input.slice(startIndex, index + 1);
+            }
+        }
+    }
+
+    return null;
+}
+
+function extractJsonObject(input: string): unknown {
+    const cleaned = input
+        .replace(/```(?:json)?\s*/gi, '')
+        .replace(/```/g, '')
+        .trim();
+
+    try {
+        return JSON.parse(cleaned);
+    } catch {
+        // continue to bounded extraction
+    }
+
+    for (let index = 0; index < cleaned.length; index += 1) {
+        if (cleaned[index] !== '{' && cleaned[index] !== '[') continue;
+        const segment = extractBalancedJsonSegment(cleaned, index);
+        if (!segment) continue;
+        try {
+            return JSON.parse(segment);
+        } catch {
+            // try next segment
+        }
+    }
+
+    throw new Error('Invalid JSON response for news draft');
+}
+
+function parseNewsDraft(reply: string): NewsDraft | null {
+    try {
+        const parsed = extractJsonObject(reply) as Partial<NewsDraft>;
+        const title = String(parsed?.title ?? '').trim();
+        const excerpt = String(parsed?.excerpt ?? '').trim();
+        const content = String(parsed?.content ?? '').trim();
+
+        if (!title || !content) return null;
+        return {
+            title,
+            excerpt,
+            content,
+        };
+    } catch {
+        return null;
+    }
 }
 
 async function callGeminiChat(
@@ -297,6 +392,8 @@ export async function POST(request: NextRequest) {
         const body = (await request.json()) as {
             message?: string;
             conversationHistory?: Array<{ role: string; content?: string }>;
+            mode?: 'chat' | 'news_draft';
+            provider?: ChatbotProvider;
         };
 
         const userMessage = String(body.message ?? '').trim();
@@ -309,14 +406,30 @@ export async function POST(request: NextRequest) {
             return error('Chatbot is not enabled', 503);
         }
 
-        const provider = normalizeProvider(config.provider);
+        const requestedProvider = body.provider ? normalizeProvider(body.provider) : null;
+        const provider = requestedProvider ?? normalizeProvider(config.provider);
         const model = resolveModelForProvider(provider, config.model);
+        const mode = body.mode === 'news_draft' ? 'news_draft' : 'chat';
 
         const clinicContext = await getClinicContext(userMessage);
-        const systemPrompt = String(
-            config.systemPrompt ||
-                'You are a helpful assistant for Art Medical Center, a luxury aesthetic medicine clinic in Szczecin, Poland.'
-        );
+        const defaultPrompt =
+            'You are a helpful assistant for Art Medical Center, a luxury aesthetic medicine clinic in Szczecin, Poland.';
+        const systemPrompt = String(config.systemPrompt || defaultPrompt);
+
+        const effectiveSystemPrompt =
+            mode === 'news_draft'
+                ? `${systemPrompt}
+
+You are also a senior medical copywriter for AMC.
+When asked for an article draft, respond ONLY with valid JSON in this exact shape:
+{"title":"...","excerpt":"...","content":"..."}
+Rules:
+- language: Polish
+- create complete article content (minimum 6 rich paragraphs)
+- use professional, ethical medical tone
+- no guaranteed outcomes
+- no markdown, no extra keys, no explanations`
+                : systemPrompt;
 
         let reply: string;
 
@@ -337,8 +450,8 @@ export async function POST(request: NextRequest) {
             }
 
             const fullPrompt = clinicContext
-                ? `${systemPrompt}\n\nCLINIC CONTEXT:\n${clinicContext}\n\nUSER: ${userMessage}`
-                : `${systemPrompt}\n\nUSER: ${userMessage}`;
+                ? `${effectiveSystemPrompt}\n\nCLINIC CONTEXT:\n${clinicContext}\n\nUSER: ${userMessage}`
+                : `${effectiveSystemPrompt}\n\nUSER: ${userMessage}`;
 
             contents.push({ role: 'user', parts: [{ text: fullPrompt }] });
 
@@ -385,7 +498,7 @@ export async function POST(request: NextRequest) {
                 {
                     role: 'system',
                     content:
-                        systemPrompt +
+                        effectiveSystemPrompt +
                         (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
                 },
                 ...(body.conversationHistory || []).map((m) => ({
@@ -439,6 +552,11 @@ export async function POST(request: NextRequest) {
             );
         } catch {
             // non-critical
+        }
+
+        if (mode === 'news_draft') {
+            const draft = parseNewsDraft(reply);
+            return success({ reply, model, draft });
         }
 
         return success({ reply, model });

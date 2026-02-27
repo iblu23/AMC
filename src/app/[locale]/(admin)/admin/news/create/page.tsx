@@ -644,13 +644,54 @@ export default function NewsCreatePage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    message: userMsg,
+                    message: `Wygeneruj kompletny artykuł medyczny na podstawie tytułu/tematu: ${userMsg}`,
                     conversationHistory: newHistory,
+                    mode: 'news_draft',
+                    provider: 'gemini',
                 }),
             });
             const data = await res.json();
             if (data.success && data.data) {
                 setAiHistory((prev) => [...prev, { role: 'assistant', content: data.data.reply }]);
+
+                const draft = data.data.draft as
+                    | { title?: string; excerpt?: string; content?: string }
+                    | undefined;
+
+                if (draft?.content) {
+                    const paragraphs = String(draft.content)
+                        .split(/\n\s*\n/)
+                        .map((text) => text.trim())
+                        .filter(Boolean);
+
+                    const generatedBlocks: Block[] =
+                        paragraphs.length > 0
+                            ? paragraphs.map((text, index) => ({
+                                  id: `ai-${Date.now()}-${index}`,
+                                  type: 'text',
+                                  content: {
+                                      ...createDefaultBlockContent(),
+                                      text,
+                                  },
+                              }))
+                            : [
+                                  {
+                                      id: `ai-${Date.now()}-0`,
+                                      type: 'text',
+                                      content: {
+                                          ...createDefaultBlockContent(),
+                                          text: String(draft.content),
+                                      },
+                                  },
+                              ];
+
+                    setContent((prev) => ({
+                        ...prev,
+                        title: draft.title?.trim() || prev.title || userMsg,
+                        excerpt: draft.excerpt?.trim() || prev.excerpt,
+                        blocks: generatedBlocks,
+                    }));
+                }
             }
         } catch (error) {
             console.error('AI Error', error);
@@ -687,15 +728,23 @@ export default function NewsCreatePage() {
 
         setIsSaving(true);
         try {
-            const formData = new FormData();
-            formData.append('title', content.title);
-            formData.append('slug', content.slug);
-            formData.append('excerpt', content.excerpt);
-            // Serialize blocks to JSON for the content field
-            formData.append('content', JSON.stringify(content.blocks));
-            formData.append('is_published', content.isPublished ? 'true' : 'false');
+            const response = await fetch('/api/news', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: content.title,
+                    excerpt: content.excerpt || null,
+                    content: JSON.stringify(content.blocks),
+                    image_url: content.imageUrl || null,
+                    author_id: content.authorId ?? null,
+                    is_published: content.isPublished,
+                }),
+            });
 
-            const result = await adminApi.createNews(formData);
+            const result = await response
+                .json()
+                .catch(() => ({ success: false, error: 'Nieprawidłowa odpowiedź serwera' }));
+
             if (result.success) {
                 console.log('Artykuł opublikowany pomyślnie');
                 setLastSaved(new Date());
