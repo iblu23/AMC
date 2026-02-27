@@ -16,6 +16,11 @@
 - **next-intl**: Internationalization library for Next.js App Router.
 - **Theme Presets**: Theme configuration stored in `src/data/themePresets.ts`.
 - **Font Settings**: Custom font configuration managed via `src/config/fonts.ts` and `FontSettingsContext`.
+
+---
+
+## Design System Terminology (Glassmorphism)
+
 - **LandingHeader**: Primary navigation header component with transparent styling, scroll-based state, and multi-language support.
 - **MedicalHeader**: Medical-themed header component with silk layer effects for premium visual presentation.
 - **GlassPanel**: Multi-layered glassmorphism component with gradient borders, radial highlights, and ambient glows.
@@ -26,6 +31,11 @@
 - **Wave Pattern Animation**: Staggered entrance animation based on row/column position for visual interest.
 - **Scroll-Triggered Animation**: Animation that activates when component enters viewport using Framer Motion's `useInView`.
 - **Reduced Motion**: Accessibility feature using CSS `prefers-reduced-motion` and Framer Motion's `useReducedMotion`.
+
+---
+
+## Color Palette
+
 - **Warm Beige Palette**: Current theme color scheme (#cea277 gold, #f0e8ef cashmere, #ede8f5 iris).
 - **Dark Plum**: Base color (#2d202c) used throughout the luxury medical platform.
 - **Radial Highlight**: Visual effect using radial gradients for depth and premium appearance.
@@ -34,3 +44,14 @@
 - **Silk Layer Effect**: MedicalHeader visual effect using silk-like gradients and subtle animations.
 - **OKLCH Colors**: Modern color space used for theme palette in `src/data/themePresets.ts`.
 - **Safari-safe Colors**: RGBA format `rgba(var(--token-rgb), alpha)` for cross-browser compatibility.
+
+---
+
+## Multi-Layer Glassmorphism Structure
+
+- **Layer 0 (Ambient Glow)**: Background blur effect behind card (`blur-2xl`)
+- **Layer 1 (Glow Effect)**: Purple/gold gradient glow behind the main panel
+- **Layer 2 (Gradient Border)**: Frame using linear-gradient with gold/beige tones
+- **Layer 3 (Main Glass Panel)**: Primary glass surface with backdrop blur
+- **Layer 4 (Inner Glass)**: Inner gradient with `bg-gradient-to-br from-white/45 via-white/30 to-white/40`
+- **Layer 5 (Radial Highlights)**: Subtle highlights at `ellipse at 30% 0%` and `ellipse at 70% 100%`

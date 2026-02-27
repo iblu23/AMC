@@ -2,9 +2,13 @@
 
 These rules are STRICT. Prefer small, safe, incremental changes. Never introduce new frameworks or architectural rewrites.
 
+---
+
 ## CORE PRINCIPLE
 
 This is a production luxury medical platform. Every change must be: secure, fast, minimal, maintainable, backwards compatible. Do not prototype or hack.
+
+---
 
 ## STACK (DO NOT CHANGE)
 
@@ -15,15 +19,21 @@ This is a production luxury medical platform. Every change must be: secure, fast
 - **Database**: PostgreSQL via Neon + pg + Drizzle ORM.
 - ❌ NEVER use Prisma or other ORMs not specified.
 
+---
+
 ## ARCHITECTURE RULES
 
 - **ALWAYS**: Use `src/app` (App Router), prefer Server Components, keep components small.
 - **NEVER**: Add pages router, new backend framework, duplicate business logic. `src/pages` and `legacy/` are deprecated.
 
+---
+
 ## DATABASE & API
 
 - **Database**: Write idempotent SQL via Drizzle. Backward compatible migrations. Schema: `src/db/schema.ts`
 - **API**: `src/app/api/**/route.ts`. Use `lib/withErrorHandling.ts`, `lib/logger.ts`. Return `{ success, data?, error? }`.
+
+---
 
 ## SECURITY & PERFORMANCE
 
@@ -32,12 +42,52 @@ This is a production luxury medical platform. Every change must be: secure, fast
 - **i18n**: `next-intl`. Locales: `pl`, `en`, `de`.
 - **Theme**: `src/data/themePresets.ts`. Safari-safe colors.
 
-## DESIGN PATTERNS (Frontend Visual)
+---
 
-- **Transparent Header**: Uses `bg-transparent backdrop-blur-none border border-transparent` with scroll-based state
-- **GlassPanel**: Multi-layer glassmorphism with gradient borders and radial highlights
-- **Color Palette**: Warm beige (#cea277 gold, #f0e8ef cashmere, #ede8f5 iris), Dark Plum (#2d202c)
-- **Animations**: Framer Motion, scroll-triggered, reduced motion support
+## DESIGN PATTERNS (Glassmorphism)
+
+### Color Palette
+
+| Token                  | Hex     | Usage                       |
+| ---------------------- | ------- | --------------------------- |
+| `--beige-richest-hex`  | #cea277 | Gold accent, highlights     |
+| `--beige-cashmere-hex` | #f0e8ef | Light backgrounds           |
+| `--beige-iris-hex`     | #ede8f5 | Secondary backgrounds       |
+| `--dark-plum`          | #2d202c | Base text, dark backgrounds |
+
+### Transparent Header Design
+
+- **Scrolled state**: `bg-transparent backdrop-blur-none shadow-none border border-transparent`
+- **Default state**: `bg-transparent backdrop-blur-none border border-transparent`
+- Components: `LandingHeader` (transparent, scroll-aware), `MedicalHeader` (silk layer effects)
+
+### GlassPanel Multi-Layer Glassmorphism
+
+- **Layer 0**: Ambient glow behind card (`blur-2xl`)
+- **Layer 1**: Purple/gold glow effect
+- **Layer 2**: Gradient border frame using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`
+- **Layer 3**: Main glass panel with backdrop blur
+- **Layer 4**: Inner glass with `bg-gradient-to-br from-white/45 via-white/30 to-white/40`
+- **Layer 5**: Radial highlights (`ellipse at 30% 0%` and `ellipse at 70% 100%`)
+
+### Animations
+
+- **Scroll-triggered animations**: Components animate into view with refined timing using Framer Motion
+- **Wave pattern animation**: Staggered entrance animation based on row/column position
+- **Reduced motion support**: Use CSS `prefers-reduced-motion` and Framer Motion's `useReducedMotion`
+
+### Enhanced Components
+
+| Component     | Key Features                                           |
+| ------------- | ------------------------------------------------------ |
+| StaffCarousel | Premium glass cards, wave animations, hover effects    |
+| GlassPanel    | Gradient borders, radial highlights, scroll animations |
+| HeroSection   | Premium logo section, animated gradient                |
+| Partners      | Glassmorphism section design                           |
+| Testimonials  | Navigation, enhanced card styling                      |
+| News          | Premium glassmorphism design                           |
+
+---
 
 ## AI OPTIMIZATION & WORKFLOW
 

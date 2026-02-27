@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { initializePerformanceMonitoring } from '../utils/performanceMonitoring';
-import { createSkipLink, liveRegionManager, announceToScreenReader } from '../utils/accessibility';
+import { liveRegionManager, announceToScreenReader } from '../utils/accessibility';
 import {
     initializeViewTransitionsCSS,
     cleanupViewTransitions,
@@ -24,14 +24,6 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         // Initialize View Transitions CSS
         initializeViewTransitionsCSS();
 
-        // Create skip links for accessibility
-        const skipToMain = createSkipLink('main-content', 'Skip to main content');
-        const skipToNav = createSkipLink('main-navigation', 'Skip to navigation');
-
-        // Insert skip links at the beginning of the document
-        document.body.insertBefore(skipToMain, document.body.firstChild);
-        document.body.insertBefore(skipToNav, document.body.firstChild);
-
         // Initialize live regions
         liveRegionManager.createRegion('route-announcements', 'assertive');
         liveRegionManager.createRegion('form-feedback', 'polite');
@@ -42,7 +34,6 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
             navigator.serviceWorker
                 .register('/sw.js')
                 .then((registration) => {
-
                     // Listen for updates
                     registration.addEventListener('updatefound', () => {
                         const newWorker = registration.installing;
@@ -104,10 +95,6 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         return () => {
             cleanupViewTransitions();
 
-            // Clean up skip links
-            const skipLinks = document.querySelectorAll('.skip-link');
-            skipLinks.forEach((link) => link.remove());
-
             // Clear live regions
             liveRegionManager.clearAll();
         };
@@ -148,9 +135,12 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
             // Track promise rejections
             if ((window as any).__performanceMonitoring?.rum) {
-                (window as any).__performanceMonitoring.rum.trackCustomEvent('unhandled_rejection', {
-                    reason: event.reason,
-                });
+                (window as any).__performanceMonitoring.rum.trackCustomEvent(
+                    'unhandled_rejection',
+                    {
+                        reason: event.reason,
+                    }
+                );
             }
         };
 

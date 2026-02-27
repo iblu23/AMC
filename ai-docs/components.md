@@ -19,9 +19,12 @@ The platform uses a transparent header approach that adapts based on scroll stat
 
 GlassPanel component uses multi-layer glassmorphism:
 
-- Layer 4: Gradient border frame using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`
-- Layer 5: Inner glass with `bg-gradient-to-br from-white/45 via-white/30 to-white/40`
-- Radial highlights: `ellipse at 30% 0%` and `ellipse at 70% 100%`
+- **Layer 0**: Ambient glow behind card (`blur-2xl`)
+- **Layer 1**: Purple/gold glow effect
+- **Layer 2**: Gradient border frame using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`
+- **Layer 3**: Main glass panel with backdrop blur
+- **Layer 4**: Inner glass with `bg-gradient-to-br from-white/45 via-white/30 to-white/40`
+- **Layer 5**: Radial highlights (`ellipse at 30% 0%` and `ellipse at 70% 100%`)
 - Optional texture overlay with SVG noise filter
 - Component: `GlassPanel` in `src/components/shared/`
 
@@ -94,3 +97,21 @@ GlassPanel component uses multi-layer glassmorphism:
 ## Heavy/Optional
 
 - `src/components/3d/*` and effect modules under `src/components/effects/*` are performance-sensitive and lazily loaded where possible.
+
+---
+
+## Glassmorphism Components (Recent Updates)
+
+The following components have been enhanced with glassmorphism design:
+
+| Component        | File                                   | Key Features                                           |
+| ---------------- | -------------------------------------- | ------------------------------------------------------ |
+| StaffCarousel    | `src/components/StaffCarousel.tsx`     | Premium glass cards, wave animations, hover effects    |
+| GlassPanel       | `src/components/shared/GlassPanel.tsx` | Gradient borders, radial highlights, scroll animations |
+| HeroSection      | `src/components/Hero.tsx`              | Premium logo section, animated gradient                |
+| Partners         | `src/components/Partners.tsx`          | Glassmorphism section design                           |
+| Testimonials     | `src/components/Testimonials.tsx`      | Navigation, enhanced card styling                      |
+| News             | `src/components/News.tsx`              | Premium glassmorphism design                           |
+| FeaturedGallery  | `src/components/FeaturedGallery.tsx`   | Glassmorphism visual effects                           |
+| Services         | `src/components/Services.tsx`          | Glassmorphism with scroll animations                   |
+| ConsultationPage | `src/components/ConsultationPage.tsx`  | Premium glassmorphism effects                          |

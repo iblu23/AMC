@@ -13,32 +13,16 @@ type PremiumBackgroundComponent = React.ComponentType<{
     onFailure?: (error: Error) => void;
 }>;
 
-const QUALITY_OPTIONS: Array<{ id: PremiumQuality; label: string }> = [
-    { id: 'auto', label: 'A' },
-    { id: 'low', label: 'L' },
-    { id: 'medium', label: 'M' },
-    { id: 'high', label: 'H' },
-];
-
-const QUALITY_STORAGE_KEY = 'premium-bg-quality-v2';
-
-function readStoredQuality(): PremiumQuality {
-    if (typeof window === 'undefined') return 'auto';
-    const raw = window.localStorage.getItem(QUALITY_STORAGE_KEY);
-    return raw === 'auto' || raw === 'low' || raw === 'medium' || raw === 'high' ? raw : 'auto';
-}
-
 export function SafePremiumBackground() {
     const [hasError, setHasError] = useState(false);
     const [isWebGLSupported, setIsWebGLSupported] = useState(true);
     const [isMounted, setIsMounted] = useState(false);
-    const [isOnline, setIsOnline] = useState(true);
     const [progress, setProgress] = useState(0);
     const [isReady, setIsReady] = useState(false);
-    const [retryNonce, setRetryNonce] = useState(0);
-    const [quality, setQuality] = useState<PremiumQuality>('auto');
     const [PremiumBackground3D, setPremiumBackground3D] =
         useState<PremiumBackgroundComponent | null>(null);
+
+    const quality: PremiumQuality = 'auto';
 
     const handleRuntimeFailure = useCallback(() => {
         setHasError(true);
@@ -53,30 +37,9 @@ export function SafePremiumBackground() {
         setProgress(100);
     }, []);
 
-    const retryLoading = useCallback(() => {
-        setRetryNonce((prev) => prev + 1);
-        setHasError(false);
-        setIsReady(false);
-        setProgress(5);
-        setPremiumBackground3D(null);
-    }, []);
-
     useEffect(() => {
         setIsMounted(true);
-        setIsOnline(typeof navigator !== 'undefined' ? navigator.onLine : true);
         setIsWebGLSupported(detectWebGLSupport());
-        setQuality(readStoredQuality());
-
-        const onOnline = () => setIsOnline(true);
-        const onOffline = () => setIsOnline(false);
-
-        window.addEventListener('online', onOnline);
-        window.addEventListener('offline', onOffline);
-
-        return () => {
-            window.removeEventListener('online', onOnline);
-            window.removeEventListener('offline', onOffline);
-        };
     }, []);
 
     useEffect(() => {
@@ -149,16 +112,9 @@ export function SafePremiumBackground() {
                 window.clearTimeout(timeoutId);
             }
         };
-    }, [isMounted, isWebGLSupported, retryNonce, handleRuntimeFailure]);
+    }, [isMounted, isWebGLSupported, handleRuntimeFailure]);
 
     const showFallback = !isMounted || hasError || !isWebGLSupported || !PremiumBackground3D;
-
-    const setAndPersistQuality = useCallback((nextQuality: PremiumQuality) => {
-        setQuality(nextQuality);
-        if (typeof window !== 'undefined') {
-            window.localStorage.setItem(QUALITY_STORAGE_KEY, nextQuality);
-        }
-    }, []);
 
     const loadingOverlay = useMemo(() => {
         if (isReady || showFallback) return null;
@@ -200,7 +156,6 @@ export function SafePremiumBackground() {
                     onError={handleRuntimeFailure}
                 >
                     <PremiumBackground3D
-                        key={`${retryNonce}-${quality}`}
                         quality={quality}
                         onProgress={handleProgress}
                         onReady={handleReady}
@@ -210,57 +165,6 @@ export function SafePremiumBackground() {
             )}
 
             {loadingOverlay}
-
-            <div className="fixed bottom-4 left-4 z-[5] flex items-center gap-2 pointer-events-auto">
-                <div
-                    className="rounded-xl border p-1.5 flex items-center gap-1"
-                    style={{
-                        background: 'rgba(var(--card-rgb), 0.6)',
-                        borderColor: 'rgba(var(--border-rgb), 0.32)',
-                        backdropFilter: 'blur(8px)',
-                    }}
-                >
-                    {QUALITY_OPTIONS.map((option) => (
-                        <button
-                            key={option.id}
-                            type="button"
-                            onClick={() => setAndPersistQuality(option.id)}
-                            aria-label={`quality-${option.id}`}
-                            className="h-7 min-w-7 px-2 rounded-md text-xs font-medium transition-colors"
-                            style={
-                                quality === option.id
-                                    ? {
-                                          background: 'rgba(var(--foreground-rgb), 0.85)',
-                                          color: 'rgba(var(--background-rgb), 1)',
-                                      }
-                                    : {
-                                          background: 'rgba(var(--background-rgb), 0.25)',
-                                          color: 'rgba(var(--foreground-rgb), 0.9)',
-                                      }
-                            }
-                        >
-                            {option.label}
-                        </button>
-                    ))}
-                </div>
-
-                <button
-                    type="button"
-                    onClick={retryLoading}
-                    aria-label="retry-premium-background"
-                    className="h-9 px-3 rounded-xl border text-xs font-semibold"
-                    style={{
-                        background: 'rgba(var(--card-rgb), 0.6)',
-                        borderColor: 'rgba(var(--border-rgb), 0.35)',
-                        color: 'rgba(var(--foreground-rgb), 0.95)',
-                        backdropFilter: 'blur(8px)',
-                        opacity: !isOnline ? 0.6 : 1,
-                    }}
-                    disabled={!isOnline}
-                >
-                    ↻
-                </button>
-            </div>
         </>
     );
 }

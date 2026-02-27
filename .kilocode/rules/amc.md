@@ -13,11 +13,12 @@ Never introduce new frameworks or architectural rewrites.
 This is a production luxury medical platform.
 
 Every change must be:
-• secure
-• fast
-• minimal
-• maintainable
-• backwards compatible
+
+- secure
+- fast
+- minimal
+- maintainable
+- backwards compatible
 
 Do not prototype or hack.
 
@@ -26,29 +27,35 @@ Do not prototype or hack.
 # STACK (DO NOT CHANGE)
 
 Frontend:
-• Next.js 15 App Router
-• TypeScript (strict)
-• TailwindCSS
+
+- Next.js 15 App Router
+- TypeScript (strict)
+- TailwindCSS
 
 Runtime:
-• React 19.x
+
+- React 19.x
 
 State:
-• @tanstack/react-query
-• zustand
-• Context
+
+- @tanstack/react-query
+- zustand
+- Context
 
 3D:
-• three + @react-three/fiber + drei
+
+- three + @react-three/fiber + drei
 
 Backend:
-• Next route handlers (App Router)
-• `src/server` controllers/services/repositories for domain logic
+
+- Next route handlers (App Router)
+- `src/server` controllers/services/repositories for domain logic
 
 Database:
-• PostgreSQL via Neon + pg + Drizzle
-• Prefer existing data access patterns (`src/db/drizzle.ts`, `src/db/schema.ts`)
-• Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
+
+- PostgreSQL via Neon + pg + Drizzle
+- Prefer existing data access patterns (`src/db/drizzle.ts`, `src/db/schema.ts`)
+- Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
 
 ❌ NEVER use Prisma
 ❌ NEVER add a second ORM
@@ -59,17 +66,19 @@ Database:
 # ARCHITECTURE RULES
 
 ALWAYS:
-• Use src/app (App Router)
-• Prefer Server Components by default
-• Use Client Components only when necessary
-• Keep components small and reusable
-• Follow existing patterns
+
+- Use src/app (App Router)
+- Prefer Server Components by default
+- Use Client Components only when necessary
+- Keep components small and reusable
+- Follow existing patterns
 
 NEVER:
-• add pages router
-• add new backend framework
-• reintroduce Vite code
-• duplicate business logic across server/client
+
+- add pages router
+- add new backend framework
+- reintroduce Vite code
+- duplicate business logic across server/client
 
 Legacy:
 src/pages and legacy/ are deprecated → do not modify/expand
@@ -82,15 +91,17 @@ Single source of truth:
 `src/db/schema.ts` + `drizzle.config.ts` + existing SQL migration scripts
 
 ALWAYS:
-• write idempotent SQL
-• guarded ALTERs
-• backward compatible migrations
+
+- write idempotent SQL
+- guarded ALTERs
+- backward compatible migrations
 
 NEVER:
-• Prisma
-• schema.prisma
-• introducing additional ORM layers
-• breaking schema changes without guards
+
+- Prisma
+- schema.prisma
+- introducing additional ORM layers
+- breaking schema changes without guards
 
 ---
 
@@ -103,10 +114,11 @@ Express:
 server/routes + controllers only when raw SQL required
 
 ALWAYS:
-• use lib/withErrorHandling.ts
-• use lib/logger.ts
-• propagate x-request-id
-• structured JSON logs
+
+- use lib/withErrorHandling.ts
+- use lib/logger.ts
+- propagate x-request-id
+- structured JSON logs
 
 Return:
 { success, data?, error? }
@@ -118,19 +130,21 @@ Return:
 Assume hostile input.
 
 ALWAYS:
-• validate inputs
-• sanitize outputs
-• redact PII in logs
-• preserve security headers
-• enforce least privilege
-• protect cookies
-• avoid leaking secrets
-• follow GDPR/PII rules
+
+- validate inputs
+- sanitize outputs
+- redact PII in logs
+- preserve security headers
+- enforce least privilege
+- protect cookies
+- avoid leaking secrets
+- follow GDPR/PII rules
 
 NEVER:
-• log sensitive data
-• expose stack traces
-• weaken middleware
+
+- log sensitive data
+- expose stack traces
+- weaken middleware
 
 Files:
 middleware.ts
@@ -144,19 +158,22 @@ Must remain intact.
 # PERFORMANCE RULES
 
 Target:
-• Lighthouse ≥ 90
-• load < 2s
+
+- Lighthouse ≥ 90
+- load < 2s
 
 ALWAYS:
-• prefer SSR/Server Components
-• minimize client JS
-• lazy load heavy components
-• optimize images/fonts
-• avoid heavy deps
-• use caching
+
+- prefer SSR/Server Components
+- minimize client JS
+- lazy load heavy components
+- optimize images/fonts
+- avoid heavy deps
+- use caching
 
 NEVER:
-• ship large client bundles unnecessarily
+
+- ship large client bundles unnecessarily
 
 ---
 
@@ -169,12 +186,14 @@ Locales ONLY:
 pl, en, de
 
 ALWAYS:
-• follow src/app/i18n/request.ts
-• follow src/app/i18n/routing.ts
-• keep translations consistent
+
+- follow src/app/i18n/request.ts
+- follow src/app/i18n/routing.ts
+- keep translations consistent
 
 NEVER:
-• hardcode strings
+
+- hardcode strings
 
 ---
 
@@ -184,12 +203,26 @@ Source:
 src/data/themePresets.ts
 
 ALWAYS:
-• Safari-safe rgba(var(--token-rgb), alpha)
-• bump THEME_STORAGE_VERSION when schema changes
 
-## Design Patterns
+- Safari-safe rgba(var(--token-rgb), alpha)
+- bump THEME_STORAGE_VERSION when schema changes
 
-### Transparent Header Design
+---
+
+# DESIGN SYSTEM (GLASSMORPHISM)
+
+The platform uses a comprehensive glassmorphism design system. All UI changes should follow these patterns.
+
+## Color Palette
+
+| Token                  | Hex     | Usage                       |
+| ---------------------- | ------- | --------------------------- |
+| `--beige-richest-hex`  | #cea277 | Gold accent, highlights     |
+| `--beige-cashmere-hex` | #f0e8ef | Light backgrounds           |
+| `--beige-iris-hex`     | #ede8f5 | Secondary backgrounds       |
+| `--dark-plum`          | #2d202c | Base text, dark backgrounds |
+
+## Transparent Header Design
 
 The platform uses a transparent header approach that adapts based on scroll state:
 
@@ -198,23 +231,48 @@ The platform uses a transparent header approach that adapts based on scroll stat
 - Navigation items use: `rounded-full bg-transparent px-6 py-3 text-sm font-medium tracking-widest uppercase`
 - Buttons use: `rounded-full bg-transparent px-8 py-4 border border-primary/20`
 
-### GlassPanel Enhancements
+Components: `LandingHeader` (transparent, scroll-aware), `MedicalHeader` (silk layer effects)
+
+## GlassPanel Multi-Layer Glassmorphism
 
 GlassPanel component uses multi-layer glassmorphism:
 
-- Layer 4: Gradient border frame using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`
-- Layer 5: Inner glass with `bg-gradient-to-br from-white/45 via-white/30 to-white/40`
-- Radial highlights: `ellipse at 30% 0%` and `ellipse at 70% 100%`
+- **Layer 0**: Ambient glow behind card (`blur-2xl`)
+- **Layer 1**: Purple/gold glow effect
+- **Layer 2**: Gradient border frame using `linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.15) 50%, rgba(206, 162, 119, 0.35) 100%)`
+- **Layer 3**: Main glass panel with backdrop blur
+- **Layer 4**: Inner glass with `bg-gradient-to-br from-white/45 via-white/30 to-white/40`
+- **Layer 5**: Radial highlights (`ellipse at 30% 0%` and `ellipse at 70% 100%`)
 - Optional texture overlay with SVG noise filter
+
+## Animations
+
+- **Scroll-triggered animations**: Components animate into view with refined timing using Framer Motion
+- **Wave pattern animation**: Staggered entrance animation based on row/column position
+- **Reduced motion support**: Use CSS `prefers-reduced-motion` and Framer Motion's `useReducedMotion`
+
+## Components Following Glassmorphism
+
+| Component        | File                                   | Key Features                                           |
+| ---------------- | -------------------------------------- | ------------------------------------------------------ |
+| StaffCarousel    | `src/components/StaffCarousel.tsx`     | Premium glass cards, wave animations, hover effects    |
+| GlassPanel       | `src/components/shared/GlassPanel.tsx` | Gradient borders, radial highlights, scroll animations |
+| HeroSection      | `src/components/Hero.tsx`              | Premium logo section, animated gradient                |
+| Partners         | `src/components/Partners.tsx`          | Glassmorphism section design                           |
+| Testimonials     | `src/components/Testimonials.tsx`      | Navigation, enhanced card styling                      |
+| News             | `src/components/News.tsx`              | Premium glassmorphism design                           |
+| FeaturedGallery  | `src/components/FeaturedGallery.tsx`   | Glassmorphism visual effects                           |
+| Services         | `src/components/Services.tsx`          | Glassmorphism with scroll animations                   |
+| ConsultationPage | `src/components/ConsultationPage.tsx`  | Premium glassmorphism effects                          |
 
 ---
 
 # FILE CONVENTIONS
 
-Components → PascalCase  
-Hooks → use\*  
-API routes → src/app/api/\*\*/route.ts  
-Express → server/routes + controllers  
+Components → PascalCase
+Hooks → use\*
+API routes → src/app/api/\*\*/route.ts
+Express → server/routes + controllers
 Providers → src/app/providers/index.tsx
 
 Follow existing structure exactly.
@@ -238,9 +296,9 @@ Scope lint/tests to changed files first.
 # CHANGE STRATEGY
 
 Prefer:
-small edits > rewrites  
-existing patterns > new abstractions  
-server components > client  
+small edits > rewrites
+existing patterns > new abstractions
+server components > client
 existing SQL/Drizzle patterns > introducing new ORM
 
 If unsure:
@@ -266,11 +324,11 @@ src/db/schema.ts
 
 When generating code:
 
-• match existing style
-• be minimal
-• be production-ready
-• avoid comments unless helpful
-• no console.logs
-• no TODOs
+- match existing style
+- be minimal
+- be production-ready
+- avoid comments unless helpful
+- no console.logs
+- no TODOs
 
 Act like a principal engineer, not a prototype generator.

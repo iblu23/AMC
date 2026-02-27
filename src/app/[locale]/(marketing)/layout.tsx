@@ -1,20 +1,12 @@
-import { getTranslations } from 'next-intl/server';
 import LandingHeader from '@/components/LandingHeader';
 import { SafePremiumBackground } from '@/components/SafePremiumBackground';
 import MarketingShell from './_shell';
 
 export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
-    const t = await getTranslations('a11y');
     const currentYear = new Date().getFullYear();
 
     return (
         <div className="min-h-screen bg-transparent text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300 relative">
-            <a
-                href="#main-content"
-                className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-6 focus:py-3 focus:bg-primary focus:text-white focus:rounded-full focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-            >
-                {t('skipToMain')}
-            </a>
             <SafePremiumBackground />
             <LandingHeader />
             <main id="main-content" tabIndex={-1} className="relative z-10">
