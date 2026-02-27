@@ -655,7 +655,6 @@ export default function NewsCreatePage() {
                     message: `Wygeneruj kompletny artykuł medyczny na podstawie tytułu/tematu: ${promptTopic}`,
                     conversationHistory: newHistory,
                     mode: 'news_draft',
-                    provider: 'gemini',
                 }),
             });
             const data = await res.json();

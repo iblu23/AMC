@@ -238,6 +238,44 @@ function calculateRetentionByPeriod(
     };
 }
 
+function buildEmptyAnalyticsPayload(startDate: string, endDate: string) {
+    return {
+        dateRange: {
+            startDate,
+            endDate,
+        },
+        overview: {
+            totalVisitors: 0,
+            pageViews: 0,
+            averageSessionDurationSeconds: 0,
+            bounceRate: 0,
+        },
+        trends: [],
+        retention: {
+            daily: { rows: [], averageChurnRate: 0 },
+            weekly: { rows: [], averageChurnRate: 0 },
+            monthly: { rows: [], averageChurnRate: 0 },
+            churn: { daily: 0, weekly: 0, monthly: 0 },
+        },
+        browserDevice: {
+            browsers: [],
+            operatingSystems: [],
+            devices: [],
+            screenResolutions: [],
+        },
+        trafficSources: [],
+        realtime: {
+            activeUsers: 0,
+            activePages: [],
+        },
+        geography: {
+            countries: [],
+            cities: [],
+            heatMap: [],
+        },
+    };
+}
+
 export async function GET(request: NextRequest) {
     const jwtSecret = getJwtSecret();
     if (!jwtSecret) return error('Server configuration error: JWT_SECRET not set', 500);
@@ -613,44 +651,13 @@ export async function GET(request: NextRequest) {
     } catch (e) {
         const pgError = e as { code?: string };
 
+        const fallbackEndDate = formatIsoDate(new Date());
+        const fallbackStartDate = formatIsoDate(addDays(new Date(), -29));
+
         if (pgError.code === '42P01' || pgError.code === '42703') {
             return Response.json({
                 success: true,
-                data: {
-                    dateRange: {
-                        startDate: formatIsoDate(addDays(new Date(), -29)),
-                        endDate: formatIsoDate(new Date()),
-                    },
-                    overview: {
-                        totalVisitors: 0,
-                        pageViews: 0,
-                        averageSessionDurationSeconds: 0,
-                        bounceRate: 0,
-                    },
-                    trends: [],
-                    retention: {
-                        daily: { rows: [], averageChurnRate: 0 },
-                        weekly: { rows: [], averageChurnRate: 0 },
-                        monthly: { rows: [], averageChurnRate: 0 },
-                        churn: { daily: 0, weekly: 0, monthly: 0 },
-                    },
-                    browserDevice: {
-                        browsers: [],
-                        operatingSystems: [],
-                        devices: [],
-                        screenResolutions: [],
-                    },
-                    trafficSources: [],
-                    realtime: {
-                        activeUsers: 0,
-                        activePages: [],
-                    },
-                    geography: {
-                        countries: [],
-                        cities: [],
-                        heatMap: [],
-                    },
-                },
+                data: buildEmptyAnalyticsPayload(fallbackStartDate, fallbackEndDate),
             });
         }
 
@@ -658,7 +665,11 @@ export async function GET(request: NextRequest) {
             route: '/api/dashboard/analytics',
             error: e,
         });
-        return error('Failed to fetch dashboard analytics', 500);
+
+        return Response.json({
+            success: true,
+            data: buildEmptyAnalyticsPayload(fallbackStartDate, fallbackEndDate),
+        });
     }
 }
 

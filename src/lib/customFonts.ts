@@ -8,12 +8,7 @@
  */
 
 export const CUSTOM_UPLOADED_FONTS: Record<string, string> = {
-    'Paris Signature': '/fonts/paris-signature.woff2',
-    'Bright Charm': '/fonts/bright-charm.woff2',
-    'Aurora Moonlight': '/fonts/aurora-moonlight.woff2',
-    Glamor: '/fonts/glamor.woff2',
-    Beverly: '/fonts/beverly.woff2',
-    'Antic Didone': '/fonts/antic-didone.woff2',
+    // Add mappings only when files physically exist in public/fonts
 };
 
 type CustomFontsWindow = Window & {
