@@ -5,6 +5,8 @@ import {
     calculateTypeScale,
     isBundledDefaultFontSet,
     resolveConfiguredFontStack,
+    FONT_SETTINGS_REFRESH_EVENT,
+    FONT_SETTINGS_REFRESH_STORAGE_KEY,
 } from '../config/fonts';
 import { loadCustomFontByName, isCustomFontAvailable } from '../lib/customFonts';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
@@ -128,24 +130,61 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
 
     // Fetch custom settings from backend
     useEffect(() => {
+        let cancelled = false;
+
         const load = async () => {
             try {
                 const json = await fetchWithRetry(async () => {
-                    const res = await fetch(`${API_BASE_URL}/settings/fonts`);
+                    const res = await fetch(`${API_BASE_URL}/settings/fonts`, {
+                        cache: 'no-store',
+                    });
                     if (!res.ok) throw new Error(`HTTP ${res.status}`);
                     return res.json();
                 });
+
+                if (cancelled) {
+                    return;
+                }
+
                 if (json.success && json.data) {
                     setConfig(json.data);
+                } else {
+                    setConfig(DEFAULT_FONT_CONFIG);
                 }
+
+                setError(null);
             } catch {
-                console.warn('Font settings fetch failed, using defaults');
-                setError('Failed to load font settings');
+                if (!cancelled) {
+                    console.warn('Font settings fetch failed, using defaults');
+                    setError('Failed to load font settings');
+                }
             } finally {
-                setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
-        load();
+
+        const handleRefresh = () => {
+            setLoading(true);
+            void load();
+        };
+
+        const handleStorage = (event: StorageEvent) => {
+            if (event.key === FONT_SETTINGS_REFRESH_STORAGE_KEY) {
+                handleRefresh();
+            }
+        };
+
+        void load();
+        window.addEventListener(FONT_SETTINGS_REFRESH_EVENT, handleRefresh);
+        window.addEventListener('storage', handleStorage);
+
+        return () => {
+            cancelled = true;
+            window.removeEventListener(FONT_SETTINGS_REFRESH_EVENT, handleRefresh);
+            window.removeEventListener('storage', handleStorage);
+        };
     }, []);
 
     return (

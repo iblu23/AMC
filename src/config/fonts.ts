@@ -18,6 +18,9 @@ export interface FontConfig {
 
 export type FontSlot = 'heading' | 'body' | 'accent';
 
+export const FONT_SETTINGS_REFRESH_EVENT = 'amc:font-settings-updated';
+export const FONT_SETTINGS_REFRESH_STORAGE_KEY = 'amc-font-settings-updated-at';
+
 export const DEFAULT_FONT_FAMILIES = {
     heading: 'Playfair Display',
     body: 'Lato',

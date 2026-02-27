@@ -68,13 +68,16 @@ export async function createNews(input: {
     excerpt: string | null;
     content: string;
     imageUrl: string | null;
+    imageAlt: string | null;
     authorId: number | null;
     isPublished: boolean;
     publishedAt: string | null;
+    seoMetadata: Record<string, unknown> | null;
+    headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
     const { rows } = await query(
-        `INSERT INTO news (title, slug, excerpt, content, image_url, author_id, is_published, published_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        `INSERT INTO news (title, slug, excerpt, content, image_url, image_alt, author_id, is_published, published_at, seo_metadata, headings)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          RETURNING *`,
         [
             input.title,
@@ -82,9 +85,12 @@ export async function createNews(input: {
             input.excerpt,
             input.content,
             input.imageUrl,
+            input.imageAlt,
             input.authorId,
             input.isPublished ? 1 : 0,
             input.publishedAt,
+            input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
+            input.headings ? JSON.stringify(input.headings) : null,
         ]
     );
 
@@ -97,9 +103,12 @@ export async function updateNews(input: {
     excerpt: string | null;
     content: string;
     imageUrl: string | null;
+    imageAlt: string | null;
     authorId: number | null;
     isPublished: boolean;
     publishedAt: string | null;
+    seoMetadata: Record<string, unknown> | null;
+    headings: Array<{ id: string; level: number; text: string }> | null;
 }) {
     await query(
         `UPDATE news
@@ -107,19 +116,25 @@ export async function updateNews(input: {
              excerpt = $2,
              content = $3,
              image_url = $4,
-             author_id = $5,
-             is_published = $6,
-             published_at = $7,
+             image_alt = $5,
+             author_id = $6,
+             is_published = $7,
+             published_at = $8,
+             seo_metadata = $9,
+             headings = $10,
              updated_at = CURRENT_TIMESTAMP
-         WHERE id = $8`,
+         WHERE id = $11`,
         [
             input.title,
             input.excerpt,
             input.content,
             input.imageUrl,
+            input.imageAlt,
             input.authorId,
             input.isPublished ? 1 : 0,
             input.publishedAt,
+            input.seoMetadata ? JSON.stringify(input.seoMetadata) : null,
+            input.headings ? JSON.stringify(input.headings) : null,
             input.id,
         ]
     );

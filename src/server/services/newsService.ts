@@ -134,6 +134,9 @@ export async function createNewsInService(input: {
     author_id?: number | null;
     is_published?: unknown;
     image_url?: string | null;
+    image_alt?: string | null;
+    seo?: Record<string, unknown> | null;
+    headings?: Array<{ id: string; level: number; text: string }> | null;
 }) {
     let slug = generateSlug(input.title);
     const existingSlug = await findNewsBySlug(slug);
@@ -150,9 +153,12 @@ export async function createNewsInService(input: {
         excerpt: input.excerpt ?? null,
         content: input.content,
         imageUrl: input.image_url ?? null,
+        imageAlt: input.image_alt ?? null,
         authorId: input.author_id ?? null,
         isPublished,
         publishedAt,
+        seoMetadata: (input.seo as Record<string, unknown>) ?? null,
+        headings: input.headings ?? null,
     });
 }
 
@@ -165,6 +171,9 @@ export async function updateNewsInService(
         author_id?: number | null;
         is_published?: unknown;
         image_url?: string | null;
+        image_alt?: string | null;
+        seo?: Record<string, unknown> | null;
+        headings?: Array<{ id: string; level: number; text: string }> | null;
     }
 ) {
     const existing = (await listNewsBySlugOrId(slug, parseRouteId(slug))) as
@@ -201,12 +210,22 @@ export async function updateNewsInService(
             input.image_url !== undefined
                 ? input.image_url
                 : ((existing.image_url as string | null | undefined) ?? null),
+        imageAlt:
+            input.image_alt !== undefined
+                ? input.image_alt
+                : ((existing.image_alt as string | null | undefined) ?? null),
         authorId:
             input.author_id !== undefined
                 ? input.author_id
                 : ((existing.author_id as number | null | undefined) ?? null),
         isPublished,
         publishedAt,
+        seoMetadata: input.seo !== undefined
+            ? (input.seo as Record<string, unknown>)
+            : ((existing.seo_metadata as Record<string, unknown> | null) ?? null),
+        headings: input.headings !== undefined
+            ? input.headings
+            : ((existing.headings as Array<{ id: string; level: number; text: string }> | null) ?? null),
     });
 
     return listNewsBySlugOrId(String(existing.id), existing.id);

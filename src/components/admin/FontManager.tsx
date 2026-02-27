@@ -20,6 +20,8 @@ import {
     calculateTypeScale,
     isBundledDefaultFontSet,
     resolveConfiguredFontStack,
+    FONT_SETTINGS_REFRESH_EVENT,
+    FONT_SETTINGS_REFRESH_STORAGE_KEY,
 } from '../../config/fonts';
 import { isCustomFontAvailable, loadCustomFontByName } from '../../lib/customFonts';
 
@@ -133,6 +135,18 @@ export default function FontManager() {
     );
 
     const hasChanges = JSON.stringify(config) !== JSON.stringify(savedConfig);
+
+    const notifyFontSettingsUpdated = () => {
+        if (typeof window === 'undefined') {
+            return;
+        }
+
+        const updatedAt = String(Date.now());
+        localStorage.setItem(FONT_SETTINGS_REFRESH_STORAGE_KEY, updatedAt);
+        window.dispatchEvent(
+            new CustomEvent(FONT_SETTINGS_REFRESH_EVENT, { detail: { updatedAt } })
+        );
+    };
 
     const loadFontSettings = useCallback(async () => {
         try {
@@ -255,6 +269,7 @@ export default function FontManager() {
                 setSavedConfig(response.data);
                 setConfig(response.data);
             }
+            notifyFontSettingsUpdated();
             setStatus({ type: 'success', message: 'Ustawienia czcionek zapisane pomyślnie' });
             setTimeout(() => setStatus(null), 3000);
         } catch (error) {
@@ -277,6 +292,7 @@ export default function FontManager() {
                 setConfig(response.data);
                 setSavedConfig(response.data);
             }
+            notifyFontSettingsUpdated();
             setStatus({
                 type: 'success',
                 message: 'Ustawienia czcionek przywrócone do domyślnych',

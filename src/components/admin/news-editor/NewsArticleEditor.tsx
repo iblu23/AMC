@@ -1,0 +1,992 @@
+'use client';
+
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import {
+    Save,
+    Rocket,
+    Loader2,
+    Sparkles,
+    ChevronDown,
+    ChevronUp,
+    AlertCircle,
+    CheckCircle,
+    ArrowLeft,
+} from 'lucide-react';
+import { newsPostFormSchema, type NewsPostFormValues } from '@/domains/news/validation';
+import { DEFAULT_SEO, type HeadingItem } from '@/domains/news/types';
+import {
+    generateSlug,
+    calculateSeoScore,
+    calculateFleschKincaid,
+    getReadabilityLabel,
+    getReadabilityColor,
+    calculateKeywordDensity,
+    countWords,
+    suggestKeywordVariations,
+    generateSeoSuggestions,
+} from '@/domains/news/seo-utils';
+import SerpPreview from '@/components/admin/news-editor/SerpPreview';
+import SocialPreview from '@/components/admin/news-editor/SocialPreview';
+import SeoScorePanel from '@/components/admin/news-editor/SeoScorePanel';
+import RichTextEditor from '@/components/admin/news-editor/RichTextEditor';
+import HeadingPlanner from '@/components/admin/news-editor/HeadingPlanner';
+import ImageOptimizer from '@/components/admin/news-editor/ImageOptimizer';
+
+interface NewsArticleEditorProps {
+    articleId?: string;
+}
+
+interface ApiNewsResponse {
+    id: number;
+    title: string;
+    slug: string;
+    excerpt?: string;
+    content: string;
+    image_url?: string;
+    image_alt?: string;
+    author_id?: number;
+    author_name?: string;
+    is_published: boolean | number;
+    published_at?: string;
+    created_at: string;
+    updated_at: string;
+    seo?: {
+        seoTitle?: string;
+        metaDescription?: string;
+        focusKeyword?: string;
+        ogTitle?: string;
+        ogDescription?: string;
+        ogImageUrl?: string;
+        schemaType?: 'NewsArticle' | 'Article';
+        twitterTitle?: string;
+        twitterDescription?: string;
+    };
+    seo_metadata?: {
+        seoTitle?: string;
+        metaDescription?: string;
+        focusKeyword?: string;
+        ogTitle?: string;
+        ogDescription?: string;
+        ogImageUrl?: string;
+        schemaType?: 'NewsArticle' | 'Article';
+        twitterTitle?: string;
+        twitterDescription?: string;
+    };
+    headings?: HeadingItem[];
+}
+
+type EditorSection = 'seo' | 'content' | 'social' | 'headings' | 'image';
+
+async function fetchArticle(id: string): Promise<ApiNewsResponse> {
+    const res = await fetch(`/api/news/${id}`, {
+        headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) {
+        throw new Error(`Failed to fetch article: ${res.status}`);
+    }
+    const json = await res.json();
+    return json.data ?? json;
+}
+
+async function saveArticle(
+    payload: {
+        id?: number;
+        title: string;
+        slug: string;
+        excerpt: string;
+        content: string;
+        image_url?: string;
+        image_alt?: string;
+        is_published: boolean;
+        author_id?: number;
+        seo: NewsPostFormValues['seo'];
+        headings: HeadingItem[];
+    },
+    existingSlug?: string
+): Promise<ApiNewsResponse> {
+    const url = existingSlug ? `/api/news/${existingSlug}` : '/api/news';
+    const method = existingSlug ? 'PUT' : 'POST';
+
+    const body = {
+        title: payload.title,
+        excerpt: payload.excerpt || null,
+        content: payload.content,
+        image_url: payload.image_url || null,
+        is_published: payload.is_published,
+        author_id: payload.author_id ?? null,
+        seo: payload.seo,
+        headings: payload.headings,
+        image_alt: payload.image_alt,
+    };
+
+    const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+    });
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: 'Save failed' }));
+        throw new Error(err.error || 'Failed to save article');
+    }
+
+    const json = await res.json();
+    return json.data ?? json;
+}
+
+function mapApiToForm(data: ApiNewsResponse): NewsPostFormValues {
+    const seo = data.seo ?? data.seo_metadata;
+    return {
+        title: data.title,
+        slug: data.slug,
+        excerpt: data.excerpt ?? '',
+        content: data.content,
+        imageUrl: data.image_url ?? '',
+        imageAlt: data.image_alt ?? '',
+        isPublished: Boolean(data.is_published),
+        authorId: data.author_id,
+        seo: {
+            seoTitle: seo?.seoTitle ?? '',
+            metaDescription: seo?.metaDescription ?? '',
+            focusKeyword: seo?.focusKeyword ?? '',
+            ogTitle: seo?.ogTitle ?? '',
+            ogDescription: seo?.ogDescription ?? '',
+            ogImageUrl: seo?.ogImageUrl ?? '',
+            schemaType: seo?.schemaType ?? 'NewsArticle',
+            twitterTitle: seo?.twitterTitle ?? '',
+            twitterDescription: seo?.twitterDescription ?? '',
+        },
+        headings: data.headings ?? [],
+    };
+}
+
+export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps) {
+    const queryClient = useQueryClient();
+    const isEditMode = Boolean(articleId && articleId !== 'new');
+
+    const [expandedSections, setExpandedSections] = useState<Record<EditorSection, boolean>>({
+        seo: true,
+        content: true,
+        social: false,
+        headings: false,
+        image: true,
+    });
+    const [slugEdited, setSlugEdited] = useState(false);
+    const [saveMessage, setSaveMessage] = useState<{
+        type: 'success' | 'error';
+        text: string;
+    } | null>(null);
+    const [optimizing, setOptimizing] = useState(false);
+
+    const {
+        data: existingArticle,
+        isLoading: loadingArticle,
+        error: loadError,
+    } = useQuery({
+        queryKey: ['news-article', articleId],
+        queryFn: () => fetchArticle(articleId!),
+        enabled: isEditMode,
+        staleTime: 30_000,
+    });
+
+    const {
+        control,
+        register,
+        handleSubmit,
+        watch,
+        setValue,
+        reset,
+        formState: { errors, isDirty },
+    } = useForm<NewsPostFormValues>({
+        // standardSchemaResolver bridges Zod v4 Standard Schema to react-hook-form
+        resolver: standardSchemaResolver(newsPostFormSchema) as never,
+        defaultValues: {
+            title: '',
+            slug: '',
+            excerpt: '',
+            content: '',
+            imageUrl: '',
+            imageAlt: '',
+            isPublished: false,
+            seo: { ...DEFAULT_SEO },
+            headings: [],
+        },
+    });
+
+    useEffect(() => {
+        if (existingArticle) {
+            reset(mapApiToForm(existingArticle));
+            setSlugEdited(true);
+        }
+    }, [existingArticle, reset]);
+
+    const watchAll = watch();
+    const title = watch('title');
+    const slug = watch('slug');
+    const content = watch('content');
+    const focusKeyword = watch('seo.focusKeyword');
+    const seoTitle = watch('seo.seoTitle');
+    const metaDescription = watch('seo.metaDescription');
+
+    useEffect(() => {
+        if (title && !slugEdited) {
+            setValue('slug', generateSlug(title), { shouldValidate: true });
+        }
+    }, [title, slugEdited, setValue]);
+
+    useEffect(() => {
+        if (title && !seoTitle) {
+            setValue('seo.seoTitle', title.slice(0, 60));
+        }
+    }, [title, seoTitle, setValue]);
+
+    const seoScore = useMemo(() => calculateSeoScore(watchAll), [watchAll]);
+    const readability = useMemo(() => calculateFleschKincaid(content), [content]);
+    const wordCount = useMemo(() => countWords(content), [content]);
+    const keywordDensity = useMemo(
+        () => calculateKeywordDensity(content, focusKeyword),
+        [content, focusKeyword]
+    );
+    const keywordVariations = useMemo(
+        () => suggestKeywordVariations(focusKeyword),
+        [focusKeyword]
+    );
+
+    const mutation = useMutation({
+        mutationFn: (data: NewsPostFormValues) =>
+            saveArticle(
+                {
+                    id: existingArticle?.id,
+                    title: data.title,
+                    slug: data.slug,
+                    excerpt: data.excerpt,
+                    content: data.content,
+                    image_url: data.imageUrl || undefined,
+                    image_alt: data.imageAlt || undefined,
+                    is_published: data.isPublished,
+                    author_id: data.authorId,
+                    seo: data.seo,
+                    headings: data.headings,
+                },
+                isEditMode ? existingArticle?.slug ?? articleId : undefined
+            ),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['news-article'] });
+            setSaveMessage({ type: 'success', text: 'Article saved successfully' });
+            setTimeout(() => setSaveMessage(null), 4000);
+        },
+        onError: (error: Error) => {
+            setSaveMessage({ type: 'error', text: error.message });
+        },
+    });
+
+    const onSubmit = handleSubmit((data) => mutation.mutate(data as NewsPostFormValues));
+
+    const handleOptimizeSeo = useCallback(async () => {
+        setOptimizing(true);
+        try {
+            const suggestions = generateSeoSuggestions(watchAll);
+            const currentTitle = watchAll.title;
+
+            if (!watchAll.seo.seoTitle && currentTitle) {
+                setValue('seo.seoTitle', currentTitle.slice(0, 60));
+            }
+            if (!watchAll.seo.ogTitle && currentTitle) {
+                setValue('seo.ogTitle', currentTitle.slice(0, 95));
+            }
+            if (!watchAll.seo.twitterTitle && currentTitle) {
+                setValue('seo.twitterTitle', currentTitle.slice(0, 70));
+            }
+            if (!watchAll.excerpt && watchAll.seo.metaDescription) {
+                setValue('excerpt', watchAll.seo.metaDescription);
+            }
+            if (!watchAll.seo.ogDescription && watchAll.seo.metaDescription) {
+                setValue('seo.ogDescription', watchAll.seo.metaDescription);
+            }
+            if (!watchAll.seo.twitterDescription && watchAll.seo.metaDescription) {
+                setValue('seo.twitterDescription', watchAll.seo.metaDescription);
+            }
+            if (!watchAll.seo.ogImageUrl && watchAll.imageUrl) {
+                setValue('seo.ogImageUrl', watchAll.imageUrl);
+            }
+
+            if (suggestions.length > 0) {
+                setSaveMessage({
+                    type: 'success',
+                    text: `Applied auto-fixes. Remaining: ${suggestions.slice(0, 3).join('; ')}`,
+                });
+                setTimeout(() => setSaveMessage(null), 6000);
+            } else {
+                setSaveMessage({ type: 'success', text: 'SEO is already well optimized!' });
+                setTimeout(() => setSaveMessage(null), 3000);
+            }
+        } finally {
+            setOptimizing(false);
+        }
+    }, [watchAll, setValue]);
+
+    const toggleSection = (section: EditorSection) => {
+        setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
+    };
+
+    if (loadingArticle) {
+        return (
+            <div className="flex min-h-[60vh] items-center justify-center">
+                <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            </div>
+        );
+    }
+
+    if (loadError) {
+        return (
+            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4">
+                <AlertCircle className="h-12 w-12 text-red-500" />
+                <p className="text-lg text-red-600 dark:text-red-400">
+                    Failed to load article: {(loadError as Error).message}
+                </p>
+                <Link
+                    href="/admin"
+                    className="text-sm text-blue-600 underline hover:text-blue-800 dark:text-blue-400"
+                >
+                    Return to Admin
+                </Link>
+            </div>
+        );
+    }
+
+    return (
+        <form onSubmit={onSubmit} className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+            {/* Header */}
+            <div className="mb-6 flex flex-col gap-4 border-b border-gray-200 pb-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3">
+                    <Link
+                        href="/admin"
+                        className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
+                        aria-label="Back to admin"
+                    >
+                        <ArrowLeft size={20} />
+                    </Link>
+                    <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 sm:text-2xl">
+                        {isEditMode ? 'Edit Article' : 'New Article'}
+                    </h1>
+                    {isDirty && (
+                        <span className="rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
+                            Unsaved
+                        </span>
+                    )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={handleOptimizeSeo}
+                        disabled={optimizing}
+                        className="flex items-center gap-1.5 rounded-md bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700 hover:bg-purple-100 disabled:opacity-50 dark:bg-purple-900/30 dark:text-purple-300 dark:hover:bg-purple-900/50"
+                        aria-label="Optimize SEO automatically"
+                    >
+                        {optimizing ? (
+                            <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                            <Sparkles size={14} />
+                        )}
+                        Optimize SEO
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setValue('isPublished', false);
+                            onSubmit();
+                        }}
+                        disabled={mutation.isPending}
+                        className="flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                    >
+                        <Save size={14} />
+                        Save Draft
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setValue('isPublished', true);
+                            onSubmit();
+                        }}
+                        disabled={mutation.isPending}
+                        className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
+                    >
+                        {mutation.isPending ? (
+                            <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                            <Rocket size={14} />
+                        )}
+                        Publish
+                    </button>
+                </div>
+            </div>
+
+            {/* Save message */}
+            {saveMessage && (
+                <div
+                    role="alert"
+                    className={`mb-4 flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-medium ${
+                        saveMessage.type === 'success'
+                            ? 'bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                            : 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                    }`}
+                >
+                    {saveMessage.type === 'success' ? (
+                        <CheckCircle size={16} />
+                    ) : (
+                        <AlertCircle size={16} />
+                    )}
+                    {saveMessage.text}
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {/* Main Column */}
+                <div className="space-y-6 lg:col-span-2">
+                    {/* Title + Slug */}
+                    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                        <div className="space-y-4">
+                            <div>
+                                <label
+                                    htmlFor="article-title"
+                                    className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    Article Title
+                                </label>
+                                <input
+                                    id="article-title"
+                                    type="text"
+                                    {...register('title')}
+                                    placeholder="Enter your article title…"
+                                    className="w-full rounded-md border border-gray-200 bg-white px-3 py-2.5 text-lg font-semibold text-gray-900 placeholder-gray-400 focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    aria-invalid={errors.title ? 'true' : 'false'}
+                                />
+                                {errors.title && (
+                                    <p className="mt-1 text-xs text-red-500" role="alert">
+                                        {errors.title.message}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="article-slug"
+                                    className="mb-1 flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    <span>URL Slug</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSlugEdited(false);
+                                            setValue('slug', generateSlug(title), {
+                                                shouldValidate: true,
+                                            });
+                                        }}
+                                        className="text-xs text-blue-600 hover:underline dark:text-blue-400"
+                                    >
+                                        Auto-generate
+                                    </button>
+                                </label>
+                                <div className="flex items-center gap-0 rounded-md border border-gray-200 bg-white dark:border-gray-600 dark:bg-gray-800">
+                                    <span className="flex-shrink-0 border-r border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-400 dark:border-gray-600 dark:bg-gray-700">
+                                        /news/
+                                    </span>
+                                    <input
+                                        id="article-slug"
+                                        type="text"
+                                        {...register('slug', {
+                                            onChange: () => setSlugEdited(true),
+                                        })}
+                                        placeholder="article-slug"
+                                        className="w-full bg-transparent px-3 py-2.5 text-sm text-gray-900 placeholder-gray-400 focus:outline-none dark:text-gray-100"
+                                        aria-invalid={errors.slug ? 'true' : 'false'}
+                                    />
+                                </div>
+                                {errors.slug && (
+                                    <p className="mt-1 text-xs text-red-500" role="alert">
+                                        {errors.slug.message}
+                                    </p>
+                                )}
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="article-excerpt"
+                                    className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    Excerpt
+                                </label>
+                                <textarea
+                                    id="article-excerpt"
+                                    {...register('excerpt')}
+                                    rows={2}
+                                    placeholder="Brief summary of the article (used for cards & meta fallback)…"
+                                    className="w-full resize-none rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* SEO Section */}
+                    <CollapsibleSection
+                        title="SEO Settings"
+                        section="seo"
+                        expanded={expandedSections.seo}
+                        onToggle={toggleSection}
+                    >
+                        <div className="space-y-4">
+                            <div>
+                                <label
+                                    htmlFor="seo-title"
+                                    className="mb-1 flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    <span>SEO Title</span>
+                                    <CharCounter
+                                        current={seoTitle?.length ?? 0}
+                                        max={60}
+                                    />
+                                </label>
+                                <input
+                                    id="seo-title"
+                                    type="text"
+                                    {...register('seo.seoTitle')}
+                                    placeholder="SEO-optimized page title (60 chars max)"
+                                    maxLength={60}
+                                    className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                />
+                                {errors.seo?.seoTitle && (
+                                    <p className="mt-1 text-xs text-red-500" role="alert">
+                                        {errors.seo.seoTitle.message}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="meta-description"
+                                    className="mb-1 flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    <span>Meta Description</span>
+                                    <CharCounter
+                                        current={metaDescription?.length ?? 0}
+                                        max={160}
+                                    />
+                                </label>
+                                <textarea
+                                    id="meta-description"
+                                    {...register('seo.metaDescription')}
+                                    rows={3}
+                                    maxLength={160}
+                                    placeholder="Compelling meta description for search results (160 chars max)"
+                                    className="w-full resize-none rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                />
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="focus-keyword"
+                                    className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    Focus Keyword
+                                </label>
+                                <input
+                                    id="focus-keyword"
+                                    type="text"
+                                    {...register('seo.focusKeyword')}
+                                    placeholder="Primary keyword to optimize for"
+                                    className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                />
+                                {focusKeyword && (
+                                    <div className="mt-2 space-y-2">
+                                        <div className="flex flex-wrap gap-2">
+                                            <span className="text-xs text-gray-500">
+                                                Density:{' '}
+                                                <span
+                                                    className={
+                                                        keywordDensity > 2
+                                                            ? 'font-semibold text-red-500'
+                                                            : keywordDensity > 0
+                                                              ? 'font-semibold text-green-600'
+                                                              : 'text-gray-400'
+                                                    }
+                                                >
+                                                    {keywordDensity}%
+                                                </span>
+                                                {keywordDensity > 2 && (
+                                                    <span className="ml-1 text-red-500">
+                                                        (Keyword stuffing risk!)
+                                                    </span>
+                                                )}
+                                            </span>
+                                        </div>
+                                        {keywordVariations.length > 0 && (
+                                            <div>
+                                                <p className="text-xs text-gray-400">
+                                                    Suggested variations:
+                                                </p>
+                                                <div className="mt-1 flex flex-wrap gap-1">
+                                                    {keywordVariations.map((v) => (
+                                                        <span
+                                                            key={v}
+                                                            className="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                                                        >
+                                                            {v}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div>
+                                <label
+                                    htmlFor="schema-type"
+                                    className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    Schema.org Type
+                                </label>
+                                <select
+                                    id="schema-type"
+                                    {...register('seo.schemaType')}
+                                    className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                >
+                                    <option value="NewsArticle">NewsArticle</option>
+                                    <option value="Article">Article</option>
+                                </select>
+                            </div>
+
+                            <SerpPreview
+                                title={seoTitle || title}
+                                slug={slug}
+                                description={metaDescription || watchAll.excerpt}
+                            />
+                        </div>
+                    </CollapsibleSection>
+
+                    {/* Content Section */}
+                    <CollapsibleSection
+                        title="Article Content"
+                        section="content"
+                        expanded={expandedSections.content}
+                        onToggle={toggleSection}
+                        badge={
+                            <span className="text-xs text-gray-400">
+                                {wordCount} words
+                                {readability > 0 && (
+                                    <>
+                                        {' · '}
+                                        <span className={getReadabilityColor(readability)}>
+                                            {getReadabilityLabel(readability)} ({readability})
+                                        </span>
+                                    </>
+                                )}
+                            </span>
+                        }
+                    >
+                        <Controller
+                            name="content"
+                            control={control}
+                            render={({ field }) => (
+                                <RichTextEditor
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    focusKeyword={focusKeyword}
+                                />
+                            )}
+                        />
+                        {errors.content && (
+                            <p className="mt-1 text-xs text-red-500" role="alert">
+                                {errors.content.message}
+                            </p>
+                        )}
+                    </CollapsibleSection>
+
+                    {/* Headings Section */}
+                    <CollapsibleSection
+                        title="Heading Structure (H1-H6)"
+                        section="headings"
+                        expanded={expandedSections.headings}
+                        onToggle={toggleSection}
+                    >
+                        <Controller
+                            name="headings"
+                            control={control}
+                            render={({ field }) => (
+                                <HeadingPlanner
+                                    headings={field.value}
+                                    onChange={field.onChange}
+                                    focusKeyword={focusKeyword}
+                                />
+                            )}
+                        />
+                    </CollapsibleSection>
+
+                    {/* Social Sharing Section */}
+                    <CollapsibleSection
+                        title="Open Graph & Social"
+                        section="social"
+                        expanded={expandedSections.social}
+                        onToggle={toggleSection}
+                    >
+                        <div className="space-y-4">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label
+                                        htmlFor="og-title"
+                                        className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                    >
+                                        OG Title
+                                    </label>
+                                    <input
+                                        id="og-title"
+                                        type="text"
+                                        {...register('seo.ogTitle')}
+                                        maxLength={95}
+                                        placeholder="Open Graph title"
+                                        className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="og-image"
+                                        className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                    >
+                                        OG Image URL
+                                    </label>
+                                    <input
+                                        id="og-image"
+                                        type="url"
+                                        {...register('seo.ogImageUrl')}
+                                        placeholder="https://…/og-image.jpg"
+                                        className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    />
+                                </div>
+                            </div>
+                            <div>
+                                <label
+                                    htmlFor="og-description"
+                                    className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                >
+                                    OG Description
+                                </label>
+                                <textarea
+                                    id="og-description"
+                                    {...register('seo.ogDescription')}
+                                    rows={2}
+                                    maxLength={200}
+                                    placeholder="Description for Facebook sharing"
+                                    className="w-full resize-none rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                />
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label
+                                        htmlFor="twitter-title"
+                                        className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                    >
+                                        Twitter Title
+                                    </label>
+                                    <input
+                                        id="twitter-title"
+                                        type="text"
+                                        {...register('seo.twitterTitle')}
+                                        maxLength={70}
+                                        placeholder="Twitter card title"
+                                        className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    />
+                                </div>
+                                <div>
+                                    <label
+                                        htmlFor="twitter-description"
+                                        className="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                                    >
+                                        Twitter Description
+                                    </label>
+                                    <input
+                                        id="twitter-description"
+                                        type="text"
+                                        {...register('seo.twitterDescription')}
+                                        maxLength={200}
+                                        placeholder="Twitter card description"
+                                        className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    />
+                                </div>
+                            </div>
+
+                            <SocialPreview
+                                ogTitle={watchAll.seo.ogTitle || title}
+                                ogDescription={watchAll.seo.ogDescription || watchAll.excerpt}
+                                ogImageUrl={watchAll.seo.ogImageUrl || watchAll.imageUrl}
+                                twitterTitle={watchAll.seo.twitterTitle || watchAll.seo.ogTitle || title}
+                                twitterDescription={
+                                    watchAll.seo.twitterDescription ||
+                                    watchAll.seo.ogDescription ||
+                                    watchAll.excerpt
+                                }
+                            />
+                        </div>
+                    </CollapsibleSection>
+                </div>
+
+                {/* Sidebar */}
+                <div className="space-y-6">
+                    <SeoScorePanel score={seoScore} />
+
+                    <CollapsibleSection
+                        title="Featured Image"
+                        section="image"
+                        expanded={expandedSections.image}
+                        onToggle={toggleSection}
+                    >
+                        <Controller
+                            name="imageUrl"
+                            control={control}
+                            render={({ field: urlField }) => (
+                                <Controller
+                                    name="imageAlt"
+                                    control={control}
+                                    render={({ field: altField }) => (
+                                        <ImageOptimizer
+                                            imageUrl={urlField.value}
+                                            imageAlt={altField.value}
+                                            onImageUrlChange={urlField.onChange}
+                                            onImageAltChange={altField.onChange}
+                                            focusKeyword={focusKeyword}
+                                        />
+                                    )}
+                                />
+                            )}
+                        />
+                    </CollapsibleSection>
+
+                    {/* Publish status */}
+                    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            Status
+                        </h3>
+                        <label className="flex cursor-pointer items-center gap-3">
+                            <input
+                                type="checkbox"
+                                {...register('isPublished')}
+                                className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                            />
+                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                Published
+                            </span>
+                        </label>
+                        {isEditMode && existingArticle?.published_at && (
+                            <p className="mt-2 text-xs text-gray-400">
+                                Published:{' '}
+                                {new Date(existingArticle.published_at).toLocaleDateString('pl-PL')}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Quick stats */}
+                    <div className="rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                        <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                            Content Stats
+                        </h3>
+                        <dl className="space-y-2 text-sm">
+                            <div className="flex justify-between">
+                                <dt className="text-gray-500">Words</dt>
+                                <dd className="font-medium text-gray-900 dark:text-gray-100">
+                                    {wordCount}
+                                </dd>
+                            </div>
+                            <div className="flex justify-between">
+                                <dt className="text-gray-500">Readability</dt>
+                                <dd
+                                    className={`font-medium ${getReadabilityColor(readability)}`}
+                                >
+                                    {readability > 0 ? `${readability} (${getReadabilityLabel(readability)})` : '—'}
+                                </dd>
+                            </div>
+                            <div className="flex justify-between">
+                                <dt className="text-gray-500">Keyword density</dt>
+                                <dd
+                                    className={`font-medium ${keywordDensity > 2 ? 'text-red-500' : 'text-gray-900 dark:text-gray-100'}`}
+                                >
+                                    {focusKeyword ? `${keywordDensity}%` : '—'}
+                                </dd>
+                            </div>
+                            <div className="flex justify-between">
+                                <dt className="text-gray-500">Headings</dt>
+                                <dd className="font-medium text-gray-900 dark:text-gray-100">
+                                    {watchAll.headings.length}
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </form>
+    );
+}
+
+function CharCounter({ current, max }: { current: number; max: number }) {
+    const remaining = max - current;
+    const color =
+        remaining < 0
+            ? 'text-red-500'
+            : remaining < 10
+              ? 'text-yellow-600 dark:text-yellow-400'
+              : 'text-gray-400';
+    return (
+        <span className={`text-xs tabular-nums ${color}`} aria-label={`${current} of ${max} characters used`}>
+            {current}/{max}
+        </span>
+    );
+}
+
+function CollapsibleSection({
+    title,
+    section,
+    expanded,
+    onToggle,
+    badge,
+    children,
+}: {
+    title: string;
+    section: EditorSection;
+    expanded: boolean;
+    onToggle: (s: EditorSection) => void;
+    badge?: React.ReactNode;
+    children: React.ReactNode;
+}) {
+    return (
+        <div className="rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+            <button
+                type="button"
+                onClick={() => onToggle(section)}
+                className="flex w-full items-center justify-between px-4 py-3 text-left"
+                aria-expanded={expanded}
+                aria-controls={`section-${section}`}
+            >
+                <div className="flex items-center gap-3">
+                    <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300">
+                        {title}
+                    </h2>
+                    {badge}
+                </div>
+                {expanded ? (
+                    <ChevronUp size={16} className="text-gray-400" />
+                ) : (
+                    <ChevronDown size={16} className="text-gray-400" />
+                )}
+            </button>
+            {expanded && (
+                <div
+                    id={`section-${section}`}
+                    className="border-t border-gray-200 p-4 dark:border-gray-700"
+                >
+                    {children}
+                </div>
+            )}
+        </div>
+    );
+}
