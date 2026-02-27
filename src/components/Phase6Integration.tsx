@@ -13,6 +13,7 @@ import {
  */
 export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const pathname = usePathname();
+    const isAdminRoute = Boolean(pathname && /\/admin(?:\/|$)/.test(pathname));
 
     useEffect(() => {
         // Initialize Performance Monitoring
@@ -30,7 +31,7 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
         liveRegionManager.createRegion('status-updates', 'polite');
 
         // Register Service Worker for enhanced PWA features
-        if ('serviceWorker' in navigator) {
+        if ('serviceWorker' in navigator && !isAdminRoute) {
             navigator.serviceWorker
                 .register('/sw.js')
                 .then((registration) => {
@@ -58,6 +59,15 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
                 })
                 .catch((error) => {
                     console.warn('Service Worker registration failed:', error);
+                });
+        } else if ('serviceWorker' in navigator && isAdminRoute) {
+            void navigator.serviceWorker
+                .getRegistrations()
+                .then((registrations) =>
+                    Promise.all(registrations.map((registration) => registration.unregister()))
+                )
+                .catch(() => {
+                    // ignore - unregister is best effort
                 });
         }
 
@@ -98,7 +108,7 @@ export const Phase6Integration: React.FC<{ children: React.ReactNode }> = ({ chi
             // Clear live regions
             liveRegionManager.clearAll();
         };
-    }, []);
+    }, [isAdminRoute]);
 
     // Handle route changes for accessibility and performance
     useEffect(() => {

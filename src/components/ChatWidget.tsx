@@ -129,6 +129,7 @@ export default function ChatWidget() {
                 body: JSON.stringify({
                     message: trimmed,
                     sessionId,
+                    source: 'frontend_chatbot',
                     conversationHistory: updatedMessages.filter(
                         (m) => m.role === 'user' || m.role === 'assistant'
                     ),

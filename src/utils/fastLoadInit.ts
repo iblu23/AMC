@@ -234,6 +234,11 @@ export function optimizeInitialImages(): void {
  */
 export function setupServiceWorker(): void {
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+        const isAdminRoute = /\/admin(?:\/|$)/.test(window.location.pathname);
+        if (isAdminRoute) {
+            return;
+        }
+
         window.addEventListener('load', () => {
             navigator.serviceWorker
                 .register('/sw.js')

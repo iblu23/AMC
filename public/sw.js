@@ -3,7 +3,7 @@
  * Implements modern PWA features with advanced caching strategies
  */
 
-const CACHE_VERSION = 'amc-v4.0.0';
+const CACHE_VERSION = 'amc-v4.0.1';
 const STATIC_CACHE = `amc-static-${CACHE_VERSION}`;
 const DYNAMIC_CACHE = `amc-dynamic-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `amc-runtime-${CACHE_VERSION}`;
@@ -96,6 +96,9 @@ self.addEventListener('fetch', (event) => {
     if (event.request.method !== 'GET') return;
 
     const url = new URL(event.request.url);
+
+    // Never cache admin routes - admin UI must always be fresh
+    if (isAdminPath(url.pathname)) return;
 
     // Skip chrome-extension requests
     if (url.protocol === 'chrome-extension:') return;
@@ -395,6 +398,10 @@ function isAPI(url) {
 
 function isPage(path) {
     return !path.includes('.') || path.endsWith('.html');
+}
+
+function isAdminPath(path) {
+    return /^\/(pl|en|de)\/admin(\/|$)/.test(path) || /^\/admin(\/|$)/.test(path);
 }
 
 /**

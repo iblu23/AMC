@@ -483,6 +483,7 @@ export async function POST(request: NextRequest) {
             conversationHistory?: Array<{ role: string; content?: string }>;
             mode?: 'chat' | 'news_draft' | 'article_enhance';
             provider?: ChatbotProvider;
+            source?: 'frontend_chatbot' | 'admin' | 'internal';
         };
 
         const userMessage = String(body.message ?? '').trim();
@@ -613,13 +614,17 @@ Rules:
             throw lastProviderError || new ProviderApiError('Hugging Face quota exhausted', 429);
         }
 
-        try {
-            await query(
-                'INSERT INTO chatbot_conversations (user_message, assistant_reply) VALUES ($1, $2)',
-                [userMessage, reply]
-            );
-        } catch {
-            // non-critical
+        const shouldPersistConversation = mode === 'chat' && body.source === 'frontend_chatbot';
+
+        if (shouldPersistConversation) {
+            try {
+                await query(
+                    'INSERT INTO chatbot_conversations (user_message, assistant_reply) VALUES ($1, $2)',
+                    [userMessage, reply]
+                );
+            } catch {
+                // non-critical
+            }
         }
 
         if (mode === 'news_draft' || mode === 'article_enhance') {
