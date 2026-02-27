@@ -40,6 +40,25 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
         return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
     }
 
+    const maybePg = error as { code?: string; message?: string };
+    if (maybePg?.code === '23503') {
+        return NextResponse.json(
+            { success: false, error: 'Invalid relation reference (e.g. author_id)' },
+            { status: 400 }
+        );
+    }
+
+    if (maybePg?.code === '23505') {
+        return NextResponse.json(
+            { success: false, error: 'Article with this slug already exists' },
+            { status: 409 }
+        );
+    }
+
+    if (maybePg?.code === '22P02') {
+        return NextResponse.json({ success: false, error: 'Invalid payload' }, { status: 400 });
+    }
+
     if (error instanceof NewsDomainError) {
         return NextResponse.json(
             { success: false, error: error.message },

@@ -2,6 +2,26 @@ import { z } from 'zod';
 
 const boolLike = z.union([z.boolean(), z.number(), z.string()]).optional();
 
+const authorIdSchema = z.preprocess((value) => {
+    if (value === undefined) return undefined;
+    if (value === null) return null;
+
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (trimmed.length === 0) return null;
+        const parsed = Number.parseInt(trimmed, 10);
+        if (!Number.isFinite(parsed) || parsed <= 0) return null;
+        return parsed;
+    }
+
+    if (typeof value === 'number') {
+        if (!Number.isFinite(value) || value <= 0) return null;
+        return value;
+    }
+
+    return value;
+}, z.number().int().positive().nullable().optional());
+
 const seoMetadataSchema = z
     .object({
         seoTitle: z.string().max(60).default(''),
@@ -34,7 +54,7 @@ export const newsCreateSchema = z.object({
     title: z.string().trim().min(1),
     excerpt: z.string().trim().optional().nullable(),
     content: z.string().trim().min(1),
-    author_id: z.union([z.coerce.number().int(), z.null()]).optional(),
+    author_id: authorIdSchema,
     is_published: boolLike,
     image_url: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
@@ -46,7 +66,7 @@ export const newsUpdateSchema = z.object({
     title: z.string().trim().min(1).optional(),
     excerpt: z.string().trim().optional().nullable(),
     content: z.string().trim().min(1).optional(),
-    author_id: z.union([z.coerce.number().int(), z.null()]).optional(),
+    author_id: authorIdSchema,
     is_published: boolLike,
     image_url: z.string().trim().optional().nullable(),
     image_alt: z.string().trim().optional().nullable(),
