@@ -115,7 +115,7 @@ export async function createProcedure(input: {
         input.serviceId,
     ];
 
-    try {
+    const insertWithAllColumns = async () => {
         const { rows } = await query(
             `INSERT INTO procedures (
                 name, slug, category, subcategory, description, detailed_description,
@@ -127,21 +127,120 @@ export async function createProcedure(input: {
             insertValues
         );
         return rows[0]?.id;
+    };
+
+    const insertLegacyWithMedicalDetails = async () => {
+        const { rows } = await query(
+            `INSERT INTO procedures (
+                name, slug, category, subcategory, description, detailed_description,
+                requirements, preparations, contraindications, adverse_events, price,
+                price_text, duration_minutes, image_url, is_active, is_featured,
+                created_at, updated_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            RETURNING id`,
+            [
+                input.name,
+                finalSlug,
+                input.category,
+                input.subcategory,
+                input.description,
+                input.detailedDescription,
+                input.requirements,
+                input.preparations,
+                input.contraindications,
+                input.adverseEvents,
+                input.price,
+                input.priceText,
+                input.durationMinutes,
+                input.imageUrl,
+                input.isActive ? 1 : 0,
+                input.isFeatured ? 1 : 0,
+            ]
+        );
+        return rows[0]?.id;
+    };
+
+    const insertLegacyMinimal = async () => {
+        const { rows } = await query(
+            `INSERT INTO procedures (
+                name, slug, category, subcategory, description, requirements, price,
+                duration_minutes, image_url, is_active, created_at, updated_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            RETURNING id`,
+            [
+                input.name,
+                finalSlug,
+                input.category,
+                input.subcategory,
+                input.description,
+                input.requirements,
+                input.price,
+                input.durationMinutes,
+                input.imageUrl,
+                input.isActive ? 1 : 0,
+            ]
+        );
+        return rows[0]?.id;
+    };
+
+    try {
+        return await insertWithAllColumns();
     } catch (error) {
+        const code = (error as { code?: string } | null)?.code;
+        const message = String((error as { message?: string } | null)?.message || '').toLowerCase();
+        const isStaffOrServiceColumnIssue =
+            (message.includes('staff_ids') || message.includes('service_id')) &&
+            (code === '42703' || code === '42804' || code === '22P02');
+
+        if (isStaffOrServiceColumnIssue) {
+            try {
+                return await insertLegacyWithMedicalDetails();
+            } catch (legacyError) {
+                if (isMissingMedicalDetailColumnError(legacyError)) {
+                    await ensureProcedureMedicalDetailColumns();
+                    return await insertLegacyWithMedicalDetails();
+                }
+                if ((legacyError as { code?: string } | null)?.code === '42703') {
+                    return await insertLegacyMinimal();
+                }
+                throw legacyError;
+            }
+        }
+
         if (isMissingMedicalDetailColumnError(error)) {
             await ensureProcedureMedicalDetailColumns();
-            const { rows } = await query(
-                `INSERT INTO procedures (
-                    name, slug, category, subcategory, description, detailed_description,
-                    requirements, preparations, contraindications, adverse_events, price,
-                    price_text, duration_minutes, image_url, is_active, is_featured,
-                    staff_ids, service_id, created_at, updated_at
-                ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-                RETURNING id`,
-                insertValues
-            );
-            return rows[0]?.id;
+            try {
+                return await insertWithAllColumns();
+            } catch (retryError) {
+                if ((retryError as { code?: string } | null)?.code === '42703') {
+                    try {
+                        return await insertLegacyWithMedicalDetails();
+                    } catch (legacyError) {
+                        if ((legacyError as { code?: string } | null)?.code === '42703') {
+                            return await insertLegacyMinimal();
+                        }
+                        throw legacyError;
+                    }
+                }
+                throw retryError;
+            }
         }
+
+        if (code === '42703') {
+            try {
+                return await insertLegacyWithMedicalDetails();
+            } catch (legacyError) {
+                if (isMissingMedicalDetailColumnError(legacyError)) {
+                    await ensureProcedureMedicalDetailColumns();
+                    return await insertLegacyWithMedicalDetails();
+                }
+                if ((legacyError as { code?: string } | null)?.code === '42703') {
+                    return await insertLegacyMinimal();
+                }
+                throw legacyError;
+            }
+        }
+
         throw error;
     }
 }
