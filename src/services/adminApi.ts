@@ -1684,10 +1684,14 @@ class AdminApiService {
         return this.request<ChatbotStatus>('/chatbot/status');
     }
 
-    async sendChatbotMessage(message: string, conversationHistory?: ChatbotMessage[]) {
+    async sendChatbotMessage(
+        message: string,
+        conversationHistory?: ChatbotMessage[],
+        provider?: 'openai' | 'gemini' | 'huggingface'
+    ) {
         return this.request<{ reply: string; model: string }>('/chatbot/message', {
             method: 'POST',
-            body: JSON.stringify({ message, conversationHistory }),
+            body: JSON.stringify({ message, conversationHistory, provider }),
         });
     }
 

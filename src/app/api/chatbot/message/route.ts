@@ -30,14 +30,13 @@ const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
     huggingface: 'Qwen/Qwen2.5-7B-Instruct',
 };
 
-function normalizeProvider(value: unknown): ChatbotProvider {
-    if (value === 'openai' || value === 'gemini' || value === 'huggingface') return value;
-    return 'openai';
-}
-
 function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
     const model = String(rawModel ?? '').trim();
     if (!model) return DEFAULT_MODEL_BY_PROVIDER[provider];
+
+    if (model === 'mistralai/Mistral-7B-Instruct-v0.3') {
+        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+    }
 
     if (provider === 'openai' && model.startsWith('gemini-')) {
         return DEFAULT_MODEL_BY_PROVIDER.openai;
@@ -400,53 +399,90 @@ async function callHuggingFaceChat(
     temperature: number,
     maxTokens: number
 ): Promise<string> {
-    const prompt = messages
-        .map((message) => `${message.role.toUpperCase()}: ${message.content}`)
-        .join('\n\n');
-
-    const res = await fetch(
-        `https://api-inference.huggingface.co/models/${encodeURIComponent(model)}`,
-        {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${apiKey}`,
-            },
-            body: JSON.stringify({
-                inputs: prompt,
-                parameters: {
-                    max_new_tokens: maxTokens,
-                    temperature,
-                    return_full_text: false,
-                },
-                options: {
-                    wait_for_model: true,
-                },
-            }),
-        }
-    );
+    const res = await fetch('https://router.huggingface.co/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+            model,
+            messages,
+            temperature,
+            max_tokens: maxTokens,
+        }),
+    });
 
     if (!res.ok) {
         const errBody = (await res.json().catch(() => ({}))) as {
-            error?: string;
+            error?: unknown;
         };
+        const details =
+            typeof errBody.error === 'string'
+                ? errBody.error
+                : JSON.stringify(errBody.error ?? errBody);
+
+        if (res.status === 400 && details.toLowerCase().includes('not a chat model')) {
+            const prompt = messages
+                .map((message) => `${message.role.toUpperCase()}: ${message.content}`)
+                .join('\n\n');
+
+            const completionRes = await fetch('https://router.huggingface.co/v1/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${apiKey}`,
+                },
+                body: JSON.stringify({
+                    model,
+                    prompt,
+                    temperature,
+                    max_tokens: maxTokens,
+                }),
+            });
+
+            if (!completionRes.ok) {
+                const completionErr = (await completionRes.json().catch(() => ({}))) as {
+                    error?: unknown;
+                };
+                const completionDetails =
+                    typeof completionErr.error === 'string'
+                        ? completionErr.error
+                        : JSON.stringify(completionErr.error ?? completionErr);
+                throw new ProviderApiError(
+                    `Hugging Face error ${completionRes.status}: ${completionDetails || completionRes.statusText}`,
+                    completionRes.status
+                );
+            }
+
+            const completionData = (await completionRes.json()) as {
+                choices?: Array<{ text?: string }>;
+                error?: string;
+            };
+
+            const completionText = completionData.choices?.[0]?.text?.trim();
+            if (completionText) return completionText;
+
+            if (completionData.error) {
+                throw new ProviderApiError(`Hugging Face error: ${completionData.error}`, 502);
+            }
+
+            return 'Sorry, I could not generate a response.';
+        }
+
         throw new ProviderApiError(
-            `Hugging Face error ${res.status}: ${errBody.error || res.statusText}`,
+            `Hugging Face error ${res.status}: ${details || res.statusText}`,
             res.status
         );
     }
 
-    const data = (await res.json()) as
-        | Array<{ generated_text?: string }>
-        | { generated_text?: string; error?: string };
+    const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+        error?: string;
+    };
 
-    if (Array.isArray(data)) {
-        return data[0]?.generated_text?.trim() || 'Sorry, I could not generate a response.';
-    }
-
-    if (typeof data.generated_text === 'string' && data.generated_text.trim()) {
-        return data.generated_text.trim();
-    }
+    const content = data.choices?.[0]?.message?.content?.trim();
+    if (content) return content;
 
     if (data.error) {
         throw new ProviderApiError(`Hugging Face error: ${data.error}`, 502);
@@ -599,8 +635,7 @@ export async function POST(request: NextRequest) {
             return error('Chatbot is not enabled', 503);
         }
 
-        const requestedProvider = body.provider ? normalizeProvider(body.provider) : null;
-        const provider = requestedProvider ?? normalizeProvider(config.provider);
+        const provider = 'huggingface' as ChatbotProvider;
         const model = resolveModelForProvider(provider, config.model);
         const mode = body.mode === 'news_draft' ? 'news_draft' : 'chat';
         const temperature = mode === 'news_draft' ? 0.4 : Number(config.temperature ?? 0.7);

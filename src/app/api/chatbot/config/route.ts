@@ -30,8 +30,8 @@ function verifyAdmin(authHeader?: string | null): JwtPayload | null {
 
 const DEFAULT_CONFIG = {
     enabled: false,
-    provider: 'openai',
-    model: 'gpt-4o-mini',
+    provider: 'huggingface',
+    model: 'Qwen/Qwen2.5-7B-Instruct',
     systemPrompt: '',
     maxTokens: 500,
     temperature: 0.7,
@@ -50,14 +50,13 @@ const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
     huggingface: 'Qwen/Qwen2.5-7B-Instruct',
 };
 
-function normalizeProvider(value: unknown, fallback: ChatbotProvider = 'openai'): ChatbotProvider {
-    if (value === 'openai' || value === 'gemini' || value === 'huggingface') return value;
-    return fallback;
-}
-
 function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
     const model = String(rawModel ?? '').trim();
     if (!model) return DEFAULT_MODEL_BY_PROVIDER[provider];
+
+    if (model === 'mistralai/Mistral-7B-Instruct-v0.3') {
+        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+    }
 
     if (provider === 'openai' && model.startsWith('gemini-')) {
         return DEFAULT_MODEL_BY_PROVIDER.openai;
@@ -72,19 +71,6 @@ function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): 
     }
 
     return model;
-}
-
-function parseKeyPoolInput(value: unknown): string[] {
-    if (Array.isArray(value)) {
-        return value.map((item) => String(item ?? '').trim()).filter(Boolean);
-    }
-    if (typeof value === 'string') {
-        return value
-            .split(/[\n,;]+/)
-            .map((item) => item.trim())
-            .filter(Boolean);
-    }
-    return [];
 }
 
 function maskKey(value: string): string {
@@ -161,27 +147,16 @@ export async function PUT(request: NextRequest) {
         const body = (await request.json()) as Record<string, unknown>;
         const existing = await getConfig();
 
-        const incomingOpenAiKeys = parseKeyPoolInput(body.openaiApiKeys);
-        const existingOpenAiKeys = parseKeyPoolInput(existing?.openaiApiKeys);
-        const incomingGeminiKeys = parseKeyPoolInput(body.geminiApiKeys);
-        const existingGeminiKeys = parseKeyPoolInput(existing?.geminiApiKeys);
-
-        const provider = normalizeProvider(body.provider, normalizeProvider(existing?.provider));
+        const provider = 'huggingface' as ChatbotProvider;
         const requestedModel = body.model ?? existing?.model;
 
         const newConfig = {
             enabled: body.enabled ?? existing?.enabled ?? false,
             provider,
-            openaiApiKey:
-                (body.openaiApiKey && !String(body.openaiApiKey).includes('...')
-                    ? body.openaiApiKey
-                    : existing?.openaiApiKey) || '',
-            geminiApiKey:
-                (body.geminiApiKey && !String(body.geminiApiKey).includes('...')
-                    ? body.geminiApiKey
-                    : existing?.geminiApiKey) || '',
-            openaiApiKeys: incomingOpenAiKeys.length > 0 ? incomingOpenAiKeys : existingOpenAiKeys,
-            geminiApiKeys: incomingGeminiKeys.length > 0 ? incomingGeminiKeys : existingGeminiKeys,
+            openaiApiKey: '',
+            geminiApiKey: '',
+            openaiApiKeys: [],
+            geminiApiKeys: [],
             huggingfaceApiKey:
                 (body.huggingfaceApiKey && !String(body.huggingfaceApiKey).includes('...')
                     ? body.huggingfaceApiKey
@@ -192,7 +167,7 @@ export async function PUT(request: NextRequest) {
             temperature: body.temperature ?? existing?.temperature ?? 0.7,
             welcomeMessage:
                 body.welcomeMessage ?? existing?.welcomeMessage ?? DEFAULT_CONFIG.welcomeMessage,
-            geminiMemoryEnabled: body.geminiMemoryEnabled ?? existing?.geminiMemoryEnabled ?? false,
+            geminiMemoryEnabled: false,
         };
 
         const value = JSON.stringify(newConfig);
