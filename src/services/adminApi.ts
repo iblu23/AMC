@@ -250,6 +250,84 @@ export interface DashboardStats {
     recentBookings: Booking[];
     upcomingToday: Booking[];
     bookingsByCategory: { category: string; count: number; revenue: number }[];
+    websiteVisits: {
+        total: number;
+        today: number;
+    };
+}
+
+export interface AnalyticsOverview {
+    totalVisitors: number;
+    pageViews: number;
+    averageSessionDurationSeconds: number;
+    bounceRate: number;
+}
+
+export interface AnalyticsTrendPoint {
+    date: string;
+    visitors: number;
+    pageViews: number;
+}
+
+export interface AnalyticsDistributionItem {
+    name: string;
+    visitors: number;
+    pageViews: number;
+    percentage: number;
+}
+
+export interface AnalyticsTrafficSource {
+    source: string;
+    sessions: number;
+    conversions: number;
+    conversionRate: number;
+}
+
+export interface AnalyticsRetentionRow {
+    cohort: string;
+    users: number;
+    retention: number[];
+    churnRate: number;
+}
+
+export interface AnalyticsRetentionPeriod {
+    rows: AnalyticsRetentionRow[];
+    averageChurnRate: number;
+}
+
+export interface WebAnalyticsData {
+    dateRange: {
+        startDate: string;
+        endDate: string;
+    };
+    overview: AnalyticsOverview;
+    trends: AnalyticsTrendPoint[];
+    retention: {
+        daily: AnalyticsRetentionPeriod;
+        weekly: AnalyticsRetentionPeriod;
+        monthly: AnalyticsRetentionPeriod;
+        churn: {
+            daily: number;
+            weekly: number;
+            monthly: number;
+        };
+    };
+    browserDevice: {
+        browsers: AnalyticsDistributionItem[];
+        operatingSystems: AnalyticsDistributionItem[];
+        devices: AnalyticsDistributionItem[];
+        screenResolutions: AnalyticsDistributionItem[];
+    };
+    trafficSources: AnalyticsTrafficSource[];
+    realtime: {
+        activeUsers: number;
+        activePages: Array<{ path: string; users: number }>;
+    };
+    geography: {
+        countries: Array<{ country: string; users: number; percentage: number }>;
+        cities: Array<{ city: string; country: string; users: number }>;
+        heatMap: Array<{ country: string; city: string; intensity: number }>;
+    };
 }
 
 export interface Booking {
@@ -1452,6 +1530,7 @@ class AdminApiService {
             | 'recentBookings'
             | 'upcomingToday'
             | 'bookingsByCategory'
+            | 'websiteVisits'
         >;
         recentLimit?: number;
         upcomingLimit?: number;
@@ -1514,6 +1593,25 @@ class AdminApiService {
             {
                 ttlMs: 60_000,
                 swrMs: 180_000,
+            }
+        );
+    }
+
+    async getWebAnalytics(options?: { startDate?: string; endDate?: string }) {
+        const params = new URLSearchParams();
+        if (options?.startDate) params.append('startDate', options.startDate);
+        if (options?.endDate) params.append('endDate', options.endDate);
+
+        const query = params.toString();
+        const endpoint = `/dashboard/analytics${query ? `?${query}` : ''}`;
+
+        return this.requestWithSWRCache<WebAnalyticsData>(
+            `dashboard:analytics:${query}`,
+            endpoint,
+            {},
+            {
+                ttlMs: 15_000,
+                swrMs: 45_000,
             }
         );
     }

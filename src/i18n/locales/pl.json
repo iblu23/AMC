@@ -713,6 +713,8 @@
             "new": "Nowy",
             "prices": "Ceny",
             "update": "Aktualizuj",
+            "websiteVisits": "Odwiedziny strony",
+            "todayCount": "Dzisiaj: {count}",
             "todayVisits": "Dzisiejsze wizyty",
             "noVisitsToday": "Brak wizyt dzisiaj",
             "visitsWillAppear": "Wizyty pojawią się tutaj po ich dodaniu",

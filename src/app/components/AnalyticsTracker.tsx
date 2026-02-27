@@ -31,6 +31,16 @@ declare global {
     }
 }
 
+const VISITOR_ID_KEY = 'amc:visitor:id';
+const SESSION_ID_KEY = 'amc:visit:session-id';
+const TRACKED_PAGES_KEY = 'amc:visit:tracked-pages';
+
+function shouldTrackVisit(pathname: string): boolean {
+    if (!pathname || !pathname.startsWith('/')) return false;
+    if (pathname.startsWith('/api') || pathname.startsWith('/_next')) return false;
+    return !/^\/(pl|en|de)?\/?admin(\/|$)/.test(pathname);
+}
+
 export function AnalyticsTracker({
     gaMeasurementId,
     posthogKey,
@@ -47,6 +57,92 @@ export function AnalyticsTracker({
     const posthogRef = useRef<PosthogModule | null>(null);
 
     const pagePath = useMemo(() => pathname, [pathname]);
+
+    const getOrCreateVisitorId = () => {
+        if (typeof window === 'undefined') return 'server';
+        const existing = window.localStorage.getItem(VISITOR_ID_KEY);
+        if (existing) return existing;
+        const generated = `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+        window.localStorage.setItem(VISITOR_ID_KEY, generated);
+        return generated;
+    };
+
+    const getOrCreateSessionId = () => {
+        if (typeof window === 'undefined') return 'server-session';
+        const existing = window.sessionStorage.getItem(SESSION_ID_KEY);
+        if (existing) return existing;
+        const generated = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        window.sessionStorage.setItem(SESSION_ID_KEY, generated);
+        return generated;
+    };
+
+    const classifyTrafficSource = () => {
+        if (typeof window === 'undefined') return 'direct';
+        const referrer = document.referrer;
+        const params = new URLSearchParams(window.location.search);
+        const utmMedium = params.get('utm_medium')?.toLowerCase() ?? '';
+        const gclid = params.get('gclid');
+
+        if (utmMedium.includes('paid') || utmMedium.includes('cpc') || gclid) {
+            return 'paid';
+        }
+
+        if (!referrer) return 'direct';
+
+        const source = referrer.toLowerCase();
+        if (
+            source.includes('google.') ||
+            source.includes('bing.') ||
+            source.includes('duckduckgo.')
+        ) {
+            return 'organic';
+        }
+
+        if (
+            source.includes('facebook.') ||
+            source.includes('instagram.') ||
+            source.includes('linkedin.') ||
+            source.includes('x.com')
+        ) {
+            return 'social';
+        }
+
+        return 'referral';
+    };
+
+    const getDeviceType = () => {
+        if (typeof window === 'undefined') return 'desktop';
+        const width = window.innerWidth;
+        if (width < 768) return 'mobile';
+        if (width < 1024) return 'tablet';
+        return 'desktop';
+    };
+
+    const getBrowser = () => {
+        if (typeof navigator === 'undefined') return 'Unknown';
+        const userAgent = navigator.userAgent;
+        if (userAgent.includes('Edg/')) return 'Edge';
+        if (userAgent.includes('Firefox/')) return 'Firefox';
+        if (userAgent.includes('Safari/') && !userAgent.includes('Chrome/')) return 'Safari';
+        if (userAgent.includes('Chrome/')) return 'Chrome';
+        if (userAgent.includes('OPR/')) return 'Opera';
+        return 'Other';
+    };
+
+    const getOperatingSystem = () => {
+        if (typeof navigator === 'undefined') return 'Unknown';
+        const userAgent = navigator.userAgent;
+        if (userAgent.includes('Windows')) return 'Windows';
+        if (userAgent.includes('Mac OS X')) return 'macOS';
+        if (userAgent.includes('Android')) return 'Android';
+        if (userAgent.includes('iPhone') || userAgent.includes('iPad')) return 'iOS';
+        if (userAgent.includes('Linux')) return 'Linux';
+        return 'Other';
+    };
+
+    const isConversionPath = (path: string) => {
+        return /\/kontakt|\/contact|\/konsultacja|\/consultation|\/book|\/booking/i.test(path);
+    };
 
     useEffect(() => {
         if (hasInitializedRef.current) {
@@ -104,6 +200,53 @@ export function AnalyticsTracker({
         if (window.hj) {
             window.hj('stateChange', fullPath);
         }
+
+        if (!shouldTrackVisit(pagePath)) {
+            return;
+        }
+
+        const trackedPagesRaw = window.sessionStorage.getItem(TRACKED_PAGES_KEY);
+        const trackedPages = trackedPagesRaw
+            ? new Set(JSON.parse(trackedPagesRaw) as string[])
+            : new Set<string>();
+        if (trackedPages.has(fullPath)) {
+            return;
+        }
+
+        trackedPages.add(fullPath);
+        window.sessionStorage.setItem(TRACKED_PAGES_KEY, JSON.stringify(Array.from(trackedPages)));
+
+        const visitorId = getOrCreateVisitorId();
+        const sessionId = getOrCreateSessionId();
+
+        void fetch('/api/visits', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                path: pagePath,
+                visitorId,
+                sessionId,
+                referrer: document.referrer || null,
+                source: classifyTrafficSource(),
+                browser: getBrowser(),
+                operatingSystem: getOperatingSystem(),
+                deviceType: getDeviceType(),
+                screenResolution:
+                    typeof window !== 'undefined'
+                        ? `${window.screen.width}x${window.screen.height}`
+                        : undefined,
+                isConversion: isConversionPath(fullPath),
+            }),
+            keepalive: true,
+        }).catch(() => {
+            trackedPages.delete(fullPath);
+            window.sessionStorage.setItem(
+                TRACKED_PAGES_KEY,
+                JSON.stringify(Array.from(trackedPages))
+            );
+        });
     }, [gaMeasurementId, pagePath]);
 
     return (

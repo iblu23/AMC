@@ -713,6 +713,8 @@
             "new": "New",
             "prices": "Prices",
             "update": "Update",
+            "websiteVisits": "Website visits",
+            "todayCount": "Today: {count}",
             "todayVisits": "Today's visits",
             "noVisitsToday": "No visits today",
             "visitsWillAppear": "Visits will appear here after adding",

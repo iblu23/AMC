@@ -31,6 +31,11 @@ type RevenueStatsRow = {
 
 type CountRow = { count: string | number | null };
 
+type SiteVisitsRow = {
+    total_visits: string | number | null;
+    today_visits: string | number | null;
+};
+
 type RecentBookingRow = {
     id: number;
     booking_reference: string;
@@ -67,6 +72,7 @@ const DASHBOARD_STATS_FIELDS = [
     'recentBookings',
     'upcomingToday',
     'bookingsByCategory',
+    'websiteVisits',
 ] as const;
 
 type DashboardStatsField = (typeof DASHBOARD_STATS_FIELDS)[number];
@@ -302,6 +308,34 @@ export async function GET(request: NextRequest) {
                 count: parseNumber(row.count),
                 revenue: parseNumber(row.revenue),
             }));
+        }
+
+        if (fields.has('websiteVisits')) {
+            try {
+                const { rows: siteVisitsRows } = await query<SiteVisitsRow>(
+                    `SELECT 
+                        COALESCE(SUM(count), 0) as total_visits,
+                        COALESCE(SUM(CASE WHEN visit_date = $1 THEN count ELSE 0 END), 0) as today_visits
+                     FROM site_visits`,
+                    [today]
+                );
+
+                data.websiteVisits = {
+                    total: parseNumber(siteVisitsRows[0]?.total_visits),
+                    today: parseNumber(siteVisitsRows[0]?.today_visits),
+                };
+            } catch (siteVisitsError) {
+                const pgError = siteVisitsError as { code?: string };
+
+                if (pgError.code === '42P01') {
+                    data.websiteVisits = {
+                        total: 0,
+                        today: 0,
+                    };
+                } else {
+                    throw siteVisitsError;
+                }
+            }
         }
 
         return Response.json(

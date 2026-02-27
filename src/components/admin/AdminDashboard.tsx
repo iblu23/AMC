@@ -21,6 +21,7 @@ import {
     X,
     Bot,
     Star,
+    BarChart3,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -28,6 +29,7 @@ import AdminLayout from '../../components/AdminLayout';
 
 // Lazy load all admin tabs — only the active tab's chunk is loaded
 const Dashboard = lazy(() => import('./Dashboard'));
+const WebAnalyticsDashboard = lazy(() => import('./WebAnalyticsDashboard'));
 const StaffManager = lazy(() => import('./StaffManager'));
 const NewsManager = lazy(() => import('./NewsManager'));
 const ImageManager = lazy(() => import('./ImageManager'));
@@ -53,6 +55,7 @@ const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 
 type TabType =
     | 'dashboard'
+    | 'analytics'
     | 'staff'
     | 'news'
     | 'images'
@@ -117,6 +120,10 @@ interface DashboardStats {
         count: number;
         revenue: number;
     }>;
+    websiteVisits: {
+        total: number;
+        today: number;
+    };
 }
 
 export default function AdminDashboard() {
@@ -136,6 +143,7 @@ export default function AdminDashboard() {
         recentBookings: [],
         upcomingToday: [],
         bookingsByCategory: [],
+        websiteVisits: { total: 0, today: 0 },
     });
     const [loading, setLoading] = useState(true);
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -165,6 +173,7 @@ export default function AdminDashboard() {
             if (
                 hash &&
                 [
+                    'analytics',
                     'staff',
                     'news',
                     'images',
@@ -216,6 +225,7 @@ export default function AdminDashboard() {
                     'recentBookings',
                     'upcomingToday',
                     'bookingsByCategory',
+                    'websiteVisits',
                 ],
                 recentLimit: 5,
                 upcomingLimit: 20,
@@ -235,6 +245,7 @@ export default function AdminDashboard() {
                 recentBookings: [],
                 upcomingToday: [],
                 bookingsByCategory: [],
+                websiteVisits: { total: 0, today: 0 },
             });
 
             // Provide specific error message based on error type
@@ -288,6 +299,11 @@ export default function AdminDashboard() {
 
     const navItems = [
         { id: 'dashboard' as TabType, label: t('admin.nav.dashboard'), icon: LayoutDashboard },
+        {
+            id: 'analytics' as TabType,
+            label: t('admin.nav.analytics', { defaultValue: 'Analytics' }),
+            icon: BarChart3,
+        },
         { id: 'bookings' as TabType, label: t('admin.nav.bookings'), icon: Calendar },
         { id: 'patients' as TabType, label: t('admin.nav.patients'), icon: UserCheck },
         { id: 'staff' as TabType, label: t('admin.nav.staff'), icon: Users },
@@ -453,6 +469,7 @@ export default function AdminDashboard() {
                         {activeTab === 'dashboard' && (
                             <Dashboard stats={stats} revenueReport={revenueReport} />
                         )}
+                        {activeTab === 'analytics' && <WebAnalyticsDashboard />}
                         {activeTab === 'staff' && <StaffManager />}
                         {activeTab === 'news' && <NewsManager />}
                         {activeTab === 'images' && <ImageManager />}

@@ -332,6 +332,50 @@ export const adminUsers = pgTable(
     })
 );
 
+// Site Visits Table
+export const siteVisits = pgTable(
+    'site_visits',
+    {
+        id: serial('id').primaryKey(),
+        visitDate: text('visit_date').notNull(),
+        count: integer('count').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        visitDateIdx: uniqueIndex('site_visits_visit_date_idx').on(table.visitDate),
+    })
+);
+
+export const siteVisitEvents = pgTable(
+    'site_visit_events',
+    {
+        id: serial('id').primaryKey(),
+        eventDate: text('event_date').notNull(),
+        eventAt: timestamp('event_at').defaultNow().notNull(),
+        path: text('path').notNull(),
+        visitorId: text('visitor_id').notNull(),
+        sessionId: text('session_id').notNull(),
+        referrer: text('referrer'),
+        trafficSource: text('traffic_source').notNull().default('direct'),
+        browser: text('browser'),
+        operatingSystem: text('operating_system'),
+        deviceType: text('device_type'),
+        screenResolution: text('screen_resolution'),
+        country: text('country'),
+        city: text('city'),
+        isConversion: integer('is_conversion').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        eventDateIdx: index('site_visit_events_event_date_idx').on(table.eventDate),
+        visitorIdx: index('site_visit_events_visitor_idx').on(table.visitorId),
+        sessionIdx: index('site_visit_events_session_idx').on(table.sessionId),
+        sourceIdx: index('site_visit_events_source_idx').on(table.trafficSource),
+    })
+);
+
 // Testimonials Table
 export const testimonials = pgTable(
     'testimonials',

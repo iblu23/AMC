@@ -8,6 +8,7 @@ import {
     UserCheck,
     TrendingUp,
     BarChart3,
+    Eye,
 } from 'lucide-react';
 
 interface DashboardStats {
@@ -60,6 +61,10 @@ interface DashboardStats {
         count: number;
         revenue: number;
     }>;
+    websiteVisits: {
+        total: number;
+        today: number;
+    };
 }
 
 interface RevenueReport {
@@ -117,6 +122,15 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
             route: '/admin#procedures',
         },
         {
+            id: 'websiteVisits',
+            title: t('admin.dashboard.websiteVisits'),
+            value: stats.websiteVisits.total,
+            subtitle: t('admin.dashboard.todayCount', { count: stats.websiteVisits.today }),
+            color: 'blue',
+            icon: Eye,
+            route: '/admin',
+        },
+        {
             id: 'revenue',
             title: t('admin.dashboard.revenue'),
             value: `${(stats.revenue.total / 1000).toFixed(1)}k`,
@@ -152,7 +166,7 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
+            <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-5 mb-8">
                 {statCards.map((card) => (
                     <div
                         key={card.id}
@@ -260,7 +274,9 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                             <div className="text-center py-8 text-[#8FA0B4]">
                                 <Calendar className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
                                 <p className="text-sm">{t('admin.dashboard.noVisitsToday')}</p>
-                                <p className="text-xs mt-1">{t('admin.dashboard.visitsWillAppear')}</p>
+                                <p className="text-xs mt-1">
+                                    {t('admin.dashboard.visitsWillAppear')}
+                                </p>
                             </div>
                         ) : (
                             stats.upcomingToday.map((booking) => (
@@ -370,7 +386,9 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                             <div className="text-center py-8 text-[#8FA0B4]">
                                 <TrendingUp className="mx-auto h-10 w-10 text-[#DDE2E8] mb-3" />
                                 <p className="text-sm">{t('admin.dashboard.noData')}</p>
-                                <p className="text-xs mt-1">{t('admin.dashboard.statsWillAppear')}</p>
+                                <p className="text-xs mt-1">
+                                    {t('admin.dashboard.statsWillAppear')}
+                                </p>
                             </div>
                         ) : (
                             stats.bookingsByCategory.slice(0, 5).map((category, index) => (
@@ -447,7 +465,9 @@ export default function Dashboard({ stats, revenueReport }: DashboardProps) {
                         <p className="text-2xl font-bold text-[#1A2332]">
                             {(stats.revenue.total / 1000).toFixed(1)}k PLN
                         </p>
-                        <p className="text-xs text-[#8FA0B4] mt-1">{t('admin.dashboard.allTime')}</p>
+                        <p className="text-xs text-[#8FA0B4] mt-1">
+                            {t('admin.dashboard.allTime')}
+                        </p>
                     </div>
                 </div>
 
