@@ -387,9 +387,24 @@ const Pricing = () => {
 
                         {/* Decorative elements around button */}
                         <div className="flex justify-center items-center mt-8 gap-4">
-                            <div className="h-px w-12 bg-gradient-to-r from-transparent to-primary/30" />
-                            <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
-                            <div className="h-px w-12 bg-gradient-to-l from-transparent to-primary/30" />
+                            <div
+                                className="h-px w-12"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg, transparent 0%, rgba(var(--beige-richest-rgb), 0.35) 100%)',
+                                }}
+                            />
+                            <div
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ background: 'rgba(var(--beige-richest-rgb), 0.45)' }}
+                            />
+                            <div
+                                className="h-px w-12"
+                                style={{
+                                    background:
+                                        'linear-gradient(270deg, transparent 0%, rgba(var(--beige-richest-rgb), 0.35) 100%)',
+                                }}
+                            />
                         </div>
                     </div>
                 </motion.div>

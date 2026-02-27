@@ -157,9 +157,9 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
 
     const handleEsc = useCallback(
         (event: KeyboardEvent) => {
-            if (event.key === 'Escape') onClose();
+            if (event.key === 'Escape' && !showCertifications) onClose();
         },
-        [onClose]
+        [onClose, showCertifications]
     );
 
     useEffect(() => {
@@ -217,7 +217,9 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
             <motion.div
                 key={`staff-modal-overlay-${selectedItem.id ?? selectedItem.name}`}
                 data-bp="team-modal"
-                className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6"
+                className={`fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-6 ${
+                    showCertifications ? 'pointer-events-none' : ''
+                }`}
                 onClick={onClose}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -240,7 +242,9 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.92, y: 30 }}
                     transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative w-full max-w-6xl max-h-[95vh] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] flex flex-col"
+                    className={`relative w-full max-w-6xl max-h-[95vh] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] flex flex-col transition-all duration-200 ${
+                        showCertifications ? 'opacity-35 blur-[1px]' : 'opacity-100 blur-0'
+                    }`}
                     onClick={(e) => e.stopPropagation()}
                     style={{
                         boxShadow:

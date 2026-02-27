@@ -104,7 +104,7 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
     return (
         <>
             {/* Main Modal */}
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+            <div className="fixed inset-0 z-[10010] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
                 <div className="relative w-full max-w-4xl max-h-[90vh] bg-card rounded-2xl shadow-2xl overflow-hidden">
                     {/* Header */}
                     <div className="sticky top-0 z-10 bg-card border-b border-border px-6 py-4 flex items-center justify-between">
@@ -199,7 +199,7 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
 
             {/* Photo Viewer Modal */}
             {currentPhoto && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 backdrop-blur-md">
+                <div className="fixed inset-0 z-[10020] flex items-center justify-center bg-black/90 backdrop-blur-md">
                     <button
                         onClick={closePhotoViewer}
                         className="absolute top-4 right-4 p-2 text-white hover:bg-white/10 rounded-lg transition-colors"
