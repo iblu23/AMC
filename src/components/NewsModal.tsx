@@ -80,7 +80,7 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                     animate={{ opacity: 1, scale: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.98, y: 14 }}
                     transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative w-full max-w-4xl max-h-[92vh] overflow-hidden rounded-[2rem] sm:rounded-[2.5rem] bg-white"
+                    className="relative w-full max-w-5xl max-h-[94vh] overflow-hidden rounded-[2.5rem] bg-white"
                     onClick={(e) => e.stopPropagation()}
                     style={{
                         boxShadow:
@@ -88,14 +88,14 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                     }}
                 >
                     <div
-                        className="absolute inset-0 rounded-[2rem] sm:rounded-[2.5rem] p-px pointer-events-none"
+                        className="absolute inset-0 rounded-[2.5rem] p-px pointer-events-none"
                         style={{
                             background:
                                 'linear-gradient(135deg, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.45) 40%, rgba(206, 162, 119, 0.38) 100%)',
                         }}
                     />
 
-                    <div className="relative rounded-[2rem] sm:rounded-[2.5rem] overflow-hidden flex flex-col h-full bg-white">
+                    <div className="relative rounded-[2.5rem] overflow-hidden flex flex-col h-full bg-white">
                         <div
                             className="absolute inset-0 pointer-events-none"
                             style={{
@@ -117,64 +117,93 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                             <X size={18} className="text-[var(--dark-plum,#2d202c)]" />
                         </motion.button>
 
-                        <div className="overflow-y-auto flex-1 overscroll-contain">
+                        <div className="overflow-y-auto flex-1 overscroll-contain scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
                             <div className="relative z-10 flex flex-col">
                                 {article.image_url && (
-                                    <div className="relative h-64 sm:h-80 md:h-96 overflow-hidden">
+                                    <div className="relative h-64 sm:h-80 md:h-96 lg:h-[420px] overflow-hidden">
                                         <Image
                                             src={article.image_url}
                                             alt={article.title}
-                                            className="w-full h-full object-cover"
+                                            className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-1000 ease-out"
                                             fill
+                                            priority
                                             sizes="(max-width: 768px) 100vw, 1024px"
-                                            quality={88}
+                                            quality={92}
                                         />
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/26 via-black/5 to-transparent" />
-                                        <div className="absolute inset-y-0 right-0 w-1/4 bg-gradient-to-l from-white/26 to-transparent" />
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-black/5 to-transparent" />
+                                        <div className="absolute inset-y-0 right-0 w-1/4 bg-gradient-to-l from-white/10 to-transparent" />
                                     </div>
                                 )}
 
-                                <div className="p-6 sm:p-8 md:p-10 text-[var(--dark-plum,#2d202c)]">
-                                    <div className="flex items-center gap-3 mb-6">
-                                        <div className="h-px w-7 bg-gradient-to-r from-transparent to-primary/35" />
-                                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-[rgba(240,232,239,0.45)] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[var(--dark-plum,#2d202c)]/75">
-                                            <Calendar size={12} className="text-primary/70" />
+                                <div className="p-7 sm:p-10 md:p-14 text-[var(--dark-plum,#2d202c)]">
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 0.15, duration: 0.5 }}
+                                        className="flex items-center gap-4 mb-8"
+                                    >
+                                        <div className="h-px w-10 bg-gradient-to-r from-transparent to-primary/45" />
+                                        <div className="inline-flex items-center gap-2.5 rounded-full border border-primary/25 bg-[rgba(240,232,239,0.55)] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.22em] text-[var(--dark-plum,#2d202c)]/80 backdrop-blur-sm">
+                                            <Calendar size={13} className="text-primary/80" />
                                             {publishedDate}
                                         </div>
-                                    </div>
+                                    </motion.div>
 
-                                    <h2
+                                    <motion.h2
                                         id="news-modal-title"
-                                        className="font-script text-[2rem] sm:text-4xl md:text-[2.7rem] font-semibold leading-[1.15] tracking-tight text-[var(--dark-plum,#2d202c)] mb-5 sm:mb-6"
+                                        initial={{ opacity: 0, y: 15 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 0.25, duration: 0.6 }}
+                                        className="font-script text-[2.25rem] sm:text-5xl md:text-[3.25rem] font-bold leading-[1.1] tracking-tight text-[var(--dark-plum,#2d202c)] mb-8 sm:mb-10 drop-shadow-sm"
                                     >
                                         {article.title}
-                                    </h2>
+                                    </motion.h2>
 
-                                    <div className="prose prose-slate max-w-none prose-p:leading-[1.7] sm:prose-p:leading-relaxed prose-p:text-[var(--dark-plum,#2d202c)]/85 prose-headings:text-[var(--dark-plum,#2d202c)] prose-strong:text-[var(--dark-plum,#2d202c)] prose-a:text-primary mt-1 sm:mt-0">
+                                    <div className="news-content-wrapper prose prose-slate max-w-none prose-p:leading-[1.85] sm:prose-p:leading-[1.9] prose-p:text-[var(--dark-plum,#2d202c)]/90 prose-p:text-[1.1rem] sm:prose-p:text-[1.15rem] prose-headings:text-[var(--dark-plum,#2d202c)] prose-headings:font-script prose-headings:font-semibold prose-strong:text-[var(--dark-plum,#2d202c)] prose-strong:font-bold prose-a:text-primary prose-a:underline prose-a:decoration-primary/30 hover:prose-a:decoration-primary transition-all duration-300">
                                         {article.excerpt && (
-                                            <p className="text-[1.05rem] sm:text-lg text-[var(--dark-plum,#2d202c)]/85 leading-[1.7] font-medium mb-6 sm:mb-8">
+                                            <motion.p
+                                                initial={{ opacity: 0, x: -10 }}
+                                                animate={{ opacity: 1, x: 0 }}
+                                                transition={{ delay: 0.35, duration: 0.5 }}
+                                                className="text-[1.2rem] sm:text-[1.35rem] text-[var(--dark-plum,#2d202c)]/85 leading-[1.6] font-medium italic border-l-4 border-primary/35 pl-6 my-10 animate-fade-in"
+                                            >
                                                 {article.excerpt}
-                                            </p>
+                                            </motion.p>
                                         )}
 
-                                        <div className="pt-6 sm:pt-8 border-t border-primary/20">
+                                        <motion.div
+                                            initial={{ opacity: 0 }}
+                                            animate={{ opacity: 1 }}
+                                            transition={{ delay: 0.45, duration: 0.7 }}
+                                            className="pt-10 sm:pt-12 border-t border-primary/10 mt-12"
+                                        >
                                             <div
-                                                className="text-[var(--dark-plum,#2d202c)]/85"
+                                                className="text-[var(--dark-plum,#2d202c)]/85 news-content-rich"
                                                 dangerouslySetInnerHTML={{
                                                     __html: sanitizedContent,
                                                 }}
                                             />
-                                        </div>
+                                        </motion.div>
                                     </div>
 
-                                    <motion.button
-                                        onClick={onClose}
-                                        whileHover={{ y: -2 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        className="mt-10 w-full md:w-auto px-8 py-3.5 rounded-full text-sm font-medium uppercase tracking-[0.12em] border border-primary/30 text-[var(--dark-plum,#2d202c)] bg-gradient-to-r from-[rgba(240,232,239,0.7)] via-[rgba(255,255,255,0.9)] to-[rgba(237,232,245,0.6)] hover:border-primary/45 transition-all duration-300"
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 10 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 0.6, duration: 0.5 }}
+                                        className="mt-14 pt-8 border-t border-primary/10 flex flex-col md:flex-row items-center justify-between gap-6"
                                     >
-                                        {t('buttons.close', 'Zamknij')}
-                                    </motion.button>
+                                        <button
+                                            onClick={onClose}
+                                            className="px-10 py-4 rounded-full text-sm font-bold uppercase tracking-[0.15em] border border-primary/30 text-[var(--dark-plum,#2d202c)] bg-white hover:bg-[rgba(240,232,239,0.3)] hover:border-primary/50 transition-all duration-300 shadow-sm flex items-center gap-2"
+                                        >
+                                            <X size={16} />
+                                            {t('buttons.close', 'Zamknij')}
+                                        </button>
+
+                                        <div className="text-[11px] uppercase tracking-widest text-[var(--dark-plum,#2d202c)]/40 font-medium">
+                                            AMC-VISION © {new Date().getFullYear()}
+                                        </div>
+                                    </motion.div>
                                 </div>
                             </div>
                         </div>

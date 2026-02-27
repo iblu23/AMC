@@ -15,9 +15,34 @@ export const sanitizeHtml = async (dirty: string): Promise<string> => {
     const purify = await getDOMPurify();
     if (!purify) return dirty;
     return purify.sanitize(dirty, {
-        ALLOWED_TAGS: ['b', 'i', 'em', 'strong', 'a', 'p', 'br', 'ul', 'ol', 'li', 'span'],
-        ALLOWED_ATTR: ['href', 'target', 'rel', 'class'],
-        ALLOW_DATA_ATTR: false,
+        ALLOWED_TAGS: [
+            'b',
+            'i',
+            'em',
+            'strong',
+            'a',
+            'p',
+            'br',
+            'ul',
+            'ol',
+            'li',
+            'span',
+            'blockquote',
+            'q',
+            'cite',
+            'h1',
+            'h2',
+            'h3',
+            'h4',
+            'h5',
+            'h6',
+            'section',
+            'article',
+            'div',
+            'hr',
+        ],
+        ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'id', 'data-type'],
+        ALLOW_DATA_ATTR: true,
     });
 };
 
