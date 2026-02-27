@@ -34,6 +34,13 @@ declare global {
 const VISITOR_ID_KEY = 'amc:visitor:id';
 const SESSION_ID_KEY = 'amc:visit:session-id';
 const TRACKED_PAGES_KEY = 'amc:visit:tracked-pages';
+const LANDING_PAGE_KEY = 'amc:visit:landing-page';
+
+type NavigatorConnection = {
+    effectiveType?: string;
+    rtt?: number;
+    downlink?: number;
+};
 
 function shouldTrackVisit(pathname: string): boolean {
     if (!pathname || !pathname.startsWith('/')) return false;
@@ -110,6 +117,46 @@ export function AnalyticsTracker({
         return 'referral';
     };
 
+    const getAttributionParams = () => {
+        if (typeof window === 'undefined') {
+            return {
+                utmSource: null,
+                utmMedium: null,
+                utmCampaign: null,
+                utmTerm: null,
+                utmContent: null,
+            };
+        }
+
+        const params = new URLSearchParams(window.location.search);
+
+        return {
+            utmSource: params.get('utm_source'),
+            utmMedium: params.get('utm_medium'),
+            utmCampaign: params.get('utm_campaign'),
+            utmTerm: params.get('utm_term'),
+            utmContent: params.get('utm_content'),
+        };
+    };
+
+    const getReferrerDomain = () => {
+        if (typeof document === 'undefined' || !document.referrer) return null;
+        try {
+            return new URL(document.referrer).hostname || null;
+        } catch {
+            return null;
+        }
+    };
+
+    const getOrCreateLandingPath = () => {
+        if (typeof window === 'undefined') return '/';
+        const existing = window.sessionStorage.getItem(LANDING_PAGE_KEY);
+        if (existing) return existing;
+        const current = `${window.location.pathname}${window.location.search || ''}`;
+        window.sessionStorage.setItem(LANDING_PAGE_KEY, current);
+        return current;
+    };
+
     const getDeviceType = () => {
         if (typeof window === 'undefined') return 'desktop';
         const width = window.innerWidth;
@@ -138,6 +185,28 @@ export function AnalyticsTracker({
         if (userAgent.includes('iPhone') || userAgent.includes('iPad')) return 'iOS';
         if (userAgent.includes('Linux')) return 'Linux';
         return 'Other';
+    };
+
+    const getNetworkDetails = () => {
+        if (typeof navigator === 'undefined') {
+            return {
+                effectiveType: null,
+                rttMs: null,
+                downlinkKbps: null,
+            };
+        }
+
+        const nav = navigator as Navigator & { connection?: NavigatorConnection };
+        const connection = nav.connection;
+
+        return {
+            effectiveType: connection?.effectiveType ?? null,
+            rttMs: typeof connection?.rtt === 'number' ? Math.round(connection.rtt) : null,
+            downlinkKbps:
+                typeof connection?.downlink === 'number'
+                    ? Math.round(connection.downlink * 1000)
+                    : null,
+        };
     };
 
     const isConversionPath = (path: string) => {
@@ -218,6 +287,9 @@ export function AnalyticsTracker({
 
         const visitorId = getOrCreateVisitorId();
         const sessionId = getOrCreateSessionId();
+        const landingPath = getOrCreateLandingPath();
+        const attribution = getAttributionParams();
+        const network = getNetworkDetails();
 
         void fetch('/api/visits', {
             method: 'POST',
@@ -226,17 +298,49 @@ export function AnalyticsTracker({
             },
             body: JSON.stringify({
                 path: pagePath,
+                fullPath,
+                queryString: window.location.search || null,
+                pageTitle: document.title || null,
+                eventType: 'page_view',
                 visitorId,
                 sessionId,
+                landingPath,
                 referrer: document.referrer || null,
+                referrerDomain: getReferrerDomain(),
                 source: classifyTrafficSource(),
+                utmSource: attribution.utmSource,
+                utmMedium: attribution.utmMedium,
+                utmCampaign: attribution.utmCampaign,
+                utmTerm: attribution.utmTerm,
+                utmContent: attribution.utmContent,
                 browser: getBrowser(),
                 operatingSystem: getOperatingSystem(),
+                language: navigator.language || null,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+                userAgent: navigator.userAgent || null,
+                platform: navigator.platform || null,
                 deviceType: getDeviceType(),
                 screenResolution:
                     typeof window !== 'undefined'
                         ? `${window.screen.width}x${window.screen.height}`
                         : undefined,
+                viewportWidth: window.innerWidth,
+                viewportHeight: window.innerHeight,
+                screenWidth: window.screen.width,
+                screenHeight: window.screen.height,
+                colorDepth: window.screen.colorDepth,
+                pixelRatioX100: Math.round((window.devicePixelRatio || 1) * 100),
+                hardwareConcurrency: navigator.hardwareConcurrency || null,
+                deviceMemoryGb:
+                    typeof (navigator as Navigator & { deviceMemory?: number }).deviceMemory ===
+                    'number'
+                        ? Math.round(
+                              (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 0
+                          )
+                        : null,
+                connectionEffectiveType: network.effectiveType,
+                networkRttMs: network.rttMs,
+                networkDownlinkKbps: network.downlinkKbps,
                 isConversion: isConversionPath(fullPath),
             }),
             keepalive: true,
