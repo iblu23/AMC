@@ -1,4 +1,5 @@
 import { ErrorBoundary } from './ErrorBoundary';
+import AdminCacheNotice from './admin/AdminCacheNotice';
 
 interface AdminLayoutProps {
     children: React.ReactNode;
@@ -7,6 +8,7 @@ interface AdminLayoutProps {
 export default function AdminLayout({ children }: AdminLayoutProps) {
     return (
         <div className="min-h-screen bg-[#F4F6F8]">
+            <AdminCacheNotice />
             <ErrorBoundary>
                 <main className="relative z-10">
                     <ErrorBoundary
