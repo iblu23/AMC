@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { adminApi } from '../services/adminApi';
+import { trackVisitEvent } from '@/lib/visitTracking';
 import BookingCalendar from './booking/BookingCalendar';
 import PageIntroBackground from '../components/PageIntroBackground';
 
@@ -211,6 +212,7 @@ export default function Consultation() {
                         `AMC-${new Date().getFullYear()}-${response.data.id.toString().padStart(4, '0')}`
                     );
                 }
+                trackVisitEvent({ eventType: 'consultation_submit_success', isConversion: true });
                 setStep('confirmation');
             } else {
                 throw new Error(response.error || 'Failed to submit');

@@ -2,6 +2,7 @@ import { useState, useRef, ChangeEvent, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import HCaptcha from '@hcaptcha/react-hcaptcha';
 import { FormData, FormErrors, validateFormData, sanitizeFormData } from '../utils/formValidation';
+import { trackVisitEvent } from '@/lib/visitTracking';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
@@ -86,6 +87,10 @@ export const useContactForm = () => {
             setErrors({});
             setCaptchaToken(null);
             captchaRef.current?.resetCaptcha();
+            trackVisitEvent({
+                eventType: 'contact_submit_success',
+                isConversion: true,
+            });
         } catch (error) {
             if (process.env.NODE_ENV === 'development') {
                 console.error('Form submission error:', error);

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronLeft, User, Mail, Phone, CreditCard } from 'lucide-react';
 import { createBooking } from '@/domains/booking/services/client';
 import { createPaymentIntent } from '@/domains/payments/services/client';
+import { trackVisitEvent } from '@/lib/visitTracking';
 import { formatDate, type DetailsStepProps } from './types';
 
 interface DetailsStepFullProps extends DetailsStepProps {
@@ -41,6 +42,7 @@ export default function DetailsStep({
 
             if (response.success && response.data) {
                 setBookingReference(response.data.booking_reference);
+                trackVisitEvent({ eventType: 'booking_create_success', isConversion: true });
 
                 if (bookingData.service_price <= 0) {
                     setStep('confirmation');
@@ -70,7 +72,7 @@ export default function DetailsStep({
         <div className="relative group">
             {/* Ambient background glow */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/4 h-3/4 bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.08)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none" />
-            
+
             <button
                 onClick={() => setStep('datetime')}
                 className="flex items-center gap-1 text-[hsl(var(--primary))] text-sm mb-5 hover:opacity-80 transition-opacity tracking-wide relative z-10"
@@ -89,7 +91,7 @@ export default function DetailsStep({
             <div className="relative rounded-2xl border border-[hsl(var(--border)/0.5)] bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md p-5 mb-7 overflow-hidden z-10">
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.3)] to-transparent" />
                 <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--primary)/0.03)] to-transparent pointer-events-none" />
-                
+
                 <div className="relative z-10">
                     <p className="font-medium text-[hsl(var(--foreground))] tracking-tight">
                         {bookingData.service_name}

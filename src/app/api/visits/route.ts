@@ -240,11 +240,11 @@ export async function POST(request: NextRequest) {
         const eventType = normalizeValue(payload.eventType, 'page_view', 64).toLowerCase();
         const landingPath = normalizeNullableValue(payload.landingPath, 512);
         const referrer = normalizeNullableValue(payload.referrer, 512);
-        const referrerDomain = normalizeNullableValue(payload.referrerDomain, 256);
+        const referrerDomain = normalizeValue(payload.referrerDomain, 'direct', 256);
         const source = normalizeSource(payload.source);
-        const utmSource = normalizeNullableValue(payload.utmSource, 128);
+        const utmSource = normalizeValue(payload.utmSource, 'direct', 128);
         const utmMedium = normalizeNullableValue(payload.utmMedium, 128);
-        const utmCampaign = normalizeNullableValue(payload.utmCampaign, 256);
+        const utmCampaign = normalizeValue(payload.utmCampaign, '(none)', 256);
         const utmTerm = normalizeNullableValue(payload.utmTerm, 256);
         const utmContent = normalizeNullableValue(payload.utmContent, 256);
         const browser = normalizeNullableValue(payload.browser, 64);

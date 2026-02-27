@@ -35,11 +35,21 @@ const VISITOR_ID_KEY = 'amc:visitor:id';
 const SESSION_ID_KEY = 'amc:visit:session-id';
 const TRACKED_PAGES_KEY = 'amc:visit:tracked-pages';
 const LANDING_PAGE_KEY = 'amc:visit:landing-page';
+const ATTRIBUTION_KEY = 'amc:visit:attribution';
 
 type NavigatorConnection = {
     effectiveType?: string;
     rtt?: number;
     downlink?: number;
+};
+
+type StoredAttribution = {
+    utmSource?: string;
+    utmMedium?: string | null;
+    utmCampaign?: string;
+    utmTerm?: string | null;
+    utmContent?: string | null;
+    referrerDomain?: string;
 };
 
 function shouldTrackVisit(pathname: string): boolean {
@@ -64,6 +74,18 @@ export function AnalyticsTracker({
     const posthogRef = useRef<PosthogModule | null>(null);
 
     const pagePath = useMemo(() => pathname, [pathname]);
+
+    const readStoredAttribution = (): StoredAttribution | null => {
+        if (typeof window === 'undefined') return null;
+        const existingRaw = window.sessionStorage.getItem(ATTRIBUTION_KEY);
+        if (!existingRaw) return null;
+
+        try {
+            return JSON.parse(existingRaw) as StoredAttribution;
+        } catch {
+            return null;
+        }
+    };
 
     const getOrCreateVisitorId = () => {
         if (typeof window === 'undefined') return 'server';
@@ -120,31 +142,39 @@ export function AnalyticsTracker({
     const getAttributionParams = () => {
         if (typeof window === 'undefined') {
             return {
-                utmSource: null,
+                utmSource: 'direct',
                 utmMedium: null,
-                utmCampaign: null,
+                utmCampaign: '(none)',
                 utmTerm: null,
                 utmContent: null,
             };
         }
 
         const params = new URLSearchParams(window.location.search);
+        const existing = readStoredAttribution();
 
-        return {
-            utmSource: params.get('utm_source'),
-            utmMedium: params.get('utm_medium'),
-            utmCampaign: params.get('utm_campaign'),
-            utmTerm: params.get('utm_term'),
-            utmContent: params.get('utm_content'),
+        const resolved = {
+            utmSource: params.get('utm_source') || existing?.utmSource || 'direct',
+            utmMedium: params.get('utm_medium') || existing?.utmMedium || null,
+            utmCampaign: params.get('utm_campaign') || existing?.utmCampaign || '(none)',
+            utmTerm: params.get('utm_term') || existing?.utmTerm || null,
+            utmContent: params.get('utm_content') || existing?.utmContent || null,
         };
+
+        window.sessionStorage.setItem(ATTRIBUTION_KEY, JSON.stringify(resolved));
+
+        return resolved;
     };
 
     const getReferrerDomain = () => {
-        if (typeof document === 'undefined' || !document.referrer) return null;
+        if (typeof document === 'undefined' || !document.referrer) {
+            return readStoredAttribution()?.referrerDomain || 'direct';
+        }
+
         try {
-            return new URL(document.referrer).hostname || null;
+            return new URL(document.referrer).hostname || 'direct';
         } catch {
-            return null;
+            return readStoredAttribution()?.referrerDomain || 'direct';
         }
     };
 
@@ -289,7 +319,17 @@ export function AnalyticsTracker({
         const sessionId = getOrCreateSessionId();
         const landingPath = getOrCreateLandingPath();
         const attribution = getAttributionParams();
+        const referrerDomain = getReferrerDomain();
         const network = getNetworkDetails();
+
+        window.sessionStorage.setItem(
+            ATTRIBUTION_KEY,
+            JSON.stringify({
+                ...(readStoredAttribution() || {}),
+                ...attribution,
+                referrerDomain,
+            })
+        );
 
         void fetch('/api/visits', {
             method: 'POST',
@@ -306,7 +346,7 @@ export function AnalyticsTracker({
                 sessionId,
                 landingPath,
                 referrer: document.referrer || null,
-                referrerDomain: getReferrerDomain(),
+                referrerDomain,
                 source: classifyTrafficSource(),
                 utmSource: attribution.utmSource,
                 utmMedium: attribution.utmMedium,

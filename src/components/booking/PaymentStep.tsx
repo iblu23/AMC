@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements, PaymentElement, useStripe, useElements } from '@stripe/react-stripe-js';
 import { confirmPayment } from '@/domains/payments/services/client';
+import { trackVisitEvent } from '@/lib/visitTracking';
 import { formatDate, type PaymentStepProps } from './types';
 
-const stripePromise = loadStripe(
-    process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY || 'pk_test_placeholder'
-);
+const stripePublicKey = process.env.NEXT_PUBLIC_STRIPE_PUBLIC_KEY;
+const isStripeConfigured = Boolean(stripePublicKey && stripePublicKey.startsWith('pk_'));
+const stripePromise = isStripeConfigured ? loadStripe(stripePublicKey as string) : null;
 
 function PaymentForm({ amount, onSuccess }: { amount: number; onSuccess: () => void }) {
     const stripe = useStripe();
@@ -31,6 +32,7 @@ function PaymentForm({ amount, onSuccess }: { amount: number; onSuccess: () => v
                 setError(stripeError.message || 'Płatność nie powiodła się');
             } else if (paymentIntent?.status === 'succeeded') {
                 await confirmPayment(paymentIntent.id);
+                trackVisitEvent({ eventType: 'payment_success', isConversion: true });
                 onSuccess();
             }
         } catch {
@@ -105,9 +107,19 @@ export default function PaymentStep({
                 </p>
             </div>
 
-            <Elements stripe={stripePromise} options={{ clientSecret }}>
-                <PaymentForm amount={bookingData.service_price} onSuccess={handlePaymentSuccess} />
-            </Elements>
+            {!isStripeConfigured || !stripePromise ? (
+                <div className="rounded-xl border border-red-200/60 bg-red-50/40 px-5 py-4 text-sm text-red-700">
+                    Płatności online są chwilowo niedostępne. Skontaktuj się z recepcją, aby
+                    dokończyć rezerwację.
+                </div>
+            ) : (
+                <Elements stripe={stripePromise} options={{ clientSecret }}>
+                    <PaymentForm
+                        amount={bookingData.service_price}
+                        onSuccess={handlePaymentSuccess}
+                    />
+                </Elements>
+            )}
         </div>
     );
 }
