@@ -166,9 +166,22 @@
     }
 }
 
+@keyframes spinner-reverse {
+    0% {
+        transform: rotate(360deg);
+    }
+    100% {
+        transform: rotate(0deg);
+    }
+}
+
 .animate-gradient {
     animation: gradient-shift 8s ease infinite;
     -webkit-animation: gradient-shift 8s ease infinite;
+}
+
+.animate-spinner-reverse {
+    animation: spinner-reverse 1.2s linear infinite;
 }
 
 /* Frosted Glass Panel */

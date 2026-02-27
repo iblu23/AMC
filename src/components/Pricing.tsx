@@ -175,44 +175,219 @@ const Pricing = () => {
                     </div>
                 </section>
 
-                <div data-bp="pricing-list" className="space-y-12">
+                <div data-bp="pricing-list" className="space-y-8 mt-20">
                     {loading && (
-                        <div className="text-center py-8">
-                            <div className="inline-block w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                        <div className="text-center py-16">
+                            <motion.div
+                                className="inline-flex items-center justify-center"
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.5 }}
+                            >
+                                <div className="relative">
+                                    <div className="w-12 h-12 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                                    <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-primary/20 rounded-full animate-spinner-reverse" />
+                                </div>
+                            </motion.div>
                         </div>
                     )}
-                    {error && <div className="text-center py-8 text-red-500">{error}</div>}
+                    {error && (
+                        <div className="text-center py-16">
+                            <div className="inline-block px-6 py-4 bg-red-50/80 backdrop-blur-xl border border-red-200/50 rounded-2xl text-red-600">
+                                {error}
+                            </div>
+                        </div>
+                    )}
                     {prices &&
                         prices.map((cat, idx) => (
-                            <div key={idx}>
-                                <h3 className="text-2xl font-normal text-primary mb-6 border-b border-primary/10 pb-2">
-                                    {cat.category}
-                                </h3>
-                                <div className="space-y-4">
-                                    {cat.items.map((item, i) => (
+                            <motion.div
+                                key={idx}
+                                initial={{ opacity: 0, y: 40 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{
+                                    duration: 0.7,
+                                    delay: idx * 0.1,
+                                    ease: [0.22, 1, 0.36, 1],
+                                }}
+                                className="relative group"
+                            >
+                                {/* Category Card with Premium Glassmorphism */}
+                                <div className="relative">
+                                    {/* Ambient glow layers */}
+                                    <div
+                                        className="absolute -inset-4 rounded-[2.5rem] blur-2xl opacity-0 group-hover:opacity-100 transition-all duration-700"
+                                        style={{
+                                            background: `radial-gradient(ellipse at center, rgba(139, 92, 246, 0.08) 0%, rgba(206, 162, 119, 0.05) 50%, transparent 70%)`,
+                                        }}
+                                    />
+                                    <div
+                                        className="absolute -inset-2 rounded-[2rem] blur-xl opacity-60 group-hover:opacity-80 transition-all duration-500"
+                                        style={{
+                                            background: `linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(206, 162, 119, 0.08) 40%, rgba(139, 92, 246, 0.06) 100%)`,
+                                        }}
+                                    />
+
+                                    {/* Main glassmorphism container */}
+                                    <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-white/20 via-white/10 to-white/25 dark:from-white/8 dark:via-white/4 dark:to-white/12 backdrop-blur-2xl border border-white/20 dark:border-white/10 shadow-2xl">
+                                        {/* Inner highlights */}
                                         <div
-                                            key={i}
-                                            className="flex justify-between items-center group"
-                                        >
-                                            <span className="text-[#5a4565] group-hover:text-primary transition-colors">
-                                                {item.name}
-                                            </span>
-                                            <div className="flex-grow mx-4 border-b border-dotted border-primary/10" />
-                                            <span className="font-normal text-primary">
-                                                {item.price}
-                                            </span>
+                                            className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
+                                            style={{
+                                                background: `
+                                                    radial-gradient(ellipse at 20% 0%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                                                    radial-gradient(ellipse at 80% 100%, rgba(206, 162, 119, 0.06) 0%, transparent 40%)
+                                                `,
+                                            }}
+                                        />
+
+                                        <div className="relative z-10 p-8 lg:p-10">
+                                            {/* Category Header with Refined Typography */}
+                                            <motion.div
+                                                className="flex items-center justify-between mb-8 pb-6"
+                                                initial={{ opacity: 0, x: -20 }}
+                                                whileInView={{ opacity: 1, x: 0 }}
+                                                viewport={{ once: true }}
+                                                transition={{
+                                                    duration: 0.6,
+                                                    delay: idx * 0.1 + 0.2,
+                                                }}
+                                            >
+                                                <h3 className="text-2xl lg:text-3xl font-light tracking-wide text-foreground/90 mr-4">
+                                                    {cat.category}
+                                                </h3>
+
+                                                {/* Elegant separator line */}
+                                                <div className="flex-1 h-px relative overflow-hidden ml-6">
+                                                    <div
+                                                        className="absolute inset-0"
+                                                        style={{
+                                                            background: `linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.3) 20%, rgba(206, 162, 119, 0.4) 50%, rgba(139, 92, 246, 0.3) 80%, transparent 100%)`,
+                                                        }}
+                                                    />
+                                                </div>
+
+                                                {/* Decorative accent */}
+                                                <div className="w-2 h-2 rounded-full bg-primary/40 ml-6 group-hover:bg-primary/60 transition-colors duration-300" />
+                                            </motion.div>
+
+                                            {/* Premium Items Grid */}
+                                            <div className="grid gap-4 lg:gap-5">
+                                                {cat.items.map((item, i) => (
+                                                    <motion.div
+                                                        key={i}
+                                                        initial={{ opacity: 0, x: 20 }}
+                                                        whileInView={{ opacity: 1, x: 0 }}
+                                                        viewport={{ once: true }}
+                                                        transition={{
+                                                            duration: 0.5,
+                                                            delay: idx * 0.1 + i * 0.05 + 0.3,
+                                                        }}
+                                                        className="group/item relative"
+                                                    >
+                                                        {/* Item Row with Hover Effects */}
+                                                        <div className="relative flex items-center justify-between py-4 px-6 rounded-xl transition-all duration-300 hover:bg-white/5 hover:backdrop-blur-xl">
+                                                            {/* Background hover effect */}
+                                                            <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-transparent via-white/3 to-transparent opacity-0 group-hover/item:opacity-100 transition-opacity duration-300" />
+
+                                                            {/* Service name */}
+                                                            <span className="text-base lg:text-lg font-light text-foreground/75 group-hover/item:text-foreground/90 transition-colors duration-300 flex-shrink-0 pr-6 relative z-10">
+                                                                {item.name}
+                                                            </span>
+
+                                                            {/* Connecting line - sophisticated design */}
+                                                            <div className="flex-1 mx-6 h-px relative overflow-hidden">
+                                                                <div className="absolute inset-0 bg-gradient-to-r from-primary/15 via-primary/8 to-primary/15" />
+                                                                <motion.div
+                                                                    className="absolute inset-0 bg-gradient-to-r from-primary/30 via-primary/20 to-primary/30 origin-left"
+                                                                    initial={{ scaleX: 0 }}
+                                                                    whileInView={{ scaleX: 1 }}
+                                                                    viewport={{ once: true }}
+                                                                    transition={{
+                                                                        duration: 0.8,
+                                                                        delay:
+                                                                            idx * 0.1 +
+                                                                            i * 0.05 +
+                                                                            0.5,
+                                                                        ease: [0.22, 1, 0.36, 1],
+                                                                    }}
+                                                                />
+                                                            </div>
+
+                                                            {/* Price with enhanced typography */}
+                                                            <span className="text-lg lg:text-xl font-medium text-primary group-hover/item:text-primary/80 transition-colors duration-300 flex-shrink-0 relative z-10 tracking-wide">
+                                                                {item.price}
+                                                            </span>
+                                                        </div>
+                                                    </motion.div>
+                                                ))}
+                                            </div>
                                         </div>
-                                    ))}
+
+                                        {/* Bottom accent line */}
+                                        <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/10 to-transparent" />
+                                    </div>
                                 </div>
-                            </div>
+                            </motion.div>
                         ))}
                 </div>
 
-                <div data-bp="pricing-cta" className="mt-16 text-center">
-                    <button className="bg-primary text-primary-foreground px-10 py-4 rounded-full font-normal shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all">
-                        {t('pricing.downloadButton')}
-                    </button>
-                </div>
+                {/* Premium CTA Section */}
+                <motion.div
+                    data-bp="pricing-cta"
+                    className="mt-20 text-center relative"
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8, delay: 0.3 }}
+                >
+                    {/* Ambient glow for CTA */}
+                    <div
+                        className="absolute inset-0 -mx-20 -my-10 rounded-full blur-3xl opacity-30"
+                        style={{
+                            background: `radial-gradient(ellipse at center, rgba(var(--beige-richest-rgb), 0.18) 0%, rgba(255, 255, 255, 0.2) 45%, transparent 72%)`,
+                        }}
+                    />
+
+                    <div className="relative z-10">
+                        <motion.button
+                            className="group relative overflow-hidden px-12 py-5 rounded-full font-light text-lg tracking-wide transition-all duration-500 hover:scale-105 active:scale-95 border border-white/40"
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.98 }}
+                            style={{
+                                background: `linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(var(--beige-richest-rgb), 0.34) 100%)`,
+                                boxShadow: `
+                                    0 16px 30px -14px rgba(var(--beige-richest-rgb), 0.32),
+                                    0 8px 20px -12px rgba(var(--warm-rgb), 0.2),
+                                    inset 0 1px 0 rgba(255,255,255,0.7)
+                                `,
+                            }}
+                        >
+                            {/* Button background effects */}
+                            <div className="absolute inset-0 bg-gradient-to-r from-white/20 via-transparent to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/15 to-transparent group-hover:via-white/25 transition-all duration-300" />
+
+                            <span className="relative z-10 text-foreground font-medium">
+                                {t('pricing.downloadButton')}
+                            </span>
+
+                            {/* Shine effect */}
+                            <motion.div
+                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 opacity-0 group-hover:opacity-100"
+                                initial={{ x: '-100%' }}
+                                whileHover={{ x: '200%' }}
+                                transition={{ duration: 0.6, ease: 'easeInOut' }}
+                            />
+                        </motion.button>
+
+                        {/* Decorative elements around button */}
+                        <div className="flex justify-center items-center mt-8 gap-4">
+                            <div className="h-px w-12 bg-gradient-to-r from-transparent to-primary/30" />
+                            <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
+                            <div className="h-px w-12 bg-gradient-to-l from-transparent to-primary/30" />
+                        </div>
+                    </div>
+                </motion.div>
             </div>
         </section>
     );
