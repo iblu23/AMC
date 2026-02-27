@@ -37,7 +37,7 @@ function toBool(input: unknown, fallback = false): boolean {
 }
 
 function generateSlug(title: string) {
-    return title
+    const normalized = title
         .toLowerCase()
         .replace(/[ąàáâãäå]/g, 'a')
         .replace(/[ęèéêë]/g, 'e')
@@ -52,6 +52,18 @@ function generateSlug(title: string) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .substring(0, 100);
+
+    return normalized || 'article';
+}
+
+function isUniqueSlugViolation(error: unknown): boolean {
+    if (!(error instanceof Error)) return false;
+    const pgError = error as Error & { code?: string; constraint?: string };
+    if (pgError.code !== '23505') return false;
+
+    const constraint = String(pgError.constraint || '').toLowerCase();
+    const message = String(pgError.message || '').toLowerCase();
+    return constraint.includes('news_slug') || message.includes('news_slug_idx');
 }
 
 export async function listNewsInService(input: {
@@ -138,18 +150,18 @@ export async function createNewsInService(input: {
     seo?: Record<string, unknown> | null;
     headings?: Array<{ id: string; level: number; text: string }> | null;
 }) {
-    let slug = generateSlug(input.title);
+    const baseSlug = generateSlug(input.title);
+    let slug = baseSlug;
     const existingSlug = await findNewsBySlug(slug);
     if (existingSlug) {
-        slug = `${slug}-${Date.now()}`;
+        slug = `${baseSlug}-${Date.now()}`;
     }
 
     const isPublished = toBool(input.is_published);
     const publishedAt = isPublished ? new Date().toISOString() : null;
 
-    return createNews({
+    const createPayload = {
         title: input.title,
-        slug,
         excerpt: input.excerpt ?? null,
         content: input.content,
         imageUrl: input.image_url ?? null,
@@ -159,7 +171,24 @@ export async function createNewsInService(input: {
         publishedAt,
         seoMetadata: (input.seo as Record<string, unknown>) ?? null,
         headings: input.headings ?? null,
-    });
+    };
+
+    try {
+        return await createNews({
+            ...createPayload,
+            slug,
+        });
+    } catch (error) {
+        if (!isUniqueSlugViolation(error)) {
+            throw error;
+        }
+
+        const fallbackSlug = `${baseSlug}-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+        return createNews({
+            ...createPayload,
+            slug: fallbackSlug,
+        });
+    }
 }
 
 export async function updateNewsInService(
@@ -220,12 +249,18 @@ export async function updateNewsInService(
                 : ((existing.author_id as number | null | undefined) ?? null),
         isPublished,
         publishedAt,
-        seoMetadata: input.seo !== undefined
-            ? (input.seo as Record<string, unknown>)
-            : ((existing.seo_metadata as Record<string, unknown> | null) ?? null),
-        headings: input.headings !== undefined
-            ? input.headings
-            : ((existing.headings as Array<{ id: string; level: number; text: string }> | null) ?? null),
+        seoMetadata:
+            input.seo !== undefined
+                ? (input.seo as Record<string, unknown>)
+                : ((existing.seo_metadata as Record<string, unknown> | null) ?? null),
+        headings:
+            input.headings !== undefined
+                ? input.headings
+                : ((existing.headings as Array<{
+                      id: string;
+                      level: number;
+                      text: string;
+                  }> | null) ?? null),
     });
 
     return listNewsBySlugOrId(String(existing.id), existing.id);

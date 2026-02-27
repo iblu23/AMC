@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import {
     Plus,
@@ -606,6 +606,7 @@ export default function NewsCreatePage() {
         Array<{ role: 'user' | 'assistant'; content: string }>
     >([]);
     const [isAiLoading, setIsAiLoading] = useState(false);
+    const aiMessagesEndRef = useRef<HTMLDivElement | null>(null);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -630,13 +631,19 @@ export default function NewsCreatePage() {
 
     const seoScore = calculateSeoScore();
 
-    const handleSendAiMessage = async () => {
-        if (!aiMessage.trim() || isAiLoading) return;
+    const requestAiDraft = async (topic: string, appendHistory = true) => {
+        const promptTopic = topic.trim();
+        if (!promptTopic || isAiLoading) return;
 
-        const userMsg = aiMessage.trim();
-        const newHistory = [...aiHistory, { role: 'user' as const, content: userMsg }];
-        setAiHistory(newHistory);
-        setAiMessage('');
+        const newHistory = appendHistory
+            ? [...aiHistory, { role: 'user' as const, content: promptTopic }]
+            : aiHistory;
+
+        if (appendHistory) {
+            setAiHistory(newHistory);
+            setAiMessage('');
+        }
+
         setIsAiLoading(true);
 
         try {
@@ -644,7 +651,7 @@ export default function NewsCreatePage() {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    message: `Wygeneruj kompletny artykuł medyczny na podstawie tytułu/tematu: ${userMsg}`,
+                    message: `Wygeneruj kompletny artykuł medyczny na podstawie tytułu/tematu: ${promptTopic}`,
                     conversationHistory: newHistory,
                     mode: 'news_draft',
                     provider: 'gemini',
@@ -687,7 +694,7 @@ export default function NewsCreatePage() {
 
                     setContent((prev) => ({
                         ...prev,
-                        title: draft.title?.trim() || prev.title || userMsg,
+                        title: draft.title?.trim() || prev.title || promptTopic,
                         excerpt: draft.excerpt?.trim() || prev.excerpt,
                         blocks: generatedBlocks,
                     }));
@@ -698,6 +705,11 @@ export default function NewsCreatePage() {
         } finally {
             setIsAiLoading(false);
         }
+    };
+
+    const handleSendAiMessage = async () => {
+        if (!aiMessage.trim()) return;
+        await requestAiDraft(aiMessage, true);
     };
 
     // Auto-save simulation
@@ -719,6 +731,11 @@ export default function NewsCreatePage() {
             setContent((prev) => ({ ...prev, slug: generatedSlug }));
         }
     }, [content.title]);
+
+    useEffect(() => {
+        if (!isAiPanelOpen) return;
+        aiMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }, [aiHistory, isAiLoading, isAiPanelOpen]);
 
     const handlePublish = async () => {
         if (!content.title || !content.slug) {
@@ -917,6 +934,21 @@ export default function NewsCreatePage() {
                                         placeholder="Wpisz tytuł..."
                                         className="w-full px-4 py-2.5 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
                                     />
+                                    <button
+                                        onClick={() => {
+                                            setIsAiPanelOpen(true);
+                                            requestAiDraft(content.title, true);
+                                        }}
+                                        disabled={isAiLoading || !content.title.trim()}
+                                        className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border border-[#DDE9F8] bg-[#EAF1FB] text-[#1D5394] hover:bg-[#dbe8fa] transition-colors disabled:opacity-50"
+                                    >
+                                        {isAiLoading ? (
+                                            <Loader2 size={12} className="animate-spin" />
+                                        ) : (
+                                            <Sparkles size={12} />
+                                        )}
+                                        Generuj z tytułu
+                                    </button>
                                 </div>
                                 <div>
                                     <label className="block text-xs font-semibold text-[#5A6A7E] mb-1.5">
@@ -1348,6 +1380,8 @@ export default function NewsCreatePage() {
                                         </div>
                                     </div>
                                 )}
+
+                                <div ref={aiMessagesEndRef} />
                             </div>
 
                             <div className="p-6 border-t border-[#E2E6EA] bg-white">

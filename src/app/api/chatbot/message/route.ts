@@ -410,6 +410,11 @@ export async function POST(request: NextRequest) {
         const provider = requestedProvider ?? normalizeProvider(config.provider);
         const model = resolveModelForProvider(provider, config.model);
         const mode = body.mode === 'news_draft' ? 'news_draft' : 'chat';
+        const temperature = mode === 'news_draft' ? 0.4 : Number(config.temperature ?? 0.7);
+        const maxTokens =
+            mode === 'news_draft'
+                ? Math.max(Number(config.maxTokens ?? 1024), 3072)
+                : Number(config.maxTokens ?? 1024);
 
         const clinicContext = await getClinicContext(userMessage);
         const defaultPrompt =
@@ -440,7 +445,7 @@ Rules:
             }
 
             const contents = [];
-            if (body.conversationHistory) {
+            if (mode !== 'news_draft' && body.conversationHistory) {
                 for (const msg of body.conversationHistory) {
                     contents.push({
                         role: msg.role === 'assistant' ? 'model' : 'user',
@@ -463,8 +468,8 @@ Rules:
                         apiKeys[i],
                         model,
                         contents,
-                        Number(config.temperature ?? 0.7),
-                        Number(config.maxTokens ?? 1024)
+                        temperature,
+                        maxTokens
                     );
                     break;
                 } catch (providerError) {
@@ -501,10 +506,12 @@ Rules:
                         effectiveSystemPrompt +
                         (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
                 },
-                ...(body.conversationHistory || []).map((m) => ({
-                    role: m.role,
-                    content: m.content || '',
-                })),
+                ...(mode !== 'news_draft'
+                    ? (body.conversationHistory || []).map((m) => ({
+                          role: m.role,
+                          content: m.content || '',
+                      }))
+                    : []),
                 { role: 'user', content: userMessage },
             ];
 
@@ -516,8 +523,8 @@ Rules:
                         apiKeys[i],
                         model,
                         messages,
-                        Number(config.temperature ?? 0.7),
-                        Number(config.maxTokens ?? 1024)
+                        temperature,
+                        maxTokens
                     );
                     break;
                 } catch (providerError) {
