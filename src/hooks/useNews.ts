@@ -83,22 +83,54 @@ function extractFirstImageSrc(content: string): string | undefined {
     return figureMatch?.[1];
 }
 
-function normalizeImageUrl(url: string | undefined): string | undefined {
+export function normalizeImageUrl(url: string | undefined): string | undefined {
     if (!url) return undefined;
     const trimmed = url.trim();
     if (!trimmed) return undefined;
-    if (
-        trimmed.startsWith('http://') ||
-        trimmed.startsWith('https://') ||
-        trimmed.startsWith('/')
-    ) {
+
+    if (trimmed.startsWith('//')) {
         return trimmed;
     }
+
+    if (/^[a-z][a-z\d+\-.]*:/i.test(trimmed)) {
+        return trimmed;
+    }
+
+    if (trimmed.startsWith('./')) {
+        return `/${trimmed.slice(2)}`;
+    }
+
+    if (trimmed.startsWith('../')) {
+        return `/${trimmed.replace(/^(\.\.\/)+/, '')}`;
+    }
+
+    if (trimmed.startsWith('/')) {
+        return trimmed;
+    }
+
     return `/${trimmed}`;
 }
 
+export function normalizeContentImageSources(content: string): string {
+    if (!content) return content;
+
+    return content.replace(
+        /(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi,
+        (match, prefix: string, src: string, suffix: string) => {
+            const normalizedSrc = normalizeImageUrl(src);
+            if (!normalizedSrc) {
+                return match;
+            }
+
+            return `${prefix}${normalizedSrc}${suffix}`;
+        }
+    );
+}
+
 function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
-    const normalizedContent = legacyBlocksToHtml(article.content || '');
+    const normalizedContent = normalizeContentImageSources(
+        legacyBlocksToHtml(article.content || '')
+    );
     const normalizedExcerpt = article.excerpt?.trim()
         ? article.excerpt
         : normalizedContent

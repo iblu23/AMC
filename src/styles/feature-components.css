@@ -372,8 +372,9 @@
     border-left-color: rgba(var(--primary-rgb), 0.6);
     background: linear-gradient(to right, rgba(var(--primary-rgb), 0.1), transparent);
     padding: 2rem;
-    quotes: '“' '”' '‘' '’';
+    quotes: 'C' 'D' '8' '9';
     margin: 3rem 0;
+    border-radius: 0 0.75rem 0.75rem 0;
 }
 
 .news-content-wrapper .news-content-rich blockquote::before {
@@ -393,6 +394,259 @@
 
 .news-content-wrapper .news-content-rich ul li::marker {
     color: rgba(var(--primary-rgb), 0.7);
+}
+
+/* Info Box — "Good to Know" callout */
+.news-content-wrapper .info-box {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    background: linear-gradient(135deg, rgba(var(--primary-rgb, 139, 92, 246), 0.06) 0%, rgba(206, 162, 119, 0.06) 100%);
+    border: 1px solid rgba(var(--primary-rgb, 139, 92, 246), 0.15);
+    border-left: 4px solid rgba(var(--primary-rgb, 139, 92, 246), 0.5);
+    padding: 1.5rem 1.75rem;
+    margin: 2rem 0;
+    border-radius: 0 0.75rem 0.75rem 0;
+}
+
+.news-content-wrapper .info-box-icon {
+    font-size: 1.5rem;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.news-content-wrapper .info-box-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.news-content-wrapper .info-box-content strong {
+    display: block;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--dark-plum, #2d202c);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.01em;
+}
+
+.news-content-wrapper .info-box-content p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--dark-plum, #2d202c);
+    opacity: 0.85;
+}
+
+/* Expert Quote — with attribution */
+.news-content-wrapper .expert-quote {
+    position: relative;
+    background: linear-gradient(135deg, rgba(var(--primary-rgb, 139, 92, 246), 0.05) 0%, rgba(206, 162, 119, 0.08) 100%);
+    border: 1px solid rgba(206, 162, 119, 0.2);
+    border-left: 4px solid rgba(206, 162, 119, 0.5);
+    padding: 2rem 2rem 1.5rem;
+    margin: 2.5rem 0;
+    border-radius: 0 1rem 1rem 0;
+    font-style: italic;
+}
+
+.news-content-wrapper .expert-quote::before {
+    content: 'C';
+    position: absolute;
+    top: 0.5rem;
+    left: 1rem;
+    font-size: 4rem;
+    line-height: 1;
+    color: rgba(206, 162, 119, 0.35);
+    font-family: Georgia, serif;
+}
+
+.news-content-wrapper .expert-quote p {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--dark-plum, #2d202c);
+    padding-left: 1.5rem;
+}
+
+.news-content-wrapper .expert-quote cite {
+    display: block;
+    font-size: 0.85rem;
+    font-style: normal;
+    font-weight: 600;
+    color: rgba(206, 162, 119, 0.9);
+    padding-left: 1.5rem;
+    letter-spacing: 0.02em;
+}
+
+/* Engaging Question — reader engagement */
+.news-content-wrapper .article-question {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--dark-plum, #2d202c);
+    padding: 1.25rem 1.75rem;
+    margin: 2rem 0;
+    background: linear-gradient(90deg, rgba(var(--primary-rgb, 139, 92, 246), 0.04) 0%, transparent 100%);
+    border-left: 3px solid rgba(var(--primary-rgb, 139, 92, 246), 0.4);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font-style: italic;
+    line-height: 1.6;
+}
+
+/* Comparison Table */
+.news-content-wrapper .comparison-table-wrapper {
+    margin: 2rem 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 0.75rem;
+    border: 1px solid rgba(var(--primary-rgb, 139, 92, 246), 0.12);
+}
+
+.news-content-wrapper .comparison-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.news-content-wrapper .comparison-table thead {
+    background: linear-gradient(135deg, rgba(var(--primary-rgb, 139, 92, 246), 0.08) 0%, rgba(206, 162, 119, 0.08) 100%);
+}
+
+.news-content-wrapper .comparison-table th {
+    padding: 0.875rem 1.25rem;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--dark-plum, #2d202c);
+    border-bottom: 2px solid rgba(var(--primary-rgb, 139, 92, 246), 0.15);
+}
+
+.news-content-wrapper .comparison-table td {
+    padding: 0.875rem 1.25rem;
+    color: var(--dark-plum, #2d202c);
+    opacity: 0.85;
+    border-bottom: 1px solid rgba(var(--primary-rgb, 139, 92, 246), 0.06);
+    line-height: 1.6;
+}
+
+.news-content-wrapper .comparison-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.news-content-wrapper .comparison-table tbody tr:hover {
+    background: rgba(var(--primary-rgb, 139, 92, 246), 0.03);
+}
+
+/* Section Summary — recap at end of sections */
+.news-content-wrapper .section-summary {
+    background: linear-gradient(90deg, rgba(206, 162, 119, 0.08) 0%, rgba(206, 162, 119, 0.02) 100%);
+    border: 1px solid rgba(206, 162, 119, 0.18);
+    border-radius: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--dark-plum, #2d202c);
+}
+
+.news-content-wrapper .section-summary strong {
+    color: rgba(206, 162, 119, 0.9);
+    font-weight: 700;
+    margin-right: 0.25rem;
+}
+
+/* Article Figure — image with caption */
+.news-content-wrapper .article-figure {
+    margin: 2.5rem 0;
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid rgba(var(--primary-rgb, 139, 92, 246), 0.08);
+}
+
+.news-content-wrapper .article-figure img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+.news-content-wrapper .article-figure figcaption {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.85rem;
+    color: var(--dark-plum, #2d202c);
+    opacity: 0.65;
+    background: rgba(var(--primary-rgb, 139, 92, 246), 0.03);
+    font-style: italic;
+    text-align: center;
+    line-height: 1.5;
+}
+
+/* Section Break */
+.news-content-wrapper .section-break {
+    border: none;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(var(--primary-rgb, 139, 92, 246), 0.25) 20%, rgba(206, 162, 119, 0.25) 80%, transparent 100%);
+    margin: 3rem 0;
+}
+
+/* Enhanced paragraph spacing for readability */
+.news-content-wrapper .news-content-rich p {
+    margin-bottom: 1.25rem;
+    line-height: 1.85;
+}
+
+.news-content-wrapper .news-content-rich h2 {
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--dark-plum, #2d202c);
+}
+
+.news-content-wrapper .news-content-rich h3 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--dark-plum, #2d202c);
+}
+
+.news-content-wrapper .news-content-rich ul,
+.news-content-wrapper .news-content-rich ol {
+    margin: 1.5rem 0;
+    padding-left: 1.5rem;
+}
+
+.news-content-wrapper .news-content-rich li {
+    margin-bottom: 0.5rem;
+    line-height: 1.7;
+}
+
+/* Responsive adjustments for content blocks */
+@media (max-width: 640px) {
+    .news-content-wrapper .info-box {
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1.25rem;
+    }
+
+    .news-content-wrapper .expert-quote {
+        padding: 1.5rem 1.25rem 1.25rem;
+    }
+
+    .news-content-wrapper .expert-quote p {
+        font-size: 1rem;
+        padding-left: 0.75rem;
+    }
+
+    .news-content-wrapper .comparison-table th,
+    .news-content-wrapper .comparison-table td {
+        padding: 0.625rem 0.875rem;
+        font-size: 0.85rem;
+    }
 }
 
 /* Responsive: tablet */
