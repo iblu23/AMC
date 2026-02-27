@@ -82,9 +82,7 @@ describe('calculateFleschKincaid', () => {
         const simple = 'The cat sat. The dog ran. The bird flew. The fish swam. I like cake.';
         const complex =
             'Unprecedented methodological considerations necessitate comprehensive environmental infrastructure evaluation.';
-        expect(calculateFleschKincaid(simple)).toBeGreaterThan(
-            calculateFleschKincaid(complex)
-        );
+        expect(calculateFleschKincaid(simple)).toBeGreaterThan(calculateFleschKincaid(complex));
     });
 });
 
@@ -240,7 +238,12 @@ describe('newsPostFormSchema', () => {
         const result = newsPostFormSchema.safeParse({
             title: 'Test Article',
             slug: 'test-article',
+            excerpt: '',
             content: '<p>Content here</p>',
+            imageUrl: '',
+            imageAlt: '',
+            isPublished: false,
+            headings: [],
             seo: {
                 seoTitle: 'Test',
                 metaDescription: 'Desc',
@@ -260,7 +263,12 @@ describe('newsPostFormSchema', () => {
         const result = newsPostFormSchema.safeParse({
             title: '',
             slug: 'test',
+            excerpt: '',
             content: 'content',
+            imageUrl: '',
+            imageAlt: '',
+            isPublished: false,
+            headings: [],
             seo: {
                 seoTitle: '',
                 metaDescription: '',
@@ -280,7 +288,12 @@ describe('newsPostFormSchema', () => {
         const result = newsPostFormSchema.safeParse({
             title: 'Test',
             slug: 'Invalid Slug With Spaces',
+            excerpt: '',
             content: 'content',
+            imageUrl: '',
+            imageAlt: '',
+            isPublished: false,
+            headings: [],
             seo: {
                 seoTitle: '',
                 metaDescription: '',
@@ -301,7 +314,12 @@ describe('newsPostFormSchema', () => {
             const result = newsPostFormSchema.safeParse({
                 title: 'Test',
                 slug: 'test',
+                excerpt: '',
                 content: 'content',
+                imageUrl: '',
+                imageAlt: '',
+                isPublished: false,
+                headings: [],
                 seo: {
                     seoTitle: '',
                     metaDescription: '',
@@ -344,13 +362,7 @@ describe('SerpPreview', () => {
     it('shows truncation warning for long titles', async () => {
         const SerpPreview = (await import('@/components/admin/news-editor/SerpPreview')).default;
 
-        render(
-            <SerpPreview
-                title={'A'.repeat(65)}
-                slug="test"
-                description="Desc"
-            />
-        );
+        render(<SerpPreview title={'A'.repeat(65)} slug="test" description="Desc" />);
 
         expect(screen.getByText('(truncated)')).toBeInTheDocument();
     });
@@ -358,9 +370,8 @@ describe('SerpPreview', () => {
 
 describe('SeoScorePanel', () => {
     it('renders score and breakdown items', async () => {
-        const SeoScorePanel = (
-            await import('@/components/admin/news-editor/SeoScorePanel')
-        ).default;
+        const SeoScorePanel = (await import('@/components/admin/news-editor/SeoScorePanel'))
+            .default;
 
         const score = {
             overall: 72,
@@ -397,9 +408,8 @@ describe('SeoScorePanel', () => {
 
 describe('SocialPreview', () => {
     it('renders Facebook and Twitter tabs', async () => {
-        const SocialPreview = (
-            await import('@/components/admin/news-editor/SocialPreview')
-        ).default;
+        const SocialPreview = (await import('@/components/admin/news-editor/SocialPreview'))
+            .default;
 
         render(
             <SocialPreview
@@ -417,9 +427,8 @@ describe('SocialPreview', () => {
     });
 
     it('switches between Facebook and Twitter previews', async () => {
-        const SocialPreview = (
-            await import('@/components/admin/news-editor/SocialPreview')
-        ).default;
+        const SocialPreview = (await import('@/components/admin/news-editor/SocialPreview'))
+            .default;
         const user = userEvent.setup();
 
         render(
@@ -443,52 +452,35 @@ describe('SocialPreview', () => {
 
 describe('HeadingPlanner', () => {
     it('renders add button and empty state', async () => {
-        const HeadingPlanner = (
-            await import('@/components/admin/news-editor/HeadingPlanner')
-        ).default;
+        const HeadingPlanner = (await import('@/components/admin/news-editor/HeadingPlanner'))
+            .default;
 
-        render(
-            <HeadingPlanner
-                headings={[]}
-                onChange={vi.fn()}
-                focusKeyword="test"
-            />
-        );
+        render(<HeadingPlanner headings={[]} onChange={vi.fn()} focusKeyword="test" />);
 
         expect(screen.getByText('Heading Structure')).toBeInTheDocument();
         expect(screen.getByLabelText('Add heading')).toBeInTheDocument();
     });
 
     it('calls onChange when adding a heading', async () => {
-        const HeadingPlanner = (
-            await import('@/components/admin/news-editor/HeadingPlanner')
-        ).default;
+        const HeadingPlanner = (await import('@/components/admin/news-editor/HeadingPlanner'))
+            .default;
         const user = userEvent.setup();
         const onChange = vi.fn();
 
-        render(
-            <HeadingPlanner
-                headings={[]}
-                onChange={onChange}
-                focusKeyword=""
-            />
-        );
+        render(<HeadingPlanner headings={[]} onChange={onChange} focusKeyword="" />);
 
         await user.click(screen.getByLabelText('Add heading'));
         expect(onChange).toHaveBeenCalledTimes(1);
         expect(onChange).toHaveBeenCalledWith(
-            expect.arrayContaining([
-                expect.objectContaining({ level: 2, text: '' }),
-            ])
+            expect.arrayContaining([expect.objectContaining({ level: 2, text: '' })])
         );
     });
 });
 
 describe('ImageOptimizer', () => {
     it('shows keyword warning when alt text missing keyword', async () => {
-        const ImageOptimizer = (
-            await import('@/components/admin/news-editor/ImageOptimizer')
-        ).default;
+        const ImageOptimizer = (await import('@/components/admin/news-editor/ImageOptimizer'))
+            .default;
 
         render(
             <ImageOptimizer
@@ -504,9 +496,8 @@ describe('ImageOptimizer', () => {
     });
 
     it('shows success when alt text contains keyword', async () => {
-        const ImageOptimizer = (
-            await import('@/components/admin/news-editor/ImageOptimizer')
-        ).default;
+        const ImageOptimizer = (await import('@/components/admin/news-editor/ImageOptimizer'))
+            .default;
 
         render(
             <ImageOptimizer
