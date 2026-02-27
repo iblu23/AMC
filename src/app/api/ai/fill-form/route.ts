@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
         const apiKey = await getGeminiApiKey();
         if (!apiKey) {
             return NextResponse.json(
-                { success: false, error: 'Gemini API key not configured.' },
+                { success: false, error: 'Hugging Face API key not configured.' },
                 { status: 503 }
             );
         }

@@ -3,6 +3,7 @@ import { log } from '@/lib/logger';
 
 const MAX_RETRIES = 2;
 const TIMEOUT_MS = 30000;
+const DEFAULT_HF_MODEL = 'Qwen/Qwen2.5-7B-Instruct';
 
 export type GeminiErrorCode =
     | 'rate_limit'
@@ -124,8 +125,9 @@ export async function getGeminiApiKey(): Promise<string | null> {
 }
 
 export async function getGeminiApiKeys(): Promise<string[]> {
-    const envKeys = parseKeyPool(process.env.GEMINI_API_KEYS);
-    const envSingle = process.env.GEMINI_API_KEY?.trim();
+    const envKeys = parseKeyPool(process.env.HF_TOKENS || process.env.HUGGINGFACE_API_KEYS);
+    const envSingle =
+        process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || undefined;
     const collectedKeys: string[] = [...envKeys, ...(envSingle ? [envSingle] : [])];
 
     try {
@@ -134,16 +136,10 @@ export async function getGeminiApiKeys(): Promise<string[]> {
         );
         if (rows[0]) {
             const config = JSON.parse(rows[0].setting_value) as {
-                geminiApiKey?: string;
-                geminiApiKeys?: string[];
+                huggingfaceApiKey?: string;
             };
-            if (Array.isArray(config.geminiApiKeys)) {
-                collectedKeys.push(
-                    ...config.geminiApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
-                );
-            }
-            if (config.geminiApiKey) {
-                collectedKeys.push(config.geminiApiKey.trim());
+            if (config.huggingfaceApiKey) {
+                collectedKeys.push(String(config.huggingfaceApiKey).trim());
             }
         }
     } catch {
@@ -153,31 +149,43 @@ export async function getGeminiApiKeys(): Promise<string[]> {
     return uniqueKeys(collectedKeys);
 }
 
+async function getConfiguredHfModel(): Promise<string> {
+    try {
+        const { rows } = await query<{ setting_value: string }>(
+            "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
+        );
+        if (rows[0]) {
+            const config = JSON.parse(rows[0].setting_value) as {
+                model?: string;
+            };
+            const model = String(config.model ?? '').trim();
+            if (model) {
+                if (model === 'mistralai/Mistral-7B-Instruct-v0.3') return DEFAULT_HF_MODEL;
+                return model;
+            }
+        }
+    } catch {
+        // Ignore DB config parsing issues.
+    }
+
+    return DEFAULT_HF_MODEL;
+}
+
 export async function callGeminiWithRetries(
     apiKey: string,
     prompt: string,
     config?: GeminiConfig
 ): Promise<unknown> {
-    const model = 'gemini-2.5-flash';
+    const model = await getConfiguredHfModel();
     const pool = await getGeminiApiKeys();
     const allKeys = uniqueKeys([apiKey, ...pool]);
 
     if (allKeys.length === 0) {
-        throw new GeminiError('Gemini API key not configured', 'api_error');
+        throw new GeminiError('Hugging Face API key not configured', 'api_error');
     }
-
-    const requestBody = {
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-            temperature: config?.temperature ?? 0.1,
-            maxOutputTokens: config?.maxOutputTokens ?? 2048,
-            responseMimeType: 'application/json',
-        },
-    };
 
     for (let keyIndex = 0; keyIndex < allKeys.length; keyIndex += 1) {
         const activeKey = allKeys[keyIndex];
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
         let shouldSwitchKey = false;
 
         for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
@@ -185,10 +193,19 @@ export async function callGeminiWithRetries(
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), TIMEOUT_MS);
 
-                const response = await fetch(url, {
+                const response = await fetch('https://router.huggingface.co/v1/chat/completions', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(requestBody),
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${activeKey}`,
+                    },
+                    body: JSON.stringify({
+                        model,
+                        messages: [{ role: 'user', content: prompt }],
+                        temperature: config?.temperature ?? 0.1,
+                        max_tokens: config?.maxOutputTokens ?? 2048,
+                        response_format: { type: 'json_object' },
+                    }),
                     signal: controller.signal,
                 });
 
@@ -196,12 +213,69 @@ export async function callGeminiWithRetries(
 
                 if (!response.ok) {
                     const payload = (await response.json().catch(() => ({}))) as {
-                        error?: { message?: string };
+                        error?: unknown;
                     };
+                    const details =
+                        typeof payload.error === 'string'
+                            ? payload.error
+                            : JSON.stringify(payload.error ?? payload);
+
+                    if (
+                        response.status === 400 &&
+                        details.toLowerCase().includes('not a chat model')
+                    ) {
+                        const completionResponse = await fetch(
+                            'https://router.huggingface.co/v1/completions',
+                            {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    Authorization: `Bearer ${activeKey}`,
+                                },
+                                body: JSON.stringify({
+                                    model,
+                                    prompt,
+                                    temperature: config?.temperature ?? 0.1,
+                                    max_tokens: config?.maxOutputTokens ?? 2048,
+                                }),
+                                signal: controller.signal,
+                            }
+                        );
+
+                        if (!completionResponse.ok) {
+                            const completionPayload = (await completionResponse
+                                .json()
+                                .catch(() => ({}))) as {
+                                error?: unknown;
+                            };
+                            const completionDetails =
+                                typeof completionPayload.error === 'string'
+                                    ? completionPayload.error
+                                    : JSON.stringify(completionPayload.error ?? completionPayload);
+                            throw new GeminiError(
+                                `Hugging Face API error (${completionResponse.status}): ${completionDetails || completionResponse.statusText}`,
+                                completionResponse.status === 429 ? 'rate_limit' : 'api_error'
+                            );
+                        }
+
+                        const completionPayload = (await completionResponse.json()) as {
+                            choices?: Array<{ text?: string }>;
+                        };
+                        const completionText = completionPayload.choices?.[0]?.text;
+                        if (!completionText || !completionText.trim()) {
+                            throw new GeminiError(
+                                'Hugging Face returned empty response after fallback',
+                                'empty_response'
+                            );
+                        }
+
+                        return extractJSON(completionText.trim());
+                    }
+
                     if (response.status === 429) {
                         if (keyIndex < allKeys.length - 1) {
                             shouldSwitchKey = true;
-                            log.warn('Gemini quota reached, switching API key', {
+                            log.warn('Hugging Face quota reached, switching API key', {
                                 route: '/api/ai/gemini',
                                 keyIndex,
                                 availableKeys: allKeys.length,
@@ -215,15 +289,15 @@ export async function callGeminiWithRetries(
                         }
                     }
                     throw new GeminiError(
-                        `Gemini API error (${response.status}): ${payload.error?.message || response.statusText}`,
+                        `Hugging Face API error (${response.status}): ${details || response.statusText}`,
                         response.status === 429 ? 'rate_limit' : 'api_error'
                     );
                 }
 
                 const payload = (await response.json()) as {
-                    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+                    choices?: Array<{ message?: { content?: string } }>;
                 };
-                const text = payload.candidates?.[0]?.content?.parts?.[0]?.text;
+                const text = payload.choices?.[0]?.message?.content;
 
                 if (!text || !text.trim()) {
                     if (attempt < MAX_RETRIES) {
@@ -231,7 +305,7 @@ export async function callGeminiWithRetries(
                         continue;
                     }
                     throw new GeminiError(
-                        'Gemini returned empty response after all retries',
+                        'Hugging Face returned empty response after all retries',
                         'empty_response'
                     );
                 }
@@ -259,7 +333,7 @@ export async function callGeminiWithRetries(
                         await new Promise((resolve) => setTimeout(resolve, 500));
                         continue;
                     }
-                    throw new GeminiError('Invalid JSON in Gemini response', 'parse_error');
+                    throw new GeminiError('Invalid JSON in Hugging Face response', 'parse_error');
                 }
             } catch (error) {
                 const isAbort = error instanceof Error && error.name === 'AbortError';
@@ -268,7 +342,7 @@ export async function callGeminiWithRetries(
                 }
                 if (attempt >= MAX_RETRIES) {
                     if (isAbort) {
-                        throw new GeminiError('Gemini request timed out', 'timeout');
+                        throw new GeminiError('Hugging Face request timed out', 'timeout');
                     }
                     throw error;
                 }
@@ -280,5 +354,5 @@ export async function callGeminiWithRetries(
         }
     }
 
-    throw new GeminiError('Failed to process Gemini response', 'api_error');
+    throw new GeminiError('Failed to process Hugging Face response', 'api_error');
 }
