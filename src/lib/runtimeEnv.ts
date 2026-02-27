@@ -9,9 +9,23 @@ export const runtimeEnv = {
         process.env.NEXT_PUBLIC_SITE_URL ||
         process.env.VITE_SITE_URL ||
         'https://artmedicalcenter-vision.vercel.app',
-    siteName: process.env.NEXT_PUBLIC_SITE_NAME || process.env.VITE_SITE_NAME || 'Art Medical Center',
+    siteName:
+        process.env.NEXT_PUBLIC_SITE_NAME || process.env.VITE_SITE_NAME || 'Art Medical Center',
     googleSiteVerification:
-        process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.VITE_GOOGLE_SITE_VERIFICATION,
+        process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+        process.env.VITE_GOOGLE_SITE_VERIFICATION,
+    gaMeasurementId: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.VITE_GA_TRACKING_ID,
+    posthogKey: process.env.NEXT_PUBLIC_POSTHOG_KEY || process.env.VITE_POSTHOG_KEY,
+    posthogHost:
+        process.env.NEXT_PUBLIC_POSTHOG_HOST ||
+        process.env.VITE_POSTHOG_HOST ||
+        'https://eu.i.posthog.com',
+    hotjarSiteId: process.env.NEXT_PUBLIC_HOTJAR_SITE_ID || process.env.VITE_HOTJAR_SITE_ID,
+    hotjarSnippetVersion:
+        process.env.NEXT_PUBLIC_HOTJAR_SNIPPET_VERSION ||
+        process.env.VITE_HOTJAR_SNIPPET_VERSION ||
+        '6',
+    mixpanelToken: process.env.NEXT_PUBLIC_MIXPANEL_TOKEN || process.env.VITE_MIXPANEL_TOKEN,
     sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.VITE_SENTRY_DSN,
     sentryEnvironment:
         process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ||

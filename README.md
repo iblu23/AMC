@@ -139,6 +139,10 @@ See `.env.example` for the complete list. Common required keys:
 | ------------------------------- | ---------------------------- |
 | `DATABASE_URL`                  | PostgreSQL connection string |
 | `NEXT_PUBLIC_SITE_URL`          | Public site URL              |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 ID        |
+| `NEXT_PUBLIC_POSTHOG_KEY`       | PostHog project API key      |
+| `NEXT_PUBLIC_HOTJAR_SITE_ID`    | Hotjar site ID               |
+| `NEXT_PUBLIC_MIXPANEL_TOKEN`    | Mixpanel project token       |
 | `HCAPTCHA_SECRET_KEY`           | hCaptcha secret              |
 | `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` | hCaptcha site key            |
 | `R2_*`                          | Cloudflare R2 storage keys   |

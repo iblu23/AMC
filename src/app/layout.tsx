@@ -15,6 +15,7 @@ import '../index.css';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
 import { VercelInsights } from '@/app/components/VercelInsights';
+import { AnalyticsTracker } from '@/app/components/AnalyticsTracker';
 
 const headingFont = Playfair_Display({
     subsets: ['latin', 'latin-ext'],
@@ -164,6 +165,25 @@ export default async function RootLayout({
                 data-font-accent={DEFAULT_FONT_FAMILIES.accent}
             >
                 <ErrorBoundary>{children}</ErrorBoundary>
+                <AnalyticsTracker
+                    gaMeasurementId={
+                        process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.VITE_GA_TRACKING_ID
+                    }
+                    posthogKey={process.env.NEXT_PUBLIC_POSTHOG_KEY || process.env.VITE_POSTHOG_KEY}
+                    posthogHost={
+                        process.env.NEXT_PUBLIC_POSTHOG_HOST || process.env.VITE_POSTHOG_HOST
+                    }
+                    hotjarSiteId={
+                        process.env.NEXT_PUBLIC_HOTJAR_SITE_ID || process.env.VITE_HOTJAR_SITE_ID
+                    }
+                    hotjarSnippetVersion={
+                        process.env.NEXT_PUBLIC_HOTJAR_SNIPPET_VERSION ||
+                        process.env.VITE_HOTJAR_SNIPPET_VERSION
+                    }
+                    mixpanelToken={
+                        process.env.NEXT_PUBLIC_MIXPANEL_TOKEN || process.env.VITE_MIXPANEL_TOKEN
+                    }
+                />
                 <VercelInsights />
             </body>
         </html>
