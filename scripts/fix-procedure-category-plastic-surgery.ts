@@ -11,13 +11,11 @@ async function main() {
     }>('SELECT id, name, category FROM procedures WHERE category = $1', [sourceCategory]);
 
     // Log a short summary for safety/traceability
-    // eslint-disable-next-line no-console
     console.log(
         `Found ${rows.length} procedure(s) with category "${sourceCategory}" that will be updated to "${targetCategory}".`
     );
 
     if (rows.length === 0) {
-        // eslint-disable-next-line no-console
         console.log('No rows to update, exiting.');
         return;
     }
@@ -27,13 +25,10 @@ async function main() {
         sourceCategory,
     ]);
 
-    // eslint-disable-next-line no-console
     console.log(`Updated ${result.rowCount} row(s).`);
 }
 
 main().catch((err) => {
-    // eslint-disable-next-line no-console
     console.error('Failed to fix procedure categories:', err);
     process.exit(1);
 });
-

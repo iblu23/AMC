@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import BookingWidget from '@/components/BookingWidget';
 import SectionIntroBackground from '@/components/SectionIntroBackground';

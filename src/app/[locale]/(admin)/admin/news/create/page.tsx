@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
 import {
     Plus,
     GripVertical,
@@ -56,12 +57,41 @@ import { adminApi } from '@/services/adminApi';
 
 export type BlockType = 'text' | 'image' | 'video' | 'embed' | 'gallery' | 'poll' | 'cta';
 
+export interface BlockContent {
+    text: string;
+    url: string;
+    alt: string;
+    caption: string;
+    subtitleTags: boolean;
+    images: Array<{
+        url: string;
+        alt: string;
+    }>;
+    question: string;
+    options: string[];
+    label: string;
+    provider: string;
+}
+
 export interface Block {
     id: string;
     type: BlockType;
-    content: any;
-    settings?: Record<string, any>;
+    content: BlockContent;
+    settings?: Record<string, unknown>;
 }
+
+const createDefaultBlockContent = (): BlockContent => ({
+    text: '',
+    url: '',
+    alt: '',
+    caption: '',
+    subtitleTags: false,
+    images: [],
+    question: '',
+    options: [],
+    label: '',
+    provider: '',
+});
 
 export interface NewsContent {
     title: string;
@@ -144,7 +174,7 @@ const ImageBlock = ({
     updateBlock,
 }: {
     block: Block;
-    updateBlock: (content: any) => void;
+    updateBlock: (content: BlockContent) => void;
 }) => {
     const [uploading, setUploading] = useState(false);
     const [progress, setProgress] = useState(0);
@@ -181,9 +211,11 @@ const ImageBlock = ({
         <div className="space-y-4">
             {block.content.url ? (
                 <div className="relative group rounded-xl overflow-hidden border border-[#E2E6EA]">
-                    <img
+                    <Image
                         src={block.content.url}
                         alt={block.content.alt}
+                        width={1200}
+                        height={800}
                         className="w-full h-auto max-h-[500px] object-contain bg-gray-50"
                     />
                     <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
@@ -269,7 +301,7 @@ const VideoBlock = ({
     updateBlock,
 }: {
     block: Block;
-    updateBlock: (content: any) => void;
+    updateBlock: (content: BlockContent) => void;
 }) => {
     return (
         <div className="space-y-4">
@@ -324,7 +356,7 @@ const GalleryBlock = ({
     updateBlock,
 }: {
     block: Block;
-    updateBlock: (content: any) => void;
+    updateBlock: (content: BlockContent) => void;
 }) => {
     const [uploading, setUploading] = useState(false);
 
@@ -350,12 +382,18 @@ const GalleryBlock = ({
     return (
         <div className="space-y-4">
             <div className="grid grid-cols-4 gap-2">
-                {block.content.images.map((img: any, idx: number) => (
+                {block.content.images.map((img, idx: number) => (
                     <div
                         key={idx}
                         className="relative aspect-square rounded-lg overflow-hidden border border-[#E2E6EA] group"
                     >
-                        <img src={img.url} className="w-full h-full object-cover" />
+                        <Image
+                            src={img.url}
+                            alt={img.alt || ''}
+                            fill
+                            sizes="(max-width: 768px) 25vw, 160px"
+                            className="w-full h-full object-cover"
+                        />
                         <button
                             onClick={() => {
                                 const newImgs = [...block.content.images];
@@ -396,7 +434,7 @@ const EmbedBlock = ({
     updateBlock,
 }: {
     block: Block;
-    updateBlock: (content: any) => void;
+    updateBlock: (content: BlockContent) => void;
 }) => {
     return (
         <div className="space-y-4">
@@ -432,7 +470,7 @@ const PollBlock = ({
     updateBlock,
 }: {
     block: Block;
-    updateBlock: (content: any) => void;
+    updateBlock: (content: BlockContent) => void;
 }) => {
     return (
         <div className="space-y-4">
@@ -465,7 +503,7 @@ const PollBlock = ({
                         <button
                             onClick={() => {
                                 const newOpts = block.content.options.filter(
-                                    (_: any, i: number) => i !== idx
+                                    (_, i: number) => i !== idx
                                 );
                                 updateBlock({ ...block.content, options: newOpts });
                             }}
@@ -493,7 +531,7 @@ const CTABlock = ({
     updateBlock,
 }: {
     block: Block;
-    updateBlock: (content: any) => void;
+    updateBlock: (content: BlockContent) => void;
 }) => {
     return (
         <div className="space-y-4">
@@ -535,7 +573,10 @@ const INITIAL_BLOCKS: Block[] = [
     {
         id: '1',
         type: 'text',
-        content: { text: 'Witaj w nowym edytorze blokowym Art Medical Center.' },
+        content: {
+            ...createDefaultBlockContent(),
+            text: 'Witaj w nowym edytorze blokowym Art Medical Center.',
+        },
     },
 ];
 
@@ -702,31 +743,32 @@ export default function NewsCreatePage() {
         }));
     };
 
-    const updateBlockContent = (id: string, newContent: any) => {
+    const updateBlockContent = (id: string, newContent: BlockContent) => {
         setContent((prev) => ({
             ...prev,
             blocks: prev.blocks.map((b) => (b.id === id ? { ...b, content: newContent } : b)),
         }));
     };
 
-    const getInitialContent = (type: BlockType) => {
+    const getInitialContent = (type: BlockType): BlockContent => {
+        const base = createDefaultBlockContent();
         switch (type) {
             case 'text':
-                return { text: '' };
+                return { ...base, text: '' };
             case 'image':
-                return { url: '', alt: '', caption: '' };
+                return { ...base, url: '', alt: '', caption: '' };
             case 'video':
-                return { url: '', subtitleTags: false };
+                return { ...base, url: '', subtitleTags: false };
             case 'gallery':
-                return { images: [] };
+                return { ...base, images: [] };
             case 'poll':
-                return { question: '', options: ['', ''] };
+                return { ...base, question: '', options: ['', ''] };
             case 'cta':
-                return { label: 'Dowiedz się więcej', url: '' };
+                return { ...base, label: 'Dowiedz się więcej', url: '' };
             case 'embed':
-                return { url: '', provider: '' };
+                return { ...base, url: '', provider: '' };
             default:
-                return {};
+                return base;
         }
     };
 

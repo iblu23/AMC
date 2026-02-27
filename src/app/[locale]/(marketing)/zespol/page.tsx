@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import { DOCTORS } from '@/lib/seoConfig';
 import { buildPhysicianSchema, buildMedicalClinicSchema } from '@/lib/medicalSchema';

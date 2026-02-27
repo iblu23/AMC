@@ -1,3 +1,4 @@
+/* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import DetailedProcedures from '@/components/DetailedProcedures';
 import Pricing from '@/components/Pricing';
