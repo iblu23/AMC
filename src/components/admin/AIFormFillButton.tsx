@@ -100,7 +100,7 @@ export default function AIFormFillButton({
                                     <p className="text-xs text-[#5A6A7E]">
                                         {isProcedureForm
                                             ? 'Podaj nazwę zabiegu, a AI wygeneruje komplet treści medycznych.'
-                                            : 'Gemini wyodrębni dane z tekstu i wypełni formularz.'}
+                                            : 'Hugging Face AI wyodrębni dane z tekstu i wypełni formularz.'}
                                     </p>
                                 </div>
                             </div>

@@ -113,9 +113,8 @@ class ApiService {
     async createItem(data: {
         title: string;
         description?: string;
-        useGemini?: boolean;
         useAI?: boolean;
-        aiProvider?: 'gemini' | 'openai';
+        aiProvider?: 'huggingface';
     }): Promise<ApiResponse<DataItem>> {
         return this.request('/data', {
             method: 'POST',

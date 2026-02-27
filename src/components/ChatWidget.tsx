@@ -13,7 +13,7 @@ interface ChatMessage {
 
 interface ChatbotStatus {
     enabled: boolean;
-    provider?: 'openai' | 'gemini' | 'huggingface';
+    provider?: 'huggingface';
     welcomeMessage: string;
 }
 
@@ -203,7 +203,7 @@ export default function ChatWidget() {
                                     />
                                     <p className="text-[11px] text-white/70">
                                         {aiEnabled
-                                            ? `${t('chatbot.status.online', 'Online')}${status?.provider === 'gemini' ? ' · Gemini' : status?.provider === 'huggingface' ? ' · HF' : ''}`
+                                            ? `${t('chatbot.status.online', 'Online')}${status?.provider === 'huggingface' ? ' · HF' : ''}`
                                             : 'Art Medical Center'}
                                     </p>
                                 </div>

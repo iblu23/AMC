@@ -36,38 +36,22 @@ const DEFAULT_CONFIG = {
     maxTokens: 500,
     temperature: 0.7,
     welcomeMessage: 'Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?',
-    hasOpenAIKey: false,
-    hasGeminiKey: false,
     hasHuggingFaceKey: false,
-    geminiMemoryEnabled: false,
 };
 
-type ChatbotProvider = 'openai' | 'gemini' | 'huggingface';
-
-const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
-    openai: 'gpt-4o-mini',
-    gemini: 'gemini-2.5-flash',
-    huggingface: 'Qwen/Qwen2.5-7B-Instruct',
-};
+type ChatbotProvider = 'huggingface';
+const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-7B-Instruct';
 
 function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
     const model = String(rawModel ?? '').trim();
-    if (!model) return DEFAULT_MODEL_BY_PROVIDER[provider];
+    if (!model) return DEFAULT_HUGGINGFACE_MODEL;
 
     if (model === 'mistralai/Mistral-7B-Instruct-v0.3') {
-        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+        return DEFAULT_HUGGINGFACE_MODEL;
     }
 
-    if (provider === 'openai' && model.startsWith('gemini-')) {
-        return DEFAULT_MODEL_BY_PROVIDER.openai;
-    }
-
-    if (provider === 'gemini' && model.startsWith('gpt-')) {
-        return DEFAULT_MODEL_BY_PROVIDER.gemini;
-    }
-
-    if (provider === 'huggingface' && (model.startsWith('gpt-') || model.startsWith('gemini-'))) {
-        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+    if (provider === 'huggingface' && !model.includes('/')) {
+        return DEFAULT_HUGGINGFACE_MODEL;
     }
 
     return model;
@@ -96,32 +80,6 @@ export async function GET(request: NextRequest) {
 
         // Mask API keys
         const masked = { ...config } as Record<string, unknown>;
-        if (masked.openaiApiKey) {
-            masked.openaiApiKey = maskKey(String(masked.openaiApiKey));
-            masked.hasOpenAIKey = true;
-        } else {
-            masked.hasOpenAIKey = false;
-        }
-        if (Array.isArray(masked.openaiApiKeys)) {
-            const keys = (masked.openaiApiKeys as unknown[])
-                .map((key) => String(key ?? '').trim())
-                .filter(Boolean);
-            masked.openaiApiKeys = keys.map(maskKey);
-            if (keys.length > 0) masked.hasOpenAIKey = true;
-        }
-        if (masked.geminiApiKey) {
-            masked.geminiApiKey = maskKey(String(masked.geminiApiKey));
-            masked.hasGeminiKey = true;
-        } else {
-            masked.hasGeminiKey = false;
-        }
-        if (Array.isArray(masked.geminiApiKeys)) {
-            const keys = (masked.geminiApiKeys as unknown[])
-                .map((key) => String(key ?? '').trim())
-                .filter(Boolean);
-            masked.geminiApiKeys = keys.map(maskKey);
-            if (keys.length > 0) masked.hasGeminiKey = true;
-        }
         if (masked.huggingfaceApiKey) {
             masked.huggingfaceApiKey = maskKey(String(masked.huggingfaceApiKey));
             masked.hasHuggingFaceKey = true;
@@ -153,10 +111,15 @@ export async function PUT(request: NextRequest) {
         const newConfig = {
             enabled: body.enabled ?? existing?.enabled ?? false,
             provider,
-            openaiApiKey: '',
-            geminiApiKey: '',
-            openaiApiKeys: [],
-            geminiApiKeys: [],
+            huggingfaceApiKeys: Array.isArray(body.huggingfaceApiKeys)
+                ? (body.huggingfaceApiKeys as unknown[])
+                      .map((key) => String(key ?? '').trim())
+                      .filter(Boolean)
+                : Array.isArray(existing?.huggingfaceApiKeys)
+                  ? (existing.huggingfaceApiKeys as unknown[])
+                        .map((key) => String(key ?? '').trim())
+                        .filter(Boolean)
+                  : [],
             huggingfaceApiKey:
                 (body.huggingfaceApiKey && !String(body.huggingfaceApiKey).includes('...')
                     ? body.huggingfaceApiKey
@@ -167,7 +130,6 @@ export async function PUT(request: NextRequest) {
             temperature: body.temperature ?? existing?.temperature ?? 0.7,
             welcomeMessage:
                 body.welcomeMessage ?? existing?.welcomeMessage ?? DEFAULT_CONFIG.welcomeMessage,
-            geminiMemoryEnabled: false,
         };
 
         const value = JSON.stringify(newConfig);

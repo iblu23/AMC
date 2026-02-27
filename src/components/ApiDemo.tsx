@@ -8,8 +8,7 @@ export function ApiDemo() {
 
     const [newItemTitle, setNewItemTitle] = useState('');
     const [newItemDescription, setNewItemDescription] = useState('');
-    const [useGeminiDescription, setUseGeminiDescription] = useState(false);
-    const [aiProvider, setAiProvider] = useState<'gemini' | 'openai'>('gemini');
+    const [useAIDescription, setUseAIDescription] = useState(false);
     const [contactForm, setContactForm] = useState({
         name: '',
         email: '',
@@ -33,14 +32,12 @@ export function ApiDemo() {
             await createItem({
                 title: newItemTitle,
                 description: newItemDescription.trim() || undefined,
-                useGemini: useGeminiDescription,
-                useAI: useGeminiDescription,
-                aiProvider,
+                useAI: useAIDescription,
+                aiProvider: 'huggingface',
             });
             setNewItemTitle('');
             setNewItemDescription('');
-            setUseGeminiDescription(false);
-            setAiProvider('gemini');
+            setUseAIDescription(false);
         } catch (err) {
             console.error('Failed to create item:', err);
         }
@@ -120,23 +117,14 @@ export function ApiDemo() {
                     <label className="flex items-center gap-2 text-sm text-gray-700">
                         <input
                             type="checkbox"
-                            checked={useGeminiDescription}
-                            onChange={(e) => setUseGeminiDescription(e.target.checked)}
+                            checked={useAIDescription}
+                            onChange={(e) => setUseAIDescription(e.target.checked)}
                         />
                         Generate description with AI when description is empty
                     </label>
 
-                    {useGeminiDescription && (
-                        <select
-                            value={aiProvider}
-                            onChange={(e) =>
-                                setAiProvider(e.target.value === 'openai' ? 'openai' : 'gemini')
-                            }
-                            className="w-full px-3 py-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                            <option value="gemini">Gemini</option>
-                            <option value="openai">OpenAI</option>
-                        </select>
+                    {useAIDescription && (
+                        <p className="text-xs text-gray-500">Provider: Hugging Face</p>
                     )}
                 </form>
 

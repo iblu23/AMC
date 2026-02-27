@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireSettingsAdmin } from '../auth';
-import { callGeminiWithRetries, GeminiError, getGeminiApiKey } from '../gemini';
+import { callHuggingFaceWithRetries, HuggingFaceError, getHuggingFaceApiKey } from '../huggingface';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const apiKey = await getGeminiApiKey();
+        const apiKey = await getHuggingFaceApiKey();
         if (!apiKey) {
             return NextResponse.json(
                 { success: false, error: 'Hugging Face API key not configured.' },
@@ -73,7 +73,7 @@ Rules:
 Analytics JSON:
 ${serialized}`;
 
-        const raw = (await callGeminiWithRetries(apiKey, prompt, {
+        const raw = (await callHuggingFaceWithRetries(apiKey, prompt, {
             maxOutputTokens: 1800,
             temperature: 0.2,
         })) as Record<string, unknown>;
@@ -111,7 +111,7 @@ ${serialized}`;
         });
 
         let status = 502;
-        if (error instanceof GeminiError) {
+        if (error instanceof HuggingFaceError) {
             switch (error.code) {
                 case 'rate_limit':
                     status = 429;

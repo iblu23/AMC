@@ -16,7 +16,7 @@ class ProviderApiError extends Error {
     }
 }
 
-type ChatbotProvider = 'openai' | 'gemini' | 'huggingface';
+type ChatbotProvider = 'huggingface';
 
 type NewsDraft = {
     title: string;
@@ -24,30 +24,18 @@ type NewsDraft = {
     content: string;
 };
 
-const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
-    openai: 'gpt-4o-mini',
-    gemini: 'gemini-2.5-flash',
-    huggingface: 'Qwen/Qwen2.5-7B-Instruct',
-};
+const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-7B-Instruct';
 
 function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
     const model = String(rawModel ?? '').trim();
-    if (!model) return DEFAULT_MODEL_BY_PROVIDER[provider];
+    if (!model) return DEFAULT_HUGGINGFACE_MODEL;
 
     if (model === 'mistralai/Mistral-7B-Instruct-v0.3') {
-        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+        return DEFAULT_HUGGINGFACE_MODEL;
     }
 
-    if (provider === 'openai' && model.startsWith('gemini-')) {
-        return DEFAULT_MODEL_BY_PROVIDER.openai;
-    }
-
-    if (provider === 'gemini' && model.startsWith('gpt-')) {
-        return DEFAULT_MODEL_BY_PROVIDER.gemini;
-    }
-
-    if (provider === 'huggingface' && (model.startsWith('gpt-') || model.startsWith('gemini-'))) {
-        return DEFAULT_MODEL_BY_PROVIDER.huggingface;
+    if (provider === 'huggingface' && !model.includes('/')) {
+        return DEFAULT_HUGGINGFACE_MODEL;
     }
 
     return model;
@@ -65,13 +53,13 @@ function uniqueKeys(keys: string[]): string[] {
     return Array.from(new Set(keys.map((key) => key.trim()).filter(Boolean)));
 }
 
-function getGeminiKeys(config: Record<string, unknown>): string[] {
-    const configKeys = Array.isArray(config.geminiApiKeys)
-        ? config.geminiApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
+function getHuggingFaceKeys(config: Record<string, unknown>): string[] {
+    const configKeys = Array.isArray(config.huggingfaceApiKeys)
+        ? config.huggingfaceApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
         : [];
-    const configSingle = String(config.geminiApiKey || '').trim();
-    const envKeys = parseKeyPool(process.env.GEMINI_API_KEYS);
-    const envSingle = process.env.GEMINI_API_KEY?.trim() || '';
+    const configSingle = String(config.huggingfaceApiKey || '').trim();
+    const envKeys = parseKeyPool(process.env.HF_TOKENS || process.env.HUGGINGFACE_API_KEYS);
+    const envSingle = process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || '';
 
     return uniqueKeys([
         ...configKeys,
@@ -79,29 +67,6 @@ function getGeminiKeys(config: Record<string, unknown>): string[] {
         ...envKeys,
         ...(envSingle ? [envSingle] : []),
     ]);
-}
-
-function getOpenAIKeys(config: Record<string, unknown>): string[] {
-    const configKeys = Array.isArray(config.openaiApiKeys)
-        ? config.openaiApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
-        : [];
-    const configSingle = String(config.openaiApiKey || '').trim();
-    const envKeys = parseKeyPool(process.env.OPENAI_API_KEYS);
-    const envSingle = process.env.OPENAI_API_KEY?.trim() || '';
-
-    return uniqueKeys([
-        ...configKeys,
-        ...(configSingle ? [configSingle] : []),
-        ...envKeys,
-        ...(envSingle ? [envSingle] : []),
-    ]);
-}
-
-function getHuggingFaceToken(config: Record<string, unknown>): string {
-    const configToken = String(config.huggingfaceApiKey || '').trim();
-    if (configToken) return configToken;
-
-    return process.env.HUGGINGFACE_API_KEY?.trim() || process.env.HF_TOKEN?.trim() || '';
 }
 
 function extractBalancedJsonSegment(input: string, startIndex: number): string | null {
@@ -257,55 +222,25 @@ Tekst do naprawy:
 ${malformedReply}`;
 
     try {
-        if (input.provider === 'gemini') {
-            const keys = getGeminiKeys(input.config);
-            if (keys.length === 0) return null;
-            return await callGeminiChat(
-                keys[0],
-                input.model,
-                [{ role: 'user', parts: [{ text: repairPrompt }] }],
-                0.1,
-                2048
-            );
-        }
+        if (input.provider !== 'huggingface') return null;
 
-        if (input.provider === 'openai') {
-            const keys = getOpenAIKeys(input.config);
-            if (keys.length === 0) return null;
-            return await callOpenAIChat(
-                keys[0],
-                input.model,
-                [
-                    {
-                        role: 'system',
-                        content:
-                            'You repair malformed outputs into strict JSON with keys: title, excerpt, content.',
-                    },
-                    { role: 'user', content: repairPrompt },
-                ],
-                0.1,
-                2048
-            );
-        }
+        const keys = getHuggingFaceKeys(input.config);
+        if (keys.length === 0) return null;
 
-        if (input.provider === 'huggingface') {
-            const token = getHuggingFaceToken(input.config);
-            if (!token) return null;
-            return await callHuggingFaceChat(
-                token,
-                input.model,
-                [
-                    {
-                        role: 'system',
-                        content:
-                            'You repair malformed outputs into strict JSON with keys: title, excerpt, content.',
-                    },
-                    { role: 'user', content: repairPrompt },
-                ],
-                0.1,
-                2048
-            );
-        }
+        return await callHuggingFaceChat(
+            keys[0],
+            input.model,
+            [
+                {
+                    role: 'system',
+                    content:
+                        'You repair malformed outputs into strict JSON with keys: title, excerpt, content.',
+                },
+                { role: 'user', content: repairPrompt },
+            ],
+            0.1,
+            2048
+        );
     } catch (repairError) {
         log.warn('News draft repair pass failed', {
             route: '/api/chatbot/message',
@@ -315,81 +250,6 @@ ${malformedReply}`;
     }
 
     return null;
-}
-
-async function callGeminiChat(
-    apiKey: string,
-    model: string,
-    contents: Array<{ role: string; parts: Array<{ text: string }> }>,
-    temperature: number,
-    maxOutputTokens: number
-): Promise<string> {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-    const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            contents,
-            generationConfig: {
-                temperature,
-                maxOutputTokens,
-            },
-        }),
-    });
-
-    if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as {
-            error?: { message?: string };
-        };
-        throw new ProviderApiError(
-            `Gemini error ${res.status}: ${err.error?.message || res.statusText}`,
-            res.status
-        );
-    }
-
-    const data = (await res.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    return (
-        data.candidates?.[0]?.content?.parts?.[0]?.text || 'Sorry, I could not generate a response.'
-    );
-}
-
-async function callOpenAIChat(
-    apiKey: string,
-    model: string,
-    messages: Array<{ role: string; content: string }>,
-    temperature: number,
-    maxTokens: number
-): Promise<string> {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-            model,
-            messages,
-            temperature,
-            max_tokens: maxTokens,
-        }),
-    });
-
-    if (!res.ok) {
-        const err = (await res.json().catch(() => ({}))) as {
-            error?: { message?: string };
-        };
-        throw new ProviderApiError(
-            `OpenAI error ${res.status}: ${err.error?.message || res.statusText}`,
-            res.status
-        );
-    }
-
-    const data = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-    };
-    return data.choices?.[0]?.message?.content || 'Sorry, I could not generate a response.';
 }
 
 async function callHuggingFaceChat(
@@ -664,143 +524,59 @@ Rules:
 - no markdown, no extra keys, no explanations`
                 : systemPrompt;
 
-        let reply: string;
+        const apiKeys = getHuggingFaceKeys(config);
+        if (apiKeys.length === 0) {
+            return error('Hugging Face API key not configured', 503);
+        }
 
-        if (provider === 'gemini') {
-            const apiKeys = getGeminiKeys(config);
-            if (apiKeys.length === 0) {
-                return error('Gemini API key not configured', 503);
-            }
+        const messages = [
+            {
+                role: 'system',
+                content:
+                    effectiveSystemPrompt +
+                    (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
+            },
+            ...(mode !== 'news_draft'
+                ? (body.conversationHistory || []).map((m) => ({
+                      role: m.role,
+                      content: m.content || '',
+                  }))
+                : []),
+            { role: 'user', content: userMessage },
+        ];
 
-            const contents = [];
-            if (mode !== 'news_draft' && body.conversationHistory) {
-                for (const msg of body.conversationHistory) {
-                    contents.push({
-                        role: msg.role === 'assistant' ? 'model' : 'user',
-                        parts: [{ text: msg.content || '' }],
+        let reply = '';
+        let lastProviderError: ProviderApiError | null = null;
+        for (let i = 0; i < apiKeys.length; i += 1) {
+            try {
+                reply = await callHuggingFaceChat(
+                    apiKeys[i],
+                    model,
+                    messages,
+                    temperature,
+                    maxTokens
+                );
+                break;
+            } catch (providerError) {
+                if (
+                    providerError instanceof ProviderApiError &&
+                    providerError.status === 429 &&
+                    i < apiKeys.length - 1
+                ) {
+                    log.warn('Chatbot Hugging Face quota reached, switching API key', {
+                        route: '/api/chatbot/message',
+                        keyIndex: i,
+                        availableKeys: apiKeys.length,
                     });
+                    lastProviderError = providerError;
+                    continue;
                 }
+                throw providerError;
             }
+        }
 
-            const fullPrompt = clinicContext
-                ? `${effectiveSystemPrompt}\n\nCLINIC CONTEXT:\n${clinicContext}\n\nUSER: ${userMessage}`
-                : `${effectiveSystemPrompt}\n\nUSER: ${userMessage}`;
-
-            contents.push({ role: 'user', parts: [{ text: fullPrompt }] });
-
-            let lastProviderError: ProviderApiError | null = null;
-            reply = '';
-            for (let i = 0; i < apiKeys.length; i += 1) {
-                try {
-                    reply = await callGeminiChat(
-                        apiKeys[i],
-                        model,
-                        contents,
-                        temperature,
-                        maxTokens
-                    );
-                    break;
-                } catch (providerError) {
-                    if (
-                        providerError instanceof ProviderApiError &&
-                        providerError.status === 429 &&
-                        i < apiKeys.length - 1
-                    ) {
-                        log.warn('Chatbot Gemini quota reached, switching API key', {
-                            route: '/api/chatbot/message',
-                            keyIndex: i,
-                            availableKeys: apiKeys.length,
-                        });
-                        lastProviderError = providerError;
-                        continue;
-                    }
-                    throw providerError;
-                }
-            }
-
-            if (!reply) {
-                throw lastProviderError || new ProviderApiError('Gemini quota exhausted', 429);
-            }
-        } else if (provider === 'openai') {
-            const apiKeys = getOpenAIKeys(config);
-            if (apiKeys.length === 0) {
-                return error('OpenAI API key not configured', 503);
-            }
-
-            const messages = [
-                {
-                    role: 'system',
-                    content:
-                        effectiveSystemPrompt +
-                        (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
-                },
-                ...(mode !== 'news_draft'
-                    ? (body.conversationHistory || []).map((m) => ({
-                          role: m.role,
-                          content: m.content || '',
-                      }))
-                    : []),
-                { role: 'user', content: userMessage },
-            ];
-
-            let lastProviderError: ProviderApiError | null = null;
-            reply = '';
-            for (let i = 0; i < apiKeys.length; i += 1) {
-                try {
-                    reply = await callOpenAIChat(
-                        apiKeys[i],
-                        model,
-                        messages,
-                        temperature,
-                        maxTokens
-                    );
-                    break;
-                } catch (providerError) {
-                    if (
-                        providerError instanceof ProviderApiError &&
-                        providerError.status === 429 &&
-                        i < apiKeys.length - 1
-                    ) {
-                        log.warn('Chatbot OpenAI quota reached, switching API key', {
-                            route: '/api/chatbot/message',
-                            keyIndex: i,
-                            availableKeys: apiKeys.length,
-                        });
-                        lastProviderError = providerError;
-                        continue;
-                    }
-                    throw providerError;
-                }
-            }
-
-            if (!reply) {
-                throw lastProviderError || new ProviderApiError('OpenAI quota exhausted', 429);
-            }
-        } else if (provider === 'huggingface') {
-            const token = getHuggingFaceToken(config);
-            if (!token) {
-                return error('Hugging Face API key not configured', 503);
-            }
-
-            const messages = [
-                {
-                    role: 'system',
-                    content:
-                        effectiveSystemPrompt +
-                        (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
-                },
-                ...(mode !== 'news_draft'
-                    ? (body.conversationHistory || []).map((m) => ({
-                          role: m.role,
-                          content: m.content || '',
-                      }))
-                    : []),
-                { role: 'user', content: userMessage },
-            ];
-
-            reply = await callHuggingFaceChat(token, model, messages, temperature, maxTokens);
-        } else {
-            return error('Selected AI provider is not yet supported by this backend', 503);
+        if (!reply) {
+            throw lastProviderError || new ProviderApiError('Hugging Face quota exhausted', 429);
         }
 
         try {

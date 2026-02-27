@@ -78,9 +78,8 @@ export function useDataItems() {
         async (data: {
             title: string;
             description?: string;
-            useGemini?: boolean;
             useAI?: boolean;
-            aiProvider?: 'gemini' | 'openai';
+            aiProvider?: 'huggingface';
         }) => {
             const response = await apiService.createItem(data);
             // Refresh the list after creating

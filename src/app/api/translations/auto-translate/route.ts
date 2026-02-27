@@ -8,6 +8,18 @@ export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
 
+class HuggingFaceTranslationError extends Error {
+    status: number;
+    retryAfterSeconds?: number;
+
+    constructor(message: string, status: number, retryAfterSeconds?: number) {
+        super(message);
+        this.name = 'HuggingFaceTranslationError';
+        this.status = status;
+        this.retryAfterSeconds = retryAfterSeconds;
+    }
+}
+
 export async function POST(request: NextRequest) {
     const auth = await requireAdmin(request);
     if (!auth.allowed) return auth.response;
@@ -38,10 +50,10 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const apiKey = await getGeminiApiKey();
-        if (!apiKey) {
+        const apiKeys = await getHuggingFaceApiKeys();
+        if (apiKeys.length === 0) {
             return NextResponse.json(
-                { success: false, error: 'Gemini API key not configured.' },
+                { success: false, error: 'Hugging Face API key not configured.' },
                 { status: 503 }
             );
         }
@@ -65,8 +77,8 @@ export async function POST(request: NextRequest) {
 
         for (const targetLang of targetLangs) {
             try {
-                const translated = await translateWithGemini(
-                    apiKey,
+                const translated = await translateWithHuggingFace(
+                    apiKeys,
                     fieldsToTranslate,
                     body.sourceLang,
                     targetLang
@@ -110,25 +122,71 @@ export async function POST(request: NextRequest) {
     }
 }
 
-async function getGeminiApiKey(): Promise<string | null> {
+function parseKeyPool(value?: string | null): string[] {
+    if (!value) return [];
+    return value
+        .split(/[\n,;]+/)
+        .map((item) => item.trim())
+        .filter(Boolean);
+}
+
+function uniqueKeys(keys: string[]): string[] {
+    return Array.from(new Set(keys.map((key) => key.trim()).filter(Boolean)));
+}
+
+async function getHuggingFaceApiKeys(): Promise<string[]> {
     try {
         const { rows } = await query<{ setting_value: string }>(
             "SELECT setting_value FROM site_settings WHERE setting_key = 'chatbot_config'"
         );
         if (rows[0]) {
-            const config = JSON.parse(rows[0].setting_value) as { geminiApiKey?: string };
-            if (config.geminiApiKey) return config.geminiApiKey.trim();
+            const config = JSON.parse(rows[0].setting_value) as {
+                huggingfaceApiKey?: string;
+                huggingfaceApiKeys?: string[];
+            };
+
+            const configKeys = Array.isArray(config.huggingfaceApiKeys)
+                ? config.huggingfaceApiKeys.map((key) => String(key ?? '').trim()).filter(Boolean)
+                : [];
+            const configSingle = String(config.huggingfaceApiKey || '').trim();
+            const envKeys = parseKeyPool(process.env.HF_TOKENS || process.env.HUGGINGFACE_API_KEYS);
+            const envSingle =
+                process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || '';
+
+            return uniqueKeys([
+                ...configKeys,
+                ...(configSingle ? [configSingle] : []),
+                ...envKeys,
+                ...(envSingle ? [envSingle] : []),
+            ]);
         }
     } catch {
         // ignore DB parse/read issues and fall back to env.
     }
 
-    const envKey = process.env.GEMINI_API_KEY?.trim();
-    return envKey || null;
+    const envKeys = parseKeyPool(process.env.HF_TOKENS || process.env.HUGGINGFACE_API_KEYS);
+    const envSingle = process.env.HF_TOKEN?.trim() || process.env.HUGGINGFACE_API_KEY?.trim() || '';
+    return uniqueKeys([...envKeys, ...(envSingle ? [envSingle] : [])]);
 }
 
-async function translateWithGemini(
-    apiKey: string,
+function getRetryDelayMs(
+    attempt: number,
+    retryAfterSeconds?: number,
+    fallbackDelayMs = 1200
+): number {
+    if (retryAfterSeconds && Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+        return Math.min(Math.floor(retryAfterSeconds * 1000), 15000);
+    }
+
+    return Math.min(fallbackDelayMs * Math.pow(2, attempt), 8000);
+}
+
+async function sleep(ms: number): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function translateWithHuggingFace(
+    apiKeys: string[],
     fields: Record<string, string>,
     sourceLang: string,
     targetLang: string
@@ -145,41 +203,104 @@ Do NOT add any explanation or markdown. Return ONLY valid JSON.
 
 ${JSON.stringify(fields, null, 2)}`;
 
-    const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-        {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: {
-                    temperature: 0.2,
-                    maxOutputTokens: 4096,
-                },
-            }),
-        }
-    );
+    const maxRetriesPerKey = 2;
+    let lastRateLimitError: HuggingFaceTranslationError | null = null;
 
-    if (!response.ok) {
-        const payload = (await response.json().catch(() => ({}))) as {
-            error?: { message?: string };
-        };
+    for (let keyIndex = 0; keyIndex < apiKeys.length; keyIndex += 1) {
+        for (let attempt = 0; attempt <= maxRetriesPerKey; attempt += 1) {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 45000);
+            try {
+                const response = await fetch('https://router.huggingface.co/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${apiKeys[keyIndex]}`,
+                    },
+                    body: JSON.stringify({
+                        model: 'Qwen/Qwen2.5-7B-Instruct',
+                        messages: [{ role: 'user', content: prompt }],
+                        temperature: 0.2,
+                        max_tokens: 4096,
+                        response_format: { type: 'json_object' },
+                    }),
+                    signal: controller.signal,
+                });
+                clearTimeout(timeoutId);
+
+                if (!response.ok) {
+                    const payload = (await response.json().catch(() => ({}))) as {
+                        error?: unknown;
+                    };
+
+                    const retryAfterRaw = response.headers.get('retry-after');
+                    const retryAfterSeconds = retryAfterRaw ? Number(retryAfterRaw) : undefined;
+                    const errorMessage =
+                        typeof payload.error === 'string'
+                            ? payload.error
+                            : JSON.stringify(payload.error ?? response.statusText);
+
+                    throw new HuggingFaceTranslationError(
+                        `Hugging Face API error (${response.status}): ${errorMessage}`,
+                        response.status,
+                        Number.isFinite(retryAfterSeconds) ? retryAfterSeconds : undefined
+                    );
+                }
+
+                const payload = (await response.json()) as {
+                    choices?: Array<{ message?: { content?: string } }>;
+                };
+                const text = payload.choices?.[0]?.message?.content?.trim();
+                if (!text) throw new Error('Empty response from Hugging Face');
+
+                const cleanText = text
+                    .replace(/```json\s*/g, '')
+                    .replace(/```\s*/g, '')
+                    .trim();
+                return JSON.parse(cleanText) as Record<string, string>;
+            } catch (error) {
+                clearTimeout(timeoutId);
+
+                if (error instanceof Error && error.name === 'AbortError') {
+                    if (attempt < maxRetriesPerKey) {
+                        await sleep(getRetryDelayMs(attempt));
+                        continue;
+                    }
+                    throw new Error('Hugging Face request timeout while translating content');
+                }
+
+                if (error instanceof HuggingFaceTranslationError && error.status === 429) {
+                    lastRateLimitError = error;
+
+                    if (attempt < maxRetriesPerKey) {
+                        await sleep(getRetryDelayMs(attempt, error.retryAfterSeconds));
+                        continue;
+                    }
+
+                    if (keyIndex < apiKeys.length - 1) {
+                        log.warn('Hugging Face translation quota reached, switching API key', {
+                            route: '/api/translations/auto-translate',
+                            keyIndex,
+                            totalKeys: apiKeys.length,
+                            sourceLang,
+                            targetLang,
+                        });
+                        break;
+                    }
+                }
+
+                throw error;
+            }
+        }
+    }
+
+    if (lastRateLimitError) {
         throw new Error(
-            `Gemini API error (${response.status}): ${payload.error?.message || response.statusText}`
+            'Hugging Face quota temporarily exceeded for translation. Please retry in about a minute or add another API key.'
         );
     }
 
-    const payload = (await response.json()) as {
-        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-    };
-    const text = payload.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    if (!text) throw new Error('Empty response from Gemini');
-
-    const cleanText = text
-        .replace(/```json\s*/g, '')
-        .replace(/```\s*/g, '')
-        .trim();
-    return JSON.parse(cleanText) as Record<string, string>;
+    throw new Error('Failed to translate with Hugging Face');
 }
 
 export const GET = methodNotAllowed('GET');

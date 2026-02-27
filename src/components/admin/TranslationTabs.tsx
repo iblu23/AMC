@@ -239,7 +239,7 @@ export default function TranslationTabs({
                             ) : (
                                 <Wand2 size={14} />
                             )}
-                            {translating ? 'Tłumaczenie...' : 'Auto-tłumacz (Gemini)'}
+                            {translating ? 'Tłumaczenie...' : 'Auto-tłumacz (Hugging Face)'}
                         </button>
                     )}
                     {entityId && hasAnyTranslation && (

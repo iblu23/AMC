@@ -487,37 +487,27 @@ export interface ChatbotMessage {
 
 export interface ChatbotConfig {
     enabled: boolean;
-    provider: 'openai' | 'gemini' | 'huggingface';
+    provider: 'huggingface';
     model: string;
     systemPrompt: string;
     maxTokens: number;
     temperature: number;
     welcomeMessage: string;
-    hasOpenAIKey?: boolean;
-    hasGeminiKey?: boolean;
     hasHuggingFaceKey?: boolean;
-    openaiApiKey?: string;
-    geminiApiKey?: string;
-    openaiApiKeys?: string[];
-    geminiApiKeys?: string[];
     huggingfaceApiKey?: string;
-    geminiMemoryEnabled?: boolean;
+    huggingfaceApiKeys?: string[];
 }
 
 export interface ChatbotConfigUpdate {
     enabled: boolean;
-    provider?: 'openai' | 'gemini' | 'huggingface';
-    openaiApiKey?: string;
-    geminiApiKey?: string;
-    openaiApiKeys?: string[];
-    geminiApiKeys?: string[];
+    provider?: 'huggingface';
     huggingfaceApiKey?: string;
+    huggingfaceApiKeys?: string[];
     model: string;
     systemPrompt: string;
     maxTokens: number;
     temperature: number;
     welcomeMessage: string;
-    geminiMemoryEnabled?: boolean;
     clinicHours?: string;
     clinicAddress?: string;
     clinicPhone?: string;
@@ -1687,7 +1677,7 @@ class AdminApiService {
     async sendChatbotMessage(
         message: string,
         conversationHistory?: ChatbotMessage[],
-        provider?: 'openai' | 'gemini' | 'huggingface'
+        provider?: 'huggingface'
     ) {
         return this.request<{ reply: string; model: string }>('/chatbot/message', {
             method: 'POST',

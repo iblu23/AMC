@@ -43,7 +43,6 @@ const HUGGINGFACE_MODELS = [
     { value: 'Qwen/Qwen2.5-7B-Instruct', label: 'Qwen 2.5 7B Instruct (Recommended)' },
     { value: 'meta-llama/Llama-3.1-8B-Instruct', label: 'Llama 3.1 8B Instruct' },
     { value: 'Qwen/Qwen3-8B', label: 'Qwen 3 8B' },
-    { value: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B' },
     { value: 'Qwen/Qwen2.5-1.5B-Instruct', label: 'Qwen 2.5 1.5B Instruct (Fast)' },
 ];
 

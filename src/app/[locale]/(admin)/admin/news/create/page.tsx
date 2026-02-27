@@ -1384,7 +1384,9 @@ export default function NewsCreatePage() {
                             <div className="p-6 border-b border-[#E2E6EA] flex justify-between items-center bg-[#F7F9FB]">
                                 <div className="flex items-center gap-2">
                                     <Sparkles size={20} className="text-[#1D5394]" />
-                                    <h3 className="font-bold text-[#1A2332]">Asystent Gemini</h3>
+                                    <h3 className="font-bold text-[#1A2332]">
+                                        Asystent Hugging Face
+                                    </h3>
                                 </div>
                                 <button
                                     onClick={() => setIsAiPanelOpen(false)}
@@ -1426,7 +1428,7 @@ export default function NewsCreatePage() {
                                                 className="animate-spin text-[#1D5394]"
                                             />
                                             <span className="text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
-                                                Gemini myśli...
+                                                AI myśli...
                                             </span>
                                         </div>
                                     </div>
