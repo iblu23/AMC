@@ -47,7 +47,7 @@ type ChatbotProvider = 'openai' | 'gemini' | 'huggingface';
 const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
     openai: 'gpt-4o-mini',
     gemini: 'gemini-2.5-flash',
-    huggingface: 'mistralai/Mistral-7B-Instruct-v0.3',
+    huggingface: 'Qwen/Qwen2.5-7B-Instruct',
 };
 
 function normalizeProvider(value: unknown, fallback: ChatbotProvider = 'openai'): ChatbotProvider {

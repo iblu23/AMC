@@ -54,11 +54,11 @@ const GEMINI_MODELS = [
 ];
 
 const HUGGINGFACE_MODELS = [
-    { value: 'mistralai/Mistral-7B-Instruct-v0.3', label: 'Mistral 7B Instruct (Fast)' },
-    { value: 'meta-llama/Meta-Llama-3.1-8B-Instruct', label: 'Llama 3.1 8B Instruct' },
-    { value: 'microsoft/Phi-3-mini-4k-instruct', label: 'Phi-3 Mini 4K Instruct' },
-    { value: 'HuggingFaceH4/zephyr-7b-beta', label: 'Zephyr 7B Beta' },
-    { value: 'google/gemma-2-9b-it', label: 'Gemma 2 9B IT' },
+    { value: 'Qwen/Qwen2.5-7B-Instruct', label: 'Qwen 2.5 7B Instruct (Recommended)' },
+    { value: 'meta-llama/Llama-3.1-8B-Instruct', label: 'Llama 3.1 8B Instruct' },
+    { value: 'Qwen/Qwen3-8B', label: 'Qwen 3 8B' },
+    { value: 'openai/gpt-oss-20b', label: 'GPT-OSS 20B' },
+    { value: 'Qwen/Qwen2.5-1.5B-Instruct', label: 'Qwen 2.5 1.5B Instruct (Fast)' },
 ];
 
 function parseKeyPoolInput(value: string): string[] {
@@ -386,7 +386,7 @@ export default function ChatbotManager() {
                             type="button"
                             onClick={() => {
                                 setProvider('huggingface');
-                                setModel('mistralai/Mistral-7B-Instruct-v0.3');
+                                setModel('Qwen/Qwen2.5-7B-Instruct');
                             }}
                             className={`p-4 border-2 rounded-lg transition-all ${
                                 provider === 'huggingface'
@@ -395,7 +395,7 @@ export default function ChatbotManager() {
                             }`}
                         >
                             <div className="font-semibold text-[#1A2332] text-sm">Hugging Face</div>
-                            <div className="text-xs text-[#5A6A7E] mt-1">Mistral, Llama, Phi</div>
+                            <div className="text-xs text-[#5A6A7E] mt-1">Qwen, Llama, GPT-OSS</div>
                         </button>
                     </div>
                 </div>
@@ -649,7 +649,7 @@ export default function ChatbotManager() {
                                 type="text"
                                 value={model}
                                 onChange={(e) => setModel(e.target.value)}
-                                placeholder="org/model-name (e.g., mistralai/Mistral-7B-Instruct-v0.3)"
+                                placeholder="org/model-name (e.g., Qwen/Qwen2.5-7B-Instruct)"
                                 className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono text-xs"
                             />
                             <p className="text-xs text-[#8FA0B4]">

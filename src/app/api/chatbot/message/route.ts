@@ -27,7 +27,7 @@ type NewsDraft = {
 const DEFAULT_MODEL_BY_PROVIDER: Record<ChatbotProvider, string> = {
     openai: 'gpt-4o-mini',
     gemini: 'gemini-2.5-flash',
-    huggingface: 'mistralai/Mistral-7B-Instruct-v0.3',
+    huggingface: 'Qwen/Qwen2.5-7B-Instruct',
 };
 
 function normalizeProvider(value: unknown): ChatbotProvider {
@@ -96,6 +96,13 @@ function getOpenAIKeys(config: Record<string, unknown>): string[] {
         ...envKeys,
         ...(envSingle ? [envSingle] : []),
     ]);
+}
+
+function getHuggingFaceToken(config: Record<string, unknown>): string {
+    const configToken = String(config.huggingfaceApiKey || '').trim();
+    if (configToken) return configToken;
+
+    return process.env.HUGGINGFACE_API_KEY?.trim() || process.env.HF_TOKEN?.trim() || '';
 }
 
 function extractBalancedJsonSegment(input: string, startIndex: number): string | null {
@@ -281,6 +288,25 @@ ${malformedReply}`;
                 2048
             );
         }
+
+        if (input.provider === 'huggingface') {
+            const token = getHuggingFaceToken(input.config);
+            if (!token) return null;
+            return await callHuggingFaceChat(
+                token,
+                input.model,
+                [
+                    {
+                        role: 'system',
+                        content:
+                            'You repair malformed outputs into strict JSON with keys: title, excerpt, content.',
+                    },
+                    { role: 'user', content: repairPrompt },
+                ],
+                0.1,
+                2048
+            );
+        }
     } catch (repairError) {
         log.warn('News draft repair pass failed', {
             route: '/api/chatbot/message',
@@ -365,6 +391,68 @@ async function callOpenAIChat(
         choices?: Array<{ message?: { content?: string } }>;
     };
     return data.choices?.[0]?.message?.content || 'Sorry, I could not generate a response.';
+}
+
+async function callHuggingFaceChat(
+    apiKey: string,
+    model: string,
+    messages: Array<{ role: string; content: string }>,
+    temperature: number,
+    maxTokens: number
+): Promise<string> {
+    const prompt = messages
+        .map((message) => `${message.role.toUpperCase()}: ${message.content}`)
+        .join('\n\n');
+
+    const res = await fetch(
+        `https://api-inference.huggingface.co/models/${encodeURIComponent(model)}`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${apiKey}`,
+            },
+            body: JSON.stringify({
+                inputs: prompt,
+                parameters: {
+                    max_new_tokens: maxTokens,
+                    temperature,
+                    return_full_text: false,
+                },
+                options: {
+                    wait_for_model: true,
+                },
+            }),
+        }
+    );
+
+    if (!res.ok) {
+        const errBody = (await res.json().catch(() => ({}))) as {
+            error?: string;
+        };
+        throw new ProviderApiError(
+            `Hugging Face error ${res.status}: ${errBody.error || res.statusText}`,
+            res.status
+        );
+    }
+
+    const data = (await res.json()) as
+        | Array<{ generated_text?: string }>
+        | { generated_text?: string; error?: string };
+
+    if (Array.isArray(data)) {
+        return data[0]?.generated_text?.trim() || 'Sorry, I could not generate a response.';
+    }
+
+    if (typeof data.generated_text === 'string' && data.generated_text.trim()) {
+        return data.generated_text.trim();
+    }
+
+    if (data.error) {
+        throw new ProviderApiError(`Hugging Face error: ${data.error}`, 502);
+    }
+
+    return 'Sorry, I could not generate a response.';
 }
 
 async function getChatbotConfig(): Promise<Record<string, unknown> | null> {
@@ -653,6 +741,29 @@ Rules:
             if (!reply) {
                 throw lastProviderError || new ProviderApiError('OpenAI quota exhausted', 429);
             }
+        } else if (provider === 'huggingface') {
+            const token = getHuggingFaceToken(config);
+            if (!token) {
+                return error('Hugging Face API key not configured', 503);
+            }
+
+            const messages = [
+                {
+                    role: 'system',
+                    content:
+                        effectiveSystemPrompt +
+                        (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
+                },
+                ...(mode !== 'news_draft'
+                    ? (body.conversationHistory || []).map((m) => ({
+                          role: m.role,
+                          content: m.content || '',
+                      }))
+                    : []),
+                { role: 'user', content: userMessage },
+            ];
+
+            reply = await callHuggingFaceChat(token, model, messages, temperature, maxTokens);
         } else {
             return error('Selected AI provider is not yet supported by this backend', 503);
         }
