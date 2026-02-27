@@ -22,7 +22,17 @@ function unsupportedUploadResponse() {
 
 function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     if (value === null) return undefined;
-    return String(value);
+    const normalized = String(value).trim();
+    return normalized.length > 0 ? normalized : undefined;
+}
+
+function parseJsonField<T>(value: string | undefined): T | undefined {
+    if (!value) return undefined;
+    try {
+        return JSON.parse(value) as T;
+    } catch {
+        return undefined;
+    }
 }
 
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
@@ -57,6 +67,11 @@ async function parseCreatePayload(request: NextRequest) {
             author_id: parseFormValue(form.get('author_id')) ?? null,
             is_published: parseFormValue(form.get('is_published')),
             image_url: parseFormValue(form.get('image_url')) ?? null,
+            image_alt: parseFormValue(form.get('image_alt')) ?? null,
+            seo: parseJsonField(form.get('seo') ? String(form.get('seo')) : undefined),
+            headings: parseJsonField(
+                form.get('headings') ? String(form.get('headings')) : undefined
+            ),
         });
     }
 
@@ -81,6 +96,11 @@ async function parseUpdatePayload(request: NextRequest) {
             author_id: parseFormValue(form.get('author_id')),
             is_published: parseFormValue(form.get('is_published')),
             image_url: parseFormValue(form.get('image_url')),
+            image_alt: parseFormValue(form.get('image_alt')),
+            seo: parseJsonField(form.get('seo') ? String(form.get('seo')) : undefined),
+            headings: parseJsonField(
+                form.get('headings') ? String(form.get('headings')) : undefined
+            ),
         });
     }
 

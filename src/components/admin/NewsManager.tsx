@@ -1,12 +1,16 @@
 import { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { useParams, useRouter } from 'next/navigation';
 import { adminApi, type NewsArticle } from '../../services/adminApi';
-import { Plus, Edit2, Trash2, X, Save, Upload, Eye, EyeOff } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Save, Upload, Eye, EyeOff, Sparkles } from 'lucide-react';
 import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 
 export default function NewsManager() {
+    const router = useRouter();
+    const params = useParams<{ locale?: string }>();
+    const locale = typeof params?.locale === 'string' ? params.locale : 'pl';
     const [news, setNews] = useState<NewsArticle[]>([]);
     const [loading, setLoading] = useState(true);
     const [showForm, setShowForm] = useState(false);
@@ -53,6 +57,15 @@ export default function NewsManager() {
         });
         setImagePreview(article.image_url || null);
         setShowForm(true);
+    };
+
+    const handleOpenAdvancedEditor = (article?: NewsArticle) => {
+        if (article?.slug) {
+            router.push(`/${locale}/admin/news/${article.slug}/edit`);
+            return;
+        }
+
+        router.push(`/${locale}/admin/news/create`);
     };
 
     const handleNew = () => {
@@ -156,6 +169,12 @@ export default function NewsManager() {
                 >
                     <Plus size={18} /> Nowy artykuł
                 </button>
+                <button
+                    onClick={() => handleOpenAdvancedEditor()}
+                    className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-[#F0F4F8] text-[#1A2332] rounded-lg hover:bg-[#E8ECF0] transition-colors text-sm sm:text-base"
+                >
+                    <Sparkles size={16} /> Nowy edytor
+                </button>
             </div>
 
             {/* News List */}
@@ -209,6 +228,13 @@ export default function NewsManager() {
                                 className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
                             >
                                 <Edit2 size={18} />
+                            </button>
+                            <button
+                                onClick={() => handleOpenAdvancedEditor(article)}
+                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
+                                title="Otwórz zaawansowany edytor"
+                            >
+                                <Sparkles size={18} />
                             </button>
                             <button
                                 onClick={() => handleDelete(article.id)}
