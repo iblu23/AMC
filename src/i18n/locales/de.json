@@ -869,6 +869,7 @@
         },
         "nav": {
             "dashboard": "Dashboard",
+            "analytics": "Analysen",
             "bookings": "Buchungen",
             "patients": "Patienten",
             "staff": "Team",
@@ -903,6 +904,23 @@
             "discard": "Verwerfen",
             "saving": "Wird gespeichert...",
             "saveChanges": "Änderungen speichern"
+        },
+        "analytics": {
+            "title": "Web-Analytics-Dashboard",
+            "errorTitle": "Analysen konnten nicht geladen werden",
+            "retry": "Erneut versuchen",
+            "totalVisitors": "Gesamtbesucher",
+            "pageViews": "Seitenaufrufe",
+            "avgSession": "Ø Sitzungsdauer",
+            "bounceRate": "Absprungrate",
+            "trends": "Trend im Zeitverlauf",
+            "realtime": "Echtzeit-Aktivität",
+            "trafficSources": "Traffic-Quellen & Conversion",
+            "geography": "Geografische Heatmap",
+            "browserBreakdown": "Browser-Verteilung",
+            "deviceBreakdown": "Geräte-Verteilung",
+            "retention": "Retention-Analyse & Churn",
+            "platformBreakdown": "Betriebssysteme & Auflösungen"
         }
     }
 }

@@ -869,6 +869,7 @@
         },
         "nav": {
             "dashboard": "Dashboard",
+            "analytics": "Analityka",
             "bookings": "Rezerwacje",
             "patients": "Pacjenci",
             "staff": "Zespół",
@@ -903,6 +904,23 @@
             "discard": "Odrzuć",
             "saving": "Zapisywanie...",
             "saveChanges": "Zapisz zmiany"
+        },
+        "analytics": {
+            "title": "Panel analityki WWW",
+            "errorTitle": "Nie udało się załadować analityki",
+            "retry": "Spróbuj ponownie",
+            "totalVisitors": "Liczba użytkowników",
+            "pageViews": "Odsłony",
+            "avgSession": "Śr. czas sesji",
+            "bounceRate": "Współczynnik odrzuceń",
+            "trends": "Trend w czasie",
+            "realtime": "Aktywność w czasie rzeczywistym",
+            "trafficSources": "Źródła ruchu i konwersje",
+            "geography": "Mapa geograficzna",
+            "browserBreakdown": "Rozkład przeglądarek",
+            "deviceBreakdown": "Rozkład urządzeń",
+            "retention": "Retencja i churn",
+            "platformBreakdown": "Systemy operacyjne i rozdzielczości"
         }
     }
 }

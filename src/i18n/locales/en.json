@@ -869,6 +869,7 @@
         },
         "nav": {
             "dashboard": "Dashboard",
+            "analytics": "Analytics",
             "bookings": "Bookings",
             "patients": "Patients",
             "staff": "Team",
@@ -903,6 +904,23 @@
             "discard": "Discard",
             "saving": "Saving...",
             "saveChanges": "Save changes"
+        },
+        "analytics": {
+            "title": "Web Analytics Dashboard",
+            "errorTitle": "Unable to load analytics",
+            "retry": "Retry",
+            "totalVisitors": "Total Visitors",
+            "pageViews": "Page Views",
+            "avgSession": "Avg Session Duration",
+            "bounceRate": "Bounce Rate",
+            "trends": "Trend Over Time",
+            "realtime": "Real-time Activity",
+            "trafficSources": "Traffic Source & Conversion",
+            "geography": "Geographic Heat Map",
+            "browserBreakdown": "Browser Distribution",
+            "deviceBreakdown": "Device Distribution",
+            "retention": "Retention Analysis & Churn",
+            "platformBreakdown": "Operating Systems & Screen Resolutions"
         }
     }
 }

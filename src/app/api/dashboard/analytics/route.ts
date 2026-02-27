@@ -613,7 +613,7 @@ export async function GET(request: NextRequest) {
     } catch (e) {
         const pgError = e as { code?: string };
 
-        if (pgError.code === '42P01') {
+        if (pgError.code === '42P01' || pgError.code === '42703') {
             return Response.json({
                 success: true,
                 data: {
