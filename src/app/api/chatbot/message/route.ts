@@ -187,6 +187,111 @@ function parseNewsDraft(reply: string): NewsDraft | null {
     }
 }
 
+function stripCodeFences(input: string): string {
+    return input
+        .replace(/```(?:json)?\s*/gi, '')
+        .replace(/```/g, '')
+        .trim();
+}
+
+function extractJsonStringField(input: string, fieldName: 'title' | 'excerpt' | 'content'): string {
+    const regex = new RegExp(`"${fieldName}"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"`, 'i');
+    const match = input.match(regex);
+    if (!match?.[1]) return '';
+    try {
+        return JSON.parse(`"${match[1]}"`).trim();
+    } catch {
+        return match[1].trim();
+    }
+}
+
+function createFallbackNewsDraft(rawReply: string, topic: string): NewsDraft | null {
+    const cleaned = stripCodeFences(rawReply);
+    const titleFromReply = extractJsonStringField(cleaned, 'title');
+    const excerptFromReply = extractJsonStringField(cleaned, 'excerpt');
+    const contentFromReply = extractJsonStringField(cleaned, 'content');
+
+    const plainContent = (contentFromReply || cleaned)
+        .replace(/^\s*\{[\s\S]*$/g, '')
+        .replace(/^\s*"?title"?\s*:\s*/i, '')
+        .trim();
+
+    const content = plainContent.length > 0 ? plainContent : cleaned;
+    const title = (titleFromReply || topic || 'Nowoczesna chirurgia plastyczna w 2026').trim();
+
+    if (!content.trim()) {
+        return null;
+    }
+
+    const firstSentence = content
+        .replace(/\s+/g, ' ')
+        .split(/(?<=[.!?])\s+/)
+        .find((sentence) => sentence.trim().length > 20);
+
+    return {
+        title,
+        excerpt: (excerptFromReply || firstSentence || content.slice(0, 220)).trim().slice(0, 260),
+        content: content.trim(),
+    };
+}
+
+async function repairNewsDraftWithModel(input: {
+    provider: ChatbotProvider;
+    model: string;
+    config: Record<string, unknown>;
+    malformedReply: string;
+}): Promise<string | null> {
+    const malformedReply = input.malformedReply.slice(0, 12000);
+    const repairPrompt = `Napraw format odpowiedzi do poprawnego JSON.
+Zwróć WYŁĄCZNIE poprawny JSON w schemacie:
+{"title":"...","excerpt":"...","content":"..."}
+Bez markdown, bez dodatkowych kluczy, bez komentarzy.
+
+Tekst do naprawy:
+${malformedReply}`;
+
+    try {
+        if (input.provider === 'gemini') {
+            const keys = getGeminiKeys(input.config);
+            if (keys.length === 0) return null;
+            return await callGeminiChat(
+                keys[0],
+                input.model,
+                [{ role: 'user', parts: [{ text: repairPrompt }] }],
+                0.1,
+                2048
+            );
+        }
+
+        if (input.provider === 'openai') {
+            const keys = getOpenAIKeys(input.config);
+            if (keys.length === 0) return null;
+            return await callOpenAIChat(
+                keys[0],
+                input.model,
+                [
+                    {
+                        role: 'system',
+                        content:
+                            'You repair malformed outputs into strict JSON with keys: title, excerpt, content.',
+                    },
+                    { role: 'user', content: repairPrompt },
+                ],
+                0.1,
+                2048
+            );
+        }
+    } catch (repairError) {
+        log.warn('News draft repair pass failed', {
+            route: '/api/chatbot/message',
+            provider: input.provider,
+            error: repairError instanceof Error ? repairError.message : 'unknown error',
+        });
+    }
+
+    return null;
+}
+
 async function callGeminiChat(
     apiKey: string,
     model: string,
@@ -562,7 +667,26 @@ Rules:
         }
 
         if (mode === 'news_draft') {
-            const draft = parseNewsDraft(reply);
+            let draft = parseNewsDraft(reply);
+
+            if (!draft) {
+                const repairedReply = await repairNewsDraftWithModel({
+                    provider,
+                    model,
+                    config,
+                    malformedReply: reply,
+                });
+
+                if (repairedReply) {
+                    reply = repairedReply;
+                    draft = parseNewsDraft(reply);
+                }
+            }
+
+            if (!draft) {
+                draft = createFallbackNewsDraft(reply, userMessage);
+            }
+
             return success({ reply, model, draft });
         }
 
