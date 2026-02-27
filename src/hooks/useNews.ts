@@ -17,6 +17,79 @@ export interface NewsArticlePublic {
     updated_at: string;
 }
 
+interface LegacyBlockContent {
+    text?: string;
+    url?: string;
+    alt?: string;
+    caption?: string;
+    label?: string;
+}
+
+interface LegacyBlock {
+    type?: string;
+    content?: LegacyBlockContent;
+}
+
+function escapeHtml(value: string): string {
+    return value
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function legacyBlocksToHtml(rawContent: string): string {
+    try {
+        const parsed = JSON.parse(rawContent);
+        if (!Array.isArray(parsed)) return rawContent;
+
+        return (parsed as LegacyBlock[])
+            .map((block) => {
+                if (!block?.type || !block.content) return '';
+
+                if (block.type === 'text' && block.content.text) {
+                    return `<p>${escapeHtml(block.content.text).replace(/\n/g, '<br/>')}</p>`;
+                }
+
+                if (block.type === 'image' && block.content.url) {
+                    return `<figure><img src="${escapeHtml(block.content.url)}" alt="${escapeHtml(block.content.alt || '')}"/>${block.content.caption ? `<figcaption>${escapeHtml(block.content.caption)}</figcaption>` : ''}</figure>`;
+                }
+
+                if (block.type === 'video' && block.content.url) {
+                    return `<p><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.url)}</a></p>`;
+                }
+
+                if (block.type === 'cta' && block.content.url) {
+                    return `<p><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.label || block.content.url)}</a></p>`;
+                }
+
+                return '';
+            })
+            .filter(Boolean)
+            .join('\n');
+    } catch {
+        return rawContent;
+    }
+}
+
+function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
+    const normalizedContent = legacyBlocksToHtml(article.content || '');
+    const normalizedExcerpt = article.excerpt?.trim()
+        ? article.excerpt
+        : normalizedContent
+              .replace(/<[^>]+>/g, '')
+              .trim()
+              .slice(0, 220);
+
+    return {
+        ...article,
+        content: normalizedContent,
+        excerpt: normalizedExcerpt,
+        is_published: Boolean(article.is_published),
+    };
+}
+
 export function useNews(page = 1, limit = 50) {
     const [articles, setArticles] = useState<NewsArticlePublic[]>([]);
     const [loading, setLoading] = useState(true);
@@ -34,7 +107,8 @@ export function useNews(page = 1, limit = 50) {
                 const response = await fetchWithRetry(() =>
                     adminApi.getNews(page, limit, true, lang)
                 );
-                setArticles((response.data as NewsArticlePublic[]) || []);
+                const data = ((response.data as NewsArticlePublic[]) || []).map(normalizeArticle);
+                setArticles(data);
                 setTotal(response.pagination?.total || 0);
                 setTotalPages(response.pagination?.totalPages || 0);
             } catch (err) {

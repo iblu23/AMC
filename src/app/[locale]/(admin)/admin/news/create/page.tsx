@@ -737,7 +737,50 @@ export default function NewsCreatePage() {
         aiMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, [aiHistory, isAiLoading, isAiPanelOpen]);
 
-    const handlePublish = async () => {
+    const escapeHtml = (value: string): string =>
+        value
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+    const blocksToHtml = (blocks: Block[]): string => {
+        return blocks
+            .map((block) => {
+                switch (block.type) {
+                    case 'text':
+                        return block.content.text
+                            ? `<p>${escapeHtml(block.content.text).replace(/\n/g, '<br/>')}</p>`
+                            : '';
+                    case 'image':
+                        if (!block.content.url) return '';
+                        return `<figure><img src="${escapeHtml(block.content.url)}" alt="${escapeHtml(block.content.alt || '')}"/>${block.content.caption ? `<figcaption>${escapeHtml(block.content.caption)}</figcaption>` : ''}</figure>`;
+                    case 'video':
+                        return block.content.url
+                            ? `<p><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.url)}</a></p>`
+                            : '';
+                    case 'cta':
+                        return block.content.url
+                            ? `<p><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.label || block.content.url)}</a></p>`
+                            : '';
+                    default:
+                        return '';
+                }
+            })
+            .filter(Boolean)
+            .join('\n');
+    };
+
+    const buildExcerptFallback = (blocks: Block[]): string | null => {
+        const firstText = blocks.find(
+            (block) => block.type === 'text' && block.content.text.trim()
+        );
+        if (!firstText) return null;
+        return firstText.content.text.trim().slice(0, 220);
+    };
+
+    const handleSaveArticle = async (publish: boolean) => {
         if (!content.title || !content.slug) {
             console.error('Tytuł i slug są wymagane');
             return;
@@ -750,11 +793,11 @@ export default function NewsCreatePage() {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     title: content.title,
-                    excerpt: content.excerpt || null,
-                    content: JSON.stringify(content.blocks),
+                    excerpt: content.excerpt || buildExcerptFallback(content.blocks),
+                    content: blocksToHtml(content.blocks),
                     image_url: content.imageUrl || null,
                     author_id: content.authorId ?? null,
-                    is_published: content.isPublished,
+                    is_published: publish,
                 }),
             });
 
@@ -763,7 +806,9 @@ export default function NewsCreatePage() {
                 .catch(() => ({ success: false, error: 'Nieprawidłowa odpowiedź serwera' }));
 
             if (result.success) {
-                console.log('Artykuł opublikowany pomyślnie');
+                console.log(
+                    publish ? 'Artykuł opublikowany pomyślnie' : 'Szkic zapisany pomyślnie'
+                );
                 setLastSaved(new Date());
                 const locale = params?.locale ?? 'pl';
                 router.push(`/${locale}/admin#news`);
@@ -896,7 +941,7 @@ export default function NewsCreatePage() {
                     </button>
 
                     <button
-                        onClick={handlePublish}
+                        onClick={() => handleSaveArticle(true)}
                         disabled={isSaving}
                         className="flex items-center gap-2 px-6 py-2 bg-[#1D5394] text-white rounded-xl hover:bg-[#174680] shadow-lg shadow-[#1D5394]/20 transition-all text-sm font-bold disabled:opacity-50"
                     >
@@ -1057,7 +1102,11 @@ export default function NewsCreatePage() {
                                 znaków
                             </div>
                         </div>
-                        <button className="w-full py-3 bg-[#1D5394] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                        <button
+                            onClick={() => handleSaveArticle(false)}
+                            disabled={isSaving}
+                            className="w-full py-3 bg-[#1D5394] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50"
+                        >
                             Zapisz jako szkic
                         </button>
                     </div>
