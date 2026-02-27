@@ -406,26 +406,28 @@ export default function ChatbotManager() {
                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             OpenAI API Key
                         </label>
-                        <div className="relative">
-                            <input
-                                type={showOpenAIKey ? 'text' : 'password'}
-                                value={openaiApiKeyInput}
-                                onChange={(e) => setOpenaiApiKeyInput(e.target.value)}
-                                placeholder={
-                                    config?.hasOpenAIKey
-                                        ? 'Key configured (enter new key to replace)'
-                                        : 'sk-...'
-                                }
-                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowOpenAIKey(!showOpenAIKey)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
-                            >
-                                {showOpenAIKey ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
-                        </div>
+                        <form onSubmit={(e) => e.preventDefault()}>
+                            <div className="relative">
+                                <input
+                                    type={showOpenAIKey ? 'text' : 'password'}
+                                    value={openaiApiKeyInput}
+                                    onChange={(e) => setOpenaiApiKeyInput(e.target.value)}
+                                    placeholder={
+                                        config?.hasOpenAIKey
+                                            ? 'Key configured (enter new key to replace)'
+                                            : 'sk-...'
+                                    }
+                                    className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowOpenAIKey(!showOpenAIKey)}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
+                                >
+                                    {showOpenAIKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+                        </form>
                         <p className="text-xs text-[#8FA0B4] mt-1">
                             Get your API key at{' '}
                             <a
@@ -463,26 +465,28 @@ export default function ChatbotManager() {
                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Google Gemini API Key
                         </label>
-                        <div className="relative">
-                            <input
-                                type={showGeminiKey ? 'text' : 'password'}
-                                value={geminiApiKeyInput}
-                                onChange={(e) => setGeminiApiKeyInput(e.target.value)}
-                                placeholder={
-                                    config?.hasGeminiKey
-                                        ? 'Key configured (enter new key to replace)'
-                                        : 'AIza...'
-                                }
-                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowGeminiKey(!showGeminiKey)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
-                            >
-                                {showGeminiKey ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
-                        </div>
+                        <form onSubmit={(e) => e.preventDefault()}>
+                            <div className="relative">
+                                <input
+                                    type={showGeminiKey ? 'text' : 'password'}
+                                    value={geminiApiKeyInput}
+                                    onChange={(e) => setGeminiApiKeyInput(e.target.value)}
+                                    placeholder={
+                                        config?.hasGeminiKey
+                                            ? 'Key configured (enter new key to replace)'
+                                            : 'AIza...'
+                                    }
+                                    className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowGeminiKey(!showGeminiKey)}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
+                                >
+                                    {showGeminiKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+                        </form>
                         <p className="text-xs text-[#8FA0B4] mt-1">
                             Get your API key at{' '}
                             <a
@@ -570,26 +574,28 @@ export default function ChatbotManager() {
                         <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
                             Hugging Face API Token
                         </label>
-                        <div className="relative">
-                            <input
-                                type={showHuggingFaceKey ? 'text' : 'password'}
-                                value={huggingfaceApiKeyInput}
-                                onChange={(e) => setHuggingfaceApiKeyInput(e.target.value)}
-                                placeholder={
-                                    config?.hasHuggingFaceKey
-                                        ? 'Token configured (enter new token to replace)'
-                                        : 'hf_...'
-                                }
-                                className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowHuggingFaceKey(!showHuggingFaceKey)}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
-                            >
-                                {showHuggingFaceKey ? <EyeOff size={18} /> : <Eye size={18} />}
-                            </button>
-                        </div>
+                        <form onSubmit={(e) => e.preventDefault()}>
+                            <div className="relative">
+                                <input
+                                    type={showHuggingFaceKey ? 'text' : 'password'}
+                                    value={huggingfaceApiKeyInput}
+                                    onChange={(e) => setHuggingfaceApiKeyInput(e.target.value)}
+                                    placeholder={
+                                        config?.hasHuggingFaceKey
+                                            ? 'Token configured (enter new token to replace)'
+                                            : 'hf_...'
+                                    }
+                                    className="w-full px-3 py-2 pr-10 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowHuggingFaceKey(!showHuggingFaceKey)}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#8FA0B4] hover:text-[#5A6A7E]"
+                                >
+                                    {showHuggingFaceKey ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
+                        </form>
                         <p className="text-xs text-[#8FA0B4] mt-1">
                             Get your access token at{' '}
                             <a

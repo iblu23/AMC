@@ -780,6 +780,25 @@ export default function NewsCreatePage() {
         return firstText.content.text.trim().slice(0, 220);
     };
 
+    const buildFeaturedImageFallback = (
+        blocks: Block[]
+    ): { imageUrl: string | null; imageAlt: string | null } => {
+        const firstImage = blocks.find(
+            (block) => block.type === 'image' && block.content.url.trim()
+        );
+        if (!firstImage) {
+            return { imageUrl: null, imageAlt: null };
+        }
+
+        const imageUrl = firstImage.content.url.trim();
+        const imageAlt = firstImage.content.alt.trim();
+
+        return {
+            imageUrl: imageUrl || null,
+            imageAlt: imageAlt || null,
+        };
+    };
+
     const handleSaveArticle = async (publish: boolean) => {
         if (!content.title || !content.slug) {
             console.error('Tytuł i slug są wymagane');
@@ -788,6 +807,7 @@ export default function NewsCreatePage() {
 
         setIsSaving(true);
         try {
+            const featuredImage = buildFeaturedImageFallback(content.blocks);
             const response = await fetch('/api/news', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -795,7 +815,8 @@ export default function NewsCreatePage() {
                     title: content.title,
                     excerpt: content.excerpt || buildExcerptFallback(content.blocks),
                     content: blocksToHtml(content.blocks),
-                    image_url: content.imageUrl || null,
+                    image_url: content.imageUrl || featuredImage.imageUrl,
+                    image_alt: featuredImage.imageAlt,
                     author_id: content.authorId ?? null,
                     is_published: publish,
                 }),

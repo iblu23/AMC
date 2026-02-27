@@ -52,7 +52,15 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
         try {
             const response = await adminApi.getStaffCalendar(staff.id);
             if (response.data) {
-                setWeeklySchedule(response.data.weekly_schedule || []);
+                setWeeklySchedule(
+                    (response.data.weekly_schedule || []).map((slot) => ({
+                        ...slot,
+                        is_recurring:
+                            typeof slot.is_recurring === 'boolean'
+                                ? slot.is_recurring
+                                : Number(slot.is_recurring ?? 1) !== 0,
+                    }))
+                );
                 setBlockedTimes(response.data.blocked_times || []);
                 setDuration(response.data.consultation_duration_minutes || 30);
             }
@@ -91,7 +99,13 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
         setSaving(true);
         try {
             await adminApi.updateStaffCalendar(staff.id, {
-                weekly_schedule: weeklySchedule,
+                weekly_schedule: weeklySchedule.map((slot) => ({
+                    ...slot,
+                    is_recurring:
+                        typeof slot.is_recurring === 'boolean'
+                            ? slot.is_recurring
+                            : Number(slot.is_recurring ?? 1) !== 0,
+                })),
                 consultation_duration_minutes: duration,
             });
             onSave();
@@ -259,7 +273,9 @@ export default function StaffCalendarModal({ staff, onClose, onSave }: StaffCale
 
                             {/* Weekly Schedule */}
                             <div className="space-y-4">
-                                <h4 className="font-semibold text-[#1A2332]">Godziny dostępności</h4>
+                                <h4 className="font-semibold text-[#1A2332]">
+                                    Godziny dostępności
+                                </h4>
 
                                 {DAYS_OF_WEEK.map((day) => {
                                     const daySlots = getScheduleForDay(day.value);

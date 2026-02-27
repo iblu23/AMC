@@ -73,6 +73,11 @@ function legacyBlocksToHtml(rawContent: string): string {
     }
 }
 
+function extractFirstImageSrc(content: string): string | undefined {
+    const match = content.match(/<img[^>]+src=["']([^"']+)["']/i);
+    return match?.[1];
+}
+
 function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
     const normalizedContent = legacyBlocksToHtml(article.content || '');
     const normalizedExcerpt = article.excerpt?.trim()
@@ -86,6 +91,7 @@ function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
         ...article,
         content: normalizedContent,
         excerpt: normalizedExcerpt,
+        image_url: article.image_url || extractFirstImageSrc(normalizedContent),
         is_published: Boolean(article.is_published),
     };
 }

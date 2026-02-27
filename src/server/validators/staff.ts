@@ -1,6 +1,12 @@
 import { z } from 'zod';
 
 const nullableString = z.string().trim().optional().nullable();
+const boolLikeSchema = z.union([z.boolean(), z.number(), z.string()]).transform((value) => {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'number') return value !== 0;
+    const normalized = value.trim().toLowerCase();
+    return normalized === 'true' || normalized === '1';
+});
 
 export const listStaffQuerySchema = z.object({
     active_only: z.enum(['true', 'false']).optional(),
@@ -54,7 +60,7 @@ export const calendarAvailabilitySchema = z.object({
                 day_of_week: z.coerce.number().int().min(1).max(7),
                 start_time: z.string().trim().min(1),
                 end_time: z.string().trim().min(1),
-                is_recurring: z.boolean().optional(),
+                is_recurring: boolLikeSchema.optional(),
             })
         )
         .optional(),

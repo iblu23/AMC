@@ -14,63 +14,73 @@ export default function NewsManager() {
     const [loading, setLoading] = useState(true);
     const [saveStatus, setSaveStatus] = useState<{
         type: 'success' | 'error';
-        message: string;
-    } | null>(null);
+            <div className="grid gap-4">
+                {news.map((article) => {
+                    const previewImage = resolvePreviewImage(article);
 
-    useEffect(() => {
-        loadNews();
-    }, []);
-
-    const loadNews = async () => {
-        try {
-            const pageSize = 50;
-            const allNews = await adminApi.fetchAllPages<NewsArticle>((page) =>
-                adminApi.getNews(page, pageSize, false)
-            );
-            setNews(allNews);
-        } catch (error) {
-            console.error('Failed to load news:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleOpenEditor = (article?: NewsArticle) => {
-        if (article?.slug) {
-            router.push(`/${locale}/admin/news/${article.slug}/edit`);
-            return;
-        }
-
-        router.push(`/${locale}/admin/news/create`);
-    };
-
-    const handleDelete = async (id: number) => {
-        if (!confirm('Czy na pewno chcesz usunąć ten artykuł?')) return;
-
-        try {
-            await adminApi.deleteNews(id);
-            await loadNews();
-            setSaveStatus({ type: 'success', message: 'Artykuł usunięty' });
-            setTimeout(() => setSaveStatus(null), 4000);
-        } catch (error) {
-            console.error('Failed to delete news:', error);
-            setSaveStatus({ type: 'error', message: 'Nie udało się usunąć artykułu' });
-        }
-    };
-
-    if (loading) {
-        return (
-            <div className="flex justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
-            </div>
-        );
-    }
-
-    return (
-        <div>
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
-                <h2 className="text-xl sm:text-2xl font-bold text-[#1A2332]">
-                    Zarządzanie aktualnościami
+                    return (
+                        <div
+                            key={article.id}
+                            className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4"
+                        >
+                            <div className="flex items-start gap-3 sm:gap-4">
+                                <div className="w-16 h-12 sm:w-24 sm:h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
+                                    {previewImage ? (
+                                        <Image
+                                            src={previewImage}
+                                            alt={article.title}
+                                            className="w-full h-full object-cover"
+                                            width={192}
+                                            height={128}
+                                            unoptimized
+                                        />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-xs">
+                                            Brak
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <h3 className="font-semibold text-[#1A2332] text-sm sm:text-base truncate">
+                                        {article.title}
+                                    </h3>
+                                    <p className="text-xs sm:text-sm text-[#5A6A7E] line-clamp-2">
+                                        {article.excerpt || article.content.substring(0, 100)}
+                                    </p>
+                                    <p className="text-xs text-[#8FA0B4] mt-1">
+                                        {article.published_at
+                                            ? new Date(article.published_at).toLocaleDateString(
+                                                  'pl-PL'
+                                              )
+                                            : 'Nie opublikowano'}
+                                    </p>
+                                </div>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">
+                                <span
+                                    className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 ${article.is_published ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
+                                >
+                                    {article.is_published ? <Eye size={12} /> : <EyeOff size={12} />}
+                                    {article.is_published ? 'Opublikowany' : 'Szkic'}
+                                </span>
+                                <div className="flex-1" />
+                                <button
+                                    onClick={() => handleOpenEditor(article)}
+                                    className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
+                                    title="Edytuj artykuł"
+                                >
+                                    <Edit2 size={18} />
+                                </button>
+                                <button
+                                    onClick={() => handleDelete(article.id)}
+                                    className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                >
+                                    <Trash2 size={18} />
+                                </button>
+                            </div>
+                        </div>
+                    );
+                })}
                 </h2>
                 <button
                     onClick={() => handleOpenEditor()}
@@ -81,66 +91,77 @@ export default function NewsManager() {
             </div>
 
             <div className="grid gap-4">
-                {news.map((article) => (
-                    <div
-                        key={article.id}
-                        className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4"
-                    >
-                        <div className="flex items-start gap-3 sm:gap-4">
-                            <div className="w-16 h-12 sm:w-24 sm:h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
-                                {article.image_url ? (
-                                    <Image
-                                        src={article.image_url}
-                                        alt={article.title}
-                                        className="w-full h-full object-cover"
-                                        width={192}
-                                        height={128}
-                                        unoptimized
-                                    />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-xs">
-                                        Brak
+                {news.map((article) =>
+                    (() => {
+                        const previewImage = resolvePreviewImage(article);
+                        return (
+                            <div
+                                key={article.id}
+                                className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] p-4"
+                            >
+                                <div className="flex items-start gap-3 sm:gap-4">
+                                    <div className="w-16 h-12 sm:w-24 sm:h-16 rounded-lg bg-gray-200 overflow-hidden flex-shrink-0">
+                                        {previewImage ? (
+                                            <Image
+                                                src={previewImage}
+                                                alt={article.title}
+                                                className="w-full h-full object-cover"
+                                                width={192}
+                                                height={128}
+                                                unoptimized
+                                            />
+                                        ) : (
+                                            <div className="w-full h-full flex items-center justify-center text-[#8FA0B4] text-xs">
+                                                Brak
+                                            </div>
+                                        )}
                                     </div>
-                                )}
+                                    <div className="flex-1 min-w-0">
+                                        <h3 className="font-semibold text-[#1A2332] text-sm sm:text-base truncate">
+                                            {article.title}
+                                        </h3>
+                                        <p className="text-xs sm:text-sm text-[#5A6A7E] line-clamp-2">
+                                            {article.excerpt || article.content.substring(0, 100)}
+                                        </p>
+                                        <p className="text-xs text-[#8FA0B4] mt-1">
+                                            {article.published_at
+                                                ? new Date(article.published_at).toLocaleDateString(
+                                                      'pl-PL'
+                                                  )
+                                                : 'Nie opublikowano'}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">
+                                    <span
+                                        className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 ${article.is_published ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
+                                    >
+                                        {article.is_published ? (
+                                            <Eye size={12} />
+                                        ) : (
+                                            <EyeOff size={12} />
+                                        )}
+                                        {article.is_published ? 'Opublikowany' : 'Szkic'}
+                                    </span>
+                                    <div className="flex-1" />
+                                    <button
+                                        onClick={() => handleOpenEditor(article)}
+                                        className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
+                                        title="Edytuj artykuł"
+                                    >
+                                        <Edit2 size={18} />
+                                    </button>
+                                    <button
+                                        onClick={() => handleDelete(article.id)}
+                                        className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                                    >
+                                        <Trash2 size={18} />
+                                    </button>
+                                </div>
                             </div>
-                            <div className="flex-1 min-w-0">
-                                <h3 className="font-semibold text-[#1A2332] text-sm sm:text-base truncate">
-                                    {article.title}
-                                </h3>
-                                <p className="text-xs sm:text-sm text-[#5A6A7E] line-clamp-2">
-                                    {article.excerpt || article.content.substring(0, 100)}
-                                </p>
-                                <p className="text-xs text-[#8FA0B4] mt-1">
-                                    {article.published_at
-                                        ? new Date(article.published_at).toLocaleDateString('pl-PL')
-                                        : 'Nie opublikowano'}
-                                </p>
-                            </div>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 mt-3 pt-3 border-t">
-                            <span
-                                className={`px-2 py-1 text-xs rounded-full flex items-center gap-1 ${article.is_published ? 'bg-[#EAF6EF] text-[#0F7A52]' : 'bg-[#F0F4F8] text-[#5A6A7E]'}`}
-                            >
-                                {article.is_published ? <Eye size={12} /> : <EyeOff size={12} />}
-                                {article.is_published ? 'Opublikowany' : 'Szkic'}
-                            </span>
-                            <div className="flex-1" />
-                            <button
-                                onClick={() => handleOpenEditor(article)}
-                                className="p-2 text-[#8FA0B4] hover:text-[#1D5394] hover:bg-[#EAF1FB] rounded-lg transition-colors"
-                                title="Edytuj artykuł"
-                            >
-                                <Edit2 size={18} />
-                            </button>
-                            <button
-                                onClick={() => handleDelete(article.id)}
-                                className="p-2 text-[#8FA0B4] hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                            >
-                                <Trash2 size={18} />
-                            </button>
-                        </div>
-                    </div>
-                ))}
+                        );
+                    })()
+                )}
 
                 {news.length === 0 && (
                     <div className="text-center py-12 text-[#5A6A7E]">
