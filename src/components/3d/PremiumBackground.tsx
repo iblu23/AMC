@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useCallback } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
     AmbientLight,
     Clock,
@@ -14,7 +14,40 @@ import {
     WebGLRenderer,
 } from 'three';
 import { usePerformanceMode } from '@/hooks/useReducedMotion';
+import { useHardwareCapabilities } from '@/hooks/useHardwareCapabilities';
 import { PremiumBackgroundFallback } from '@/components/3d/PremiumBackgroundFallback';
+import { detectWebGLCapabilities } from '@/utils/webgl';
+
+export type PremiumQuality = 'auto' | 'low' | 'medium' | 'high';
+
+interface PremiumBackgroundProps {
+    quality?: PremiumQuality;
+    onProgress?: (progressPercent: number) => void;
+    onReady?: () => void;
+    onFailure?: (error: Error) => void;
+}
+
+interface RuntimeQualityProfile {
+    id: Exclude<PremiumQuality, 'auto'>;
+    maxDpr: number;
+    targetFps: number;
+    waveCount: number;
+    antialias: boolean;
+    updateStride: number;
+}
+
+const QUALITY_PROFILES: Record<Exclude<PremiumQuality, 'auto'>, RuntimeQualityProfile> = {
+    low: { id: 'low', maxDpr: 1, targetFps: 30, waveCount: 1, antialias: false, updateStride: 3 },
+    medium: {
+        id: 'medium',
+        maxDpr: 1.5,
+        targetFps: 45,
+        waveCount: 2,
+        antialias: false,
+        updateStride: 2,
+    },
+    high: { id: 'high', maxDpr: 2, targetFps: 60, waveCount: 3, antialias: true, updateStride: 1 },
+};
 
 // Vertex shader for flowing wave lines
 const WAVE_VERTEX = `
@@ -91,14 +124,12 @@ const WAVE_FRAGMENT = `
     line3 = smoothstep(0.0, thickness * 0.6, line3);
     float combinedWave = (wave1 + wave2 + wave3) / 3.0;
     vec3 color = uColorLight;
-    color = mix(color, uColorMid, (1.0 - combinedWave) * 0.4); 
-    color = mix(color, uColorDark, pow(1.0 - combinedWave, 3.0) * 0.15); 
+    color = mix(color, uColorMid, (1.0 - combinedWave) * 0.4);
+    color = mix(color, uColorDark, pow(1.0 - combinedWave, 3.0) * 0.15);
     float lineOverlay = (line1 * 0.3 + line2 * 0.25 + line3 * 0.2);
-    color = mix(color, uColorDark, (1.0 - lineOverlay) * 0.08); 
-    float highlight = pow(combinedWave, 2.0) * 0.5; 
+    color = mix(color, uColorDark, (1.0 - lineOverlay) * 0.08);
+    float highlight = pow(combinedWave, 2.0) * 0.5;
     color = mix(color, uColorLight, highlight);
-
-    // Add a subtle warm white overlay — keep low so purple/beige waves stay visible
     color = mix(color, vec3(1.0, 0.99, 0.97), 0.18);
 
     float edgeFade = smoothstep(0.0, 0.15, uv.x) * smoothstep(1.0, 0.85, uv.x);
@@ -106,8 +137,6 @@ const WAVE_FRAGMENT = `
     gl_FragColor = vec4(color, uOpacity * edgeFade);
   }
 `;
-
-// ── Helpers ──────────────────────────────────────────────────────────
 
 interface WaveConfig {
     position: [number, number, number];
@@ -170,199 +199,400 @@ function createWaveMesh(
     return { mesh, geometry, material };
 }
 
-// ── Main 3D Component ───────────────────────────────────────────────
+function resolveAutoQuality(
+    tier: 'high' | 'mid' | 'low',
+    isMobile: boolean,
+    isLowPower: boolean
+): Exclude<PremiumQuality, 'auto'> {
+    if (isLowPower) return 'low';
+    if (tier === 'high' && !isMobile) return 'high';
+    if (tier === 'mid') return 'medium';
+    return 'low';
+}
 
-export const PremiumBackground = () => {
+function getNetworkPressure(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    const connection = (
+        navigator as Navigator & {
+            connection?: { saveData?: boolean; effectiveType?: string };
+        }
+    ).connection;
+
+    if (!connection) return false;
+    if (connection.saveData) return true;
+    return connection.effectiveType === '2g' || connection.effectiveType === 'slow-2g';
+}
+
+async function getWorkerQualityPenalty(cores: number, memory: number, dpr: number): Promise<number> {
+    if (typeof window === 'undefined' || typeof Worker === 'undefined') {
+        return 0;
+    }
+
+    const workerScript = `
+        self.onmessage = (event) => {
+            const { cores, memory, dpr } = event.data;
+            let score = 0;
+            for (let i = 0; i < 250000; i++) {
+                score += (i % 7) * 0.0000001;
+            }
+            let penalty = 0;
+            if (cores < 4) penalty += 1;
+            if (memory < 4) penalty += 1;
+            if (dpr > 2) penalty += 1;
+            if (score > 0.2) penalty += 1;
+            self.postMessage({ penalty });
+        };
+    `;
+
+    const blob = new Blob([workerScript], { type: 'application/javascript' });
+    const workerUrl = URL.createObjectURL(blob);
+
+    try {
+        const result = await new Promise<number>((resolve) => {
+            const worker = new Worker(workerUrl);
+            const timeoutId = setTimeout(() => {
+                worker.terminate();
+                resolve(0);
+            }, 180);
+
+            worker.onmessage = (event: MessageEvent<{ penalty: number }>) => {
+                clearTimeout(timeoutId);
+                worker.terminate();
+                resolve(Math.max(0, Math.min(2, event.data.penalty ?? 0)));
+            };
+
+            worker.onerror = () => {
+                clearTimeout(timeoutId);
+                worker.terminate();
+                resolve(0);
+            };
+
+            worker.postMessage({ cores, memory, dpr });
+        });
+
+        return result;
+    } finally {
+        URL.revokeObjectURL(workerUrl);
+    }
+}
+
+function stepDownQuality(current: Exclude<PremiumQuality, 'auto'>): Exclude<PremiumQuality, 'auto'> {
+    if (current === 'high') return 'medium';
+    if (current === 'medium') return 'low';
+    return 'low';
+}
+
+export const PremiumBackground = ({
+    quality = 'auto',
+    onProgress,
+    onReady,
+    onFailure,
+}: PremiumBackgroundProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const rendererRef = useRef<WebGLRenderer | null>(null);
     const cameraRef = useRef<PerspectiveCamera | null>(null);
     const rafRef = useRef<number | null>(null);
+    const runtimeQualityRef = useRef<Exclude<PremiumQuality, 'auto'>>('medium');
     const isRunningRef = useRef(false);
-    const wavesRef = useRef<{ mesh: Mesh; geometry: PlaneGeometry; material: ShaderMaterial }[]>(
-        []
-    );
 
-    const { isMobile, shouldDisable3D } = usePerformanceMode();
-
-    // Stable resize handler — reads refs, never stale
-    const handleResize = useCallback(() => {
-        const renderer = rendererRef.current;
-        const cam = cameraRef.current;
-        if (!renderer) return;
-        const w = window.innerWidth;
-        const h = window.innerHeight;
-        if (cam) {
-            cam.aspect = w / h;
-            cam.updateProjectionMatrix();
-        }
-        renderer.setSize(w, h);
-    }, []);
+    const { isMobile, shouldDisable3D, isLowPower } = usePerformanceMode();
+    const hardware = useHardwareCapabilities();
 
     useEffect(() => {
         if (!containerRef.current || shouldDisable3D) return;
 
-        // Guard: WebGL support
-        const testCanvas = document.createElement('canvas');
-        const gl = testCanvas.getContext('webgl2') || testCanvas.getContext('webgl');
-        if (!gl) return;
+        let cancelled = false;
+        onProgress?.(8);
 
-        const container = containerRef.current;
-
-        // Read theme CSS vars
-        const colors = readThemeColors();
-
-        const colorLight = new Color(colors.colorLight);
-        const colorMid = new Color(colors.colorMid);
-        const colorDark = new Color(colors.colorDark);
-        const colorWarm = new Color(colors.colorWarm);
-        const fallbackVia = new Color(colors.fallbackVia);
-
-        // Scene
-        const scene = new Scene();
-        const camera = new PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
-        camera.position.set(0, 0, 20);
-
-        // Renderer
-        const renderer = new WebGLRenderer({
-            alpha: true,
-            antialias: !isMobile,
-            powerPreference: 'high-performance',
-        });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile ? 1.25 : 2));
-
-        const canvas = renderer.domElement;
-        canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
-        container.appendChild(canvas);
-        rendererRef.current = renderer;
-        cameraRef.current = camera;
-
-        // Wave layers — each gets its own geometry (safe disposal)
-        const waves: typeof wavesRef.current = [];
-
-        waves.push(
-            createWaveMesh(scene, {
-                position: [0, 0, -5],
-                rotation: [-0.2, 0, -0.15],
-                scale: [2, 2, 1],
-                colors: { light: colorLight, mid: colorMid, dark: colorDark },
-                opacity: colors.bgOpacity,
-                waveOffset: 0,
-                waveScale: 4.0,
-                lineThickness: 0.4,
-            })
-        );
-
-        waves.push(
-            createWaveMesh(scene, {
-                position: [5, -3, -10],
-                rotation: [-0.3, 0.1, -0.1],
-                scale: [2.5, 2.5, 1],
-                colors: { light: colorLight, mid: colorWarm, dark: colorDark },
-                opacity: colors.bgOpacity * 0.7,
-                waveOffset: 2.5,
-                waveScale: 3.5,
-                lineThickness: 0.35,
-            })
-        );
-
-        waves.push(
-            createWaveMesh(scene, {
-                position: [-5, 5, -15],
-                rotation: [-0.25, -0.1, 0.1],
-                scale: [3, 3, 1],
-                colors: { light: fallbackVia, mid: colorWarm, dark: colorDark },
-                opacity: colors.bgOpacity * 0.5,
-                waveOffset: 5.0,
-                waveScale: 3.0,
-                lineThickness: 0.3,
-            })
-        );
-
-        wavesRef.current = waves;
-
-        // Ambient light
-        const ambientLight = new AmbientLight(0xffffff, 0.9);
-        scene.add(ambientLight);
-
-        // Animation — clock created here (not in render), fresh per mount
-        const clock = new Clock();
-        const targetFps = isMobile ? 45 : 60;
-        const frameIntervalMs = 1000 / targetFps;
-        let lastRenderMs = 0;
-
-        const animate = () => {
-            if (!isRunningRef.current) return;
-            const elapsed = clock.getElapsedTime();
-            const nowMs = elapsed * 1000;
-
-            if (nowMs - lastRenderMs < frameIntervalMs) {
-                rafRef.current = requestAnimationFrame(animate);
+        const initialize = async () => {
+            const capabilities = detectWebGLCapabilities();
+            if (!capabilities.supported) {
+                onFailure?.(new Error('webgl-not-supported'));
                 return;
             }
 
-            lastRenderMs = nowMs;
+            onProgress?.(16);
 
-            for (const { material } of waves) {
-                material.uniforms.uTime.value = elapsed;
+            const autoQuality = resolveAutoQuality(hardware.tier, isMobile, isLowPower);
+            let selectedQuality: Exclude<PremiumQuality, 'auto'> =
+                quality === 'auto' ? autoQuality : quality;
+
+            const qualityPenalty = await getWorkerQualityPenalty(
+                hardware.cores,
+                hardware.deviceMemoryGB,
+                hardware.dpr
+            );
+
+            if (cancelled) return;
+
+            for (let i = 0; i < qualityPenalty; i++) {
+                selectedQuality = stepDownQuality(selectedQuality);
             }
 
-            renderer.render(scene, camera);
-            rafRef.current = requestAnimationFrame(animate);
-        };
-
-        const start = () => {
-            if (isRunningRef.current) return;
-            isRunningRef.current = true;
-            rafRef.current = requestAnimationFrame(animate);
-        };
-
-        const stop = () => {
-            isRunningRef.current = false;
-            if (rafRef.current !== null) {
-                cancelAnimationFrame(rafRef.current);
-                rafRef.current = null;
+            if (getNetworkPressure() && selectedQuality === 'high') {
+                selectedQuality = 'medium';
             }
+
+            if (hardware.deviceMemoryGB <= 3) {
+                selectedQuality = 'low';
+            }
+
+            runtimeQualityRef.current = selectedQuality;
+
+            const container = containerRef.current;
+            if (!container) return;
+
+            const colors = readThemeColors();
+            const colorLight = new Color(colors.colorLight);
+            const colorMid = new Color(colors.colorMid);
+            const colorDark = new Color(colors.colorDark);
+            const colorWarm = new Color(colors.colorWarm);
+            const fallbackVia = new Color(colors.fallbackVia);
+
+            onProgress?.(30);
+
+            const scene = new Scene();
+            const camera = new PerspectiveCamera(
+                50,
+                window.innerWidth / window.innerHeight,
+                0.1,
+                1000
+            );
+            camera.position.set(0, 0, 20);
+
+            const initialProfile = QUALITY_PROFILES[runtimeQualityRef.current];
+
+            const renderer = new WebGLRenderer({
+                alpha: true,
+                antialias: initialProfile.antialias,
+                powerPreference: 'high-performance',
+            });
+
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(
+                Math.min(window.devicePixelRatio || 1, initialProfile.maxDpr)
+            );
+
+            const canvas = renderer.domElement;
+            canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+            container.appendChild(canvas);
+            rendererRef.current = renderer;
+            cameraRef.current = camera;
+
+            const waveDescriptors: WaveConfig[] = [
+                {
+                    position: [0, 0, -5],
+                    rotation: [-0.2, 0, -0.15],
+                    scale: [2, 2, 1],
+                    colors: { light: colorLight, mid: colorMid, dark: colorDark },
+                    opacity: colors.bgOpacity,
+                    waveOffset: 0,
+                    waveScale: 4,
+                    lineThickness: 0.4,
+                },
+                {
+                    position: [5, -3, -10],
+                    rotation: [-0.3, 0.1, -0.1],
+                    scale: [2.5, 2.5, 1],
+                    colors: { light: colorLight, mid: colorWarm, dark: colorDark },
+                    opacity: colors.bgOpacity * 0.7,
+                    waveOffset: 2.5,
+                    waveScale: 3.5,
+                    lineThickness: 0.35,
+                },
+                {
+                    position: [-5, 5, -15],
+                    rotation: [-0.25, -0.1, 0.1],
+                    scale: [3, 3, 1],
+                    colors: { light: fallbackVia, mid: colorWarm, dark: colorDark },
+                    opacity: colors.bgOpacity * 0.5,
+                    waveOffset: 5,
+                    waveScale: 3,
+                    lineThickness: 0.3,
+                },
+            ];
+
+            const waves = waveDescriptors.map((wave) => createWaveMesh(scene, wave));
+            const ambientLight = new AmbientLight(0xffffff, 0.9);
+            scene.add(ambientLight);
+
+            const applyRuntimeProfile = (profile: RuntimeQualityProfile) => {
+                runtimeQualityRef.current = profile.id;
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.maxDpr));
+                waves.forEach((wave, index) => {
+                    wave.mesh.visible = index < profile.waveCount;
+                });
+            };
+
+            applyRuntimeProfile(initialProfile);
+
+            renderer.compile(scene, camera);
+            onProgress?.(60);
+
+            const clock = new Clock();
+            let frameCount = 0;
+            let firstFrameRendered = false;
+            let lastMs = 0;
+            let avgFrameMs = 16.7;
+            let sustainedSlowFrames = 0;
+
+            const animate = () => {
+                if (!isRunningRef.current) return;
+
+                const elapsed = clock.getElapsedTime();
+                const nowMs = elapsed * 1000;
+                const profile = QUALITY_PROFILES[runtimeQualityRef.current];
+                const frameIntervalMs = 1000 / profile.targetFps;
+
+                if (nowMs - lastMs < frameIntervalMs) {
+                    rafRef.current = requestAnimationFrame(animate);
+                    return;
+                }
+
+                const delta = nowMs - lastMs || frameIntervalMs;
+                lastMs = nowMs;
+                avgFrameMs = avgFrameMs * 0.92 + delta * 0.08;
+                frameCount += 1;
+
+                waves.forEach((wave, index) => {
+                    if (wave.mesh.visible && frameCount % profile.updateStride === index % profile.updateStride) {
+                        wave.material.uniforms.uTime.value = elapsed;
+                    }
+                });
+
+                renderer.render(scene, camera);
+
+                if (!firstFrameRendered) {
+                    firstFrameRendered = true;
+                    onProgress?.(100);
+                    onReady?.();
+                }
+
+                if (avgFrameMs > frameIntervalMs * 1.7) {
+                    sustainedSlowFrames += 1;
+                } else {
+                    sustainedSlowFrames = Math.max(0, sustainedSlowFrames - 1);
+                }
+
+                if (sustainedSlowFrames > 120 && runtimeQualityRef.current !== 'low') {
+                    sustainedSlowFrames = 0;
+                    const downgraded = stepDownQuality(runtimeQualityRef.current);
+                    applyRuntimeProfile(QUALITY_PROFILES[downgraded]);
+                }
+
+                rafRef.current = requestAnimationFrame(animate);
+            };
+
+            const start = () => {
+                if (isRunningRef.current) return;
+                isRunningRef.current = true;
+                rafRef.current = requestAnimationFrame(animate);
+            };
+
+            const stop = () => {
+                isRunningRef.current = false;
+                if (rafRef.current !== null) {
+                    cancelAnimationFrame(rafRef.current);
+                    rafRef.current = null;
+                }
+            };
+
+            const handleResize = () => {
+                const activeCamera = cameraRef.current;
+                if (!activeCamera) return;
+                activeCamera.aspect = window.innerWidth / window.innerHeight;
+                activeCamera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                const profile = QUALITY_PROFILES[runtimeQualityRef.current];
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, profile.maxDpr));
+            };
+
+            const handleVisibility = () => {
+                if (document.hidden) stop();
+                else start();
+            };
+
+            const handleContextLost = (event: Event) => {
+                event.preventDefault();
+                onFailure?.(new Error('webgl-context-lost'));
+                stop();
+            };
+
+            const handleContextRestored = () => {
+                onFailure?.(new Error('webgl-context-restored'));
+                stop();
+            };
+
+            canvas.addEventListener('webglcontextlost', handleContextLost, false);
+            canvas.addEventListener('webglcontextrestored', handleContextRestored, false);
+            window.addEventListener('resize', handleResize, { passive: true });
+            document.addEventListener('visibilitychange', handleVisibility);
+
+            onProgress?.(80);
+            start();
+
+            const cleanup = () => {
+                window.removeEventListener('resize', handleResize);
+                document.removeEventListener('visibilitychange', handleVisibility);
+                canvas.removeEventListener('webglcontextlost', handleContextLost);
+                canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+                stop();
+
+                for (const { mesh, geometry, material } of waves) {
+                    scene.remove(mesh);
+                    geometry.dispose();
+                    material.dispose();
+                }
+
+                scene.remove(ambientLight);
+                ambientLight.dispose();
+
+                renderer.dispose();
+                renderer.forceContextLoss();
+
+                if (canvas.parentNode === container) {
+                    container.removeChild(canvas);
+                }
+
+                rendererRef.current = null;
+                cameraRef.current = null;
+            };
+
+            if (cancelled) {
+                cleanup();
+                return;
+            }
+
+            return cleanup;
         };
 
-        const handleVisibility = () => {
-            if (document.hidden) stop();
-            else start();
-        };
+        let cleanupRef: (() => void) | undefined;
 
-        start();
+        void initialize()
+            .then((cleanup) => {
+                cleanupRef = cleanup;
+            })
+            .catch((error) => {
+                onFailure?.(error instanceof Error ? error : new Error('premium-background-init-failed'));
+            });
 
-        window.addEventListener('resize', handleResize, { passive: true });
-        document.addEventListener('visibilitychange', handleVisibility);
-
-        // Cleanup — safe for React 19 strict-mode double-mount
         return () => {
-            window.removeEventListener('resize', handleResize);
-            document.removeEventListener('visibilitychange', handleVisibility);
-            stop();
-
-            // Dispose each wave's own geometry + material
-            for (const { mesh, geometry, material } of waves) {
-                scene.remove(mesh);
-                geometry.dispose();
-                material.dispose();
-            }
-            wavesRef.current = [];
-
-            scene.remove(ambientLight);
-            ambientLight.dispose();
-
-            renderer.dispose();
-            renderer.forceContextLoss();
-
-            if (canvas.parentNode === container) {
-                container.removeChild(canvas);
-            }
-
-            rendererRef.current = null;
-            cameraRef.current = null;
+            cancelled = true;
+            cleanupRef?.();
         };
-    }, [isMobile, shouldDisable3D, handleResize]);
+    }, [
+        hardware.cores,
+        hardware.deviceMemoryGB,
+        hardware.dpr,
+        hardware.tier,
+        isLowPower,
+        isMobile,
+        onFailure,
+        onProgress,
+        onReady,
+        quality,
+        shouldDisable3D,
+    ]);
 
     if (shouldDisable3D) {
         return <PremiumBackgroundFallback />;
@@ -377,7 +607,6 @@ export const PremiumBackground = () => {
                     'linear-gradient(135deg, #ffffff 0%, #f8f4f0 30%, #ebe2d3 55%, #f8f4f0 80%, #ffffff 100%)',
             }}
         >
-            {/* Very subtle noise texture */}
             <div
                 className="absolute inset-0 opacity-[0.02] pointer-events-none mix-blend-overlay"
                 style={{
