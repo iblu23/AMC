@@ -17,6 +17,55 @@ interface Certification {
     photos: CertificationPhoto[];
 }
 
+interface CertificationsApiResponse {
+    success?: boolean;
+    data?: unknown;
+}
+
+const DEFAULT_CERTIFICATION_NAME = 'Professional Certifications';
+
+const isCertificationPhoto = (value: unknown): value is CertificationPhoto => {
+    if (!value || typeof value !== 'object') return false;
+    const candidate = value as Partial<CertificationPhoto>;
+    return typeof candidate.id === 'number' && typeof candidate.url === 'string';
+};
+
+const isCertification = (value: unknown): value is Certification => {
+    if (!value || typeof value !== 'object') return false;
+    const candidate = value as Partial<Certification>;
+    return (
+        typeof candidate.id === 'number' &&
+        typeof candidate.name === 'string' &&
+        Array.isArray(candidate.photos)
+    );
+};
+
+const normalizeCertifications = (payload: unknown): Certification[] => {
+    if (!Array.isArray(payload)) return [];
+
+    const directCertifications = payload.filter(isCertification).map((cert) => ({
+        ...cert,
+        institution: cert.institution ?? null,
+        year: cert.year ?? null,
+        photos: cert.photos.filter(isCertificationPhoto),
+    }));
+
+    if (directCertifications.length > 0) return directCertifications;
+
+    const photos = payload.filter(isCertificationPhoto);
+    if (photos.length === 0) return [];
+
+    return [
+        {
+            id: 0,
+            name: DEFAULT_CERTIFICATION_NAME,
+            institution: null,
+            year: null,
+            photos,
+        },
+    ];
+};
+
 interface CertificationsModalProps {
     staffId: number;
     staffName: string;
@@ -44,13 +93,36 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
     const fetchCertifications = async () => {
         try {
             setLoading(true);
-            const response = await fetch(`/api/staff/${staffId}/certifications?active_only=true`);
-            const data = await response.json();
-            if (data.success) {
-                setCertifications(data.data);
+            const primaryResponse = await fetch(
+                `/api/staff/${staffId}/certifications?active_only=true`
+            );
+
+            if (primaryResponse.ok) {
+                const primaryData = (await primaryResponse.json()) as CertificationsApiResponse;
+                if (primaryData.success) {
+                    const normalized = normalizeCertifications(primaryData.data);
+                    if (normalized.length > 0) {
+                        setCertifications(normalized);
+                        return;
+                    }
+                }
+            }
+
+            const fallbackResponse = await fetch(`/api/staff/${staffId}/certifications/photos`);
+            if (!fallbackResponse.ok) {
+                setCertifications([]);
+                return;
+            }
+
+            const fallbackData = (await fallbackResponse.json()) as CertificationsApiResponse;
+            if (fallbackData.success) {
+                setCertifications(normalizeCertifications(fallbackData.data));
+            } else {
+                setCertifications([]);
             }
         } catch (error) {
             console.error('Error fetching certifications:', error);
+            setCertifications([]);
         } finally {
             setLoading(false);
         }
