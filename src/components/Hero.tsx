@@ -73,22 +73,22 @@ const TeamPhotosCarousel = memo(() => {
                                 type="image/avif"
                                 srcSet={buildOptimizedSrcSet(
                                     activeSource,
-                                    [400, 800, 1200],
+                                    [640, 960, 1280, 1600, 1920],
                                     'avif'
                                 )}
-                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1200px"
+                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
                             />
                             <source
                                 type="image/webp"
                                 srcSet={buildOptimizedSrcSet(
                                     activeSource,
-                                    [400, 800, 1200],
+                                    [640, 960, 1280, 1600, 1920],
                                     'webp'
                                 )}
-                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1200px"
+                                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
                             />
                             <img
-                                src={buildOptimizedImageUrl(activeSource, 800, 'jpeg')}
+                                src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 88)}
                                 alt={activeAlt}
                                 className="w-full h-full object-cover absolute inset-0"
                                 loading="eager"

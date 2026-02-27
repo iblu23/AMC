@@ -276,7 +276,8 @@ const News = () => {
                                                         className="w-full h-full object-cover"
                                                         width={800}
                                                         height={600}
-                                                        unoptimized
+                                                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 420px"
+                                                        quality={85}
                                                     />
                                                 </motion.div>
                                             )}

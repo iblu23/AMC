@@ -21,6 +21,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
     const [dimensions, setDimensions] = useState({ w: 1200, h: 800 });
     const [images, setImages] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
+    const [isVisible, setIsVisible] = useState(true);
     const { shouldReduceAnimations } = usePerformanceMode();
 
     // Fetch all gallery images in a single batched request with retry
@@ -61,6 +62,37 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
         const ro = new ResizeObserver(() => measure());
         ro.observe(el);
         return () => ro.disconnect();
+    }, []);
+
+    useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                setIsVisible(entry.isIntersecting);
+            },
+            { threshold: 0.05 }
+        );
+
+        observer.observe(el);
+
+        const handleVisibilityChange = () => {
+            if (document.hidden) {
+                setIsVisible(false);
+            } else {
+                const rect = el.getBoundingClientRect();
+                const inViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+                setIsVisible(inViewport);
+            }
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange, { passive: true });
+
+        return () => {
+            observer.disconnect();
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
     }, []);
 
     // Seeded PRNG for deterministic image shuffling
@@ -157,6 +189,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                         tileHeight={150}
                         gap={12}
                         reducedMotion={shouldReduceAnimations}
+                        isActive={isVisible}
                     />
                 ))
             )}
@@ -177,10 +210,11 @@ interface CarouselRowProps {
     tileHeight: number;
     gap: number;
     reducedMotion: boolean;
+    isActive: boolean;
 }
 
 const PhotoCarouselRow = memo(
-    ({ config, tileWidth, tileHeight, gap, reducedMotion }: CarouselRowProps) => {
+    ({ config, tileWidth, tileHeight, gap, reducedMotion, isActive }: CarouselRowProps) => {
         const { images, speed, direction, entryDelay, rowIndex } = config;
         const stripRef = useRef<HTMLDivElement>(null);
         const offsetRef = useRef(0);
@@ -199,7 +233,7 @@ const PhotoCarouselRow = memo(
         // Phase 2: continuous carousel motion
         useEffect(() => {
             // Skip continuous motion when user/device prefers reduced animations
-            if (!entered || reducedMotion) return;
+            if (!entered || reducedMotion || !isActive) return;
 
             const motionDelay = setTimeout(() => {
                 let last = performance.now();
@@ -229,7 +263,7 @@ const PhotoCarouselRow = memo(
                 clearTimeout(motionDelay);
                 cancelAnimationFrame(rafRef.current);
             };
-        }, [entered, speed, direction, setWidth, reducedMotion]);
+        }, [entered, speed, direction, setWidth, reducedMotion, isActive]);
 
         // Render 3 copies for seamless wrapping
         const tiles = useMemo(() => {

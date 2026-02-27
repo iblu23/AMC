@@ -45,8 +45,8 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                     alt={article.title}
                                     className="w-full h-full object-cover"
                                     fill
-                                    sizes="100vw"
-                                    unoptimized
+                                    sizes="(max-width: 768px) 100vw, 1024px"
+                                    quality={88}
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-background/20 to-transparent" />
                             </div>

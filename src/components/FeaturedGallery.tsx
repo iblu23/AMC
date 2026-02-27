@@ -10,7 +10,6 @@ import {
 } from '../utils/responsiveImageUrl';
 
 const AUTOPLAY_MS = 5000;
-const MIN_HEIGHT = 450;
 
 const FeaturedGallery = () => {
     const { photos, loading } = useSectionPhotos('home_featured');
@@ -45,8 +44,7 @@ const FeaturedGallery = () => {
         <motion.div
             ref={sectionRef}
             data-bp="featured-gallery"
-            className="relative group w-full"
-            style={{ minHeight: MIN_HEIGHT }}
+            className="relative group w-full min-h-[320px] sm:min-h-[380px] lg:min-h-[450px]"
             initial={{ opacity: 0, y: 40 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -72,8 +70,7 @@ const FeaturedGallery = () => {
 
             {/* Layer 3: Main glass panel */}
             <motion.div
-                className="relative w-full h-full overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500"
-                style={{ minHeight: MIN_HEIGHT }}
+                className="relative w-full h-full min-h-[320px] sm:min-h-[380px] lg:min-h-[450px] overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500"
                 whileHover={{ scale: 1.005, y: -2 }}
             >
                 {/* Inner shimmer layers */}
@@ -108,25 +105,26 @@ const FeaturedGallery = () => {
                                         type="image/avif"
                                         srcSet={buildOptimizedSrcSet(
                                             images[current].url,
-                                            [400, 800, 1200],
+                                            [640, 960, 1280, 1600, 1920],
                                             'avif'
                                         )}
-                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1080px"
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
                                     />
                                     <source
                                         type="image/webp"
                                         srcSet={buildOptimizedSrcSet(
                                             images[current].url,
-                                            [400, 800, 1200],
+                                            [640, 960, 1280, 1600, 1920],
                                             'webp'
                                         )}
-                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1080px"
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
                                     />
                                     <img
                                         src={buildOptimizedImageUrl(
                                             images[current].url,
-                                            800,
-                                            'jpeg'
+                                            1280,
+                                            'jpeg',
+                                            88
                                         )}
                                         alt={images[current].alt}
                                         className="absolute inset-0 w-full h-full object-cover"

@@ -8,7 +8,6 @@ import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
-export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 const ALLOWED_HOSTS = new Set([

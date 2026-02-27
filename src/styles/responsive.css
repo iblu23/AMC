@@ -5,34 +5,9 @@
 
 /* Mobile performance optimizations */
 @media (max-width: 768px) {
-    /* Disable complex shadows on mobile */
-    .shadow-3xl {
-        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
-    }
-
-    /* Reduce blur intensity on mobile for better performance */
-    .backdrop-blur-xl {
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-    }
-
-    .backdrop-blur-2xl {
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-    }
-
-    /* Simplify gradients on mobile */
-    .bg-gradient-medical {
-        background: linear-gradient(
-            135deg,
-            rgba(255, 255, 255, 0.5) 0%,
-            rgba(210, 195, 221, 0.4) 100%
-        );
-    }
-
-    /* Disable complex animations on mobile */
-    .animate-pulse {
-        animation: none;
+    html {
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
     }
 
     /* Use GPU-accelerated properties */
@@ -41,35 +16,8 @@
     .btn-premium {
         transform: translateZ(0);
         -webkit-transform: translateZ(0);
-    }
-
-    /* Reduce motion for better battery life */
-    *, *::before, *::after {
-        animation-duration: 0.5s !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.2s !important;
-    }
-
-    /* Disable backdrop blur on mobile for performance */
-    .backdrop-blur-xl, .backdrop-blur-md {
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-    }
-
-    /* Simplify shadows on mobile */
-    .shadow-xl, .shadow-2xl, .shadow-3xl {
-        box-shadow:
-            0 4px 6px -1px rgba(0, 0, 0, 0.1),
-            0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-
-    /* Disable complex gradients on mobile */
-    .bg-gradient-medical {
-        background: linear-gradient(
-            135deg,
-            rgba(var(--primary-rgb), 0.1),
-            rgba(var(--accent-rgb), 0.1)
-        );
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
     }
 }
 
@@ -114,11 +62,6 @@
         opacity: initial;
     }
 
-    /* Simplify transitions on touch */
-    * {
-        transition-duration: 0.15s !important;
-    }
-
     .security-pillar-card:hover {
         transform: perspective(1000px) translateY(0) scale(1) !important;
         -webkit-transform: perspective(1000px) translateY(0) scale(1) !important;
@@ -139,7 +82,9 @@
 
 /* Reduced motion for accessibility */
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
@@ -147,7 +92,9 @@
     }
 
     .security-pillar-card {
-        transition: box-shadow 0.2s ease, background-color 0.2s ease !important;
+        transition:
+            box-shadow 0.2s ease,
+            background-color 0.2s ease !important;
     }
 
     .security-pillar-card:hover {
@@ -167,17 +114,20 @@
 
 /* High contrast mode support */
 @media (prefers-contrast: more) {
-    .glass, .panel-glass-hover {
+    .glass,
+    .panel-glass-hover {
         background: white;
         border: 2px solid black;
     }
 
-    .dark .glass, .dark .panel-glass-hover {
+    .dark .glass,
+    .dark .panel-glass-hover {
         background: black;
         border: 2px solid white;
     }
 
-    .text-gradient, .text-gradient-primary {
+    .text-gradient,
+    .text-gradient-primary {
         -webkit-text-fill-color: currentColor;
         color: hsl(var(--primary));
         background: none;
@@ -186,20 +136,26 @@
 
 /* Reduced transparency support */
 @media (prefers-reduced-transparency: reduce) {
-    .glass, .bg-gradient-glass-beige, .panel-glass-hover {
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover {
         background: rgba(255, 255, 255, 0.95);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }
 
-    .dark .glass, .dark .bg-gradient-glass-beige, .dark .panel-glass-hover {
+    .dark .glass,
+    .dark .bg-gradient-glass-beige,
+    .dark .panel-glass-hover {
         background: rgba(30, 20, 40, 0.95);
     }
 }
 
 /* Forced colors mode (Windows High Contrast) */
 @media (forced-colors: active) {
-    .glass, .panel-glass-hover, .btn-premium {
+    .glass,
+    .panel-glass-hover,
+    .btn-premium {
         forced-color-adjust: none;
         border: 1px solid CanvasText;
     }
@@ -212,7 +168,9 @@
 
 /* Print styles */
 @media print {
-    .glass, .bg-gradient-glass-beige, .panel-glass-hover {
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover {
         background: white !important;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
@@ -223,7 +181,9 @@
         color: white !important;
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
         animation: none !important;
         transition: none !important;
     }
@@ -244,11 +204,13 @@
         scrollbar-color: rgba(var(--primary-rgb), 0.4) transparent;
     }
 
-    .glass, .bg-gradient-glass-beige {
+    .glass,
+    .bg-gradient-glass-beige {
         background: rgba(255, 255, 255, 0.9);
     }
 
-    .dark .glass, .dark .bg-gradient-glass-beige {
+    .dark .glass,
+    .dark .bg-gradient-glass-beige {
         background: rgba(30, 20, 40, 0.9);
     }
 
@@ -264,17 +226,22 @@
 
 /* Safari/WebKit specific fixes */
 @supports (-webkit-touch-callout: none) {
-    .glass, .bg-gradient-glass-beige, .panel-glass-hover {
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover {
         -webkit-backdrop-filter: blur(24px);
         backdrop-filter: blur(24px);
     }
 
-    .panel-glass-hover:hover, .btn-premium:hover, .security-pillar-card:hover {
+    .panel-glass-hover:hover,
+    .btn-premium:hover,
+    .security-pillar-card:hover {
         -webkit-transform: translateZ(0);
         transform: translateZ(0);
     }
 
-    .min-h-screen, .h-screen {
+    .min-h-screen,
+    .h-screen {
         min-height: 100vh;
         min-height: -webkit-fill-available;
     }
@@ -292,14 +259,18 @@
         overscroll-behavior-y: none;
     }
 
-    .overflow-y-auto, .overflow-y-scroll {
+    .overflow-y-auto,
+    .overflow-y-scroll {
         -webkit-overflow-scrolling: touch;
     }
 }
 
 /* Chromium-based browsers */
 @supports (-webkit-appearance: none) and (not (-moz-appearance: none)) {
-    .gpu-accelerate, .panel-glass-hover, .btn-premium, .security-pillar-card {
+    .gpu-accelerate,
+    .panel-glass-hover,
+    .btn-premium,
+    .security-pillar-card {
         -webkit-transform: translateZ(0);
         transform: translateZ(0);
         -webkit-backface-visibility: hidden;

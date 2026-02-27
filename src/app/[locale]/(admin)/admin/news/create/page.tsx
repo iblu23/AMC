@@ -51,6 +51,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { adminApi } from '@/services/adminApi';
+import { resolveFeaturedImageFromBlocks } from './imageFallback';
 // import toast, { Toaster } from "react-hot-toast";
 // Note: Toast library not found in project, using local notifications or console for now.
 
@@ -780,25 +781,6 @@ export default function NewsCreatePage() {
         return firstText.content.text.trim().slice(0, 220);
     };
 
-    const buildFeaturedImageFallback = (
-        blocks: Block[]
-    ): { imageUrl: string | null; imageAlt: string | null } => {
-        const firstImage = blocks.find(
-            (block) => block.type === 'image' && block.content.url.trim()
-        );
-        if (!firstImage) {
-            return { imageUrl: null, imageAlt: null };
-        }
-
-        const imageUrl = firstImage.content.url.trim();
-        const imageAlt = firstImage.content.alt.trim();
-
-        return {
-            imageUrl: imageUrl || null,
-            imageAlt: imageAlt || null,
-        };
-    };
-
     const handleSaveArticle = async (publish: boolean) => {
         if (!content.title || !content.slug) {
             console.error('Tytuł i slug są wymagane');
@@ -807,7 +789,7 @@ export default function NewsCreatePage() {
 
         setIsSaving(true);
         try {
-            const featuredImage = buildFeaturedImageFallback(content.blocks);
+            const featuredImage = resolveFeaturedImageFromBlocks(content.blocks);
             const response = await fetch('/api/news', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

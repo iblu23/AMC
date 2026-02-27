@@ -3,9 +3,9 @@ export type OptimizedImageFormat = 'avif' | 'webp' | 'jpeg';
 const OPTIMIZE_IMAGE_ROUTE = '/api/optimize-image';
 
 const DEFAULT_QUALITY: Record<OptimizedImageFormat, number> = {
-    avif: 52,
-    webp: 68,
-    jpeg: 74,
+    avif: 60,
+    webp: 78,
+    jpeg: 86,
 };
 
 export function normalizeImageSource(source: string): string {

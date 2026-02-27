@@ -42,6 +42,7 @@ const prataFont = Prata({
     subsets: ['latin'],
     weight: ['400'],
     display: 'swap',
+    preload: false,
     variable: '--font-prata',
 });
 
@@ -49,6 +50,7 @@ const ralewayFont = Raleway({
     subsets: ['latin'],
     weight: ['300', '400', '500', '600', '700'],
     display: 'swap',
+    preload: false,
     variable: '--font-raleway',
 });
 
@@ -56,6 +58,7 @@ const mulishFont = Mulish({
     subsets: ['latin'],
     weight: ['300', '400', '500', '600', '700'],
     display: 'swap',
+    preload: false,
     variable: '--font-mulish',
 });
 
@@ -63,6 +66,7 @@ const josefinFont = Josefin_Sans({
     subsets: ['latin'],
     weight: ['300', '400', '600', '700'],
     display: 'swap',
+    preload: false,
     variable: '--font-josefin-sans',
 });
 
@@ -70,6 +74,7 @@ const workSansFont = Work_Sans({
     subsets: ['latin'],
     weight: ['300', '400', '500', '600', '700'],
     display: 'swap',
+    preload: false,
     variable: '--font-work-sans',
 });
 
@@ -77,6 +82,7 @@ const alluraFont = Allura({
     subsets: ['latin'],
     weight: ['400'],
     display: 'swap',
+    preload: false,
     variable: '--font-allura',
 });
 
