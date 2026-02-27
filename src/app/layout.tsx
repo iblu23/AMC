@@ -183,6 +183,8 @@ export default async function RootLayout({
                     mixpanelToken={
                         process.env.NEXT_PUBLIC_MIXPANEL_TOKEN || process.env.VITE_MIXPANEL_TOKEN
                     }
+                    mixpanelApiHost={process.env.NEXT_PUBLIC_MIXPANEL_API_HOST}
+                    contentsquareScriptSrc={process.env.NEXT_PUBLIC_CONTENTSQUARE_UXA_SRC}
                 />
                 <VercelInsights />
             </body>

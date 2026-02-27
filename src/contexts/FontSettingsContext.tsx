@@ -33,29 +33,37 @@ interface FontSettingsProviderProps {
 function applyFontSettings(config: FontConfig) {
     if (typeof window === 'undefined') return;
     const root = document.documentElement;
+    const body = document.body;
+    const targets: HTMLElement[] = body ? [root, body] : [root];
     const sizes = calculateTypeScale(config.baseFontSize, config.scaleRatio);
 
+    const setVar = (name: string, value: string) => {
+        for (const target of targets) {
+            target.style.setProperty(name, value);
+        }
+    };
+
     // Font family stacks (with metric-matched fallbacks defined in index.html)
-    root.style.setProperty('--font-heading-name', config.headingFont);
-    root.style.setProperty('--font-body-name', config.bodyFont);
-    root.style.setProperty('--font-accent-name', config.accentFont);
-    root.style.setProperty('--font-heading', resolveConfiguredFontStack('heading', config));
-    root.style.setProperty('--font-body', resolveConfiguredFontStack('body', config));
-    root.style.setProperty('--font-accent', resolveConfiguredFontStack('accent', config));
+    setVar('--font-heading-name', config.headingFont);
+    setVar('--font-body-name', config.bodyFont);
+    setVar('--font-accent-name', config.accentFont);
+    setVar('--font-heading', resolveConfiguredFontStack('heading', config));
+    setVar('--font-body', resolveConfiguredFontStack('body', config));
+    setVar('--font-accent', resolveConfiguredFontStack('accent', config));
 
     // Weights & line heights
-    root.style.setProperty('--font-heading-weight', config.headingWeight);
-    root.style.setProperty('--font-body-weight', config.bodyWeight);
-    root.style.setProperty('--font-heading-line-height', config.headingLineHeight);
-    root.style.setProperty('--font-body-line-height', config.bodyLineHeight);
+    setVar('--font-heading-weight', config.headingWeight);
+    setVar('--font-body-weight', config.bodyWeight);
+    setVar('--font-heading-line-height', config.headingLineHeight);
+    setVar('--font-body-line-height', config.bodyLineHeight);
 
     // Type scale
-    root.style.setProperty('--font-h1-size', `${sizes.h1}px`);
-    root.style.setProperty('--font-h2-size', `${sizes.h2}px`);
-    root.style.setProperty('--font-h3-size', `${sizes.h3}px`);
-    root.style.setProperty('--font-h4-size', `${sizes.h4}px`);
-    root.style.setProperty('--font-body-size', `${sizes.body}px`);
-    root.style.setProperty('--font-small-size', `${sizes.small}px`);
+    setVar('--font-h1-size', `${sizes.h1}px`);
+    setVar('--font-h2-size', `${sizes.h2}px`);
+    setVar('--font-h3-size', `${sizes.h3}px`);
+    setVar('--font-h4-size', `${sizes.h4}px`);
+    setVar('--font-body-size', `${sizes.body}px`);
+    setVar('--font-small-size', `${sizes.small}px`);
 
     // Update Google Fonts stylesheet only for non-bundled custom fonts
     loadGoogleFonts(config);
