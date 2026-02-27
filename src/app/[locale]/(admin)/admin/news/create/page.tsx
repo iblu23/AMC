@@ -32,6 +32,7 @@ import {
     Twitter,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useParams, useRouter } from 'next/navigation';
 import {
     DndContext,
     closestCenter,
@@ -583,6 +584,8 @@ const INITIAL_BLOCKS: Block[] = [
 // --- Main Page Component ---
 
 export default function NewsCreatePage() {
+    const router = useRouter();
+    const params = useParams<{ locale?: string }>();
     const [content, setContent] = useState<NewsContent>({
         title: '',
         slug: '',
@@ -696,6 +699,8 @@ export default function NewsCreatePage() {
             if (result.success) {
                 console.log('Artykuł opublikowany pomyślnie');
                 setLastSaved(new Date());
+                const locale = params?.locale ?? 'pl';
+                router.push(`/${locale}/admin#news`);
             } else {
                 console.error('Błąd publikacji:', result.error);
             }
