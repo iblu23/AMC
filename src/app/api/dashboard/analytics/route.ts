@@ -51,6 +51,12 @@ type GeoRow = {
     users: string | number | null;
 };
 
+type AdvancedBreakdownRow = {
+    key: string | null;
+    sessions: string | number | null;
+    conversions: string | number | null;
+};
+
 type VisitorFirstSeenRow = {
     visitor_id: string;
     first_date: string;
@@ -59,6 +65,21 @@ type VisitorFirstSeenRow = {
 type VisitorActivityRow = {
     visitor_id: string;
     event_date: string;
+};
+
+type DataQualityRow = {
+    total_events: string | number | null;
+    full_path_present: string | number | null;
+    referrer_domain_present: string | number | null;
+    utm_source_present: string | number | null;
+    utm_campaign_present: string | number | null;
+    language_present: string | number | null;
+    timezone_present: string | number | null;
+    browser_present: string | number | null;
+    operating_system_present: string | number | null;
+    device_type_present: string | number | null;
+    screen_resolution_present: string | number | null;
+    landing_path_present: string | number | null;
 };
 
 function getJwtSecret(): string | null {
@@ -273,6 +294,25 @@ function buildEmptyAnalyticsPayload(startDate: string, endDate: string) {
             cities: [],
             heatMap: [],
         },
+        advanced: {
+            attribution: {
+                utmSources: [],
+                utmCampaigns: [],
+                referrerDomains: [],
+            },
+            audience: {
+                languages: [],
+                timezones: [],
+            },
+            journeys: {
+                landingPages: [],
+            },
+        },
+        dataQuality: {
+            totalEvents: 0,
+            completenessScore: 0,
+            fields: [],
+        },
     };
 }
 
@@ -346,6 +386,60 @@ export async function GET(request: NextRequest) {
             cities: [] as Array<{ city: string; country: string; users: number }>,
             heatMap: [] as Array<{ country: string; city: string; intensity: number }>,
         };
+        const advanced = {
+            attribution: {
+                utmSources: [] as Array<{
+                    name: string;
+                    sessions: number;
+                    conversions: number;
+                    conversionRate: number;
+                }>,
+                utmCampaigns: [] as Array<{
+                    name: string;
+                    sessions: number;
+                    conversions: number;
+                    conversionRate: number;
+                }>,
+                referrerDomains: [] as Array<{
+                    name: string;
+                    sessions: number;
+                    conversions: number;
+                    conversionRate: number;
+                }>,
+            },
+            audience: {
+                languages: [] as Array<{
+                    name: string;
+                    sessions: number;
+                    conversions: number;
+                    conversionRate: number;
+                }>,
+                timezones: [] as Array<{
+                    name: string;
+                    sessions: number;
+                    conversions: number;
+                    conversionRate: number;
+                }>,
+            },
+            journeys: {
+                landingPages: [] as Array<{
+                    name: string;
+                    sessions: number;
+                    conversions: number;
+                    conversionRate: number;
+                }>,
+            },
+        };
+        let dataQuality = {
+            totalEvents: 0,
+            completenessScore: 0,
+            fields: [] as Array<{
+                field: string;
+                present: number;
+                missing: number;
+                completeness: number;
+            }>,
+        };
 
         const [{ rows: overviewRows }, { rows: trendRows }] = await Promise.all([
             query<OverviewRow>(
@@ -355,7 +449,8 @@ export async function GET(request: NextRequest) {
                         COUNT(*) AS event_count,
                         EXTRACT(EPOCH FROM (MAX(event_at) - MIN(event_at))) AS duration_seconds
                     FROM site_visit_events
-                    WHERE event_date BETWEEN $1 AND $2
+                                        WHERE event_date BETWEEN $1 AND $2
+                                            AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY session_id
                 )
                 SELECT
@@ -367,7 +462,8 @@ export async function GET(request: NextRequest) {
                         0
                     ) AS bounce_rate_percent
                 FROM site_visit_events
-                WHERE event_date BETWEEN $1 AND $2`,
+                                WHERE event_date BETWEEN $1 AND $2
+                                    AND COALESCE(event_type, 'page_view') = 'page_view'`,
                 [fromDate, toDate]
             ),
             query<TrendRow>(
@@ -376,7 +472,8 @@ export async function GET(request: NextRequest) {
                     COUNT(DISTINCT visitor_id) AS visitors,
                     COUNT(*) AS page_views
                 FROM site_visit_events
-                WHERE event_date BETWEEN $1 AND $2
+                                WHERE event_date BETWEEN $1 AND $2
+                                    AND COALESCE(event_type, 'page_view') = 'page_view'
                 GROUP BY event_date
                 ORDER BY event_date ASC`,
                 [fromDate, toDate]
@@ -401,90 +498,213 @@ export async function GET(request: NextRequest) {
 
         const totalVisitors = Math.max(overview.totalVisitors, 1);
 
-        const [browserRows, osRows, deviceRows, resolutionRows, sourceRows, realtimeRows, geoRows] =
-            await Promise.all([
-                query<BreakdownRow>(
-                    `SELECT
+        const toAdvancedRows = (rows: AdvancedBreakdownRow[]) =>
+            rows.map((row) => {
+                const sessions = parseNumber(row.sessions);
+                const conversions = parseNumber(row.conversions);
+                return {
+                    name: normalizeLabel(row.key),
+                    sessions,
+                    conversions,
+                    conversionRate:
+                        sessions > 0 ? Number(((conversions / sessions) * 100).toFixed(1)) : 0,
+                };
+            });
+
+        const [
+            browserRows,
+            osRows,
+            deviceRows,
+            resolutionRows,
+            sourceRows,
+            realtimeRows,
+            geoRows,
+            utmSourceRows,
+            utmCampaignRows,
+            referrerDomainRows,
+            languageRows,
+            timezoneRows,
+            landingPageRows,
+        ] = await Promise.all([
+            query<BreakdownRow>(
+                `SELECT
                         browser AS key,
                         COUNT(DISTINCT visitor_id) AS visitors,
                         COUNT(*) AS page_views
                     FROM site_visit_events
                     WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY browser
                     ORDER BY visitors DESC
                     LIMIT 8`,
-                    [fromDate, toDate]
-                ),
-                query<BreakdownRow>(
-                    `SELECT
+                [fromDate, toDate]
+            ),
+            query<BreakdownRow>(
+                `SELECT
                         operating_system AS key,
                         COUNT(DISTINCT visitor_id) AS visitors,
                         COUNT(*) AS page_views
                     FROM site_visit_events
                     WHERE event_date BETWEEN $1 AND $2
+                                            AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY operating_system
                     ORDER BY visitors DESC
                     LIMIT 8`,
-                    [fromDate, toDate]
-                ),
-                query<BreakdownRow>(
-                    `SELECT
+                [fromDate, toDate]
+            ),
+            query<BreakdownRow>(
+                `SELECT
                         device_type AS key,
                         COUNT(DISTINCT visitor_id) AS visitors,
                         COUNT(*) AS page_views
                     FROM site_visit_events
                     WHERE event_date BETWEEN $1 AND $2
+                                            AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY device_type
                     ORDER BY visitors DESC
                     LIMIT 8`,
-                    [fromDate, toDate]
-                ),
-                query<BreakdownRow>(
-                    `SELECT
+                [fromDate, toDate]
+            ),
+            query<BreakdownRow>(
+                `SELECT
                         screen_resolution AS key,
                         COUNT(DISTINCT visitor_id) AS visitors,
                         COUNT(*) AS page_views
                     FROM site_visit_events
                     WHERE event_date BETWEEN $1 AND $2
+                                            AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY screen_resolution
                     ORDER BY visitors DESC
                     LIMIT 10`,
-                    [fromDate, toDate]
-                ),
-                query<SourceRow>(
-                    `SELECT
+                [fromDate, toDate]
+            ),
+            query<SourceRow>(
+                `SELECT
                         traffic_source AS source,
                         COUNT(DISTINCT session_id) AS sessions,
-                        COUNT(DISTINCT CASE WHEN is_conversion THEN session_id END) AS conversions
+                                                COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
                     FROM site_visit_events
                     WHERE event_date BETWEEN $1 AND $2
+                                            AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY traffic_source
                     ORDER BY sessions DESC`,
-                    [fromDate, toDate]
-                ),
-                query<RealtimePageRow>(
-                    `SELECT
+                [fromDate, toDate]
+            ),
+            query<RealtimePageRow>(
+                `SELECT
                         path,
                         COUNT(DISTINCT visitor_id) AS active_users
                     FROM site_visit_events
                     WHERE event_at >= NOW() - INTERVAL '5 minutes'
+                                            AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY path
                     ORDER BY active_users DESC
                     LIMIT 10`
-                ),
-                query<GeoRow>(
-                    `SELECT
+            ),
+            query<GeoRow>(
+                `SELECT
                         country,
                         city,
                         COUNT(DISTINCT visitor_id) AS users
                     FROM site_visit_events
                     WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
                     GROUP BY country, city
                     ORDER BY users DESC
                     LIMIT 100`,
-                    [fromDate, toDate]
-                ),
-            ]);
+                [fromDate, toDate]
+            ),
+            query<AdvancedBreakdownRow>(
+                `SELECT
+                        utm_source AS key,
+                        COUNT(DISTINCT session_id) AS sessions,
+                        COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                      AND utm_source IS NOT NULL
+                      AND utm_source <> ''
+                    GROUP BY utm_source
+                    ORDER BY sessions DESC
+                    LIMIT 10`,
+                [fromDate, toDate]
+            ),
+            query<AdvancedBreakdownRow>(
+                `SELECT
+                        utm_campaign AS key,
+                        COUNT(DISTINCT session_id) AS sessions,
+                        COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                      AND utm_campaign IS NOT NULL
+                      AND utm_campaign <> ''
+                    GROUP BY utm_campaign
+                    ORDER BY sessions DESC
+                    LIMIT 10`,
+                [fromDate, toDate]
+            ),
+            query<AdvancedBreakdownRow>(
+                `SELECT
+                        referrer_domain AS key,
+                        COUNT(DISTINCT session_id) AS sessions,
+                        COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                      AND referrer_domain IS NOT NULL
+                      AND referrer_domain <> ''
+                    GROUP BY referrer_domain
+                    ORDER BY sessions DESC
+                    LIMIT 10`,
+                [fromDate, toDate]
+            ),
+            query<AdvancedBreakdownRow>(
+                `SELECT
+                        language AS key,
+                        COUNT(DISTINCT session_id) AS sessions,
+                        COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                      AND language IS NOT NULL
+                      AND language <> ''
+                    GROUP BY language
+                    ORDER BY sessions DESC
+                    LIMIT 10`,
+                [fromDate, toDate]
+            ),
+            query<AdvancedBreakdownRow>(
+                `SELECT
+                        timezone AS key,
+                        COUNT(DISTINCT session_id) AS sessions,
+                        COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                      AND timezone IS NOT NULL
+                      AND timezone <> ''
+                    GROUP BY timezone
+                    ORDER BY sessions DESC
+                    LIMIT 10`,
+                [fromDate, toDate]
+            ),
+            query<AdvancedBreakdownRow>(
+                `SELECT
+                        landing_path AS key,
+                        COUNT(DISTINCT session_id) AS sessions,
+                        COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                      AND landing_path IS NOT NULL
+                      AND landing_path <> ''
+                    GROUP BY landing_path
+                    ORDER BY sessions DESC
+                    LIMIT 10`,
+                [fromDate, toDate]
+            ),
+        ]);
 
         browsers = browserRows.rows.map((row) => {
             const visitors = parseNumber(row.visitors);
@@ -581,10 +801,85 @@ export async function GET(request: NextRequest) {
             intensity: Number(((city.users / geoTotal) * 100).toFixed(1)),
         }));
 
+        advanced.attribution.utmSources = toAdvancedRows(utmSourceRows.rows);
+        advanced.attribution.utmCampaigns = toAdvancedRows(utmCampaignRows.rows);
+        advanced.attribution.referrerDomains = toAdvancedRows(referrerDomainRows.rows);
+        advanced.audience.languages = toAdvancedRows(languageRows.rows);
+        advanced.audience.timezones = toAdvancedRows(timezoneRows.rows);
+        advanced.journeys.landingPages = toAdvancedRows(landingPageRows.rows);
+
+        const { rows: dataQualityRows } = await query<DataQualityRow>(
+            `SELECT
+                COUNT(*) AS total_events,
+                SUM(CASE WHEN full_path IS NOT NULL AND full_path <> '' THEN 1 ELSE 0 END) AS full_path_present,
+                SUM(CASE WHEN referrer_domain IS NOT NULL AND referrer_domain <> '' THEN 1 ELSE 0 END) AS referrer_domain_present,
+                SUM(CASE WHEN utm_source IS NOT NULL AND utm_source <> '' THEN 1 ELSE 0 END) AS utm_source_present,
+                SUM(CASE WHEN utm_campaign IS NOT NULL AND utm_campaign <> '' THEN 1 ELSE 0 END) AS utm_campaign_present,
+                SUM(CASE WHEN language IS NOT NULL AND language <> '' THEN 1 ELSE 0 END) AS language_present,
+                SUM(CASE WHEN timezone IS NOT NULL AND timezone <> '' THEN 1 ELSE 0 END) AS timezone_present,
+                SUM(CASE WHEN browser IS NOT NULL AND browser <> '' THEN 1 ELSE 0 END) AS browser_present,
+                SUM(CASE WHEN operating_system IS NOT NULL AND operating_system <> '' THEN 1 ELSE 0 END) AS operating_system_present,
+                SUM(CASE WHEN device_type IS NOT NULL AND device_type <> '' THEN 1 ELSE 0 END) AS device_type_present,
+                SUM(CASE WHEN screen_resolution IS NOT NULL AND screen_resolution <> '' THEN 1 ELSE 0 END) AS screen_resolution_present,
+                SUM(CASE WHEN landing_path IS NOT NULL AND landing_path <> '' THEN 1 ELSE 0 END) AS landing_path_present
+            FROM site_visit_events
+            WHERE event_date BETWEEN $1 AND $2
+              AND COALESCE(event_type, 'page_view') = 'page_view'`,
+            [fromDate, toDate]
+        );
+
+        const qualityRow = dataQualityRows[0];
+        const totalEvents = parseNumber(qualityRow?.total_events);
+        const qualityFields = [
+            { field: 'fullPath', present: parseNumber(qualityRow?.full_path_present) },
+            { field: 'referrerDomain', present: parseNumber(qualityRow?.referrer_domain_present) },
+            { field: 'utmSource', present: parseNumber(qualityRow?.utm_source_present) },
+            { field: 'utmCampaign', present: parseNumber(qualityRow?.utm_campaign_present) },
+            { field: 'language', present: parseNumber(qualityRow?.language_present) },
+            { field: 'timezone', present: parseNumber(qualityRow?.timezone_present) },
+            { field: 'browser', present: parseNumber(qualityRow?.browser_present) },
+            {
+                field: 'operatingSystem',
+                present: parseNumber(qualityRow?.operating_system_present),
+            },
+            { field: 'deviceType', present: parseNumber(qualityRow?.device_type_present) },
+            {
+                field: 'screenResolution',
+                present: parseNumber(qualityRow?.screen_resolution_present),
+            },
+            { field: 'landingPath', present: parseNumber(qualityRow?.landing_path_present) },
+        ].map((item) => {
+            const missing = Math.max(0, totalEvents - item.present);
+            return {
+                field: item.field,
+                present: item.present,
+                missing,
+                completeness:
+                    totalEvents > 0 ? Number(((item.present / totalEvents) * 100).toFixed(1)) : 0,
+            };
+        });
+
+        const completenessScore =
+            qualityFields.length > 0
+                ? Number(
+                      (
+                          qualityFields.reduce((acc, item) => acc + item.completeness, 0) /
+                          qualityFields.length
+                      ).toFixed(1)
+                  )
+                : 0;
+
+        dataQuality = {
+            totalEvents,
+            completenessScore,
+            fields: qualityFields,
+        };
+
         const [{ rows: firstSeenRows }, { rows: activityRows }] = await Promise.all([
             query<VisitorFirstSeenRow>(
                 `SELECT visitor_id, MIN(event_date) AS first_date
                 FROM site_visit_events
+                WHERE COALESCE(event_type, 'page_view') = 'page_view'
                 GROUP BY visitor_id
                 HAVING MIN(event_date) BETWEEN $1 AND $2`,
                 [fromDate, toDate]
@@ -592,7 +887,8 @@ export async function GET(request: NextRequest) {
             query<VisitorActivityRow>(
                 `SELECT DISTINCT visitor_id, event_date
                 FROM site_visit_events
-                WHERE event_date BETWEEN $1 AND $2`,
+                WHERE event_date BETWEEN $1 AND $2
+                  AND COALESCE(event_type, 'page_view') = 'page_view'`,
                 [fromDate, toDate]
             ),
         ]);
@@ -640,6 +936,8 @@ export async function GET(request: NextRequest) {
                     trafficSources,
                     realtime,
                     geography,
+                    advanced,
+                    dataQuality,
                 },
             },
             {

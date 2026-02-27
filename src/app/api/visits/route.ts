@@ -4,37 +4,84 @@ import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS full_path TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS query_string TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS page_title TEXT'),
+export const dynamic = 'force-dynamic';
+
+type TrackVisitPayload = {
+    path?: string;
+    fullPath?: string;
+    queryString?: string;
+    pageTitle?: string;
+    eventType?: string;
+    visitorId?: string;
     sessionId?: string;
-            "ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS event_type TEXT NOT NULL DEFAULT 'page_view'".replaceAll(
-                '"',
-                ''
-            )
+    landingPath?: string;
     referrer?: string;
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS landing_path TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS referrer_domain TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS utm_source TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS utm_medium TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS utm_campaign TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS utm_term TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS utm_content TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS language TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS timezone TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS user_agent TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS platform TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS viewport_width INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS viewport_height INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS screen_width INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS screen_height INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS color_depth INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS pixel_ratio_x100 INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS hardware_concurrency INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS device_memory_gb INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS connection_effective_type TEXT'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS network_rtt_ms INTEGER'),
-        query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS network_downlink_kbps INTEGER'),
+    referrerDomain?: string;
+    source?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    utmTerm?: string;
+    utmContent?: string;
+    browser?: string;
+    operatingSystem?: string;
+    language?: string;
+    timezone?: string;
+    userAgent?: string;
+    platform?: string;
+    deviceType?: string;
+    screenResolution?: string;
+    viewportWidth?: number;
+    viewportHeight?: number;
+    screenWidth?: number;
+    screenHeight?: number;
+    colorDepth?: number;
+    pixelRatioX100?: number;
+    hardwareConcurrency?: number;
+    deviceMemoryGb?: number;
+    connectionEffectiveType?: string;
+    networkRttMs?: number;
+    networkDownlinkKbps?: number;
+    isConversion?: boolean;
+};
+
+function isTrackablePath(path: string): boolean {
+    if (!path || !path.startsWith('/')) {
+        return false;
+    }
+
+    if (path.startsWith('/api') || path.startsWith('/_next')) {
+        return false;
+    }
+
+    return !/^\/(pl|en|de)?\/?admin(\/|$)/.test(path);
+}
+
+async function ensureSiteVisitsTable(): Promise<void> {
+    await query(`
+        CREATE TABLE IF NOT EXISTS site_visits (
+            id SERIAL PRIMARY KEY,
+            visit_date TEXT NOT NULL,
+            count INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+        )
+    `);
+
+    await query(
+        'CREATE UNIQUE INDEX IF NOT EXISTS site_visits_visit_date_idx ON site_visits (visit_date)'
+    );
+}
+
+async function ensureSiteVisitEventsTable(): Promise<void> {
+    await query(`
+        CREATE TABLE IF NOT EXISTS site_visit_events (
+            id SERIAL PRIMARY KEY,
+            event_date TEXT NOT NULL,
+            event_at TIMESTAMP NOT NULL DEFAULT NOW(),
+            path TEXT NOT NULL,
+            full_path TEXT,
+            query_string TEXT,
             page_title TEXT,
             event_type TEXT NOT NULL DEFAULT 'page_view',
             visitor_id TEXT NOT NULL,
@@ -80,7 +127,7 @@ export const runtime = 'nodejs';
         query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS query_string TEXT'),
         query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS page_title TEXT'),
         query(
-            'ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS event_type TEXT NOT NULL DEFAULT \'page_view\''
+            "ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS event_type TEXT NOT NULL DEFAULT 'page_view'"
         ),
         query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS landing_path TEXT'),
         query('ALTER TABLE site_visit_events ADD COLUMN IF NOT EXISTS referrer_domain TEXT'),
@@ -281,7 +328,7 @@ export async function POST(request: NextRequest) {
                     is_conversion,
                     updated_at
                 )
-                VALUES ($1, NOW(), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, NOW())`,
+                VALUES ($1, NOW(), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32, $33, $34, $35, $36, $37, $38, $39, NOW())`,
                 [
                     today,
                     currentPath,

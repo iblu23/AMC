@@ -283,6 +283,13 @@ export interface AnalyticsTrafficSource {
     conversionRate: number;
 }
 
+export interface AnalyticsAdvancedItem {
+    name: string;
+    sessions: number;
+    conversions: number;
+    conversionRate: number;
+}
+
 export interface AnalyticsRetentionRow {
     cohort: string;
     users: number;
@@ -327,6 +334,30 @@ export interface WebAnalyticsData {
         countries: Array<{ country: string; users: number; percentage: number }>;
         cities: Array<{ city: string; country: string; users: number }>;
         heatMap: Array<{ country: string; city: string; intensity: number }>;
+    };
+    advanced: {
+        attribution: {
+            utmSources: AnalyticsAdvancedItem[];
+            utmCampaigns: AnalyticsAdvancedItem[];
+            referrerDomains: AnalyticsAdvancedItem[];
+        };
+        audience: {
+            languages: AnalyticsAdvancedItem[];
+            timezones: AnalyticsAdvancedItem[];
+        };
+        journeys: {
+            landingPages: AnalyticsAdvancedItem[];
+        };
+    };
+    dataQuality: {
+        totalEvents: number;
+        completenessScore: number;
+        fields: Array<{
+            field: string;
+            present: number;
+            missing: number;
+            completeness: number;
+        }>;
     };
 }
 

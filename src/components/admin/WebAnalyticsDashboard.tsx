@@ -192,6 +192,104 @@ function DonutChart({
     );
 }
 
+function AdvancedListCard({
+    title,
+    data,
+}: {
+    title: string;
+    data: Array<{ name: string; sessions: number; conversions: number; conversionRate: number }>;
+}) {
+    return (
+        <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
+            <h4 className="text-sm font-semibold text-[#1A2332] mb-3">{title}</h4>
+            <div className="space-y-2">
+                {data.length ? (
+                    data.slice(0, 8).map((item) => (
+                        <div
+                            key={item.name}
+                            className="flex items-center justify-between text-sm bg-[#F7F9FB] rounded-lg px-3 py-2"
+                        >
+                            <span className="text-[#1A2332] truncate pr-3">{item.name}</span>
+                            <span className="text-[#5A6A7E] whitespace-nowrap">
+                                {item.sessions} · {item.conversionRate}%
+                            </span>
+                        </div>
+                    ))
+                ) : (
+                    <p className="text-sm text-[#8FA0B4]">No data</p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+function DataQualityCard({
+    data,
+}: {
+    data: {
+        totalEvents: number;
+        completenessScore: number;
+        fields: Array<{ field: string; present: number; missing: number; completeness: number }>;
+    };
+}) {
+    const getCompletenessClass = (value: number) => {
+        if (value < 70) return 'text-red-600';
+        if (value < 90) return 'text-amber-600';
+        return 'text-emerald-600';
+    };
+
+    const sortedFields = [...data.fields].sort((a, b) => a.completeness - b.completeness);
+
+    return (
+        <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E]">
+                    Data Quality
+                </h3>
+                <div className="text-sm text-[#5A6A7E]">
+                    <span
+                        className={`font-semibold ${getCompletenessClass(data.completenessScore)}`}
+                    >
+                        {data.completenessScore}%
+                    </span>{' '}
+                    completeness
+                </div>
+            </div>
+            <p className="text-xs text-[#8FA0B4] mb-3">
+                Tracked page-view events: {data.totalEvents}
+            </p>
+            <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                    <thead>
+                        <tr className="text-left text-[#5A6A7E] border-b border-[#E8ECF0]">
+                            <th className="py-2 pr-3">Field</th>
+                            <th className="py-2 pr-3">Present</th>
+                            <th className="py-2 pr-3">Missing</th>
+                            <th className="py-2">Completeness</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {sortedFields.map((row) => (
+                            <tr key={row.field} className="border-b border-[#F0F3F6]">
+                                <td className="py-2 pr-3 font-medium text-[#1A2332]">
+                                    {row.field}
+                                </td>
+                                <td className="py-2 pr-3 text-[#5A6A7E]">{row.present}</td>
+                                <td className="py-2 pr-3 text-[#5A6A7E]">{row.missing}</td>
+                                <td
+                                    className={`py-2 font-medium ${getCompletenessClass(row.completeness)}`}
+                                >
+                                    {row.completeness}%
+                                </td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    );
+}
+
 export default function WebAnalyticsDashboard() {
     const { t } = useTranslation();
     const [analytics, setAnalytics] = useState<WebAnalyticsData | null>(null);
@@ -277,6 +375,21 @@ export default function WebAnalyticsDashboard() {
             rows.push(
                 `${source.source},${source.sessions},${source.conversions},${source.conversionRate}`
             );
+        });
+        rows.push('');
+        rows.push('UTM Source,Sessions,Conversions,Conversion Rate');
+        analytics.advanced.attribution.utmSources.forEach((item) => {
+            rows.push(`${item.name},${item.sessions},${item.conversions},${item.conversionRate}`);
+        });
+        rows.push('');
+        rows.push('Landing Page,Sessions,Conversions,Conversion Rate');
+        analytics.advanced.journeys.landingPages.forEach((item) => {
+            rows.push(`${item.name},${item.sessions},${item.conversions},${item.conversionRate}`);
+        });
+        rows.push('');
+        rows.push('Data Quality Field,Present,Missing,Completeness');
+        analytics.dataQuality.fields.forEach((item) => {
+            rows.push(`${item.field},${item.present},${item.missing},${item.completeness}`);
         });
 
         const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -638,6 +751,40 @@ export default function WebAnalyticsDashboard() {
                     </div>
                 </div>
             </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                <AdvancedListCard
+                    title={t('admin.analytics.utmSources', { defaultValue: 'UTM Sources' })}
+                    data={analytics.advanced.attribution.utmSources}
+                />
+                <AdvancedListCard
+                    title={t('admin.analytics.utmCampaigns', { defaultValue: 'UTM Campaigns' })}
+                    data={analytics.advanced.attribution.utmCampaigns}
+                />
+                <AdvancedListCard
+                    title={t('admin.analytics.landingPages', { defaultValue: 'Landing Pages' })}
+                    data={analytics.advanced.journeys.landingPages}
+                />
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+                <AdvancedListCard
+                    title={t('admin.analytics.referrerDomains', {
+                        defaultValue: 'Referrer Domains',
+                    })}
+                    data={analytics.advanced.attribution.referrerDomains}
+                />
+                <AdvancedListCard
+                    title={t('admin.analytics.languages', { defaultValue: 'Languages' })}
+                    data={analytics.advanced.audience.languages}
+                />
+                <AdvancedListCard
+                    title={t('admin.analytics.timezones', { defaultValue: 'Timezones' })}
+                    data={analytics.advanced.audience.timezones}
+                />
+            </div>
+
+            <DataQualityCard data={analytics.dataQuality} />
         </div>
     );
 }
