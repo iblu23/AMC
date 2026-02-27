@@ -65,10 +65,23 @@ export interface NewsArticle {
     excerpt?: string;
     content: string;
     image_url?: string;
+    image_alt?: string;
     author_id?: number;
     author_name?: string;
     is_published: boolean;
     published_at?: string;
+    seo_metadata?: {
+        seoTitle?: string;
+        metaDescription?: string;
+        focusKeyword?: string;
+        ogTitle?: string;
+        ogDescription?: string;
+        ogImageUrl?: string;
+        schemaType?: 'NewsArticle' | 'Article';
+        twitterTitle?: string;
+        twitterDescription?: string;
+    };
+    headings?: Array<{ id: string; level: number; text: string }>;
     created_at: string;
     updated_at: string;
 }

@@ -165,7 +165,7 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                 <div className="relative h-64 sm:h-80 md:h-96 lg:h-[420px] overflow-hidden">
                                     <Image
                                         src={article.image_url}
-                                        alt={article.title}
+                                        alt={article.image_alt || article.title}
                                         className="w-full h-full object-cover"
                                         fill
                                         priority
@@ -193,6 +193,11 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                         <Calendar size={12} className="text-primary/70" />
                                         {publishedDate}
                                     </div>
+                                    {article.author_name && (
+                                        <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-[rgba(237,232,245,0.45)] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--dark-plum,#2d202c)]/65 backdrop-blur-sm">
+                                            {article.author_name}
+                                        </div>
+                                    )}
                                 </motion.div>
 
                                 {/* Title */}

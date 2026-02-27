@@ -10,6 +10,8 @@ export interface NewsArticlePublic {
     excerpt?: string;
     content: string;
     image_url?: string;
+    image_alt?: string;
+    author_id?: number;
     author_name?: string;
     is_published: boolean;
     published_at?: string;
