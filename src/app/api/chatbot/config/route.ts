@@ -33,6 +33,7 @@ const DEFAULT_CONFIG = {
     provider: 'huggingface',
     model: 'Qwen/Qwen2.5-7B-Instruct',
     systemPrompt: '',
+    assistantSystemPrompt: '',
     maxTokens: 500,
     temperature: 0.7,
     welcomeMessage: 'Witaj! 👋 Jestem asystentem Art Medical Center. Jak mogę Ci pomóc?',
@@ -126,6 +127,8 @@ export async function PUT(request: NextRequest) {
                     : existing?.huggingfaceApiKey) || '',
             model: resolveModelForProvider(provider, requestedModel),
             systemPrompt: body.systemPrompt || existing?.systemPrompt || '',
+            assistantSystemPrompt:
+                body.assistantSystemPrompt || existing?.assistantSystemPrompt || '',
             maxTokens: body.maxTokens || existing?.maxTokens || 500,
             temperature: body.temperature ?? existing?.temperature ?? 0.7,
             welcomeMessage:

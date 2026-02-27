@@ -513,13 +513,21 @@ export async function POST(request: NextRequest) {
                 : Number(config.maxTokens ?? 1024);
 
         const clinicContext = await getClinicContext(userMessage);
-        const defaultPrompt =
+        const defaultChatbotPrompt =
             'You are a helpful assistant for Art Medical Center, a luxury aesthetic medicine clinic in Szczecin, Poland.';
-        const systemPrompt = String(config.systemPrompt || defaultPrompt);
+        const defaultAssistantPrompt =
+            'You are the backend AI Assistant for Art Medical Center (AMC). Process user queries using clinic data, generate accurate responses, handle RAG context, and maintain conversation coherence. Apply medical safety guardrails to all outputs.';
+
+        const chatbotSystemPrompt = String(config.systemPrompt || defaultChatbotPrompt);
+        const assistantSystemPrompt = String(
+            config.assistantSystemPrompt || defaultAssistantPrompt
+        );
+
+        const combinedSystemPrompt = `[AI ASSISTANT INSTRUCTIONS]\n${assistantSystemPrompt}\n\n[CHATBOT PERSONA & RULES]\n${chatbotSystemPrompt}`;
 
         const effectiveSystemPrompt =
             mode === 'news_draft'
-                ? `${systemPrompt}
+                ? `${combinedSystemPrompt}
 
 You are also a senior medical copywriter for AMC.
 When asked for an article draft, respond ONLY with valid JSON in this exact shape:
@@ -531,7 +539,7 @@ Rules:
 - no guaranteed outcomes
 - no markdown, no extra keys, no explanations`
                 : mode === 'article_enhance'
-                  ? `${systemPrompt}
+                  ? `${combinedSystemPrompt}
 
 You are a senior medical editor and copywriter for Art Medical Center.
 Your task is to enhance and improve an existing article while preserving its original meaning, key information, and structure.
@@ -548,7 +556,7 @@ Rules:
 - no guaranteed medical outcomes
 - no markdown in the content field, use HTML tags for formatting (<p>, <h2>, <h3>, <strong>, <em>, <ul>, <li>)
 - no extra keys, no explanations outside the JSON`
-                  : systemPrompt;
+                  : combinedSystemPrompt;
 
         const apiKeys = getHuggingFaceKeys(config);
         if (apiKeys.length === 0) {

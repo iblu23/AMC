@@ -503,6 +503,7 @@ export interface ChatbotConfig {
     provider: 'huggingface';
     model: string;
     systemPrompt: string;
+    assistantSystemPrompt: string;
     maxTokens: number;
     temperature: number;
     welcomeMessage: string;
@@ -518,6 +519,7 @@ export interface ChatbotConfigUpdate {
     huggingfaceApiKeys?: string[];
     model: string;
     systemPrompt: string;
+    assistantSystemPrompt: string;
     maxTokens: number;
     temperature: number;
     welcomeMessage: string;

@@ -39,6 +39,20 @@ Important rules:
 7. Respond in the same language the user writes in. If they write in Polish, respond in Polish. If in English, respond in English.
 8. Maintain a warm, luxury brand tone consistent with a premium medical aesthetics clinic.`;
 
+const DEFAULT_ASSISTANT_SYSTEM_PROMPT = `You are the backend AI Assistant engine for Art Medical Center (AMC). You power the frontend chatbot widget by processing all user queries and generating responses.
+
+Core responsibilities:
+1. Process incoming user messages and apply conversational logic.
+2. Retrieve and integrate relevant clinic data (staff, procedures, pricing, services) from the RAG context provided.
+3. Generate accurate, contextual responses based on available clinic information.
+4. Maintain conversation coherence across multi-turn dialogues.
+5. Apply medical safety guardrails — never provide diagnoses, prognoses, or treatment recommendations.
+6. Handle edge cases gracefully (unknown topics, ambiguous queries, off-topic requests).
+7. Enforce output quality standards: factual accuracy, appropriate length, professional tone.
+8. Support multilingual responses (Polish, English, German) matching the user's language.
+9. When clinic context data is provided, prioritize it over general knowledge.
+10. Structure responses for optimal readability in a chat widget format.`;
+
 const HUGGINGFACE_MODELS = [
     { value: 'Qwen/Qwen2.5-7B-Instruct', label: 'Qwen 2.5 7B Instruct (Recommended)' },
     { value: 'meta-llama/Llama-3.1-8B-Instruct', label: 'Llama 3.1 8B Instruct' },
@@ -56,6 +70,7 @@ export default function ChatbotManager() {
     const [showHuggingFaceKey, setShowHuggingFaceKey] = useState(false);
     const [huggingfaceApiKeyInput, setHuggingfaceApiKeyInput] = useState('');
     const [showPrompt, setShowPrompt] = useState(false);
+    const [showAssistantPrompt, setShowAssistantPrompt] = useState(false);
     const [showConversations, setShowConversations] = useState(false);
     const [conversations, setConversations] = useState<ChatbotConversation[]>([]);
     const [conversationsLoading, setConversationsLoading] = useState(false);
@@ -71,6 +86,9 @@ export default function ChatbotManager() {
     const provider: 'huggingface' = 'huggingface';
     const [model, setModel] = useState('Qwen/Qwen2.5-7B-Instruct');
     const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
+    const [assistantSystemPrompt, setAssistantSystemPrompt] = useState(
+        DEFAULT_ASSISTANT_SYSTEM_PROMPT
+    );
     const [maxTokens, setMaxTokens] = useState(500);
     const [temperature, setTemperature] = useState(0.7);
     const [welcomeMessage, setWelcomeMessage] = useState(
@@ -90,7 +108,10 @@ export default function ChatbotManager() {
                 setConfig(c);
                 setEnabled(c.enabled);
                 setModel(c.model || 'Qwen/Qwen2.5-7B-Instruct');
-                setSystemPrompt(c.systemPrompt);
+                setSystemPrompt(c.systemPrompt || DEFAULT_SYSTEM_PROMPT);
+                setAssistantSystemPrompt(
+                    c.assistantSystemPrompt || DEFAULT_ASSISTANT_SYSTEM_PROMPT
+                );
                 setMaxTokens(c.maxTokens);
                 setTemperature(c.temperature);
                 setWelcomeMessage(c.welcomeMessage);
@@ -119,6 +140,7 @@ export default function ChatbotManager() {
                 provider,
                 model,
                 systemPrompt,
+                assistantSystemPrompt,
                 maxTokens,
                 temperature,
                 welcomeMessage,
@@ -167,6 +189,10 @@ export default function ChatbotManager() {
 
     const handleResetPrompt = () => {
         setSystemPrompt(DEFAULT_SYSTEM_PROMPT);
+    };
+
+    const handleResetAssistantPrompt = () => {
+        setAssistantSystemPrompt(DEFAULT_ASSISTANT_SYSTEM_PROMPT);
     };
 
     const loadConversations = async () => {
@@ -252,7 +278,8 @@ export default function ChatbotManager() {
                     <div>
                         <h1 className="text-2xl font-bold text-[#1A2332]">AI Chatbot</h1>
                         <p className="text-sm text-[#5A6A7E]">
-                            Configure the AI assistant for your clinic website
+                            Configure the AI Chatbot (frontend) and AI Assistant (backend) for your
+                            clinic
                         </p>
                     </div>
                 </div>
@@ -576,15 +603,22 @@ export default function ChatbotManager() {
                 </div>
             </div>
 
-            {/* System Prompt */}
+            {/* AI Chatbot System Prompt (Frontend Widget) */}
             <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6 space-y-4">
                 <button
                     onClick={() => setShowPrompt(!showPrompt)}
                     className="w-full flex items-center justify-between"
                 >
                     <div className="flex items-center gap-2">
-                        <Bot size={20} className="text-[#5A6A7E]" />
-                        <h2 className="text-lg font-semibold text-[#1A2332]">System Prompt</h2>
+                        <MessageSquare size={20} className="text-[#5A6A7E]" />
+                        <div>
+                            <h2 className="text-lg font-semibold text-[#1A2332]">
+                                AI Chatbot System Prompt
+                            </h2>
+                            <p className="text-xs text-[#8FA0B4] text-left">
+                                Frontend widget &mdash; personality, tone &amp; behavior rules
+                            </p>
+                        </div>
                     </div>
                     {showPrompt ? (
                         <ChevronUp size={20} className="text-[#8FA0B4]" />
@@ -595,22 +629,97 @@ export default function ChatbotManager() {
 
                 {showPrompt && (
                     <div className="space-y-3">
-                        <p className="text-sm text-[#5A6A7E]">
-                            This defines the AI's personality and behavior. Modify carefully.
-                        </p>
-                        <textarea
-                            value={systemPrompt}
-                            onChange={(e) => setSystemPrompt(e.target.value)}
-                            rows={16}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
-                        />
-                        <button
-                            onClick={handleResetPrompt}
-                            className="flex items-center gap-1.5 text-sm text-[#5A6A7E] hover:text-[#5A6A7E]"
-                        >
-                            <RotateCcw size={14} />
-                            Reset to default
-                        </button>
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-[#1D5394]">
+                            This prompt defines the <strong>chatbot&apos;s persona</strong> as seen
+                            by website visitors. It controls tone of voice, greeting style, language
+                            behavior, and what topics the chatbot should or should not discuss.
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                System Prompt
+                            </label>
+                            <textarea
+                                value={systemPrompt}
+                                onChange={(e) => setSystemPrompt(e.target.value)}
+                                rows={16}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
+                                placeholder="Define the chatbot's personality, tone, and behavioral rules for the frontend widget..."
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <button
+                                onClick={handleResetPrompt}
+                                className="flex items-center gap-1.5 text-sm text-[#5A6A7E] hover:text-[#1A2332]"
+                            >
+                                <RotateCcw size={14} />
+                                Reset to default
+                            </button>
+                            <span className="text-xs text-[#8FA0B4]">
+                                {systemPrompt.length} characters
+                            </span>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* AI Assistant System Prompt (Backend Intelligence) */}
+            <div className="bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border p-6 space-y-4">
+                <button
+                    onClick={() => setShowAssistantPrompt(!showAssistantPrompt)}
+                    className="w-full flex items-center justify-between"
+                >
+                    <div className="flex items-center gap-2">
+                        <Bot size={20} className="text-[#5A6A7E]" />
+                        <div>
+                            <h2 className="text-lg font-semibold text-[#1A2332]">
+                                AI Assistant System Prompt
+                            </h2>
+                            <p className="text-xs text-[#8FA0B4] text-left">
+                                Backend intelligence &mdash; processing logic, RAG &amp; response
+                                generation
+                            </p>
+                        </div>
+                    </div>
+                    {showAssistantPrompt ? (
+                        <ChevronUp size={20} className="text-[#8FA0B4]" />
+                    ) : (
+                        <ChevronDown size={20} className="text-[#8FA0B4]" />
+                    )}
+                </button>
+
+                {showAssistantPrompt && (
+                    <div className="space-y-3">
+                        <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-800">
+                            This prompt controls the <strong>backend AI engine</strong> that powers
+                            the chatbot. It governs how queries are processed, how RAG context is
+                            integrated, conversation coherence, medical safety guardrails, and
+                            response quality standards. Changes here affect all AI-generated
+                            outputs.
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-[#5A6A7E] mb-1">
+                                System Prompt
+                            </label>
+                            <textarea
+                                value={assistantSystemPrompt}
+                                onChange={(e) => setAssistantSystemPrompt(e.target.value)}
+                                rows={16}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
+                                placeholder="Define the backend AI assistant's processing logic, safety guardrails, and response generation rules..."
+                            />
+                        </div>
+                        <div className="flex items-center justify-between">
+                            <button
+                                onClick={handleResetAssistantPrompt}
+                                className="flex items-center gap-1.5 text-sm text-[#5A6A7E] hover:text-[#1A2332]"
+                            >
+                                <RotateCcw size={14} />
+                                Reset to default
+                            </button>
+                            <span className="text-xs text-[#8FA0B4]">
+                                {assistantSystemPrompt.length} characters
+                            </span>
+                        </div>
                     </div>
                 )}
             </div>
