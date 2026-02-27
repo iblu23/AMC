@@ -76,8 +76,25 @@ function legacyBlocksToHtml(rawContent: string): string {
 }
 
 function extractFirstImageSrc(content: string): string | undefined {
-    const match = content.match(/<img[^>]+src=["']([^"']+)["']/i);
-    return match?.[1];
+    const imgMatch = content.match(/<img[^>]+src=["']([^"']+)["']/i);
+    if (imgMatch?.[1]) return imgMatch[1];
+
+    const figureMatch = content.match(/<figure[^>]*>[\s\S]*?<img[^>]+src=["']([^"']+)["']/i);
+    return figureMatch?.[1];
+}
+
+function normalizeImageUrl(url: string | undefined): string | undefined {
+    if (!url) return undefined;
+    const trimmed = url.trim();
+    if (!trimmed) return undefined;
+    if (
+        trimmed.startsWith('http://') ||
+        trimmed.startsWith('https://') ||
+        trimmed.startsWith('/')
+    ) {
+        return trimmed;
+    }
+    return `/${trimmed}`;
 }
 
 function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
@@ -93,7 +110,9 @@ function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
         ...article,
         content: normalizedContent,
         excerpt: normalizedExcerpt,
-        image_url: article.image_url || extractFirstImageSrc(normalizedContent),
+        image_url:
+            normalizeImageUrl(article.image_url) ||
+            normalizeImageUrl(extractFirstImageSrc(normalizedContent)),
         is_published: Boolean(article.is_published),
     };
 }

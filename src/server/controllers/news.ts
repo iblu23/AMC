@@ -145,7 +145,11 @@ export async function listNews(request: NextRequest) {
         });
 
         return NextResponse.json(
-            { success: true, data: result.rows },
+            {
+                success: true,
+                data: result.rows,
+                pagination: result.pagination,
+            },
             { headers: { 'x-pagination-total': String(result.pagination.total) } }
         );
     } catch (error) {

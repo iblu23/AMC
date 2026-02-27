@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Image from 'next/image';
 import {
     Plus,
@@ -32,7 +32,7 @@ import {
     Twitter,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useParams, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
     DndContext,
     closestCenter,
@@ -586,7 +586,6 @@ const INITIAL_BLOCKS: Block[] = [
 
 export default function NewsCreatePage() {
     const router = useRouter();
-    const params = useParams<{ locale?: string }>();
     const [content, setContent] = useState<NewsContent>({
         title: '',
         slug: '',
@@ -600,6 +599,10 @@ export default function NewsCreatePage() {
     const [isAiPanelOpen, setIsAiPanelOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
+    const [isEnhancing, setIsEnhancing] = useState(false);
+    const [savedArticleSlug, setSavedArticleSlug] = useState<string | null>(null);
+    const contentRef = useRef(content);
+    const isSavingRef = useRef(false);
 
     // AI Assistant State
     const [aiMessage, setAiMessage] = useState('');
@@ -712,14 +715,109 @@ export default function NewsCreatePage() {
         await requestAiDraft(aiMessage, true);
     };
 
-    // Auto-save simulation
+    const handleAiEnhance = async () => {
+        const textBlocks = content.blocks.filter((b) => b.type === 'text' && b.content.text.trim());
+        if (textBlocks.length === 0) return;
+
+        setIsEnhancing(true);
+        try {
+            const fullText = textBlocks.map((b) => b.content.text.trim()).join('\n\n');
+            const res = await fetch('/api/chatbot/message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: `Enhance and improve the following article. Title: "${content.title}"\n\nContent:\n${fullText}`,
+                    mode: 'article_enhance',
+                }),
+            });
+            const data = await res.json();
+            if (data.success && data.data?.draft) {
+                const draft = data.data.draft as {
+                    title?: string;
+                    excerpt?: string;
+                    content?: string;
+                };
+                if (draft.content) {
+                    const paragraphs = String(draft.content)
+                        .split(/\n\s*\n/)
+                        .map((text) => text.trim())
+                        .filter(Boolean);
+
+                    const enhancedBlocks: Block[] = paragraphs.map((text, index) => ({
+                        id: `enhanced-${Date.now()}-${index}`,
+                        type: 'text' as const,
+                        content: { ...createDefaultBlockContent(), text },
+                    }));
+
+                    const nonTextBlocks = content.blocks.filter((b) => b.type !== 'text');
+                    setContent((prev) => ({
+                        ...prev,
+                        title: draft.title?.trim() || prev.title,
+                        excerpt: draft.excerpt?.trim() || prev.excerpt,
+                        blocks: [...enhancedBlocks, ...nonTextBlocks],
+                    }));
+                }
+            }
+        } catch {
+            // Enhancement failed silently
+        } finally {
+            setIsEnhancing(false);
+        }
+    };
+
+    // Keep contentRef in sync for auto-save
     useEffect(() => {
-        const timer = setInterval(() => {
-            // Autosave logic here
-            setLastSaved(new Date());
-        }, 30000);
+        contentRef.current = content;
+    }, [content]);
+
+    // Auto-save: persist draft every 30s when content has a title
+    const autoSaveDraft = useCallback(async () => {
+        const c = contentRef.current;
+        if (isSavingRef.current || !c.title || !c.slug) return;
+        isSavingRef.current = true;
+        try {
+            const featuredImage = resolveFeaturedImageFromBlocks(c.blocks);
+            const payload = {
+                title: c.title,
+                excerpt: c.excerpt || buildExcerptFallback(c.blocks),
+                content: blocksToHtml(c.blocks),
+                image_url: c.imageUrl || featuredImage.imageUrl,
+                image_alt: featuredImage.imageAlt,
+                author_id: c.authorId ?? null,
+                is_published: false,
+            };
+
+            if (savedArticleSlug) {
+                const res = await fetch(`/api/news/${savedArticleSlug}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const result = await res.json().catch(() => null);
+                if (result?.success) setLastSaved(new Date());
+            } else {
+                const res = await fetch('/api/news', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const result = await res.json().catch(() => null);
+                if (result?.success && result.data?.slug) {
+                    setSavedArticleSlug(result.data.slug);
+                    setLastSaved(new Date());
+                }
+            }
+        } catch {
+            // Auto-save failed silently; will retry next interval
+        } finally {
+            isSavingRef.current = false;
+        }
+    }, [savedArticleSlug]);
+
+    useEffect(() => {
+        const timer = setInterval(autoSaveDraft, 30000);
         return () => clearInterval(timer);
-    }, []);
+    }, [autoSaveDraft]);
 
     // Slug generation logic
     useEffect(() => {
@@ -789,31 +887,41 @@ export default function NewsCreatePage() {
         setIsSaving(true);
         try {
             const featuredImage = resolveFeaturedImageFromBlocks(content.blocks);
-            const response = await fetch('/api/news', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    title: content.title,
-                    excerpt: content.excerpt || buildExcerptFallback(content.blocks),
-                    content: blocksToHtml(content.blocks),
-                    image_url: content.imageUrl || featuredImage.imageUrl,
-                    image_alt: featuredImage.imageAlt,
-                    author_id: content.authorId ?? null,
-                    is_published: publish,
-                }),
-            });
+            const payload = {
+                title: content.title,
+                excerpt: content.excerpt || buildExcerptFallback(content.blocks),
+                content: blocksToHtml(content.blocks),
+                image_url: content.imageUrl || featuredImage.imageUrl,
+                image_alt: featuredImage.imageAlt,
+                author_id: content.authorId ?? null,
+                is_published: publish,
+            };
+
+            let response: Response;
+            if (savedArticleSlug) {
+                response = await fetch(`/api/news/${savedArticleSlug}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+            } else {
+                response = await fetch('/api/news', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+            }
 
             const result = await response
                 .json()
                 .catch(() => ({ success: false, error: 'Nieprawidłowa odpowiedź serwera' }));
 
             if (result.success) {
-                console.log(
-                    publish ? 'Artykuł opublikowany pomyślnie' : 'Szkic zapisany pomyślnie'
-                );
+                if (!savedArticleSlug && result.data?.slug) {
+                    setSavedArticleSlug(result.data.slug);
+                }
                 setLastSaved(new Date());
-                const locale = params?.locale ?? 'pl';
-                router.push(`/${locale}/admin#news`);
+                router.back();
             } else {
                 console.error('Błąd publikacji:', result.error);
             }
@@ -897,7 +1005,11 @@ export default function NewsCreatePage() {
             {/* Top Header */}
             <header className="h-16 bg-white border-b border-[#E2E6EA] flex items-center justify-between px-6 flex-shrink-0 z-20">
                 <div className="flex items-center gap-4">
-                    <button className="p-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-xl transition-colors">
+                    <button
+                        onClick={() => router.back()}
+                        className="p-2 text-[#5A6A7E] hover:bg-[#F0F4F8] rounded-xl transition-colors"
+                        aria-label="Powrót"
+                    >
                         <X size={20} />
                     </button>
                     <div className="h-8 w-[1px] bg-[#E2E6EA] mx-2" />
@@ -935,6 +1047,30 @@ export default function NewsCreatePage() {
                     >
                         <Sparkles size={16} />
                         Asystent AI
+                    </button>
+
+                    <button
+                        onClick={handleAiEnhance}
+                        disabled={
+                            isEnhancing ||
+                            isAiLoading ||
+                            content.blocks.filter((b) => b.type === 'text' && b.content.text.trim())
+                                .length === 0
+                        }
+                        className="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 rounded-xl hover:bg-amber-100 transition-colors text-sm font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                        title={
+                            content.blocks.filter((b) => b.type === 'text' && b.content.text.trim())
+                                .length === 0
+                                ? 'Napisz treść przed ulepszeniem'
+                                : 'Ulepsz artykuł za pomocą AI'
+                        }
+                    >
+                        {isEnhancing ? (
+                            <Loader2 size={16} className="animate-spin" />
+                        ) : (
+                            <Sparkles size={16} />
+                        )}
+                        AI Enhance
                     </button>
 
                     <button className="flex items-center gap-2 px-4 py-2 border border-[#E2E6EA] text-[#5A6A7E] rounded-xl hover:bg-[#F0F4F8] transition-colors text-sm font-semibold">

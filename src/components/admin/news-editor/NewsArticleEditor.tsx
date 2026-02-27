@@ -5,6 +5,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
     Save,
     Rocket,
@@ -15,6 +16,7 @@ import {
     AlertCircle,
     CheckCircle,
     ArrowLeft,
+    Wand2,
 } from 'lucide-react';
 import { newsPostFormSchema, type NewsPostFormValues } from '@/domains/news/validation';
 import { DEFAULT_SEO, type HeadingItem } from '@/domains/news/types';
@@ -166,6 +168,7 @@ function mapApiToForm(data: ApiNewsResponse): NewsPostFormValues {
 
 export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps) {
     const queryClient = useQueryClient();
+    const router = useRouter();
     const isEditMode = Boolean(articleId && articleId !== 'new');
 
     const [expandedSections, setExpandedSections] = useState<Record<EditorSection, boolean>>({
@@ -181,6 +184,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         text: string;
     } | null>(null);
     const [optimizing, setOptimizing] = useState(false);
+    const [enhancing, setEnhancing] = useState(false);
 
     const {
         data: existingArticle,
@@ -251,10 +255,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         () => calculateKeywordDensity(content, focusKeyword),
         [content, focusKeyword]
     );
-    const keywordVariations = useMemo(
-        () => suggestKeywordVariations(focusKeyword),
-        [focusKeyword]
-    );
+    const keywordVariations = useMemo(() => suggestKeywordVariations(focusKeyword), [focusKeyword]);
 
     const mutation = useMutation({
         mutationFn: (data: NewsPostFormValues) =>
@@ -272,7 +273,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     seo: data.seo,
                     headings: data.headings,
                 },
-                isEditMode ? existingArticle?.slug ?? articleId : undefined
+                isEditMode ? (existingArticle?.slug ?? articleId) : undefined
             ),
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['news-article'] });
@@ -329,6 +330,73 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         }
     }, [watchAll, setValue]);
 
+    const handleAiEnhance = useCallback(async () => {
+        const currentContent = watchAll.content;
+        const currentTitle = watchAll.title;
+        if (!currentContent || currentContent.trim().length < 50) {
+            setSaveMessage({
+                type: 'error',
+                text: 'Content must have at least 50 characters before enhancing',
+            });
+            setTimeout(() => setSaveMessage(null), 4000);
+            return;
+        }
+
+        setEnhancing(true);
+        setSaveMessage(null);
+
+        try {
+            const plainContent = currentContent.replace(/<[^>]+>/g, '').trim();
+            const res = await fetch('/api/chatbot/message', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: `Enhance and improve the following article. Title: "${currentTitle}"\n\nContent:\n${plainContent}`,
+                    mode: 'article_enhance',
+                }),
+            });
+
+            const data = await res.json();
+            if (data.success && data.data?.draft) {
+                const draft = data.data.draft as {
+                    title?: string;
+                    excerpt?: string;
+                    content?: string;
+                };
+
+                if (draft.content) {
+                    setValue('content', draft.content, { shouldDirty: true });
+                }
+                if (draft.title && draft.title.trim()) {
+                    setValue('title', draft.title.trim(), { shouldDirty: true });
+                }
+                if (draft.excerpt && draft.excerpt.trim()) {
+                    setValue('excerpt', draft.excerpt.trim(), { shouldDirty: true });
+                }
+
+                setSaveMessage({
+                    type: 'success',
+                    text: 'Article enhanced by AI — review changes before saving',
+                });
+                setTimeout(() => setSaveMessage(null), 6000);
+            } else {
+                setSaveMessage({
+                    type: 'error',
+                    text: data.error || 'AI enhancement failed — please try again',
+                });
+                setTimeout(() => setSaveMessage(null), 5000);
+            }
+        } catch {
+            setSaveMessage({
+                type: 'error',
+                text: 'AI service unavailable — please try again later',
+            });
+            setTimeout(() => setSaveMessage(null), 5000);
+        } finally {
+            setEnhancing(false);
+        }
+    }, [watchAll.content, watchAll.title, setValue]);
+
     const toggleSection = (section: EditorSection) => {
         setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
     };
@@ -363,13 +431,14 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
             {/* Header */}
             <div className="mb-6 flex flex-col gap-4 border-b border-gray-200 pb-4 dark:border-gray-700 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3">
-                    <Link
-                        href="/admin"
+                    <button
+                        type="button"
+                        onClick={() => router.back()}
                         className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 dark:hover:bg-gray-800"
                         aria-label="Back to admin"
                     >
                         <ArrowLeft size={20} />
-                    </Link>
+                    </button>
                     <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100 sm:text-2xl">
                         {isEditMode ? 'Edit Article' : 'New Article'}
                     </h1>
@@ -393,6 +462,25 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                             <Sparkles size={14} />
                         )}
                         Optimize SEO
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleAiEnhance}
+                        disabled={enhancing || !content || content.trim().length < 50}
+                        className="flex items-center gap-1.5 rounded-md bg-amber-50 px-3 py-2 text-sm font-medium text-amber-700 hover:bg-amber-100 disabled:opacity-40 disabled:cursor-not-allowed dark:bg-amber-900/30 dark:text-amber-300 dark:hover:bg-amber-900/50"
+                        aria-label="Enhance article content with AI"
+                        title={
+                            !content || content.trim().length < 50
+                                ? 'Write content first before enhancing'
+                                : 'AI Enhance — improve writing quality, grammar, and structure'
+                        }
+                    >
+                        {enhancing ? (
+                            <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                            <Wand2 size={14} />
+                        )}
+                        AI Enhance
                     </button>
                     <button
                         type="button"
@@ -543,10 +631,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     className="mb-1 flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300"
                                 >
                                     <span>SEO Title</span>
-                                    <CharCounter
-                                        current={seoTitle?.length ?? 0}
-                                        max={60}
-                                    />
+                                    <CharCounter current={seoTitle?.length ?? 0} max={60} />
                                 </label>
                                 <input
                                     id="seo-title"
@@ -569,10 +654,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     className="mb-1 flex items-center justify-between text-sm font-medium text-gray-700 dark:text-gray-300"
                                 >
                                     <span>Meta Description</span>
-                                    <CharCounter
-                                        current={metaDescription?.length ?? 0}
-                                        max={160}
-                                    />
+                                    <CharCounter current={metaDescription?.length ?? 0} max={160} />
                                 </label>
                                 <textarea
                                     id="meta-description"
@@ -821,7 +903,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                 ogTitle={watchAll.seo.ogTitle || title}
                                 ogDescription={watchAll.seo.ogDescription || watchAll.excerpt}
                                 ogImageUrl={watchAll.seo.ogImageUrl || watchAll.imageUrl}
-                                twitterTitle={watchAll.seo.twitterTitle || watchAll.seo.ogTitle || title}
+                                twitterTitle={
+                                    watchAll.seo.twitterTitle || watchAll.seo.ogTitle || title
+                                }
                                 twitterDescription={
                                     watchAll.seo.twitterDescription ||
                                     watchAll.seo.ogDescription ||
@@ -900,10 +984,10 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                             </div>
                             <div className="flex justify-between">
                                 <dt className="text-gray-500">Readability</dt>
-                                <dd
-                                    className={`font-medium ${getReadabilityColor(readability)}`}
-                                >
-                                    {readability > 0 ? `${readability} (${getReadabilityLabel(readability)})` : '—'}
+                                <dd className={`font-medium ${getReadabilityColor(readability)}`}>
+                                    {readability > 0
+                                        ? `${readability} (${getReadabilityLabel(readability)})`
+                                        : '—'}
                                 </dd>
                             </div>
                             <div className="flex justify-between">
@@ -937,7 +1021,10 @@ function CharCounter({ current, max }: { current: number; max: number }) {
               ? 'text-yellow-600 dark:text-yellow-400'
               : 'text-gray-400';
     return (
-        <span className={`text-xs tabular-nums ${color}`} aria-label={`${current} of ${max} characters used`}>
+        <span
+            className={`text-xs tabular-nums ${color}`}
+            aria-label={`${current} of ${max} characters used`}
+        >
             {current}/{max}
         </span>
     );

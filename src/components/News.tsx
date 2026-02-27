@@ -278,6 +278,7 @@ const News = () => {
                                                         height={600}
                                                         sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 420px"
                                                         quality={85}
+                                                        unoptimized
                                                     />
                                                 </motion.div>
                                             )}

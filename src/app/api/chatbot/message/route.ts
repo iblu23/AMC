@@ -481,7 +481,7 @@ export async function POST(request: NextRequest) {
         const body = (await request.json()) as {
             message?: string;
             conversationHistory?: Array<{ role: string; content?: string }>;
-            mode?: 'chat' | 'news_draft';
+            mode?: 'chat' | 'news_draft' | 'article_enhance';
             provider?: ChatbotProvider;
         };
 
@@ -497,10 +497,18 @@ export async function POST(request: NextRequest) {
 
         const provider = 'huggingface' as ChatbotProvider;
         const model = resolveModelForProvider(provider, config.model);
-        const mode = body.mode === 'news_draft' ? 'news_draft' : 'chat';
-        const temperature = mode === 'news_draft' ? 0.4 : Number(config.temperature ?? 0.7);
+        const mode =
+            body.mode === 'news_draft'
+                ? 'news_draft'
+                : body.mode === 'article_enhance'
+                  ? 'article_enhance'
+                  : 'chat';
+        const temperature =
+            mode === 'news_draft' || mode === 'article_enhance'
+                ? 0.4
+                : Number(config.temperature ?? 0.7);
         const maxTokens =
-            mode === 'news_draft'
+            mode === 'news_draft' || mode === 'article_enhance'
                 ? Math.max(Number(config.maxTokens ?? 1024), 3072)
                 : Number(config.maxTokens ?? 1024);
 
@@ -522,7 +530,25 @@ Rules:
 - use professional, ethical medical tone
 - no guaranteed outcomes
 - no markdown, no extra keys, no explanations`
-                : systemPrompt;
+                : mode === 'article_enhance'
+                  ? `${systemPrompt}
+
+You are a senior medical editor and copywriter for Art Medical Center.
+Your task is to enhance and improve an existing article while preserving its original meaning, key information, and structure.
+Respond ONLY with valid JSON in this exact shape:
+{"title":"...","excerpt":"...","content":"..."}
+Rules:
+- language: Polish (maintain the same language as the input)
+- improve writing quality, grammar, style, and clarity
+- enhance factual accuracy of medical statements
+- refine sentence structure and paragraph flow
+- add better transitions between paragraphs
+- preserve all original key information and meaning
+- use professional, ethical medical tone
+- no guaranteed medical outcomes
+- no markdown in the content field, use HTML tags for formatting (<p>, <h2>, <h3>, <strong>, <em>, <ul>, <li>)
+- no extra keys, no explanations outside the JSON`
+                  : systemPrompt;
 
         const apiKeys = getHuggingFaceKeys(config);
         if (apiKeys.length === 0) {
@@ -536,7 +562,7 @@ Rules:
                     effectiveSystemPrompt +
                     (clinicContext ? `\n\nCLINIC CONTEXT:\n${clinicContext}` : ''),
             },
-            ...(mode !== 'news_draft'
+            ...(mode !== 'news_draft' && mode !== 'article_enhance'
                 ? (body.conversationHistory || []).map((m) => ({
                       role: m.role,
                       content: m.content || '',
@@ -588,7 +614,7 @@ Rules:
             // non-critical
         }
 
-        if (mode === 'news_draft') {
+        if (mode === 'news_draft' || mode === 'article_enhance') {
             let draft = parseNewsDraft(reply);
 
             if (!draft) {

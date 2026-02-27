@@ -171,6 +171,7 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                         priority
                                         sizes="(max-width: 768px) 100vw, 1024px"
                                         quality={92}
+                                        unoptimized
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-transparent" />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent" />
