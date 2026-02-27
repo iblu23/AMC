@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { DEFAULT_FONT_CONFIG } from '@/config/fonts';
 import { requireImagesManage } from '../../../gallery-sections/auth';
 import { methodNotAllowed } from '../../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
 
     try {
         await query("DELETE FROM site_settings WHERE setting_key = 'font_config'");
-        return success(null, { message: 'Font settings reset to defaults' });
+        return success(DEFAULT_FONT_CONFIG, { message: 'Font settings reset to defaults' });
     } catch (e) {
         log.error('Error resetting font settings', {
             route: '/api/settings/fonts/reset',

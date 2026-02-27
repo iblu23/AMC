@@ -1,6 +1,7 @@
 import { NextRequest } from 'next/server';
 import { query, success, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { DEFAULT_FONT_CONFIG, normalizeFontConfig } from '@/config/fonts';
 import { requireImagesManage } from '../../gallery-sections/auth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
@@ -14,18 +15,18 @@ export async function GET() {
         );
 
         if (rows[0]?.setting_value) {
-            const config = JSON.parse(rows[0].setting_value);
+            const config = normalizeFontConfig(JSON.parse(rows[0].setting_value));
             return success(config);
         }
 
         // Return default font config if not set in DB
-        return success(null);
+        return success(DEFAULT_FONT_CONFIG);
     } catch (e) {
         log.error('Error fetching font settings', {
             route: '/api/settings/fonts',
             error: e,
         });
-        return success(null);
+        return success(DEFAULT_FONT_CONFIG);
     }
 }
 
@@ -35,7 +36,8 @@ export async function PUT(request: NextRequest) {
 
     try {
         const body = await request.json();
-        const configJson = JSON.stringify(body);
+        const normalizedConfig = normalizeFontConfig(body);
+        const configJson = JSON.stringify(normalizedConfig);
 
         const { rows: existingRows } = await query(
             "SELECT id FROM site_settings WHERE setting_key = 'font_config'"
@@ -53,7 +55,7 @@ export async function PUT(request: NextRequest) {
             );
         }
 
-        return success(body);
+        return success(normalizedConfig);
     } catch (e) {
         log.error('Error updating font settings', {
             route: '/api/settings/fonts',

@@ -8,9 +8,10 @@ interface BlockForImageFallback {
     content?: BlockImageContent;
 }
 
-export function resolveFeaturedImageFromBlocks(
-    blocks: BlockForImageFallback[]
-): { imageUrl: string | null; imageAlt: string | null } {
+export function resolveFeaturedImageFromBlocks(blocks: BlockForImageFallback[]): {
+    imageUrl: string | null;
+    imageAlt: string | null;
+} {
     const firstImage = blocks.find(
         (block) => block.type === 'image' && (block.content?.url?.trim() ?? '')
     );

@@ -16,6 +16,8 @@ export interface FontConfig {
     googleFontsUrl: string;
 }
 
+type PartialFontConfig = Partial<Record<keyof FontConfig, unknown>>;
+
 export type FontSlot = 'heading' | 'body' | 'accent';
 
 export const FONT_SETTINGS_REFRESH_EVENT = 'amc:font-settings-updated';
@@ -49,6 +51,50 @@ export const DEFAULT_FONT_CONFIG: FontConfig = {
         DEFAULT_FONT_FAMILIES.accent
     ),
 };
+
+function ensureString(value: unknown, fallback: string): string {
+    if (typeof value !== 'string') {
+        if (typeof value === 'number' && Number.isFinite(value)) {
+            return String(value);
+        }
+        return fallback;
+    }
+
+    const normalized = value.trim();
+    return normalized.length > 0 ? normalized : fallback;
+}
+
+export function normalizeFontConfig(raw: unknown): FontConfig {
+    const config = (raw && typeof raw === 'object' ? raw : {}) as PartialFontConfig;
+
+    const headingFont = ensureString(config.headingFont, DEFAULT_FONT_CONFIG.headingFont);
+    const bodyFont = ensureString(config.bodyFont, DEFAULT_FONT_CONFIG.bodyFont);
+    const accentFont = ensureString(config.accentFont, DEFAULT_FONT_CONFIG.accentFont);
+    const headingWeight = ensureString(config.headingWeight, DEFAULT_FONT_CONFIG.headingWeight);
+    const bodyWeight = ensureString(config.bodyWeight, DEFAULT_FONT_CONFIG.bodyWeight);
+    const headingLineHeight = ensureString(
+        config.headingLineHeight,
+        DEFAULT_FONT_CONFIG.headingLineHeight
+    );
+    const bodyLineHeight = ensureString(config.bodyLineHeight, DEFAULT_FONT_CONFIG.bodyLineHeight);
+    const baseFontSize = ensureString(config.baseFontSize, DEFAULT_FONT_CONFIG.baseFontSize);
+    const scaleRatio = ensureString(config.scaleRatio, DEFAULT_FONT_CONFIG.scaleRatio);
+    const fallbackGoogleFontsUrl = buildGoogleFontsUrl(headingFont, bodyFont, accentFont);
+    const googleFontsUrl = ensureString(config.googleFontsUrl, fallbackGoogleFontsUrl);
+
+    return {
+        headingFont,
+        bodyFont,
+        accentFont,
+        headingWeight,
+        bodyWeight,
+        headingLineHeight,
+        bodyLineHeight,
+        baseFontSize,
+        scaleRatio,
+        googleFontsUrl,
+    };
+}
 
 /** Popular Google Fonts for the admin font picker */
 export const GOOGLE_FONTS: string[] = [

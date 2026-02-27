@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, ReactNode } from 'react
 import {
     DEFAULT_FONT_CONFIG,
     FontConfig,
+    normalizeFontConfig,
     calculateTypeScale,
     isBundledDefaultFontSet,
     resolveConfiguredFontStack,
@@ -147,7 +148,7 @@ export function FontSettingsProvider({ children }: FontSettingsProviderProps) {
                 }
 
                 if (json.success && json.data) {
-                    setConfig(json.data);
+                    setConfig(normalizeFontConfig(json.data));
                 } else {
                     setConfig(DEFAULT_FONT_CONFIG);
                 }

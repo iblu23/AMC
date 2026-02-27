@@ -13,6 +13,7 @@ import {
 import {
     FontConfig,
     DEFAULT_FONT_CONFIG,
+    normalizeFontConfig,
     GOOGLE_FONTS,
     FONT_WEIGHTS,
     LINE_HEIGHT_OPTIONS,
@@ -153,8 +154,9 @@ export default function FontManager() {
             setLoading(true);
             const response = await adminApi.getFontSettings();
             if (response.data) {
-                setConfig(response.data);
-                setSavedConfig(response.data);
+                const normalized = normalizeFontConfig(response.data);
+                setConfig(normalized);
+                setSavedConfig(normalized);
             }
         } catch (error) {
             console.error('Failed to load font settings:', error);
@@ -266,8 +268,9 @@ export default function FontManager() {
             setStatus(null);
             const response = await adminApi.updateFontSettings(config);
             if (response.data) {
-                setSavedConfig(response.data);
-                setConfig(response.data);
+                const normalized = normalizeFontConfig(response.data);
+                setSavedConfig(normalized);
+                setConfig(normalized);
             }
             notifyFontSettingsUpdated();
             setStatus({ type: 'success', message: 'Ustawienia czcionek zapisane pomyślnie' });
@@ -289,8 +292,9 @@ export default function FontManager() {
             setStatus(null);
             const response = await adminApi.resetFontSettings();
             if (response.data) {
-                setConfig(response.data);
-                setSavedConfig(response.data);
+                const normalized = normalizeFontConfig(response.data);
+                setConfig(normalized);
+                setSavedConfig(normalized);
             }
             notifyFontSettingsUpdated();
             setStatus({
