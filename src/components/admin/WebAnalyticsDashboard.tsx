@@ -1,7 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Activity, AlertCircle, Calendar, Download, RefreshCw, Users } from 'lucide-react';
+import {
+    Activity,
+    AlertCircle,
+    Calendar,
+    Copy,
+    Download,
+    RefreshCw,
+    Sparkles,
+    Users,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { adminApi, type WebAnalyticsData } from '@/services/adminApi';
+import { adminApi, type AnalyticsAiReport, type WebAnalyticsData } from '@/services/adminApi';
 
 type RetentionPeriodKey = 'daily' | 'weekly' | 'monthly';
 
@@ -22,10 +31,12 @@ function formatSourceName(source: string): string {
 function OverviewCard({
     label,
     value,
+    description,
     icon: Icon,
 }: {
     label: string;
     value: string;
+    description?: string;
     icon: typeof Users;
 }) {
     return (
@@ -37,6 +48,7 @@ function OverviewCard({
                 <Icon className="w-4 h-4 text-[#1D5394]" />
             </div>
             <p className="text-2xl font-bold text-[#1A2332] mt-3">{value}</p>
+            {description ? <p className="text-xs text-[#8FA0B4] mt-1">{description}</p> : null}
         </div>
     );
 }
@@ -194,14 +206,17 @@ function DonutChart({
 
 function AdvancedListCard({
     title,
+    description,
     data,
 }: {
     title: string;
+    description?: string;
     data: Array<{ name: string; sessions: number; conversions: number; conversionRate: number }>;
 }) {
     return (
         <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
             <h4 className="text-sm font-semibold text-[#1A2332] mb-3">{title}</h4>
+            {description ? <p className="text-xs text-[#8FA0B4] mb-3">{description}</p> : null}
             <div className="space-y-2">
                 {data.length ? (
                     data.slice(0, 8).map((item) => (
@@ -221,6 +236,10 @@ function AdvancedListCard({
             </div>
         </div>
     );
+}
+
+function SectionNote({ text }: { text: string }) {
+    return <p className="text-xs text-[#8FA0B4] mt-1 mb-3">{text}</p>;
 }
 
 function DataQualityCard({
@@ -297,6 +316,10 @@ export default function WebAnalyticsDashboard() {
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [retentionPeriod, setRetentionPeriod] = useState<RetentionPeriodKey>('weekly');
+    const [aiLoading, setAiLoading] = useState(false);
+    const [aiError, setAiError] = useState<string | null>(null);
+    const [aiReport, setAiReport] = useState<AnalyticsAiReport | null>(null);
+    const [aiGeneratedAt, setAiGeneratedAt] = useState<string | null>(null);
     const [startDate, setStartDate] = useState<string>(() => {
         const end = new Date();
         const start = new Date();
@@ -351,6 +374,112 @@ export default function WebAnalyticsDashboard() {
         start.setDate(end.getDate() - (days - 1));
         setStartDate(start.toISOString().split('T')[0]);
         setEndDate(end.toISOString().split('T')[0]);
+    };
+
+    const generateAiReport = async () => {
+        if (!analytics) return;
+
+        try {
+            setAiError(null);
+            setAiLoading(true);
+
+            const response = await adminApi.generateAnalyticsReport({
+                analytics,
+                startDate,
+                endDate,
+                lang: 'en',
+            });
+
+            if (response.data?.report) {
+                setAiReport(response.data.report);
+                setAiGeneratedAt(response.data.generatedAt ?? new Date().toISOString());
+            }
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : 'Failed to generate AI analytics report';
+            setAiError(message);
+        } finally {
+            setAiLoading(false);
+        }
+    };
+
+    const buildAiReportText = (report: AnalyticsAiReport) => {
+        return [
+            `AI Analytics Report (${startDate} - ${endDate})`,
+            '',
+            `Summary: ${report.summary}`,
+            '',
+            'Key insights:',
+            ...report.keyInsights.map((item) => `- ${item}`),
+            '',
+            'Anomalies:',
+            ...report.anomalies.map((item) => `- ${item}`),
+            '',
+            'Recommendations:',
+            ...report.recommendations.map((item) => `- ${item}`),
+            '',
+            'Action plan:',
+            ...report.actionPlan.map((item) => `- ${item}`),
+        ].join('\n');
+    };
+
+    const copyAiReport = async () => {
+        if (!aiReport) return;
+
+        const text = buildAiReportText(aiReport);
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            setAiError('Failed to copy AI report to clipboard');
+        }
+    };
+
+    const exportAiReportPdf = () => {
+        if (!aiReport) return;
+
+        const win = window.open('', '_blank', 'noopener,noreferrer,width=1024,height=768');
+        if (!win) return;
+
+        const renderList = (items: string[]) =>
+            items
+                .map((item) => `<li>${item.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`)
+                .join('');
+
+        const html = `
+            <html>
+                <head>
+                    <title>AI Analytics Report</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; padding: 24px; color: #1A2332; }
+                        h1, h2 { margin: 0 0 10px 0; }
+                        p { margin: 0 0 12px 0; line-height: 1.5; }
+                        ul { margin: 0 0 14px 18px; }
+                        li { margin-bottom: 6px; }
+                        .meta { color: #5A6A7E; font-size: 12px; margin-bottom: 16px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>AI Analytics Report</h1>
+                    <p class="meta">${startDate} - ${endDate}${aiGeneratedAt ? ` · Generated: ${aiGeneratedAt}` : ''}</p>
+                    <h2>Summary</h2>
+                    <p>${aiReport.summary.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+                    <h2>Key insights</h2>
+                    <ul>${renderList(aiReport.keyInsights)}</ul>
+                    <h2>Anomalies</h2>
+                    <ul>${renderList(aiReport.anomalies)}</ul>
+                    <h2>Recommendations</h2>
+                    <ul>${renderList(aiReport.recommendations)}</ul>
+                    <h2>Action plan</h2>
+                    <ul>${renderList(aiReport.actionPlan)}</ul>
+                </body>
+            </html>
+        `;
+
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        win.print();
     };
 
     const exportCsv = () => {
@@ -522,6 +651,22 @@ export default function WebAnalyticsDashboard() {
                         />
                     </div>
                     <button
+                        onClick={() => void loadAnalytics(true)}
+                        disabled={refreshing}
+                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] bg-white text-sm inline-flex items-center gap-2 disabled:opacity-60"
+                    >
+                        <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+                        Refresh
+                    </button>
+                    <button
+                        onClick={() => void generateAiReport()}
+                        disabled={aiLoading}
+                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] bg-white text-sm inline-flex items-center gap-2 disabled:opacity-60"
+                    >
+                        <Sparkles className={`w-4 h-4 ${aiLoading ? 'animate-pulse' : ''}`} />
+                        {aiLoading ? 'Generating...' : 'AI Report'}
+                    </button>
+                    <button
                         onClick={exportCsv}
                         className="px-3 py-2 rounded-lg border border-[#DDE2E8] bg-white text-sm inline-flex items-center gap-2"
                     >
@@ -540,11 +685,13 @@ export default function WebAnalyticsDashboard() {
                 <OverviewCard
                     label={t('admin.analytics.totalVisitors', { defaultValue: 'Total Visitors' })}
                     value={analytics.overview.totalVisitors.toLocaleString()}
+                    description="Unique visitors in selected date range."
                     icon={Users}
                 />
                 <OverviewCard
                     label={t('admin.analytics.pageViews', { defaultValue: 'Page Views' })}
                     value={analytics.overview.pageViews.toLocaleString()}
+                    description="Total tracked page-view events across all sessions."
                     icon={Activity}
                 />
                 <OverviewCard
@@ -552,26 +699,101 @@ export default function WebAnalyticsDashboard() {
                         defaultValue: 'Avg Session Duration',
                     })}
                     value={formatDuration(analytics.overview.averageSessionDurationSeconds)}
+                    description="Average session length based on first-to-last event in each session."
                     icon={Calendar}
                 />
                 <OverviewCard
                     label={t('admin.analytics.bounceRate', { defaultValue: 'Bounce Rate' })}
                     value={`${analytics.overview.bounceRate}%`}
+                    description="Share of sessions with one or fewer tracked events."
                     icon={AlertCircle}
                 />
             </div>
+
+            {(aiReport || aiError) && (
+                <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
+                    <div className="flex items-center justify-between gap-3 mb-2">
+                        <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E]">
+                            AI Assistant Report
+                        </h3>
+                        <div className="flex items-center gap-2">
+                            {aiReport ? (
+                                <>
+                                    <button
+                                        onClick={() => void copyAiReport()}
+                                        className="px-2.5 py-1.5 rounded-lg border border-[#DDE2E8] bg-white text-xs inline-flex items-center gap-1.5"
+                                    >
+                                        <Copy className="w-3.5 h-3.5" /> Copy report
+                                    </button>
+                                    <button
+                                        onClick={exportAiReportPdf}
+                                        className="px-2.5 py-1.5 rounded-lg border border-[#DDE2E8] bg-white text-xs inline-flex items-center gap-1.5"
+                                    >
+                                        <Download className="w-3.5 h-3.5" /> Export PDF
+                                    </button>
+                                </>
+                            ) : null}
+                            {aiGeneratedAt ? (
+                                <span className="text-xs text-[#8FA0B4]">{aiGeneratedAt}</span>
+                            ) : null}
+                        </div>
+                    </div>
+                    <SectionNote text="AI-generated executive summary and action plan based on current analytics data range." />
+                    {aiError ? (
+                        <p className="text-sm text-red-600">{aiError}</p>
+                    ) : aiReport ? (
+                        <div className="space-y-3 text-sm">
+                            <p className="text-[#1A2332]">{aiReport.summary}</p>
+                            <div>
+                                <p className="font-semibold text-[#1A2332] mb-1">Key insights</p>
+                                <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
+                                    {aiReport.keyInsights.map((item) => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div>
+                                <p className="font-semibold text-[#1A2332] mb-1">Anomalies</p>
+                                <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
+                                    {aiReport.anomalies.map((item) => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div>
+                                <p className="font-semibold text-[#1A2332] mb-1">Recommendations</p>
+                                <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
+                                    {aiReport.recommendations.map((item) => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div>
+                                <p className="font-semibold text-[#1A2332] mb-1">Action plan</p>
+                                <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
+                                    {aiReport.actionPlan.map((item) => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                    ) : null}
+                </div>
+            )}
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
                 <div className="xl:col-span-2 bg-white border border-[#E8ECF0] rounded-xl p-4">
                     <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
                         {t('admin.analytics.trends', { defaultValue: 'Trend Over Time' })}
                     </h3>
+                    <SectionNote text="Tracks daily visitors and page views to monitor growth and engagement trajectory." />
                     <LineChart data={analytics.trends} />
                 </div>
                 <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
                     <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
                         {t('admin.analytics.realtime', { defaultValue: 'Real-time Activity' })}
                     </h3>
+                    <SectionNote text="Shows users active in the last 5 minutes and the pages currently being viewed." />
                     <div className="flex items-center gap-2 text-2xl font-bold text-[#1A2332] mb-4">
                         <RefreshCw
                             className={`w-5 h-5 text-[#1D5394] ${refreshing ? 'animate-spin' : ''}`}
@@ -602,12 +824,14 @@ export default function WebAnalyticsDashboard() {
                             defaultValue: 'Traffic Source & Conversion',
                         })}
                     </h3>
+                    <SectionNote text="Breaks down sessions by acquisition channel and conversion efficiency per source." />
                     <BarChart data={analytics.trafficSources} />
                 </div>
                 <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
                     <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
                         {t('admin.analytics.geography', { defaultValue: 'Geographic Heat Map' })}
                     </h3>
+                    <SectionNote text="Maps demand by country/city using unique visitors to reveal strongest regions." />
                     <div className="grid grid-cols-2 gap-2">
                         {analytics.geography.heatMap.slice(0, 12).map((point) => (
                             <div
@@ -672,6 +896,7 @@ export default function WebAnalyticsDashboard() {
                         ))}
                     </div>
                 </div>
+                <SectionNote text="Cohort retention and churn trends reveal repeat usage health over time windows." />
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
@@ -718,6 +943,7 @@ export default function WebAnalyticsDashboard() {
                         defaultValue: 'Operating Systems & Screen Resolutions',
                     })}
                 </h3>
+                <SectionNote text="Technical audience profile used for browser/device support and responsive optimization." />
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div>
                         <h4 className="text-xs uppercase text-[#8FA0B4] mb-2">Operating Systems</h4>
@@ -755,14 +981,17 @@ export default function WebAnalyticsDashboard() {
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
                 <AdvancedListCard
                     title={t('admin.analytics.utmSources', { defaultValue: 'UTM Sources' })}
+                    description="Primary campaign source parameter for acquisition attribution."
                     data={analytics.advanced.attribution.utmSources}
                 />
                 <AdvancedListCard
                     title={t('admin.analytics.utmCampaigns', { defaultValue: 'UTM Campaigns' })}
+                    description="Campaign-level attribution for performance comparison and budget decisions."
                     data={analytics.advanced.attribution.utmCampaigns}
                 />
                 <AdvancedListCard
                     title={t('admin.analytics.landingPages', { defaultValue: 'Landing Pages' })}
+                    description="First-page entry points by session to evaluate entry funnel quality."
                     data={analytics.advanced.journeys.landingPages}
                 />
             </div>
@@ -772,14 +1001,17 @@ export default function WebAnalyticsDashboard() {
                     title={t('admin.analytics.referrerDomains', {
                         defaultValue: 'Referrer Domains',
                     })}
+                    description="External domains driving referral traffic into the website."
                     data={analytics.advanced.attribution.referrerDomains}
                 />
                 <AdvancedListCard
                     title={t('admin.analytics.languages', { defaultValue: 'Languages' })}
+                    description="Browser language distribution for localization and content planning."
                     data={analytics.advanced.audience.languages}
                 />
                 <AdvancedListCard
                     title={t('admin.analytics.timezones', { defaultValue: 'Timezones' })}
+                    description="Audience timezone spread for campaign timing and support availability."
                     data={analytics.advanced.audience.timezones}
                 />
             </div>

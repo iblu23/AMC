@@ -290,6 +290,14 @@ export interface AnalyticsAdvancedItem {
     conversionRate: number;
 }
 
+export interface AnalyticsAiReport {
+    summary: string;
+    keyInsights: string[];
+    anomalies: string[];
+    recommendations: string[];
+    actionPlan: string[];
+}
+
 export interface AnalyticsRetentionRow {
     cohort: string;
     users: number;
@@ -1772,6 +1780,21 @@ class AdminApiService {
                 body: JSON.stringify({ formType, text, sourceLang }),
             }
         );
+    }
+
+    async generateAnalyticsReport(payload: {
+        analytics: WebAnalyticsData;
+        startDate: string;
+        endDate: string;
+        lang?: 'pl' | 'en' | 'de';
+    }) {
+        return this.request<{
+            report: AnalyticsAiReport;
+            generatedAt: string;
+        }>('/ai/analytics-report', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
     }
 
     // Profiles Media (isolated photo storage)
