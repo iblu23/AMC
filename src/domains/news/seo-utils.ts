@@ -252,17 +252,14 @@ export function calculateSeoScore(values: NewsPostFormValues): SeoScore {
     }
 
     // 5. Content length
-    if (wordCount >= 300) {
+    if (wordCount >= 600) {
         items.push({
             id: 'content-length',
             label: 'Content Length',
-            score: wordCount >= 600 ? 10 : 7,
+            score: 10,
             maxScore: 10,
-            status: wordCount >= 600 ? 'good' : 'warning',
-            suggestion:
-                wordCount >= 600
-                    ? `${wordCount} words — good length`
-                    : `${wordCount} words — aim for 600+`,
+            status: 'good',
+            suggestion: `${wordCount} words — meets 600+ requirement`,
         });
     } else if (wordCount > 0) {
         items.push({
@@ -271,7 +268,7 @@ export function calculateSeoScore(values: NewsPostFormValues): SeoScore {
             score: 3,
             maxScore: 10,
             status: 'error',
-            suggestion: `Only ${wordCount} words — aim for 300+ minimum`,
+            suggestion: `Only ${wordCount} words — minimum is 600`,
         });
     } else {
         items.push({
@@ -334,14 +331,21 @@ export function calculateSeoScore(values: NewsPostFormValues): SeoScore {
     }
 
     // 8. OG Data
-    const hasOg = seo.ogTitle.length > 0 && seo.ogDescription.length > 0;
+    const hasOg =
+        seo.ogTitle.length > 0 && seo.ogDescription.length > 0 && seo.ogImageUrl.length > 0;
     items.push({
         id: 'og',
         label: 'Open Graph',
-        score: hasOg ? 10 : seo.ogTitle.length > 0 ? 5 : 0,
+        score: hasOg ? 10 : seo.ogTitle.length > 0 || seo.ogDescription.length > 0 ? 4 : 0,
         maxScore: 10,
-        status: hasOg ? 'good' : seo.ogTitle.length > 0 ? 'warning' : 'error',
-        suggestion: hasOg ? 'OG title and description set' : 'Complete Open Graph fields',
+        status: hasOg
+            ? 'good'
+            : seo.ogTitle.length > 0 || seo.ogDescription.length > 0
+              ? 'warning'
+              : 'error',
+        suggestion: hasOg
+            ? 'OG title, description and image are set'
+            : 'Complete Open Graph title, description and image',
     });
 
     // 9. Readability
@@ -378,6 +382,82 @@ export function calculateSeoScore(values: NewsPostFormValues): SeoScore {
     const overall = totalMax > 0 ? Math.round((totalScore / totalMax) * 100) : 0;
 
     return { overall, breakdown: items };
+}
+
+export function buildKeywordAutofill(input: {
+    focusKeyword: string;
+    title: string;
+    excerpt: string;
+    imageUrl?: string;
+}): {
+    slug: string;
+    seoTitle: string;
+    metaDescription: string;
+    ogTitle: string;
+    ogDescription: string;
+    ogImageUrl: string;
+    twitterTitle: string;
+    twitterDescription: string;
+    imageAlt: string;
+} {
+    const keyword = input.focusKeyword.trim();
+    const titleBase = input.title.trim();
+    const keywordTitle = titleBase.toLowerCase().includes(keyword.toLowerCase())
+        ? titleBase
+        : `${keyword} - ${titleBase || 'Article'}`;
+    const seoTitle = keywordTitle.slice(0, 60);
+    const metaDescriptionBase =
+        input.excerpt.trim() ||
+        `${keyword} guide with key insights, outcomes and practical recommendations.`;
+    const metaDescription = metaDescriptionBase.toLowerCase().includes(keyword.toLowerCase())
+        ? metaDescriptionBase.slice(0, 160)
+        : `${keyword}: ${metaDescriptionBase}`.slice(0, 160);
+
+    return {
+        slug: generateSlug(`${keyword} ${titleBase}`),
+        seoTitle,
+        metaDescription,
+        ogTitle: keywordTitle.slice(0, 95),
+        ogDescription: metaDescription.slice(0, 200),
+        ogImageUrl: input.imageUrl?.trim() ?? '',
+        twitterTitle: seoTitle.slice(0, 70),
+        twitterDescription: metaDescription.slice(0, 200),
+        imageAlt: `${keyword} - featured image`,
+    };
+}
+
+const REPLACEMENTS: Array<[RegExp, string]> = [
+    [/utilize/gi, 'use'],
+    [/facilitate/gi, 'help'],
+    [/commence/gi, 'start'],
+    [/approximately/gi, 'about'],
+    [/subsequently/gi, 'then'],
+    [/in order to/gi, 'to'],
+];
+
+export function improveReadabilityHtml(content: string): string {
+    const plain = stripHtml(content);
+    if (!plain) return content;
+
+    let normalized = plain;
+    for (const [pattern, replacement] of REPLACEMENTS) {
+        normalized = normalized.replace(pattern, replacement);
+    }
+
+    const sentences = normalized
+        .split(/(?<=[.!?])\s+/)
+        .map((sentence) => sentence.trim())
+        .filter(Boolean)
+        .flatMap((sentence) => {
+            if (sentence.length <= 160) return [sentence];
+            return sentence
+                .split(/,\s+/)
+                .map((chunk) => chunk.trim())
+                .filter(Boolean)
+                .map((chunk, index) => (index === 0 ? chunk : `${chunk}.`));
+        });
+
+    return sentences.map((sentence) => `<p>${sentence}</p>`).join('\n');
 }
 
 export function generateSeoSuggestions(values: NewsPostFormValues): string[] {

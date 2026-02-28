@@ -30,6 +30,8 @@ import {
     countWords,
     suggestKeywordVariations,
     generateSeoSuggestions,
+    buildKeywordAutofill,
+    improveReadabilityHtml,
 } from '@/domains/news/seo-utils';
 import SerpPreview from '@/components/admin/news-editor/SerpPreview';
 import SocialPreview from '@/components/admin/news-editor/SocialPreview';
@@ -189,12 +191,14 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     });
     const [translationStatus, setTranslationStatus] = useState<TranslationStatus | null>(null);
     const [slugEdited, setSlugEdited] = useState(false);
+    const [seoEdited, setSeoEdited] = useState(false);
     const [saveMessage, setSaveMessage] = useState<{
         type: 'success' | 'error';
         text: string;
     } | null>(null);
     const [optimizing, setOptimizing] = useState(false);
     const [enhancing, setEnhancing] = useState(false);
+    const [improvingReadability, setImprovingReadability] = useState(false);
     const [persistedSlug, setPersistedSlug] = useState<string | undefined>(
         isEditMode ? articleId : undefined
     );
@@ -253,18 +257,80 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const focusKeyword = watch('seo.focusKeyword');
     const seoTitle = watch('seo.seoTitle');
     const metaDescription = watch('seo.metaDescription');
+    const excerpt = watch('excerpt');
+    const imageUrl = watch('imageUrl');
+    const imageAlt = watch('imageAlt');
+    const ogTitle = watch('seo.ogTitle');
+    const ogDescription = watch('seo.ogDescription');
+    const ogImageUrl = watch('seo.ogImageUrl');
 
     useEffect(() => {
-        if (title && !slugEdited) {
+        if (title && !slugEdited && !focusKeyword?.trim()) {
             setValue('slug', generateSlug(title), { shouldValidate: true });
         }
-    }, [title, slugEdited, setValue]);
+    }, [title, slugEdited, focusKeyword, setValue]);
 
     useEffect(() => {
-        if (title && !seoTitle) {
+        if (title && !seoTitle && !focusKeyword?.trim()) {
             setValue('seo.seoTitle', title.slice(0, 60));
         }
-    }, [title, seoTitle, setValue]);
+    }, [title, seoTitle, focusKeyword, setValue]);
+
+    useEffect(() => {
+        const keyword = focusKeyword?.trim();
+        if (!keyword || seoEdited) return;
+
+        const autofill = buildKeywordAutofill({
+            focusKeyword: keyword,
+            title,
+            excerpt,
+            imageUrl,
+        });
+
+        if (!slugEdited) {
+            setValue('slug', autofill.slug, { shouldValidate: true, shouldDirty: true });
+        }
+        if (!seoTitle?.trim()) {
+            setValue('seo.seoTitle', autofill.seoTitle, { shouldDirty: true });
+        }
+        if (!metaDescription?.trim()) {
+            setValue('seo.metaDescription', autofill.metaDescription, { shouldDirty: true });
+        }
+        if (!ogTitle?.trim()) {
+            setValue('seo.ogTitle', autofill.ogTitle, { shouldDirty: true });
+        }
+        if (!ogDescription?.trim()) {
+            setValue('seo.ogDescription', autofill.ogDescription, { shouldDirty: true });
+        }
+        if (!ogImageUrl?.trim() && imageUrl?.trim()) {
+            setValue('seo.ogImageUrl', autofill.ogImageUrl, { shouldDirty: true });
+        }
+        if (!watchAll.seo.twitterTitle?.trim()) {
+            setValue('seo.twitterTitle', autofill.twitterTitle, { shouldDirty: true });
+        }
+        if (!watchAll.seo.twitterDescription?.trim()) {
+            setValue('seo.twitterDescription', autofill.twitterDescription, { shouldDirty: true });
+        }
+        if (!imageAlt?.trim() && imageUrl?.trim()) {
+            setValue('imageAlt', autofill.imageAlt, { shouldDirty: true });
+        }
+    }, [
+        excerpt,
+        focusKeyword,
+        imageAlt,
+        imageUrl,
+        metaDescription,
+        ogDescription,
+        ogImageUrl,
+        ogTitle,
+        seoEdited,
+        seoTitle,
+        setValue,
+        slugEdited,
+        title,
+        watchAll.seo.twitterDescription,
+        watchAll.seo.twitterTitle,
+    ]);
 
     const seoScore = useMemo(() => calculateSeoScore(watchAll), [watchAll]);
     const readability = useMemo(() => calculateFleschKincaid(content), [content]);
@@ -274,6 +340,87 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         [content, focusKeyword]
     );
     const keywordVariations = useMemo(() => suggestKeywordVariations(focusKeyword), [focusKeyword]);
+    const keywordSlugToken = useMemo(
+        () =>
+            (focusKeyword || '')
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-+|-+$/g, ''),
+        [focusKeyword]
+    );
+
+    const requirements = useMemo(() => {
+        const keyword = (focusKeyword || '').trim().toLowerCase();
+        const densityOk = keywordDensity >= 0.5 && keywordDensity <= 3;
+        const slugIncludesKeyword = keywordSlugToken ? slug.includes(keywordSlugToken) : false;
+        const seoTitleHasKeyword = keyword
+            ? (seoTitle || '').toLowerCase().includes(keyword)
+            : false;
+        const metaHasKeyword = keyword
+            ? (metaDescription || '').toLowerCase().includes(keyword)
+            : false;
+        const ogTitleHasKeyword = keyword ? (ogTitle || '').toLowerCase().includes(keyword) : false;
+        const ogDescHasKeyword = keyword
+            ? (ogDescription || '').toLowerCase().includes(keyword)
+            : false;
+        const imageAltHasKeyword = keyword ? imageAlt.toLowerCase().includes(keyword) : false;
+        const readabilityOk = readability >= 45;
+
+        return {
+            hasFocusKeyword: keyword.length > 0,
+            contentLengthOk: wordCount >= 600,
+            densityOk,
+            slugIncludesKeyword,
+            seoTitleHasKeyword,
+            metaHasKeyword,
+            ogComplete: Boolean(ogTitle && ogDescription && ogImageUrl),
+            ogTitleHasKeyword,
+            ogDescHasKeyword,
+            hasFeaturedImage: Boolean(imageUrl),
+            hasImageAlt: Boolean(imageAlt),
+            imageAltHasKeyword,
+            readabilityOk,
+        };
+    }, [
+        focusKeyword,
+        imageAlt,
+        imageUrl,
+        keywordDensity,
+        keywordSlugToken,
+        metaDescription,
+        ogDescription,
+        ogImageUrl,
+        ogTitle,
+        readability,
+        seoTitle,
+        slug,
+        wordCount,
+    ]);
+
+    const missingRequirements = useMemo(() => {
+        const missing: string[] = [];
+        if (!requirements.hasFocusKeyword) missing.push('Set a focus keyword first');
+        if (!requirements.slugIncludesKeyword) missing.push('Slug must include focus keyword');
+        if (!requirements.seoTitleHasKeyword) missing.push('SEO title must include focus keyword');
+        if (!requirements.metaHasKeyword)
+            missing.push('Meta description must include focus keyword');
+        if (!requirements.contentLengthOk) missing.push('Article must contain at least 600 words');
+        if (!requirements.densityOk)
+            missing.push('Keyword density should stay between 0.5% and 3%');
+        if (!requirements.hasFeaturedImage) missing.push('Featured image is required');
+        if (!requirements.hasImageAlt) missing.push('Featured image alt text is required');
+        if (!requirements.imageAltHasKeyword) missing.push('Image alt must include focus keyword');
+        if (!requirements.ogComplete)
+            missing.push('Open Graph title, description and image are required');
+        if (!requirements.ogTitleHasKeyword) missing.push('OG title must include focus keyword');
+        if (!requirements.ogDescHasKeyword)
+            missing.push('OG description must include focus keyword');
+        if (!requirements.readabilityOk) missing.push('Improve readability score to at least 45');
+        return missing;
+    }, [requirements]);
+
+    const canSubmit = missingRequirements.length === 0;
 
     const mutation = useMutation({
         mutationFn: (data: NewsPostFormValues) =>
@@ -462,6 +609,24 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         }
     }, [adminLocale, getValues, setValue]);
 
+    const handleImproveReadability = useCallback(() => {
+        const current = getValues('content');
+        if (!current?.trim()) return;
+
+        setImprovingReadability(true);
+        try {
+            const improved = improveReadabilityHtml(current);
+            setValue('content', improved, { shouldDirty: true, shouldValidate: true });
+            setSaveMessage({
+                type: 'success',
+                text: 'Readability improved — review and keep keyword naturally distributed.',
+            });
+            setTimeout(() => setSaveMessage(null), 4500);
+        } finally {
+            setImprovingReadability(false);
+        }
+    }, [getValues, setValue]);
+
     const toggleSection = (section: EditorSection) => {
         setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
     };
@@ -549,8 +714,21 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     </button>
                     <button
                         type="button"
+                        onClick={handleImproveReadability}
+                        disabled={improvingReadability || !content || content.trim().length < 50}
+                        className="flex items-center gap-1.5 rounded-md bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-emerald-900/30 dark:text-emerald-300 dark:hover:bg-emerald-900/50"
+                    >
+                        {improvingReadability ? (
+                            <Loader2 size={14} className="animate-spin" />
+                        ) : (
+                            <Sparkles size={14} />
+                        )}
+                        Improve Readability
+                    </button>
+                    <button
+                        type="button"
                         onClick={() => handleSaveWithPublishState(false)}
-                        disabled={mutation.isPending}
+                        disabled={mutation.isPending || !canSubmit}
                         className="flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                     >
                         <Save size={14} />
@@ -559,7 +737,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     <button
                         type="button"
                         onClick={() => handleSaveWithPublishState(true)}
-                        disabled={mutation.isPending}
+                        disabled={mutation.isPending || !canSubmit}
                         className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
                         {mutation.isPending ? (
@@ -590,6 +768,47 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     )}
                 </div>
             </div>
+
+            <div className="mb-4 rounded-lg border border-gray-200 bg-white p-4 dark:border-gray-700 dark:bg-gray-900">
+                <div className="mb-2 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    <span>Live SEO Meter</span>
+                    <span
+                        className={
+                            seoScore.overall >= 70
+                                ? 'text-green-600 dark:text-green-400'
+                                : seoScore.overall >= 40
+                                  ? 'text-yellow-600 dark:text-yellow-400'
+                                  : 'text-red-600 dark:text-red-400'
+                        }
+                    >
+                        {seoScore.overall}/100
+                    </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-gray-700">
+                    <div
+                        className={`h-full transition-all duration-500 ${seoScore.overall >= 70 ? 'bg-green-500' : seoScore.overall >= 40 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                        style={{ width: `${seoScore.overall}%` }}
+                    />
+                </div>
+            </div>
+
+            {missingRequirements.length > 0 && (
+                <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                    <p className="font-semibold">
+                        Complete all mandatory SEO requirements before saving:
+                    </p>
+                    <ul className="mt-1 list-disc pl-5">
+                        {missingRequirements.slice(0, 5).map((item) => (
+                            <li key={item}>{item}</li>
+                        ))}
+                    </ul>
+                    {missingRequirements.length > 5 && (
+                        <p className="mt-1 text-xs">
+                            +{missingRequirements.length - 5} more requirements
+                        </p>
+                    )}
+                </div>
+            )}
 
             {/* Save message */}
             {saveMessage && (
@@ -714,7 +933,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                 <input
                                     id="seo-title"
                                     type="text"
-                                    {...register('seo.seoTitle')}
+                                    {...register('seo.seoTitle', {
+                                        onChange: () => setSeoEdited(true),
+                                    })}
                                     placeholder="SEO-optimized page title (60 chars max)"
                                     maxLength={60}
                                     className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
@@ -736,7 +957,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                 </label>
                                 <textarea
                                     id="meta-description"
-                                    {...register('seo.metaDescription')}
+                                    {...register('seo.metaDescription', {
+                                        onChange: () => setSeoEdited(true),
+                                    })}
                                     rows={3}
                                     maxLength={160}
                                     placeholder="Compelling meta description for search results (160 chars max)"
@@ -754,7 +977,12 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                 <input
                                     id="focus-keyword"
                                     type="text"
-                                    {...register('seo.focusKeyword')}
+                                    {...register('seo.focusKeyword', {
+                                        onChange: () => {
+                                            setSeoEdited(false);
+                                            setSlugEdited(false);
+                                        },
+                                    })}
                                     placeholder="Primary keyword to optimize for"
                                     className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                 />
@@ -904,7 +1132,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     <input
                                         id="og-title"
                                         type="text"
-                                        {...register('seo.ogTitle')}
+                                        {...register('seo.ogTitle', {
+                                            onChange: () => setSeoEdited(true),
+                                        })}
                                         maxLength={95}
                                         placeholder="Open Graph title"
                                         className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
@@ -920,7 +1150,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     <input
                                         id="og-image"
                                         type="url"
-                                        {...register('seo.ogImageUrl')}
+                                        {...register('seo.ogImageUrl', {
+                                            onChange: () => setSeoEdited(true),
+                                        })}
                                         placeholder="https://…/og-image.jpg"
                                         className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                     />
@@ -935,7 +1167,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                 </label>
                                 <textarea
                                     id="og-description"
-                                    {...register('seo.ogDescription')}
+                                    {...register('seo.ogDescription', {
+                                        onChange: () => setSeoEdited(true),
+                                    })}
                                     rows={2}
                                     maxLength={200}
                                     placeholder="Description for Facebook sharing"

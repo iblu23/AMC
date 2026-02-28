@@ -150,7 +150,7 @@ describe('calculateSeoScore', () => {
         content:
             '<p>Botox treatment is one of the most popular aesthetic procedures. ' +
             'Botox can help reduce wrinkles. Many patients choose botox for its effectiveness. ' +
-            'The best botox clinics offer safe procedures.</p>'.repeat(5),
+            'The best botox clinics offer safe procedures.</p>'.repeat(20),
         imageUrl: 'https://example.com/image.jpg',
         imageAlt: 'Best botox treatment results',
         isPublished: false,
@@ -236,21 +236,22 @@ describe('calculateSeoScore', () => {
 describe('newsPostFormSchema', () => {
     it('validates a minimal valid form', () => {
         const result = newsPostFormSchema.safeParse({
-            title: 'Test Article',
-            slug: 'test-article',
-            excerpt: '',
-            content: '<p>Content here</p>',
-            imageUrl: '',
-            imageAlt: '',
+            title: 'Test Botox Article',
+            slug: 'botox-test-article',
+            excerpt: 'Detailed article about botox best practices and outcomes.',
+            content: `<p>${'This medical article explains preparation, recovery, and safe treatment pathways for patients. '.repeat(90)} botox guidance is included for relevance.</p>`,
+            imageUrl: 'https://example.com/image.jpg',
+            imageAlt: 'Botox featured image',
             isPublished: false,
             headings: [],
             seo: {
-                seoTitle: 'Test',
-                metaDescription: 'Desc',
-                focusKeyword: '',
-                ogTitle: '',
-                ogDescription: '',
-                ogImageUrl: '',
+                seoTitle: 'Botox test article and practical guide',
+                metaDescription:
+                    'Botox treatment insights for patients, including safety notes, expected outcomes, and practical recommendations for informed decisions.',
+                focusKeyword: 'botox',
+                ogTitle: 'Botox social preview title',
+                ogDescription: 'Botox social description for sharing and engagement.',
+                ogImageUrl: 'https://example.com/og.jpg',
                 schemaType: 'NewsArticle',
                 twitterTitle: '',
                 twitterDescription: '',
@@ -312,21 +313,22 @@ describe('newsPostFormSchema', () => {
     it('accepts valid schema types', () => {
         for (const schemaType of ['NewsArticle', 'Article'] as const) {
             const result = newsPostFormSchema.safeParse({
-                title: 'Test',
-                slug: 'test',
+                title: 'Botox Test',
+                slug: 'botox-test',
                 excerpt: '',
-                content: 'content',
-                imageUrl: '',
-                imageAlt: '',
+                content: `<p>${'This detailed guide explains clinical consultation steps, aftercare, contraindications, and realistic outcomes for patient education. '.repeat(80)} botox appears naturally in the article context.</p>`,
+                imageUrl: 'https://example.com/image.jpg',
+                imageAlt: 'Botox image alt',
                 isPublished: false,
                 headings: [],
                 seo: {
-                    seoTitle: '',
-                    metaDescription: '',
-                    focusKeyword: '',
-                    ogTitle: '',
-                    ogDescription: '',
-                    ogImageUrl: '',
+                    seoTitle: 'Botox guide for patients',
+                    metaDescription:
+                        'Botox guide for patients with clear steps, preparation advice, and post-procedure expectations for better decisions and outcomes.',
+                    focusKeyword: 'botox',
+                    ogTitle: 'Botox guide social title',
+                    ogDescription: 'Botox guide social description for preview.',
+                    ogImageUrl: 'https://example.com/og.jpg',
                     schemaType,
                     twitterTitle: '',
                     twitterDescription: '',

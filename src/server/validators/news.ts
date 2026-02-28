@@ -2,6 +2,26 @@ import { z } from 'zod';
 
 const boolLike = z.union([z.boolean(), z.number(), z.string()]).optional();
 
+function stripHtml(value: string): string {
+    return value
+        .replace(/<[^>]*>/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function toSlugToken(value: string): string {
+    return value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
+function wordCount(value: string): number {
+    const plain = stripHtml(value);
+    if (!plain) return 0;
+    return plain.split(/\s+/).filter(Boolean).length;
+}
+
 const authorIdSchema = z.preprocess((value) => {
     if (value === undefined) return undefined;
     if (value === null) return null;
@@ -24,15 +44,15 @@ const authorIdSchema = z.preprocess((value) => {
 
 const seoMetadataSchema = z
     .object({
-        seoTitle: z.string().max(60).default(''),
-        metaDescription: z.string().max(160).default(''),
-        focusKeyword: z.string().default(''),
-        ogTitle: z.string().max(95).default(''),
-        ogDescription: z.string().max(200).default(''),
-        ogImageUrl: z.string().default(''),
+        seoTitle: z.string().trim().min(1).max(60),
+        metaDescription: z.string().trim().min(120).max(160),
+        focusKeyword: z.string().trim().min(2),
+        ogTitle: z.string().trim().min(1).max(95),
+        ogDescription: z.string().trim().min(1).max(200),
+        ogImageUrl: z.string().trim().min(1),
         schemaType: z.enum(['NewsArticle', 'Article']).default('NewsArticle'),
-        twitterTitle: z.string().max(70).default(''),
-        twitterDescription: z.string().max(200).default(''),
+        twitterTitle: z.string().trim().max(70).default(''),
+        twitterDescription: z.string().trim().max(200).default(''),
     })
     .optional()
     .nullable();
@@ -50,26 +70,156 @@ export const newsListQuerySchema = z.object({
     lang: z.string().optional(),
 });
 
-export const newsCreateSchema = z.object({
-    title: z.string().trim().min(1),
-    excerpt: z.string().trim().optional().nullable(),
-    content: z.string().trim().min(1),
-    author_id: authorIdSchema,
-    is_published: boolLike,
-    image_url: z.string().trim().optional().nullable(),
-    image_alt: z.string().trim().optional().nullable(),
-    seo: seoMetadataSchema,
-    headings: z.array(headingItemSchema).optional().nullable(),
-});
+export const newsCreateSchema = z
+    .object({
+        title: z.string().trim().min(1),
+        excerpt: z.string().trim().optional().nullable(),
+        content: z.string().trim().min(1),
+        author_id: authorIdSchema,
+        is_published: boolLike,
+        image_url: z.string().trim().min(1),
+        image_alt: z.string().trim().min(1),
+        seo: seoMetadataSchema,
+        headings: z.array(headingItemSchema).optional().nullable(),
+    })
+    .superRefine((data, ctx) => {
+        const seo = data.seo;
+        if (!seo) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo'],
+                message: 'SEO metadata is required',
+            });
+            return;
+        }
 
-export const newsUpdateSchema = z.object({
-    title: z.string().trim().min(1).optional(),
-    excerpt: z.string().trim().optional().nullable(),
-    content: z.string().trim().min(1).optional(),
-    author_id: authorIdSchema,
-    is_published: boolLike,
-    image_url: z.string().trim().optional().nullable(),
-    image_alt: z.string().trim().optional().nullable(),
-    seo: seoMetadataSchema,
-    headings: z.array(headingItemSchema).optional().nullable(),
-});
+        const keyword = seo.focusKeyword.trim().toLowerCase();
+        const keywordSlugToken = toSlugToken(keyword);
+        const contentWords = wordCount(data.content);
+        const plainContent = stripHtml(data.content).toLowerCase();
+
+        if (contentWords < 600) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['content'],
+                message: `Article must contain at least 600 words (currently ${contentWords})`,
+            });
+        }
+
+        if (!seo.seoTitle.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'seoTitle'],
+                message: 'SEO title must include focus keyword',
+            });
+        }
+
+        if (!seo.metaDescription.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'metaDescription'],
+                message: 'Meta description must include focus keyword',
+            });
+        }
+
+        if (!seo.ogTitle.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'ogTitle'],
+                message: 'OG title must include focus keyword',
+            });
+        }
+
+        if (!seo.ogDescription.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'ogDescription'],
+                message: 'OG description must include focus keyword',
+            });
+        }
+
+        if (!String(data.image_alt).toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['image_alt'],
+                message: 'Featured image alt text must include focus keyword',
+            });
+        }
+
+        const slugToken = toSlugToken(data.title);
+        if (!slugToken.includes(keywordSlugToken)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['title'],
+                message: 'Title should include focus keyword to support SEO slug generation',
+            });
+        }
+
+        const occurrences =
+            plainContent.match(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))
+                ?.length ?? 0;
+        const density = occurrences / Math.max(contentWords, 1);
+        if (density > 0.03) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['content'],
+                message: 'Keyword density is too high; reduce repetition to avoid stuffing',
+            });
+        }
+    });
+
+export const newsUpdateSchema = z
+    .object({
+        title: z.string().trim().min(1).optional(),
+        excerpt: z.string().trim().optional().nullable(),
+        content: z.string().trim().min(1).optional(),
+        author_id: authorIdSchema,
+        is_published: boolLike,
+        image_url: z.string().trim().min(1).optional(),
+        image_alt: z.string().trim().min(1).optional(),
+        seo: seoMetadataSchema,
+        headings: z.array(headingItemSchema).optional().nullable(),
+    })
+    .superRefine((data, ctx) => {
+        if (!data.seo || !data.content) return;
+
+        const keyword = data.seo.focusKeyword.trim().toLowerCase();
+        const contentWords = wordCount(data.content);
+        const plainContent = stripHtml(data.content).toLowerCase();
+
+        if (contentWords < 600) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['content'],
+                message: `Article must contain at least 600 words (currently ${contentWords})`,
+            });
+        }
+
+        if (!data.seo.seoTitle.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'seoTitle'],
+                message: 'SEO title must include focus keyword',
+            });
+        }
+
+        if (!data.seo.metaDescription.toLowerCase().includes(keyword)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['seo', 'metaDescription'],
+                message: 'Meta description must include focus keyword',
+            });
+        }
+
+        const occurrences =
+            plainContent.match(new RegExp(keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))
+                ?.length ?? 0;
+        const density = occurrences / Math.max(contentWords, 1);
+        if (density > 0.03) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['content'],
+                message: 'Keyword density is too high; reduce repetition to avoid stuffing',
+            });
+        }
+    });

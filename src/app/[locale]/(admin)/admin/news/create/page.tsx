@@ -793,7 +793,7 @@ export default function NewsCreatePage() {
         platforms: { twitter: false, facebook: false, linkedin: false },
     });
     const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
-    const [editorType, setEditorType] = useState<'block' | 'richtext'>('block');
+    const [editorType, setEditorType] = useState<'block' | 'richtext'>('richtext');
     const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
     const [isAiPanelOpen, setIsAiPanelOpen] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
