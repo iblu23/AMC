@@ -1063,14 +1063,15 @@ export default function NewsCreatePage() {
     }, [content]);
 
     // Auto-save: persist draft every 30s when content has a title
+    // Skip when in richtext mode — NewsArticleEditor manages its own persistence
     const autoSaveDraft = useCallback(async () => {
+        if (editorType === 'richtext') return;
         const c = contentRef.current;
         if (isSavingRef.current || !c.title || !c.slug) return;
         isSavingRef.current = true;
         try {
             const featuredImage = resolveFeaturedImageFromBlocks(c.blocks);
-            const htmlContent =
-                editorType === 'richtext' ? richTextHtml : blocksToHtmlRef.current(c.blocks);
+            const htmlContent = blocksToHtmlRef.current(c.blocks);
             const payload = {
                 title: c.title,
                 excerpt:
@@ -1112,7 +1113,7 @@ export default function NewsCreatePage() {
         } finally {
             isSavingRef.current = false;
         }
-    }, [savedArticleSlug]);
+    }, [savedArticleSlug, editorType]);
 
     useEffect(() => {
         const timer = setInterval(autoSaveDraft, 30000);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -230,10 +230,14 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         },
     });
 
+    // Only reset form on initial data load — not on subsequent refetches
+    // that would overwrite unsaved user edits
+    const hasInitialized = useRef(false);
     useEffect(() => {
-        if (existingArticle) {
+        if (existingArticle && !hasInitialized.current) {
             reset(mapApiToForm(existingArticle));
             setSlugEdited(true);
+            hasInitialized.current = true;
         }
     }, [existingArticle, reset]);
 
@@ -307,9 +311,23 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const handleSaveWithPublishState = useCallback(
         (isPublished: boolean) => {
             setValue('isPublished', isPublished, { shouldDirty: true, shouldTouch: true });
-            void handleSubmit((data) => {
-                mutation.mutate({ ...data, isPublished } as NewsPostFormValues);
-            })();
+            void handleSubmit(
+                (data) => {
+                    mutation.mutate({ ...data, isPublished } as NewsPostFormValues);
+                },
+                (formErrors) => {
+                    const firstKey = Object.keys(formErrors)[0] as
+                        | keyof typeof formErrors
+                        | undefined;
+                    const firstError = firstKey ? formErrors[firstKey] : undefined;
+                    const message =
+                        (firstError && 'message' in firstError
+                            ? String(firstError.message)
+                            : null) ?? 'Please fix form errors before saving';
+                    setSaveMessage({ type: 'error', text: message });
+                    setTimeout(() => setSaveMessage(null), 5000);
+                }
+            )();
         },
         [handleSubmit, mutation, setValue]
     );
