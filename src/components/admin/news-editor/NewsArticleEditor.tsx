@@ -190,6 +190,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     } | null>(null);
     const [optimizing, setOptimizing] = useState(false);
     const [enhancing, setEnhancing] = useState(false);
+    const [persistedSlug, setPersistedSlug] = useState<string | undefined>(
+        isEditMode ? articleId : undefined
+    );
 
     const {
         data: existingArticle,
@@ -279,9 +282,17 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     seo: data.seo,
                     headings: data.headings,
                 },
-                isEditMode ? (existingArticle?.slug ?? articleId) : undefined
+                persistedSlug ?? (isEditMode ? (existingArticle?.slug ?? articleId) : undefined)
             ),
-        onSuccess: () => {
+        onSuccess: (savedArticle) => {
+            if (savedArticle?.slug) {
+                setPersistedSlug(savedArticle.slug);
+                if (!articleId) {
+                    router.replace(
+                        `/${adminLocale}/admin/news/create?edit=${encodeURIComponent(savedArticle.slug)}`
+                    );
+                }
+            }
             queryClient.invalidateQueries({ queryKey: ['news-article'] });
             setSaveMessage({ type: 'success', text: 'Article saved successfully' });
             setTimeout(() => setSaveMessage(null), 4000);
