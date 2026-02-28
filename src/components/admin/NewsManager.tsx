@@ -34,11 +34,11 @@ export default function NewsManager() {
         message: string;
     } | null>(null);
 
-    useEffect(() => {
-        loadNews();
-    }, []);
+    const loadNews = useCallback(async (showLoader = false) => {
+        if (showLoader) {
+            setLoading(true);
+        }
 
-    const loadNews = async () => {
         try {
             const pageSize = 50;
             const allNews = await adminApi.fetchAllPages<NewsArticle>((page) =>
@@ -48,9 +48,37 @@ export default function NewsManager() {
         } catch {
             setSaveStatus({ type: 'error', message: 'Nie udało się załadować artykułów' });
         } finally {
-            setLoading(false);
+            if (showLoader) {
+                setLoading(false);
+            }
         }
-    };
+    }, []);
+
+    useEffect(() => {
+        void loadNews(true);
+    }, [loadNews]);
+
+    useEffect(() => {
+        const refreshNewsList = () => {
+            void loadNews(false);
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                refreshNewsList();
+            }
+        };
+
+        window.addEventListener('focus', refreshNewsList);
+        window.addEventListener('pageshow', refreshNewsList);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+
+        return () => {
+            window.removeEventListener('focus', refreshNewsList);
+            window.removeEventListener('pageshow', refreshNewsList);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+        };
+    }, [loadNews]);
 
     const filteredNews = useMemo(() => {
         let result = news;
@@ -78,9 +106,7 @@ export default function NewsManager() {
     const handleOpenEditor = useCallback(
         (article?: NewsArticle) => {
             if (article?.slug) {
-                router.push(
-                    `/${locale}/admin/news/create?edit=${encodeURIComponent(article.slug)}`
-                );
+                router.push(`/${locale}/admin/news/${article.slug}/edit`);
                 return;
             }
             router.push(`/${locale}/admin/news/create`);
@@ -116,7 +142,7 @@ export default function NewsManager() {
 
         try {
             await adminApi.deleteNews(id);
-            await loadNews();
+            await loadNews(false);
             setSaveStatus({ type: 'success', message: 'Artykuł usunięty' });
             setTimeout(() => setSaveStatus(null), 4000);
         } catch {
