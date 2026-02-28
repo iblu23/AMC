@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { sanitizeHtml } from '../utils/sanitize';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import NewsContentRenderer from './NewsContentRenderer';
 import type { NewsArticlePublic } from '../hooks/useNews';
 
 interface NewsModalProps {
@@ -247,11 +248,9 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                         transition={{ delay: 0.28, duration: 0.5 }}
                                         className="pt-8 border-t border-primary/8 mt-8"
                                     >
-                                        <div
+                                        <NewsContentRenderer
+                                            html={sanitizedContent}
                                             className="text-[var(--dark-plum,#2d202c)]/85 news-content-rich"
-                                            dangerouslySetInnerHTML={{
-                                                __html: sanitizedContent,
-                                            }}
                                         />
                                     </motion.div>
                                 </div>

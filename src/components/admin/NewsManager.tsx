@@ -106,7 +106,9 @@ export default function NewsManager() {
     const handleOpenEditor = useCallback(
         (article?: NewsArticle) => {
             if (article?.slug) {
-                router.push(`/${locale}/admin/news/${article.slug}/edit`);
+                router.push(
+                    `/${locale}/admin/news/create?edit=${encodeURIComponent(article.slug)}`
+                );
                 return;
             }
             router.push(`/${locale}/admin/news/create`);
