@@ -22,6 +22,16 @@ function wordCount(value: string): number {
     return plain.split(/\s+/).filter(Boolean).length;
 }
 
+function toBool(value: unknown): boolean {
+    if (typeof value === 'boolean') return value;
+    if (typeof value === 'number') return value !== 0;
+    if (typeof value === 'string') {
+        const normalized = value.trim().toLowerCase();
+        if (normalized === 'true' || normalized === '1' || normalized === 'yes') return true;
+    }
+    return false;
+}
+
 const authorIdSchema = z.preprocess((value) => {
     if (value === undefined) return undefined;
     if (value === null) return null;
@@ -73,16 +83,21 @@ export const newsListQuerySchema = z.object({
 export const newsCreateSchema = z
     .object({
         title: z.string().trim().min(1),
+        slug: z.string().trim().min(1).optional(),
         excerpt: z.string().trim().optional().nullable(),
         content: z.string().trim().min(1),
         author_id: authorIdSchema,
         is_published: boolLike,
-        image_url: z.string().trim().min(1),
-        image_alt: z.string().trim().min(1),
+        image_url: z.string().trim().min(1).optional().nullable(),
+        image_alt: z.string().trim().min(1).optional().nullable(),
         seo: seoMetadataSchema,
         headings: z.array(headingItemSchema).optional().nullable(),
     })
     .superRefine((data, ctx) => {
+        if (!toBool(data.is_published)) {
+            return;
+        }
+
         const seo = data.seo;
         if (!seo) {
             ctx.addIssue({
@@ -91,6 +106,22 @@ export const newsCreateSchema = z
                 message: 'SEO metadata is required',
             });
             return;
+        }
+
+        if (!data.image_url) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['image_url'],
+                message: 'Featured image is required',
+            });
+        }
+
+        if (!data.image_alt) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ['image_alt'],
+                message: 'Featured image alt text is required',
+            });
         }
 
         const keyword = seo.focusKeyword.trim().toLowerCase();
@@ -146,12 +177,11 @@ export const newsCreateSchema = z
             });
         }
 
-        const slugToken = toSlugToken(data.title);
-        if (!slugToken.includes(keywordSlugToken)) {
+        if (data.slug && !data.slug.toLowerCase().includes(keywordSlugToken)) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                path: ['title'],
-                message: 'Title should include focus keyword to support SEO slug generation',
+                path: ['slug'],
+                message: 'Slug should include focus keyword',
             });
         }
 

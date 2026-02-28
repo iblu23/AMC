@@ -36,7 +36,7 @@ import {
 import SerpPreview from '@/components/admin/news-editor/SerpPreview';
 import SocialPreview from '@/components/admin/news-editor/SocialPreview';
 import SeoScorePanel from '@/components/admin/news-editor/SeoScorePanel';
-import RichTextEditor from '@/components/admin/news-editor/RichTextEditor';
+import { BlockEditor } from '@/components/admin/news-editor/block-editor';
 import HeadingPlanner from '@/components/admin/news-editor/HeadingPlanner';
 import ImageOptimizer from '@/components/admin/news-editor/ImageOptimizer';
 import NewsTranslationPanel, {
@@ -120,6 +120,7 @@ async function saveArticle(
 
     const body = {
         title: payload.title,
+        slug: payload.slug,
         excerpt: payload.excerpt || null,
         content: payload.content,
         image_url: payload.image_url || null,
@@ -1079,7 +1080,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                             name="content"
                             control={control}
                             render={({ field }) => (
-                                <RichTextEditor
+                                <BlockEditor
                                     value={field.value}
                                     onChange={field.onChange}
                                     focusKeyword={focusKeyword}

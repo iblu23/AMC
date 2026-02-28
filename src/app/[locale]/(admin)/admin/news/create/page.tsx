@@ -991,6 +991,12 @@ export default function NewsCreatePage() {
     );
 
     const canSubmit = missingRequirements.length === 0;
+    const hasDraftEssentials = useMemo(() => {
+        const hasTitle = Boolean(content.title.trim());
+        const hasSlug = Boolean(content.slug.trim());
+        const hasContent = blockWordCount > 0;
+        return hasTitle && hasSlug && hasContent;
+    }, [blockWordCount, content.slug, content.title]);
 
     useEffect(() => {
         if (!isEditMode) {
@@ -1408,7 +1414,12 @@ export default function NewsCreatePage() {
             return;
         }
 
-        if (!canSubmit) {
+        if (!hasDraftEssentials) {
+            setChecklistError('Draft requires title, slug and article content.');
+            return;
+        }
+
+        if (publish && !canSubmit) {
             setChecklistError(
                 `Complete SEO checklist before saving (${missingRequirements.length} remaining).`
             );
@@ -1422,6 +1433,7 @@ export default function NewsCreatePage() {
             const htmlContent = blocksToHtml(content.blocks);
             const payload = {
                 title: content.title,
+                slug: content.slug,
                 excerpt: content.excerpt || buildExcerptFallback(content.blocks),
                 content: htmlContent,
                 image_url: content.imageUrl || featuredImage.imageUrl,
@@ -1457,9 +1469,11 @@ export default function NewsCreatePage() {
                 setLastSaved(new Date());
                 router.back();
             } else {
+                setChecklistError(result.error || 'Failed to save article');
                 console.error('Błąd publikacji:', result.error);
             }
         } catch (error) {
+            setChecklistError('Failed to save article');
             console.error('Błąd publikacji:', error);
         } finally {
             setIsSaving(false);
@@ -2046,11 +2060,11 @@ export default function NewsCreatePage() {
                         </div>
                         <button
                             onClick={() => handleSaveArticle(false)}
-                            disabled={isSaving || !canSubmit}
+                            disabled={isSaving || isLoadingExisting || !hasDraftEssentials}
                             className="w-full py-2.5 bg-[#1D5394] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50"
                             title={
-                                !canSubmit
-                                    ? `Uzupełnij checklistę SEO (${missingRequirements.length})`
+                                !hasDraftEssentials
+                                    ? 'Dodaj tytuł, slug i treść, aby zapisać szkic'
                                     : undefined
                             }
                         >
@@ -2113,8 +2127,7 @@ export default function NewsCreatePage() {
                                             </ul>
                                             {!canSubmit && (
                                                 <p className="mt-2 text-xs font-medium text-amber-700">
-                                                    Complete all checklist items to enable Save and
-                                                    Publish.
+                                                    Complete all checklist items to enable Publish.
                                                 </p>
                                             )}
                                             {checklistError && (

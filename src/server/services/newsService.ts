@@ -141,6 +141,7 @@ export async function getNewsBySlugInService(slug: string, lang?: string) {
 
 export async function createNewsInService(input: {
     title: string;
+    slug?: string;
     excerpt?: string | null;
     content: string;
     author_id?: number | null;
@@ -150,7 +151,8 @@ export async function createNewsInService(input: {
     seo?: Record<string, unknown> | null;
     headings?: Array<{ id: string; level: number; text: string }> | null;
 }) {
-    const baseSlug = generateSlug(input.title);
+    const preferredSlug = typeof input.slug === 'string' ? input.slug.trim() : '';
+    const baseSlug = generateSlug(preferredSlug || input.title);
     let slug = baseSlug;
     const existingSlug = await findNewsBySlug(slug);
     if (existingSlug) {
