@@ -20,8 +20,6 @@ import {
     Sparkles,
     FileText,
     Clock,
-    CheckCircle,
-    AlertCircle,
     Smartphone,
     Monitor,
     X,
@@ -53,6 +51,19 @@ import { CSS } from '@dnd-kit/utilities';
 import { adminApi } from '@/services/adminApi';
 import { resolveFeaturedImageFromBlocks } from './imageFallback';
 import dynamic from 'next/dynamic';
+import SerpPreview from '@/components/admin/news-editor/SerpPreview';
+import SocialPreview from '@/components/admin/news-editor/SocialPreview';
+import SeoScorePanel from '@/components/admin/news-editor/SeoScorePanel';
+import {
+    calculateSeoScore as calculateRichSeoScore,
+    calculateKeywordDensity,
+    countWords,
+    calculateFleschKincaid,
+    suggestKeywordVariations,
+    getReadabilityLabel,
+    getReadabilityColor,
+} from '@/domains/news/seo-utils';
+import { DEFAULT_SEO, type NewsSeoMetadata } from '@/domains/news/types';
 
 const NewsArticleEditor = dynamic(
     () => import('@/components/admin/news-editor/NewsArticleEditor'),
@@ -802,6 +813,8 @@ export default function NewsCreatePage() {
     const [savedArticleSlug, setSavedArticleSlug] = useState<string | null>(null);
     const [isLoadingExisting, setIsLoadingExisting] = useState(isEditMode);
     const [existingLoadError, setExistingLoadError] = useState<string | null>(null);
+    const [seoData, setSeoData] = useState<NewsSeoMetadata>({ ...DEFAULT_SEO });
+    const [sidebarTab, setSidebarTab] = useState<'meta' | 'seo' | 'social'>('meta');
     const contentRef = useRef(content);
     const isSavingRef = useRef(false);
 
@@ -841,21 +854,26 @@ export default function NewsCreatePage() {
 
     const blocksToHtmlRef = useRef<(blocks: Block[]) => string>(() => '');
 
-    const calculateSeoScore = () => {
-        let score = 0;
-        if (content.title.length > 30 && content.title.length < 70) score += 30;
-        if (content.excerpt.length > 50) score += 20;
-        if (content.blocks.length > 3) score += 20;
-        const hasImages = content.blocks.some((b) => b.type === 'image' && b.content.url);
-        if (hasImages) score += 20;
-        const allImagesHaveAlt = content.blocks
-            .filter((b) => b.type === 'image')
-            .every((b) => b.content.alt && b.content.alt.length > 0);
-        if (hasImages && allImagesHaveAlt) score += 10;
-        return Math.min(score, 100);
-    };
-
-    const seoScore = calculateSeoScore();
+    // Rich SEO metrics derived from block content for the SEO panel
+    const blockTextForSeo = content.blocks
+        .filter((b) => b.type === 'text' && b.content.text.trim())
+        .map((b) => `<p>${b.content.text}</p>`)
+        .join('\n');
+    const blockWordCount = countWords(blockTextForSeo);
+    const blockReadability = calculateFleschKincaid(blockTextForSeo);
+    const blockKeywordDensity = calculateKeywordDensity(blockTextForSeo, seoData.focusKeyword);
+    const blockKeywordVariations = suggestKeywordVariations(seoData.focusKeyword);
+    const richSeoScore = calculateRichSeoScore({
+        title: content.title,
+        slug: content.slug,
+        excerpt: content.excerpt,
+        content: blockTextForSeo,
+        imageUrl: content.imageUrl ?? '',
+        imageAlt: '',
+        isPublished: content.isPublished,
+        seo: seoData,
+        headings: [],
+    });
 
     useEffect(() => {
         if (!isEditMode) {
@@ -887,9 +905,16 @@ export default function NewsCreatePage() {
                     author_id?: number;
                     is_published?: boolean | number;
                     published_at?: string;
+                    seo?: Partial<NewsSeoMetadata>;
+                    seo_metadata?: Partial<NewsSeoMetadata>;
                 };
 
                 if (cancelled) return;
+
+                const loadedSeo = article.seo ?? article.seo_metadata;
+                if (loadedSeo) {
+                    setSeoData({ ...DEFAULT_SEO, ...loadedSeo });
+                }
 
                 setContent((prev) => ({
                     ...prev,
@@ -1131,6 +1156,29 @@ export default function NewsCreatePage() {
         }
     }, [content.title]);
 
+    // Auto-fill SEO title from article title when empty
+    useEffect(() => {
+        if (content.title && !seoData.seoTitle) {
+            setSeoData((prev) => ({ ...prev, seoTitle: content.title.slice(0, 60) }));
+        }
+    }, [content.title, seoData.seoTitle]);
+
+    // Auto-fill OG fields from SEO fields when empty
+    useEffect(() => {
+        const kw = seoData.focusKeyword.trim();
+        if (!kw) return;
+        setSeoData((prev) => ({
+            ...prev,
+            ogTitle: prev.ogTitle || prev.seoTitle || content.title.slice(0, 95),
+            ogDescription:
+                prev.ogDescription || prev.metaDescription || content.excerpt.slice(0, 200),
+            twitterTitle: prev.twitterTitle || prev.seoTitle || content.title.slice(0, 70),
+            twitterDescription:
+                prev.twitterDescription || prev.metaDescription || content.excerpt.slice(0, 200),
+        }));
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [seoData.focusKeyword]);
+
     useEffect(() => {
         if (!isAiPanelOpen) return;
         aiMessagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -1253,6 +1301,7 @@ export default function NewsCreatePage() {
                 image_alt: featuredImage.imageAlt,
                 author_id: content.authorId ?? null,
                 is_published: publish,
+                seo: seoData,
             };
 
             let response: Response;
@@ -1492,17 +1541,32 @@ export default function NewsCreatePage() {
                 </div>
             ) : (
                 <div className="flex-1 flex overflow-hidden relative">
-                    {/* Left Sidebar - Meta & Tools */}
-                    <aside className="w-80 bg-white border-r border-[#E2E6EA] flex flex-col overflow-y-auto hidden lg:flex">
-                        <div className="p-6 space-y-8">
-                            {/* General Meta */}
-                            <section>
-                                <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-4">
-                                    Główne informacje
-                                </label>
-                                <div className="space-y-4">
+                    {/* Left Sidebar - Meta / SEO / Social (3-tab) */}
+                    <aside className="w-80 bg-white border-r border-[#E2E6EA] flex flex-col overflow-hidden hidden lg:flex">
+                        {/* Tab navigation */}
+                        <div className="flex border-b border-[#E2E6EA] bg-[#F7F9FB] flex-shrink-0">
+                            {(['meta', 'seo', 'social'] as const).map((tab) => (
+                                <button
+                                    key={tab}
+                                    onClick={() => setSidebarTab(tab)}
+                                    className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors ${
+                                        sidebarTab === tab
+                                            ? 'text-[#1D5394] border-b-2 border-[#1D5394] bg-white'
+                                            : 'text-[#8FA0B4] hover:text-[#5A6A7E]'
+                                    }`}
+                                >
+                                    {tab === 'meta' ? 'Meta' : tab === 'seo' ? 'SEO' : 'Social'}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Tab content */}
+                        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+                            {/* ── META TAB ── */}
+                            {sidebarTab === 'meta' && (
+                                <>
                                     <div>
-                                        <label className="block text-xs font-semibold text-[#5A6A7E] mb-1.5">
+                                        <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
                                             Tytuł artykułu
                                         </label>
                                         <input
@@ -1512,7 +1576,7 @@ export default function NewsCreatePage() {
                                                 setContent({ ...content, title: e.target.value })
                                             }
                                             placeholder="Wpisz tytuł..."
-                                            className="w-full px-4 py-2.5 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
                                         />
                                         <button
                                             onClick={() => {
@@ -1531,10 +1595,10 @@ export default function NewsCreatePage() {
                                         </button>
                                     </div>
                                     <div>
-                                        <label className="block text-xs font-semibold text-[#5A6A7E] mb-1.5">
+                                        <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
                                             Slug (URL)
                                         </label>
-                                        <div className="flex items-center bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl px-4 py-2.5">
+                                        <div className="flex items-center bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl px-3 py-2">
                                             <span className="text-xs text-[#8FA0B4] mr-1">
                                                 /news/
                                             </span>
@@ -1549,103 +1613,354 @@ export default function NewsCreatePage() {
                                             />
                                         </div>
                                     </div>
-                                </div>
-                            </section>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
+                                            Excerpt
+                                        </label>
+                                        <textarea
+                                            value={content.excerpt}
+                                            onChange={(e) =>
+                                                setContent({ ...content, excerpt: e.target.value })
+                                            }
+                                            placeholder="Krótki opis artykułu..."
+                                            rows={3}
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm resize-none focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
+                                            Dystrybucja
+                                        </label>
+                                        <div className="space-y-2">
+                                            <div className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-xl border border-[#E2E6EA]">
+                                                <div className="flex items-center gap-2">
+                                                    <Twitter size={16} className="text-[#1DA1F2]" />
+                                                    <span className="text-xs font-semibold text-[#5A6A7E]">
+                                                        Twitter
+                                                    </span>
+                                                </div>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={content.platforms.twitter}
+                                                    onChange={(e) =>
+                                                        setContent({
+                                                            ...content,
+                                                            platforms: {
+                                                                ...content.platforms,
+                                                                twitter: e.target.checked,
+                                                            },
+                                                        })
+                                                    }
+                                                    className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
+                                                />
+                                            </div>
+                                            <div className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-xl border border-[#E2E6EA]">
+                                                <div className="flex items-center gap-2">
+                                                    <Facebook
+                                                        size={16}
+                                                        className="text-[#1877F2]"
+                                                    />
+                                                    <span className="text-xs font-semibold text-[#5A6A7E]">
+                                                        Facebook
+                                                    </span>
+                                                </div>
+                                                <input
+                                                    type="checkbox"
+                                                    checked={content.platforms.facebook}
+                                                    onChange={(e) =>
+                                                        setContent({
+                                                            ...content,
+                                                            platforms: {
+                                                                ...content.platforms,
+                                                                facebook: e.target.checked,
+                                                            },
+                                                        })
+                                                    }
+                                                    className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
 
-                            {/* SEO Meter */}
-                            <section className="bg-[#F7F9FB] p-4 rounded-2xl border border-[#E2E6EA]">
-                                <div className="flex justify-between items-center mb-3">
-                                    <label className="text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
-                                        SEO Score
-                                    </label>
-                                    <span className="text-lg font-bold text-[#1D5394]">
-                                        {seoScore}
-                                    </span>
-                                </div>
-                                <div className="w-full bg-[#E2E6EA] h-1.5 rounded-full overflow-hidden mb-4">
-                                    <div
-                                        className={`h-full transition-all duration-500 rounded-full ${seoScore > 70 ? 'bg-[#0F7A52]' : seoScore > 40 ? 'bg-[#D4A017]' : 'bg-red-500'}`}
-                                        style={{ width: `${seoScore}%` }}
+                            {/* ── SEO TAB ── */}
+                            {sidebarTab === 'seo' && (
+                                <>
+                                    <SeoScorePanel score={richSeoScore} />
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
+                                            Focus Keyword
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={seoData.focusKeyword}
+                                            onChange={(e) =>
+                                                setSeoData({
+                                                    ...seoData,
+                                                    focusKeyword: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Słowo kluczowe..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        />
+                                        {seoData.focusKeyword && (
+                                            <div className="mt-2 space-y-1.5">
+                                                <p className="text-[10px] text-[#8FA0B4]">
+                                                    Gęstość:{' '}
+                                                    <span
+                                                        className={
+                                                            blockKeywordDensity > 2
+                                                                ? 'text-red-500 font-bold'
+                                                                : blockKeywordDensity > 0
+                                                                  ? 'text-[#0F7A52] font-bold'
+                                                                  : 'text-[#8FA0B4]'
+                                                        }
+                                                    >
+                                                        {blockKeywordDensity}%
+                                                    </span>
+                                                    {blockKeywordDensity > 2 && (
+                                                        <span className="text-red-500">
+                                                            {' '}
+                                                            · nadmiar
+                                                        </span>
+                                                    )}
+                                                </p>
+                                                {blockKeywordVariations.length > 0 && (
+                                                    <div className="flex flex-wrap gap-1">
+                                                        {blockKeywordVariations
+                                                            .slice(0, 4)
+                                                            .map((v) => (
+                                                                <span
+                                                                    key={v}
+                                                                    className="text-[10px] px-1.5 py-0.5 bg-[#F0F4F8] text-[#5A6A7E] rounded-full"
+                                                                >
+                                                                    {v}
+                                                                </span>
+                                                            ))}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                            <span>SEO Title</span>
+                                            <span
+                                                className={`tabular-nums text-[10px] ${(seoData.seoTitle?.length ?? 0) > 60 ? 'text-red-500' : 'text-[#8FA0B4]'}`}
+                                            >
+                                                {seoData.seoTitle?.length ?? 0}/60
+                                            </span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={seoData.seoTitle}
+                                            maxLength={60}
+                                            onChange={(e) =>
+                                                setSeoData({ ...seoData, seoTitle: e.target.value })
+                                            }
+                                            placeholder="Tytuł SEO (60 znaków)..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                            <span>Meta Description</span>
+                                            <span
+                                                className={`tabular-nums text-[10px] ${(seoData.metaDescription?.length ?? 0) > 160 ? 'text-red-500' : 'text-[#8FA0B4]'}`}
+                                            >
+                                                {seoData.metaDescription?.length ?? 0}/160
+                                            </span>
+                                        </label>
+                                        <textarea
+                                            value={seoData.metaDescription}
+                                            maxLength={160}
+                                            rows={3}
+                                            onChange={(e) =>
+                                                setSeoData({
+                                                    ...seoData,
+                                                    metaDescription: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Meta description (160 znaków)..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm resize-none focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
+                                            Schema Type
+                                        </label>
+                                        <select
+                                            value={seoData.schemaType}
+                                            onChange={(e) =>
+                                                setSeoData({
+                                                    ...seoData,
+                                                    schemaType: e.target.value as
+                                                        | 'NewsArticle'
+                                                        | 'Article',
+                                                })
+                                            }
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        >
+                                            <option value="NewsArticle">NewsArticle</option>
+                                            <option value="Article">Article</option>
+                                        </select>
+                                    </div>
+                                    <SerpPreview
+                                        title={seoData.seoTitle || content.title}
+                                        slug={content.slug}
+                                        description={seoData.metaDescription || content.excerpt}
                                     />
-                                </div>
-                                <ul className="space-y-2">
-                                    <li
-                                        className={`flex items-center gap-2 text-xs ${content.title.length > 30 ? 'text-[#0F7A52]' : 'text-[#8FA0B4]'}`}
-                                    >
-                                        <CheckCircle size={14} /> Tytuł ma optymalną długość
-                                    </li>
-                                    {content.blocks.some(
-                                        (b) => b.type === 'image' && !b.content.alt
-                                    ) && (
-                                        <li className="flex items-center gap-2 text-xs text-[#D4A017]">
-                                            <AlertCircle size={14} /> Brak alt textów w obrazach
-                                        </li>
-                                    )}
-                                </ul>
-                            </section>
+                                </>
+                            )}
 
-                            {/* Platform Toggles */}
-                            <section>
-                                <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-4">
-                                    Dystrybucja
-                                </label>
-                                <div className="space-y-3">
-                                    <div className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-xl border border-[#E2E6EA]">
-                                        <div className="flex items-center gap-3">
-                                            <Twitter size={18} className="text-[#1DA1F2]" />
-                                            <span className="text-xs font-semibold text-[#5A6A7E]">
-                                                Twitter
+                            {/* ── SOCIAL TAB ── */}
+                            {sidebarTab === 'social' && (
+                                <>
+                                    <div>
+                                        <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                            <span>OG Title</span>
+                                            <span
+                                                className={`tabular-nums text-[10px] ${(seoData.ogTitle?.length ?? 0) > 95 ? 'text-red-500' : 'text-[#8FA0B4]'}`}
+                                            >
+                                                {seoData.ogTitle?.length ?? 0}/95
                                             </span>
-                                        </div>
+                                        </label>
                                         <input
-                                            type="checkbox"
-                                            className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
+                                            type="text"
+                                            value={seoData.ogTitle}
+                                            maxLength={95}
+                                            onChange={(e) =>
+                                                setSeoData({ ...seoData, ogTitle: e.target.value })
+                                            }
+                                            placeholder="Open Graph title..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
                                         />
                                     </div>
-                                    <div className="flex items-center justify-between p-3 bg-[#F7F9FB] rounded-xl border border-[#E2E6EA]">
-                                        <div className="flex items-center gap-3">
-                                            <Facebook size={18} className="text-[#1877F2]" />
-                                            <span className="text-xs font-semibold text-[#5A6A7E]">
-                                                Facebook
+                                    <div>
+                                        <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                            <span>OG Description</span>
+                                            <span
+                                                className={`tabular-nums text-[10px] ${(seoData.ogDescription?.length ?? 0) > 200 ? 'text-red-500' : 'text-[#8FA0B4]'}`}
+                                            >
+                                                {seoData.ogDescription?.length ?? 0}/200
                                             </span>
-                                        </div>
-                                        <input
-                                            type="checkbox"
-                                            className="w-4 h-4 text-[#1D5394] rounded focus:ring-[#1D5394]"
+                                        </label>
+                                        <textarea
+                                            value={seoData.ogDescription}
+                                            maxLength={200}
+                                            rows={2}
+                                            onChange={(e) =>
+                                                setSeoData({
+                                                    ...seoData,
+                                                    ogDescription: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Open Graph description..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm resize-none focus:ring-2 focus:ring-[#1D5394] transition-all"
                                         />
                                     </div>
-                                </div>
-                            </section>
+                                    <div>
+                                        <label className="block text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest mb-2">
+                                            OG Image URL
+                                        </label>
+                                        <input
+                                            type="url"
+                                            value={seoData.ogImageUrl}
+                                            onChange={(e) =>
+                                                setSeoData({
+                                                    ...seoData,
+                                                    ogImageUrl: e.target.value,
+                                                })
+                                            }
+                                            placeholder="https://..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                            <span>Twitter Title</span>
+                                            <span
+                                                className={`tabular-nums text-[10px] ${(seoData.twitterTitle?.length ?? 0) > 70 ? 'text-red-500' : 'text-[#8FA0B4]'}`}
+                                            >
+                                                {seoData.twitterTitle?.length ?? 0}/70
+                                            </span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={seoData.twitterTitle}
+                                            maxLength={70}
+                                            onChange={(e) =>
+                                                setSeoData({
+                                                    ...seoData,
+                                                    twitterTitle: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Twitter card title..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="mb-1 flex items-center justify-between text-[10px] font-bold text-[#8FA0B4] uppercase tracking-widest">
+                                            <span>Twitter Description</span>
+                                            <span className="tabular-nums text-[10px] text-[#8FA0B4]">
+                                                {seoData.twitterDescription?.length ?? 0}/200
+                                            </span>
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={seoData.twitterDescription}
+                                            maxLength={200}
+                                            onChange={(e) =>
+                                                setSeoData({
+                                                    ...seoData,
+                                                    twitterDescription: e.target.value,
+                                                })
+                                            }
+                                            placeholder="Twitter card description..."
+                                            className="w-full px-3 py-2 bg-[#F7F9FB] border border-[#E2E6EA] rounded-xl text-sm focus:ring-2 focus:ring-[#1D5394] transition-all"
+                                        />
+                                    </div>
+                                    <SocialPreview
+                                        ogTitle={seoData.ogTitle || content.title}
+                                        ogDescription={seoData.ogDescription || content.excerpt}
+                                        ogImageUrl={seoData.ogImageUrl || content.imageUrl || ''}
+                                        twitterTitle={
+                                            seoData.twitterTitle || seoData.ogTitle || content.title
+                                        }
+                                        twitterDescription={
+                                            seoData.twitterDescription ||
+                                            seoData.ogDescription ||
+                                            content.excerpt
+                                        }
+                                    />
+                                </>
+                            )}
                         </div>
 
-                        <div className="mt-auto p-6 border-t border-[#E2E6EA] bg-[#F7F9FB]">
-                            <div className="flex items-center justify-between text-xs text-[#8FA0B4] mb-4">
-                                <div className="flex items-center gap-1.5">
-                                    <Clock size={14} />
-                                    {Math.ceil(
-                                        content.blocks.reduce(
-                                            (acc, b) =>
-                                                acc +
-                                                (b.type === 'text' ? b.content.text.length : 0),
-                                            0
-                                        ) / 1000
-                                    ) || 1}{' '}
-                                    min
+                        {/* Footer — stats + save draft */}
+                        <div className="flex-shrink-0 p-4 border-t border-[#E2E6EA] bg-[#F7F9FB]">
+                            <div className="flex items-center justify-between text-[10px] text-[#8FA0B4] mb-3">
+                                <div className="flex items-center gap-1">
+                                    <Clock size={12} />
+                                    {Math.ceil(blockWordCount / 200) || 1} min
                                 </div>
-                                <div className="flex items-center gap-1.5">
-                                    <FileText size={14} />
-                                    {content.blocks.reduce(
-                                        (acc, b) =>
-                                            acc + (b.type === 'text' ? b.content.text.length : 0),
-                                        0
-                                    )}{' '}
-                                    znaków
+                                <div className="flex items-center gap-1">
+                                    <FileText size={12} />
+                                    {blockWordCount} słów
                                 </div>
+                                {blockReadability > 0 && (
+                                    <span
+                                        className={`font-bold ${getReadabilityColor(blockReadability)}`}
+                                    >
+                                        {getReadabilityLabel(blockReadability)}
+                                    </span>
+                                )}
                             </div>
                             <button
                                 onClick={() => handleSaveArticle(false)}
                                 disabled={isSaving}
-                                className="w-full py-3 bg-[#1D5394] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50"
+                                className="w-full py-2.5 bg-[#1D5394] text-white rounded-xl font-bold text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50"
                             >
                                 Zapisz jako szkic
                             </button>
