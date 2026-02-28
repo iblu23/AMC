@@ -380,6 +380,26 @@ export interface WebAnalyticsData {
             completeness: number;
         }>;
     };
+    organicTraffic: Array<{
+        date: string;
+        sessions: number;
+        visitors: number;
+        conversions: number;
+    }>;
+    bounceRateTrend: Array<{
+        date: string;
+        bounceRate: number;
+        totalSessions: number;
+    }>;
+    sessionDurationTrend: Array<{
+        date: string;
+        avgDurationSeconds: number;
+        medianDurationSeconds: number;
+    }>;
+    geographicGrowth: Array<{
+        date: string;
+        countries: Array<{ country: string; visitors: number }>;
+    }>;
 }
 
 export interface Booking {

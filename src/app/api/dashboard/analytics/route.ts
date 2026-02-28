@@ -57,6 +57,31 @@ type AdvancedBreakdownRow = {
     conversions: string | number | null;
 };
 
+type OrganicTrendRow = {
+    period: string;
+    sessions: string | number | null;
+    visitors: string | number | null;
+    conversions: string | number | null;
+};
+
+type BounceRateTrendRow = {
+    period: string;
+    bounce_rate: string | number | null;
+    total_sessions: string | number | null;
+};
+
+type SessionDurationTrendRow = {
+    period: string;
+    avg_duration_seconds: string | number | null;
+    median_duration_seconds: string | number | null;
+};
+
+type GeoGrowthRow = {
+    period: string;
+    country: string | null;
+    visitors: string | number | null;
+};
+
 type VisitorFirstSeenRow = {
     visitor_id: string;
     first_date: string;
@@ -313,6 +338,10 @@ function buildEmptyAnalyticsPayload(startDate: string, endDate: string) {
             completenessScore: 0,
             fields: [],
         },
+        organicTraffic: [],
+        bounceRateTrend: [],
+        sessionDurationTrend: [],
+        geographicGrowth: [],
     };
 }
 
@@ -875,6 +904,121 @@ export async function GET(request: NextRequest) {
             fields: qualityFields,
         };
 
+        const [
+            { rows: organicTrendRows },
+            { rows: bounceRateTrendRows },
+            { rows: sessionDurationTrendRows },
+            { rows: geoGrowthRows },
+        ] = await Promise.all([
+            query<OrganicTrendRow>(
+                `SELECT
+                    event_date AS period,
+                    COUNT(DISTINCT session_id) AS sessions,
+                    COUNT(DISTINCT visitor_id) AS visitors,
+                    COUNT(DISTINCT CASE WHEN is_conversion = 1 THEN session_id END) AS conversions
+                FROM site_visit_events
+                WHERE event_date BETWEEN $1 AND $2
+                  AND COALESCE(event_type, 'page_view') = 'page_view'
+                  AND traffic_source = 'organic'
+                GROUP BY event_date
+                ORDER BY event_date ASC`,
+                [fromDate, toDate]
+            ),
+            query<BounceRateTrendRow>(
+                `WITH daily_sessions AS (
+                    SELECT
+                        event_date,
+                        session_id,
+                        COUNT(*) AS event_count
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                    GROUP BY event_date, session_id
+                )
+                SELECT
+                    event_date AS period,
+                    AVG(CASE WHEN event_count <= 1 THEN 100.0 ELSE 0 END) AS bounce_rate,
+                    COUNT(*) AS total_sessions
+                FROM daily_sessions
+                GROUP BY event_date
+                ORDER BY event_date ASC`,
+                [fromDate, toDate]
+            ),
+            query<SessionDurationTrendRow>(
+                `WITH daily_sessions AS (
+                    SELECT
+                        event_date,
+                        session_id,
+                        EXTRACT(EPOCH FROM (MAX(event_at) - MIN(event_at))) AS duration_seconds
+                    FROM site_visit_events
+                    WHERE event_date BETWEEN $1 AND $2
+                      AND COALESCE(event_type, 'page_view') = 'page_view'
+                    GROUP BY event_date, session_id
+                    HAVING COUNT(*) > 1
+                )
+                SELECT
+                    event_date AS period,
+                    AVG(duration_seconds) AS avg_duration_seconds,
+                    PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY duration_seconds) AS median_duration_seconds
+                FROM daily_sessions
+                GROUP BY event_date
+                ORDER BY event_date ASC`,
+                [fromDate, toDate]
+            ),
+            query<GeoGrowthRow>(
+                `SELECT
+                    event_date AS period,
+                    country,
+                    COUNT(DISTINCT visitor_id) AS visitors
+                FROM site_visit_events
+                WHERE event_date BETWEEN $1 AND $2
+                  AND COALESCE(event_type, 'page_view') = 'page_view'
+                  AND country IS NOT NULL
+                  AND country <> ''
+                GROUP BY event_date, country
+                ORDER BY event_date ASC, visitors DESC`,
+                [fromDate, toDate]
+            ),
+        ]);
+
+        const organicTraffic = organicTrendRows.map((row) => ({
+            date: row.period,
+            sessions: parseNumber(row.sessions),
+            visitors: parseNumber(row.visitors),
+            conversions: parseNumber(row.conversions),
+        }));
+
+        const bounceRateTrend = bounceRateTrendRows.map((row) => ({
+            date: row.period,
+            bounceRate: Number(parseNumber(row.bounce_rate).toFixed(1)),
+            totalSessions: parseNumber(row.total_sessions),
+        }));
+
+        const sessionDurationTrend = sessionDurationTrendRows.map((row) => ({
+            date: row.period,
+            avgDurationSeconds: Math.round(parseNumber(row.avg_duration_seconds)),
+            medianDurationSeconds: Math.round(parseNumber(row.median_duration_seconds)),
+        }));
+
+        const geoGrowthMap = new Map<string, Map<string, number>>();
+        for (const row of geoGrowthRows) {
+            const country = normalizeLabel(row.country);
+            const date = row.period;
+            if (!geoGrowthMap.has(date)) geoGrowthMap.set(date, new Map());
+            const dayMap = geoGrowthMap.get(date)!;
+            dayMap.set(country, (dayMap.get(country) ?? 0) + parseNumber(row.visitors));
+        }
+
+        const geographicGrowth = Array.from(geoGrowthMap.entries())
+            .sort((a, b) => a[0].localeCompare(b[0]))
+            .map(([date, countryMap]) => ({
+                date,
+                countries: Array.from(countryMap.entries())
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 10)
+                    .map(([country, visitors]) => ({ country, visitors })),
+            }));
+
         const [{ rows: firstSeenRows }, { rows: activityRows }] = await Promise.all([
             query<VisitorFirstSeenRow>(
                 `SELECT visitor_id, MIN(event_date) AS first_date
@@ -938,6 +1082,10 @@ export async function GET(request: NextRequest) {
                     geography,
                     advanced,
                     dataQuality,
+                    organicTraffic,
+                    bounceRateTrend,
+                    sessionDurationTrend,
+                    geographicGrowth,
                 },
             },
             {

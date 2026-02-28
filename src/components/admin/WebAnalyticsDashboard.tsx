@@ -3,10 +3,16 @@ import {
     Activity,
     AlertCircle,
     Calendar,
+    Clock,
     Copy,
     Download,
+    Eye,
+    Globe,
+    LogOut,
     RefreshCw,
+    Search,
     Sparkles,
+    Timer,
     Users,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -33,22 +39,35 @@ function OverviewCard({
     value,
     description,
     icon: Icon,
+    accent = '#1D5394',
 }: {
     label: string;
     value: string;
     description?: string;
     icon: typeof Users;
+    accent?: string;
 }) {
     return (
-        <div className="bg-white border border-[#E8ECF0] rounded-xl p-4 shadow-[0_1px_4px_rgba(45,65,90,0.08)]">
+        <div className="relative overflow-hidden rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)] transition-shadow hover:shadow-[0_4px_20px_rgba(45,32,44,0.10)]">
+            <div
+                className="absolute left-0 top-0 h-full w-1 rounded-l-2xl"
+                style={{ backgroundColor: accent }}
+            />
             <div className="flex items-center justify-between">
-                <p className="text-xs uppercase tracking-widest text-[#5A6A7E] font-semibold">
+                <p className="text-[11px] uppercase tracking-[0.12em] text-[#5A6A7E] font-semibold">
                     {label}
                 </p>
-                <Icon className="w-4 h-4 text-[#1D5394]" />
+                <div
+                    className="flex h-8 w-8 items-center justify-center rounded-lg"
+                    style={{ backgroundColor: `${accent}10` }}
+                >
+                    <Icon className="w-4 h-4" style={{ color: accent }} />
+                </div>
             </div>
-            <p className="text-2xl font-bold text-[#1A2332] mt-3">{value}</p>
-            {description ? <p className="text-xs text-[#8FA0B4] mt-1">{description}</p> : null}
+            <p className="text-[28px] font-bold text-[#2D202C] mt-3 tracking-tight">{value}</p>
+            {description ? (
+                <p className="text-xs leading-relaxed text-[#8FA0B4] mt-2">{description}</p>
+            ) : null}
         </div>
     );
 }
@@ -87,10 +106,10 @@ function LineChart({
             </svg>
             <div className="mt-3 flex items-center gap-4 text-xs text-[#5A6A7E]">
                 <span className="inline-flex items-center gap-2">
-                    <span className="w-3 h-[2px] bg-[#1D5394]" /> Visitors
+                    <span className="w-3 h-[2px] rounded-full bg-[#1D5394]" /> Visitors
                 </span>
                 <span className="inline-flex items-center gap-2">
-                    <span className="w-3 h-[2px] bg-[#CEA277]" /> Page Views
+                    <span className="w-3 h-[2px] rounded-full bg-[#CEA277]" /> Pages viewed
                 </span>
             </div>
         </div>
@@ -109,16 +128,16 @@ function BarChart({
             {data.map((item) => (
                 <div key={item.source}>
                     <div className="flex items-center justify-between text-sm mb-1">
-                        <span className="text-[#1A2332] font-medium">
+                        <span className="text-[#2D202C] font-medium">
                             {formatSourceName(item.source)}
                         </span>
                         <span className="text-[#5A6A7E]">
-                            {item.sessions} sessions · {item.conversionRate}% CR
+                            {item.sessions} visits · {item.conversionRate}% converted
                         </span>
                     </div>
-                    <div className="h-2.5 bg-[#EAF1FB] rounded-full overflow-hidden">
+                    <div className="h-2 bg-[#F0E8EF]/60 rounded-full overflow-hidden">
                         <div
-                            className="h-full bg-[#1D5394] rounded-full"
+                            className="h-full bg-gradient-to-r from-[#1D5394] to-[#CEA277] rounded-full transition-all duration-500"
                             style={{
                                 width: `${Math.max(6, (item.sessions / maxSessions) * 100)}%`,
                             }}
@@ -139,8 +158,8 @@ function DonutChart({
 }) {
     if (!data.length) {
         return (
-            <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
-                <h4 className="text-sm font-semibold text-[#1A2332] mb-2">{title}</h4>
+            <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                <h4 className="text-sm font-semibold text-[#2D202C] mb-2">{title}</h4>
                 <p className="text-sm text-[#8FA0B4]">No data</p>
             </div>
         );
@@ -181,8 +200,8 @@ function DonutChart({
     });
 
     return (
-        <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
-            <h4 className="text-sm font-semibold text-[#1A2332] mb-3">{title}</h4>
+        <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+            <h4 className="text-sm font-semibold text-[#2D202C] mb-3">{title}</h4>
             <div className="flex items-center gap-4">
                 <svg viewBox="0 0 140 140" className="w-[120px] h-[120px] flex-shrink-0">
                     {slices}
@@ -195,7 +214,7 @@ function DonutChart({
                                 style={{ backgroundColor: colors[index % colors.length] }}
                             />
                             <span>{item.name}</span>
-                            <span className="text-[#1A2332] font-medium">{item.percentage}%</span>
+                            <span className="text-[#2D202C] font-medium">{item.percentage}%</span>
                         </div>
                     ))}
                 </div>
@@ -214,19 +233,21 @@ function AdvancedListCard({
     data: Array<{ name: string; sessions: number; conversions: number; conversionRate: number }>;
 }) {
     return (
-        <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
-            <h4 className="text-sm font-semibold text-[#1A2332] mb-3">{title}</h4>
-            {description ? <p className="text-xs text-[#8FA0B4] mb-3">{description}</p> : null}
+        <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+            <h4 className="text-sm font-semibold text-[#2D202C] mb-3">{title}</h4>
+            {description ? (
+                <p className="text-xs leading-relaxed text-[#8FA0B4] mb-3">{description}</p>
+            ) : null}
             <div className="space-y-2">
                 {data.length ? (
                     data.slice(0, 8).map((item) => (
                         <div
                             key={item.name}
-                            className="flex items-center justify-between text-sm bg-[#F7F9FB] rounded-lg px-3 py-2"
+                            className="flex items-center justify-between text-sm bg-[#F7F5F4] rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F0E8EF]/40"
                         >
-                            <span className="text-[#1A2332] truncate pr-3">{item.name}</span>
+                            <span className="text-[#2D202C] truncate pr-3">{item.name}</span>
                             <span className="text-[#5A6A7E] whitespace-nowrap">
-                                {item.sessions} · {item.conversionRate}%
+                                {item.sessions} visits · {item.conversionRate}%
                             </span>
                         </div>
                     ))
@@ -239,7 +260,314 @@ function AdvancedListCard({
 }
 
 function SectionNote({ text }: { text: string }) {
-    return <p className="text-xs text-[#8FA0B4] mt-1 mb-3">{text}</p>;
+    return <p className="text-[13px] leading-relaxed text-[#8FA0B4] mt-1 mb-4">{text}</p>;
+}
+
+function OrganicTrafficChart({
+    data,
+}: {
+    data: Array<{ date: string; sessions: number; visitors: number; conversions: number }>;
+}) {
+    if (!data.length) {
+        return <div className="text-sm text-[#8FA0B4]">No organic traffic data available.</div>;
+    }
+
+    const width = 760;
+    const height = 220;
+    const padding = 24;
+    const chartWidth = width - padding * 2;
+    const chartHeight = height - padding * 2;
+    const maxValue = Math.max(1, ...data.map((entry) => entry.sessions));
+    const totalSessions = data.reduce((acc, entry) => acc + entry.sessions, 0);
+    const totalConversions = data.reduce((acc, entry) => acc + entry.conversions, 0);
+    const avgCR = totalSessions > 0 ? ((totalConversions / totalSessions) * 100).toFixed(1) : '0';
+
+    const toPath = (selector: 'sessions' | 'visitors') =>
+        data
+            .map((entry, index) => {
+                const x = padding + (index / Math.max(1, data.length - 1)) * chartWidth;
+                const y = padding + chartHeight - (entry[selector] / maxValue) * chartHeight;
+                return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+            })
+            .join(' ');
+
+    const areaPath = (() => {
+        const linePath = data
+            .map((entry, index) => {
+                const x = padding + (index / Math.max(1, data.length - 1)) * chartWidth;
+                const y = padding + chartHeight - (entry.sessions / maxValue) * chartHeight;
+                return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+            })
+            .join(' ');
+        const lastX = padding + ((data.length - 1) / Math.max(1, data.length - 1)) * chartWidth;
+        return `${linePath} L ${lastX} ${padding + chartHeight} L ${padding} ${padding + chartHeight} Z`;
+    })();
+
+    return (
+        <div>
+            <div className="flex items-center gap-4 mb-3 text-sm text-[#5A6A7E]">
+                <span>
+                    Total: <span className="font-semibold text-[#2D202C]">{totalSessions}</span>{' '}
+                    visits
+                </span>
+                <span>
+                    Conversion: <span className="font-semibold text-[#2D202C]">{avgCR}%</span>
+                </span>
+            </div>
+            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[220px]">
+                <rect x="0" y="0" width={width} height={height} fill="transparent" />
+                <path d={areaPath} fill="rgba(34, 139, 34, 0.08)" />
+                <path d={toPath('sessions')} fill="none" stroke="#228B22" strokeWidth="2.5" />
+                <path
+                    d={toPath('visitors')}
+                    fill="none"
+                    stroke="#90EE90"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 3"
+                />
+            </svg>
+            <div className="mt-3 flex items-center gap-4 text-xs text-[#5A6A7E]">
+                <span className="inline-flex items-center gap-2">
+                    <span className="w-3 h-[2px] rounded-full bg-[#228B22]" /> Search visits
+                </span>
+                <span className="inline-flex items-center gap-2">
+                    <span className="w-3 h-[2px] rounded-full bg-[#90EE90]" /> Unique people
+                </span>
+            </div>
+        </div>
+    );
+}
+
+function BounceRateTrendChart({
+    data,
+}: {
+    data: Array<{ date: string; bounceRate: number; totalSessions: number }>;
+}) {
+    if (!data.length) {
+        return <div className="text-sm text-[#8FA0B4]">No bounce rate trend data available.</div>;
+    }
+
+    const width = 760;
+    const height = 220;
+    const padding = 24;
+    const chartWidth = width - padding * 2;
+    const chartHeight = height - padding * 2;
+    const maxRate = 100;
+    const avgBounce =
+        data.length > 0
+            ? (data.reduce((acc, d) => acc + d.bounceRate, 0) / data.length).toFixed(1)
+            : '0';
+
+    const toPath = data
+        .map((entry, index) => {
+            const x = padding + (index / Math.max(1, data.length - 1)) * chartWidth;
+            const y = padding + chartHeight - (entry.bounceRate / maxRate) * chartHeight;
+            return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+        })
+        .join(' ');
+
+    const targetY = padding + chartHeight - (40 / maxRate) * chartHeight;
+
+    const getBounceColor = (rate: number) => {
+        if (rate <= 40) return 'text-emerald-600';
+        if (rate <= 60) return 'text-amber-600';
+        return 'text-red-600';
+    };
+
+    return (
+        <div>
+            <div className="flex items-center gap-4 mb-3 text-sm text-[#5A6A7E]">
+                <span>
+                    Average:{' '}
+                    <span className={`font-semibold ${getBounceColor(Number(avgBounce))}`}>
+                        {avgBounce}%
+                    </span>
+                </span>
+                <span>
+                    Goal: <span className="font-semibold text-emerald-600">&lt;40%</span>
+                </span>
+            </div>
+            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[220px]">
+                <rect x="0" y="0" width={width} height={height} fill="transparent" />
+                <line
+                    x1={padding}
+                    y1={targetY}
+                    x2={width - padding}
+                    y2={targetY}
+                    stroke="#10B981"
+                    strokeWidth="1"
+                    strokeDasharray="6 4"
+                    opacity="0.5"
+                />
+                <text x={width - padding - 30} y={targetY - 6} fontSize="10" fill="#10B981">
+                    40% goal
+                </text>
+                <path d={toPath} fill="none" stroke="#EF4444" strokeWidth="2.5" />
+            </svg>
+            <div className="mt-3 flex items-center gap-4 text-xs text-[#5A6A7E]">
+                <span className="inline-flex items-center gap-2">
+                    <span className="w-3 h-[2px] rounded-full bg-[#EF4444]" /> Quick exit rate
+                </span>
+                <span className="inline-flex items-center gap-2">
+                    <span
+                        className="w-3 h-[2px] rounded-full bg-[#10B981] opacity-50"
+                        style={{ borderTop: '1px dashed' }}
+                    />{' '}
+                    Goal (40%)
+                </span>
+            </div>
+        </div>
+    );
+}
+
+function SessionDurationTrendChart({
+    data,
+}: {
+    data: Array<{ date: string; avgDurationSeconds: number; medianDurationSeconds: number }>;
+}) {
+    if (!data.length) {
+        return <div className="text-sm text-[#8FA0B4]">No session duration data available.</div>;
+    }
+
+    const width = 760;
+    const height = 220;
+    const padding = 24;
+    const chartWidth = width - padding * 2;
+    const chartHeight = height - padding * 2;
+    const maxValue = Math.max(
+        1,
+        ...data.flatMap((e) => [e.avgDurationSeconds, e.medianDurationSeconds])
+    );
+    const overallAvg =
+        data.length > 0
+            ? Math.round(data.reduce((acc, d) => acc + d.avgDurationSeconds, 0) / data.length)
+            : 0;
+
+    const toPath = (selector: 'avgDurationSeconds' | 'medianDurationSeconds') =>
+        data
+            .map((entry, index) => {
+                const x = padding + (index / Math.max(1, data.length - 1)) * chartWidth;
+                const y = padding + chartHeight - (entry[selector] / maxValue) * chartHeight;
+                return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+            })
+            .join(' ');
+
+    return (
+        <div>
+            <div className="flex items-center gap-4 mb-3 text-sm text-[#5A6A7E]">
+                <span>
+                    Average:{' '}
+                    <span className="font-semibold text-[#2D202C]">
+                        {formatDuration(overallAvg)}
+                    </span>
+                </span>
+                <span>
+                    Baseline: <span className="font-semibold text-[#1D5394]">3m 9s</span>
+                </span>
+            </div>
+            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[220px]">
+                <rect x="0" y="0" width={width} height={height} fill="transparent" />
+                <path
+                    d={toPath('avgDurationSeconds')}
+                    fill="none"
+                    stroke="#1D5394"
+                    strokeWidth="2.5"
+                />
+                <path
+                    d={toPath('medianDurationSeconds')}
+                    fill="none"
+                    stroke="#CEA277"
+                    strokeWidth="2"
+                    strokeDasharray="4 3"
+                />
+            </svg>
+            <div className="mt-3 flex items-center gap-4 text-xs text-[#5A6A7E]">
+                <span className="inline-flex items-center gap-2">
+                    <span className="w-3 h-[2px] rounded-full bg-[#1D5394]" /> Average
+                </span>
+                <span className="inline-flex items-center gap-2">
+                    <span className="w-3 h-[2px] rounded-full bg-[#CEA277]" /> Typical
+                </span>
+            </div>
+        </div>
+    );
+}
+
+function GeographicGrowthChart({
+    data,
+    topCountries,
+}: {
+    data: Array<{ date: string; countries: Array<{ country: string; visitors: number }> }>;
+    topCountries: string[];
+}) {
+    if (!data.length) {
+        return <div className="text-sm text-[#8FA0B4]">No geographic growth data available.</div>;
+    }
+
+    const colors: Record<string, string> = {
+        PL: '#DC2626',
+        US: '#2563EB',
+        DE: '#F59E0B',
+        GB: '#7C3AED',
+        UA: '#0EA5E9',
+    };
+    const defaultColors = ['#6B7280', '#9CA3AF', '#D1D5DB'];
+
+    const countriesToShow = topCountries.slice(0, 5);
+    const width = 760;
+    const height = 220;
+    const padding = 24;
+    const chartWidth = width - padding * 2;
+    const chartHeight = height - padding * 2;
+
+    const maxValue = Math.max(
+        1,
+        ...data.flatMap((d) =>
+            d.countries.filter((c) => countriesToShow.includes(c.country)).map((c) => c.visitors)
+        )
+    );
+
+    const getPath = (country: string) =>
+        data
+            .map((entry, index) => {
+                const countryEntry = entry.countries.find((c) => c.country === country);
+                const value = countryEntry?.visitors ?? 0;
+                const x = padding + (index / Math.max(1, data.length - 1)) * chartWidth;
+                const y = padding + chartHeight - (value / maxValue) * chartHeight;
+                return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+            })
+            .join(' ');
+
+    const getColor = (country: string, idx: number) =>
+        colors[country] ?? defaultColors[idx % defaultColors.length];
+
+    return (
+        <div>
+            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-[220px]">
+                <rect x="0" y="0" width={width} height={height} fill="transparent" />
+                {countriesToShow.map((country, idx) => (
+                    <path
+                        key={country}
+                        d={getPath(country)}
+                        fill="none"
+                        stroke={getColor(country, idx)}
+                        strokeWidth="2"
+                    />
+                ))}
+            </svg>
+            <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#5A6A7E]">
+                {countriesToShow.map((country, idx) => (
+                    <span key={country} className="inline-flex items-center gap-2">
+                        <span
+                            className="w-3 h-[2px]"
+                            style={{ backgroundColor: getColor(country, idx) }}
+                        />
+                        {country}
+                    </span>
+                ))}
+            </div>
+        </div>
+    );
 }
 
 function DataQualityCard({
@@ -260,10 +588,10 @@ function DataQualityCard({
     const sortedFields = [...data.fields].sort((a, b) => a.completeness - b.completeness);
 
     return (
-        <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
+        <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E]">
-                    Data Quality
+                <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                    Tracking Health
                 </h3>
                 <div className="text-sm text-[#5A6A7E]">
                     <span
@@ -271,26 +599,26 @@ function DataQualityCard({
                     >
                         {data.completenessScore}%
                     </span>{' '}
-                    completeness
+                    coverage
                 </div>
             </div>
-            <p className="text-xs text-[#8FA0B4] mb-3">
-                Tracked page-view events: {data.totalEvents}
+            <p className="text-[13px] leading-relaxed text-[#8FA0B4] mb-4">
+                Total tracked events: {data.totalEvents}
             </p>
             <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="text-left text-[#5A6A7E] border-b border-[#E8ECF0]">
-                            <th className="py-2 pr-3">Field</th>
-                            <th className="py-2 pr-3">Present</th>
+                            <th className="py-2 pr-3">Data Point</th>
+                            <th className="py-2 pr-3">Captured</th>
                             <th className="py-2 pr-3">Missing</th>
-                            <th className="py-2">Completeness</th>
+                            <th className="py-2">Coverage</th>
                         </tr>
                     </thead>
                     <tbody>
                         {sortedFields.map((row) => (
                             <tr key={row.field} className="border-b border-[#F0F3F6]">
-                                <td className="py-2 pr-3 font-medium text-[#1A2332]">
+                                <td className="py-2 pr-3 font-medium text-[#2D202C]">
                                     {row.field}
                                 </td>
                                 <td className="py-2 pr-3 text-[#5A6A7E]">{row.present}</td>
@@ -371,6 +699,20 @@ export default function WebAnalyticsDashboard() {
         if (!analytics) return [];
         return analytics.retention[retentionPeriod].rows;
     }, [analytics, retentionPeriod]);
+
+    const topCountries = useMemo(() => {
+        if (!analytics?.geographicGrowth.length) return [];
+        const countryTotals = new Map<string, number>();
+        for (const day of analytics.geographicGrowth) {
+            for (const c of day.countries) {
+                countryTotals.set(c.country, (countryTotals.get(c.country) ?? 0) + c.visitors);
+            }
+        }
+        return Array.from(countryTotals.entries())
+            .sort((a, b) => b[1] - a[1])
+            .map(([country]) => country)
+            .slice(0, 5);
+    }, [analytics]);
 
     const onQuickRange = (days: number) => {
         const end = new Date();
@@ -524,6 +866,28 @@ export default function WebAnalyticsDashboard() {
         analytics.dataQuality.fields.forEach((item) => {
             rows.push(`${item.field},${item.present},${item.missing},${item.completeness}`);
         });
+        rows.push('');
+        rows.push('Organic Traffic Date,Sessions,Visitors,Conversions');
+        analytics.organicTraffic.forEach((item) => {
+            rows.push(`${item.date},${item.sessions},${item.visitors},${item.conversions}`);
+        });
+        rows.push('');
+        rows.push('Bounce Rate Date,Bounce Rate %,Total Sessions');
+        analytics.bounceRateTrend.forEach((item) => {
+            rows.push(`${item.date},${item.bounceRate},${item.totalSessions}`);
+        });
+        rows.push('');
+        rows.push('Session Duration Date,Avg Duration (s),Median Duration (s)');
+        analytics.sessionDurationTrend.forEach((item) => {
+            rows.push(`${item.date},${item.avgDurationSeconds},${item.medianDurationSeconds}`);
+        });
+        rows.push('');
+        rows.push('Geographic Growth Date,Country,Visitors');
+        analytics.geographicGrowth.forEach((day) => {
+            day.countries.forEach((c) => {
+                rows.push(`${day.date},${c.country},${c.visitors}`);
+            });
+        });
 
         const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -576,8 +940,9 @@ export default function WebAnalyticsDashboard() {
 
     if (loading) {
         return (
-            <div className="py-12 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#E2E6EA] border-t-[#1D5394]" />
+            <div className="py-16 flex flex-col items-center justify-center gap-3">
+                <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#F0E8EF] border-t-[#CEA277]" />
+                <p className="text-sm text-[#8FA0B4]">Loading your analytics…</p>
             </div>
         );
     }
@@ -609,37 +974,37 @@ export default function WebAnalyticsDashboard() {
     }
 
     return (
-        <div className="space-y-6">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="space-y-8">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                    <h2 className="text-2xl font-semibold text-[#1A2332] tracking-tight">
-                        {t('admin.analytics.title', { defaultValue: 'Web Analytics Dashboard' })}
+                    <h2 className="text-2xl font-bold text-[#2D202C] tracking-tight">
+                        {t('admin.analytics.title', { defaultValue: 'Website Performance' })}
                     </h2>
                     <p className="text-sm text-[#8FA0B4] mt-1">
-                        {analytics.dateRange.startDate} - {analytics.dateRange.endDate}
+                        {analytics.dateRange.startDate} – {analytics.dateRange.endDate}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <button
                         onClick={() => onQuickRange(7)}
-                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] text-sm"
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] text-sm text-[#5A6A7E] hover:bg-[#F0E8EF]/40 hover:border-[#CEA277]/30 transition-colors"
                     >
-                        7D
+                        7 days
                     </button>
                     <button
                         onClick={() => onQuickRange(30)}
-                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] text-sm"
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] text-sm text-[#5A6A7E] hover:bg-[#F0E8EF]/40 hover:border-[#CEA277]/30 transition-colors"
                     >
-                        30D
+                        30 days
                     </button>
                     <button
                         onClick={() => onQuickRange(90)}
-                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] text-sm"
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] text-sm text-[#5A6A7E] hover:bg-[#F0E8EF]/40 hover:border-[#CEA277]/30 transition-colors"
                     >
-                        90D
+                        90 days
                     </button>
-                    <div className="flex items-center gap-2 px-2 py-1.5 border border-[#DDE2E8] rounded-lg bg-white">
-                        <Calendar className="w-4 h-4 text-[#8FA0B4]" />
+                    <div className="flex items-center gap-2 px-3 py-2 border border-[#E8E3E1] rounded-full bg-white">
+                        <Calendar className="w-4 h-4 text-[#CEA277]" />
                         <input
                             type="date"
                             value={startDate}
@@ -657,7 +1022,7 @@ export default function WebAnalyticsDashboard() {
                     <button
                         onClick={() => void loadAnalytics(true)}
                         disabled={refreshing}
-                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] bg-white text-sm inline-flex items-center gap-2 disabled:opacity-60"
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
                     >
                         <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
                         Refresh
@@ -665,75 +1030,81 @@ export default function WebAnalyticsDashboard() {
                     <button
                         onClick={() => void generateAiReport()}
                         disabled={aiLoading}
-                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] bg-white text-sm inline-flex items-center gap-2 disabled:opacity-60"
+                        className="px-3.5 py-2 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-sm text-[#2D202C] inline-flex items-center gap-2 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
                     >
-                        <Sparkles className={`w-4 h-4 ${aiLoading ? 'animate-pulse' : ''}`} />
-                        {aiLoading ? 'Generating...' : 'AI Report'}
+                        <Sparkles
+                            className={`w-4 h-4 text-[#CEA277] ${aiLoading ? 'animate-pulse' : ''}`}
+                        />
+                        {aiLoading ? 'Generating…' : 'AI Insights'}
                     </button>
                     <button
                         onClick={exportCsv}
-                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] bg-white text-sm inline-flex items-center gap-2"
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 hover:bg-[#F0E8EF]/40 transition-colors"
                     >
                         <Download className="w-4 h-4" /> CSV
                     </button>
                     <button
                         onClick={exportPdf}
-                        className="px-3 py-2 rounded-lg border border-[#DDE2E8] bg-white text-sm"
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] hover:bg-[#F0E8EF]/40 transition-colors"
                     >
                         PDF
                     </button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
                 <OverviewCard
-                    label={t('admin.analytics.totalVisitors', { defaultValue: 'Total Visitors' })}
+                    label={t('admin.analytics.totalVisitors', { defaultValue: 'People Reached' })}
                     value={analytics.overview.totalVisitors.toLocaleString()}
-                    description="Unique visitors in selected date range."
+                    description="How many unique people visited your website."
                     icon={Users}
+                    accent="#1D5394"
                 />
                 <OverviewCard
-                    label={t('admin.analytics.pageViews', { defaultValue: 'Page Views' })}
+                    label={t('admin.analytics.pageViews', { defaultValue: 'Pages Explored' })}
                     value={analytics.overview.pageViews.toLocaleString()}
-                    description="Total tracked page-view events across all sessions."
-                    icon={Activity}
+                    description="Total number of pages your visitors browsed."
+                    icon={Eye}
+                    accent="#CEA277"
                 />
                 <OverviewCard
                     label={t('admin.analytics.avgSession', {
-                        defaultValue: 'Avg Session Duration',
+                        defaultValue: 'Time Per Visit',
                     })}
                     value={formatDuration(analytics.overview.averageSessionDurationSeconds)}
-                    description="Average session length based on first-to-last event in each session."
-                    icon={Calendar}
+                    description="How long visitors typically spend on your site."
+                    icon={Timer}
+                    accent="#10B981"
                 />
                 <OverviewCard
-                    label={t('admin.analytics.bounceRate', { defaultValue: 'Bounce Rate' })}
+                    label={t('admin.analytics.bounceRate', { defaultValue: 'Quick Exits' })}
                     value={`${analytics.overview.bounceRate}%`}
-                    description="Share of sessions with one or fewer tracked events."
-                    icon={AlertCircle}
+                    description="Visitors who left after viewing just one page."
+                    icon={LogOut}
+                    accent="#EF4444"
                 />
             </div>
 
             {(aiReport || aiError) && (
-                <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
+                <div className="rounded-2xl border border-[#CEA277]/20 bg-gradient-to-br from-[#CEA277]/[0.03] via-white to-white p-6 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
                     <div className="flex items-center justify-between gap-3 mb-2">
-                        <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E]">
-                            AI Assistant Report
+                        <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                            AI Insights
                         </h3>
                         <div className="flex items-center gap-2">
                             {aiReport ? (
                                 <>
                                     <button
                                         onClick={() => void copyAiReport()}
-                                        className="px-2.5 py-1.5 rounded-lg border border-[#DDE2E8] bg-white text-xs inline-flex items-center gap-1.5"
+                                        className="px-2.5 py-1.5 rounded-full border border-[#E8E3E1] bg-white text-xs inline-flex items-center gap-1.5 hover:bg-[#F0E8EF]/40 transition-colors"
                                     >
-                                        <Copy className="w-3.5 h-3.5" /> Copy report
+                                        <Copy className="w-3.5 h-3.5" /> Copy
                                     </button>
                                     <button
                                         onClick={exportAiReportPdf}
-                                        className="px-2.5 py-1.5 rounded-lg border border-[#DDE2E8] bg-white text-xs inline-flex items-center gap-1.5"
+                                        className="px-2.5 py-1.5 rounded-full border border-[#E8E3E1] bg-white text-xs inline-flex items-center gap-1.5 hover:bg-[#F0E8EF]/40 transition-colors"
                                     >
-                                        <Download className="w-3.5 h-3.5" /> Export PDF
+                                        <Download className="w-3.5 h-3.5" /> Export
                                     </button>
                                 </>
                             ) : null}
@@ -742,14 +1113,14 @@ export default function WebAnalyticsDashboard() {
                             ) : null}
                         </div>
                     </div>
-                    <SectionNote text="AI-generated executive summary and action plan based on current analytics data range." />
+                    <SectionNote text="An AI-powered summary of your website performance with actionable recommendations." />
                     {aiError ? (
                         <p className="text-sm text-red-600">{aiError}</p>
                     ) : aiReport ? (
                         <div className="space-y-3 text-sm">
-                            <p className="text-[#1A2332]">{aiReport.summary}</p>
+                            <p className="text-[#2D202C]">{aiReport.summary}</p>
                             <div>
-                                <p className="font-semibold text-[#1A2332] mb-1">Key insights</p>
+                                <p className="font-semibold text-[#2D202C] mb-1">Key insights</p>
                                 <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
                                     {aiReport.keyInsights.map((item) => (
                                         <li key={item}>{item}</li>
@@ -757,7 +1128,7 @@ export default function WebAnalyticsDashboard() {
                                 </ul>
                             </div>
                             <div>
-                                <p className="font-semibold text-[#1A2332] mb-1">Anomalies</p>
+                                <p className="font-semibold text-[#2D202C] mb-1">Anomalies</p>
                                 <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
                                     {aiReport.anomalies.map((item) => (
                                         <li key={item}>{item}</li>
@@ -765,7 +1136,7 @@ export default function WebAnalyticsDashboard() {
                                 </ul>
                             </div>
                             <div>
-                                <p className="font-semibold text-[#1A2332] mb-1">Recommendations</p>
+                                <p className="font-semibold text-[#2D202C] mb-1">Recommendations</p>
                                 <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
                                     {aiReport.recommendations.map((item) => (
                                         <li key={item}>{item}</li>
@@ -773,7 +1144,7 @@ export default function WebAnalyticsDashboard() {
                                 </ul>
                             </div>
                             <div>
-                                <p className="font-semibold text-[#1A2332] mb-1">Action plan</p>
+                                <p className="font-semibold text-[#2D202C] mb-1">Next steps</p>
                                 <ul className="list-disc list-inside text-[#5A6A7E] space-y-1">
                                     {aiReport.actionPlan.map((item) => (
                                         <li key={item}>{item}</li>
@@ -785,33 +1156,33 @@ export default function WebAnalyticsDashboard() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
-                <div className="xl:col-span-2 bg-white border border-[#E8ECF0] rounded-xl p-4">
-                    <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
-                        {t('admin.analytics.trends', { defaultValue: 'Trend Over Time' })}
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+                <div className="xl:col-span-2 rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide mb-1">
+                        {t('admin.analytics.trends', { defaultValue: 'Growth Over Time' })}
                     </h3>
-                    <SectionNote text="Tracks daily visitors and page views to monitor growth and engagement trajectory." />
+                    <SectionNote text="See how your daily visitor count and page views are trending." />
                     <LineChart data={analytics.trends} />
                 </div>
-                <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
-                    <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
-                        {t('admin.analytics.realtime', { defaultValue: 'Real-time Activity' })}
+                <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide mb-1">
+                        {t('admin.analytics.realtime', { defaultValue: 'Live Right Now' })}
                     </h3>
-                    <SectionNote text="Shows users active in the last 5 minutes and the pages currently being viewed." />
-                    <div className="flex items-center gap-2 text-2xl font-bold text-[#1A2332] mb-4">
+                    <SectionNote text="People browsing your site right now, updated every 30 seconds." />
+                    <div className="flex items-center gap-2 text-2xl font-bold text-[#2D202C] mb-4">
                         <RefreshCw
-                            className={`w-5 h-5 text-[#1D5394] ${refreshing ? 'animate-spin' : ''}`}
+                            className={`w-5 h-5 text-[#CEA277] ${refreshing ? 'animate-spin' : ''}`}
                         />
                         {analytics.realtime.activeUsers}
-                        <span className="text-sm font-medium text-[#8FA0B4]">active now</span>
+                        <span className="text-sm font-medium text-[#8FA0B4]">online now</span>
                     </div>
                     <div className="space-y-2">
                         {analytics.realtime.activePages.map((page) => (
                             <div
                                 key={page.path}
-                                className="flex items-center justify-between text-sm p-2 bg-[#F7F9FB] rounded-lg"
+                                className="flex items-center justify-between text-sm p-2.5 bg-[#F7F5F4] rounded-lg transition-colors hover:bg-[#F0E8EF]/40"
                             >
-                                <span className="text-[#1A2332] truncate max-w-[80%]">
+                                <span className="text-[#2D202C] truncate max-w-[80%]">
                                     {page.path}
                                 </span>
                                 <span className="text-[#5A6A7E] font-medium">{page.users}</span>
@@ -821,21 +1192,70 @@ export default function WebAnalyticsDashboard() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
-                    <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <div className="flex items-center gap-2 mb-1">
+                        <Search className="w-4 h-4 text-[#228B22]" />
+                        <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                            Search Discovery
+                        </h3>
+                    </div>
+                    <SectionNote text="Visitors who found you through search engines like Google." />
+                    <OrganicTrafficChart data={analytics.organicTraffic} />
+                </div>
+                <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <div className="flex items-center gap-2 mb-1">
+                        <Activity className="w-4 h-4 text-[#EF4444]" />
+                        <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                            Visitor Engagement
+                        </h3>
+                    </div>
+                    <SectionNote text="How often visitors leave after viewing only one page. Lower is better." />
+                    <BounceRateTrendChart data={analytics.bounceRateTrend} />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <div className="flex items-center gap-2 mb-1">
+                        <Clock className="w-4 h-4 text-[#1D5394]" />
+                        <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                            Visit Duration Trends
+                        </h3>
+                    </div>
+                    <SectionNote text="How long visitors stay on your site over time." />
+                    <SessionDurationTrendChart data={analytics.sessionDurationTrend} />
+                </div>
+                <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <div className="flex items-center gap-2 mb-1">
+                        <Globe className="w-4 h-4 text-[#2563EB]" />
+                        <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                            Audience by Region
+                        </h3>
+                    </div>
+                    <SectionNote text="Where your visitors are located around the world." />
+                    <GeographicGrowthChart
+                        data={analytics.geographicGrowth}
+                        topCountries={topCountries}
+                    />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+                <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide mb-1">
                         {t('admin.analytics.trafficSources', {
-                            defaultValue: 'Traffic Source & Conversion',
+                            defaultValue: 'Where Visitors Come From',
                         })}
                     </h3>
-                    <SectionNote text="Breaks down sessions by acquisition channel and conversion efficiency per source." />
+                    <SectionNote text="Which channels bring the most visitors and convert best." />
                     <BarChart data={analytics.trafficSources} />
                 </div>
-                <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
-                    <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
-                        {t('admin.analytics.geography', { defaultValue: 'Geographic Heat Map' })}
+                <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                    <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide mb-1">
+                        {t('admin.analytics.geography', { defaultValue: 'Popular Locations' })}
                     </h3>
-                    <SectionNote text="Maps demand by country/city using unique visitors to reveal strongest regions." />
+                    <SectionNote text="Cities and countries where your visitors come from most." />
                     <div className="grid grid-cols-2 gap-2">
                         {analytics.geography.heatMap.slice(0, 12).map((point) => (
                             <div
@@ -856,10 +1276,10 @@ export default function WebAnalyticsDashboard() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
                 <DonutChart
                     title={t('admin.analytics.browserBreakdown', {
-                        defaultValue: 'Browser Distribution',
+                        defaultValue: 'Browsers Used',
                     })}
                     data={analytics.browserDevice.browsers.map((item) => ({
                         name: item.name,
@@ -868,7 +1288,7 @@ export default function WebAnalyticsDashboard() {
                 />
                 <DonutChart
                     title={t('admin.analytics.deviceBreakdown', {
-                        defaultValue: 'Device Distribution',
+                        defaultValue: 'Devices Used',
                     })}
                     data={analytics.browserDevice.devices.map((item) => ({
                         name: item.name,
@@ -877,11 +1297,11 @@ export default function WebAnalyticsDashboard() {
                 />
             </div>
 
-            <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
+            <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E]">
+                    <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
                         {t('admin.analytics.retention', {
-                            defaultValue: 'Retention Analysis & Churn',
+                            defaultValue: 'Returning Visitors',
                         })}
                     </h3>
                     <div className="flex items-center gap-2">
@@ -889,10 +1309,10 @@ export default function WebAnalyticsDashboard() {
                             <button
                                 key={period}
                                 onClick={() => setRetentionPeriod(period)}
-                                className={`px-3 py-1.5 rounded-lg text-sm border ${
+                                className={`px-3 py-1.5 rounded-full text-sm border transition-colors ${
                                     retentionPeriod === period
-                                        ? 'bg-[#1D5394] text-white border-[#1D5394]'
-                                        : 'bg-white border-[#DDE2E8] text-[#5A6A7E]'
+                                        ? 'bg-[#2D202C] text-white border-[#2D202C]'
+                                        : 'bg-white border-[#E8E3E1] text-[#5A6A7E] hover:bg-[#F0E8EF]/40'
                                 }`}
                             >
                                 {period}
@@ -900,22 +1320,22 @@ export default function WebAnalyticsDashboard() {
                         ))}
                     </div>
                 </div>
-                <SectionNote text="Cohort retention and churn trends reveal repeat usage health over time windows." />
+                <SectionNote text="How many visitors come back after their first visit." />
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                         <thead>
                             <tr className="text-left text-[#5A6A7E] border-b border-[#E8ECF0]">
-                                <th className="py-2 pr-3">Cohort</th>
-                                <th className="py-2 pr-3">Users</th>
-                                <th className="py-2 pr-3">Retention</th>
-                                <th className="py-2">Churn</th>
+                                <th className="py-2 pr-3">Group</th>
+                                <th className="py-2 pr-3">Visitors</th>
+                                <th className="py-2 pr-3">Came Back</th>
+                                <th className="py-2">Left</th>
                             </tr>
                         </thead>
                         <tbody>
                             {retentionRows.map((row) => (
                                 <tr key={row.cohort} className="border-b border-[#F0F3F6]">
-                                    <td className="py-2 pr-3 font-medium text-[#1A2332]">
+                                    <td className="py-2 pr-3 font-medium text-[#2D202C]">
                                         {row.cohort}
                                     </td>
                                     <td className="py-2 pr-3 text-[#5A6A7E]">{row.users}</td>
@@ -925,7 +1345,7 @@ export default function WebAnalyticsDashboard() {
                                             .map((value, idx) => `P${idx}: ${value}%`)
                                             .join(' · ')}
                                     </td>
-                                    <td className="py-2 text-[#1A2332] font-medium">
+                                    <td className="py-2 text-[#2D202C] font-medium">
                                         {row.churnRate}%
                                     </td>
                                 </tr>
@@ -934,46 +1354,48 @@ export default function WebAnalyticsDashboard() {
                     </table>
                 </div>
                 <div className="mt-3 text-sm text-[#5A6A7E]">
-                    Avg churn ({retentionPeriod}):{' '}
-                    <span className="font-semibold text-[#1A2332]">
+                    Average departure rate ({retentionPeriod}):{' '}
+                    <span className="font-semibold text-[#2D202C]">
                         {analytics.retention.churn[retentionPeriod]}%
                     </span>
                 </div>
             </div>
 
-            <div className="bg-white border border-[#E8ECF0] rounded-xl p-4">
-                <h3 className="text-sm font-semibold uppercase tracking-widest text-[#5A6A7E] mb-3">
+            <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide mb-1">
                     {t('admin.analytics.platformBreakdown', {
-                        defaultValue: 'Operating Systems & Screen Resolutions',
+                        defaultValue: 'Visitor Technology',
                     })}
                 </h3>
-                <SectionNote text="Technical audience profile used for browser/device support and responsive optimization." />
+                <SectionNote text="What devices and systems your visitors use to browse your site." />
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <div>
-                        <h4 className="text-xs uppercase text-[#8FA0B4] mb-2">Operating Systems</h4>
+                        <h4 className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-2">
+                            Operating Systems
+                        </h4>
                         <div className="space-y-2">
                             {analytics.browserDevice.operatingSystems.map((item) => (
                                 <div
                                     key={item.name}
-                                    className="flex items-center justify-between text-sm bg-[#F7F9FB] rounded-lg px-3 py-2"
+                                    className="flex items-center justify-between text-sm bg-[#F7F5F4] rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F0E8EF]/40"
                                 >
-                                    <span className="text-[#1A2332]">{item.name}</span>
+                                    <span className="text-[#2D202C]">{item.name}</span>
                                     <span className="text-[#5A6A7E]">{item.visitors}</span>
                                 </div>
                             ))}
                         </div>
                     </div>
                     <div>
-                        <h4 className="text-xs uppercase text-[#8FA0B4] mb-2">
-                            Screen Resolutions
+                        <h4 className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-2">
+                            Screen Sizes
                         </h4>
                         <div className="space-y-2">
                             {analytics.browserDevice.screenResolutions.map((item) => (
                                 <div
                                     key={item.name}
-                                    className="flex items-center justify-between text-sm bg-[#F7F9FB] rounded-lg px-3 py-2"
+                                    className="flex items-center justify-between text-sm bg-[#F7F5F4] rounded-lg px-3 py-2.5 transition-colors hover:bg-[#F0E8EF]/40"
                                 >
-                                    <span className="text-[#1A2332]">{item.name}</span>
+                                    <span className="text-[#2D202C]">{item.name}</span>
                                     <span className="text-[#5A6A7E]">{item.visitors}</span>
                                 </div>
                             ))}
@@ -982,40 +1404,44 @@ export default function WebAnalyticsDashboard() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
                 <AdvancedListCard
-                    title={t('admin.analytics.utmSources', { defaultValue: 'UTM Sources' })}
-                    description="Primary campaign source parameter for acquisition attribution."
+                    title={t('admin.analytics.utmSources', { defaultValue: 'Campaign Sources' })}
+                    description="Which marketing sources drive the most traffic."
                     data={analytics.advanced.attribution.utmSources}
                 />
                 <AdvancedListCard
-                    title={t('admin.analytics.utmCampaigns', { defaultValue: 'UTM Campaigns' })}
-                    description="Campaign-level attribution for performance comparison and budget decisions."
+                    title={t('admin.analytics.utmCampaigns', {
+                        defaultValue: 'Marketing Campaigns',
+                    })}
+                    description="How individual campaigns perform and compare."
                     data={analytics.advanced.attribution.utmCampaigns}
                 />
                 <AdvancedListCard
-                    title={t('admin.analytics.landingPages', { defaultValue: 'Landing Pages' })}
-                    description="First-page entry points by session to evaluate entry funnel quality."
+                    title={t('admin.analytics.landingPages', {
+                        defaultValue: 'First Pages Visited',
+                    })}
+                    description="The first pages visitors see when they arrive on your site."
                     data={analytics.advanced.journeys.landingPages}
                 />
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
                 <AdvancedListCard
                     title={t('admin.analytics.referrerDomains', {
-                        defaultValue: 'Referrer Domains',
+                        defaultValue: 'Referring Websites',
                     })}
-                    description="External domains driving referral traffic into the website."
+                    description="Other websites that send visitors to you."
                     data={analytics.advanced.attribution.referrerDomains}
                 />
                 <AdvancedListCard
-                    title={t('admin.analytics.languages', { defaultValue: 'Languages' })}
-                    description="Browser language distribution for localization and content planning."
+                    title={t('admin.analytics.languages', { defaultValue: 'Visitor Languages' })}
+                    description="Languages your visitors speak, useful for content planning."
                     data={analytics.advanced.audience.languages}
                 />
                 <AdvancedListCard
-                    title={t('admin.analytics.timezones', { defaultValue: 'Timezones' })}
-                    description="Audience timezone spread for campaign timing and support availability."
+                    title={t('admin.analytics.timezones', { defaultValue: 'Visitor Time Zones' })}
+                    description="When your visitors are most likely online based on their location."
                     data={analytics.advanced.audience.timezones}
                 />
             </div>
