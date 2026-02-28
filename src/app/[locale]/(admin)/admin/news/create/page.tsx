@@ -32,7 +32,7 @@ import {
     Twitter,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
     DndContext,
     closestCenter,
@@ -582,10 +582,110 @@ const INITIAL_BLOCKS: Block[] = [
     },
 ];
 
+const createBlockId = (): string => {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+    }
+    return Math.random().toString(36).slice(2, 11);
+};
+
+const htmlToBlocks = (html: string): Block[] => {
+    if (!html?.trim() || typeof window === 'undefined') {
+        return INITIAL_BLOCKS;
+    }
+
+    const container = window.document.createElement('div');
+    container.innerHTML = html;
+    const blocks: Block[] = [];
+
+    const pushTextBlock = (text: string) => {
+        const normalized = text.replace(/\s+/g, ' ').trim();
+        if (!normalized) return;
+
+        blocks.push({
+            id: createBlockId(),
+            type: 'text',
+            content: {
+                ...createDefaultBlockContent(),
+                text: normalized,
+            },
+        });
+    };
+
+    Array.from(container.children).forEach((node) => {
+        const tagName = node.tagName.toLowerCase();
+
+        if (tagName === 'figure') {
+            const image = node.querySelector('img');
+            if (image?.getAttribute('src')) {
+                blocks.push({
+                    id: createBlockId(),
+                    type: 'image',
+                    content: {
+                        ...createDefaultBlockContent(),
+                        url: image.getAttribute('src') || '',
+                        alt: image.getAttribute('alt') || '',
+                        caption: node.querySelector('figcaption')?.textContent?.trim() || '',
+                    },
+                });
+                return;
+            }
+        }
+
+        if (tagName === 'img' && node.getAttribute('src')) {
+            blocks.push({
+                id: createBlockId(),
+                type: 'image',
+                content: {
+                    ...createDefaultBlockContent(),
+                    url: node.getAttribute('src') || '',
+                    alt: node.getAttribute('alt') || '',
+                    caption: '',
+                },
+            });
+            return;
+        }
+
+        if (tagName === 'ul' || tagName === 'ol') {
+            const listText = Array.from(node.querySelectorAll('li'))
+                .map((li) => li.textContent?.trim() || '')
+                .filter(Boolean)
+                .join('\n');
+            pushTextBlock(listText);
+            return;
+        }
+
+        pushTextBlock(node.textContent || '');
+    });
+
+    if (blocks.length > 0) {
+        return blocks;
+    }
+
+    const plainText = container.textContent?.replace(/\s+/g, ' ').trim() || '';
+    if (!plainText) {
+        return INITIAL_BLOCKS;
+    }
+
+    return [
+        {
+            id: createBlockId(),
+            type: 'text',
+            content: {
+                ...createDefaultBlockContent(),
+                text: plainText,
+            },
+        },
+    ];
+};
+
 // --- Main Page Component ---
 
 export default function NewsCreatePage() {
     const router = useRouter();
+    const searchParams = useSearchParams();
+    const editSlug = searchParams.get('edit')?.trim() || '';
+    const isEditMode = editSlug.length > 0;
     const [content, setContent] = useState<NewsContent>({
         title: '',
         slug: '',
@@ -601,6 +701,8 @@ export default function NewsCreatePage() {
     const [lastSaved, setLastSaved] = useState<Date | null>(null);
     const [isEnhancing, setIsEnhancing] = useState(false);
     const [savedArticleSlug, setSavedArticleSlug] = useState<string | null>(null);
+    const [isLoadingExisting, setIsLoadingExisting] = useState(isEditMode);
+    const [existingLoadError, setExistingLoadError] = useState<string | null>(null);
     const contentRef = useRef(content);
     const isSavingRef = useRef(false);
 
@@ -634,6 +736,72 @@ export default function NewsCreatePage() {
     };
 
     const seoScore = calculateSeoScore();
+
+    useEffect(() => {
+        if (!isEditMode) {
+            setIsLoadingExisting(false);
+            setExistingLoadError(null);
+            return;
+        }
+
+        let cancelled = false;
+
+        const loadExistingArticle = async () => {
+            setIsLoadingExisting(true);
+            setExistingLoadError(null);
+
+            try {
+                const response = await fetch(`/api/news/${encodeURIComponent(editSlug)}`);
+                const result = await response.json().catch(() => null);
+
+                if (!response.ok || !result?.success || !result?.data) {
+                    throw new Error('Nie udało się załadować artykułu');
+                }
+
+                const article = result.data as {
+                    title: string;
+                    slug: string;
+                    excerpt?: string;
+                    content: string;
+                    image_url?: string;
+                    author_id?: number;
+                    is_published?: boolean | number;
+                    published_at?: string;
+                };
+
+                if (cancelled) return;
+
+                setContent((prev) => ({
+                    ...prev,
+                    title: article.title || prev.title,
+                    slug: article.slug || editSlug,
+                    excerpt: article.excerpt || '',
+                    blocks: htmlToBlocks(article.content || ''),
+                    imageUrl: article.image_url,
+                    authorId: article.author_id,
+                    isPublished: Boolean(article.is_published),
+                    publishedAt: article.published_at,
+                }));
+
+                setSavedArticleSlug(article.slug || editSlug);
+            } catch (error) {
+                if (cancelled) return;
+                setExistingLoadError(
+                    error instanceof Error ? error.message : 'Nie udało się załadować artykułu'
+                );
+            } finally {
+                if (!cancelled) {
+                    setIsLoadingExisting(false);
+                }
+            }
+        };
+
+        void loadExistingArticle();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [editSlug, isEditMode]);
 
     const requestAiDraft = async (topic: string, appendHistory = true) => {
         const promptTopic = topic.trim();
@@ -1015,7 +1183,7 @@ export default function NewsCreatePage() {
                     <div className="h-8 w-[1px] bg-[#E2E6EA] mx-2" />
                     <div>
                         <h1 className="text-lg font-bold text-[#1A2332]">
-                            {content.title || 'Nowy artykuł'}
+                            {content.title || (isEditMode ? 'Edytuj artykuł' : 'Nowy artykuł')}
                         </h1>
                         <p className="text-[10px] text-[#8FA0B4] font-medium tracking-wide uppercase">
                             {lastSaved
@@ -1024,7 +1192,6 @@ export default function NewsCreatePage() {
                         </p>
                     </div>
                 </div>
-
                 <div className="flex items-center gap-3">
                     <div className="flex bg-[#F0F4F8] p-1 rounded-xl mr-4">
                         <button
@@ -1080,7 +1247,7 @@ export default function NewsCreatePage() {
 
                     <button
                         onClick={() => handleSaveArticle(true)}
-                        disabled={isSaving}
+                        disabled={isSaving || isLoadingExisting}
                         className="flex items-center gap-2 px-6 py-2 bg-[#1D5394] text-white rounded-xl hover:bg-[#174680] shadow-lg shadow-[#1D5394]/20 transition-all text-sm font-bold disabled:opacity-50"
                     >
                         {isSaving ? (
@@ -1092,6 +1259,12 @@ export default function NewsCreatePage() {
                     </button>
                 </div>
             </header>
+
+            {existingLoadError && (
+                <div className="mx-6 mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {existingLoadError}
+                </div>
+            )}
 
             {/* Main Area */}
             <div className="flex-1 flex overflow-hidden relative">
