@@ -100,6 +100,97 @@ GlassPanel component uses multi-layer glassmorphism:
 
 ---
 
+## News System Components
+
+### NewsManager (`src/components/admin/NewsManager.tsx`)
+
+Admin interface for managing news articles with the following features:
+
+**Core Functionality:**
+
+- List all news articles with pagination (50 items per page)
+- Search articles by title, slug, excerpt, or author
+- Filter by status: All, Published, Drafts
+- Toggle publish status inline
+- Delete articles with confirmation
+- Navigate to article editor
+
+**State Management:**
+
+```typescript
+- news: NewsArticle[]              // All loaded articles
+- loading: boolean                 // Initial load state
+- searchQuery: string              // Search input
+- filterMode: 'all' | 'published' | 'draft'
+- togglingId: number | null        // Article being toggled
+- saveStatus: { type, message }    // Status notifications
+```
+
+**Auto-Refresh Behavior:**
+
+- Refreshes on window focus event
+- Refreshes on pageshow (browser back button)
+- Refreshes when visibility changes to visible
+- Uses `loadNews(false)` for silent refreshes
+
+**Recent Changes (Feb 2026):**
+
+1. **Search & Filter** - Added real-time search and status filtering
+2. **SEO Indicators** - Shows SEO configuration status with badge
+3. **Live Updates** - Auto-refresh on window focus/visibility change
+4. **Route Consolidation** - Editor now uses `create?edit=slug` pattern
+5. **Improved UX** - Loading skeletons, keyboard navigation, hover states
+
+### NewsModal (`src/components/NewsModal.tsx`)
+
+Premium glassmorphism modal for displaying news article content.
+
+**Features:**
+
+- Full-screen overlay with radial gradient backdrop
+- Glassmorphism panel with multi-layer effects
+- Hero image with gradient overlays
+- Rich content rendering with `NewsContentRenderer`
+- Author and date badges
+- Smooth animations with Framer Motion
+
+**Accessibility:**
+
+- ARIA attributes: `role="dialog"`, `aria-modal="true"`, `aria-labelledby`
+- Focus trap using `useFocusTrap` hook
+- Escape key handler for closing
+- Body scroll lock when open
+- Returns focus to trigger element on close
+- Reduced motion support via `useReducedMotion`
+
+**Animation Details:**
+
+- Backdrop fade: 0.22s duration
+- Panel entrance: scale 0.96→1, y 16→0, 0.36s with ease [0.22, 1, 0.36, 1]
+- Staggered content animations: 0.08s, 0.14s, 0.22s, 0.28s, 0.35s delays
+- Shimmer effect on load (respects reduced motion)
+
+**Recent Changes (Feb 2026):**
+
+1. **Accessibility Overhaul** - Added focus trap, escape handling, ARIA labels
+2. **Portal Rendering** - Uses `createPortal` to render outside component tree
+3. **i18n Support** - Date localization for pl/en/de locales
+4. **Memoization** - Date formatting cached with `useMemo`
+5. **Premium Styling** - Gold accent lines, radial highlights, gradient borders
+
+### NewsContentRenderer (`src/components/NewsContentRenderer.tsx`)
+
+Client component for rendering sanitized HTML news content with interactive widgets.
+
+**Features:**
+
+- Renders sanitized HTML content safely
+- Poll widget with voting functionality
+- ARIA live regions for poll updates
+- Keyboard navigation (Arrow keys, Home, End, Enter/Space)
+
+---
+
 ## Glassmorphism Components (Recent Updates)
 
 The following components have been enhanced with glassmorphism design:

@@ -4,6 +4,71 @@ All notable changes to the AMC luxury medical platform are documented here.
 
 ## [Unreleased]
 
+### News System Enhancements (2026-02-28)
+
+#### NewsManager (`src/components/admin/NewsManager.tsx`)
+
+**New Features:**
+
+- **Search & Filter**: Real-time search by title, slug, excerpt, or author
+- **Status Filtering**: Toggle between All, Published, and Draft articles
+- **Live Updates**: Auto-refresh on window focus, pageshow, and visibility change
+- **SEO Indicators**: Visual badge showing SEO configuration status
+- **Route Consolidation**: Editor now uses unified `create?edit=slug` pattern
+
+**Technical Changes:**
+
+- Added `useCallback` and `useMemo` for performance optimization
+- Implemented event listeners for `focus`, `pageshow`, and `visibilitychange`
+- Added `FilterMode` type: `'all' | 'published' | 'draft'`
+- Enhanced with loading skeletons and keyboard navigation
+
+**Commits:**
+
+- `b2586b61` - Restore auto-refresh behavior with window event listeners
+- `812b23bf` - Consolidate create/edit pages into single route
+- `6e424f07` - Improve error handling and image upload
+
+#### NewsModal (`src/components/NewsModal.tsx`)
+
+**Major Refactor:**
+
+- **Accessibility Overhaul**: Full ARIA support, focus trap, escape handling
+- **Portal Rendering**: Now renders via `createPortal` for proper z-index management
+- **i18n Support**: Date localization for Polish, English, and German
+- **Premium Styling**: Gold accent lines, radial highlights, gradient borders
+
+**New Features:**
+
+- `useFocusTrap` hook integration for keyboard navigation
+- `useReducedMotion` support for accessibility
+- Body scroll lock when modal is open
+- Returns focus to trigger element on close
+- Shimmer entrance animation
+- Author badge display
+
+**Technical Changes:**
+
+- Added `useMemo` for date formatting optimization
+- Implemented `useCallback` for escape key handler
+- Added `useRef` for modal, close button, and previous focus tracking
+- Uses `createPortal` to render outside React tree
+
+**Commits:**
+
+- `2a532c5c` - Enhance with accessibility improvements and optimized rendering
+
+#### NewsContentRenderer (`src/components/NewsContentRenderer.tsx`)
+
+**New Component:**
+
+- Client-side HTML sanitizer for news content
+- Poll widget with voting functionality
+- ARIA live regions for accessibility
+- Keyboard navigation support (Arrow keys, Home, End, Enter/Space)
+
+---
+
 ### UI/Theme Enhancements
 
 #### Glassmorphism Design System
