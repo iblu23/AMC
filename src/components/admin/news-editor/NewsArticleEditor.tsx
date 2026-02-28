@@ -37,6 +37,9 @@ import SeoScorePanel from '@/components/admin/news-editor/SeoScorePanel';
 import RichTextEditor from '@/components/admin/news-editor/RichTextEditor';
 import HeadingPlanner from '@/components/admin/news-editor/HeadingPlanner';
 import ImageOptimizer from '@/components/admin/news-editor/ImageOptimizer';
+import NewsTranslationPanel, {
+    type TranslationStatus,
+} from '@/components/admin/news-editor/NewsTranslationPanel';
 
 interface NewsArticleEditorProps {
     articleId?: string;
@@ -81,7 +84,7 @@ interface ApiNewsResponse {
     headings?: HeadingItem[];
 }
 
-type EditorSection = 'seo' | 'content' | 'social' | 'headings' | 'image';
+type EditorSection = 'seo' | 'content' | 'social' | 'headings' | 'image' | 'translations';
 
 async function fetchArticle(id: string): Promise<ApiNewsResponse> {
     const res = await fetch(`/api/news/${id}`, {
@@ -182,7 +185,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         social: false,
         headings: false,
         image: true,
+        translations: true,
     });
+    const [translationStatus, setTranslationStatus] = useState<TranslationStatus | null>(null);
     const [slugEdited, setSlugEdited] = useState(false);
     const [saveMessage, setSaveMessage] = useState<{
         type: 'success' | 'error';
@@ -564,6 +569,25 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                         )}
                         Publish
                     </button>
+                    {/* Translation status indicator */}
+                    {translationStatus && (
+                        <span
+                            className={`ml-1 rounded-full px-2 py-0.5 text-xs font-medium ${
+                                translationStatus.allComplete
+                                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                    : 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                            }`}
+                            title={
+                                translationStatus.allComplete
+                                    ? 'All translations complete (EN + DE)'
+                                    : `EN: ${translationStatus.en.filled}/${translationStatus.en.total}, DE: ${translationStatus.de.filled}/${translationStatus.de.total}`
+                            }
+                        >
+                            {translationStatus.allComplete
+                                ? 'i18n ✓'
+                                : `i18n ${translationStatus.en.filled + translationStatus.de.filled}/${translationStatus.en.total + translationStatus.de.total}`}
+                        </span>
+                    )}
                 </div>
             </div>
 
@@ -998,6 +1022,43 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     )}
                                 />
                             )}
+                        />
+                    </CollapsibleSection>
+
+                    {/* Translations Section */}
+                    <CollapsibleSection
+                        title="Translations (EN / DE)"
+                        section="translations"
+                        expanded={expandedSections.translations}
+                        onToggle={toggleSection}
+                        badge={
+                            translationStatus && (
+                                <span
+                                    className={`text-xs px-1.5 py-0.5 rounded-full ${
+                                        translationStatus.allComplete
+                                            ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                            : translationStatus.en.filled +
+                                                    translationStatus.de.filled >
+                                                0
+                                              ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+                                              : 'bg-gray-100 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
+                                    }`}
+                                >
+                                    {translationStatus.allComplete
+                                        ? 'Complete'
+                                        : `${translationStatus.en.filled + translationStatus.de.filled}/${translationStatus.en.total + translationStatus.de.total}`}
+                                </span>
+                            )
+                        }
+                    >
+                        <NewsTranslationPanel
+                            entityId={existingArticle?.id ?? null}
+                            sourceValues={{
+                                title: watchAll.title,
+                                excerpt: watchAll.excerpt,
+                                content: watchAll.content,
+                            }}
+                            onTranslationStatusChange={setTranslationStatus}
                         />
                     </CollapsibleSection>
 
