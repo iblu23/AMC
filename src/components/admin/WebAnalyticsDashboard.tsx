@@ -337,7 +337,11 @@ export default function WebAnalyticsDashboard() {
                 setLoading(true);
             }
 
-            const response = await adminApi.getWebAnalytics({ startDate, endDate });
+            const response = await adminApi.getWebAnalytics({
+                startDate,
+                endDate,
+                bypassCache: isBackgroundRefresh,
+            });
             if (response.data) {
                 setAnalytics(response.data);
             }

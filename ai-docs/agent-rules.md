@@ -1,45 +1,265 @@
-# Agent Rules: AI-Docs First
+# Agent Rules: AMC Platform
 
-Purpose: ensure all agents consult the concise AI optimization docs first.
+**Single source of truth for all agent behavior on the AMC luxury medical platform.**
+
+---
+
+## Quick Start (TL;DR)
+
+For ANY task, follow this workflow:
+
+1. **Read ai-docs first** (5-10 min) → reduces code scanning by ~80%
+2. **Check mode-specific rules** if needed (`.kilocode/rules/{mode}.md`)
+3. **Make minimal changes** following the standards below
+4. **Verify** → `npm run typecheck && npm run lint && npm run build`
+
+---
 
 ## Mandatory Reading Order
 
-ALWAYS read `ai-docs/*` files in this order:
+**ALWAYS read these files in order BEFORE exploring code:**
 
-1. `architecture.md` - System architecture overview
-2. `file-map.md` - File locations and purposes
-3. `api-map.md` - API endpoints and data flow
-4. `components.md` - Component hierarchy
-5. `dependencies.md` - Key dependencies and why chosen
-6. `flows.md` - Critical workflows and processes
-7. `glossary.md` - Terminology and conventions
-8. `prompts.md` - Common interaction patterns
-9. `roadmap.md` - Comprehensive roadmap for code exploration (READ THIS FOR NEW TASKS)
+| Priority | File                      | Purpose                                         |
+| -------- | ------------------------- | ----------------------------------------------- |
+| 1        | `ai-docs/architecture.md` | System architecture overview                    |
+| 2        | `ai-docs/file-map.md`     | File locations and purposes                     |
+| 3        | `ai-docs/dependencies.md` | Key dependencies and why chosen                 |
+| 4        | `ai-docs/api-map.md`      | API endpoints and data flow                     |
+| 5        | `ai-docs/components.md`   | Component hierarchy                             |
+| 6        | `ai-docs/flows.md`        | Critical workflows                              |
+| 7        | `ai-docs/roadmap.md`      | Comprehensive context (READ THIS FOR NEW TASKS) |
 
-## Rules
+**Skip scanning code** unless:
 
-- Treat docs as authoritative context.
-- Only re-scan code if info is missing or docs are outdated.
-- Keep docs updated after architecture-level changes.
-- Refer to `.agents/rules.md` and `.agents/workflows/` for technical standards.
+- Information is missing from ai-docs
+- ai-docs are outdated from recent changes
+- You need specific implementation details
 
-## Stack Guardrails
+---
 
-- Next.js 15, React 19, TypeScript strict.
-- `next-intl` (localPrefix: always).
-- Drizzle ORM (`src/db/*`).
-- `src/domains/**` for encapsulated logic.
+## Stack (DO NOT CHANGE)
 
-## Usage
+| Layer    | Technology                                                                       |
+| -------- | -------------------------------------------------------------------------------- |
+| Frontend | Next.js 15 App Router, TypeScript (strict), TailwindCSS                          |
+| Runtime  | React 19.x                                                                       |
+| State    | @tanstack/react-query, zustand, Context                                          |
+| 3D       | three + @react-three/fiber + drei                                                |
+| Backend  | Next route handlers (App Router), `src/server` controllers/services/repositories |
+| Database | PostgreSQL via Neon + pg + Drizzle ORM                                           |
+| i18n     | next-intl (locales: pl, en, de)                                                  |
 
-Confirm which `ai-docs/*` files you read in your response. Priority: AI docs > code exploration.
+**NEVER**: Prisma, new ORMs, legacy Vite app, Pages Router
 
-## Quick Start
+---
 
-For any new development task, start with:
+## Architecture Rules
 
-1. Read `ai-docs/roadmap.md` for the complete picture
-2. Then read the specific docs needed for your task
-3. Only then explore the actual code
+- **Use `src/app`** (App Router) exclusively
+- **Prefer Server Components** by default
+- **Client Components only** when necessary (interactivity, hooks, browser APIs)
+- **`src/pages`** and **`legacy/`** are deprecated — never modify or expand
 
-This approach reduces context requirements and improves comprehension speed.
+---
+
+## High-Value Files
+
+Read these BEFORE editing related areas:
+
+| File                          | Purpose           |
+| ----------------------------- | ----------------- |
+| `src/app/layout.tsx`          | Root layout       |
+| `src/app/[locale]/layout.tsx` | Locale layout     |
+| `src/app/providers/index.tsx` | Providers         |
+| `middleware.ts`               | Locale + trace-id |
+| `next.config.ts`              | Build + security  |
+| `lib/logger.ts`               | Logging           |
+| `lib/withErrorHandling.ts`    | Error handling    |
+| `src/db/drizzle.ts`           | DB connection     |
+| `src/db/schema.ts`            | DB schema         |
+
+---
+
+## Mode-Specific Rules
+
+| Mode         | Rules File                     | When to Use                              |
+| ------------ | ------------------------------ | ---------------------------------------- |
+| Code         | `.kilocode/rules/code.md`      | Feature development, bug fixes           |
+| Architect    | `.kilocode/rules/architect.md` | Planning, design, architecture proposals |
+| Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
+| Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
+| Ask          | —                              | Explanations, questions                  |
+| Orchestrator | —                              | Complex multi-step tasks                 |
+| DevOps       | —                              | Build/deploy, CI/CD                      |
+
+---
+
+## Development Workflow (MANDATORY)
+
+### Before Any Change
+
+1. Read ai-docs files relevant to your task
+2. Identify affected high-value files
+3. Plan the smallest safe change
+4. Make minimal, incremental edits
+
+### Before Finishing
+
+```bash
+npm run typecheck && npm run lint && npm run build
+```
+
+**If any fail → fix before returning.**
+
+### Verification Checklist
+
+- [ ] Build succeeds
+- [ ] Tests pass (if applicable)
+- [ ] Types pass (`npm run typecheck`)
+- [ ] Lint passes (`npm run lint`)
+- [ ] No regressions introduced
+
+---
+
+## Code Standards
+
+- **TypeScript strict** — never use `any`
+- **Small components** — reusable, focused
+- **Descriptive naming** — clear intent
+- **Explicit types** — no implicit any
+- **Proper error handling** — no silent failures
+- **No console.logs** in production
+- **No TODOs** or partial work
+
+---
+
+## API Standards
+
+Next APIs: `src/app/api/**/route.ts`
+
+**Always:**
+
+- Use `lib/withErrorHandling.ts`
+- Use `lib/logger.ts`
+- Propagate `x-request-id`
+- Return `{ success, data?, error? }`
+
+---
+
+## Security (CRITICAL)
+
+Assume hostile input always.
+
+- Validate all inputs
+- Sanitize all outputs
+- Redact PII in logs
+- Preserve security headers in `middleware.ts`
+- Enforce least privilege
+- Follow GDPR/PII rules
+- Never expose secrets
+
+---
+
+## Performance Targets
+
+- **Lighthouse** ≥ 90
+- **Load time** < 2s
+- **Minimize client JS** bundles
+- **Lazy load** heavy components (3D, charts)
+- **Use SSR/ISR** and caching
+
+---
+
+## Context Optimization
+
+### What to READ (high value)
+
+- ai-docs files (architecture, file-map, dependencies, roadmap)
+- High-value files listed above
+- Related component/API files
+
+### What to SKIP (low context value)
+
+- Unrelated components
+- Large test files (unless debugging)
+- Vendor/node_modules
+- Legacy directories
+
+### When to Re-scan Code
+
+Only re-scan code when:
+
+1. ai-docs are missing required information
+2. Recent changes made docs outdated
+3. User explicitly requests deep dive
+
+---
+
+## File Conventions
+
+| Type       | Convention                        | Example                        |
+| ---------- | --------------------------------- | ------------------------------ |
+| Components | PascalCase                        | `ConsultationPage.tsx`         |
+| Hooks      | `use*`                            | `useContactForm.tsx`           |
+| API routes | `route.ts`                        | `src/app/api/contact/route.ts` |
+| Server     | controllers/services/repositories | `src/server/controllers/*`     |
+| Providers  | `index.tsx`                       | `src/app/providers/index.tsx`  |
+
+---
+
+## Design System: Glassmorphism
+
+The platform uses glassmorphism. Key patterns:
+
+- **Colors**: `--beige-richest-hex` (#cea277), `--dark-plum` (#2d202c)
+- **Headers**: Transparent with scroll-aware state
+- **Cards**: Multi-layer glass with gradient borders, radial highlights
+- **Animations**: Framer Motion, scroll-triggered, reduced-motion support
+
+See `ai-docs/architecture.md` for full design system details.
+
+---
+
+## Documentation Updates
+
+**Keep ai-docs updated** after:
+
+- Architecture changes
+- New routes or APIs
+- Dependency changes
+- New domain modules
+
+**Sync external rules** (if applicable):
+
+```bash
+npm run rules:sync
+npm run rules:check
+```
+
+---
+
+## Useful Commands
+
+```bash
+# Type checking
+npm run typecheck
+
+# Linting
+npm run lint
+
+# Build
+npm run build
+
+# Run tests
+npm test
+
+# E2E tests
+npx playwright test
+
+# Rules sync
+npm run rules:sync
+```
+
+---
+
+_This file is the single source of truth. Refer to it for all agent behavior guidelines._

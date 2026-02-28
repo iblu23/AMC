@@ -1,6 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import dynamic from 'next/dynamic';
 import NextImage from 'next/image';
+import { usePathname, useRouter } from 'next/navigation';
 import { adminApi } from '../../services/adminApi';
 import { useTranslation } from 'react-i18next';
 import _logo from '../../../icons/logo.png';
@@ -127,7 +128,13 @@ interface DashboardStats {
 }
 
 export default function AdminDashboard() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const router = useRouter();
+    const pathname = usePathname();
+    const currentLocale = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0] as
+        | 'pl'
+        | 'en'
+        | 'de';
     const [activeTab, setActiveTab] = useState<TabType>('dashboard');
     const [user, setUser] = useState<{
         id?: number;
@@ -212,7 +219,7 @@ export default function AdminDashboard() {
             if (userResponse.data) {
                 setUser(userResponse.data);
             } else {
-                window.location.href = '/admin/login';
+                window.location.href = `/${currentLocale}/admin/login`;
                 return;
             }
 
@@ -253,7 +260,7 @@ export default function AdminDashboard() {
             if (errorMessage.includes('401') || errorMessage.includes('Unauthorized')) {
                 alert('Session expired. Please log in again.');
                 adminApi.clearToken();
-                window.location.href = '/admin/login';
+                window.location.href = `/${currentLocale}/admin/login`;
             } else {
                 alert(
                     t('admin.dashboard.loadFailed') +
@@ -294,7 +301,24 @@ export default function AdminDashboard() {
         if (typeof window !== 'undefined') {
             sessionStorage.removeItem('amc_sc_auth:verified');
         }
-        window.location.href = '/admin/login';
+        window.location.href = `/${currentLocale}/admin/login`;
+    };
+
+    const buildLocalizedPath = (nextLocale: 'en' | 'pl') => {
+        const routePath = pathname || '/';
+        const pathWithoutLocale = routePath.replace(/^\/(pl|en|de)(?=\/|$)/, '');
+        const normalizedPath = pathWithoutLocale === '' ? '' : pathWithoutLocale;
+        const hash = typeof window !== 'undefined' ? window.location.hash : '';
+        return `/${nextLocale}${normalizedPath}${hash}`;
+    };
+
+    const handleLanguageSwitch = async (nextLocale: 'en' | 'pl') => {
+        if (nextLocale === currentLocale) {
+            return;
+        }
+
+        await i18n.changeLanguage(nextLocale);
+        router.replace(buildLocalizedPath(nextLocale), { scroll: false });
     };
 
     const navItems = [
@@ -338,7 +362,7 @@ export default function AdminDashboard() {
 
     if (!user) {
         // Redirect to login if no user is loaded
-        window.location.href = '/admin/login';
+        window.location.href = `/${currentLocale}/admin/login`;
         return null;
     }
 
@@ -436,6 +460,49 @@ export default function AdminDashboard() {
                     <div className="p-4 border-t border-[#E2E6EA]">
                         {user && (
                             <div className="space-y-2">
+                                <div
+                                    className="inline-flex items-center gap-1 p-1 rounded-full bg-[#F0F4F8] border border-[#DDE2E8]"
+                                    role="group"
+                                    aria-label={t('language.switcherLabel', {
+                                        language: currentLocale === 'en' ? 'English' : 'Polski',
+                                    })}
+                                >
+                                    {(
+                                        [
+                                            {
+                                                code: 'en' as const,
+                                                label: 'ENG',
+                                                languageName: 'English',
+                                            },
+                                            {
+                                                code: 'pl' as const,
+                                                label: 'PL',
+                                                languageName: 'Polski',
+                                            },
+                                        ] as const
+                                    ).map((langOption) => {
+                                        const isActive = currentLocale === langOption.code;
+                                        return (
+                                            <button
+                                                key={langOption.code}
+                                                onClick={() => {
+                                                    void handleLanguageSwitch(langOption.code);
+                                                }}
+                                                className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-colors ${
+                                                    isActive
+                                                        ? 'bg-white text-[#1D5394] shadow-sm'
+                                                        : 'text-[#5A6A7E] hover:text-[#1A2332]'
+                                                }`}
+                                                aria-label={t('language.switcherLabel', {
+                                                    language: langOption.languageName,
+                                                })}
+                                                aria-pressed={isActive}
+                                            >
+                                                {langOption.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
                                 <div className="flex items-center gap-2.5">
                                     <div className="w-8 h-8 rounded-full bg-[#EAF1FB] flex items-center justify-center flex-shrink-0">
                                         <span className="text-xs font-semibold text-[#1D5394]">

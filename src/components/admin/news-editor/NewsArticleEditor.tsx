@@ -5,7 +5,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { standardSchemaResolver } from '@hookform/resolvers/standard-schema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
     Save,
     Rocket,
@@ -168,6 +168,11 @@ function mapApiToForm(data: ApiNewsResponse): NewsPostFormValues {
 
 export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps) {
     const queryClient = useQueryClient();
+    const params = useParams<{ locale?: string }>();
+    const adminLocale =
+        typeof params?.locale === 'string' && /^(pl|en|de)$/i.test(params.locale)
+            ? (params.locale.toLowerCase() as 'pl' | 'en' | 'de')
+            : 'pl';
     const router = useRouter();
     const isEditMode = Boolean(articleId && articleId !== 'new');
 
@@ -377,6 +382,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                 body: JSON.stringify({
                     message: `Enhance and improve the following article. Title: "${currentTitle}"\n\nContent:\n${plainContent}`,
                     mode: 'article_enhance',
+                    source: 'admin',
+                    locale: adminLocale,
                 }),
             });
 
@@ -419,7 +426,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         } finally {
             setEnhancing(false);
         }
-    }, [getValues, setValue]);
+    }, [adminLocale, getValues, setValue]);
 
     const toggleSection = (section: EditorSection) => {
         setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));

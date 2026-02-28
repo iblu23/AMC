@@ -45,7 +45,7 @@ type NavigatorConnection = {
 
 type StoredAttribution = {
     utmSource?: string;
-    utmMedium?: string | null;
+    utmMedium?: string;
     utmCampaign?: string;
     utmTerm?: string | null;
     utmContent?: string | null;
@@ -139,11 +139,26 @@ export function AnalyticsTracker({
         return 'referral';
     };
 
+    const deriveMediumFromSource = (source: string): string => {
+        switch (source) {
+            case 'organic':
+                return 'organic';
+            case 'social':
+                return 'social';
+            case 'referral':
+                return 'referral';
+            case 'paid':
+                return 'cpc';
+            default:
+                return '(none)';
+        }
+    };
+
     const getAttributionParams = () => {
         if (typeof window === 'undefined') {
             return {
                 utmSource: 'direct',
-                utmMedium: null,
+                utmMedium: '(none)',
                 utmCampaign: '(none)',
                 utmTerm: null,
                 utmContent: null,
@@ -152,10 +167,14 @@ export function AnalyticsTracker({
 
         const params = new URLSearchParams(window.location.search);
         const existing = readStoredAttribution();
+        const trafficSource = classifyTrafficSource();
 
         const resolved = {
             utmSource: params.get('utm_source') || existing?.utmSource || 'direct',
-            utmMedium: params.get('utm_medium') || existing?.utmMedium || null,
+            utmMedium:
+                params.get('utm_medium') ||
+                existing?.utmMedium ||
+                deriveMediumFromSource(trafficSource),
             utmCampaign: params.get('utm_campaign') || existing?.utmCampaign || '(none)',
             utmTerm: params.get('utm_term') || existing?.utmTerm || null,
             utmContent: params.get('utm_content') || existing?.utmContent || null,
@@ -241,6 +260,37 @@ export function AnalyticsTracker({
 
     const isConversionPath = (path: string) => {
         return /\/kontakt|\/contact|\/konsultacja|\/consultation|\/book|\/booking/i.test(path);
+    };
+
+    const getCountryHintFromTimezone = (): string | null => {
+        try {
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            if (!tz) return null;
+            const tzCountryMap: Record<string, string> = {
+                'Europe/Warsaw': 'PL',
+                'Europe/Berlin': 'DE',
+                'Europe/Vienna': 'AT',
+                'Europe/Zurich': 'CH',
+                'Europe/London': 'GB',
+                'Europe/Paris': 'FR',
+                'Europe/Prague': 'CZ',
+                'Europe/Amsterdam': 'NL',
+                'Europe/Brussels': 'BE',
+                'Europe/Rome': 'IT',
+                'Europe/Madrid': 'ES',
+                'Europe/Stockholm': 'SE',
+                'Europe/Oslo': 'NO',
+                'Europe/Copenhagen': 'DK',
+                'Europe/Helsinki': 'FI',
+                'America/New_York': 'US',
+                'America/Chicago': 'US',
+                'America/Denver': 'US',
+                'America/Los_Angeles': 'US',
+            };
+            return tzCountryMap[tz] ?? null;
+        } catch {
+            return null;
+        }
     };
 
     useEffect(() => {
@@ -381,6 +431,7 @@ export function AnalyticsTracker({
                 connectionEffectiveType: network.effectiveType,
                 networkRttMs: network.rttMs,
                 networkDownlinkKbps: network.downlinkKbps,
+                countryHint: getCountryHintFromTimezone(),
                 isConversion: isConversionPath(fullPath),
             }),
             keepalive: true,

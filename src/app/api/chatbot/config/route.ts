@@ -31,7 +31,7 @@ function verifyAdmin(authHeader?: string | null): JwtPayload | null {
 const DEFAULT_CONFIG = {
     enabled: false,
     provider: 'huggingface',
-    model: 'Qwen/Qwen2.5-7B-Instruct',
+    model: 'Qwen/Qwen2.5-72B-Instruct',
     systemPrompt: '',
     assistantSystemPrompt: '',
     maxTokens: 500,
@@ -41,7 +41,7 @@ const DEFAULT_CONFIG = {
 };
 
 type ChatbotProvider = 'huggingface';
-const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-7B-Instruct';
+const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-72B-Instruct';
 
 function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
     const model = String(rawModel ?? '').trim();

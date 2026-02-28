@@ -42,6 +42,7 @@ type TrackVisitPayload = {
     connectionEffectiveType?: string;
     networkRttMs?: number;
     networkDownlinkKbps?: number;
+    countryHint?: string;
     isConversion?: boolean;
 };
 
@@ -243,7 +244,7 @@ export async function POST(request: NextRequest) {
         const referrerDomain = normalizeValue(payload.referrerDomain, 'direct', 256);
         const source = normalizeSource(payload.source);
         const utmSource = normalizeValue(payload.utmSource, 'direct', 128);
-        const utmMedium = normalizeNullableValue(payload.utmMedium, 128);
+        const utmMedium = normalizeValue(payload.utmMedium, '(none)', 128);
         const utmCampaign = normalizeValue(payload.utmCampaign, '(none)', 256);
         const utmTerm = normalizeNullableValue(payload.utmTerm, 256);
         const utmContent = normalizeNullableValue(payload.utmContent, 256);
@@ -266,14 +267,21 @@ export async function POST(request: NextRequest) {
         const connectionEffectiveType = normalizeNullableValue(payload.connectionEffectiveType, 16);
         const networkRttMs = normalizeNullableInt(payload.networkRttMs, 0, 120000);
         const networkDownlinkKbps = normalizeNullableInt(payload.networkDownlinkKbps, 0, 1000000);
+        const rawCity = request.headers.get('x-vercel-ip-city') ?? undefined;
+        const decodedCity = rawCity
+            ? (() => {
+                  try {
+                      return decodeURIComponent(rawCity);
+                  } catch {
+                      return rawCity;
+                  }
+              })()
+            : undefined;
         const country = normalizeNullableValue(
-            request.headers.get('x-vercel-ip-country') ?? undefined,
+            request.headers.get('x-vercel-ip-country') ?? payload.countryHint ?? undefined,
             64
         );
-        const city = normalizeNullableValue(
-            request.headers.get('x-vercel-ip-city') ?? undefined,
-            128
-        );
+        const city = normalizeNullableValue(decodedCity, 128);
         const isConversion = payload.isConversion ? 1 : 0;
 
         await Promise.all([

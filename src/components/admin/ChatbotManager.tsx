@@ -1,5 +1,6 @@
 import { logger } from '../../lib/client-logger';
 import { useState, useEffect, useCallback } from 'react';
+import { useParams } from 'next/navigation';
 import { adminApi, ChatbotConfig, ChatbotConversation } from '../../services/adminApi';
 import {
     Bot,
@@ -54,13 +55,20 @@ Core responsibilities:
 10. Structure responses for optimal readability in a chat widget format.`;
 
 const HUGGINGFACE_MODELS = [
-    { value: 'Qwen/Qwen2.5-7B-Instruct', label: 'Qwen 2.5 7B Instruct (Recommended)' },
+    { value: 'Qwen/Qwen2.5-72B-Instruct', label: 'Qwen 2.5 72B Instruct (Recommended)' },
+    { value: 'Qwen/Qwen2.5-7B-Instruct', label: 'Qwen 2.5 7B Instruct (Fast + Lower Cost)' },
     { value: 'meta-llama/Llama-3.1-8B-Instruct', label: 'Llama 3.1 8B Instruct' },
     { value: 'Qwen/Qwen3-8B', label: 'Qwen 3 8B' },
     { value: 'Qwen/Qwen2.5-1.5B-Instruct', label: 'Qwen 2.5 1.5B Instruct (Fast)' },
 ];
 
 export default function ChatbotManager() {
+    const params = useParams<{ locale?: string }>();
+    const adminLocale =
+        typeof params?.locale === 'string' && /^(pl|en|de)$/i.test(params.locale)
+            ? (params.locale.toLowerCase() as 'pl' | 'en' | 'de')
+            : 'pl';
+
     const [config, setConfig] = useState<ChatbotConfig | null>(null);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
@@ -84,7 +92,7 @@ export default function ChatbotManager() {
     // Editable config fields
     const [enabled, setEnabled] = useState(false);
     const provider: 'huggingface' = 'huggingface';
-    const [model, setModel] = useState('Qwen/Qwen2.5-7B-Instruct');
+    const [model, setModel] = useState('Qwen/Qwen2.5-72B-Instruct');
     const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
     const [assistantSystemPrompt, setAssistantSystemPrompt] = useState(
         DEFAULT_ASSISTANT_SYSTEM_PROMPT
@@ -107,7 +115,7 @@ export default function ChatbotManager() {
                 const c = response.data;
                 setConfig(c);
                 setEnabled(c.enabled);
-                setModel(c.model || 'Qwen/Qwen2.5-7B-Instruct');
+                setModel(c.model || 'Qwen/Qwen2.5-72B-Instruct');
                 setSystemPrompt(c.systemPrompt || DEFAULT_SYSTEM_PROMPT);
                 setAssistantSystemPrompt(
                     c.assistantSystemPrompt || DEFAULT_ASSISTANT_SYSTEM_PROMPT
@@ -235,7 +243,13 @@ export default function ChatbotManager() {
             setTestReplyModel('');
             setMessage(null);
 
-            const response = await adminApi.sendChatbotMessage(prompt, [], provider);
+            const response = await adminApi.sendChatbotMessage(
+                prompt,
+                [],
+                provider,
+                adminLocale,
+                'admin'
+            );
             if (response.data?.reply) {
                 setTestReply(response.data.reply);
                 setTestReplyModel(response.data.model || model);
@@ -395,8 +409,8 @@ export default function ChatbotManager() {
                         <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-700">
                             <strong>Note:</strong> Hugging Face Inference API uses open-source
                             models hosted on HF infrastructure. Response quality varies by model.
-                            Mistral and Llama models offer the best instruction-following. You can
-                            also enter any valid HF model ID in the model field.
+                            Qwen and Llama models offer strong instruction-following. You can also
+                            enter any valid HF model ID in the model field.
                         </div>
                     </div>
                 )}
@@ -431,7 +445,7 @@ export default function ChatbotManager() {
                             type="text"
                             value={model}
                             onChange={(e) => setModel(e.target.value)}
-                            placeholder="org/model-name (e.g., Qwen/Qwen2.5-7B-Instruct)"
+                            placeholder="org/model-name (e.g., Qwen/Qwen2.5-72B-Instruct)"
                             className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono text-xs"
                         />
                         <p className="text-xs text-[#8FA0B4]">

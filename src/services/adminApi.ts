@@ -681,10 +681,13 @@ class AdminApiService {
         cacheKey: string,
         endpoint: string,
         options: RequestInit,
-        config: { ttlMs: number; swrMs: number }
+        config: { ttlMs: number; swrMs: number },
+        bypassCache = false
     ): Promise<ApiResponse<T>> {
         const now = Date.now();
-        const cached = this.memoryCache.get(cacheKey) as InMemoryCacheEntry<T> | undefined;
+        const cached = bypassCache
+            ? undefined
+            : (this.memoryCache.get(cacheKey) as InMemoryCacheEntry<T> | undefined);
 
         if (cached && now < cached.freshUntil) {
             return cached.value;
@@ -1641,7 +1644,11 @@ class AdminApiService {
         );
     }
 
-    async getWebAnalytics(options?: { startDate?: string; endDate?: string }) {
+    async getWebAnalytics(options?: {
+        startDate?: string;
+        endDate?: string;
+        bypassCache?: boolean;
+    }) {
         const params = new URLSearchParams();
         if (options?.startDate) params.append('startDate', options.startDate);
         if (options?.endDate) params.append('endDate', options.endDate);
@@ -1656,7 +1663,8 @@ class AdminApiService {
             {
                 ttlMs: 15_000,
                 swrMs: 45_000,
-            }
+            },
+            options?.bypassCache ?? false
         );
     }
 
@@ -1692,11 +1700,13 @@ class AdminApiService {
     async sendChatbotMessage(
         message: string,
         conversationHistory?: ChatbotMessage[],
-        provider?: 'huggingface'
+        provider?: 'huggingface',
+        locale?: 'pl' | 'en' | 'de',
+        source?: 'frontend_chatbot' | 'admin' | 'internal'
     ) {
         return this.request<{ reply: string; model: string }>('/chatbot/message', {
             method: 'POST',
-            body: JSON.stringify({ message, conversationHistory, provider }),
+            body: JSON.stringify({ message, conversationHistory, provider, locale, source }),
         });
     }
 

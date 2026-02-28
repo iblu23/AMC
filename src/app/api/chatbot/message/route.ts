@@ -24,7 +24,45 @@ type NewsDraft = {
     content: string;
 };
 
-const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-7B-Instruct';
+type SupportedLocale = 'pl' | 'en' | 'de';
+const SUPPORTED_LOCALES: SupportedLocale[] = ['pl', 'en', 'de'];
+
+const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-72B-Instruct';
+
+function normalizeLocale(value: unknown): SupportedLocale | null {
+    if (!value) return null;
+    const locale = String(value).trim().toLowerCase().split('-')[0];
+    return SUPPORTED_LOCALES.includes(locale as SupportedLocale)
+        ? (locale as SupportedLocale)
+        : null;
+}
+
+function localeToLanguageName(locale: SupportedLocale): string {
+    if (locale === 'en') return 'English';
+    if (locale === 'de') return 'German';
+    return 'Polish';
+}
+
+function extractLocaleFromPath(pathname?: string | null): SupportedLocale | null {
+    if (!pathname) return null;
+    const match = pathname.match(/^\/(pl|en|de)(?=\/|$)/i);
+    return normalizeLocale(match?.[1]);
+}
+
+function resolveAdminLocale(inputLocale: unknown, request: NextRequest): SupportedLocale | null {
+    const directLocale = normalizeLocale(inputLocale);
+    if (directLocale) return directLocale;
+
+    const referer = request.headers.get('referer');
+    if (!referer) return null;
+
+    try {
+        const refererUrl = new URL(referer);
+        return extractLocaleFromPath(refererUrl.pathname);
+    } catch {
+        return null;
+    }
+}
 
 function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
     const model = String(rawModel ?? '').trim();
@@ -484,6 +522,7 @@ export async function POST(request: NextRequest) {
             mode?: 'chat' | 'news_draft' | 'article_enhance';
             provider?: ChatbotProvider;
             source?: 'frontend_chatbot' | 'admin' | 'internal';
+            locale?: string;
         };
 
         const userMessage = String(body.message ?? '').trim();
@@ -498,6 +537,10 @@ export async function POST(request: NextRequest) {
 
         const provider = 'huggingface' as ChatbotProvider;
         const model = resolveModelForProvider(provider, config.model);
+        const referer = request.headers.get('referer') || '';
+        const isAdminRequest = body.source === 'admin' || /\/admin(?:\/|$)/i.test(referer);
+        const adminLocale = isAdminRequest ? resolveAdminLocale(body.locale, request) : null;
+        const targetLanguage = adminLocale ? localeToLanguageName(adminLocale) : null;
         const mode =
             body.mode === 'news_draft'
                 ? 'news_draft'
@@ -525,29 +568,32 @@ export async function POST(request: NextRequest) {
         );
 
         const combinedSystemPrompt = `[AI ASSISTANT INSTRUCTIONS]\n${assistantSystemPrompt}\n\n[CHATBOT PERSONA & RULES]\n${chatbotSystemPrompt}`;
+        const adminLanguageRule = targetLanguage
+            ? `\n\n[ADMIN DASHBOARD LANGUAGE RULE]\nThe admin selected language is ${targetLanguage}. Always respond in ${targetLanguage}. Do not switch languages unless the admin explicitly asks to change language.`
+            : '';
 
         const effectiveSystemPrompt =
             mode === 'news_draft'
-                ? `${combinedSystemPrompt}
+                ? `${combinedSystemPrompt}${adminLanguageRule}
 
 You are also a senior medical copywriter for AMC.
 When asked for an article draft, respond ONLY with valid JSON in this exact shape:
 {"title":"...","excerpt":"...","content":"..."}
 Rules:
-- language: Polish
+- language: ${targetLanguage || 'Polish'}
 - create complete article content (minimum 6 rich paragraphs)
 - use professional, ethical medical tone
 - no guaranteed outcomes
 - no markdown, no extra keys, no explanations`
                 : mode === 'article_enhance'
-                  ? `${combinedSystemPrompt}
+                  ? `${combinedSystemPrompt}${adminLanguageRule}
 
 You are a senior medical editor and copywriter for Art Medical Center.
 Your task is to enhance and improve an existing article while preserving its original meaning, key information, and structure.
 Respond ONLY with valid JSON in this exact shape:
 {"title":"...","excerpt":"...","content":"..."}
 Rules:
-- language: Polish (maintain the same language as the input)
+- language: ${targetLanguage || 'Polish'}
 - improve writing quality, grammar, style, and clarity
 - enhance factual accuracy of medical statements
 - refine sentence structure and paragraph flow
@@ -557,7 +603,7 @@ Rules:
 - no guaranteed medical outcomes
 - no markdown in the content field, use HTML tags for formatting (<p>, <h2>, <h3>, <strong>, <em>, <ul>, <li>)
 - no extra keys, no explanations outside the JSON`
-                  : combinedSystemPrompt;
+                  : `${combinedSystemPrompt}${adminLanguageRule}`;
 
         const apiKeys = getHuggingFaceKeys(config);
         if (apiKeys.length === 0) {

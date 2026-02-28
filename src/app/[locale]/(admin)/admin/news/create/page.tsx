@@ -32,7 +32,7 @@ import {
     Twitter,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import {
     DndContext,
     closestCenter,
@@ -774,6 +774,12 @@ const htmlToBlocks = (html: string): Block[] => {
 // --- Main Page Component ---
 
 export default function NewsCreatePage() {
+    const params = useParams<{ locale?: string }>();
+    const adminLocale =
+        typeof params?.locale === 'string' && /^(pl|en|de)$/i.test(params.locale)
+            ? (params.locale.toLowerCase() as 'pl' | 'en' | 'de')
+            : 'pl';
+
     const router = useRouter();
     const searchParams = useSearchParams();
     const editSlug = searchParams.get('edit')?.trim() || '';
@@ -940,6 +946,8 @@ export default function NewsCreatePage() {
                     message: `Wygeneruj kompletny artykuł medyczny na podstawie tytułu/tematu: ${promptTopic}`,
                     conversationHistory: newHistory,
                     mode: 'news_draft',
+                    source: 'admin',
+                    locale: adminLocale,
                 }),
             });
             const data = await res.json();
@@ -1010,6 +1018,8 @@ export default function NewsCreatePage() {
                 body: JSON.stringify({
                     message: `Enhance and improve the following article. Title: "${content.title}"\n\nContent:\n${fullText}`,
                     mode: 'article_enhance',
+                    source: 'admin',
+                    locale: adminLocale,
                 }),
             });
             const data = await res.json();
