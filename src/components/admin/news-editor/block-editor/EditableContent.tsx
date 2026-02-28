@@ -10,7 +10,7 @@ interface EditableContentProps {
     onKeyDown?: (e: React.KeyboardEvent) => void;
     className?: string;
     placeholder?: string;
-    tagName?: keyof React.JSX.IntrinsicElements;
+    tagName?: 'div' | 'p' | 'span' | 'h2' | 'h3' | 'h4';
     disabled?: boolean;
     'aria-label'?: string;
 }
@@ -82,26 +82,22 @@ export default function EditableContent({
         [onChange]
     );
 
-    const TagComponent = Tag as React.ElementType;
-
-    return (
-        <TagComponent
-            ref={ref}
-            contentEditable={!disabled}
-            suppressContentEditableWarning
-            onInput={handleInput}
-            onCompositionStart={handleCompositionStart}
-            onCompositionEnd={handleCompositionEnd}
-            onFocus={onFocus}
-            onBlur={onBlur}
-            onKeyDown={onKeyDown}
-            onPaste={handlePaste}
-            className={`outline-none ${className}`}
-            data-placeholder={placeholder}
-            aria-label={ariaLabel}
-            dangerouslySetInnerHTML={{ __html: html }}
-            role="textbox"
-            aria-multiline="true"
-        />
-    );
+    return React.createElement(Tag, {
+        ref,
+        contentEditable: !disabled,
+        suppressContentEditableWarning: true,
+        onInput: handleInput,
+        onCompositionStart: handleCompositionStart,
+        onCompositionEnd: handleCompositionEnd,
+        onFocus,
+        onBlur,
+        onKeyDown,
+        onPaste: handlePaste,
+        className: `outline-none ${className}`,
+        'data-placeholder': placeholder,
+        'aria-label': ariaLabel,
+        dangerouslySetInnerHTML: { __html: html },
+        role: 'textbox',
+        'aria-multiline': 'true',
+    });
 }
