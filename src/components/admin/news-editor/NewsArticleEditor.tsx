@@ -202,6 +202,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         register,
         handleSubmit,
         watch,
+        getValues,
         setValue,
         reset,
         formState: { errors, isDirty },
@@ -287,32 +288,48 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
 
     const onSubmit = handleSubmit((data) => mutation.mutate(data as NewsPostFormValues));
 
+    const handleSaveWithPublishState = useCallback(
+        (isPublished: boolean) => {
+            setValue('isPublished', isPublished, { shouldDirty: true, shouldTouch: true });
+            void handleSubmit((data) => {
+                mutation.mutate({ ...data, isPublished } as NewsPostFormValues);
+            })();
+        },
+        [handleSubmit, mutation, setValue]
+    );
+
     const handleOptimizeSeo = useCallback(async () => {
         setOptimizing(true);
         try {
-            const suggestions = generateSeoSuggestions(watchAll);
-            const currentTitle = watchAll.title;
+            const values = getValues();
+            const seo = values.seo ?? { ...DEFAULT_SEO };
+            const suggestions = generateSeoSuggestions({
+                ...values,
+                seo,
+                headings: values.headings ?? [],
+            });
+            const currentTitle = values.title;
 
-            if (!watchAll.seo.seoTitle && currentTitle) {
-                setValue('seo.seoTitle', currentTitle.slice(0, 60));
+            if (!seo.seoTitle && currentTitle) {
+                setValue('seo.seoTitle', currentTitle.slice(0, 60), { shouldDirty: true });
             }
-            if (!watchAll.seo.ogTitle && currentTitle) {
-                setValue('seo.ogTitle', currentTitle.slice(0, 95));
+            if (!seo.ogTitle && currentTitle) {
+                setValue('seo.ogTitle', currentTitle.slice(0, 95), { shouldDirty: true });
             }
-            if (!watchAll.seo.twitterTitle && currentTitle) {
-                setValue('seo.twitterTitle', currentTitle.slice(0, 70));
+            if (!seo.twitterTitle && currentTitle) {
+                setValue('seo.twitterTitle', currentTitle.slice(0, 70), { shouldDirty: true });
             }
-            if (!watchAll.excerpt && watchAll.seo.metaDescription) {
-                setValue('excerpt', watchAll.seo.metaDescription);
+            if (!values.excerpt && seo.metaDescription) {
+                setValue('excerpt', seo.metaDescription, { shouldDirty: true });
             }
-            if (!watchAll.seo.ogDescription && watchAll.seo.metaDescription) {
-                setValue('seo.ogDescription', watchAll.seo.metaDescription);
+            if (!seo.ogDescription && seo.metaDescription) {
+                setValue('seo.ogDescription', seo.metaDescription, { shouldDirty: true });
             }
-            if (!watchAll.seo.twitterDescription && watchAll.seo.metaDescription) {
-                setValue('seo.twitterDescription', watchAll.seo.metaDescription);
+            if (!seo.twitterDescription && seo.metaDescription) {
+                setValue('seo.twitterDescription', seo.metaDescription, { shouldDirty: true });
             }
-            if (!watchAll.seo.ogImageUrl && watchAll.imageUrl) {
-                setValue('seo.ogImageUrl', watchAll.imageUrl);
+            if (!seo.ogImageUrl && values.imageUrl) {
+                setValue('seo.ogImageUrl', values.imageUrl, { shouldDirty: true });
             }
 
             if (suggestions.length > 0) {
@@ -325,14 +342,21 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                 setSaveMessage({ type: 'success', text: 'SEO is already well optimized!' });
                 setTimeout(() => setSaveMessage(null), 3000);
             }
+        } catch {
+            setSaveMessage({
+                type: 'error',
+                text: 'SEO optimization failed — please try again',
+            });
+            setTimeout(() => setSaveMessage(null), 5000);
         } finally {
             setOptimizing(false);
         }
-    }, [watchAll, setValue]);
+    }, [getValues, setValue]);
 
     const handleAiEnhance = useCallback(async () => {
-        const currentContent = watchAll.content;
-        const currentTitle = watchAll.title;
+        const values = getValues();
+        const currentContent = values.content;
+        const currentTitle = values.title;
         if (!currentContent || currentContent.trim().length < 50) {
             setSaveMessage({
                 type: 'error',
@@ -395,7 +419,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         } finally {
             setEnhancing(false);
         }
-    }, [watchAll.content, watchAll.title, setValue]);
+    }, [getValues, setValue]);
 
     const toggleSection = (section: EditorSection) => {
         setExpandedSections((prev) => ({ ...prev, [section]: !prev[section] }));
@@ -484,10 +508,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setValue('isPublished', false);
-                            onSubmit();
-                        }}
+                        onClick={() => handleSaveWithPublishState(false)}
                         disabled={mutation.isPending}
                         className="flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
                     >
@@ -496,10 +517,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     </button>
                     <button
                         type="button"
-                        onClick={() => {
-                            setValue('isPublished', true);
-                            onSubmit();
-                        }}
+                        onClick={() => handleSaveWithPublishState(true)}
                         disabled={mutation.isPending}
                         className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                     >

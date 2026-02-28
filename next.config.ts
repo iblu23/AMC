@@ -156,7 +156,6 @@ const nextConfig: NextConfig = {
             '@tanstack/react-query',
             'zod',
             'zustand',
-            '@sentry/react',
             'colord',
             'oklch',
             '@dnd-kit/core',

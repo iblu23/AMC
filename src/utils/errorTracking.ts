@@ -41,8 +41,6 @@ class ErrorTracker {
         if (process.env.NODE_ENV === 'development') {
             console.error('[Error Tracker]', errorLog);
         }
-
-        this.sendToSentry(errorLog);
     }
 
     logWarning(message: string, context?: ErrorContext): void {
@@ -70,20 +68,6 @@ class ErrorTracker {
 
         if (process.env.NODE_ENV === 'development') {
             console.info('[Info Tracker]', infoLog);
-        }
-    }
-
-    sendToSentry(errorLog: ErrorLog): void {
-        if (typeof window !== 'undefined' && 'Sentry' in window && window.Sentry) {
-            const Sentry = window.Sentry;
-            const error = new Error(errorLog.message);
-            error.stack = errorLog.stack;
-
-            Sentry.captureException(error, {
-                tags: errorLog.context?.tags,
-                extra: errorLog.context?.extra,
-                user: errorLog.context?.user,
-            });
         }
     }
 

@@ -61,20 +61,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             this.props.onError(error, errorInfo);
         }
 
-        // Send to monitoring service (Sentry, LogRocket, etc.)
-        if (typeof window !== 'undefined' && (window as any).Sentry) {
-            (window as any).Sentry.captureException(error, {
-                contexts: {
-                    react: {
-                        componentStack: errorInfo.componentStack,
-                    },
-                },
-                tags: {
-                    errorBoundary: this.constructor.name,
-                },
-            });
-        }
-
         this.setState({ errorInfo });
     }
 
@@ -377,13 +363,5 @@ export function useErrorHandler() {
     return (error: Error, errorInfo?: string) => {
         // Create a synthetic error boundary-like error report
         console.error('Manual error report:', { error, errorInfo });
-
-        // Send to monitoring service
-        if (typeof window !== 'undefined' && (window as any).Sentry) {
-            (window as any).Sentry.captureException(error, {
-                extra: { errorInfo },
-                tags: { source: 'manual' },
-            });
-        }
     };
 }

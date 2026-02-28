@@ -1,16 +1,5 @@
 // Global type declarations for the application
 
-interface SentryGlobal {
-    captureException: (
-        error: unknown,
-        options?: {
-            tags?: Record<string, string>;
-            extra?: Record<string, unknown>;
-            user?: Record<string, string>;
-        }
-    ) => void;
-}
-
 interface NavigatorExtended extends Navigator {
     deviceMemory?: number;
     connection?: {
@@ -27,7 +16,6 @@ interface GtagFunction {
 
 declare global {
     interface Window {
-        Sentry?: SentryGlobal;
         gtag?: GtagFunction;
     }
 }

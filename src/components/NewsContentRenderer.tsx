@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 interface NewsContentRendererProps {
@@ -9,100 +9,229 @@ interface NewsContentRendererProps {
 }
 
 interface PollState {
-    question: string;
-    options: string[];
     votes: number[];
+    selected: number | null;
     voted: number | null;
 }
 
-function PollWidget({ question, options }: { question: string; options: string[] }) {
+export function PollWidget({ question, options }: { question: string; options: string[] }) {
+    const questionId = useId();
+    const resultsLiveId = useId();
+    const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
     const [poll, setPoll] = useState<PollState>({
-        question,
-        options,
         votes: options.map(() => Math.floor(Math.random() * 20) + 1),
+        selected: null,
         voted: null,
     });
 
     const totalVotes = poll.votes.reduce((a, b) => a + b, 0);
+    const hasSubmitted = poll.voted !== null;
 
-    const handleVote = useCallback((index: number) => {
+    const percentages = useMemo(
+        () =>
+            poll.votes.map((vote) => (totalVotes > 0 ? Math.round((vote / totalVotes) * 100) : 0)),
+        [poll.votes, totalVotes]
+    );
+
+    const handleSelect = useCallback((index: number) => {
         setPoll((prev) => {
             if (prev.voted !== null) return prev;
-            const newVotes = [...prev.votes];
-            newVotes[index] += 1;
-            return { ...prev, votes: newVotes, voted: index };
+            return { ...prev, selected: index };
         });
     }, []);
 
+    const handleSubmit = useCallback(() => {
+        setPoll((prev) => {
+            if (prev.voted !== null) return prev;
+            if (prev.selected === null) return prev;
+            const newVotes = [...prev.votes];
+            newVotes[prev.selected] += 1;
+            return { ...prev, votes: newVotes, voted: prev.selected };
+        });
+    }, []);
+
+    const moveFocus = useCallback((nextIndex: number) => {
+        const target = optionRefs.current[nextIndex];
+        if (target) target.focus();
+    }, []);
+
+    const handleOptionKeyDown = useCallback(
+        (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+            if (hasSubmitted) return;
+
+            const lastIndex = options.length - 1;
+
+            if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+                event.preventDefault();
+                const next = index >= lastIndex ? 0 : index + 1;
+                handleSelect(next);
+                moveFocus(next);
+                return;
+            }
+
+            if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+                event.preventDefault();
+                const prev = index <= 0 ? lastIndex : index - 1;
+                handleSelect(prev);
+                moveFocus(prev);
+                return;
+            }
+
+            if (event.key === 'Home') {
+                event.preventDefault();
+                handleSelect(0);
+                moveFocus(0);
+                return;
+            }
+
+            if (event.key === 'End') {
+                event.preventDefault();
+                handleSelect(lastIndex);
+                moveFocus(lastIndex);
+                return;
+            }
+
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                handleSelect(index);
+            }
+        },
+        [handleSelect, hasSubmitted, moveFocus, options.length]
+    );
+
     return (
-        <div className="my-6 rounded-2xl border border-primary/15 bg-gradient-to-br from-white via-[rgba(237,232,245,0.3)] to-[rgba(240,232,239,0.4)] p-6 shadow-sm">
-            <div className="mb-1 flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary/60">
+        <section
+            className="my-6 overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-white/95 via-[rgba(240,232,239,0.55)] to-[rgba(237,232,245,0.5)] p-5 shadow-[0_16px_40px_-26px_rgba(45,32,44,0.35)] sm:p-7"
+            role="region"
+            aria-labelledby={questionId}
+            aria-describedby={hasSubmitted ? resultsLiveId : undefined}
+        >
+            <div className="mb-2 flex items-center gap-2">
+                <span className="h-px w-8 bg-primary/35" aria-hidden="true" />
+                <span className="text-[0.65rem] font-semibold uppercase tracking-[0.24em] text-primary/70">
                     Ankieta
                 </span>
             </div>
-            <h4 className="mb-4 text-lg font-bold text-[var(--dark-plum,#2d202c)]">
-                {poll.question}
+            <h4
+                id={questionId}
+                className="mb-5 text-lg font-semibold leading-relaxed text-[var(--dark-plum,#2d202c)] sm:text-xl"
+            >
+                {question}
             </h4>
-            <div className="space-y-2.5">
-                {poll.options.map((opt, i) => {
-                    const pct = totalVotes > 0 ? Math.round((poll.votes[i] / totalVotes) * 100) : 0;
-                    const isSelected = poll.voted === i;
-                    const hasVoted = poll.voted !== null;
+            <div className="space-y-3" role="radiogroup" aria-labelledby={questionId}>
+                {options.map((opt, i) => {
+                    const pct = percentages[i] ?? 0;
+                    const isSelected = poll.selected === i;
+                    const isSubmittedSelection = poll.voted === i;
 
                     return (
-                        <button
+                        <div
                             key={i}
-                            onClick={() => handleVote(i)}
-                            disabled={hasVoted}
-                            className={`relative w-full overflow-hidden rounded-xl border text-left transition-all duration-300 ${
-                                isSelected
-                                    ? 'border-primary/40 bg-primary/5 shadow-sm'
-                                    : hasVoted
-                                      ? 'border-primary/10 bg-white/60 cursor-default'
-                                      : 'border-primary/15 bg-white hover:border-primary/30 hover:bg-primary/[0.02] hover:shadow-sm active:scale-[0.995]'
+                            className={`relative overflow-hidden rounded-2xl border transition-all duration-500 ${
+                                isSubmittedSelection
+                                    ? 'border-primary/45 bg-white/95 shadow-[0_10px_24px_-18px_rgba(206,162,119,0.75)]'
+                                    : hasSubmitted
+                                      ? 'border-primary/20 bg-white/80'
+                                      : isSelected
+                                        ? 'border-primary/35 bg-primary/[0.045]'
+                                        : 'border-primary/15 bg-white/90'
                             }`}
                         >
-                            {hasVoted && (
+                            {hasSubmitted && (
                                 <div
-                                    className={`absolute inset-y-0 left-0 transition-all duration-700 ease-out ${
-                                        isSelected ? 'bg-primary/10' : 'bg-[rgba(237,232,245,0.35)]'
+                                    className={`pointer-events-none absolute inset-y-0 left-0 rounded-r-2xl transition-all duration-700 ease-out ${
+                                        isSubmittedSelection
+                                            ? 'bg-gradient-to-r from-primary/20 via-primary/10 to-transparent'
+                                            : 'bg-gradient-to-r from-[rgba(237,232,245,0.55)] to-transparent'
                                     }`}
                                     style={{ width: `${pct}%` }}
+                                    aria-hidden="true"
                                 />
                             )}
-                            <div className="relative flex items-center justify-between px-4 py-3">
+                            <button
+                                ref={(el) => {
+                                    optionRefs.current[i] = el;
+                                }}
+                                type="button"
+                                onClick={() => handleSelect(i)}
+                                onKeyDown={(event) => handleOptionKeyDown(event, i)}
+                                disabled={hasSubmitted}
+                                role="radio"
+                                aria-checked={isSelected}
+                                aria-label={`${opt}. ${pct}%`}
+                                tabIndex={
+                                    poll.selected === null
+                                        ? i === 0
+                                            ? 0
+                                            : -1
+                                        : isSelected
+                                          ? 0
+                                          : -1
+                                }
+                                className={`relative flex w-full items-center justify-between gap-4 px-4 py-3 text-left transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
+                                    hasSubmitted
+                                        ? 'cursor-default'
+                                        : 'hover:bg-white/70 active:scale-[0.998]'
+                                }`}
+                            >
                                 <span
-                                    className={`text-sm font-medium ${
-                                        isSelected
+                                    className={`text-sm font-medium leading-relaxed sm:text-[0.95rem] ${
+                                        isSelected || isSubmittedSelection
                                             ? 'text-[var(--dark-plum,#2d202c)]'
-                                            : 'text-[var(--dark-plum,#2d202c)]/80'
+                                            : 'text-[var(--dark-plum,#2d202c)]/82'
                                     }`}
                                 >
                                     {opt}
                                 </span>
-                                {hasVoted && (
-                                    <span
-                                        className={`ml-3 text-xs font-bold tabular-nums ${
-                                            isSelected
-                                                ? 'text-primary'
-                                                : 'text-[var(--dark-plum,#2d202c)]/50'
-                                        }`}
-                                    >
-                                        {pct}%
-                                    </span>
-                                )}
-                            </div>
-                        </button>
+                                <span className="ml-auto flex min-w-[5.5rem] items-center justify-end gap-2 whitespace-nowrap text-right">
+                                    {hasSubmitted && (
+                                        <span
+                                            className={`text-[0.7rem] font-medium tabular-nums text-[var(--dark-plum,#2d202c)]/60 ${
+                                                isSubmittedSelection
+                                                    ? 'text-[var(--dark-plum,#2d202c)]/75'
+                                                    : ''
+                                            }`}
+                                        >
+                                            {poll.votes[i]} gł.
+                                        </span>
+                                    )}
+                                    {hasSubmitted && (
+                                        <span
+                                            className={`text-xs font-semibold tabular-nums sm:text-sm ${
+                                                isSubmittedSelection
+                                                    ? 'text-primary'
+                                                    : 'text-[var(--dark-plum,#2d202c)]/62'
+                                            }`}
+                                        >
+                                            {pct}%
+                                        </span>
+                                    )}
+                                </span>
+                            </button>
+                        </div>
                     );
                 })}
             </div>
-            {poll.voted !== null && (
-                <p className="mt-3 text-center text-xs text-[var(--dark-plum,#2d202c)]/50">
-                    {totalVotes} głosów
+
+            <div className="mt-5 flex flex-col gap-3 border-t border-primary/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p
+                    id={resultsLiveId}
+                    className="text-xs font-medium tracking-[0.08em] text-[var(--dark-plum,#2d202c)]/55"
+                    aria-live="polite"
+                >
+                    {hasSubmitted ? `${totalVotes} głosów` : 'Wybierz odpowiedź i zatwierdź głos'}
                 </p>
-            )}
-        </div>
+                <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={hasSubmitted || poll.selected === null}
+                    aria-label="Zatwierdź wybraną odpowiedź"
+                    className="inline-flex items-center justify-center rounded-full border border-primary/25 bg-white/85 px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[var(--dark-plum,#2d202c)] transition-all duration-300 hover:border-primary/40 hover:bg-white disabled:cursor-not-allowed disabled:border-primary/12 disabled:bg-white/60 disabled:text-[var(--dark-plum,#2d202c)]/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/45 focus-visible:ring-offset-2 focus-visible:ring-offset-white"
+                >
+                    {hasSubmitted ? 'Dziękujemy' : 'Głosuj'}
+                </button>
+            </div>
+        </section>
     );
 }
 

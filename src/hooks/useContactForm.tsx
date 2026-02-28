@@ -96,11 +96,6 @@ export const useContactForm = () => {
                 console.error('Form submission error:', error);
             }
             setSubmitStatus('error');
-
-            // Report to error tracking in production
-            if (process.env.NODE_ENV === 'production' && window.Sentry) {
-                window.Sentry.captureException(error);
-            }
         } finally {
             setIsSubmitting(false);
         }
