@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import type { ProcedureDefinition } from '@/lib/seoConfig';
 import {
     type LocationData,
     type LocationFAQItem,
@@ -12,15 +13,6 @@ import {
 import { getLocationHubData } from '@/server/services/locationIntersectionService';
 
 export const revalidate = 600;
-
-type ProcedureDefinition = {
-    id: string;
-    slug: string;
-    name: string;
-    nameEn: string;
-    category: string;
-    description: string;
-};
 
 function mapLocationData(location: {
     id: number;
@@ -114,8 +106,9 @@ export default async function LocationHubPage({
         slug: procedure.slug,
         name: procedure.name,
         nameEn: procedure.name,
-        category: 'chirurgia-plastyczna',
+        category: 'chirurgia-ogolna',
         description: procedure.description || procedure.name,
+        keywords: [procedure.name.toLowerCase(), data.location.name.toLowerCase()],
     }));
 
     const testimonials: LocationTestimonialData[] = data.testimonials.map((item) => ({

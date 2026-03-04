@@ -484,7 +484,9 @@ export async function getLocationHubData(
     });
 
     const locationStaffIds = new Set(staffIdResult.rows.map((row) => Number(row.id)));
-    const staff = translatedStaff.filter((item) => locationStaffIds.has(Number(item.id)));
+    const staff = translatedStaff.filter((item) =>
+        locationStaffIds.has(Number(item.id))
+    ) as StaffProfileRow[];
 
     return {
         location,
