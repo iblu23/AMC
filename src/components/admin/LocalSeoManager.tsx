@@ -32,6 +32,7 @@ import {
     Archive,
     ArchiveRestore,
     Sparkles,
+    Languages,
 } from 'lucide-react';
 
 type ViewMode = 'grid' | 'trash';
@@ -40,7 +41,7 @@ type DevicePreview = 'desktop' | 'tablet' | 'mobile';
 const ENTITY_TYPES = [
     { value: '', label: 'All types' },
     { value: 'procedure', label: 'Procedures' },
-    { value: 'staff', label: 'Staff' },
+    { value: 'staff', label: 'Team' },
     { value: 'news', label: 'News' },
     { value: 'patient_content', label: 'Patient Content' },
 ];
@@ -85,6 +86,13 @@ function formatDate(date: string | null): string {
     });
 }
 
+function formatEntityTypeLabel(entityType: string): string {
+    const normalized = entityType.toLowerCase();
+    if (normalized === 'staff') return 'Team';
+    if (normalized === 'patient_content') return 'Patient Content';
+    return normalized.replace('_', ' ');
+}
+
 export default function LocalSeoManager() {
     // Data
     const [items, setItems] = useState<ContentLocationItem[]>([]);
@@ -111,6 +119,11 @@ export default function LocalSeoManager() {
     const [aiInsightsGenerating, setAiInsightsGenerating] = useState(false);
     const [aiInsights, setAiInsights] = useState<LocalSeoAiInsights | null>(null);
     const [aiInsightsGeneratedAt, setAiInsightsGeneratedAt] = useState<string | null>(null);
+    const [translationsItem, setTranslationsItem] = useState<ContentLocationItem | null>(null);
+    const [translationsLoading, setTranslationsLoading] = useState(false);
+    const [translationsData, setTranslationsData] = useState<
+        Record<string, Record<string, { value: string; auto_translated: boolean }>>
+    >({});
 
     // Revision history
     const [revisionsItemId, setRevisionsItemId] = useState<number | null>(null);
@@ -135,6 +148,7 @@ export default function LocalSeoManager() {
     const [seoQaRefreshing, setSeoQaRefreshing] = useState(false);
     const [seoQaError, setSeoQaError] = useState<string | null>(null);
     const [seoQaIncludeSsr, setSeoQaIncludeSsr] = useState(false);
+    const [translatingItemId, setTranslatingItemId] = useState<number | null>(null);
 
     // Load data
     const loadItems = useCallback(async () => {
@@ -289,8 +303,6 @@ export default function LocalSeoManager() {
     // Edit
     const openEdit = (item: ContentLocationItem) => {
         setEditingItem(item);
-        setAiInsights(null);
-        setAiInsightsGeneratedAt(null);
         setEditForm({
             titleVariant: item.titleVariant ?? '',
             descriptionVariant: item.descriptionVariant ?? '',
@@ -370,9 +382,55 @@ export default function LocalSeoManager() {
         }
     };
 
-    const handleGenerateAiInsights = async () => {
-        const payload = buildAiPayload();
-        if (!payload) return;
+    const handleGenerateDashboardAiInsights = async () => {
+        const dashboardSnapshot = {
+            totals: {
+                total,
+                publishedCount,
+                pendingReviewCount,
+                totalPageViews,
+            },
+            seoQa: seoQa
+                ? {
+                      generatedAt: seoQa.generatedAt,
+                      totals: seoQa.totals,
+                      crawlStatus: seoQa.monitors.crawlStatus,
+                  }
+                : null,
+            pagesSample: items.slice(0, 40).map((item) => ({
+                id: item.id,
+                entityType: item.entityType,
+                entityName: item.entity?.name ?? null,
+                locationName: item.location?.name ?? null,
+                aiContentStatus: item.aiContentStatus,
+                isPublished: item.isPublished,
+                titleVariant: item.titleVariant,
+                descriptionVariant: item.descriptionVariant,
+                canonicalUrl: item.canonicalUrl,
+                pageViews: item.pageViews,
+                updatedAt: item.updatedAt,
+            })),
+        };
+
+        const payload: LocalSeoAiAssistPayload = {
+            lang: 'pl',
+            context: {
+                entityType: 'local_seo_dashboard',
+                entityName: 'Local SEO Dashboard',
+                locationName: 'All locations',
+            },
+            data: {
+                titleVariant: 'Local SEO Dashboard insights',
+                descriptionVariant:
+                    'Generate optimization insights from all Local SEO dashboard data.',
+                contentVariant: JSON.stringify(dashboardSnapshot),
+                canonicalUrl: '',
+                isCanonical: true,
+                isPublished: true,
+                schemaMarkup: seoQa?.totals ?? null,
+                hreflangOverrides: null,
+            },
+        };
 
         try {
             setAiInsightsGenerating(true);
@@ -393,6 +451,24 @@ export default function LocalSeoManager() {
             });
         } finally {
             setAiInsightsGenerating(false);
+        }
+    };
+
+    const loadTranslationsForItem = async (item: ContentLocationItem) => {
+        try {
+            setTranslationsItem(item);
+            setTranslationsLoading(true);
+            setTranslationsData({});
+            const response = await adminApi.getTranslations('content_locations', item.id);
+            setTranslationsData(response.data ?? {});
+        } catch (error) {
+            setSaveStatus({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'Failed to load translations',
+            });
+            setTranslationsItem(null);
+        } finally {
+            setTranslationsLoading(false);
         }
     };
 
@@ -525,6 +601,39 @@ export default function LocalSeoManager() {
         }
     };
 
+    const handleAiTranslate = async (item: ContentLocationItem) => {
+        const fields: Record<string, string> = {
+            title_variant: item.titleVariant ?? '',
+            description_variant: item.descriptionVariant ?? '',
+            content_variant: item.contentVariant ?? '',
+        };
+
+        const hasAnyContent = Object.values(fields).some((value) => value.trim().length > 0);
+        if (!hasAnyContent) {
+            setSaveStatus({
+                type: 'error',
+                message: 'No Local SEO content to translate for this page',
+            });
+            return;
+        }
+
+        try {
+            setTranslatingItemId(item.id);
+            await adminApi.autoTranslate('content_locations', item.id, 'pl', fields);
+            setSaveStatus({
+                type: 'success',
+                message: 'AI translations generated for EN and DE',
+            });
+        } catch (error) {
+            setSaveStatus({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'AI translation failed',
+            });
+        } finally {
+            setTranslatingItemId(null);
+        }
+    };
+
     const generateAllLocalSeoPages = async () => {
         try {
             setLocalSeoGenerating(true);
@@ -593,6 +702,16 @@ export default function LocalSeoManager() {
                 </div>
                 <div className="flex items-center gap-2">
                     <button
+                        onClick={() => void handleGenerateDashboardAiInsights()}
+                        disabled={loading || aiInsightsGenerating}
+                        className="px-3.5 py-2 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-sm text-[#2D202C] inline-flex items-center gap-2 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                    >
+                        <Sparkles
+                            className={`w-4 h-4 text-[#CEA277] ${aiInsightsGenerating ? 'animate-pulse' : ''}`}
+                        />
+                        {aiInsightsGenerating ? 'Generating…' : 'AI Insights'}
+                    </button>
+                    <button
                         onClick={() => void generateAllLocalSeoPages()}
                         disabled={loading || localSeoGenerating}
                         className="px-3.5 py-2 rounded-full border border-[#1D5394]/20 bg-[#1D5394]/5 text-sm text-[#1D5394] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#1D5394]/10 transition-colors"
@@ -652,6 +771,25 @@ export default function LocalSeoManager() {
                     {localSeoGenerationReport.totals.existing} already existed,{' '}
                     {localSeoGenerationReport.totals.skipped} skipped by gating rules across{' '}
                     {localSeoGenerationReport.targetCities.total} cities.
+                </div>
+            ) : null}
+
+            {aiInsights ? (
+                <div className="rounded-xl border border-[#CEA277]/20 bg-gradient-to-br from-[#CEA277]/[0.03] via-white to-white p-4">
+                    <div className="flex items-center justify-between gap-2 mb-2">
+                        <h4 className="text-sm font-semibold text-[#2D202C]">AI Insights</h4>
+                        {aiInsightsGeneratedAt ? (
+                            <span className="text-xs text-[#8FA0B4]">{aiInsightsGeneratedAt}</span>
+                        ) : null}
+                    </div>
+                    <p className="text-sm text-[#2D202C]">{aiInsights.summary}</p>
+                    {aiInsights.highlights.length > 0 ? (
+                        <ul className="mt-2 list-disc list-inside text-sm text-[#5A6A7E] space-y-1">
+                            {aiInsights.highlights.map((item) => (
+                                <li key={item}>{item}</li>
+                            ))}
+                        </ul>
+                    ) : null}
                 </div>
             ) : null}
 
@@ -1102,7 +1240,7 @@ export default function LocalSeoManager() {
                                         </td>
                                         <td className="py-3 px-3">
                                             <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-[#F0E8EF] text-[#2D202C] capitalize">
-                                                {item.entityType.replace('_', ' ')}
+                                                {formatEntityTypeLabel(item.entityType)}
                                             </span>
                                         </td>
                                         <td className="py-3 px-3">
@@ -1155,6 +1293,27 @@ export default function LocalSeoManager() {
                                                             title="Preview"
                                                         >
                                                             <Eye className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            onClick={() =>
+                                                                void handleAiTranslate(item)
+                                                            }
+                                                            disabled={translatingItemId === item.id}
+                                                            className="p-1.5 rounded-lg text-[#CEA277] hover:bg-[#F0E8EF]/60 transition-colors disabled:opacity-50"
+                                                            title="AI Translate"
+                                                        >
+                                                            <Sparkles
+                                                                className={`w-4 h-4 ${translatingItemId === item.id ? 'animate-pulse' : ''}`}
+                                                            />
+                                                        </button>
+                                                        <button
+                                                            onClick={() =>
+                                                                void loadTranslationsForItem(item)
+                                                            }
+                                                            className="p-1.5 rounded-lg text-[#5A6A7E] hover:bg-[#F0E8EF]/60 transition-colors"
+                                                            title="View translations"
+                                                        >
+                                                            <Languages className="w-4 h-4" />
                                                         </button>
                                                         <button
                                                             onClick={() => openEdit(item)}
@@ -1248,14 +1407,13 @@ export default function LocalSeoManager() {
                         <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p className="text-xs text-[#8FA0B4]">
-                                    Use AI to improve Local SEO fields and review page-level
-                                    insights.
+                                    Use AI to improve Local SEO fields.
                                 </p>
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"
                                         onClick={() => void handleGenerateWithAi()}
-                                        disabled={aiDraftGenerating || aiInsightsGenerating}
+                                        disabled={aiDraftGenerating}
                                         className="px-3.5 py-2 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-sm text-[#2D202C] inline-flex items-center gap-2 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
                                     >
                                         <Sparkles
@@ -1263,42 +1421,8 @@ export default function LocalSeoManager() {
                                         />
                                         {aiDraftGenerating ? 'Generating…' : 'Generate with AI'}
                                     </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => void handleGenerateAiInsights()}
-                                        disabled={aiDraftGenerating || aiInsightsGenerating}
-                                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
-                                    >
-                                        <Sparkles
-                                            className={`w-4 h-4 ${aiInsightsGenerating ? 'animate-pulse text-[#CEA277]' : ''}`}
-                                        />
-                                        {aiInsightsGenerating ? 'Generating…' : 'AI Insights'}
-                                    </button>
                                 </div>
                             </div>
-
-                            {aiInsights ? (
-                                <div className="rounded-xl border border-[#CEA277]/20 bg-gradient-to-br from-[#CEA277]/[0.03] via-white to-white p-4">
-                                    <div className="flex items-center justify-between gap-2 mb-2">
-                                        <h4 className="text-sm font-semibold text-[#2D202C]">
-                                            AI Insights
-                                        </h4>
-                                        {aiInsightsGeneratedAt ? (
-                                            <span className="text-xs text-[#8FA0B4]">
-                                                {aiInsightsGeneratedAt}
-                                            </span>
-                                        ) : null}
-                                    </div>
-                                    <p className="text-sm text-[#2D202C]">{aiInsights.summary}</p>
-                                    {aiInsights.highlights.length > 0 ? (
-                                        <ul className="mt-2 list-disc list-inside text-sm text-[#5A6A7E] space-y-1">
-                                            {aiInsights.highlights.map((item) => (
-                                                <li key={item}>{item}</li>
-                                            ))}
-                                        </ul>
-                                    ) : null}
-                                </div>
-                            ) : null}
 
                             {/* Metadata Group */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -1372,9 +1496,22 @@ export default function LocalSeoManager() {
 
                             {/* Schema Markup */}
                             <div>
-                                <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
-                                    Schema Markup (JSON-LD)
-                                </label>
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
+                                        Schema Markup (JSON-LD)
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleGenerateWithAi()}
+                                        disabled={aiDraftGenerating}
+                                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                    >
+                                        <Sparkles
+                                            className={`w-3.5 h-3.5 text-[#CEA277] ${aiDraftGenerating ? 'animate-pulse' : ''}`}
+                                        />
+                                        {aiDraftGenerating ? 'Generating…' : 'Generate with AI'}
+                                    </button>
+                                </div>
                                 <textarea
                                     rows={5}
                                     value={
@@ -1397,9 +1534,22 @@ export default function LocalSeoManager() {
 
                             {/* Hreflang Overrides */}
                             <div>
-                                <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
-                                    Hreflang Overrides (JSON)
-                                </label>
+                                <div className="mb-1.5 flex items-center justify-between gap-2">
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
+                                        Hreflang Overrides (JSON)
+                                    </label>
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleGenerateWithAi()}
+                                        disabled={aiDraftGenerating}
+                                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                    >
+                                        <Sparkles
+                                            className={`w-3.5 h-3.5 text-[#CEA277] ${aiDraftGenerating ? 'animate-pulse' : ''}`}
+                                        />
+                                        {aiDraftGenerating ? 'Generating…' : 'Generate with AI'}
+                                    </button>
+                                </div>
                                 <textarea
                                     rows={3}
                                     value={
@@ -1575,6 +1725,96 @@ export default function LocalSeoManager() {
                                             </div>
                                         </div>
                                     ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {translationsItem && (
+                <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 backdrop-blur-sm overflow-y-auto p-4 pt-8">
+                    <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E3E1]">
+                            <div className="flex items-center gap-2">
+                                <Languages className="w-5 h-5 text-[#CEA277]" />
+                                <h3 className="text-lg font-semibold text-[#2D202C]">
+                                    Page Translations
+                                </h3>
+                            </div>
+                            <button
+                                onClick={() => setTranslationsItem(null)}
+                                className="p-2 rounded-lg hover:bg-[#F0F4F8] text-[#6B7C93]"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-6 max-h-[70vh] overflow-y-auto">
+                            <p className="text-xs text-[#8FA0B4] mb-4">
+                                {translationsItem.entity?.name} — {translationsItem.location?.name}
+                            </p>
+                            {translationsLoading ? (
+                                <div className="py-8 flex items-center justify-center gap-2 text-sm text-[#8FA0B4]">
+                                    <RefreshCw className="w-4 h-4 animate-spin" /> Loading
+                                    translations…
+                                </div>
+                            ) : (
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    {(['pl', 'en', 'de'] as const).map((lang) => {
+                                        const langData = translationsData[lang] ?? {};
+                                        const titleValue =
+                                            langData.title_variant?.value ??
+                                            (lang === 'pl'
+                                                ? (translationsItem.titleVariant ?? '')
+                                                : '');
+                                        const descriptionValue =
+                                            langData.description_variant?.value ??
+                                            (lang === 'pl'
+                                                ? (translationsItem.descriptionVariant ?? '')
+                                                : '');
+                                        const contentValue =
+                                            langData.content_variant?.value ??
+                                            (lang === 'pl'
+                                                ? (translationsItem.contentVariant ?? '')
+                                                : '');
+
+                                        return (
+                                            <div
+                                                key={lang}
+                                                className="rounded-xl border border-[#E8E3E1] bg-white/80 p-4"
+                                            >
+                                                <p className="text-xs uppercase tracking-wide text-[#8FA0B4] mb-2">
+                                                    {lang}
+                                                </p>
+                                                <div className="space-y-3 text-sm">
+                                                    <div>
+                                                        <p className="text-xs text-[#8FA0B4] mb-1">
+                                                            Title
+                                                        </p>
+                                                        <p className="text-[#2D202C]">
+                                                            {titleValue || '—'}
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-[#8FA0B4] mb-1">
+                                                            Description
+                                                        </p>
+                                                        <p className="text-[#5A6A7E]">
+                                                            {descriptionValue || '—'}
+                                                        </p>
+                                                    </div>
+                                                    <div>
+                                                        <p className="text-xs text-[#8FA0B4] mb-1">
+                                                            Content
+                                                        </p>
+                                                        <p className="text-[#5A6A7E] line-clamp-6">
+                                                            {contentValue || '—'}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
                                 </div>
                             )}
                         </div>
