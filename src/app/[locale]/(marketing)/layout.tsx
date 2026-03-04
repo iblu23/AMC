@@ -1,7 +1,5 @@
 import LandingHeader from '@/components/LandingHeader';
 import { SafePremiumBackground } from '@/components/SafePremiumBackground';
-import { PageTransitionOrchestrator } from '@/components/motion/PageTransitionOrchestrator';
-import { SharedElement } from '@/components/motion/SharedElement';
 import MarketingShell from './_shell';
 
 export default async function MarketingLayout({
@@ -18,9 +16,7 @@ export default async function MarketingLayout({
             <SafePremiumBackground />
             <LandingHeader />
             <main id="main-content" tabIndex={-1} className="relative z-10">
-                <PageTransitionOrchestrator segment="marketing">
-                    <SharedElement layoutId="marketing-main-content">{children}</SharedElement>
-                </PageTransitionOrchestrator>
+                {children}
             </main>
             {modal}
             <MarketingShell year={currentYear} />

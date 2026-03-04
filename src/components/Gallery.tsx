@@ -215,14 +215,15 @@ const GallerySectionBlock = memo(
 
                         {/* Photo Grid with parallax depth */}
                         {loading ? (
-                            <div className="flex items-center justify-center py-16">
-                                <div className="relative">
-                                    <div className="absolute w-16 h-16 rounded-full border border-primary/15 animate-ping" />
-                                    <div className="w-12 h-12 rounded-full border-2 border-primary/30 border-t-transparent animate-spin" />
-                                    <div
-                                        className="absolute -inset-4 rounded-full blur-xl"
-                                        style={{ background: chromatic.glow, opacity: 0.4 }}
-                                    />
+                            <div className="space-y-6">
+                                <div className="h-8 w-64 mx-auto rounded-xl bg-white/35 dark:bg-white/15 animate-pulse" />
+                                <div className="photo-fx-gallery-grid" aria-hidden="true">
+                                    {Array.from({ length: 8 }).map((_, skeletonIndex) => (
+                                        <div
+                                            key={`gallery-skeleton-${sectionKey}-${skeletonIndex}`}
+                                            className="rounded-2xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse"
+                                        />
+                                    ))}
                                 </div>
                             </div>
                         ) : error || photos.length === 0 ? (

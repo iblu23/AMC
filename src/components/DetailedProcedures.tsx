@@ -383,8 +383,20 @@ const DetailedProcedures = memo(
             return (
                 <section className="py-6 overflow-hidden bg-transparent">
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-                        <div className="flex justify-center py-12">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+                        <section className="relative pt-12 pb-16 overflow-visible bg-transparent">
+                            <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
+                                <div className="rounded-[2rem] border border-white/20 bg-white/35 dark:bg-white/10 backdrop-blur-xl p-8 md:p-12 animate-pulse">
+                                    <div className="h-12 w-12 rounded-full mx-auto bg-white/40 dark:bg-white/20 mb-8" />
+                                    <div className="h-10 md:h-12 w-3/4 mx-auto rounded-xl bg-white/45 dark:bg-white/20 mb-6" />
+                                    <div className="h-4 w-1/2 mx-auto rounded bg-white/35 dark:bg-white/15" />
+                                </div>
+                            </div>
+                        </section>
+
+                        <div className="space-y-4 pb-12">
+                            <div className="h-14 rounded-2xl bg-white/35 dark:bg-white/10 backdrop-blur-md animate-pulse" />
+                            <div className="h-64 rounded-2xl bg-white/30 dark:bg-white/8 backdrop-blur-md animate-pulse" />
+                            <div className="h-64 rounded-2xl bg-white/30 dark:bg-white/8 backdrop-blur-md animate-pulse" />
                         </div>
                     </div>
                 </section>

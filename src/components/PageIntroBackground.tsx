@@ -1,12 +1,42 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import PhotoGridCarousel from './PhotoGridCarousel';
+import { usePerformanceMode } from '@/hooks/useReducedMotion';
 
 interface PageIntroBackgroundProps {
     className?: string;
 }
 
 const PageIntroBackground = ({ className = '' }: PageIntroBackgroundProps) => {
+    const { isMobile, shouldReduceAnimations } = usePerformanceMode();
+    const [showPhotoGrid, setShowPhotoGrid] = useState(false);
+
+    useEffect(() => {
+        if (isMobile || shouldReduceAnimations) {
+            setShowPhotoGrid(false);
+            return;
+        }
+
+        const onIdle = () => setShowPhotoGrid(true);
+
+        if ('requestIdleCallback' in window) {
+            const idleWindow = window as Window & {
+                requestIdleCallback: (
+                    callback: () => void,
+                    options?: { timeout: number }
+                ) => number;
+                cancelIdleCallback?: (id: number) => void;
+            };
+
+            const idleId = idleWindow.requestIdleCallback(onIdle, { timeout: 1800 });
+            return () => idleWindow.cancelIdleCallback?.(idleId);
+        }
+
+        const timeoutId = globalThis.setTimeout(onIdle, 1200);
+        return () => globalThis.clearTimeout(timeoutId);
+    }, [isMobile, shouldReduceAnimations]);
+
     return (
         <div
             className={`absolute top-0 left-0 right-0 z-0 pointer-events-none overflow-hidden ${className}`}
@@ -22,7 +52,7 @@ const PageIntroBackground = ({ className = '' }: PageIntroBackgroundProps) => {
 
             {/* 2. Photo Grid - Lower opacity for subtle texture — matches Hero */}
             <div className="absolute inset-0 opacity-[0.40] mix-blend-overlay">
-                <PhotoGridCarousel />
+                {showPhotoGrid ? <PhotoGridCarousel /> : null}
             </div>
 
             {/* 3. Vignette & Atmosphere for depth — matches Hero */}

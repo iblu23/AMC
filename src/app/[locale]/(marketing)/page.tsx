@@ -13,9 +13,21 @@ import {
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
-const AboutSection = dynamic(() => import('@/components/AboutSection'));
-const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'));
-const Partners = dynamic(() => import('@/components/Partners'));
+const AboutSection = dynamic(() => import('@/components/AboutSection'), {
+    loading: () => (
+        <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+    ),
+});
+
+const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'), {
+    loading: () => (
+        <div className="min-h-[420px] rounded-3xl bg-gradient-to-br from-white/35 via-white/22 to-white/30 dark:from-white/10 dark:via-white/6 dark:to-white/8 animate-pulse" />
+    ),
+});
+
+const Partners = dynamic(() => import('@/components/Partners'), {
+    loading: () => <div className="min-h-[260px]" aria-hidden="true" />,
+});
 
 export async function generateMetadata({
     params,
