@@ -243,8 +243,8 @@ export default function BookingCalendar({
             <div
                 className="
                     relative rounded-3xl overflow-hidden
-                    border border-beige-medium/30
-                    bg-gradient-to-br from-white/50 via-white/35 to-beige-pearl/40
+                    border border-beige-richest/35
+                    bg-gradient-to-br from-[hsl(var(--beige-lightest)/0.9)] via-[hsl(var(--beige-cashmere)/0.42)] to-[hsl(var(--beige-pearl)/0.5)]
                     backdrop-blur-2xl
                     shadow-[0_32px_64px_-12px_rgba(45,32,44,0.12),0_16px_32px_-8px_rgba(45,32,44,0.08),inset_0_1px_0_rgba(255,255,255,0.6),inset_0_-1px_0_rgba(255,255,255,0.2)]
                 "
@@ -273,12 +273,12 @@ export default function BookingCalendar({
                 />
 
                 {/* ── Inner layout: header + two columns ── */}
-                <div className="relative z-10 p-6 sm:p-8 lg:p-10">
+                <div className="relative z-10 p-6 sm:px-10 sm:py-8 lg:px-10 lg:py-9">
                     {showHeader && (
                         <>
                             <div className="mb-8 text-center">
                                 <Ornament />
-                                <h2 className="font-display text-2xl sm:text-3xl font-medium text-primary tracking-tight mb-2 mt-3">
+                                <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[hsl(var(--beige-ebony))] tracking-tight mb-2 mt-3">
                                     Zarezerwuj konsultację
                                 </h2>
                                 <p className="text-sm text-muted-foreground tracking-wide mb-4">
@@ -294,7 +294,7 @@ export default function BookingCalendar({
                     )}
 
                     {/* Body grid */}
-                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-8 lg:gap-12 items-start">
+                    <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_320px] gap-7 md:gap-10 items-start">
                         {/* ── Left: Calendar ────────────────────── */}
                         <div className="min-w-0">
                             {/* Month navigation */}
@@ -317,7 +317,7 @@ export default function BookingCalendar({
                             </div>
 
                             {/* Day-of-week row */}
-                            <div className="grid grid-cols-7 gap-1 mb-2">
+                            <div className="grid grid-cols-7 gap-1.5 mb-2">
                                 {DAY_LABELS.map((label) => (
                                     <div
                                         key={label}
@@ -336,7 +336,7 @@ export default function BookingCalendar({
                                     animate={{ opacity: 1, scale: 1 }}
                                     exit={{ opacity: 0, scale: 0.98 }}
                                     transition={{ duration: 0.22, ease: 'easeOut' }}
-                                    className="grid grid-cols-7 gap-1"
+                                    className="grid grid-cols-7 gap-1.5"
                                 >
                                     {calendarDays.map((date, i) => {
                                         if (!date) return <div key={`empty-${i}`} />;
@@ -358,15 +358,15 @@ export default function BookingCalendar({
                                                 disabled={isDisabled || !hasSlots}
                                                 onClick={() => handleDateSelect(date)}
                                                 className={[
-                                                    'group relative h-9 sm:h-10 w-full rounded-xl flex flex-col items-center justify-center',
-                                                    'text-xs sm:text-sm font-medium transition-all duration-250 select-none',
+                                                    'group relative h-11 sm:h-12 w-full rounded-xl flex flex-col items-center justify-center',
+                                                    'text-sm sm:text-base font-medium transition-all duration-250 select-none',
                                                     isSelected
-                                                        ? 'bg-primary text-primary-foreground shadow-[0_4px_16px_rgba(45,32,44,0.35)] scale-105 z-10'
+                                                        ? 'bg-beige-richest text-[hsl(var(--beige-ebony))] border border-beige-richest/80 shadow-[0_6px_18px_rgba(var(--beige-richest-rgb),0.35)] scale-105 z-10'
                                                         : isToday && !isDisabled
-                                                          ? 'bg-beige-richest/15 text-foreground border border-beige-richest/40 hover:bg-beige-richest/25 hover:scale-105'
+                                                          ? 'bg-[hsl(var(--beige-cashmere)/0.6)] text-[hsl(var(--beige-ebony))] border border-beige-richest/50 hover:bg-[hsl(var(--beige-cashmere)/0.8)] hover:scale-105'
                                                           : isDisabled || !hasSlots
                                                             ? 'text-muted-foreground/25 cursor-not-allowed'
-                                                            : 'text-foreground hover:bg-secondary/60 hover:text-primary hover:scale-105 hover:shadow-[0_2px_10px_rgba(206,162,119,0.18)]',
+                                                            : 'text-[hsl(var(--beige-ebony))] hover:bg-[hsl(var(--beige-cashmere)/0.55)] hover:text-[hsl(var(--beige-ebony))] hover:scale-105 hover:shadow-[0_2px_10px_rgba(var(--beige-richest-rgb),0.22)]',
                                                 ].join(' ')}
                                             >
                                                 {/* Today ring */}
@@ -401,7 +401,7 @@ export default function BookingCalendar({
                             {/* Legend */}
                             <div className="flex items-center gap-5 mt-5 pt-4 border-t border-transparent">
                                 <LegendItem dot="bg-beige-richest/50" label="Dostępne terminy" />
-                                <LegendItem dot="bg-primary" label="Wybrana data" />
+                                <LegendItem dot="bg-beige-richest" label="Wybrana data" />
                                 <LegendItem
                                     dot="ring-1 ring-beige-richest/40 bg-beige-richest/10"
                                     label="Dzisiaj"
@@ -410,7 +410,7 @@ export default function BookingCalendar({
                         </div>
 
                         {/* ── Right: Panel ──────────────────────── */}
-                        <div className="lg:w-72 xl:w-80 flex-shrink-0">
+                        <div className="w-full md:w-[320px] flex-shrink-0">
                             <AnimatePresence mode="wait">
                                 {/* ─ No date selected ─ */}
                                 {phase === 'date' && (
@@ -421,8 +421,8 @@ export default function BookingCalendar({
                                         exit={{ opacity: 0, x: -12 }}
                                         transition={{ duration: 0.3, ease: 'easeOut' }}
                                         className="
-                                            rounded-2xl border border-border/40 p-6
-                                            bg-gradient-to-br from-white/30 via-white/20 to-beige-pearl/20
+                                            rounded-2xl border border-beige-medium/50 p-6
+                                            bg-gradient-to-br from-[hsl(var(--beige-lightest)/0.86)] via-[hsl(var(--beige-cashmere)/0.34)] to-[hsl(var(--beige-pearl)/0.35)]
                                             backdrop-blur-sm
                                         "
                                     >
@@ -439,7 +439,7 @@ export default function BookingCalendar({
                                                     <span className="flex-shrink-0 w-5 h-5 rounded-full bg-beige-richest/20 border border-beige-richest/30 flex items-center justify-center text-[9px] font-bold text-beige-richest/80">
                                                         {i + 1}
                                                     </span>
-                                                    <span className="text-sm text-muted-foreground leading-snug">
+                                                    <span className="text-sm text-[hsl(var(--beige-ebony)/0.82)] leading-snug">
                                                         {step}
                                                     </span>
                                                 </li>
@@ -466,13 +466,13 @@ export default function BookingCalendar({
                                         {/* Date summary bar */}
                                         <div
                                             className="
-                                            rounded-2xl border border-border/40 p-4 mb-4
-                                            bg-gradient-to-br from-primary/5 via-primary/3 to-transparent
+                                            rounded-2xl border border-beige-medium/50 p-4 mb-4
+                                            bg-gradient-to-br from-[hsl(var(--beige-cashmere)/0.45)] via-beige-lightest/30 to-transparent
                                         "
                                         >
                                             <button
                                                 onClick={handleBackToDate}
-                                                className="flex items-center gap-1.5 text-[11px] text-primary/70 hover:text-primary mb-2 transition-colors duration-150 tracking-wide uppercase font-medium"
+                                                className="flex items-center gap-1.5 text-[11px] text-[hsl(var(--beige-ebony)/0.7)] hover:text-[hsl(var(--beige-ebony))] mb-2 transition-colors duration-150 tracking-wide uppercase font-medium"
                                             >
                                                 <ChevronLeft size={12} />
                                                 Zmień datę
@@ -482,7 +482,7 @@ export default function BookingCalendar({
                                                     size={14}
                                                     className="text-beige-richest flex-shrink-0"
                                                 />
-                                                <p className="text-sm font-medium text-foreground capitalize leading-snug">
+                                                <p className="text-sm font-medium text-[hsl(var(--beige-ebony))] capitalize leading-snug">
                                                     {formatLongDate(selectedDate)}
                                                 </p>
                                             </div>
@@ -491,8 +491,8 @@ export default function BookingCalendar({
                                         {/* Time slots */}
                                         <div
                                             className="
-                                            rounded-2xl border border-border/40 p-5
-                                            bg-gradient-to-br from-white/30 via-white/20 to-beige-pearl/20
+                                            rounded-2xl border border-beige-medium/50 p-5
+                                            bg-gradient-to-br from-[hsl(var(--beige-lightest)/0.86)] via-[hsl(var(--beige-cashmere)/0.34)] to-[hsl(var(--beige-pearl)/0.35)]
                                             backdrop-blur-sm
                                         "
                                         >
@@ -519,13 +519,13 @@ export default function BookingCalendar({
                                                             className="
                                                                 group relative py-2.5 rounded-xl
                                                                 text-sm font-medium tabular-nums text-center
-                                                                border border-border/40
-                                                                bg-white/30 backdrop-blur-sm
-                                                                text-foreground
+                                                                border border-beige-medium/55
+                                                                bg-[hsl(var(--beige-lightest)/0.82)] backdrop-blur-sm
+                                                                text-[hsl(var(--beige-ebony))]
                                                                 hover:border-beige-richest/50
-                                                                hover:bg-beige-richest/8
-                                                                hover:text-primary
-                                                                hover:shadow-[0_4px_14px_rgba(206,162,119,0.18)]
+                                                                hover:bg-[hsl(var(--beige-cashmere)/0.55)]
+                                                                hover:text-[hsl(var(--beige-ebony))]
+                                                                hover:shadow-[0_4px_14px_rgba(var(--beige-richest-rgb),0.22)]
                                                                 hover:scale-[1.03]
                                                                 active:scale-[0.97]
                                                                 transition-all duration-200
@@ -546,7 +546,7 @@ export default function BookingCalendar({
                                                     </p>
                                                     <button
                                                         onClick={handleBackToDate}
-                                                        className="mt-3 text-xs text-primary/70 hover:text-primary underline underline-offset-2 transition-colors"
+                                                        className="mt-3 text-xs text-[hsl(var(--beige-ebony)/0.72)] hover:text-[hsl(var(--beige-ebony))] underline underline-offset-2 transition-colors"
                                                     >
                                                         Wybierz inny dzień
                                                     </button>

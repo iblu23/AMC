@@ -1,6 +1,6 @@
 'use client';
 
-import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
+import { Facebook, Instagram, Mail, MapPin, Phone, Smartphone } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { memo } from 'react';
@@ -126,6 +126,14 @@ const Footer = memo(({ year }: FooterProps) => {
                                 </div>
                                 <span className="text-slate-600 dark:text-slate-400 font-medium">
                                     {t('footer.phone')}
+                                </span>
+                            </li>
+                            <li className="flex items-center gap-4">
+                                <div className="text-primary">
+                                    <Smartphone size={20} />
+                                </div>
+                                <span className="text-slate-600 dark:text-slate-400 font-medium">
+                                    {t('footer.phone2')}
                                 </span>
                             </li>
                             <li className="flex items-center gap-4">

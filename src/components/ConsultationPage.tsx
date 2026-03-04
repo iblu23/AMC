@@ -390,11 +390,11 @@ export default function Consultation() {
                 </section>
 
                 {/* Outer glassmorphic shell */}
-                <div className="max-w-2xl mx-auto relative group">
+                <div className="w-full max-w-[1120px] lg:min-w-[900px] mx-auto relative group">
                     {/* Ambient Background Glow Effect */}
                     <div className="absolute -inset-4 bg-[radial-gradient(ellipse_at_top,hsl(var(--primary)/0.15)_0%,transparent_70%)] opacity-0 group-hover:opacity-100 transition-opacity duration-1000 pointer-events-none rounded-[3rem]" />
 
-                    <div className="surface-glass rounded-3xl overflow-hidden border border-[hsl(var(--border)/0.5)] shadow-[0_8px_32px_-4px_rgba(0,0,0,0.1)] backdrop-blur-2xl relative z-10 transition-all duration-500">
+                    <div className="surface-glass rounded-3xl overflow-hidden border border-beige-richest/35 shadow-[0_10px_36px_-8px_rgba(45,32,44,0.12)] backdrop-blur-2xl relative z-10 transition-all duration-500 bg-[hsl(var(--beige-lightest)/0.72)]">
                         {/* Top accent line */}
                         <div
                             className="h-[2px] w-full"
@@ -406,7 +406,7 @@ export default function Consultation() {
                         />
 
                         {/* Progress Stepper */}
-                        <div className="px-6 sm:px-8 pt-8 pb-6 bg-gradient-to-b from-[hsl(var(--primary)/0.02)] to-transparent">
+                        <div className="px-6 sm:px-10 pt-8 pb-6 bg-gradient-to-b from-[hsl(var(--beige-cashmere)/0.35)] via-beige-lightest/20 to-transparent">
                             <div className="flex items-center justify-between">
                                 {[
                                     {
@@ -450,9 +450,9 @@ export default function Consultation() {
                                                         transition-all duration-500 ease-out relative z-10
                                                         ${
                                                             isCurrent
-                                                                ? 'bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] shadow-[0_0_20px_hsl(var(--primary)/0.4)] scale-110'
+                                                                ? 'bg-beige-richest text-[hsl(var(--beige-ebony))] shadow-[0_0_20px_rgba(var(--beige-richest-rgb),0.4)] scale-110 border border-beige-richest/80'
                                                                 : isCompleted
-                                                                  ? 'bg-[hsl(var(--primary)/0.15)] text-[hsl(var(--primary))] border border-[hsl(var(--primary)/0.4)] shadow-[inset_0_0_10px_hsl(var(--primary)/0.1)]'
+                                                                  ? 'bg-beige-richest/20 text-[hsl(var(--beige-ebony))] border border-beige-richest/45 shadow-[inset_0_0_10px_rgba(var(--beige-richest-rgb),0.15)]'
                                                                   : 'bg-[hsl(var(--secondary)/0.3)] text-[hsl(var(--muted-foreground)/0.7)] border border-[hsl(var(--border))] backdrop-blur-md'
                                                         }
                                                     `}
@@ -469,7 +469,7 @@ export default function Consultation() {
                                                         transition-all duration-500
                                                         ${
                                                             isCurrent
-                                                                ? 'text-[hsl(var(--foreground))] drop-shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
+                                                                ? 'text-[hsl(var(--beige-ebony))] drop-shadow-[0_0_8px_rgba(var(--beige-richest-rgb),0.35)]'
                                                                 : isCompleted
                                                                   ? 'text-[hsl(var(--muted-foreground))]'
                                                                   : 'text-[hsl(var(--muted-foreground)/0.5)]'
@@ -488,8 +488,8 @@ export default function Consultation() {
                                                             h-[2px] w-full transition-all duration-500 rounded-full
                                                             ${
                                                                 isCompleted
-                                                                    ? 'bg-[hsl(var(--primary)/0.5)] shadow-[0_0_8px_hsl(var(--primary)/0.3)]'
-                                                                    : 'bg-[hsl(var(--border)/0.5)]'
+                                                                    ? 'bg-beige-richest/55 shadow-[0_0_8px_rgba(var(--beige-richest-rgb),0.35)]'
+                                                                    : 'bg-beige-medium/45'
                                                             }
                                                         `}
                                                     />
@@ -502,19 +502,20 @@ export default function Consultation() {
                         </div>
 
                         {/* Separator */}
-                        <div className="h-px bg-[hsl(var(--border)/0.5)] mx-6 sm:mx-8" />
+                        <div className="h-px bg-beige-medium/55 mx-6 sm:mx-10" />
 
                         {/* Content area */}
-                        <div className="p-6 sm:p-8">
-                            <AnimatePresence>
+                        <div className="p-6 sm:px-10 sm:py-8 bg-gradient-to-b from-[hsl(var(--beige-lightest)/0.45)] to-[hsl(var(--beige-pearl)/0.28)]">
+                            <AnimatePresence mode="wait">
                                 {step === 'specialist' && (
                                     <motion.div
                                         key="specialist"
                                         initial={{ opacity: 0, x: 20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -20 }}
+                                        transition={{ duration: 0.28, ease: 'easeOut' }}
                                     >
-                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                                        <h2 className="text-xl font-semibold text-[hsl(var(--beige-ebony))] mb-1 font-serif tracking-tight">
                                             {t(
                                                 'consultation.specialist.title',
                                                 'Wybierz specjalistę AMC'
@@ -553,14 +554,14 @@ export default function Consultation() {
                                                         }
                                                         className={`
                                                 w-full relative group text-left
-                                                rounded-2xl border border-[hsl(var(--border)/0.5)]
-                                                bg-[hsl(var(--card)/var(--card-opacity,0.5))] backdrop-blur-md
-                                                hover:border-[hsl(var(--primary)/0.6)]
-                                                hover:shadow-[0_8px_30px_hsl(var(--primary)/0.12)]
+                                                rounded-2xl border border-beige-medium/55
+                                                bg-[hsl(var(--beige-lightest)/0.58)] backdrop-blur-md
+                                                hover:border-beige-richest/65
+                                                hover:shadow-[0_8px_30px_rgba(var(--beige-richest-rgb),0.2)]
                                                 hover:-translate-y-1
                                                 transition-all duration-400 ease-out
                                                 overflow-hidden
-                                                ${consultationData.staff_id === String(staffMember.id) ? 'border-[hsl(var(--primary)/0.4)] shadow-[0_8px_30px_hsl(var(--primary)/0.12)] -translate-y-1' : ''}
+                                                ${consultationData.staff_id === String(staffMember.id) ? 'border-beige-richest/70 shadow-[0_8px_30px_rgba(var(--beige-richest-rgb),0.22)] -translate-y-1' : ''}
                                             `}
                                                     >
                                                         {/* Ambient inner glow on hover */}
@@ -583,7 +584,7 @@ export default function Consultation() {
                                                             </div>
                                                             <div className="flex-1">
                                                                 <h3
-                                                                    className={`font-medium tracking-tight transition-colors duration-200 ${consultationData.staff_id === String(staffMember.id) ? 'text-[hsl(var(--primary))]' : 'text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--primary))]'}`}
+                                                                    className={`font-medium tracking-tight transition-colors duration-200 ${consultationData.staff_id === String(staffMember.id) ? 'text-[hsl(var(--beige-ebony))]' : 'text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--beige-ebony))]'}`}
                                                                 >
                                                                     {staffMember.name}
                                                                 </h3>
@@ -614,13 +615,13 @@ export default function Consultation() {
                                                 onClick={handleContinueToCalendar}
                                                 disabled={!consultationData.staff_id}
                                                 className="
-                                        w-full py-3.5 rounded-2xl font-medium tracking-wide
-                                        bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))]
+                                                w-full py-3.5 rounded-2xl font-medium tracking-wide
+                                                bg-beige-richest text-[hsl(var(--beige-ebony))]
                                         hover:opacity-90 transition-all duration-200
                                         disabled:opacity-40 disabled:cursor-not-allowed
                                         flex items-center justify-center gap-2
-                                        shadow-lg shadow-[hsl(var(--primary)/0.15)]
-                                        font-display
+                                                shadow-lg shadow-[rgba(var(--beige-richest-rgb),0.28)]
+                                                font-serif
                                     "
                                             >
                                                 {consultationData.staff_id ? (
@@ -649,6 +650,7 @@ export default function Consultation() {
                                         initial={{ opacity: 0, x: 20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -20 }}
+                                        transition={{ duration: 0.28, ease: 'easeOut' }}
                                     >
                                         <button
                                             onClick={() => setStep('specialist')}
@@ -661,7 +663,7 @@ export default function Consultation() {
                                             )}
                                         </button>
 
-                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                                        <h2 className="text-xl font-semibold text-[hsl(var(--beige-ebony))] mb-1 font-serif tracking-tight">
                                             {t('consultation.calendar.selectDate', 'Wybierz datę')}
                                         </h2>
                                         <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
@@ -725,6 +727,7 @@ export default function Consultation() {
                                         initial={{ opacity: 0, x: 20 }}
                                         animate={{ opacity: 1, x: 0 }}
                                         exit={{ opacity: 0, x: -20 }}
+                                        transition={{ duration: 0.28, ease: 'easeOut' }}
                                     >
                                         <button
                                             onClick={() => setStep('calendar')}
@@ -734,7 +737,7 @@ export default function Consultation() {
                                             {t('consultation.form.changeTime', 'Zmień godzinę')}
                                         </button>
 
-                                        <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-1 font-display tracking-tight">
+                                        <h2 className="text-xl font-semibold text-[hsl(var(--beige-ebony))] mb-1 font-serif tracking-tight">
                                             {t('consultation.form.yourDetails')}
                                         </h2>
                                         <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6 tracking-wide">
