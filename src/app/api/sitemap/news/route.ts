@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { buildCanonicalUrl } from '@/lib/seoConfig';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter-vision.vercel.app';
 
 interface NewsRow {
     slug: string;
@@ -25,13 +24,13 @@ export async function GET() {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
             const slug = String(row.slug).trim();
             return `  <url>
-    <loc>${SITE_URL}/aktualnosci/${slug}</loc>
+            <loc>${buildCanonicalUrl(`/aktualnosci/${slug}`, 'pl')}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/aktualnosci/${slug}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/aktualnosci/${slug}" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/aktualnosci/${slug}" />
+            <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl(`/aktualnosci/${slug}`, 'pl')}" />
+            <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl(`/en/aktualnosci/${slug}`, 'en')}" />
+            <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl(`/de/aktualnosci/${slug}`, 'de')}" />
   </url>`;
         });
 
@@ -39,13 +38,13 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>${SITE_URL}/aktualnosci</loc>
+        <loc>${buildCanonicalUrl('/aktualnosci', 'pl')}</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/aktualnosci" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/aktualnosci" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/aktualnosci" />
+        <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl('/aktualnosci', 'pl')}" />
+        <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl('/en/aktualnosci', 'en')}" />
+        <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl('/de/aktualnosci', 'de')}" />
   </url>
 ${newsEntries.join('\n')}
 </urlset>`;

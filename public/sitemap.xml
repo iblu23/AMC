@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://artmedicalcenter-vision.vercel.app/sitemap-en.xml</loc>
+    <loc>https://artmedicalcenter.eu/sitemap-en.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://artmedicalcenter-vision.vercel.app/sitemap-pl.xml</loc>
+    <loc>https://artmedicalcenter.eu/sitemap-pl.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://artmedicalcenter-vision.vercel.app/sitemap-de.xml</loc>
+    <loc>https://artmedicalcenter.de/sitemap-de.xml</loc>
   </sitemap>
 </sitemapindex>

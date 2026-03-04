@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
+import { getSiteUrlForLocale } from '@/lib/seoConfig';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter-vision.vercel.app';
+const SITE_URL = getSiteUrlForLocale('pl');
 
 const SITEMAPS = [
     `${SITE_URL}/sitemap.xml`,

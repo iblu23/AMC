@@ -96,18 +96,18 @@ export function generatePageMetadata({
 }: PageMetadataOptions): Metadata {
     const fullTitle = `${title} | ${SEO_CONFIG.siteName}`;
     const normalizedPath = normalizeCanonicalPath(canonical);
-    const canonicalUrl = buildCanonicalUrl(toLocalePath(normalizedPath, locale));
+    const canonicalUrl = buildCanonicalUrl(toLocalePath(normalizedPath, locale), locale);
     const imageUrl = image ? buildImageUrl(image) : SEO_CONFIG.defaultImage;
     const localeInfo = LOCALE_MAP[locale] ?? LOCALE_MAP[DEFAULT_LANGUAGE];
 
     const hreflangAlternates = Object.fromEntries(
         SUPPORTED_LANGUAGES.map((lang) => {
-            const url = buildCanonicalUrl(toLocalePath(normalizedPath, lang));
+            const url = buildCanonicalUrl(toLocalePath(normalizedPath, lang), lang);
             return [LOCALE_MAP[lang].hreflang, url];
         })
     );
 
-    const xDefaultUrl = buildCanonicalUrl(toLocalePath(normalizedPath, 'en'));
+    const xDefaultUrl = buildCanonicalUrl(toLocalePath(normalizedPath, 'en'), 'en');
 
     return {
         title: fullTitle,

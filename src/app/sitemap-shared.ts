@@ -1,7 +1,7 @@
 import { query } from '@/db/drizzle';
+import { getSiteUrlForLocale } from '@/lib/seoConfig';
 
-export const SITE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter-vision.vercel.app';
+export const SITE_URL = getSiteUrlForLocale('pl');
 
 type Locale = 'en' | 'pl' | 'de';
 
@@ -97,8 +97,14 @@ async function loadStaff(locale: Locale) {
     return applySlugTranslations(rows, locale, 'staff');
 }
 
-function urlTag(loc: string, lastmod: string, priority: string, changefreq = 'weekly'): string {
-    return `  <url>\n    <loc>${SITE_URL}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+function urlTag(
+    siteUrl: string,
+    loc: string,
+    lastmod: string,
+    priority: string,
+    changefreq = 'weekly'
+): string {
+    return `  <url>\n    <loc>${siteUrl}${loc}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
 }
 
 export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
@@ -110,18 +116,20 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
     ]);
 
     const today = new Date().toISOString().split('T')[0];
+    const siteUrl = getSiteUrlForLocale(locale);
 
     const urls: string[] = [
-        urlTag(withLocalePath(locale, '/'), today, '1.0'),
-        urlTag(withLocalePath(locale, '/news'), today, '0.9'),
-        urlTag(withLocalePath(locale, '/procedures'), today, '0.95'),
-        urlTag(withLocalePath(locale, '/patients'), today, '0.9'),
-        urlTag(withLocalePath(locale, '/team'), today, '0.9'),
+        urlTag(siteUrl, withLocalePath(locale, '/'), today, '1.0'),
+        urlTag(siteUrl, withLocalePath(locale, '/news'), today, '0.9'),
+        urlTag(siteUrl, withLocalePath(locale, '/procedures'), today, '0.95'),
+        urlTag(siteUrl, withLocalePath(locale, '/patients'), today, '0.9'),
+        urlTag(siteUrl, withLocalePath(locale, '/team'), today, '0.9'),
     ];
 
     for (const item of news) {
         urls.push(
             urlTag(
+                siteUrl,
                 withLocalePath(locale, `/news/${item.slug}`),
                 new Date(item.updated_at).toISOString().split('T')[0],
                 '0.75',
@@ -133,6 +141,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
     for (const item of procedures) {
         urls.push(
             urlTag(
+                siteUrl,
                 withLocalePath(locale, `/procedures/${item.slug}`),
                 new Date(item.updated_at).toISOString().split('T')[0],
                 '0.8',
@@ -144,6 +153,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
     for (const item of patients) {
         urls.push(
             urlTag(
+                siteUrl,
                 withLocalePath(locale, `/patients/${item.slug}`),
                 new Date(item.updated_at).toISOString().split('T')[0],
                 '0.7',
@@ -155,6 +165,7 @@ export async function buildLocaleSitemapXml(locale: Locale): Promise<string> {
     for (const item of staff) {
         urls.push(
             urlTag(
+                siteUrl,
                 withLocalePath(locale, `/team/${item.slug}`),
                 new Date(item.updated_at).toISOString().split('T')[0],
                 '0.8',

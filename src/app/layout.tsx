@@ -14,6 +14,7 @@ import {
 import '../index.css';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
+import { SEO_CONFIG } from '@/lib/seoConfig';
 
 const headingFont = Playfair_Display({
     subsets: ['latin', 'latin-ext'],
@@ -86,7 +87,7 @@ const alluraFont = Allura({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.pl'),
+    metadataBase: new URL(SEO_CONFIG.siteUrl),
     icons: {
         icon: [{ url: '/favicon.png', type: 'image/png' }],
         shortcut: ['/favicon.png'],

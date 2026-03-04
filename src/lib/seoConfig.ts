@@ -122,6 +122,32 @@ export const LOCALE_MAP: Record<string, { locale: string; hreflang: string; name
 export const SUPPORTED_LANGUAGES = Object.keys(LOCALE_MAP);
 export const DEFAULT_LANGUAGE = 'pl';
 
+function normalizeSiteUrl(url: string): string {
+    return url.replace(/\/$/, '');
+}
+
+const primarySiteUrl = normalizeSiteUrl(
+    (typeof process !== 'undefined' &&
+        (process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL)) ||
+        'https://artmedicalcenter.eu'
+);
+
+const germanSiteUrl = normalizeSiteUrl(
+    (typeof process !== 'undefined' &&
+        (process.env.NEXT_PUBLIC_SITE_URL_DE || process.env.NEXT_PUBLIC_DE_SITE_URL)) ||
+        'https://artmedicalcenter.de'
+);
+
+export const LOCALE_SITE_URLS: Record<string, string> = {
+    pl: primarySiteUrl,
+    en: primarySiteUrl,
+    de: germanSiteUrl,
+};
+
+export function getSiteUrlForLocale(locale: string): string {
+    return LOCALE_SITE_URLS[locale] || LOCALE_SITE_URLS[DEFAULT_LANGUAGE];
+}
+
 // ─── Route Label Map (for breadcrumbs) ──────────────────────────────────────────
 
 export const ROUTE_LABELS: Record<string, Record<string, string>> = {
@@ -642,12 +668,8 @@ export const PROCEDURES: ProcedureDefinition[] = [
 
 // ─── Main Configuration ─────────────────────────────────────────────────────────
 
-const siteUrl =
-    (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL) ||
-    'https://artmedicalcenter-vision.vercel.app';
-
 export const SEO_CONFIG: SEOConfig = {
-    siteUrl: siteUrl.replace(/\/$/, ''), // strip trailing slash
+    siteUrl: getSiteUrlForLocale(DEFAULT_LANGUAGE),
     siteName:
         (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_NAME) ||
         'Art Medical Center',
@@ -655,7 +677,7 @@ export const SEO_CONFIG: SEOConfig = {
     defaultTitle: 'Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine Szczecin',
     defaultDescription:
         'Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, and more. International patients welcome.',
-    defaultImage: `${siteUrl}/images/logo/logo.webp`,
+    defaultImage: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/images/logo/logo.webp`,
     locale: 'pl_PL',
     localeAlternates: ['en_US', 'de_DE'],
     themeColor: '#6f4d7c',
@@ -687,8 +709,8 @@ export const SEO_CONFIG: SEOConfig = {
         ],
         priceRange: '$$',
         mapUrl: 'https://maps.app.goo.gl/V5FgDxJNRsyiVxZk8',
-        logo: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
-        image: `${siteUrl}/images/logo/logo.webp`,
+        logo: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/images/logo/logo.png`,
+        image: `${getSiteUrlForLocale(DEFAULT_LANGUAGE)}/images/logo/logo.webp`,
         foundingDate: '2013',
         socialLinks: [
             { platform: 'Facebook', url: 'https://www.facebook.com/AmcArtMedicalCenter' },
@@ -717,9 +739,9 @@ export const SEO_CONFIG: SEOConfig = {
 // ─── Helpers ────────────────────────────────────────────────────────────────────
 
 /** Build a fully qualified URL from a path */
-export function buildCanonicalUrl(path: string): string {
+export function buildCanonicalUrl(path: string, locale: string = DEFAULT_LANGUAGE): string {
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
-    return `${SEO_CONFIG.siteUrl}${cleanPath}`;
+    return `${getSiteUrlForLocale(locale)}${cleanPath}`;
 }
 
 /** Build an absolute image URL */

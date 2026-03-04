@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { buildCanonicalUrl } from '@/lib/seoConfig';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter-vision.vercel.app';
 
 interface PatientContentRow {
     slug: string;
@@ -24,13 +23,13 @@ export async function GET() {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
             const slug = String(row.slug).trim();
             return `  <url>
-    <loc>${SITE_URL}/dla-pacjentow/${slug}</loc>
+            <loc>${buildCanonicalUrl(`/dla-pacjentow/${slug}`, 'pl')}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/dla-pacjentow/${slug}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/dla-pacjentow/${slug}" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/dla-pacjentow/${slug}" />
+            <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl(`/dla-pacjentow/${slug}`, 'pl')}" />
+            <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl(`/en/dla-pacjentow/${slug}`, 'en')}" />
+            <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl(`/de/dla-pacjentow/${slug}`, 'de')}" />
   </url>`;
         });
 
@@ -38,13 +37,13 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>${SITE_URL}/dla-pacjentow</loc>
+        <loc>${buildCanonicalUrl('/dla-pacjentow', 'pl')}</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/dla-pacjentow" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/dla-pacjentow" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/dla-pacjentow" />
+        <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl('/dla-pacjentow', 'pl')}" />
+        <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl('/en/dla-pacjentow', 'en')}" />
+        <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl('/de/dla-pacjentow', 'de')}" />
   </url>
 ${patientEntries.join('\n')}
 </urlset>`;

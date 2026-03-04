@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { buildCanonicalUrl } from '@/lib/seoConfig';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter-vision.vercel.app';
 
 interface StaffRow {
     slug: string | null;
@@ -28,13 +27,13 @@ export async function GET() {
             const slug = String(row.slug);
             const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
             return `  <url>
-    <loc>${SITE_URL}/zespol/${slug}</loc>
+            <loc>${buildCanonicalUrl(`/zespol/${slug}`, 'pl')}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/zespol/${slug}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/zespol/${slug}" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/zespol/${slug}" />
+            <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl(`/zespol/${slug}`, 'pl')}" />
+            <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl(`/en/zespol/${slug}`, 'en')}" />
+            <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl(`/de/zespol/${slug}`, 'de')}" />
   </url>`;
         });
 
@@ -42,13 +41,13 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>${SITE_URL}/zespol</loc>
+        <loc>${buildCanonicalUrl('/zespol', 'pl')}</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/zespol" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/zespol" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/zespol" />
+        <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl('/zespol', 'pl')}" />
+        <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl('/en/zespol', 'en')}" />
+        <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl('/de/zespol', 'de')}" />
   </url>
 ${staffEntries.join('\n')}
 </urlset>`;

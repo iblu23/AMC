@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { buildCanonicalUrl } from '@/lib/seoConfig';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter-vision.vercel.app';
 
 interface ProcedureRow {
     slug: string;
@@ -26,13 +25,13 @@ export async function GET() {
             const lastmod = new Date(row.updated_at).toISOString().split('T')[0];
             const priority = row.seo_score && row.seo_score > 70 ? '0.8' : '0.7';
             return `  <url>
-    <loc>${SITE_URL}/zabiegi/${row.slug}</loc>
+            <loc>${buildCanonicalUrl(`/zabiegi/${row.slug}`, 'pl')}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/zabiegi/${row.slug}" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/zabiegi/${row.slug}" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/zabiegi/${row.slug}" />
+            <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl(`/zabiegi/${row.slug}`, 'pl')}" />
+            <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl(`/en/zabiegi/${row.slug}`, 'en')}" />
+            <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl(`/de/zabiegi/${row.slug}`, 'de')}" />
   </url>`;
         });
 
@@ -40,13 +39,13 @@ export async function GET() {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>${SITE_URL}/zabiegi</loc>
+        <loc>${buildCanonicalUrl('/zabiegi', 'pl')}</loc>
     <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
-    <xhtml:link rel="alternate" hreflang="pl" href="${SITE_URL}/zabiegi" />
-    <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/zabiegi" />
-    <xhtml:link rel="alternate" hreflang="de" href="${SITE_URL}/de/zabiegi" />
+        <xhtml:link rel="alternate" hreflang="pl" href="${buildCanonicalUrl('/zabiegi', 'pl')}" />
+        <xhtml:link rel="alternate" hreflang="en" href="${buildCanonicalUrl('/en/zabiegi', 'en')}" />
+        <xhtml:link rel="alternate" hreflang="de" href="${buildCanonicalUrl('/de/zabiegi', 'de')}" />
   </url>
 ${procedureEntries.join('\n')}
 </urlset>`;

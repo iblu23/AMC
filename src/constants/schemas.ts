@@ -1,3 +1,5 @@
+import { SEO_CONFIG } from '@/lib/seoConfig';
+
 /**
  * Clinic Schema Constants — Art Medical Center AMC
  *
@@ -17,7 +19,7 @@ export const medicalClinicSchema = {
     alternateName: 'Art Medical Center AMC',
     description:
         'Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, facelift, and more. International patients welcome.',
-    url: 'https://artmedicalcenter-vision.vercel.app',
+    url: SEO_CONFIG.siteUrl,
     telephone: '+48797702401',
     email: 'amc@artmedicalcenter.eu',
     address: {
@@ -51,8 +53,8 @@ export const medicalClinicSchema = {
         'Laryngology',
         'Orthopedics',
     ],
-    image: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.webp',
-    logo: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
+    image: `${SEO_CONFIG.siteUrl}/images/logo/logo.webp`,
+    logo: `${SEO_CONFIG.siteUrl}/images/logo/logo.png`,
     sameAs: [
         'https://www.facebook.com/AmcArtMedicalCenter',
         'https://www.instagram.com/amcartmedicalcenter',

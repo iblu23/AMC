@@ -1,24 +1,26 @@
 import { NextResponse } from 'next/server';
-import { SITE_URL } from '../sitemap-shared';
+import { getSiteUrlForLocale } from '@/lib/seoConfig';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
     const now = new Date().toISOString();
+    const primarySiteUrl = getSiteUrlForLocale('pl');
+    const germanSiteUrl = getSiteUrlForLocale('de');
 
     const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>${SITE_URL}/sitemap-en.xml</loc>
+    <loc>${primarySiteUrl}/sitemap-en.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>${SITE_URL}/sitemap-pl.xml</loc>
+    <loc>${primarySiteUrl}/sitemap-pl.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
   <sitemap>
-    <loc>${SITE_URL}/sitemap-de.xml</loc>
+    <loc>${germanSiteUrl}/sitemap-de.xml</loc>
     <lastmod>${now}</lastmod>
   </sitemap>
 </sitemapindex>`;

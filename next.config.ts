@@ -79,7 +79,19 @@ const nextConfig: NextConfig = {
             },
             {
                 protocol: 'https',
+                hostname: 'artmedicalcenter.de',
+            },
+            {
+                protocol: 'https',
+                hostname: '*.artmedicalcenter.de',
+            },
+            {
+                protocol: 'https',
                 hostname: 'cdn.artmedicalcenter.eu',
+            },
+            {
+                protocol: 'https',
+                hostname: 'cdn.artmedicalcenter.de',
             },
         ],
         deviceSizes: [360, 640, 750, 828, 1080, 1200, 1440, 1920, 2048, 2560],

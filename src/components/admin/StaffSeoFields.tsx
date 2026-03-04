@@ -25,6 +25,9 @@ import {
     CheckCircle2,
 } from 'lucide-react';
 
+const SEO_PREVIEW_BASE_URL =
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || 'https://artmedicalcenter.eu';
+
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
 export interface StaffSeoFormData {
@@ -363,7 +366,9 @@ export default function StaffSeoFields({
                         <p className="text-blue-700 font-medium truncate">
                             {seoData.seo_title || name}
                         </p>
-                        <p className="text-green-700 text-[10px] truncate">{`artmedicalcenter.pl/zespol/${slug}`}</p>
+                        <p className="text-green-700 text-[10px] truncate">
+                            {`${SEO_PREVIEW_BASE_URL.replace(/^https?:\/\//, '')}/zespol/${slug}`}
+                        </p>
                         <p className="text-gray-600 line-clamp-2">
                             {seoData.seo_description || bio}
                         </p>

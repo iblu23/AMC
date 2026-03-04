@@ -14,6 +14,9 @@ import {
 } from '../../lib/procedureSeo';
 import { Search, Globe, Image, FileText, Hash, Link2, BarChart3, Sparkles } from 'lucide-react';
 
+const SEO_PREVIEW_BASE_URL =
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || 'https://artmedicalcenter.eu';
+
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
 export interface SeoFormData {
@@ -287,7 +290,9 @@ export default function ProcedureSeoFields({
                         <p className="text-blue-700 font-medium truncate">
                             {seoData.seo_title || name}
                         </p>
-                        <p className="text-green-700 text-[10px] truncate">{`artmedicalcenter.pl/zabiegi/${slug}`}</p>
+                        <p className="text-green-700 text-[10px] truncate">
+                            {`${SEO_PREVIEW_BASE_URL.replace(/^https?:\/\//, '')}/zabiegi/${slug}`}
+                        </p>
                         <p className="text-gray-600 line-clamp-2">
                             {seoData.seo_description || description}
                         </p>
