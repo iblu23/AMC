@@ -44,27 +44,27 @@ const ICON_MAP: Record<string, typeof ClipboardList> = {
 };
 
 const ICON_GRADIENT: Record<string, { from: string; to: string }> = {
-    ClipboardList: { from: 'rgba(59,130,246,0.25)', to: 'rgba(59,130,246,0.05)' },
-    Bed: { from: 'rgba(16,185,129,0.25)', to: 'rgba(16,185,129,0.05)' },
-    Coffee: { from: 'rgba(245,158,11,0.25)', to: 'rgba(245,158,11,0.05)' },
-    CreditCard: { from: 'rgba(139,92,246,0.25)', to: 'rgba(139,92,246,0.05)' },
-    Heart: { from: 'rgba(244,63,94,0.25)', to: 'rgba(244,63,94,0.05)' },
-    FileText: { from: 'rgba(100,116,139,0.25)', to: 'rgba(100,116,139,0.05)' },
-    HelpCircle: { from: 'rgba(6,182,212,0.25)', to: 'rgba(6,182,212,0.05)' },
-    BookOpen: { from: 'rgba(99,102,241,0.25)', to: 'rgba(99,102,241,0.05)' },
-    Download: { from: 'rgba(20,184,166,0.25)', to: 'rgba(20,184,166,0.05)' },
+    ClipboardList: { from: 'rgba(206,162,119,0.3)', to: 'rgba(206,162,119,0.06)' },
+    Bed: { from: 'rgba(200,154,97,0.3)', to: 'rgba(200,154,97,0.06)' },
+    Coffee: { from: 'rgba(185,132,78,0.3)', to: 'rgba(185,132,78,0.06)' },
+    CreditCard: { from: 'rgba(159,115,64,0.3)', to: 'rgba(159,115,64,0.06)' },
+    Heart: { from: 'rgba(214,177,134,0.3)', to: 'rgba(214,177,134,0.06)' },
+    FileText: { from: 'rgba(206,162,119,0.3)', to: 'rgba(206,162,119,0.06)' },
+    HelpCircle: { from: 'rgba(200,154,97,0.3)', to: 'rgba(200,154,97,0.06)' },
+    BookOpen: { from: 'rgba(185,132,78,0.3)', to: 'rgba(185,132,78,0.06)' },
+    Download: { from: 'rgba(159,115,64,0.3)', to: 'rgba(159,115,64,0.06)' },
 };
 
 const ICON_COLORS: Record<string, string> = {
-    ClipboardList: 'text-blue-500',
-    Bed: 'text-emerald-500',
-    Coffee: 'text-amber-500',
-    CreditCard: 'text-violet-500',
-    Heart: 'text-rose-500',
-    FileText: 'text-slate-500',
-    HelpCircle: 'text-cyan-500',
-    BookOpen: 'text-indigo-500',
-    Download: 'text-teal-500',
+    ClipboardList: 'text-[#6a4a30] dark:text-[#dcbe95]',
+    Bed: 'text-[#6a4a30] dark:text-[#dcbe95]',
+    Coffee: 'text-[#5b3e29] dark:text-[#ddb98e]',
+    CreditCard: 'text-[#6a4a30] dark:text-[#dcbe95]',
+    Heart: 'text-[#5b3e29] dark:text-[#ddb98e]',
+    FileText: 'text-[#6a4a30] dark:text-[#dcbe95]',
+    HelpCircle: 'text-[#6a4a30] dark:text-[#dcbe95]',
+    BookOpen: 'text-[#5b3e29] dark:text-[#ddb98e]',
+    Download: 'text-[#6a4a30] dark:text-[#dcbe95]',
 };
 
 const FALLBACK_ITEMS = [
@@ -223,17 +223,17 @@ const ForPatients = memo(() => {
                         {/* Icon container with glow */}
                         <div className="relative mb-8">
                             <div
-                                className="absolute -inset-4 rounded-full blur-xl opacity-40 group-hover:opacity-70 transition-opacity duration-500"
+                                className="absolute -inset-4 rounded-full blur-xl opacity-30 group-hover:opacity-50 transition-opacity duration-500"
                                 style={{
                                     background: `radial-gradient(circle, ${gradient.from} 0%, transparent 70%)`,
                                 }}
                             />
                             <div
-                                className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-white/30 dark:bg-white/5 backdrop-blur-sm flex items-center justify-center ring-1 ring-white/40 group-hover:ring-primary/30 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3"
+                                className="relative rounded-2xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/40 dark:ring-[#b59468]/30 group-hover:ring-[#ccb08a]/65 transition-all duration-500"
                                 style={{ width: '4.5rem', height: '4.5rem' }}
                             >
                                 <IconComp
-                                    className={`${colorClass} transition-transform duration-500 group-hover:scale-110`}
+                                    className={`${colorClass} transition-transform duration-500 group-hover:scale-105`}
                                     size={34}
                                 />
                             </div>
@@ -371,7 +371,7 @@ const ForPatients = memo(() => {
                                                             opacity: 0.6,
                                                         }}
                                                     />
-                                                    <div className="relative w-14 h-14 rounded-xl bg-white/40 backdrop-blur-sm flex items-center justify-center ring-1 ring-white/50">
+                                                    <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/40 dark:ring-[#b59468]/30">
                                                         <IconComp
                                                             className={colorClass}
                                                             size={28}
