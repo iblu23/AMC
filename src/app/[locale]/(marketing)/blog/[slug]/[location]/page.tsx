@@ -166,7 +166,7 @@ export default async function BlogLocationPage({
                     {data.article.content}
                 </div>
 
-                <section className="location-cta mt-10 rounded-2xl border border-border bg-card p-6">
+                <section className="location-cta mt-10 rounded-2xl border border-transparent bg-card p-6">
                     <h2 className="text-xl font-semibold text-foreground">
                         Konsultacje dla pacjentów z {data.location.name}
                     </h2>
@@ -195,7 +195,7 @@ export default async function BlogLocationPage({
                             {data.faqs.map((faq, index) => (
                                 <details
                                     key={`${faq.question}-${index}`}
-                                    className="rounded-xl border border-border p-4 bg-card"
+                                    className="rounded-xl border border-transparent p-4 bg-card"
                                 >
                                     <summary className="cursor-pointer font-medium text-foreground">
                                         {faq.question}

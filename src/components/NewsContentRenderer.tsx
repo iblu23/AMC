@@ -213,7 +213,7 @@ export function PollWidget({ question, options }: { question: string; options: s
                 })}
             </div>
 
-            <div className="mt-5 flex flex-col gap-3 border-t border-primary/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-5 flex flex-col gap-3 border-t border-transparent pt-4 sm:flex-row sm:items-center sm:justify-between">
                 <p
                     id={resultsLiveId}
                     className="text-xs font-medium tracking-[0.08em] text-[var(--dark-plum,#2d202c)]/55"

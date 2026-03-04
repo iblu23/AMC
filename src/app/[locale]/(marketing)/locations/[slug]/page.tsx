@@ -161,7 +161,7 @@ export default async function LocationHubPage({
                             <a
                                 key={procedure.id}
                                 href={`/${locale}/zabiegi/${procedure.slug}/${data.location.slug}`}
-                                className="rounded-xl border border-border bg-card p-4"
+                                className="rounded-xl border border-transparent bg-card p-4"
                             >
                                 <h3 className="font-medium text-foreground">{procedure.name}</h3>
                                 {procedure.description ? (
@@ -181,7 +181,7 @@ export default async function LocationHubPage({
                             <a
                                 key={member.id}
                                 href={`/${locale}/staff/${member.slug}/${data.location.slug}`}
-                                className="rounded-xl border border-border bg-card p-4"
+                                className="rounded-xl border border-transparent bg-card p-4"
                             >
                                 <h3 className="font-medium text-foreground">{member.name}</h3>
                                 <p className="mt-1 text-sm text-foreground/70">
@@ -199,7 +199,7 @@ export default async function LocationHubPage({
                             <a
                                 key={article.id}
                                 href={`/${locale}/blog/${article.slug}/${data.location.slug}`}
-                                className="rounded-xl border border-border bg-card p-4"
+                                className="rounded-xl border border-transparent bg-card p-4"
                             >
                                 <h3 className="font-medium text-foreground">{article.title}</h3>
                                 {article.excerpt ? (

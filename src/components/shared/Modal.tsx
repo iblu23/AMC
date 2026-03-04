@@ -142,7 +142,7 @@ const Modal = ({
                                     <div className="rounded-[1.5rem] border border-white/40 dark:border-white/10 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-xl">
                                         {/* Header */}
                                         {(title || showCloseButton) && (
-                                            <div className="flex items-center justify-between p-6 border-b border-primary/10">
+                                            <div className="flex items-center justify-between p-6 border-b border-transparent">
                                                 {title && (
                                                     <h2
                                                         id="modal-title"

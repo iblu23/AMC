@@ -450,7 +450,7 @@ const ForPatients = memo(() => {
 
                                         {/* Footer accent */}
                                         <div className="px-6 sm:px-8 pb-6 sm:pb-8">
-                                            <div className="flex items-center justify-center gap-3 pt-4 border-t border-primary/5">
+                                            <div className="flex items-center justify-center gap-3 pt-4 border-t border-transparent">
                                                 <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/20" />
                                                 <div className="w-1 h-1 rounded-full bg-primary/25" />
                                                 <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/20" />

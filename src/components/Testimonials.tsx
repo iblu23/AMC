@@ -445,7 +445,7 @@ const Testimonials = () => {
                                                     </blockquote>
 
                                                     {/* Author info with elegant separator */}
-                                                    <div className="mt-auto pt-5 border-t border-white/20 dark:border-white/10">
+                                                    <div className="mt-auto pt-5 border-t border-transparent">
                                                         <div className="flex items-center gap-3">
                                                             {/* Avatar placeholder with gradient */}
                                                             <div className="relative w-10 h-10 rounded-full bg-gradient-to-br from-primary/20 via-primary/10 to-accent/20 border border-primary/15 flex items-center justify-center flex-shrink-0">

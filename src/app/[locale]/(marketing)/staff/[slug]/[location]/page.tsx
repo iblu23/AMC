@@ -231,7 +231,7 @@ export default async function StaffLocationPage({
                 <p className="mt-4 text-foreground/80 leading-relaxed">{data.locationAwareBio}</p>
 
                 <div className="mt-8 grid md:grid-cols-2 gap-6">
-                    <div className="rounded-2xl border border-border p-5 bg-card">
+                    <div className="rounded-2xl border border-transparent p-5 bg-card">
                         <h2 className="text-xl font-semibold text-foreground">
                             Profesjonalny profil
                         </h2>
@@ -245,7 +245,7 @@ export default async function StaffLocationPage({
                         ) : null}
                     </div>
 
-                    <div className="rounded-2xl border border-border p-5 bg-card">
+                    <div className="rounded-2xl border border-transparent p-5 bg-card">
                         <h2 className="text-xl font-semibold text-foreground">
                             Dostępność w regionie
                         </h2>
@@ -275,7 +275,7 @@ export default async function StaffLocationPage({
                             {data.testimonials.map((testimonial) => (
                                 <article
                                     key={testimonial.id}
-                                    className="rounded-2xl border border-border p-4 bg-card"
+                                    className="rounded-2xl border border-transparent p-4 bg-card"
                                 >
                                     <p className="text-foreground/85 leading-relaxed">
                                         {testimonial.content}
@@ -301,7 +301,7 @@ export default async function StaffLocationPage({
                             {data.faqs.map((faq, index) => (
                                 <details
                                     key={`${faq.question}-${index}`}
-                                    className="rounded-xl border border-border p-4 bg-card"
+                                    className="rounded-xl border border-transparent p-4 bg-card"
                                 >
                                     <summary className="cursor-pointer font-medium text-foreground">
                                         {faq.question}
@@ -313,7 +313,7 @@ export default async function StaffLocationPage({
                     </section>
                 ) : null}
 
-                <section className="mt-10 rounded-2xl border border-border p-6 bg-card">
+                <section className="mt-10 rounded-2xl border border-transparent p-6 bg-card">
                     <h2 className="text-xl font-semibold text-foreground">Lokalny kontakt</h2>
                     <p className="mt-2 text-foreground/75">
                         Pacjenci z {data.location.name} mogą umówić konsultację telefonicznie:{' '}

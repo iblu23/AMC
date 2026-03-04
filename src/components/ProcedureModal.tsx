@@ -379,7 +379,7 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                             </div>
                         </div>
 
-                        <div className="mt-12 flex justify-end border-t border-[#d9c5a5]/60 dark:border-[#745431]/45 pt-7">
+                        <div className="mt-12 flex justify-end border-t border-transparent pt-7">
                             <motion.button
                                 onClick={onClose}
                                 whileHover={

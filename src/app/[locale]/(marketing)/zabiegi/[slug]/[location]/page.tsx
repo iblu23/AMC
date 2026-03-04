@@ -793,7 +793,7 @@ export default async function ProcedureLocationPage({
 
                         {/* AI-Generated Location Content */}
                         {additionalContent && (
-                            <div className="bg-blue-50 border border-blue-100 rounded-2xl p-8 mb-12">
+                            <div className="bg-blue-50 border border-transparent rounded-2xl p-8 mb-12">
                                 <h3 className="text-xl font-semibold text-blue-900 mb-4">
                                     Informacje dla pacjentów z {location.name}
                                 </h3>
@@ -807,7 +807,7 @@ export default async function ProcedureLocationPage({
                         {/* Location-Specific Info Grid */}
                         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
                             {location.parking_info && (
-                                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                                <div className="bg-white rounded-xl shadow-sm border border-transparent p-6">
                                     <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
                                         <svg
                                             className="w-6 h-6 text-green-600"
@@ -831,7 +831,7 @@ export default async function ProcedureLocationPage({
                             )}
 
                             {location.public_transport_info && (
-                                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                                <div className="bg-white rounded-xl shadow-sm border border-transparent p-6">
                                     <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
                                         <svg
                                             className="w-6 h-6 text-blue-600"
@@ -855,7 +855,7 @@ export default async function ProcedureLocationPage({
                             )}
 
                             {location.accommodation_info && (
-                                <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                                <div className="bg-white rounded-xl shadow-sm border border-transparent p-6">
                                     <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
                                         <svg
                                             className="w-6 h-6 text-purple-600"
@@ -889,7 +889,7 @@ export default async function ProcedureLocationPage({
                                     {faqs.map((faq, index) => (
                                         <details
                                             key={index}
-                                            className="group bg-white rounded-xl border border-slate-200 overflow-hidden faq-section"
+                                            className="group bg-white rounded-xl border border-transparent overflow-hidden faq-section"
                                         >
                                             <summary className="flex items-center justify-between p-6 cursor-pointer hover:bg-slate-50 transition-colors faq-question">
                                                 <h4 className="font-semibold text-slate-900 pr-4">

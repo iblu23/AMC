@@ -20,7 +20,7 @@ const About = () => {
     return (
         <section
             id="nasze-centrum"
-            className="py-6 bg-slate-50 dark:bg-slate-900 border-y border-slate-200 dark:border-slate-800"
+            className="py-6 bg-slate-50 dark:bg-slate-900 border-y border-transparent"
         >
             <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">

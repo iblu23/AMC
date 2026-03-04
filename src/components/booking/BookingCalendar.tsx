@@ -399,7 +399,7 @@ export default function BookingCalendar({
                             </AnimatePresence>
 
                             {/* Legend */}
-                            <div className="flex items-center gap-5 mt-5 pt-4 border-t border-border/30">
+                            <div className="flex items-center gap-5 mt-5 pt-4 border-t border-transparent">
                                 <LegendItem dot="bg-beige-richest/50" label="Dostępne terminy" />
                                 <LegendItem dot="bg-primary" label="Wybrana data" />
                                 <LegendItem
@@ -446,7 +446,7 @@ export default function BookingCalendar({
                                             ))}
                                         </ol>
 
-                                        <div className="mt-5 pt-4 border-t border-border/30">
+                                        <div className="mt-5 pt-4 border-t border-transparent">
                                             <p className="text-[11px] text-muted-foreground/50 tracking-wide">
                                                 Konsultacje dostępne Pon–Sob, 09:00–17:00
                                             </p>

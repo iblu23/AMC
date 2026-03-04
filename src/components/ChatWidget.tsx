@@ -221,7 +221,7 @@ export default function ChatWidget() {
 
                     {/* Quick Contact Bar (shown when AI is not configured) */}
                     {!aiEnabled && (
-                        <div className="flex items-center gap-3 px-4 py-2 bg-purple-50 border-b border-purple-100 text-xs">
+                        <div className="flex items-center gap-3 px-4 py-2 bg-purple-50 border-b border-transparent text-xs">
                             <a
                                 href="tel:+48797702401"
                                 className="flex items-center gap-1 text-purple-700 hover:text-purple-900 transition-colors"
@@ -299,7 +299,7 @@ export default function ChatWidget() {
                     </div>
 
                     {/* Disclaimer */}
-                    <div className="px-4 py-1.5 text-center border-t border-gray-100">
+                    <div className="px-4 py-1.5 text-center border-t border-transparent">
                         <p className="text-[10px] text-gray-400 leading-tight">
                             {aiEnabled
                                 ? t(

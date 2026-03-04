@@ -128,7 +128,7 @@ export const TableSkeleton = memo(({ rows = 8 }: { rows?: number }) => (
         </div>
         {/* Data rows */}
         {Array.from({ length: rows }).map((_, i) => (
-            <div key={i} className="px-4 py-3 flex gap-4 items-center border-t border-slate-100/60">
+            <div key={i} className="px-4 py-3 flex gap-4 items-center border-t border-transparent">
                 <Block className="h-8 w-8 rounded-full shrink-0" />
                 <Block className="h-4 flex-1 max-w-[160px] rounded" />
                 <Block className="h-4 flex-1 max-w-[200px] rounded" />

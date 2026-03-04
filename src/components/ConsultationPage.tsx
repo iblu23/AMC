@@ -935,7 +935,7 @@ export default function Consultation() {
                                             <div className="absolute inset-0 bg-gradient-to-b from-[hsl(var(--primary)/0.03)] to-transparent pointer-events-none" />
                                             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary)/0.3)] to-transparent" />
 
-                                            <div className="text-center mb-6 pb-6 border-b border-[hsl(var(--border)/0.5)] relative z-10">
+                                            <div className="text-center mb-6 pb-6 border-b border-transparent relative z-10">
                                                 <div className="text-[10px] text-[hsl(var(--muted-foreground))] mb-1.5 uppercase tracking-[0.2em] font-medium">
                                                     {t('consultation.confirmation.referenceNr')}
                                                 </div>
@@ -945,7 +945,7 @@ export default function Consultation() {
                                             </div>
 
                                             <div className="space-y-4 relative z-10">
-                                                <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
+                                                <div className="flex justify-between items-center pb-4 border-b border-transparent">
                                                     <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
                                                         {t('consultation.confirmation.date')}
                                                     </span>
@@ -953,7 +953,7 @@ export default function Consultation() {
                                                         {formatFullDate(consultationData.date)}
                                                     </span>
                                                 </div>
-                                                <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
+                                                <div className="flex justify-between items-center pb-4 border-b border-transparent">
                                                     <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
                                                         {t('consultation.confirmation.time')}
                                                     </span>
@@ -963,7 +963,7 @@ export default function Consultation() {
                                                 </div>
                                                 {consultationData.staff_id &&
                                                     availableStaff.length > 0 && (
-                                                        <div className="flex justify-between items-center pb-4 border-b border-[hsl(var(--border)/0.3)]">
+                                                        <div className="flex justify-between items-center pb-4 border-b border-transparent">
                                                             <span className="text-[10px] uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))] font-medium">
                                                                 {t(
                                                                     'consultation.confirmation.specialist',

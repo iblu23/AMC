@@ -169,7 +169,7 @@ const SortableBlock = ({ id, children, onRemove, type }: SortableBlockHookProps)
                 </div>
 
                 <div className="flex-1 bg-white border border-[#E2E6EA] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
-                    <div className="px-4 py-2 bg-[#F7F9FB] border-b border-[#E2E6EA] flex justify-between items-center">
+                    <div className="px-4 py-2 bg-[#F7F9FB] border-b border-transparent flex justify-between items-center">
                         <span className="text-[10px] font-bold text-[#8FA0B4] uppercase tracking-wider flex items-center gap-1.5">
                             {type === 'text' && <Type size={12} />}
                             {type === 'image' && <ImageIcon size={12} />}
@@ -1563,7 +1563,7 @@ export default function NewsCreatePage() {
             {/* <Toaster position="top-right" /> */}
 
             {/* Top Header */}
-            <header className="h-16 bg-white border-b border-[#E2E6EA] flex items-center justify-between px-6 flex-shrink-0 z-20">
+            <header className="h-16 bg-white border-b border-transparent flex items-center justify-between px-6 flex-shrink-0 z-20">
                 <div className="flex items-center gap-4">
                     <button
                         onClick={() => router.back()}
@@ -1668,14 +1668,14 @@ export default function NewsCreatePage() {
                 {/* Left Sidebar - Meta / SEO / Social (3-tab) */}
                 <aside className="w-80 bg-white border-r border-[#E2E6EA] flex flex-col overflow-hidden hidden lg:flex">
                     {/* Tab navigation */}
-                    <div className="flex border-b border-[#E2E6EA] bg-[#F7F9FB] flex-shrink-0">
+                    <div className="flex border-b border-transparent bg-[#F7F9FB] flex-shrink-0">
                         {(['meta', 'seo', 'social'] as const).map((tab) => (
                             <button
                                 key={tab}
                                 onClick={() => setSidebarTab(tab)}
                                 className={`flex-1 py-3 text-[10px] font-bold uppercase tracking-widest transition-colors ${
                                     sidebarTab === tab
-                                        ? 'text-[#1D5394] border-b-2 border-[#1D5394] bg-white'
+                                        ? 'text-[#1D5394] border-b-2 border-transparent bg-white'
                                         : 'text-[#8FA0B4] hover:text-[#5A6A7E]'
                                 }`}
                             >
@@ -2052,7 +2052,7 @@ export default function NewsCreatePage() {
                     </div>
 
                     {/* Footer — stats + save draft */}
-                    <div className="flex-shrink-0 p-4 border-t border-[#E2E6EA] bg-[#F7F9FB]">
+                    <div className="flex-shrink-0 p-4 border-t border-transparent bg-[#F7F9FB]">
                         <div className="flex items-center justify-between text-[10px] text-[#8FA0B4] mb-3">
                             <div className="flex items-center gap-1">
                                 <Clock size={12} />
@@ -2409,7 +2409,7 @@ export default function NewsCreatePage() {
                             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
                             className="absolute right-0 top-0 bottom-0 w-96 bg-white border-l border-[#E2E6EA] shadow-2xl z-30 flex flex-col"
                         >
-                            <div className="p-6 border-b border-[#E2E6EA] flex justify-between items-center bg-[#F7F9FB]">
+                            <div className="p-6 border-b border-transparent flex justify-between items-center bg-[#F7F9FB]">
                                 <div className="flex items-center gap-2">
                                     <Sparkles size={20} className="text-[#1D5394]" />
                                     <h3 className="font-bold text-[#1A2332]">
@@ -2465,7 +2465,7 @@ export default function NewsCreatePage() {
                                 <div ref={aiMessagesEndRef} />
                             </div>
 
-                            <div className="p-6 border-t border-[#E2E6EA] bg-white">
+                            <div className="p-6 border-t border-transparent bg-white">
                                 <div className="relative">
                                     <input
                                         type="text"
