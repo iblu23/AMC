@@ -78,6 +78,42 @@ type TabType =
     | 'testimonials'
     | 'settings';
 
+const VALID_TABS: readonly TabType[] = [
+    'dashboard',
+    'analytics',
+    'staff',
+    'news',
+    'images',
+    'bookings',
+    'services',
+    'prices',
+    'procedures',
+    'patients',
+    'patient-content',
+    'local-seo',
+    'fonts',
+    'gallery-sections',
+    'chatbot',
+    'testimonials',
+    'settings',
+];
+
+const REQUIRED_SCHEMA_TABS: ReadonlySet<TabType> = new Set([
+    'local-seo',
+    'procedures',
+    'staff',
+    'news',
+]);
+
+function parseTabFromHash(hashValue: string): TabType | null {
+    const normalized = hashValue.replace(/^#/, '');
+    if (!normalized) {
+        return null;
+    }
+
+    return (VALID_TABS as readonly string[]).includes(normalized) ? (normalized as TabType) : null;
+}
+
 const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFocus: boolean }> = {
     dashboard: {
         name: 'Dashboard Overview',
@@ -269,29 +305,18 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         const handleHashChange = () => {
-            const hash = window.location.hash.slice(1);
-            if (
-                hash &&
-                [
-                    'analytics',
-                    'staff',
-                    'news',
-                    'images',
-                    'bookings',
-                    'services',
-                    'prices',
-                    'procedures',
-                    'patients',
-                    'patient-content',
-                    'local-seo',
-                    'fonts',
-                    'gallery-sections',
-                    'chatbot',
-                    'testimonials',
-                    'settings',
-                ].includes(hash)
-            ) {
-                setActiveTab(hash as TabType);
+            const tabFromHash = parseTabFromHash(window.location.hash);
+            if (tabFromHash) {
+                setActiveTab(tabFromHash);
+                return;
+            }
+
+            if (window.location.hash) {
+                window.history.replaceState(
+                    null,
+                    '',
+                    `${window.location.pathname}${window.location.search}`
+                );
             }
         };
 
@@ -299,6 +324,20 @@ export default function AdminDashboard() {
         window.addEventListener('hashchange', handleHashChange);
         return () => window.removeEventListener('hashchange', handleHashChange);
     }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') {
+            return;
+        }
+
+        const expectedHash = activeTab === 'dashboard' ? '' : `#${activeTab}`;
+        const nextUrl = `${window.location.pathname}${window.location.search}${expectedHash}`;
+        const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+
+        if (nextUrl !== currentUrl) {
+            window.history.replaceState(null, '', nextUrl);
+        }
+    }, [activeTab]);
 
     useEffect(() => {
         if (!user || hasLoadedRevenue || isRevenueLoading || activeTab !== 'dashboard') {
@@ -309,6 +348,7 @@ export default function AdminDashboard() {
     }, [activeTab, hasLoadedRevenue, isRevenueLoading, user]);
 
     const activeTabSeo = TAB_SEO_CONFIG[activeTab];
+    const shouldIncludeSeoSettings = REQUIRED_SCHEMA_TABS.has(activeTab) || activeTabSeo.seoFocus;
 
     const loadDashboard = async () => {
         try {
@@ -405,7 +445,10 @@ export default function AdminDashboard() {
         const routePath = pathname || '/';
         const pathWithoutLocale = routePath.replace(/^\/(pl|en|de)(?=\/|$)/, '');
         const normalizedPath = pathWithoutLocale === '' ? '' : pathWithoutLocale;
-        const hash = typeof window !== 'undefined' ? window.location.hash : '';
+        const hash =
+            typeof window !== 'undefined' && parseTabFromHash(window.location.hash)
+                ? window.location.hash
+                : '';
         return `/${nextLocale}${normalizedPath}${hash}`;
     };
 
@@ -463,18 +506,18 @@ export default function AdminDashboard() {
         () =>
             buildAdminSeoSchema({
                 locale: currentLocale,
-                pagePath: '/admin',
+                pagePath: activeTab === 'dashboard' ? '/admin' : `/admin#${activeTab}`,
                 pageName: 'AMC Admin Dashboard',
                 pageDescription:
                     'Administrative dashboard for content, procedures and local SEO implementation settings.',
-                includeSeoSettings: activeTabSeo.seoFocus,
+                includeSeoSettings: shouldIncludeSeoSettings,
                 activeSection: {
                     key: activeTab,
                     name: activeTabSeo.name,
                     description: activeTabSeo.description,
                 },
             }),
-        [activeTab, activeTabSeo, currentLocale]
+        [activeTab, activeTabSeo, currentLocale, shouldIncludeSeoSettings]
     );
 
     if (loading) {

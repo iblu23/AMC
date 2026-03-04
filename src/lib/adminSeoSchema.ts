@@ -25,6 +25,11 @@ export function buildAdminSeoSchema(input: BuildAdminSeoSchemaInput) {
     const locale = normalizeLocale(input.locale);
     const siteUrl = getSiteUrlForLocale(locale);
     const pageUrl = `${siteUrl}/${locale}${input.pagePath}`;
+    const [pageUrlBase, pageAnchorRaw] = pageUrl.split('#');
+    const pageAnchor = pageAnchorRaw ? `#${pageAnchorRaw}` : '';
+    const pageEntityId = pageAnchorRaw
+        ? `${pageUrlBase}#webpage-${pageAnchorRaw}`
+        : `${pageUrlBase}#webpage`;
     const adminAppId = `${siteUrl}/#admin-dashboard`;
 
     const graph: Record<string, unknown>[] = [
@@ -56,7 +61,7 @@ export function buildAdminSeoSchema(input: BuildAdminSeoSchemaInput) {
         },
         {
             '@type': 'WebPage',
-            '@id': `${pageUrl}#webpage`,
+            '@id': pageEntityId,
             url: pageUrl,
             name: input.pageName,
             description: input.pageDescription,
@@ -73,12 +78,12 @@ export function buildAdminSeoSchema(input: BuildAdminSeoSchemaInput) {
     if (input.includeSeoSettings) {
         graph.push({
             '@type': 'WebPageElement',
-            '@id': `${pageUrl}#seo-implementation-settings`,
+            '@id': `${pageUrlBase}#seo-implementation-settings${pageAnchor}`,
             name: 'SEO Implementation Settings',
             description:
                 'Local SEO settings, canonical controls, schema markup configuration and QA monitoring.',
             isPartOf: {
-                '@id': `${pageUrl}#webpage`,
+                '@id': pageEntityId,
             },
         });
     }
@@ -86,11 +91,11 @@ export function buildAdminSeoSchema(input: BuildAdminSeoSchemaInput) {
     if (input.activeSection) {
         graph.push({
             '@type': 'WebPageElement',
-            '@id': `${pageUrl}#admin-section-${input.activeSection.key}`,
+            '@id': `${pageUrlBase}#admin-section-${input.activeSection.key}${pageAnchor}`,
             name: input.activeSection.name,
             description: input.activeSection.description,
             isPartOf: {
-                '@id': `${pageUrl}#webpage`,
+                '@id': pageEntityId,
             },
         });
     }
