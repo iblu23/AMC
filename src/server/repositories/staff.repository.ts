@@ -106,6 +106,11 @@ export async function findStaffById(staffId: number) {
     return rows[0] ?? null;
 }
 
+export async function findStaffBySlug(slug: string) {
+    const { rows } = await query('SELECT * FROM staff WHERE slug = $1 LIMIT 1', [slug]);
+    return rows[0] ?? null;
+}
+
 export async function createStaff(input: {
     name: string;
     title: string;

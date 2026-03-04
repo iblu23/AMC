@@ -330,6 +330,7 @@ export interface StaffJsonLdInput {
     name: string;
     title?: string;
     slug: string;
+    canonicalUrl?: string;
     specialization?: string;
     specialties?: string;
     bio?: string;
@@ -346,7 +347,12 @@ export function buildStaffJsonLd(
     siteUrl: string,
     clinicName: string
 ): Record<string, unknown> {
-    const url = `${siteUrl}/zespol/${staffMember.slug}`;
+    const canonical = staffMember.canonicalUrl?.trim() ?? '';
+    const url = canonical
+        ? canonical.startsWith('http')
+            ? canonical
+            : `${siteUrl}${canonical.startsWith('/') ? canonical : `/${canonical}`}`
+        : `${siteUrl}/zespol/${staffMember.slug}`;
     const desc = staffMember.seoDescription || staffMember.bio || '';
 
     const schema: Record<string, unknown> = {

@@ -9,7 +9,7 @@ import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import ProfilesMediaUploader from '../../components/admin/ProfilesMediaUploader';
 import { StaffCertificationsManager } from '../../components/admin/StaffCertificationsManager';
 import StaffSeoFields, { type StaffSeoFormData } from '../../components/admin/StaffSeoFields';
-import { analyzeStaffSeo } from '../../lib/staffSeo';
+import { analyzeStaffSeo, generateSeoSlug } from '../../lib/staffSeo';
 import {
     DndContext,
     closestCenter,
@@ -287,7 +287,13 @@ export default function StaffManager() {
                 data.append('image_url', uploadResult.data.url);
             }
 
-            if (staffSlug) data.append('slug', staffSlug);
+            const resolvedSlug = staffSlug.trim() || generateSeoSlug(formData.name);
+            if (resolvedSlug) {
+                data.append('slug', resolvedSlug);
+                if (!staffSlug.trim()) {
+                    setStaffSlug(resolvedSlug);
+                }
+            }
             if (seoData.seo_title) data.append('seo_title', seoData.seo_title);
             if (seoData.seo_description) data.append('seo_description', seoData.seo_description);
             if (seoData.seo_keywords) data.append('seo_keywords', seoData.seo_keywords);

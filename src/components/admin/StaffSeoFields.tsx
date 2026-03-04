@@ -243,12 +243,18 @@ export default function StaffSeoFields({
     );
 
     const handleAutoGenerate = () => {
+        const resolvedSlug = slug || generateSeoSlug(name);
+        if (!slug && onSlugChange) {
+            onSlugChange(resolvedSlug);
+            void checkSlugAvailability(resolvedSlug);
+        }
+
         const generated = autoGenerateStaffSeoFields({
             name,
             title,
             specialization,
             bio,
-            slug,
+            slug: resolvedSlug,
         });
         onSeoChange({
             ...seoData,

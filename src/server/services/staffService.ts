@@ -6,6 +6,7 @@ import {
     deleteStaffDependencies,
     findBlockedTimeById,
     findStaffById,
+    findStaffBySlug,
     hasBlockedAt,
     hasBookingAt,
     insertBlockedTime,
@@ -28,6 +29,7 @@ import {
     updateStaffConsultationDuration,
     updateStaffConsultationStatus,
 } from '@/server/repositories/staff.repository';
+import { generateSeoSlug } from '@/lib/staffSeo';
 
 export class StaffDomainError extends Error {
     statusCode: number;
@@ -48,6 +50,37 @@ function toBool(input: unknown, fallback: boolean): boolean {
         if (normalized === 'false' || normalized === '0') return false;
     }
     return fallback;
+}
+
+function normalizeSlug(value?: string | null): string | null {
+    if (!value) return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    return trimmed
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
+function buildStaffCanonicalUrl(slug: string): string {
+    return `/zespol/${slug}`;
+}
+
+async function ensureUniqueStaffSlug(baseSlug: string, excludeStaffId?: number): Promise<string> {
+    let candidate = baseSlug;
+    let suffix = 2;
+
+    for (;;) {
+        const existing = (await findStaffBySlug(candidate)) as Record<string, unknown> | null;
+
+        if (!existing || (excludeStaffId !== undefined && Number(existing.id) === excludeStaffId)) {
+            return candidate;
+        }
+
+        candidate = `${baseSlug}-${suffix}`;
+        suffix += 1;
+    }
 }
 
 export async function listStaffInService(input: { activeOnly: boolean; lang?: string }) {
@@ -110,6 +143,14 @@ export async function createStaffInService(payload: {
     seo_score?: number | null;
     seo_data?: unknown;
 }) {
+    const seedSlug = normalizeSlug(payload.slug) ?? generateSeoSlug(payload.name);
+    const uniqueSlug = seedSlug ? await ensureUniqueStaffSlug(seedSlug) : null;
+    const canonicalUrl = payload.canonical_url?.trim()
+        ? payload.canonical_url
+        : uniqueSlug
+          ? buildStaffCanonicalUrl(uniqueSlug)
+          : null;
+
     return createStaff({
         name: payload.name,
         title: payload.title,
@@ -127,11 +168,11 @@ export async function createStaffInService(payload: {
         email: payload.email ?? null,
         phone: payload.phone ?? null,
         order_index: payload.order_index ?? 0,
-        slug: payload.slug ?? null,
+        slug: uniqueSlug,
         seo_title: payload.seo_title ?? null,
         seo_description: payload.seo_description ?? null,
         seo_keywords: payload.seo_keywords ?? null,
-        canonical_url: payload.canonical_url ?? null,
+        canonical_url: canonicalUrl,
         og_title: payload.og_title ?? null,
         og_description: payload.og_description ?? null,
         og_image_url: payload.og_image_url ?? null,
@@ -209,6 +250,24 @@ export async function updateStaffInService(
             ? (payload[key as keyof typeof payload] as string | null)
             : ((existing[key] as string | null | undefined) ?? null);
 
+    const requestedSlug =
+        payload.slug !== undefined
+            ? normalizeSlug(payload.slug)
+            : normalizeSlug((existing.slug as string | null | undefined) ?? null);
+
+    const slugSeed = requestedSlug ?? generateSeoSlug(payload.name ?? String(existing.name ?? ''));
+    const finalSlug = slugSeed ? await ensureUniqueStaffSlug(slugSeed, staffId) : null;
+
+    const canonicalUrl =
+        payload.canonical_url !== undefined
+            ? payload.canonical_url?.trim()
+                ? payload.canonical_url
+                : finalSlug
+                  ? buildStaffCanonicalUrl(finalSlug)
+                  : null
+            : ((existing.canonical_url as string | null | undefined) ??
+              (finalSlug ? buildStaffCanonicalUrl(finalSlug) : null));
+
     await updateStaff({
         staffId,
         name: payload.name ?? String(existing.name ?? ''),
@@ -246,11 +305,11 @@ export async function updateStaffInService(
             payload.consultation_status !== undefined
                 ? payload.consultation_status
                 : String(existing.consultation_status ?? 'available'),
-        slug: resolveStr('slug'),
+        slug: finalSlug,
         seo_title: resolveStr('seo_title'),
         seo_description: resolveStr('seo_description'),
         seo_keywords: resolveStr('seo_keywords'),
-        canonical_url: resolveStr('canonical_url'),
+        canonical_url: canonicalUrl,
         og_title: resolveStr('og_title'),
         og_description: resolveStr('og_description'),
         og_image_url: resolveStr('og_image_url'),
