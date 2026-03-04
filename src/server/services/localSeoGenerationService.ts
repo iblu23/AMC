@@ -1,4 +1,5 @@
 import { query } from '@/db/drizzle';
+import { log } from '@/lib/logger';
 
 export type LocalSeoEntityType = 'procedure' | 'staff' | 'news' | 'patient_content';
 
@@ -59,6 +60,92 @@ interface ContentLocationInsertRow {
     descriptionVariant: string;
     contentVariant: string;
     canonicalUrl: string;
+}
+
+type DbErrorLike = {
+    code?: string;
+    message?: string;
+};
+
+function isSchemaCompatibilityError(input: unknown): input is DbErrorLike {
+    if (!input || typeof input !== 'object') {
+        return false;
+    }
+
+    const dbError = input as DbErrorLike;
+    if (dbError.code === '42P01' || dbError.code === '42703' || dbError.code === '22P02') {
+        return true;
+    }
+
+    if (typeof dbError.message === 'string') {
+        return (
+            dbError.message.includes('does not exist') ||
+            dbError.message.includes('undefined column') ||
+            dbError.message.includes('invalid input value for enum')
+        );
+    }
+
+    return false;
+}
+
+function emptyByEntityTypeReport() {
+    return {
+        procedure: {
+            approvedCount: 0,
+            eligibleCount: 0,
+            skippedCount: 0,
+            combinationsPlanned: 0,
+            created: 0,
+            existing: 0,
+            skippedExamples: [] as Array<{ id: number; title: string; missingFields: string[] }>,
+        },
+        staff: {
+            approvedCount: 0,
+            eligibleCount: 0,
+            skippedCount: 0,
+            combinationsPlanned: 0,
+            created: 0,
+            existing: 0,
+            skippedExamples: [] as Array<{ id: number; title: string; missingFields: string[] }>,
+        },
+        news: {
+            approvedCount: 0,
+            eligibleCount: 0,
+            skippedCount: 0,
+            combinationsPlanned: 0,
+            created: 0,
+            existing: 0,
+            skippedExamples: [] as Array<{ id: number; title: string; missingFields: string[] }>,
+        },
+        patient_content: {
+            approvedCount: 0,
+            eligibleCount: 0,
+            skippedCount: 0,
+            combinationsPlanned: 0,
+            created: 0,
+            existing: 0,
+            skippedExamples: [] as Array<{ id: number; title: string; missingFields: string[] }>,
+        },
+    };
+}
+
+function buildEmptyGenerationReport(): GenerateAllLocalSeoPagesReport {
+    return {
+        generatedAt: new Date().toISOString(),
+        targetCities: {
+            total: 0,
+            countries: {},
+        },
+        byEntityType: emptyByEntityTypeReport(),
+        totals: {
+            approved: 0,
+            eligible: 0,
+            skipped: 0,
+            plannedCombinations: 0,
+            created: 0,
+            existing: 0,
+        },
+    };
 }
 
 const TARGET_LOCATION_SEEDS: TargetLocationSeed[] = [
@@ -342,92 +429,218 @@ async function ensureTargetLocations(): Promise<LocationRow[]> {
         return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6}, $${base + 7}, 1, ${seed.orderIndex})`;
     }).join(',\n');
 
-    await query(
-        `INSERT INTO locations (
-            name,
-            slug,
-            type,
-            country,
-            country_code,
-            region,
-            is_primary,
-            is_active,
-            order_index
-        ) VALUES ${placeholders}
-        ON CONFLICT (slug) DO UPDATE
-        SET
-            name = EXCLUDED.name,
-            type = EXCLUDED.type,
-            country = EXCLUDED.country,
-            country_code = EXCLUDED.country_code,
-            region = EXCLUDED.region,
-            is_active = 1,
-            is_primary = GREATEST(locations.is_primary, EXCLUDED.is_primary),
-            updated_at = NOW()`,
-        values
-    );
+    try {
+        await query(
+            `INSERT INTO locations (
+                name,
+                slug,
+                type,
+                country,
+                country_code,
+                region,
+                is_primary,
+                is_active,
+                order_index
+            ) VALUES ${placeholders}
+            ON CONFLICT (slug) DO UPDATE
+            SET
+                name = EXCLUDED.name,
+                type = EXCLUDED.type,
+                country = EXCLUDED.country,
+                country_code = EXCLUDED.country_code,
+                region = EXCLUDED.region,
+                is_active = 1,
+                is_primary = GREATEST(locations.is_primary, EXCLUDED.is_primary),
+                updated_at = NOW()`,
+            values
+        );
+    } catch (insertError) {
+        if (!isSchemaCompatibilityError(insertError)) {
+            throw insertError;
+        }
 
-    const { rows } = await query<LocationRow>(
-        `SELECT id, name, slug, country
-         FROM locations
-         WHERE slug = ANY($1)
-           AND is_active = 1
-         ORDER BY order_index ASC, name ASC`,
-        [TARGET_LOCATION_SEEDS.map((seed) => seed.slug)]
-    );
+        log.warn('Target location upsert skipped due schema compatibility issue', {
+            route: 'localSeoGenerationService.ensureTargetLocations',
+            error: insertError,
+            code: (insertError as DbErrorLike).code ?? 'unknown',
+        });
 
-    return rows;
+        const fallbackValues: unknown[] = [];
+        const fallbackPlaceholders = TARGET_LOCATION_SEEDS.map((seed, index) => {
+            const base = index * 6;
+            fallbackValues.push(seed.name, seed.slug, 'city', seed.country, seed.countryCode, 1);
+            return `($${base + 1}, $${base + 2}, $${base + 3}, $${base + 4}, $${base + 5}, $${base + 6})`;
+        }).join(',\n');
+
+        try {
+            await query(
+                `INSERT INTO locations (
+                    name,
+                    slug,
+                    type,
+                    country,
+                    country_code,
+                    is_active
+                ) VALUES ${fallbackPlaceholders}
+                ON CONFLICT (slug) DO UPDATE
+                SET
+                    name = EXCLUDED.name,
+                    country = EXCLUDED.country,
+                    updated_at = NOW()`,
+                fallbackValues
+            );
+        } catch (fallbackInsertError) {
+            if (!isSchemaCompatibilityError(fallbackInsertError)) {
+                throw fallbackInsertError;
+            }
+
+            log.warn('Fallback target location upsert skipped due schema compatibility issue', {
+                route: 'localSeoGenerationService.ensureTargetLocations',
+                error: fallbackInsertError,
+                code: (fallbackInsertError as DbErrorLike).code ?? 'unknown',
+            });
+        }
+    }
+
+    try {
+        const { rows } = await query<LocationRow>(
+            `SELECT id, name, slug, country
+             FROM locations
+             WHERE slug = ANY($1)
+               AND is_active = 1
+             ORDER BY order_index ASC, name ASC`,
+            [TARGET_LOCATION_SEEDS.map((seed) => seed.slug)]
+        );
+
+        return rows;
+    } catch (selectError) {
+        if (!isSchemaCompatibilityError(selectError)) {
+            throw selectError;
+        }
+
+        log.warn('Target location select fallback activated', {
+            route: 'localSeoGenerationService.ensureTargetLocations',
+            error: selectError,
+            code: (selectError as DbErrorLike).code ?? 'unknown',
+        });
+
+        const { rows } = await query<LocationRow>(
+            `SELECT id, name, slug, country
+             FROM locations
+             WHERE slug = ANY($1)
+             ORDER BY name ASC`,
+            [TARGET_LOCATION_SEEDS.map((seed) => seed.slug)]
+        );
+
+        return rows;
+    }
 }
 
 async function fetchProcedureCandidates(): Promise<GatedCandidateRow[]> {
-    const { rows } = await query<GatedCandidateRow>(
-        `SELECT id, name AS title, slug, seo_title, seo_description
-         FROM procedures
-         WHERE is_active = 1`
-    );
+    try {
+        const { rows } = await query<GatedCandidateRow>(
+            `SELECT id, name AS title, slug, seo_title, seo_description
+             FROM procedures
+             WHERE is_active = 1`
+        );
 
-    return rows;
+        return rows;
+    } catch (queryError) {
+        if (!isSchemaCompatibilityError(queryError)) {
+            throw queryError;
+        }
+
+        log.warn('Procedure candidates query skipped due schema compatibility issue', {
+            route: 'localSeoGenerationService.fetchProcedureCandidates',
+            error: queryError,
+            code: (queryError as DbErrorLike).code ?? 'unknown',
+        });
+
+        return [];
+    }
 }
 
 async function fetchStaffCandidates(): Promise<GatedCandidateRow[]> {
-    const { rows } = await query<GatedCandidateRow>(
-        `SELECT id, name AS title, slug, seo_title, seo_description
-         FROM staff
-         WHERE is_active = 1`
-    );
+    try {
+        const { rows } = await query<GatedCandidateRow>(
+            `SELECT id, name AS title, slug, seo_title, seo_description
+             FROM staff
+             WHERE is_active = 1`
+        );
 
-    return rows;
+        return rows;
+    } catch (queryError) {
+        if (!isSchemaCompatibilityError(queryError)) {
+            throw queryError;
+        }
+
+        log.warn('Staff candidates query skipped due schema compatibility issue', {
+            route: 'localSeoGenerationService.fetchStaffCandidates',
+            error: queryError,
+            code: (queryError as DbErrorLike).code ?? 'unknown',
+        });
+
+        return [];
+    }
 }
 
 async function fetchNewsCandidates(): Promise<GatedCandidateRow[]> {
-    const { rows } = await query<GatedCandidateRow>(
-        `SELECT
-            id,
-            title,
-            slug,
-            NULLIF(TRIM(COALESCE(seo_metadata->>'seoTitle', '')), '') AS seo_title,
-            NULLIF(TRIM(COALESCE(seo_metadata->>'metaDescription', '')), '') AS seo_description
-         FROM news
-         WHERE is_published = 1`
-    );
+    try {
+        const { rows } = await query<GatedCandidateRow>(
+            `SELECT
+                id,
+                title,
+                slug,
+                NULLIF(TRIM(COALESCE(seo_metadata->>'seoTitle', '')), '') AS seo_title,
+                NULLIF(TRIM(COALESCE(seo_metadata->>'metaDescription', '')), '') AS seo_description
+             FROM news
+             WHERE is_published = 1`
+        );
 
-    return rows;
+        return rows;
+    } catch (queryError) {
+        if (!isSchemaCompatibilityError(queryError)) {
+            throw queryError;
+        }
+
+        log.warn('News candidates query skipped due schema compatibility issue', {
+            route: 'localSeoGenerationService.fetchNewsCandidates',
+            error: queryError,
+            code: (queryError as DbErrorLike).code ?? 'unknown',
+        });
+
+        return [];
+    }
 }
 
 async function fetchPatientFaqCandidates(): Promise<GatedCandidateRow[]> {
-    const { rows } = await query<GatedCandidateRow>(
-        `SELECT
-            id,
-            title,
-            slug,
-            NULLIF(TRIM(COALESCE(seo_metadata->>'seoTitle', '')), '') AS seo_title,
-            NULLIF(TRIM(COALESCE(seo_metadata->>'metaDescription', '')), '') AS seo_description
-         FROM patient_content
-         WHERE is_published = 1
-           AND content_type = 'faq'`
-    );
+    try {
+        const { rows } = await query<GatedCandidateRow>(
+            `SELECT
+                id,
+                title,
+                slug,
+                NULLIF(TRIM(COALESCE(seo_metadata->>'seoTitle', '')), '') AS seo_title,
+                NULLIF(TRIM(COALESCE(seo_metadata->>'metaDescription', '')), '') AS seo_description
+             FROM patient_content
+             WHERE is_published = 1
+               AND content_type = 'faq'`
+        );
 
-    return rows;
+        return rows;
+    } catch (queryError) {
+        if (!isSchemaCompatibilityError(queryError)) {
+            throw queryError;
+        }
+
+        log.warn('Patient FAQ candidates query skipped due schema compatibility issue', {
+            route: 'localSeoGenerationService.fetchPatientFaqCandidates',
+            error: queryError,
+            code: (queryError as DbErrorLike).code ?? 'unknown',
+        });
+
+        return [];
+    }
 }
 
 function prepareEligibleCandidates(candidates: GatedCandidateRow[]): PreparedGenerationData {
@@ -555,6 +768,29 @@ async function insertContentLocationRows(rows: ContentLocationInsertRow[]): Prom
     return result.rowCount ?? 0;
 }
 
+async function insertRowsByEntityType(
+    entityType: LocalSeoEntityType,
+    rows: ContentLocationInsertRow[]
+): Promise<number> {
+    try {
+        return await insertContentLocationRows(rows);
+    } catch (insertError) {
+        if (!isSchemaCompatibilityError(insertError)) {
+            throw insertError;
+        }
+
+        log.warn('Content location insert skipped for entity type due schema compatibility issue', {
+            route: 'localSeoGenerationService.insertRowsByEntityType',
+            entityType,
+            attemptedRows: rows.length,
+            error: insertError,
+            code: (insertError as DbErrorLike).code ?? 'unknown',
+        });
+
+        return 0;
+    }
+}
+
 export interface GenerateAllLocalSeoPagesReport {
     generatedAt: string;
     targetCities: {
@@ -588,7 +824,23 @@ export interface GenerateAllLocalSeoPagesReport {
 }
 
 export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPagesReport> {
-    const locations = await ensureTargetLocations();
+    let locations: LocationRow[];
+
+    try {
+        locations = await ensureTargetLocations();
+    } catch (locationError) {
+        if (!isSchemaCompatibilityError(locationError)) {
+            throw locationError;
+        }
+
+        log.warn('Local SEO generation returned empty report due schema compatibility issue', {
+            route: 'localSeoGenerationService.generateAllLocalSeoPages',
+            error: locationError,
+            code: (locationError as DbErrorLike).code ?? 'unknown',
+        });
+
+        return buildEmptyGenerationReport();
+    }
 
     const [procedureRows, staffRows, newsRows, patientFaqRows] = await Promise.all([
         fetchProcedureCandidates(),
@@ -614,10 +866,13 @@ export async function generateAllLocalSeoPages(): Promise<GenerateAllLocalSeoPag
     };
 
     const createdByType: Record<LocalSeoEntityType, number> = {
-        procedure: await insertContentLocationRows(rowsByType.procedure),
-        staff: await insertContentLocationRows(rowsByType.staff),
-        news: await insertContentLocationRows(rowsByType.news),
-        patient_content: await insertContentLocationRows(rowsByType.patient_content),
+        procedure: await insertRowsByEntityType('procedure', rowsByType.procedure),
+        staff: await insertRowsByEntityType('staff', rowsByType.staff),
+        news: await insertRowsByEntityType('news', rowsByType.news),
+        patient_content: await insertRowsByEntityType(
+            'patient_content',
+            rowsByType.patient_content
+        ),
     };
 
     const plannedByType: Record<LocalSeoEntityType, number> = {

@@ -75,6 +75,57 @@ type SsrCheckResult = {
     errors: string[];
 };
 
+type DbErrorLike = {
+    code?: string;
+    message?: string;
+};
+
+function isOptionalSchemaError(input: unknown): input is DbErrorLike {
+    if (!input || typeof input !== 'object') {
+        return false;
+    }
+
+    const dbError = input as DbErrorLike;
+    if (dbError.code === '42P01' || dbError.code === '42703') {
+        return true;
+    }
+
+    if (typeof dbError.message === 'string') {
+        return (
+            dbError.message.includes('does not exist') ||
+            dbError.message.includes('undefined column')
+        );
+    }
+
+    return false;
+}
+
+async function queryOptionalRows<T extends Record<string, unknown>>(
+    sql: string,
+    params: unknown[],
+    context: string,
+    requestId: string
+): Promise<T[]> {
+    try {
+        const { rows } = await query<T>(sql, params);
+        return rows;
+    } catch (queryError) {
+        if (isOptionalSchemaError(queryError)) {
+            const dbError = queryError as DbErrorLike;
+            log.warn('SEO QA optional dataset unavailable', {
+                requestId,
+                route: '/api/dashboard/seo-qa',
+                context,
+                code: dbError.code ?? 'unknown',
+                error: dbError.message ?? 'Unknown error',
+            });
+            return [];
+        }
+
+        throw queryError;
+    }
+}
+
 function getJwtSecret(): string | null {
     const secret = process.env.JWT_SECRET;
     if (secret) return secret;
@@ -307,7 +358,7 @@ function getAiInsights(input: {
     };
 }
 
-async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean) {
+async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean, requestId: string) {
     const { rows: locationRows } = await query<ContentLocationRow>(
         `SELECT cl.id, cl.entity_type, cl.entity_id, cl.location_id,
                 cl.canonical_url, cl.title_variant, cl.description_variant,
@@ -330,7 +381,7 @@ async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean) {
         .map((row) => row.canonical_url?.trim() || '')
         .filter((value) => value.length > 0);
 
-    const { rows: indexationRows } = await query<IndexationRow>(
+    const indexationRows = await queryOptionalRows<IndexationRow>(
         `SELECT url, entity_type, entity_id, location_id, is_indexed,
                 crawl_status, http_status, has_issues, issues,
                 gsc_impressions, gsc_clicks, gsc_position,
@@ -340,10 +391,12 @@ async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean) {
            AND location_id IS NOT NULL
          ORDER BY updated_at DESC
          LIMIT $1`,
-        [Math.max(limit * 3, 100)]
+        [Math.max(limit * 3, 100)],
+        'indexation_status',
+        requestId
     );
 
-    const { rows: trafficRows } = await query<TrafficRow>(
+    const trafficRows = await queryOptionalRows<TrafficRow>(
         `SELECT path,
                 COUNT(DISTINCT session_id) AS sessions,
                 COUNT(*) AS views,
@@ -352,16 +405,20 @@ async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean) {
          WHERE event_at >= NOW() - INTERVAL '24 hours'
            AND path ~ '^/(pl|en|de)/(zabiegi|procedures)/[^/]+/[^/]+'
          GROUP BY path`,
-        []
+        [],
+        'site_visit_events',
+        requestId
     );
 
-    const { rows: duplicateRows } = await query<DuplicateRow>(
+    const duplicateRows = await queryOptionalRows<DuplicateRow>(
         `SELECT id, canonical_url, duplicate_urls, similarity_score, resolved_at
          FROM duplicate_content_groups
          WHERE resolved_at IS NULL
          ORDER BY detected_at DESC
          LIMIT 200`,
-        []
+        [],
+        'duplicate_content_groups',
+        requestId
     );
 
     const indexMap = new Map<string, IndexationRow>();
@@ -616,7 +673,7 @@ export async function GET(request: NextRequest) {
         const limit = parseLimit(request);
         const includeSsrChecks = parseBooleanFlag(request, 'includeSsr');
 
-        const payload = await buildSeoQaPayload(limit, includeSsrChecks);
+        const payload = await buildSeoQaPayload(limit, includeSsrChecks, requestId);
 
         return Response.json(
             {
@@ -674,7 +731,7 @@ export async function POST(request: NextRequest) {
             updateIndexationStatus(urls, 'api-refresh'),
         ]);
 
-        const payload = await buildSeoQaPayload(limit, includeSsrChecks);
+        const payload = await buildSeoQaPayload(limit, includeSsrChecks, requestId);
 
         return Response.json(
             {
