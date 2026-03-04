@@ -226,6 +226,7 @@ const Hero = memo(() => {
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
+        if (isMobile || shouldReduceAnimations) return;
 
         const onIdle = () => setShowTeamCarousel(true);
 
@@ -244,7 +245,7 @@ const Hero = memo(() => {
 
         const timeoutId = globalThis.setTimeout(onIdle, 1700);
         return () => globalThis.clearTimeout(timeoutId);
-    }, []);
+    }, [isMobile, shouldReduceAnimations]);
 
     return (
         <section
@@ -479,7 +480,7 @@ const Hero = memo(() => {
 
                     {/* Team Photos Carousel */}
                     <div data-bp="hero-team-carousel" className="relative z-30 w-full">
-                        {showTeamCarousel ? <TeamPhotosCarousel /> : null}
+                        {!isMobile && showTeamCarousel ? <TeamPhotosCarousel /> : null}
                     </div>
                 </div>
             </div>

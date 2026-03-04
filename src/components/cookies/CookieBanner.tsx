@@ -33,7 +33,7 @@ export function CookieBanner() {
                             <button
                                 type="button"
                                 onClick={acceptAll}
-                                className="rounded-full bg-[var(--beige-richest-hex,#cea277)] px-6 py-2.5 text-sm font-medium tracking-wide text-white shadow-md transition-all hover:bg-[var(--beige-richest-hex,#cea277)]/90 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--beige-richest-hex,#cea277)]/50 focus:ring-offset-2"
+                                className="rounded-full bg-[var(--beige-richest-hex,#cea277)] px-6 py-2.5 text-sm font-semibold tracking-wide text-[var(--dark-plum,#2d202c)] shadow-md transition-all hover:bg-[var(--beige-richest-hex,#cea277)]/90 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-[var(--beige-richest-hex,#cea277)]/50 focus:ring-offset-2"
                             >
                                 {t('banner.acceptAll')}
                             </button>

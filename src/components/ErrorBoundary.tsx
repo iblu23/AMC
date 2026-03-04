@@ -217,7 +217,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                                 </button>
                             </div>
                             {eventId && (
-                                <p className="mt-6 text-xs text-slate-500 dark:text-slate-400">
+                                <p className="mt-6 text-xs text-slate-700 dark:text-slate-300">
                                     ID błędu: {eventId}
                                 </p>
                             )}

@@ -5,6 +5,7 @@ import { queryClient } from '@/lib/queryClient';
 import { ThemeConfigProvider } from '@/contexts/ThemeConfigContext';
 import { FontSettingsProvider } from '@/contexts/FontSettingsContext';
 import { LocaleProvider } from '@/contexts/LocaleContext';
+import { LoadingOverlayProvider } from '@/contexts/LoadingOverlayContext';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
 
@@ -14,7 +15,24 @@ export function Providers({ children }: { children: ReactNode }) {
             <QueryClientProvider client={queryClient}>
                 <LocaleProvider>
                     <ThemeConfigProvider>
-                        <FontSettingsProvider>{children}</FontSettingsProvider>
+                        <FontSettingsProvider>
+                            <LoadingOverlayProvider
+                                enableOnInitialLoad={true}
+                                enableOnNavigation={true}
+                                minDisplayDuration={600}
+                                defaultConfig={{
+                                    animationVariant: 'ripple',
+                                    progressStyle: 'circular',
+                                    showBranding: true,
+                                    blurBackground: true,
+                                    fadeDuration: 500,
+                                    timeoutDuration: 30000,
+                                    respectReducedMotion: true,
+                                }}
+                            >
+                                {children}
+                            </LoadingOverlayProvider>
+                        </FontSettingsProvider>
                     </ThemeConfigProvider>
                 </LocaleProvider>
             </QueryClientProvider>

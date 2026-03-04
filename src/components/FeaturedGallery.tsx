@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useSectionPhotos } from '../hooks/useGallerySections';
 import {
     buildOptimizedImageUrl,
@@ -12,6 +13,7 @@ import {
 const AUTOPLAY_MS = 5000;
 
 const FeaturedGallery = () => {
+    const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_featured');
     const sectionRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 });
@@ -205,7 +207,12 @@ const FeaturedGallery = () => {
                                 {images.map((_, i) => (
                                     <motion.button
                                         key={i}
+                                        type="button"
                                         onClick={() => setCurrent(i)}
+                                        aria-label={t('gallery.goToImage', {
+                                            index: i + 1,
+                                            defaultValue: 'Go to image {{index}}',
+                                        })}
                                         className={`relative h-1.5 rounded-full transition-all duration-300 ${
                                             i === current
                                                 ? 'w-8 bg-gradient-to-r from-white to-white/80'

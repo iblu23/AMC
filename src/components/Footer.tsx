@@ -51,6 +51,7 @@ const Footer = memo(({ year }: FooterProps) => {
                                 href="https://www.facebook.com/AmcArtMedicalCenter"
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                aria-label="Facebook"
                                 className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm"
                             >
                                 <Facebook size={20} />
@@ -59,6 +60,7 @@ const Footer = memo(({ year }: FooterProps) => {
                                 href="https://www.instagram.com/amcartmedicalcenter"
                                 target="_blank"
                                 rel="noopener noreferrer"
+                                aria-label="Instagram"
                                 className="w-12 h-12 rounded-2xl bg-white dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-primary hover:scale-110 transition-all shadow-sm"
                             >
                                 <Instagram size={20} />

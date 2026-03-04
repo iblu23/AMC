@@ -29,12 +29,8 @@ const Partners = dynamic(() => import('@/components/Partners'), {
     loading: () => <div className="min-h-[260px]" aria-hidden="true" />,
 });
 
-export async function generateMetadata({
-    params,
-}: {
-    params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-    const { locale } = await params;
+export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+    const { locale } = params;
     return generatePageMetadata({
         title: 'Plastic Surgery & Aesthetic Medicine Clinic Szczecin',
         description:

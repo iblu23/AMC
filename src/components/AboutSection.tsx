@@ -80,9 +80,9 @@ const AboutSection = () => {
                             transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
                             className="space-y-1"
                         >
-                            <h3 className="font-script text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-tight">
+                            <h2 className="font-script text-3xl md:text-4xl lg:text-5xl font-semibold tracking-tight text-foreground leading-tight">
                                 {t('home.about.title')}
-                            </h3>
+                            </h2>
                         </motion.div>
 
                         {/* Description */}

@@ -160,6 +160,10 @@ export default async function RootLayout({
         <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
             <head>
                 <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
+                <meta
+                    name="description"
+                    content="Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more."
+                />
                 <link rel="preconnect" href="https://fonts.googleapis.com" />
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
                 <link rel="dns-prefetch" href="//fonts.googleapis.com" />

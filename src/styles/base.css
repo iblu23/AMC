@@ -21,6 +21,26 @@
     animation: shimmer 2s infinite;
 }
 
+/* Loading Overlay CSS Variables */
+:root {
+    /* Loading overlay z-index - highest priority */
+    --loading-overlay-z-index: 2147483647;
+
+    /* Loading animation timing */
+    --loader-duration-fast: 1s;
+    --loader-duration-normal: 1.5s;
+    --loader-duration-slow: 2s;
+
+    /* Loading transition timing */
+    --loader-fade-duration: 0.5s;
+    --loader-slide-duration: 0.6s;
+
+    /* Loading easing functions */
+    --loader-ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+    --loader-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+    --loader-ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
 /* GPU-accelerated transforms */
 .gpu-accelerated {
     transform: translateZ(0);

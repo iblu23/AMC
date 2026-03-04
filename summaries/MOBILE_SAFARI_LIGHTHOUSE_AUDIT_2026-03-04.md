@@ -116,3 +116,57 @@ Safari feature support checks:
 - Mobile performance reports: `test-results/lighthouse/*.mobile.json`
 - Quality reports: `test-results/lighthouse/*.quality.json`
 - Bundle analyzer outputs: `.next/analyze/client.html`, `.next/analyze/nodejs.html`, `.next/analyze/edge.html`
+
+## P0 Implementation Completed
+
+Implemented code changes:
+
+1. **Reduced global marketing-route runtime overhead**
+    - Removed always-on page transition wrappers from marketing layout.
+    - File: `src/app/[locale]/(marketing)/layout.tsx`
+
+2. **Deferred expensive intro background media on mobile/touch contexts**
+    - `PageIntroBackground` now delays `PhotoGridCarousel` and skips it on mobile/reduced-motion.
+    - File: `src/components/PageIntroBackground.tsx`
+
+3. **Stabilized loading layout for procedures route (CLS fix)**
+    - Replaced spinner-only loading state with fixed-height premium skeleton scaffolding.
+    - File: `src/components/DetailedProcedures.tsx`
+
+4. **Stabilized loading layout for gallery route (CLS fix)**
+    - Replaced compact spinner with fixed grid skeleton and reserved route min-height while lazy gallery hydrates.
+    - File: `src/components/Gallery.tsx`, `src/components/Gallery3D.tsx`
+
+5. **Hardened mobile homepage LCP candidate behavior**
+    - Mobile now skips the above-fold team carousel in Hero to avoid late lazy-image LCP candidates.
+    - File: `src/components/Hero.tsx`
+
+6. **Deferred non-critical homepage sections with skeleton placeholders**
+    - Added stable loading placeholders for `FeaturedGallery`, `AboutSection`, and `Partners` dynamic imports.
+    - File: `src/app/[locale]/(marketing)/page.tsx`
+
+Validation status:
+
+- `npm run typecheck` ✅
+- `npm run lint` ✅ (pre-existing warnings only)
+- `npm run build` ✅
+
+## Post-P0 Lighthouse (Mobile) Spot Check
+
+Final measured results:
+
+| Route         | Perf |   FCP |   LCP |   TBT |   CLS |
+| ------------- | ---: | ----: | ----: | ----: | ----: |
+| `/pl`         |   69 | 2.40s | 5.77s | 194ms | 0.000 |
+| `/pl/zabiegi` |   71 | 3.13s | 3.13s | 346ms | 0.000 |
+| `/pl/galeria` |   94 | 2.39s | 2.39s | 126ms | 0.000 |
+
+Baseline vs post-P0 (selected deltas):
+
+- `/pl/zabiegi`: Perf **37 → 71**, CLS **0.470 → 0.000**, LCP **10.50s → 3.13s**
+- `/pl/galeria`: Perf **30 → 94**, CLS **0.609 → 0.000**, LCP **8.93s → 2.39s**
+- `/pl`: Perf **50 → 69**, TBT **778ms → 194ms**, CLS **0.003 → 0.000**, LCP **6.51s → 5.77s**
+
+Generated post-P0 reports:
+
+- `test-results/lighthouse-postp0/*.mobile.json`
