@@ -1,38 +1,10 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { query } from '@/db/drizzle';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { getActiveStaffBySlug } from '@/server/services/staffPublicService';
 
 export const revalidate = 300;
-
-interface StaffDetailRow {
-    name: string;
-    title: string;
-    specialization: string | null;
-    specialties: string | null;
-    bio: string | null;
-    image_url: string | null;
-    image_alt: string | null;
-    slug: string;
-    seo_title: string | null;
-    seo_description: string | null;
-    seo_keywords: string | null;
-    canonical_url: string | null;
-}
-
-async function getStaffBySlug(slug: string): Promise<StaffDetailRow | null> {
-    const { rows } = await query<StaffDetailRow>(
-        `SELECT name, title, specialization, specialties, bio, image_url, image_alt, slug,
-                seo_title, seo_description, seo_keywords, canonical_url
-         FROM staff
-         WHERE is_active = 1 AND slug = $1
-         LIMIT 1`,
-        [slug]
-    );
-
-    return rows[0] ?? null;
-}
 
 export async function generateMetadata({
     params,
@@ -40,7 +12,7 @@ export async function generateMetadata({
     params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
     const { locale, slug } = await params;
-    const staff = await getStaffBySlug(slug);
+    const staff = await getActiveStaffBySlug(slug, locale);
 
     if (!staff) {
         return generatePageMetadata({
@@ -77,9 +49,13 @@ export async function generateMetadata({
     });
 }
 
-export default async function StaffDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-    const { slug } = await params;
-    const staff = await getStaffBySlug(slug);
+export default async function StaffDetailPage({
+    params,
+}: {
+    params: Promise<{ locale: string; slug: string }>;
+}) {
+    const { locale, slug } = await params;
+    const staff = await getActiveStaffBySlug(slug, locale);
 
     if (!staff) {
         notFound();

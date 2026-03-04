@@ -1,7 +1,7 @@
 'use client';
 
-import { useMemo, useState, useEffect } from 'react';
-import dynamic from 'next/dynamic';
+import { useMemo, useState, useEffect, useCallback } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
@@ -10,20 +10,17 @@ import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
 
-const StaffModal = dynamic(() => import('@/components/StaffModal').then((mod) => mod.StaffModal), {
-    ssr: false,
-    loading: () => null,
-});
-
 interface StaffMember extends ModalStaffMember {
     image: string;
     bio: string;
     isArturSliwinski: boolean;
+    slug?: string;
 }
 
 export default function StaffPageClient() {
     const { t, i18n } = useTranslation();
-    const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
+    const router = useRouter();
+    const pathname = usePathname();
     const [staffFromApi, setStaffFromApi] = useState<Staff[]>([]);
     const [loadError, setLoadError] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -84,9 +81,20 @@ export default function StaffPageClient() {
                         totalSurgeries: member.total_surgeries,
                         happyPatientsPercent: member.happy_patients_percent,
                     },
+                    slug: member.slug || undefined,
                 };
             });
     }, [staffFromApi, t]);
+
+    const handleSelectStaff = useCallback(
+        (member: StaffMember) => {
+            if (!member.slug) return;
+            const normalizedPath =
+                pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
+            router.push(`${normalizedPath}/${member.slug}`);
+        },
+        [pathname, router]
+    );
 
     return (
         <div className="pt-32 pb-20 min-h-screen bg-transparent relative overflow-hidden">
@@ -246,13 +254,9 @@ export default function StaffPageClient() {
                         </button>
                     </div>
                 ) : (
-                    <StaffCarousel specialists={specialists} onSelectStaff={setSelectedStaff} />
+                    <StaffCarousel specialists={specialists} onSelectStaff={handleSelectStaff} />
                 )}
             </div>
-
-            {selectedStaff && (
-                <StaffModal selectedItem={selectedStaff} onClose={() => setSelectedStaff(null)} />
-            )}
         </div>
     );
 }

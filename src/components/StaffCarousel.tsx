@@ -8,6 +8,7 @@ interface StaffMember {
     image: string;
     bio: string;
     isArturSliwinski: boolean;
+    slug?: string;
 }
 
 interface StaffCarouselProps {
