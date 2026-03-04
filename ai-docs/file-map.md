@@ -31,6 +31,7 @@
 - `src/lib/seoConfig.ts`: SEO configuration and site URL helpers.
 - `src/lib/medicalSchema.ts`: Schema.org structured data builders (MedicalClinic, Physician, MedicalProcedure, FAQPage, Location-aware schemas).
 - `src/lib/seoQuality.ts`: SEO quality assurance (SimHash duplicate detection, canonical management, indexation monitoring, content scoring).
+- `src/lib/seoSentinel.ts`: SEO Sentinel validation engine with profile-based scoring for publish gating.
 - `src/lib/queryClient.ts`: React Query client configuration.
 - `src/lib/visitTracking.ts`: Visit analytics tracking.
 - `src/lib/transliterate.ts`: Polish character transliteration (ą→a, ć→c, ę→e, ł→l, ń→n, ó→o, ś→s, ź→z, ż→z).
@@ -51,6 +52,11 @@
 - `src/lib/buildRequestHeaders.ts`: Request header builders.
 - `src/lib/runtimeEnv.ts`: Runtime environment validation.
 - `src/lib/client-logger.ts`: Client-side logging utilities.
+
+## Configuration Files (`src/config/`)
+
+- `src/config/fonts.ts`: Custom font configuration and settings.
+- `src/config/seoSentinelProfiles.ts`: SEO Sentinel profile definitions (weights and thresholds for procedures, staff, news, local-seo, patient-content).
 
 ## Database Migration Scripts
 

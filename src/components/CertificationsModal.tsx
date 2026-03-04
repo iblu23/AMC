@@ -179,7 +179,7 @@ export const CertificationsModal: React.FC<CertificationsModalProps> = ({
             <div className="fixed inset-0 z-[10010] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
                 <div className="relative w-full max-w-4xl max-h-[90vh] bg-card rounded-2xl shadow-2xl overflow-hidden">
                     {/* Header */}
-                    <div className="sticky top-0 z-10 bg-card border-b border-border px-6 py-4 flex items-center justify-between">
+                    <div className="sticky top-0 z-10 bg-card border-b border-transparent px-6 py-4 flex items-center justify-between">
                         <h2 className="text-2xl font-semibold text-card-foreground">
                             Certifications - {staffName}
                         </h2>

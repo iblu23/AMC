@@ -72,7 +72,7 @@ export function PDFViewer({
             style={{ height }}
         >
             {/* Header bar */}
-            <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-200">
+            <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-transparent">
                 <div className="flex items-center gap-2 min-w-0">
                     <FileText size={16} className="text-gray-500 shrink-0" />
                     {title && (

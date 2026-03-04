@@ -398,6 +398,65 @@ SEO quality assurance library with duplicate detection.
 - Google indexation status tracking
 - Content quality scoring (readability, keyword density)
 
+### SEO Sentinel (`src/components/admin/SeoSentinel.tsx`, `src/lib/seoSentinel.ts`)
+
+Centralized SEO validation system with configurable profiles for different content types.
+
+**Files:**
+
+- `src/components/admin/SeoSentinel.tsx` - UI component for displaying SEO validation results
+- `src/lib/seoSentinel.ts` - Core validation engine
+- `src/config/seoSentinelProfiles.ts` - Profile configuration
+
+**Features:**
+
+- Profile-based validation (procedures, staff, news, local-seo, patient-content)
+- Weighted scoring system for different SEO factors
+- Configurable thresholds for publish gating
+- Schema.org validation with required field checking
+- Hreflang validation for multilingual content
+- Real-time level indicators (red/yellow/green)
+
+**Profile Configuration:**
+
+```typescript
+type SeoSentinelProfile =
+    | 'default'
+    | 'procedures'
+    | 'staff'
+    | 'news'
+    | 'local-seo'
+    | 'patient-content';
+
+interface SeoSentinelProfileConfig {
+    weights: {
+        metaTitle: number;
+        metaDescription: number;
+        h1: number;
+        slug: number;
+        schema: number;
+        hreflang: number;
+    };
+    thresholds: {
+        green: number; // Score for green status
+        yellow: number; // Score for yellow status
+        publish: number; // Minimum to publish
+        publishDraft: number; // Minimum for draft
+    };
+}
+```
+
+**Recommended Thresholds:**
+
+| Profile           | Green ≥ | Yellow ≥ | Publish ≥ | Publish Draft ≥ |
+| ----------------- | ------- | -------- | --------- | --------------- |
+| `procedures`      | 82      | 55       | 74        | 64              |
+| `staff`           | 82      | 55       | 74        | 64              |
+| `news`            | 80      | 52       | 75        | 62              |
+| `local-seo`       | 82      | 55       | 80        | 65              |
+| `patient-content` | 78      | 50       | 68        | 58              |
+| `default`         | 80      | 50       | 70        | 60              |
+
 ---
 
 ## Patient Content Management Components

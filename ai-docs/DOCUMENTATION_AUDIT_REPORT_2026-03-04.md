@@ -243,6 +243,7 @@ A comprehensive reference document was created (`ai-docs/ARCHITECTURE_REFERENCE.
 - Added SSR Configuration Reference table
 - Added Component Loading Priority documentation
 - Added Performance Optimization Rules
+- **Added SEO Sentinel documentation** with profile configuration and thresholds
 
 #### file-map.md
 
@@ -250,6 +251,8 @@ A comprehensive reference document was created (`ai-docs/ARCHITECTURE_REFERENCE.
 - Added Marketing Page Implementation code example
 - Added Marketing Layout Structure documentation
 - Added Key Marketing Components reference table
+- **Added Configuration Files section** with `src/config/seoSentinelProfiles.ts`
+- **Added SEO Sentinel** to Library Structure
 
 #### dependencies.md
 
