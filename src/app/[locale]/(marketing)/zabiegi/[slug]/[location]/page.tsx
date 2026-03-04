@@ -19,14 +19,9 @@ import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import {
     type LocationData,
     buildLocationAwareProcedureSchema,
-    buildLocationLocalBusinessSchema,
-    buildLocationFAQSchema,
-    buildLocationBreadcrumbSchema,
-    combineSchemas,
     generateJsonLdScript,
-    type LocationFAQItem,
 } from '@/lib/medicalSchema';
-import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import { DOCTORS, SEO_CONFIG, getSiteUrlForLocale } from '@/lib/seoConfig';
 
 export const revalidate = 300; // 5 minutes
 
@@ -295,50 +290,229 @@ export default async function ProcedureLocationPage({
             : undefined,
     };
 
-    // Generate schemas
-    const schemas = [
-        // Location-aware procedure schema
-        buildLocationAwareProcedureSchema(procedureData, locationData),
-        // LocalBusiness schema
-        buildLocationLocalBusinessSchema(locationData),
-        // FAQ schema if we have FAQs
-        ...(faqs.length > 0
-            ? [
-                  buildLocationFAQSchema(
-                      faqs.map(
-                          (faq): LocationFAQItem => ({
-                              question: faq.question,
-                              answer: faq.answer,
-                              speakableQuestion: faq.speakable_question || undefined,
-                              speakableAnswer: faq.speakable_answer || undefined,
-                              category: faq.category || undefined,
-                          })
-                      ),
-                      locationData
-                  ),
-              ]
-            : []),
-        // Breadcrumb schema
-        buildLocationBreadcrumbSchema(
-            [
-                { name: 'Home', url: getSiteUrlForLocale(locale) },
-                { name: 'Zabiegi', url: `${getSiteUrlForLocale(locale)}/zabiegi` },
+    const siteUrl = getSiteUrlForLocale(locale);
+    const localeBaseUrl = `${siteUrl}/${locale}`;
+    const canonicalUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}/${location.slug}`;
+    const procedureBaseUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}`;
+    const procedurePrimaryUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}`;
+    const homepageUrl = `${siteUrl}/${locale}`;
+    const logoUrl = SEO_CONFIG.clinic.logo;
+    const doctor = DOCTORS.find((item) => item.id === 'artur-sliwinski');
+    const doctorName = doctor?.name || 'Dr. N. Med. Artur Śliwiński';
+    const doctorDescription = doctor?.description || 'Specjalista chirurgii ogólnej i plastycznej.';
+    const doctorImage = doctor?.image ? `${siteUrl}${doctor.image}` : undefined;
+
+    const procedureSchema = buildLocationAwareProcedureSchema(procedureData, locationData);
+
+    const jsonLdGraph: Record<string, unknown>[] = [
+        {
+            '@type': 'WebSite',
+            '@id': `${siteUrl}/#website`,
+            url: `${siteUrl}/`,
+            name: SEO_CONFIG.siteName,
+            inLanguage: locale,
+            publisher: { '@id': `${siteUrl}/#organization` },
+        },
+        {
+            '@type': 'Organization',
+            '@id': `${siteUrl}/#organization`,
+            name: SEO_CONFIG.clinic.legalName,
+            url: `${siteUrl}/`,
+            logo: { '@id': `${siteUrl}/#logo` },
+            sameAs: SEO_CONFIG.clinic.socialLinks.map((link) => link.url),
+        },
+        {
+            '@type': 'ImageObject',
+            '@id': `${siteUrl}/#logo`,
+            url: logoUrl,
+            contentUrl: logoUrl,
+            caption: `${SEO_CONFIG.clinic.legalName} logo`,
+        },
+        {
+            '@type': 'WebPage',
+            '@id': `${canonicalUrl}#webpage`,
+            url: canonicalUrl,
+            name:
+                contentLocation?.title_variant ??
+                `${procedure.name} | ${SEO_CONFIG.clinic.legalName} — ${location.name}`,
+            description:
+                contentLocation?.description_variant ??
+                procedure.description ??
+                SEO_CONFIG.defaultDescription,
+            inLanguage: locale,
+            isPartOf: { '@id': `${siteUrl}/#website` },
+            publisher: { '@id': `${siteUrl}/#organization` },
+            breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+            mainEntity: {
+                '@id': `${procedurePrimaryUrl}#procedure`,
+            },
+            about: [
+                { '@id': `${siteUrl}/#localbusiness-${location.slug}` },
+                { '@id': `${procedurePrimaryUrl}#procedure` },
+                { '@id': `${siteUrl}/zespol/dr-artur-sliwinski#physician` },
+            ],
+        },
+        {
+            '@type': 'BreadcrumbList',
+            '@id': `${canonicalUrl}#breadcrumb`,
+            itemListElement: [
                 {
-                    name: procedure.name,
-                    url: `${getSiteUrlForLocale(locale)}/zabiegi/${procedure.slug}`,
+                    '@type': 'ListItem',
+                    position: 1,
+                    name: 'Strona główna',
+                    item: homepageUrl,
                 },
                 {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: 'Zabiegi',
+                    item: `${siteUrl}/zabiegi`,
+                },
+                {
+                    '@type': 'ListItem',
+                    position: 3,
+                    name: procedure.name,
+                    item: procedureBaseUrl,
+                },
+                {
+                    '@type': 'ListItem',
+                    position: 4,
                     name: location.name,
-                    url: `${getSiteUrlForLocale(locale)}/zabiegi/${procedure.slug}/${location.slug}`,
-                    locationSlug: location.slug,
+                    item: canonicalUrl,
                 },
             ],
-            locationData
-        ),
+        },
+        {
+            '@type': ['LocalBusiness', 'MedicalClinic'],
+            '@id': `${siteUrl}/#localbusiness-${location.slug}`,
+            name: SEO_CONFIG.clinic.name,
+            description: `Klinika chirurgii plastycznej i estetycznej obsługująca pacjentów z ${location.name} i całej Polski.`,
+            url: `${siteUrl}/`,
+            telephone: SEO_CONFIG.clinic.phone,
+            email: SEO_CONFIG.clinic.email,
+            priceRange: SEO_CONFIG.clinic.priceRange,
+            foundingDate: SEO_CONFIG.clinic.foundingDate,
+            address: {
+                '@type': 'PostalAddress',
+                streetAddress: SEO_CONFIG.clinic.address.streetAddress,
+                addressLocality: SEO_CONFIG.clinic.address.addressLocality,
+                addressRegion: SEO_CONFIG.clinic.address.addressRegion,
+                postalCode: SEO_CONFIG.clinic.address.postalCode,
+                addressCountry: SEO_CONFIG.clinic.address.addressCountry,
+            },
+            geo: {
+                '@type': 'GeoCoordinates',
+                latitude: SEO_CONFIG.clinic.geo.latitude,
+                longitude: SEO_CONFIG.clinic.geo.longitude,
+            },
+            openingHoursSpecification: SEO_CONFIG.clinic.openingHours.map((hours) => ({
+                '@type': 'OpeningHoursSpecification',
+                dayOfWeek: hours.dayOfWeek,
+                opens: hours.opens,
+                closes: hours.closes,
+            })),
+            hasMap: SEO_CONFIG.clinic.mapUrl,
+            sameAs: SEO_CONFIG.clinic.socialLinks.map((link) => link.url),
+            paymentAccepted: SEO_CONFIG.clinic.paymentAccepted.join(', '),
+            paymentMethod: ['https://schema.org/Cash', 'https://schema.org/CreditCard'],
+            currenciesAccepted: SEO_CONFIG.clinic.currenciesAccepted.join(', '),
+            logo: { '@id': `${siteUrl}/#logo` },
+            image: [SEO_CONFIG.clinic.image, procedure.image_url].filter(Boolean),
+            serviceArea: [
+                {
+                    '@type': 'City',
+                    name: location.name,
+                },
+                ...(location.region
+                    ? [
+                          {
+                              '@type': 'AdministrativeArea',
+                              name: location.region,
+                          },
+                      ]
+                    : []),
+                {
+                    '@type': 'Country',
+                    name: location.country,
+                },
+            ],
+            hasOfferCatalog: {
+                '@type': 'OfferCatalog',
+                name: 'Katalog zabiegów AMC',
+                itemListElement: [
+                    {
+                        '@type': 'Offer',
+                        name: procedure.name,
+                        url: canonicalUrl,
+                        itemOffered: {
+                            '@type': 'Service',
+                            name: procedure.name,
+                            description: procedure.description,
+                            areaServed: [
+                                {
+                                    '@type': 'City',
+                                    name: location.name,
+                                },
+                            ],
+                        },
+                    },
+                ],
+            },
+        },
+        {
+            '@type': 'Physician',
+            '@id': `${siteUrl}/zespol/dr-artur-sliwinski#physician`,
+            name: doctorName,
+            description: doctorDescription,
+            url: `${siteUrl}/zespol/dr-artur-sliwinski`,
+            ...(doctorImage ? { image: doctorImage } : {}),
+            medicalSpecialty: ['PlasticSurgery', 'GeneralSurgery'],
+            worksFor: { '@id': `${siteUrl}/#localbusiness-${location.slug}` },
+        },
+        {
+            ...procedureSchema,
+            '@id': `${procedurePrimaryUrl}#procedure`,
+            url: canonicalUrl,
+            areaServed: [
+                {
+                    '@type': 'City',
+                    name: location.name,
+                },
+                ...(location.region
+                    ? [
+                          {
+                              '@type': 'AdministrativeArea',
+                              name: location.region,
+                          },
+                      ]
+                    : []),
+                {
+                    '@type': 'Country',
+                    name: location.country,
+                },
+            ],
+        },
     ];
 
-    const combinedSchema = combineSchemas(schemas);
-    const jsonLdScript = generateJsonLdScript(combinedSchema);
+    if (faqs.length > 0) {
+        jsonLdGraph.push({
+            '@type': 'FAQPage',
+            '@id': `${canonicalUrl}#faq`,
+            mainEntity: faqs.map((faq) => ({
+                '@type': 'Question',
+                name: faq.question,
+                acceptedAnswer: {
+                    '@type': 'Answer',
+                    text: faq.answer,
+                },
+            })),
+        });
+    }
+
+    const jsonLdScript = generateJsonLdScript({
+        '@context': 'https://schema.org',
+        '@graph': jsonLdGraph,
+    });
 
     // Determine display content
     const displayTitle =

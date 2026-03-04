@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, lazy, Suspense, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import NextImage from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
@@ -29,6 +29,7 @@ import {
 
 // Shell always loaded
 import AdminLayout from '../../components/AdminLayout';
+import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
 
 // Lazy load all admin tabs — only the active tab's chunk is loaded
 const Dashboard = lazy(() => import('./Dashboard'));
@@ -76,6 +77,94 @@ type TabType =
     | 'chatbot'
     | 'testimonials'
     | 'settings';
+
+const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFocus: boolean }> = {
+    dashboard: {
+        name: 'Dashboard Overview',
+        description: 'Operational overview with booking and performance summaries.',
+        seoFocus: false,
+    },
+    analytics: {
+        name: 'Analytics',
+        description: 'Website and conversion analytics monitoring module.',
+        seoFocus: false,
+    },
+    staff: {
+        name: 'Staff Management',
+        description: 'Team profile management including SEO and canonical configuration.',
+        seoFocus: true,
+    },
+    news: {
+        name: 'News Management',
+        description: 'Editorial content management with structured SEO metadata controls.',
+        seoFocus: true,
+    },
+    images: {
+        name: 'Image Management',
+        description: 'Media and gallery asset management module.',
+        seoFocus: false,
+    },
+    bookings: {
+        name: 'Booking Management',
+        description: 'Appointment lifecycle and schedule management module.',
+        seoFocus: false,
+    },
+    services: {
+        name: 'Service Management',
+        description: 'Service definitions and catalog configuration module.',
+        seoFocus: false,
+    },
+    prices: {
+        name: 'Pricing Management',
+        description: 'Pricing and offer configuration module.',
+        seoFocus: false,
+    },
+    procedures: {
+        name: 'Procedures Management',
+        description: 'Medical procedures and SEO metadata implementation module.',
+        seoFocus: true,
+    },
+    patients: {
+        name: 'Patients Management',
+        description: 'Patient records and care workflow module.',
+        seoFocus: false,
+    },
+    'patient-content': {
+        name: 'Patient Content',
+        description: 'Patient-focused content management with localized SEO variants.',
+        seoFocus: true,
+    },
+    'local-seo': {
+        name: 'Local SEO',
+        description: 'Local SEO implementation settings, schema markup and QA dashboard.',
+        seoFocus: true,
+    },
+    fonts: {
+        name: 'Font Management',
+        description: 'Brand typography management module.',
+        seoFocus: false,
+    },
+    'gallery-sections': {
+        name: 'Gallery Sections',
+        description: 'Gallery section structure and ordering management module.',
+        seoFocus: false,
+    },
+    chatbot: {
+        name: 'Chatbot Management',
+        description: 'Conversational assistant configuration and operations module.',
+        seoFocus: false,
+    },
+    testimonials: {
+        name: 'Testimonials Management',
+        description: 'Testimonials moderation and publication module.',
+        seoFocus: false,
+    },
+    settings: {
+        name: 'Account Settings',
+        description: 'Security and account settings module.',
+        seoFocus: false,
+    },
+};
 
 interface DashboardStats {
     bookings: {
@@ -171,7 +260,6 @@ export default function AdminDashboard() {
     useEffect(() => {
         loadDashboard();
 
-        // Timeout safeguard - force stop loading after 10 seconds
         const timeoutId = setTimeout(() => {
             setLoading(false);
         }, 10000);
@@ -180,7 +268,6 @@ export default function AdminDashboard() {
     }, []);
 
     useEffect(() => {
-        // Handle hash-based navigation
         const handleHashChange = () => {
             const hash = window.location.hash.slice(1);
             if (
@@ -196,6 +283,7 @@ export default function AdminDashboard() {
                     'procedures',
                     'patients',
                     'patient-content',
+                    'local-seo',
                     'fonts',
                     'gallery-sections',
                     'chatbot',
@@ -219,6 +307,8 @@ export default function AdminDashboard() {
 
         void loadRevenueReport();
     }, [activeTab, hasLoadedRevenue, isRevenueLoading, user]);
+
+    const activeTabSeo = TAB_SEO_CONFIG[activeTab];
 
     const loadDashboard = async () => {
         try {
@@ -364,6 +454,29 @@ export default function AdminDashboard() {
         { id: 'settings' as TabType, label: t('admin.nav.account'), icon: Lock },
     ];
 
+    const handleNavClick = (tabId: TabType) => {
+        setActiveTab(tabId);
+        setSidebarOpen(false);
+    };
+
+    const dashboardSchema = useMemo(
+        () =>
+            buildAdminSeoSchema({
+                locale: currentLocale,
+                pagePath: '/admin',
+                pageName: 'AMC Admin Dashboard',
+                pageDescription:
+                    'Administrative dashboard for content, procedures and local SEO implementation settings.',
+                includeSeoSettings: activeTabSeo.seoFocus,
+                activeSection: {
+                    key: activeTab,
+                    name: activeTabSeo.name,
+                    description: activeTabSeo.description,
+                },
+            }),
+        [activeTab, activeTabSeo, currentLocale]
+    );
+
     if (loading) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-[#F4F6F8]">
@@ -378,18 +491,16 @@ export default function AdminDashboard() {
     }
 
     if (!user) {
-        // Redirect to login if no user is loaded
         window.location.href = `/${currentLocale}/admin/login`;
         return null;
     }
 
-    const handleNavClick = (tabId: TabType) => {
-        setActiveTab(tabId);
-        setSidebarOpen(false);
-    };
-
     return (
         <AdminLayout>
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(dashboardSchema) }}
+            />
             <div className="min-h-screen bg-[#F4F6F8] flex">
                 {/* Mobile Header */}
                 <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-white border-b border-[#E2E6EA] px-4 py-3 flex items-center justify-between">
