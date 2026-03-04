@@ -41,6 +41,8 @@ export async function generateMetadata({
         keywords,
         image: staff.image_url || undefined,
         imageAlt: staff.image_alt || staff.name,
+        imageWidth: undefined,
+        imageHeight: undefined,
         medical: {
             contentType: 'PhysicianProfile',
             reviewedBy: 'Art Medical Center',

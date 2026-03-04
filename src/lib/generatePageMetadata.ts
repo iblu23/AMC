@@ -67,6 +67,8 @@ export interface PageMetadataOptions {
     keywords?: string[];
     image?: string;
     imageAlt?: string;
+    imageWidth?: number;
+    imageHeight?: number;
     type?: 'website' | 'article';
     noIndex?: boolean;
     locale?: string;
@@ -89,6 +91,8 @@ export function generatePageMetadata({
     keywords = [],
     image,
     imageAlt,
+    imageWidth = 1200,
+    imageHeight = 630,
     type = 'website',
     noIndex = false,
     locale = DEFAULT_LANGUAGE,
@@ -141,8 +145,8 @@ export function generatePageMetadata({
             images: [
                 {
                     url: imageUrl,
-                    width: 1200,
-                    height: 630,
+                    ...(imageWidth != null ? { width: imageWidth } : {}),
+                    ...(imageHeight != null ? { height: imageHeight } : {}),
                     alt: imageAlt ?? title,
                 },
             ],
