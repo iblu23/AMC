@@ -14,6 +14,7 @@ import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
 const AboutSection = dynamic(() => import('@/components/AboutSection'));
 const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'));
+const Partners = dynamic(() => import('@/components/Partners'));
 
 export async function generateMetadata({
     params,
@@ -90,6 +91,7 @@ export default function HomePage() {
             </ScrollNarrativeSection>
 
             <DeferredHomeSections />
+            <Partners />
         </div>
     );
 }

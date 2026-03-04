@@ -8,11 +8,6 @@ interface MarketingShellProps {
     year?: number;
 }
 
-const Partners = dynamic(() => import('@/components/Partners'), {
-    ssr: false,
-    loading: () => null,
-});
-
 const ChatWidget = dynamic(() => import('@/components/ChatWidget'), {
     ssr: false,
     loading: () => null,
@@ -21,9 +16,6 @@ const ChatWidget = dynamic(() => import('@/components/ChatWidget'), {
 export default function MarketingShell({ year }: MarketingShellProps) {
     return (
         <>
-            <Suspense fallback={null}>
-                <Partners />
-            </Suspense>
             <Suspense fallback={null}>
                 <Footer year={year} />
             </Suspense>
