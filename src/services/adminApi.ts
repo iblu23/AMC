@@ -537,6 +537,101 @@ export interface ApiResponse<T> {
     };
 }
 
+export interface SeoQaSsrCheck {
+    url: string;
+    statusCode: number | null;
+    hasMedicalClinicSchema: boolean;
+    hasOpenGraph: boolean;
+    hasHreflangSet: boolean;
+    hasCanonical: boolean;
+    errors: string[];
+}
+
+export interface SeoQaVariant {
+    entityType: string;
+    entityId: number;
+    locationId: number;
+    locationSlug: string;
+    locationName: string;
+    procedureSlug: string;
+    procedureName: string;
+    canonicalUrl: string;
+    aiContentStatus: string | null;
+    seoQuality: {
+        duplicateRisk: boolean;
+        contentVariantPresent: boolean;
+    };
+    metadataValidation: {
+        schemaMedicalClinic: boolean | null;
+        openGraph: boolean | null;
+        hreflang: boolean | null;
+        checks: SeoQaSsrCheck[];
+    };
+    indexation: {
+        isIndexed: number | null;
+        crawlStatus: string | null;
+        httpStatus: number | null;
+        hasIssues: boolean;
+        lastCheckedAt: string | null;
+        lastCrawledAt: string | null;
+    };
+    rankings: {
+        averagePosition: number;
+        impressions: number;
+        clicks: number;
+        ctr: number;
+    };
+    performance: {
+        sessions24h: number;
+        views24h: number;
+        conversions24h: number;
+        engagementRate: number;
+    };
+    issues: string[];
+}
+
+export interface SeoQaData {
+    generatedAt: string;
+    totals: {
+        trackedPages: number;
+        indexedPages: number;
+        pendingIndexation: number;
+        crawlErrors: number;
+        duplicateGroups: number;
+        averagePosition: number;
+        avgCtr: number;
+        schemaCoverage: number;
+        openGraphCoverage: number;
+        hreflangCoverage: number;
+        ssrPassRate: number;
+    };
+    monitors: {
+        crawlStatus: Record<string, number>;
+        topPagesByTraffic: Array<{
+            canonicalUrl: string;
+            procedureName: string;
+            locationName: string;
+            sessions24h: number;
+            conversions24h: number;
+        }>;
+        rankingWatchlist: Array<{
+            canonicalUrl: string;
+            keywordHint: string;
+            averagePosition: number;
+            impressions: number;
+            clicks: number;
+            ctr: number;
+        }>;
+    };
+    aiInsights: {
+        summary: string;
+        findings: string[];
+        recommendations: string[];
+        riskLevel: 'low' | 'medium' | 'high';
+    };
+    variants: SeoQaVariant[];
+}
+
 export interface GallerySection {
     id: number;
     section_key: string;
@@ -1764,6 +1859,43 @@ class AdminApiService {
             },
             options?.bypassCache ?? false
         );
+    }
+
+    async getSeoQaDashboard(options?: {
+        limit?: number;
+        includeSsr?: boolean;
+        bypassCache?: boolean;
+    }) {
+        const params = new URLSearchParams();
+        if (options?.limit) params.append('limit', options.limit.toString());
+        if (options?.includeSsr) params.append('includeSsr', '1');
+
+        const query = params.toString();
+        const endpoint = `/dashboard/seo-qa${query ? `?${query}` : ''}`;
+
+        return this.requestWithSWRCache<SeoQaData>(
+            `dashboard:seo-qa:${query}`,
+            endpoint,
+            {},
+            {
+                ttlMs: 15_000,
+                swrMs: 45_000,
+            },
+            options?.bypassCache ?? false
+        );
+    }
+
+    async refreshSeoQaDashboard(options?: { limit?: number; includeSsr?: boolean }) {
+        const params = new URLSearchParams();
+        if (options?.limit) params.append('limit', options.limit.toString());
+        if (options?.includeSsr) params.append('includeSsr', '1');
+
+        const query = params.toString();
+        const endpoint = `/dashboard/seo-qa${query ? `?${query}` : ''}`;
+
+        return this.request<SeoQaData>(endpoint, {
+            method: 'POST',
+        });
     }
 
     // Section Backgrounds
