@@ -52,7 +52,7 @@ export const staffData: StaffMember[] = [
         experience: 20,
         languages: ['Polish', 'English', 'German'],
         availableDays: ['Monday', 'Tuesday', 'Thursday', 'Friday'],
-        email: 'dr.kowalski@artmedicalcenter.pl',
+        email: 'dr.kowalski@artmedicalcenter.com',
     },
     {
         id: 'dr-nowak',
@@ -75,7 +75,7 @@ export const staffData: StaffMember[] = [
         experience: 15,
         languages: ['Polish', 'English', 'Russian'],
         availableDays: ['Tuesday', 'Wednesday', 'Thursday', 'Saturday'],
-        email: 'dr.nowak@artmedicalcenter.pl',
+        email: 'dr.nowak@artmedicalcenter.com',
     },
     {
         id: 'dr-wisniewski',
@@ -94,7 +94,7 @@ export const staffData: StaffMember[] = [
         experience: 18,
         languages: ['Polish', 'English'],
         availableDays: ['Monday', 'Wednesday', 'Friday'],
-        email: 'dr.wisniewski@artmedicalcenter.pl',
+        email: 'dr.wisniewski@artmedicalcenter.com',
     },
     {
         id: 'dr-lewandowska',
@@ -117,7 +117,7 @@ export const staffData: StaffMember[] = [
         experience: 12,
         languages: ['Polish', 'English', 'French'],
         availableDays: ['Monday', 'Tuesday', 'Thursday'],
-        email: 'dr.lewandowska@artmedicalcenter.pl',
+        email: 'dr.lewandowska@artmedicalcenter.com',
     },
     {
         id: 'dr-kaminski',
@@ -136,7 +136,7 @@ export const staffData: StaffMember[] = [
         experience: 14,
         languages: ['Polish', 'English', 'German'],
         availableDays: ['Tuesday', 'Thursday', 'Friday'],
-        email: 'dr.kaminski@artmedicalcenter.pl',
+        email: 'dr.kaminski@artmedicalcenter.com',
     },
     {
         id: 'dr-wojcik',
@@ -159,7 +159,7 @@ export const staffData: StaffMember[] = [
         experience: 16,
         languages: ['Polish', 'English'],
         availableDays: ['Monday', 'Wednesday', 'Thursday', 'Friday'],
-        email: 'dr.wojcik@artmedicalcenter.pl',
+        email: 'dr.wojcik@artmedicalcenter.com',
     },
 ];
 

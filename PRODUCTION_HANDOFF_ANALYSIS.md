@@ -286,14 +286,14 @@ All critical environment variables are set in production.
 
 ### Production Infrastructure ✅
 
-| Component       | Status        | Provider            |
-| --------------- | ------------- | ------------------- |
-| Web Hosting     | ✅ Live       | Vercel              |
-| Database        | ✅ Live       | Neon PostgreSQL     |
-| File Storage    | ✅ Live       | Cloudflare R2       |
-| CDN             | ✅ Active     | Cloudflare          |
-| SSL Certificate | ✅ Active     | Vercel              |
-| Domain          | ✅ Configured | artmedicalcenter.eu |
+| Component       | Status        | Provider             |
+| --------------- | ------------- | -------------------- |
+| Web Hosting     | ✅ Live       | Vercel               |
+| Database        | ✅ Live       | Neon PostgreSQL      |
+| File Storage    | ✅ Live       | Cloudflare R2        |
+| CDN             | ✅ Active     | Cloudflare           |
+| SSL Certificate | ✅ Active     | Vercel               |
+| Domain          | ✅ Configured | artmedicalcenter.com |
 
 ### Performance Metrics
 
@@ -321,7 +321,7 @@ All critical environment variables are set in production.
 
 #### Daily Operations
 
-1. **Access Admin Panel:** https://artmedicalcenter.eu/admin
+1. **Access Admin Panel:** https://artmedicalcenter.com/admin
 2. **Login:** Use credentials provided separately
 3. **Dashboard:** View key metrics and notifications
 
@@ -520,7 +520,7 @@ SMTP_HOST=smtp.example.com
 SMTP_PORT=587
 SMTP_USER=[username]
 SMTP_PASS=[password]
-SMTP_FROM="AMC <noreply@artmedicalcenter.eu>"
+SMTP_FROM="AMC <noreply@artmedicalcenter.com>"
 
 # Analytics
 NEXT_PUBLIC_GA_MEASUREMENT_ID=G-XXXXXXXXXX

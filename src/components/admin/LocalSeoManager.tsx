@@ -1885,7 +1885,7 @@ export default function LocalSeoManager() {
                                     </div>
                                     <div className="flex-1 bg-white rounded px-3 py-1 text-xs text-[#8FA0B4] truncate">
                                         {previewItem.canonicalUrl
-                                            ? `https://artmedicalcenter.pl/pl${previewItem.canonicalUrl}`
+                                            ? `https://artmedicalcenter.com/pl${previewItem.canonicalUrl}`
                                             : '—'}
                                     </div>
                                 </div>

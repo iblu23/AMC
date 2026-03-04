@@ -11,9 +11,9 @@ export const runtime = 'nodejs';
 export const maxDuration = 30;
 
 const ALLOWED_HOSTS = new Set([
-    'artmedicalcenter.eu',
-    'www.artmedicalcenter.eu',
-    'cdn.artmedicalcenter.eu',
+    'artmedicalcenter.com',
+    'www.artmedicalcenter.com',
+    'cdn.artmedicalcenter.com',
     'pub-565505291ace4bbfb86082c8367bf66c.r2.dev',
 ]);
 
@@ -29,7 +29,7 @@ function isAllowedRemote(url: URL): boolean {
         return true;
     }
 
-    if (url.hostname.endsWith('.artmedicalcenter.eu')) {
+    if (url.hostname.endsWith('.artmedicalcenter.com')) {
         return true;
     }
 

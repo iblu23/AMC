@@ -11,9 +11,9 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 30;
 
 const ALLOWED_HOSTS = new Set([
-    'artmedicalcenter.eu',
-    'www.artmedicalcenter.eu',
-    'cdn.artmedicalcenter.eu',
+    'artmedicalcenter.com',
+    'www.artmedicalcenter.com',
+    'cdn.artmedicalcenter.com',
     'pub-565505291ace4bbfb86082c8367bf66c.r2.dev',
 ]);
 
@@ -23,7 +23,7 @@ const querySchema = z.object({
 
 function isAllowedRemote(url: URL): boolean {
     if (ALLOWED_HOSTS.has(url.hostname)) return true;
-    if (url.hostname.endsWith('.artmedicalcenter.eu')) return true;
+    if (url.hostname.endsWith('.artmedicalcenter.com')) return true;
     if (url.hostname.endsWith('.r2.dev') || url.hostname.endsWith('.r2.cloudflarestorage.com')) {
         return true;
     }

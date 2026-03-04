@@ -587,7 +587,7 @@ export default function ChatbotManager() {
                             type="text"
                             value={clinicEmail}
                             onChange={(e) => setClinicEmail(e.target.value)}
-                            placeholder="e.g., kontakt@artmedicalcenter.eu"
+                            placeholder="e.g., kontakt@artmedicalcenter.com"
                             className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm"
                         />
                     </div>

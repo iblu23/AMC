@@ -105,7 +105,7 @@ export default function ChatWidget() {
                     role: 'assistant',
                     content: t(
                         'chatbot.fallbackMessage',
-                        'Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.eu\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!'
+                        'Dziękuję za wiadomość! Nasz asystent AI jest w trakcie konfiguracji. W międzyczasie prosimy o kontakt:\n\n📞 +48 797 702 401\n📧 amc@artmedicalcenter.com\n📍 ul. Langiewicza 28/U1, Szczecin\n\nOdpowiemy najszybciej jak to możliwe!'
                     ),
                 },
             ]);

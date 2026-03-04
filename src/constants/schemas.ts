@@ -21,7 +21,7 @@ export const medicalClinicSchema = {
         'Board-certified plastic surgery and aesthetic medicine clinic in Szczecin, Poland. Rhinoplasty, breast augmentation, liposuction, facelift, and more. International patients welcome.',
     url: SEO_CONFIG.siteUrl,
     telephone: '+48797702401',
-    email: 'amc@artmedicalcenter.eu',
+    email: 'amc@artmedicalcenter.com',
     address: {
         '@type': 'PostalAddress',
         streetAddress: 'Mariana Langiewicza 28/U1',

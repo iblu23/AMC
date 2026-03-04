@@ -8,7 +8,7 @@ export const runtimeEnv = {
     siteUrl:
         process.env.NEXT_PUBLIC_SITE_URL ||
         process.env.VITE_SITE_URL ||
-        'https://artmedicalcenter.eu',
+        'https://artmedicalcenter.com',
     siteName:
         process.env.NEXT_PUBLIC_SITE_NAME || process.env.VITE_SITE_NAME || 'Art Medical Center',
     googleSiteVerification:

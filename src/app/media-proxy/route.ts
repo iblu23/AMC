@@ -11,9 +11,9 @@ const querySchema = z.object({
 
 const ALLOWED_HOSTS = new Set([
     'pub-565505291ace4bbfb86082c8367bf66c.r2.dev',
-    'cdn.artmedicalcenter.eu',
-    'artmedicalcenter.eu',
-    'www.artmedicalcenter.eu',
+    'cdn.artmedicalcenter.com',
+    'artmedicalcenter.com',
+    'www.artmedicalcenter.com',
 ]);
 
 function isAllowedRemote(url: URL): boolean {
@@ -21,7 +21,7 @@ function isAllowedRemote(url: URL): boolean {
         return true;
     }
 
-    if (url.hostname.endsWith('.artmedicalcenter.eu')) {
+    if (url.hostname.endsWith('.artmedicalcenter.com')) {
         return true;
     }
 

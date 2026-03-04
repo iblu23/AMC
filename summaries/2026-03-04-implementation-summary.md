@@ -146,8 +146,7 @@ Legacy Polish → English paths with middleware redirects:
 
 **Configuration:** [`src/lib/seoConfig.ts`](src/lib/seoConfig.ts)
 
-- `artmedicalcenter.eu` — Polish/English content
-- `artmedicalcenter.de` — German content
+- `artmedicalcenter.com` — Polish/English/German content
 - Locale-aware canonical URLs and hreflang alternates
 
 ---

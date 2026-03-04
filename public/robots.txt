@@ -1,5 +1,5 @@
 # ─── Art Medical Center AMC — robots.txt ───
-# https://artmedicalcenter.eu
+# https://artmedicalcenter.com
 
 User-agent: *
 Allow: /
@@ -14,10 +14,10 @@ Disallow: /theme-editor
 Disallow: /api-demo
 
 # Sitemap
-Sitemap: https://artmedicalcenter.eu/sitemap.xml
-Sitemap: https://artmedicalcenter.eu/sitemap-en.xml
-Sitemap: https://artmedicalcenter.eu/sitemap-pl.xml
-Sitemap: https://artmedicalcenter.de/sitemap-de.xml
+Sitemap: https://artmedicalcenter.com/sitemap.xml
+Sitemap: https://artmedicalcenter.com/sitemap-en.xml
+Sitemap: https://artmedicalcenter.com/sitemap-pl.xml
+Sitemap: https://artmedicalcenter.com/sitemap-de.xml
 
 # Google
 User-agent: Googlebot

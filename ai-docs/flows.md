@@ -20,7 +20,7 @@
 ## Image Optimization Flow
 
 1. Image component requests `/api/optimize-image?src={url}&width={w}&format={fmt}`.
-2. API validates source URL against allowed hosts (artmedicalcenter.eu, R2).
+2. API validates source URL against allowed hosts (artmedicalcenter.com, R2).
 3. Rate limit checked via `src/server/utils/rateLimit.ts`.
 4. Sharp processes image (resize, format conversion, quality optimization).
 5. Optimized image returned with `Cache-Control: public, max-age=31536000, immutable`.

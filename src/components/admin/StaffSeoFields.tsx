@@ -26,7 +26,7 @@ import {
 } from 'lucide-react';
 
 const SEO_PREVIEW_BASE_URL =
-    process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || 'https://artmedicalcenter.eu';
+    process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || 'https://artmedicalcenter.com';
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

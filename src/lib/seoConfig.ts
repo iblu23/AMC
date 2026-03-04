@@ -129,13 +129,13 @@ function normalizeSiteUrl(url: string): string {
 const primarySiteUrl = normalizeSiteUrl(
     (typeof process !== 'undefined' &&
         (process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL)) ||
-        'https://artmedicalcenter.eu'
+        'https://artmedicalcenter.com'
 );
 
 const germanSiteUrl = normalizeSiteUrl(
     (typeof process !== 'undefined' &&
         (process.env.NEXT_PUBLIC_SITE_URL_DE || process.env.NEXT_PUBLIC_DE_SITE_URL)) ||
-        'https://artmedicalcenter.de'
+        'https://artmedicalcenter.com'
 );
 
 export const LOCALE_SITE_URLS: Record<string, string> = {
@@ -684,7 +684,7 @@ export const SEO_CONFIG: SEOConfig = {
     clinic: {
         name: 'ART MEDICAL CENTER AMC',
         legalName: 'Art Medical Center AMC',
-        email: 'amc@artmedicalcenter.eu',
+        email: 'amc@artmedicalcenter.com',
         phone: '+48918202020',
         phoneFormatted: '+48 91 820 20 20',
         phone2: '+48797702401',

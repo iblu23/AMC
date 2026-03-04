@@ -59,11 +59,15 @@ function parseReviewsFromText(text) {
     const reviews = [];
 
     const BOILERPLATE_END = /Wiarygodno[sś][cć] tych opinii jest szczeg[oó]lnie wysoka/i;
-    const DATE_LINE = /^\d{1,2}\s+(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|wrze[sś]nia|pa[zź]dziernika|listopada|grudnia)\s+\d{4}$/i;
+    const DATE_LINE =
+        /^\d{1,2}\s+(?:stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|wrze[sś]nia|pa[zź]dziernika|listopada|grudnia)\s+\d{4}$/i;
     const META_LINE = /^•/;
     const AUTHOR_LINE = /^[A-ZŁŚŻŹĆŃÓĘ][a-złśżźćńóę]{1,30}$/;
 
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+    const lines = text
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
     const n = lines.length;
 
     for (let i = 0; i < n; i++) {
@@ -73,7 +77,10 @@ function parseReviewsFromText(text) {
         const metaLine = lines[i + 1] || '';
         if (!META_LINE.test(metaLine)) continue;
 
-        const metaParts = metaLine.split('•').map(s => s.trim()).filter(Boolean);
+        const metaParts = metaLine
+            .split('•')
+            .map((s) => s.trim())
+            .filter(Boolean);
         const doctor = metaParts[0] || '';
         const procedure = metaParts[1] || '';
 
@@ -101,19 +108,23 @@ function parseReviewsFromText(text) {
 
         // Remove any residual boilerplate that slipped in
         const cleanContent = contentLines
-            .filter(l =>
-                !BOILERPLATE_END.test(l) &&
-                !/Weryfikujemy autentyczno/i.test(l) &&
-                !/Numer telefonu zweryfikowany/i.test(l) &&
-                !/Weryfikacja wizyty/i.test(l) &&
-                !/P[łl]atno[sś][cć] i wizyta/i.test(l) &&
-                !/Wiarygodno[sś][cć]/i.test(l)
+            .filter(
+                (l) =>
+                    !BOILERPLATE_END.test(l) &&
+                    !/Weryfikujemy autentyczno/i.test(l) &&
+                    !/Numer telefonu zweryfikowany/i.test(l) &&
+                    !/Weryfikacja wizyty/i.test(l) &&
+                    !/P[łl]atno[sś][cć] i wizyta/i.test(l) &&
+                    !/Wiarygodno[sś][cć]/i.test(l)
             )
             .join(' ')
             .trim();
 
         if (cleanContent.length >= 15) {
-            const extId = `zl-apify-${Buffer.from(cleanContent.slice(0, 64)).toString('base64').replace(/[^a-zA-Z0-9]/g, '').slice(0, 20)}`;
+            const extId = `zl-apify-${Buffer.from(cleanContent.slice(0, 64))
+                .toString('base64')
+                .replace(/[^a-zA-Z0-9]/g, '')
+                .slice(0, 20)}`;
             reviews.push({
                 author: author.slice(0, 120),
                 content: cleanContent,
@@ -159,7 +170,9 @@ async function scrapeViaApify(profileUrl) {
 
         if (!runResponse.ok) {
             const errText = await runResponse.text().catch(() => '');
-            console.warn(`⚠️  Apify run start returned ${runResponse.status}: ${errText.slice(0, 200)}, falling back`);
+            console.warn(
+                `⚠️  Apify run start returned ${runResponse.status}: ${errText.slice(0, 200)}, falling back`
+            );
             return null;
         }
 
@@ -217,7 +230,6 @@ async function scrapeViaApify(profileUrl) {
 
         console.log(`✅  Extracted ${reviews.length} reviews via Apify`);
         return reviews.length > 0 ? reviews : null;
-
     } catch (error) {
         console.warn(`⚠️  Apify error: ${error.message}, falling back to HTML scrape`);
         return null;
@@ -233,7 +245,7 @@ async function scrapeViaHtml(profileUrl) {
     const response = await fetch(profileUrl, {
         headers: {
             'User-Agent':
-                'Mozilla/5.0 (compatible; AMC-SyncBot/1.0; +https://artmedicalcenter.pl)',
+                'Mozilla/5.0 (compatible; AMC-SyncBot/1.0; +https://artmedicalcenter.com)',
             Accept: 'text/html',
         },
     });
@@ -245,7 +257,9 @@ async function scrapeViaHtml(profileUrl) {
     const html = await response.text();
 
     // Extract JSON-LD structured data (most reliable)
-    const jsonLdMatches = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)];
+    const jsonLdMatches = [
+        ...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi),
+    ];
     const reviews = [];
 
     for (const match of jsonLdMatches) {
@@ -258,7 +272,9 @@ async function scrapeViaHtml(profileUrl) {
                         author: r.author?.name || r.author || 'Pacjent',
                         content: r.reviewBody || r.description,
                         rating: Math.round(r.reviewRating?.ratingValue || 5),
-                        external_id: `zl-jsonld-${Buffer.from(r.reviewBody || '').toString('base64').slice(0, 16)}`,
+                        external_id: `zl-jsonld-${Buffer.from(r.reviewBody || '')
+                            .toString('base64')
+                            .slice(0, 16)}`,
                         source: 'ZnanyLekarz',
                         datePublished: r.datePublished || r.dateCreated || null,
                     });
@@ -275,7 +291,8 @@ async function scrapeViaHtml(profileUrl) {
     }
 
     // Fallback: look for data-review-id attributes in HTML
-    const reviewPattern = /data-review-id="(\d+)"[\s\S]*?class="[^"]*opinion[^"]*"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>[\s\S]*?<span[^>]*class="[^"]*author[^"]*"[^>]*>([\s\S]*?)<\/span>/gi;
+    const reviewPattern =
+        /data-review-id="(\d+)"[\s\S]*?class="[^"]*opinion[^"]*"[\s\S]*?<p[^>]*>([\s\S]*?)<\/p>[\s\S]*?<span[^>]*class="[^"]*author[^"]*"[^>]*>([\s\S]*?)<\/span>/gi;
     let m;
     while ((m = reviewPattern.exec(html)) !== null) {
         reviews.push({
@@ -292,9 +309,18 @@ async function scrapeViaHtml(profileUrl) {
 }
 
 const POLISH_MONTHS = {
-    stycznia: '01', lutego: '02', marca: '03', kwietnia: '04',
-    maja: '05', czerwca: '06', lipca: '07', sierpnia: '08',
-    września: '09', października: '10', listopada: '11', grudnia: '12',
+    stycznia: '01',
+    lutego: '02',
+    marca: '03',
+    kwietnia: '04',
+    maja: '05',
+    czerwca: '06',
+    lipca: '07',
+    sierpnia: '08',
+    września: '09',
+    października: '10',
+    listopada: '11',
+    grudnia: '12',
 };
 
 /**
@@ -376,7 +402,7 @@ async function main() {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${ADMIN_TOKEN}`,
+            Authorization: `Bearer ${ADMIN_TOKEN}`,
             'X-Requested-With': 'XMLHttpRequest',
         },
         body: JSON.stringify({ reviews }),

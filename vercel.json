@@ -4,7 +4,7 @@
     "installCommand": "npm install --legacy-peer-deps",
     "buildCommand": "npm run build",
     "env": {
-        "NEXT_PUBLIC_CDN_BASE_URL": "https://cdn.artmedicalcenter.eu"
+        "NEXT_PUBLIC_CDN_BASE_URL": "https://cdn.artmedicalcenter.com"
     },
     "regions": ["fra1", "cdg1"],
     "functions": {
