@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { query } from '@/db/drizzle';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import DetailedProcedures from '@/components/DetailedProcedures';
+import PageIntroBackground from '@/components/PageIntroBackground';
 
 export const revalidate = 300;
 
@@ -128,27 +130,9 @@ export default async function ProcedureDetailPage({
     }
 
     return (
-        <div className="pt-32 pb-24 min-h-screen">
-            <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-                    {procedure.name}
-                </h1>
-                {procedure.category ? (
-                    <p className="mt-3 text-sm uppercase tracking-wide text-foreground/60">
-                        {procedure.category}
-                    </p>
-                ) : null}
-                {procedure.description ? (
-                    <p className="mt-6 text-lg leading-relaxed text-foreground/80">
-                        {procedure.description}
-                    </p>
-                ) : null}
-                {procedure.detailed_description ? (
-                    <div className="mt-8 whitespace-pre-line leading-relaxed text-foreground/85">
-                        {procedure.detailed_description}
-                    </div>
-                ) : null}
-            </article>
+        <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
+            <PageIntroBackground />
+            <DetailedProcedures initialProcedureSlug={procedure.slug} />
         </div>
     );
 }

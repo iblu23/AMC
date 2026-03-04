@@ -3,6 +3,7 @@ import { useState, useRef, useCallback } from 'react';
 import type { Staff, ProcedureStep } from '../services/adminApi';
 
 export interface SelectedProcedure {
+    slug?: string;
     title: string;
     description: string;
     longDescription?: string;
