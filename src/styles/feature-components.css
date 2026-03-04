@@ -100,6 +100,159 @@
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* ══════════════════════════════════════════════════════════════
+   LUXURY GALLERY SHOWCASE — Immersive Glassmorphism Grid
+   ══════════════════════════════════════════════════════════════ */
+
+.photo-fx-gallery-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-auto-rows: 300px;
+}
+
+@media (min-width: 768px) {
+    .photo-fx-gallery-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.5rem;
+        grid-auto-rows: 340px;
+    }
+}
+
+@media (min-width: 1280px) {
+    .photo-fx-gallery-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.75rem;
+        grid-auto-rows: 380px;
+    }
+}
+
+.photo-fx-gallery-grid > :nth-child(5n + 1),
+.photo-fx-gallery-grid > :nth-child(5n + 2) {
+    grid-row: span 1;
+}
+
+@media (min-width: 768px) {
+    .photo-fx-gallery-grid > :nth-child(5n + 1),
+    .photo-fx-gallery-grid > :nth-child(5n + 4) {
+        grid-column: span 1;
+        grid-row: span 1;
+    }
+}
+
+/* Luxury ambient edge lighting for gallery sections */
+.gallery-ambient-edge {
+    position: relative;
+}
+
+.gallery-ambient-edge::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+        135deg,
+        rgba(206, 162, 119, 0.35) 0%,
+        rgba(255, 255, 255, 0.15) 25%,
+        rgba(200, 200, 220, 0.2) 50%,
+        rgba(255, 255, 255, 0.1) 75%,
+        rgba(206, 162, 119, 0.25) 100%
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gallery-ambient-edge:hover::before {
+    opacity: 1;
+}
+
+/* Champagne shimmer animation for metallic accents */
+@keyframes champagneShimmer {
+    0% {
+        background-position: -200% center;
+    }
+    100% {
+        background-position: 200% center;
+    }
+}
+
+.gallery-champagne-accent {
+    background: linear-gradient(
+        90deg,
+        rgba(206, 162, 119, 0) 0%,
+        rgba(206, 162, 119, 0.4) 25%,
+        rgba(229, 213, 194, 0.6) 50%,
+        rgba(206, 162, 119, 0.4) 75%,
+        rgba(206, 162, 119, 0) 100%
+    );
+    background-size: 200% 100%;
+    animation: champagneShimmer 4s ease-in-out infinite;
+}
+
+/* Platinum divider accent */
+.gallery-platinum-line {
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(200, 200, 220, 0.3) 15%,
+        rgba(229, 213, 194, 0.5) 35%,
+        rgba(206, 162, 119, 0.4) 50%,
+        rgba(229, 213, 194, 0.5) 65%,
+        rgba(200, 200, 220, 0.3) 85%,
+        transparent 100%
+    );
+}
+
+/* Frosted glass texture overlay */
+.gallery-frosted-texture {
+    position: relative;
+}
+
+.gallery-frosted-texture::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Diffusion shadow for glass panels */
+.gallery-diffusion-shadow {
+    box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.04),
+        0 12px 40px rgba(0, 0, 0, 0.06),
+        0 30px 80px -10px rgba(139, 92, 246, 0.06),
+        0 40px 100px -20px rgba(206, 162, 119, 0.05);
+    transition: box-shadow 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.gallery-diffusion-shadow:hover {
+    box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.05),
+        0 16px 50px rgba(0, 0, 0, 0.08),
+        0 40px 100px -10px rgba(139, 92, 246, 0.08),
+        0 50px 120px -20px rgba(206, 162, 119, 0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-champagne-accent {
+        animation: none !important;
+    }
+    .gallery-ambient-edge::before {
+        opacity: 0.5;
+        transition: none;
+    }
+}
+
 /* Gallery Lightbox */
 .lightbox-overlay {
     position: fixed;

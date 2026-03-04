@@ -1,6 +1,14 @@
-import { memo, useState, useMemo } from 'react';
+import { memo, useState, useMemo, useRef, useCallback } from 'react';
 import dynamic from 'next/dynamic';
-import { motion, AnimatePresence } from 'framer-motion';
+import {
+    motion,
+    AnimatePresence,
+    useInView,
+    useScroll,
+    useTransform,
+    useSpring,
+    useReducedMotion,
+} from 'framer-motion';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
@@ -20,6 +28,31 @@ function getBlurDataURL(seed: string): string {
     return `data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%237f6699' stop-opacity='0.26'/%3E%3Cstop offset='55%25' stop-color='%23f0e8ef' stop-opacity='0.3'/%3E%3Cstop offset='100%25' stop-color='%23cea277' stop-opacity='0.22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='24' height='16' fill='url(%23g)'/%3E%3Ctext x='1' y='15' font-size='2' fill='rgba(0,0,0,0.08)'%3E${encoded}%3C/text%3E%3C/svg%3E`;
 }
 
+const SECTION_CHROMATICS = [
+    {
+        glow: 'rgba(139, 92, 246, 0.12)',
+        accent: 'rgba(206, 162, 119, 0.15)',
+        mesh: 'rgba(237, 232, 245, 0.08)',
+    },
+    {
+        glow: 'rgba(206, 162, 119, 0.14)',
+        accent: 'rgba(139, 92, 246, 0.12)',
+        mesh: 'rgba(240, 232, 239, 0.08)',
+    },
+    {
+        glow: 'rgba(200, 200, 220, 0.12)',
+        accent: 'rgba(206, 162, 119, 0.14)',
+        mesh: 'rgba(229, 213, 194, 0.06)',
+    },
+    {
+        glow: 'rgba(229, 213, 194, 0.14)',
+        accent: 'rgba(200, 200, 220, 0.12)',
+        mesh: 'rgba(139, 92, 246, 0.05)',
+    },
+];
+
+const EASE_LUXE: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 interface GallerySectionBlockProps {
     sectionKey: string;
     title: string;
@@ -33,6 +66,31 @@ const GallerySectionBlock = memo(
         const { photos, loading, error } = useSectionPhotos(sectionKey);
         const [expanded, setExpanded] = useState(false);
         const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+        const sectionRef = useRef<HTMLDivElement>(null);
+        const isInView = useInView(sectionRef, { once: true, amount: 0.15 });
+        const prefersReduced = useReducedMotion();
+
+        const chromatic = SECTION_CHROMATICS[index % SECTION_CHROMATICS.length];
+
+        const { scrollYProgress } = useScroll({
+            target: sectionRef,
+            offset: ['start end', 'end start'],
+        });
+        const parallaxY = useTransform(scrollYProgress, [0, 1], [30, -30]);
+        const meshScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.95, 1.02, 0.98]);
+
+        const [cursorPos, setCursorPos] = useState({ x: 50, y: 50 });
+        const handleMouseMove = useCallback(
+            (e: React.MouseEvent<HTMLDivElement>) => {
+                if (prefersReduced) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                setCursorPos({
+                    x: ((e.clientX - rect.left) / rect.width) * 100,
+                    y: ((e.clientY - rect.top) / rect.height) * 100,
+                });
+            },
+            [prefersReduced]
+        );
 
         const visiblePhotos = expanded ? photos : photos.slice(0, 8);
 
@@ -41,7 +99,6 @@ const GallerySectionBlock = memo(
                 photos.map((p) => {
                     const resolved = resolveMediaUrl(p.url);
                     if (!resolved) return resolved;
-
                     const versionSeed = p.created_at || String(p.id);
                     const separator = resolved.includes('?') ? '&' : '?';
                     return `${resolved}${separator}v=${encodeURIComponent(versionSeed)}`;
@@ -51,109 +108,217 @@ const GallerySectionBlock = memo(
 
         return (
             <motion.div
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.7, delay: index * 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="space-y-6"
+                ref={sectionRef}
+                className="relative"
+                initial={{ opacity: 0, y: 60 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.9, delay: index * 0.12, ease: EASE_LUXE }}
+                onMouseMove={handleMouseMove}
             >
-                {/* Section Header */}
-                <div className="text-center">
-                    <motion.div
-                        className="h-[2px] w-16 mx-auto mb-4"
+                {/* Layer 0: Dynamic gradient mesh — adapts to chromatic identity */}
+                <motion.div
+                    className="absolute -inset-12 rounded-[4rem] pointer-events-none"
+                    style={{
+                        scale: prefersReduced ? 1 : meshScale,
+                        background: `
+                            radial-gradient(ellipse at ${cursorPos.x}% ${cursorPos.y}%, ${chromatic.glow} 0%, transparent 50%),
+                            radial-gradient(ellipse at 20% 80%, ${chromatic.accent} 0%, transparent 45%),
+                            radial-gradient(ellipse at 80% 20%, ${chromatic.mesh} 0%, transparent 55%)
+                        `,
+                        filter: 'blur(60px)',
+                        opacity: 0.6,
+                    }}
+                />
+
+                {/* Layer 1: Glass section container with frosted texture */}
+                <div className="relative gallery-frosted-texture gallery-ambient-edge rounded-[2.5rem] overflow-hidden">
+                    {/* Layer 2: Multi-layer glassmorphism backdrop */}
+                    <div
+                        className="absolute inset-0 rounded-[2.5rem]"
                         style={{
                             background:
-                                'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 30%, var(--line-color-2-hex) 70%, transparent 100%)',
+                                'linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 50%, rgba(255,255,255,0.06) 100%)',
+                            backdropFilter: 'blur(24px) saturate(1.4)',
+                            WebkitBackdropFilter: 'blur(24px) saturate(1.4)',
                         }}
-                        initial={{ width: 0, opacity: 0 }}
-                        whileInView={{ width: 64, opacity: 1 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
                     />
-                    <h3 className="font-script text-2xl sm:text-3xl font-semibold text-gradient tracking-tight">
-                        {title}
-                    </h3>
-                    {description && (
-                        <p className="text-sm text-muted-foreground mt-2 max-w-lg mx-auto">
-                            {description}
-                        </p>
-                    )}
-                </div>
 
-                {/* Photo Grid */}
-                {loading ? (
-                    <div className="text-center py-12">
-                        <div className="relative inline-flex items-center justify-center">
-                            <div className="absolute w-16 h-16 rounded-full border-2 border-primary/20 animate-ping" />
-                            <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent" />
-                        </div>
-                    </div>
-                ) : error ? (
-                    <div className="text-center py-8">
-                        <p className="text-muted-foreground/80 text-sm">
-                            {t('gallery.emptySectionPhotos')}
-                        </p>
-                    </div>
-                ) : photos.length === 0 ? (
-                    <div className="text-center py-8">
-                        <p className="text-muted-foreground/60 text-sm">
-                            {t('gallery.emptySectionPhotos')}
-                        </p>
-                    </div>
-                ) : (
-                    <>
-                        <div className="photo-fx-gallery-grid">
-                            <AnimatePresence>
-                                {visiblePhotos.map((photo, i) => {
-                                    const PhotoEffect = getPhotoEffect();
-                                    return (
-                                        <motion.div
-                                            key={photo.id}
-                                            initial={{ opacity: 0, scale: 0.9 }}
-                                            animate={{ opacity: 1, scale: 1 }}
-                                            exit={{ opacity: 0, scale: 0.9 }}
-                                            transition={{ duration: 0.3, delay: i * 0.03 }}
-                                            className="h-full"
-                                        >
-                                            <PhotoEffect
-                                                src={galleryUrls[i] || resolveMediaUrl(photo.url)}
-                                                alt={photo.alt_text || photo.original_name}
-                                                index={i}
-                                                priority={index === 0 && i === 0}
-                                                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                                blurDataURL={getBlurDataURL(
-                                                    photo.alt_text || photo.original_name
-                                                )}
-                                                onClick={() =>
-                                                    setSelectedIndex(i + (expanded ? 0 : 0))
-                                                }
-                                                className="h-full"
-                                            />
-                                        </motion.div>
-                                    );
-                                })}
-                            </AnimatePresence>
-                        </div>
+                    {/* Layer 3: Inner translucent panel */}
+                    <div
+                        className="absolute inset-[1px] rounded-[2.5rem] pointer-events-none"
+                        style={{
+                            background:
+                                'linear-gradient(180deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.04) 40%, rgba(255,255,255,0.08) 100%)',
+                        }}
+                    />
 
-                        {/* Expand/Collapse */}
-                        {photos.length > 8 && (
-                            <div className="text-center pt-2">
-                                <button
-                                    onClick={() => setExpanded(!expanded)}
-                                    className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-medium transition-all duration-300 border bg-white/60 hover:bg-white/80 text-muted-foreground border-primary/20 hover:border-primary/40 backdrop-blur-sm"
+                    {/* Layer 4: Cursor-reactive ambient edge light */}
+                    <div
+                        className="absolute inset-0 rounded-[2.5rem] pointer-events-none transition-opacity duration-700"
+                        style={{
+                            background: `radial-gradient(800px circle at ${cursorPos.x}% ${cursorPos.y}%, rgba(206, 162, 119, 0.06), transparent 40%)`,
+                            opacity: prefersReduced ? 0 : 1,
+                        }}
+                    />
+
+                    {/* Content wrapper with architectural spacing */}
+                    <div className="relative z-10 px-6 sm:px-10 lg:px-14 py-12 sm:py-16 lg:py-20 space-y-10">
+                        {/* Section Header — editorial typography */}
+                        <div className="text-center space-y-5">
+                            {/* Champagne metallic divider above title */}
+                            <motion.div
+                                className="h-[1px] w-20 mx-auto gallery-champagne-accent rounded-full"
+                                initial={{ width: 0, opacity: 0 }}
+                                animate={isInView ? { width: 80, opacity: 1 } : {}}
+                                transition={{ duration: 1, delay: 0.3, ease: EASE_LUXE }}
+                            />
+
+                            <motion.h3
+                                className="font-script text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight leading-[1.15]"
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                transition={{ duration: 0.7, delay: 0.2, ease: EASE_LUXE }}
+                            >
+                                <span className="text-gradient">{title}</span>
+                            </motion.h3>
+
+                            {description && (
+                                <motion.p
+                                    className="text-sm sm:text-base text-muted-foreground/70 font-light max-w-xl mx-auto leading-relaxed tracking-wide"
+                                    initial={{ opacity: 0, y: 12 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{ duration: 0.6, delay: 0.35, ease: EASE_LUXE }}
                                 >
-                                    {expanded
-                                        ? t('gallery.showLess')
-                                        : t('gallery.showAll', { count: photos.length })}
-                                    <ChevronDown
-                                        size={16}
-                                        className={`transition-transform duration-300 ${expanded ? 'rotate-180' : ''}`}
+                                    {description}
+                                </motion.p>
+                            )}
+
+                            {/* Platinum line below description */}
+                            <motion.div
+                                className="h-px w-12 mx-auto gallery-platinum-line rounded-full"
+                                initial={{ width: 0, opacity: 0 }}
+                                animate={isInView ? { width: 48, opacity: 1 } : {}}
+                                transition={{ duration: 0.8, delay: 0.45, ease: EASE_LUXE }}
+                            />
+                        </div>
+
+                        {/* Photo Grid with parallax depth */}
+                        {loading ? (
+                            <div className="flex items-center justify-center py-16">
+                                <div className="relative">
+                                    <div className="absolute w-16 h-16 rounded-full border border-primary/15 animate-ping" />
+                                    <div className="w-12 h-12 rounded-full border-2 border-primary/30 border-t-transparent animate-spin" />
+                                    <div
+                                        className="absolute -inset-4 rounded-full blur-xl"
+                                        style={{ background: chromatic.glow, opacity: 0.4 }}
                                     />
-                                </button>
+                                </div>
                             </div>
+                        ) : error || photos.length === 0 ? (
+                            <div className="text-center py-12">
+                                <p className="text-muted-foreground/50 text-sm font-light tracking-wider uppercase">
+                                    {t('gallery.emptySectionPhotos')}
+                                </p>
+                            </div>
+                        ) : (
+                            <>
+                                <motion.div
+                                    className="photo-fx-gallery-grid"
+                                    style={{ y: prefersReduced ? 0 : parallaxY }}
+                                >
+                                    <AnimatePresence mode="popLayout">
+                                        {visiblePhotos.map((photo, i) => {
+                                            const PhotoEffect = getPhotoEffect();
+                                            return (
+                                                <motion.div
+                                                    key={photo.id}
+                                                    className="relative h-full gallery-diffusion-shadow rounded-2xl"
+                                                    initial={{
+                                                        opacity: 0,
+                                                        scale: 0.88,
+                                                        y: 30,
+                                                        filter: 'blur(8px)',
+                                                    }}
+                                                    animate={{
+                                                        opacity: 1,
+                                                        scale: 1,
+                                                        y: 0,
+                                                        filter: 'blur(0px)',
+                                                    }}
+                                                    exit={{
+                                                        opacity: 0,
+                                                        scale: 0.92,
+                                                        filter: 'blur(4px)',
+                                                    }}
+                                                    transition={{
+                                                        duration: 0.5,
+                                                        delay: i * 0.04,
+                                                        ease: EASE_LUXE,
+                                                    }}
+                                                    layout
+                                                >
+                                                    <PhotoEffect
+                                                        src={
+                                                            galleryUrls[i] ||
+                                                            resolveMediaUrl(photo.url)
+                                                        }
+                                                        alt={photo.alt_text || photo.original_name}
+                                                        index={i}
+                                                        priority={index === 0 && i === 0}
+                                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                        blurDataURL={getBlurDataURL(
+                                                            photo.alt_text || photo.original_name
+                                                        )}
+                                                        onClick={() => setSelectedIndex(i)}
+                                                        className="h-full"
+                                                    />
+                                                </motion.div>
+                                            );
+                                        })}
+                                    </AnimatePresence>
+                                </motion.div>
+
+                                {/* Expand/Collapse — glass button */}
+                                {photos.length > 8 && (
+                                    <motion.div
+                                        className="flex justify-center pt-4"
+                                        initial={{ opacity: 0 }}
+                                        animate={isInView ? { opacity: 1 } : {}}
+                                        transition={{ delay: 0.6 }}
+                                    >
+                                        <motion.button
+                                            onClick={() => setExpanded(!expanded)}
+                                            className="group/btn relative inline-flex items-center gap-2.5 px-8 py-3 rounded-full text-sm font-medium tracking-wider uppercase transition-all duration-500 border border-white/20 hover:border-white/35 text-muted-foreground/80 hover:text-foreground overflow-hidden"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%)',
+                                                backdropFilter: 'blur(20px) saturate(1.3)',
+                                                WebkitBackdropFilter: 'blur(20px) saturate(1.3)',
+                                                boxShadow:
+                                                    '0 4px 24px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.15)',
+                                            }}
+                                            whileHover={{ scale: 1.04, y: -1 }}
+                                            whileTap={{ scale: 0.97 }}
+                                        >
+                                            <span className="relative z-10">
+                                                {expanded
+                                                    ? t('gallery.showLess')
+                                                    : t('gallery.showAll', {
+                                                          count: photos.length,
+                                                      })}
+                                            </span>
+                                            <ChevronDown
+                                                size={14}
+                                                className={`relative z-10 transition-transform duration-500 ${expanded ? 'rotate-180' : ''}`}
+                                            />
+                                            <div className="absolute inset-0 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                                        </motion.button>
+                                    </motion.div>
+                                )}
+                            </>
                         )}
-                    </>
-                )}
+                    </div>
+                </div>
 
                 {/* Lightbox Modal */}
                 {selectedIndex !== null && (
@@ -173,166 +338,219 @@ GallerySectionBlock.displayName = 'GallerySectionBlock';
 const Gallery = memo(() => {
     const { t } = useTranslation();
     const { sections, loading: sectionsLoading } = useGallerySections();
+    const heroRef = useRef<HTMLDivElement>(null);
+    const heroInView = useInView(heroRef, { once: true, amount: 0.2 });
+    const prefersReduced = useReducedMotion();
+
+    const { scrollYProgress: heroScrollY } = useScroll({
+        target: heroRef,
+        offset: ['start end', 'end start'],
+    });
+    const heroParallax = useTransform(heroScrollY, [0, 1], [20, -20]);
+    const heroSpring = useSpring(heroParallax, { stiffness: 80, damping: 20 });
 
     return (
-        <section id="galeria" className="py-6 bg-transparent relative overflow-hidden">
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32">
-                {/* Intro Header */}
-                <section className="relative pt-12 pb-8 overflow-visible bg-transparent">
+        <section id="galeria" className="relative overflow-hidden bg-transparent">
+            {/* Global ambient gradient mesh backdrop */}
+            <div className="absolute inset-0 pointer-events-none">
+                <div
+                    className="absolute top-0 left-1/4 w-[600px] h-[600px] rounded-full opacity-[0.04]"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(139, 92, 246, 0.3) 0%, transparent 70%)',
+                        filter: 'blur(80px)',
+                    }}
+                />
+                <div
+                    className="absolute bottom-1/4 right-1/6 w-[500px] h-[500px] rounded-full opacity-[0.035]"
+                    style={{
+                        background:
+                            'radial-gradient(circle, rgba(206, 162, 119, 0.3) 0%, transparent 70%)',
+                        filter: 'blur(80px)',
+                    }}
+                />
+                <div
+                    className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[400px] rounded-full opacity-[0.025]"
+                    style={{
+                        background:
+                            'radial-gradient(ellipse, rgba(200, 200, 220, 0.2) 0%, transparent 70%)',
+                        filter: 'blur(100px)',
+                    }}
+                />
+            </div>
+
+            <div className="relative max-w-[1600px] mx-auto px-4 sm:px-12 lg:px-20 xl:px-32 py-8 sm:py-12 lg:py-16">
+                {/* Intro Header — Immersive glass hero */}
+                <motion.section
+                    ref={heroRef}
+                    className="relative pt-8 sm:pt-12 pb-12 sm:pb-16 overflow-visible bg-transparent"
+                    style={{ y: prefersReduced ? 0 : heroSpring }}
+                >
                     <SectionIntroBackground pageKey="gallery" />
                     <BackgroundDecoration variant="section" />
 
                     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-                        {/* Outer ambient glow */}
-                        <div className="relative w-full max-w-sm mx-auto">
-                            {/* Layer 0: Deep ambient glow */}
+                        <div className="relative w-full max-w-md mx-auto">
+                            {/* Layer 0: Deep chromatic ambient glow */}
                             <div
-                                className="absolute -inset-5 rounded-[2rem] blur-xl"
+                                className="absolute -inset-8 rounded-[3rem] blur-2xl"
                                 style={{
                                     background:
-                                        'radial-gradient(ellipse at center, rgba(139, 92, 246, 0.1) 0%, transparent 70%)',
+                                        'radial-gradient(ellipse at 40% 30%, rgba(139, 92, 246, 0.1) 0%, transparent 55%), radial-gradient(ellipse at 60% 70%, rgba(206, 162, 119, 0.08) 0%, transparent 55%)',
                                 }}
                             />
 
-                            {/* Main Glass Panel Container */}
+                            {/* Main Glass Panel */}
                             <motion.div
-                                className="relative group"
-                                initial={{ opacity: 0, y: 25 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                                className="relative group gallery-frosted-texture"
+                                initial={{ opacity: 0, y: 30, scale: 0.97 }}
+                                animate={heroInView ? { opacity: 1, y: 0, scale: 1 } : {}}
+                                transition={{ duration: 0.8, ease: EASE_LUXE }}
                             >
-                                {/* Glass panel frame with gradient border */}
-                                <div className="relative rounded-[1.75rem] overflow-hidden">
-                                    {/* Gradient border effect */}
-                                    <div className="absolute inset-0 rounded-[1.75rem] p-px">
-                                        <div
-                                            className="w-full h-full rounded-[1.75rem]"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 50%, rgba(206, 162, 119, 0.3) 100%)',
-                                            }}
-                                        />
-                                    </div>
-
-                                    {/* Glass background layers */}
+                                {/* Gradient border frame — champagne to platinum */}
+                                <div className="absolute inset-0 rounded-[2rem] p-px pointer-events-none">
                                     <div
-                                        className="relative rounded-[1.75rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/10 dark:via-white/5 dark:to-white/15 backdrop-blur-xl"
+                                        className="w-full h-full rounded-[2rem]"
                                         style={{
-                                            boxShadow:
-                                                '0 8px 32px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.3)',
+                                            background:
+                                                'linear-gradient(135deg, rgba(229,213,194,0.45) 0%, rgba(255,255,255,0.15) 30%, rgba(200,200,220,0.25) 60%, rgba(206,162,119,0.35) 100%)',
                                         }}
-                                    >
-                                        {/* Subtle inner glow */}
-                                        <div
-                                            className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
-                                            style={{
-                                                background:
-                                                    'radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.2) 0%, transparent 60%)',
+                                    />
+                                </div>
+
+                                {/* Multi-layer glass backdrop */}
+                                <div
+                                    className="relative rounded-[2rem] gallery-diffusion-shadow overflow-hidden"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.18) 50%, rgba(255,255,255,0.28) 100%)',
+                                        backdropFilter: 'blur(32px) saturate(1.5)',
+                                        WebkitBackdropFilter: 'blur(32px) saturate(1.5)',
+                                    }}
+                                >
+                                    {/* Radial highlight layers */}
+                                    <div
+                                        className="absolute inset-0 rounded-[2rem] pointer-events-none"
+                                        style={{
+                                            background:
+                                                'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206, 162, 119, 0.08) 0%, transparent 40%)',
+                                        }}
+                                    />
+
+                                    {/* Content with editorial spacing */}
+                                    <div className="relative z-10 px-8 sm:px-10 py-10 sm:py-12">
+                                        {/* Logo with ethereal glow */}
+                                        <motion.div
+                                            className="flex justify-center mb-7"
+                                            initial={{ opacity: 0, scale: 0.8 }}
+                                            animate={heroInView ? { opacity: 1, scale: 1 } : {}}
+                                            transition={{
+                                                duration: 0.6,
+                                                delay: 0.15,
+                                                ease: EASE_LUXE,
                                             }}
-                                        />
+                                        >
+                                            <div className="relative w-9 h-9 md:w-11 md:h-11">
+                                                <Image
+                                                    src="/listlogo.png"
+                                                    alt="Art Medical Center"
+                                                    fill
+                                                    className="object-contain p-0.5"
+                                                    sizes="(max-width: 768px) 36px, 44px"
+                                                />
+                                                <div
+                                                    className="absolute inset-0 -z-10 rounded-full blur-xl"
+                                                    style={{
+                                                        background:
+                                                            'radial-gradient(circle, rgba(206, 162, 119, 0.2) 0%, rgba(139, 92, 246, 0.1) 50%, transparent 70%)',
+                                                    }}
+                                                />
+                                            </div>
+                                        </motion.div>
 
-                                        {/* Content */}
-                                        <div className="relative z-10 px-5 py-7">
-                                            {/* Top decorative element - logo */}
-                                            <motion.div
-                                                className="flex justify-center mb-5"
-                                                initial={{ opacity: 0, scale: 0.8 }}
-                                                whileInView={{ opacity: 1, scale: 1 }}
-                                                viewport={{ once: true }}
-                                                transition={{ duration: 0.5, delay: 0.1 }}
-                                            >
-                                                <div className="relative w-8 h-8 md:w-10 md:h-10">
-                                                    <Image
-                                                        src="/listlogo.png"
-                                                        alt="Art Medical Center"
-                                                        fill
-                                                        className="object-contain p-0.5"
-                                                        sizes="(max-width: 768px) 32px, 40px"
-                                                    />
-                                                    {/* Subtle glow behind logo */}
-                                                    <div
-                                                        className="absolute inset-0 -z-10 w-full h-full rounded-full blur-lg"
-                                                        style={{
-                                                            background:
-                                                                'radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, transparent 70%)',
-                                                        }}
-                                                    />
-                                                </div>
-                                            </motion.div>
-
-                                            {/* Main title - elegant typography */}
-                                            <motion.h2
-                                                className="font-script text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight leading-[1.2] text-center mb-5"
-                                                initial={{ opacity: 0, y: 15 }}
-                                                whileInView={{ opacity: 1, y: 0 }}
-                                                viewport={{ once: true }}
-                                                transition={{ duration: 0.5, delay: 0.2 }}
-                                            >
-                                                <span className="text-foreground">
-                                                    {t('gallery.title')}
-                                                    <br />
+                                        {/* Title — architectural typography */}
+                                        <motion.h2
+                                            className="font-script text-xl sm:text-2xl md:text-3xl lg:text-[2rem] font-semibold tracking-tight leading-[1.15] text-center mb-6"
+                                            initial={{ opacity: 0, y: 20 }}
+                                            animate={heroInView ? { opacity: 1, y: 0 } : {}}
+                                            transition={{
+                                                duration: 0.6,
+                                                delay: 0.25,
+                                                ease: EASE_LUXE,
+                                            }}
+                                        >
+                                            <span className="text-foreground">
+                                                {t('gallery.title')}
+                                                <br />
+                                                <span className="text-gradient">
                                                     {t('gallery.titleHighlight')}
                                                 </span>
-                                            </motion.h2>
+                                            </span>
+                                        </motion.h2>
 
-                                            {/* Decorative line with gradient */}
-                                            <motion.div
-                                                className="flex justify-center mb-4"
-                                                initial={{ opacity: 0, scaleX: 0 }}
-                                                whileInView={{ opacity: 1, scaleX: 1 }}
-                                                viewport={{ once: true }}
-                                                transition={{ duration: 0.5, delay: 0.3 }}
-                                            >
-                                                <div className="h-px w-16 relative overflow-hidden">
-                                                    <div
-                                                        className="absolute inset-0"
-                                                        style={{
-                                                            background:
-                                                                'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)',
-                                                        }}
-                                                    />
-                                                </div>
-                                            </motion.div>
+                                        {/* Champagne metallic accent line */}
+                                        <motion.div
+                                            className="flex justify-center mb-5"
+                                            initial={{ opacity: 0, scaleX: 0 }}
+                                            animate={heroInView ? { opacity: 1, scaleX: 1 } : {}}
+                                            transition={{
+                                                duration: 0.7,
+                                                delay: 0.35,
+                                                ease: EASE_LUXE,
+                                            }}
+                                        >
+                                            <div className="h-[1px] w-20 gallery-champagne-accent rounded-full" />
+                                        </motion.div>
 
-                                            {/* Bottom decorative element */}
-                                            <motion.div
-                                                className="flex justify-center"
-                                                initial={{ opacity: 0 }}
-                                                whileInView={{ opacity: 1 }}
-                                                viewport={{ once: true }}
-                                                transition={{ duration: 0.4, delay: 0.4 }}
-                                            >
-                                                <div className="flex items-center gap-2">
-                                                    <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
-                                                    <div className="w-1 h-1 rounded-full bg-primary/40" />
-                                                    <div className="h-px w-5 bg-gradient-to-l from-transparent to-primary/30" />
-                                                </div>
-                                            </motion.div>
-                                        </div>
+                                        {/* Decorative platinum ornament */}
+                                        <motion.div
+                                            className="flex justify-center"
+                                            initial={{ opacity: 0 }}
+                                            animate={heroInView ? { opacity: 1 } : {}}
+                                            transition={{ duration: 0.5, delay: 0.45 }}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <div className="h-px w-6 gallery-platinum-line" />
+                                                <div
+                                                    className="w-1.5 h-1.5 rounded-full"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(135deg, rgba(206,162,119,0.5), rgba(200,200,220,0.4))',
+                                                    }}
+                                                />
+                                                <div className="h-px w-6 gallery-platinum-line" />
+                                            </div>
+                                        </motion.div>
                                     </div>
                                 </div>
                             </motion.div>
                         </div>
                     </div>
-                </section>
+                </motion.section>
 
-                {/* Gallery Sections */}
+                {/* Gallery Sections — immersive spatial layout */}
                 {sectionsLoading ? (
-                    <div className="text-center py-16">
-                        <div className="relative inline-flex items-center justify-center">
-                            <div className="absolute w-16 h-16 rounded-full border-2 border-primary/20 animate-ping" />
-                            <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent" />
+                    <div className="flex items-center justify-center py-20">
+                        <div className="relative">
+                            <div className="absolute w-20 h-20 rounded-full border border-primary/10 animate-ping" />
+                            <div className="w-14 h-14 rounded-full border-2 border-primary/25 border-t-transparent animate-spin" />
+                            <div
+                                className="absolute -inset-6 rounded-full blur-2xl opacity-30"
+                                style={{
+                                    background:
+                                        'radial-gradient(circle, rgba(206, 162, 119, 0.3) 0%, transparent 70%)',
+                                }}
+                            />
                         </div>
                     </div>
                 ) : sections.length === 0 ? (
-                    <div className="text-center py-16">
-                        <p className="text-muted-foreground font-medium">
+                    <div className="text-center py-20">
+                        <p className="text-muted-foreground/60 font-light tracking-wider text-sm uppercase">
                             {t('gallery.emptySections')}
                         </p>
                     </div>
                 ) : (
-                    <div className="space-y-16 py-8">
+                    <div className="space-y-20 sm:space-y-28 lg:space-y-32 py-8 sm:py-12">
                         {sections.map((section, idx) => (
                             <GallerySectionBlock
                                 key={section.section_key}
