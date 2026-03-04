@@ -47,6 +47,14 @@ export interface FAQItem {
     answer: string;
 }
 
+function slugifyIdentifier(value: string): string {
+    return value
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '');
+}
+
 // ─── MedicalClinic Schema ───────────────────────────────────────────────────────
 
 export function buildMedicalClinicSchema(): JsonLd {
@@ -56,6 +64,7 @@ export function buildMedicalClinicSchema(): JsonLd {
         '@context': 'https://schema.org',
         '@type': 'MedicalClinic',
         '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
+        identifier: 'medical-clinic-primary',
         name: clinic.name,
         alternateName: clinic.legalName,
         description: SEO_CONFIG.defaultDescription,
@@ -131,6 +140,7 @@ export function buildLocalBusinessSchema(): JsonLd {
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
         '@id': `${SEO_CONFIG.siteUrl}/#local-business`,
+        identifier: 'local-business-primary',
         name: clinic.name,
         description: SEO_CONFIG.defaultDescription,
         url: SEO_CONFIG.siteUrl,
@@ -169,7 +179,8 @@ export function buildPhysicianSchema(doctor: DoctorProfile): JsonLd {
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'Physician',
-        '@id': `${SEO_CONFIG.siteUrl}/zespol/${doctor.slug}`,
+        '@id': `${SEO_CONFIG.siteUrl}/zespol/${doctor.slug}#physician`,
+        identifier: `physician-${doctor.slug}`,
         name: doctor.name,
         jobTitle: doctor.title,
         description: doctor.description,
@@ -226,7 +237,8 @@ export function buildMedicalProcedureSchema(procedure: ProcedureDefinition): Jso
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'MedicalProcedure',
-        '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedure.slug}`,
+        '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedure.slug}#medical-procedure`,
+        identifier: `medical-procedure-${procedure.slug}`,
         name: procedure.nameEn,
         alternateName: procedure.name,
         description: procedure.description,
@@ -281,6 +293,8 @@ export function buildFAQSchema(faqs: FAQItem[]): JsonLd {
     return {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
+        '@id': `${SEO_CONFIG.siteUrl}/#faq`,
+        identifier: 'faq-primary',
         mainEntity: faqs.map((faq) => ({
             '@type': 'Question',
             name: faq.question,
@@ -298,6 +312,8 @@ export function buildBreadcrumbSchema(items: BreadcrumbItem[]): JsonLd {
     return {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
+        '@id': `${SEO_CONFIG.siteUrl}/#breadcrumb`,
+        identifier: 'breadcrumb-primary',
         itemListElement: items.map((item, index) => ({
             '@type': 'ListItem',
             position: index + 1,
@@ -313,6 +329,8 @@ export function buildArticleSchema(article: ArticleMeta): JsonLd {
     return {
         '@context': 'https://schema.org',
         '@type': 'MedicalWebPage',
+        '@id': `${SEO_CONFIG.siteUrl}/aktualnosci/${article.slug}#medical-webpage`,
+        identifier: `medical-webpage-${article.slug}`,
         headline: article.title,
         description: article.description,
         url: buildCanonicalUrl(`/aktualnosci/${article.slug}`),
@@ -368,6 +386,7 @@ export function buildWebSiteSchema(): JsonLd {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
         '@id': `${SEO_CONFIG.siteUrl}/#website`,
+        identifier: 'website-primary',
         name: SEO_CONFIG.siteName,
         alternateName: SEO_CONFIG.siteNameShort,
         url: SEO_CONFIG.siteUrl,
@@ -385,6 +404,8 @@ export function buildImageGallerySchema(images: { url: string; caption: string }
     return {
         '@context': 'https://schema.org',
         '@type': 'ImageGallery',
+        '@id': `${SEO_CONFIG.siteUrl}/galeria#image-gallery`,
+        identifier: 'image-gallery-primary',
         name: 'Before & After Gallery – Art Medical Center',
         description:
             'Before and after photos of plastic surgery and aesthetic medicine procedures at Art Medical Center AMC.',
@@ -410,6 +431,7 @@ export function buildOrganizationSchema(): JsonLd {
         '@context': 'https://schema.org',
         '@type': 'Organization',
         '@id': `${SEO_CONFIG.siteUrl}/#organization`,
+        identifier: 'organization-primary',
         name: clinic.name,
         legalName: clinic.legalName,
         url: SEO_CONFIG.siteUrl,
@@ -456,6 +478,29 @@ export interface LocationData {
     nearbyLandmarks?: string[];
 }
 
+function buildLocationPlace(location: LocationData): JsonLd {
+    return {
+        '@type': 'Place',
+        '@id': `${SEO_CONFIG.siteUrl}/locations/${location.slug}#place`,
+        name: location.name,
+        address: {
+            '@type': 'PostalAddress',
+            addressLocality: location.name,
+            ...(location.region ? { addressRegion: location.region } : {}),
+            addressCountry: location.country,
+        },
+        ...(location.latitude && location.longitude
+            ? {
+                  geo: {
+                      '@type': 'GeoCoordinates',
+                      latitude: Number(location.latitude),
+                      longitude: Number(location.longitude),
+                  },
+              }
+            : {}),
+    };
+}
+
 // ─── Location-Aware MedicalProcedure Schema ─────────────────────────────────────
 
 export interface LocationProcedureData extends ProcedureDefinition {
@@ -479,14 +524,18 @@ export function buildLocationAwareProcedureSchema(
     }
 
     // Enhance with location context
+    const locationPlace = buildLocationPlace(location);
+
     const schema: JsonLd = {
         ...baseSchema,
-        '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedure.slug}/${location.slug}`,
+        '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedure.slug}/${location.slug}#medical-procedure`,
+        identifier: `medical-procedure-${procedure.slug}-${location.slug}`,
         url: buildCanonicalUrl(`/zabiegi/${procedure.slug}/${location.slug}`),
+        mainEntityOfPage: buildCanonicalUrl(`/zabiegi/${procedure.slug}/${location.slug}`),
         // Add availableAt for location
         availableAt: {
             '@type': 'MedicalClinic',
-            '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
+            '@id': `${SEO_CONFIG.siteUrl}/locations/${location.slug}#medical-clinic`,
             name: SEO_CONFIG.clinic.name,
             address: {
                 '@type': 'PostalAddress',
@@ -501,21 +550,11 @@ export function buildLocationAwareProcedureSchema(
                 latitude: SEO_CONFIG.clinic.geo.latitude,
                 longitude: SEO_CONFIG.clinic.geo.longitude,
             },
+            areaServed: locationPlace,
         },
         // Add areaServed for the target location
-        areaServed: {
-            '@type': 'City',
-            name: location.name,
-            ...(location.latitude && location.longitude
-                ? {
-                      geo: {
-                          '@type': 'GeoCoordinates',
-                          latitude: Number(location.latitude),
-                          longitude: Number(location.longitude),
-                      },
-                  }
-                : {}),
-        },
+        areaServed: locationPlace,
+        contentLocation: locationPlace,
     };
 
     // Add location-specific preparation if available
@@ -549,6 +588,7 @@ export function buildServiceAreaSchema(locations: LocationData[]): JsonLd {
         '@context': 'https://schema.org',
         '@type': 'MedicalClinic',
         '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic-service-area`,
+        identifier: 'medical-clinic-service-area',
         name: `${clinic.name} - Service Area`,
         url: SEO_CONFIG.siteUrl,
         address: {
@@ -651,6 +691,8 @@ export function buildLocationFAQSchema(faqs: LocationFAQItem[], _location?: Loca
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
+        '@id': `${SEO_CONFIG.siteUrl}/#location-faq`,
+        identifier: 'location-faq-primary',
         mainEntity,
     };
 
@@ -672,13 +714,15 @@ export function buildLocationLocalBusinessSchema(
     procedureCount?: number
 ): JsonLd {
     const { clinic } = SEO_CONFIG;
+    const locationPlace = location ? buildLocationPlace(location) : undefined;
 
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'LocalBusiness',
         '@id': location
-            ? `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business`
+            ? `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business-${location.slug}`
             : `${SEO_CONFIG.siteUrl}/#local-business`,
+        ...(location ? { identifier: `local-business-${location.slug}` } : {}),
         name: location ? `${clinic.name} - ${location.name}` : clinic.name,
         description: location
             ? `Art Medical Center serves patients from ${location.name} and surrounding areas with world-class plastic surgery and aesthetic medicine.`
@@ -719,19 +763,8 @@ export function buildLocationLocalBusinessSchema(
 
     // Add service area for location pages
     if (location) {
-        schema.areaServed = {
-            '@type': 'City',
-            name: location.name,
-            ...(location.latitude && location.longitude
-                ? {
-                      geo: {
-                          '@type': 'GeoCoordinates',
-                          latitude: Number(location.latitude),
-                          longitude: Number(location.longitude),
-                      },
-                  }
-                : {}),
-        };
+        schema.areaServed = locationPlace;
+        schema.contentLocation = locationPlace;
 
         // Add estimated distance
         if (location.distanceFromClinicKm) {
@@ -774,10 +807,19 @@ export function buildLocationReviewSchema(
     testimonial: LocationTestimonialData,
     location?: LocationData
 ): JsonLd {
+    const locationSuffix = location ? `-${location.slug}` : '';
+    const locationPlace = location ? buildLocationPlace(location) : undefined;
+    const procedureSlug = testimonial.procedureName
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '');
+
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'Review',
-        '@id': `${SEO_CONFIG.siteUrl}/testimonials/${testimonial.id}`,
+        '@id': `${SEO_CONFIG.siteUrl}/testimonials/${testimonial.id}${locationSuffix}#review`,
+        identifier: `review-${testimonial.id}${locationSuffix}`,
         author: {
             '@type': 'Person',
             name: testimonial.patientName,
@@ -796,9 +838,16 @@ export function buildLocationReviewSchema(
         itemReviewed: {
             '@type': 'MedicalProcedure',
             name: testimonial.procedureName,
+            ...(location
+                ? {
+                      '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedureSlug}${locationSuffix}#medical-procedure`,
+                  }
+                : {}),
             provider: {
                 '@type': 'MedicalClinic',
-                '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
+                '@id': location
+                    ? `${SEO_CONFIG.siteUrl}/locations/${location.slug}#medical-clinic`
+                    : `${SEO_CONFIG.siteUrl}/#medical-clinic`,
                 name: SEO_CONFIG.clinic.name,
             },
         },
@@ -814,10 +863,8 @@ export function buildLocationReviewSchema(
 
     // Add location context
     if (location) {
-        schema.about = {
-            '@type': 'City',
-            name: location.name,
-        };
+        schema.about = locationPlace;
+        schema.spatialCoverage = locationPlace;
     }
 
     if (testimonial.travelDistanceKm) {
@@ -848,6 +895,10 @@ export function buildLocationAggregateRatingSchema(
     return {
         '@context': 'https://schema.org',
         '@type': 'AggregateRating',
+        '@id': location
+            ? `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#aggregate-rating`
+            : `${SEO_CONFIG.siteUrl}/#aggregate-rating`,
+        ...(location ? { identifier: `aggregate-rating-${location.slug}` } : {}),
         ratingValue: Number(ratingValue.toFixed(1)),
         reviewCount: reviewCount,
         bestRating: 5,
@@ -856,7 +907,7 @@ export function buildLocationAggregateRatingSchema(
             ? {
                   itemReviewed: {
                       '@type': 'MedicalClinic',
-                      '@id': `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business`,
+                      '@id': `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business-${location.slug}`,
                       name: `${SEO_CONFIG.clinic.name} - ${location.name}`,
                   },
               }
@@ -877,6 +928,9 @@ export function buildLocationBreadcrumbSchema(
     return {
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
+        '@id': currentLocation
+            ? `${SEO_CONFIG.siteUrl}/locations/${currentLocation.slug}#breadcrumb`
+            : `${SEO_CONFIG.siteUrl}/#breadcrumb`,
         itemListElement: items.map((item, index) => {
             const listItem: JsonLd = {
                 '@type': 'ListItem',
@@ -919,29 +973,19 @@ export function buildLocationArticleSchema(article: LocationArticleMeta): JsonLd
 
     // Add location context
     if (article.location) {
-        schema.about = {
-            '@type': 'City',
-            name: article.location.name,
-            ...(article.location.latitude && article.location.longitude
-                ? {
-                      geo: {
-                          '@type': 'GeoCoordinates',
-                          latitude: Number(article.location.latitude),
-                          longitude: Number(article.location.longitude),
-                      },
-                  }
-                : {}),
-        };
+        const locationPlace = buildLocationPlace(article.location);
+
+        schema['@id'] =
+            `${SEO_CONFIG.siteUrl}/blog/${article.slug}/${article.location.slug}#news-article`;
+        schema.identifier = `news-article-${article.slug}-${article.location.slug}`;
+        schema.url = `${SEO_CONFIG.siteUrl}/blog/${article.slug}/${article.location.slug}`;
+        schema.mainEntityOfPage = schema.url;
+        schema.about = locationPlace;
+        schema.contentLocation = locationPlace;
 
         // Add spatial coverage
         (schema as Record<string, unknown>)['spatialCoverage'] = {
-            '@type': 'Place',
-            name: article.location.name,
-            geo: {
-                '@type': 'GeoCoordinates',
-                latitude: Number(article.location.latitude),
-                longitude: Number(article.location.longitude),
-            },
+            ...locationPlace,
         };
     }
 
@@ -1001,9 +1045,13 @@ export function buildLocationPageSchema(data: LocationPageData): JsonLd[] {
 // ─── E-E-A-T Author Schema ──────────────────────────────────────────────────────
 
 export function buildAuthorSchema(name: string, credentials?: string, imageUrl?: string): JsonLd {
+    const identifierSlug = slugifyIdentifier(name) || 'author';
+
     const schema: JsonLd = {
         '@context': 'https://schema.org',
         '@type': 'Person',
+        '@id': `${SEO_CONFIG.siteUrl}/authors/${identifierSlug}#author`,
+        identifier: `author-${identifierSlug}`,
         name,
         ...(credentials
             ? {
@@ -1031,6 +1079,8 @@ export function buildMedicalAudienceSchema(
     return {
         '@context': 'https://schema.org',
         '@type': 'MedicalAudience',
+        '@id': `${SEO_CONFIG.siteUrl}/#medical-audience-${audienceType.toLowerCase()}`,
+        identifier: `medical-audience-${audienceType.toLowerCase()}`,
         audienceType,
         healthCondition: {
             '@type': 'MedicalCondition',

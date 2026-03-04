@@ -544,6 +544,7 @@ export function buildStaffJsonLd(
         '@context': 'https://schema.org',
         '@type': 'Physician',
         '@id': `${url}#person`,
+        identifier: `physician-${staffMember.slug}`,
         mainEntityOfPage,
         name: staffMember.name,
         description: desc,

@@ -41,6 +41,11 @@ export interface SeoSentinelReport {
     hreflangSnippet: string;
 }
 
+export interface SchemaIdentityGeoQaResult {
+    errors: string[];
+    warnings: string[];
+}
+
 const REQUIRED_FIELDS_BY_TYPE: Record<string, string[]> = {
     MedicalBusiness: ['@context', '@type', 'name', 'url', 'address', 'telephone', 'priceRange'],
     MedicalClinic: ['@context', '@type', 'name', 'url', 'address', 'telephone', 'priceRange'],
@@ -125,6 +130,102 @@ function hasField(schema: Record<string, unknown>, field: string): boolean {
     const value = schema[field];
     if (typeof value === 'string') return value.trim().length > 0;
     return value !== undefined && value !== null;
+}
+
+function extractSchemaNodes(schema: unknown): Record<string, unknown>[] {
+    const root = toRecord(schema);
+    if (!root) return [];
+
+    const nodes: Record<string, unknown>[] = [root];
+    const graph = root['@graph'];
+    if (Array.isArray(graph)) {
+        for (const node of graph) {
+            const record = toRecord(node);
+            if (record) nodes.push(record);
+        }
+    }
+
+    return nodes;
+}
+
+function toTypeArray(value: unknown): string[] {
+    if (typeof value === 'string' && value.trim()) return [value.trim()];
+    if (Array.isArray(value)) {
+        return value
+            .filter((item): item is string => typeof item === 'string')
+            .map((item) => item.trim())
+            .filter(Boolean);
+    }
+    return [];
+}
+
+function hasGeoLink(node: Record<string, unknown>): boolean {
+    const geoKeys = [
+        'areaServed',
+        'contentLocation',
+        'spatialCoverage',
+        'availableAtOrFrom',
+        'availableAt',
+        'about',
+        'geo',
+        'location',
+    ];
+
+    return geoKeys.some((key) => key in node && node[key] != null);
+}
+
+export function validateSchemaIdentityGeo(schemaMarkup: unknown): SchemaIdentityGeoQaResult {
+    const parsed = parseJsonMaybe(schemaMarkup);
+    if (!parsed.parsed || parsed.error) {
+        return {
+            errors: parsed.error ? [`Schema JSON invalid: ${parsed.error}`] : ['Schema is missing'],
+            warnings: [],
+        };
+    }
+
+    const nodes = extractSchemaNodes(parsed.parsed);
+    if (nodes.length === 0) {
+        return { errors: ['Schema root must be a JSON object'], warnings: [] };
+    }
+
+    const errors: string[] = [];
+    const warnings: string[] = [];
+    const geoRequiredTypes = new Set([
+        'MedicalProcedure',
+        'Physician',
+        'Person',
+        'NewsArticle',
+        'MedicalWebPage',
+        'WebPage',
+        'MedicalBusiness',
+        'LocalBusiness',
+        'MedicalClinic',
+    ]);
+
+    nodes.forEach((node, index) => {
+        const nodeTypes = toTypeArray(node['@type']);
+        const typeLabel = nodeTypes[0] || 'UnknownType';
+        const nodeLabel = `node #${index + 1} (${typeLabel})`;
+
+        const idValue = node['@id'];
+        if (typeof idValue !== 'string' || !idValue.trim()) {
+            errors.push(`Missing @id in ${nodeLabel}`);
+        }
+
+        const identifierValue = node['identifier'];
+        if (identifierValue === undefined || identifierValue === null || identifierValue === '') {
+            warnings.push(`Missing identifier in ${nodeLabel}`);
+        }
+
+        const requiresGeo = nodeTypes.some((type) => geoRequiredTypes.has(type));
+        if (requiresGeo && !hasGeoLink(node)) {
+            warnings.push(
+                `Missing geo linkage in ${nodeLabel} (add one of: areaServed/contentLocation/spatialCoverage/about/availableAt/geo)`
+            );
+        }
+    });
+
+    return { errors, warnings };
 }
 
 function buildGeneratedSchemaSnippet(input: SeoSentinelInput): string {
@@ -247,6 +348,29 @@ function validateSchema(input: SeoSentinelInput, weight: number): SeoSentinelChe
             status: 'error',
             score: 0.2,
             message: `Missing required field: ${missingFields.join(', ')} in ${primaryType}`,
+        };
+    }
+
+    const identityGeoQa = validateSchemaIdentityGeo(parsed.parsed);
+    if (identityGeoQa.errors.length > 0) {
+        return {
+            id: 'schema',
+            label: 'Schema Markup',
+            weight,
+            status: 'error',
+            score: 0.2,
+            message: identityGeoQa.errors[0],
+        };
+    }
+
+    if (identityGeoQa.warnings.length > 0) {
+        return {
+            id: 'schema',
+            label: 'Schema Markup',
+            weight,
+            status: 'warning',
+            score: 0.8,
+            message: identityGeoQa.warnings[0],
         };
     }
 

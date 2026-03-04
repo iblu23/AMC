@@ -35,7 +35,11 @@ import {
     Languages,
 } from 'lucide-react';
 import SeoSentinel from './SeoSentinel';
-import { buildSeoSentinelReport, type SeoSentinelReport } from '../../lib/seoSentinel';
+import {
+    buildSeoSentinelReport,
+    type SeoSentinelReport,
+    validateSchemaIdentityGeo,
+} from '../../lib/seoSentinel';
 import { buildProcedureJsonLd } from '../../lib/procedureSeo';
 import { buildStaffPersonSchema } from '../../lib/staffSeo';
 import { SEO_CONFIG } from '../../lib/seoConfig';
@@ -432,10 +436,13 @@ export default function LocalSeoManager() {
 
         const siteUrl = SEO_CONFIG.siteUrl.replace(/\/$/, '');
         const entityType = editingItem.entityType.toLowerCase();
+        const entityId = editingItem.entityId;
+        const locationId = editingItem.locationId;
         const entitySlug = editingItem.entity?.slug || '';
         const entityName = editingItem.entity?.name || 'Art Medical Center';
         const locationSlug = editingItem.location?.slug || '';
         const locationName = editingItem.location?.name || '';
+        const locationCountry = editingItem.location?.country || 'PL';
 
         const toAbsoluteUrl = (value: string): string => {
             if (!value) return siteUrl;
@@ -457,6 +464,21 @@ export default function LocalSeoManager() {
 
         const canonicalCandidate = String(editForm.canonicalUrl ?? '').trim();
         const canonicalUrl = toAbsoluteUrl(canonicalCandidate || defaultPathByEntityType);
+        const schemaIdSuffix = `${entityType}-${entityId}-${locationId}`;
+        const schemaId = `${canonicalUrl}#${schemaIdSuffix}`;
+        const locationPlaceId = `${siteUrl}/locations/${locationSlug || locationId}#place`;
+        const locationClinicId = `${siteUrl}/locations/${locationSlug || locationId}#medical-clinic`;
+        const locationPlace = {
+            '@type': 'Place',
+            '@id': locationPlaceId,
+            name: locationName || 'Primary service area',
+            address: {
+                '@type': 'PostalAddress',
+                addressLocality: locationName || SEO_CONFIG.clinic.address.addressLocality,
+                addressRegion: SEO_CONFIG.clinic.address.addressRegion,
+                addressCountry: locationCountry,
+            },
+        };
         const titleVariant = String(editForm.titleVariant ?? '').trim() || entityName;
         const descriptionVariant = String(editForm.descriptionVariant ?? '').trim();
         const contentVariant = String(editForm.contentVariant ?? '').trim();
@@ -475,10 +497,15 @@ export default function LocalSeoManager() {
                 SEO_CONFIG.clinic.name
             );
             schema.url = canonicalUrl;
-            schema['@id'] = `${canonicalUrl}#medical-procedure`;
-            if (locationName) {
-                schema.areaServed = { '@type': 'Place', name: locationName };
-            }
+            schema['@id'] = schemaId;
+            schema.identifier = schemaIdSuffix;
+            schema.howPerformed = {
+                '@type': 'MedicalClinic',
+                '@id': locationClinicId,
+                name: `${SEO_CONFIG.clinic.name}${locationName ? ` — ${locationName}` : ''}`,
+                areaServed: locationPlace,
+            };
+            schema.areaServed = locationPlace;
         } else if (entityType === 'staff') {
             schema = buildStaffPersonSchema(
                 {
@@ -491,16 +518,29 @@ export default function LocalSeoManager() {
                 siteUrl,
                 SEO_CONFIG.clinic.name
             );
+            schema['@id'] = schemaId;
+            schema.identifier = schemaIdSuffix;
+            schema.mainEntityOfPage = canonicalUrl;
+            schema.worksFor = {
+                '@type': 'MedicalClinic',
+                '@id': locationClinicId,
+                name: `${SEO_CONFIG.clinic.name}${locationName ? ` — ${locationName}` : ''}`,
+                areaServed: locationPlace,
+            };
+            schema.areaServed = locationPlace;
         } else if (entityType === 'news') {
             schema = {
                 '@context': 'https://schema.org',
                 '@type': 'NewsArticle',
-                '@id': `${canonicalUrl}#news-article`,
+                '@id': schemaId,
+                identifier: schemaIdSuffix,
                 headline: titleVariant,
                 description: descriptionVariant,
                 articleBody: contentVariant,
                 url: canonicalUrl,
                 mainEntityOfPage: canonicalUrl,
+                contentLocation: locationPlace,
+                spatialCoverage: locationPlace,
                 datePublished: new Date(editingItem.createdAt).toISOString(),
                 dateModified: new Date(editingItem.updatedAt).toISOString(),
                 author: {
@@ -520,7 +560,8 @@ export default function LocalSeoManager() {
             schema = {
                 '@context': 'https://schema.org',
                 '@type': 'MedicalBusiness',
-                '@id': `${canonicalUrl}#medical-business`,
+                '@id': schemaId,
+                identifier: schemaIdSuffix,
                 name: titleVariant,
                 description: descriptionVariant,
                 url: canonicalUrl,
@@ -532,8 +573,9 @@ export default function LocalSeoManager() {
                     addressLocality: locationName || SEO_CONFIG.clinic.address.addressLocality,
                     addressRegion: SEO_CONFIG.clinic.address.addressRegion,
                     postalCode: SEO_CONFIG.clinic.address.postalCode,
-                    addressCountry: editingItem.location?.country || 'PL',
+                    addressCountry: locationCountry,
                 },
+                areaServed: locationPlace,
             };
         }
 
@@ -543,6 +585,23 @@ export default function LocalSeoManager() {
         }));
         setSchemaInjected(true);
         window.setTimeout(() => setSchemaInjected(false), 1800);
+    };
+
+    const handleFormatSchemaMarkup = () => {
+        const rawValue = editForm.schemaMarkup;
+        if (rawValue == null) return;
+
+        try {
+            const parsed = typeof rawValue === 'string' ? JSON.parse(rawValue || '{}') : rawValue;
+
+            setEditForm((prev) => ({
+                ...prev,
+                schemaMarkup: JSON.stringify(parsed, null, 2),
+            }));
+            setSaveStatus({ type: 'success', message: 'Schema JSON formatted' });
+        } catch {
+            setSaveStatus({ type: 'error', message: 'Invalid Schema JSON: cannot format' });
+        }
     };
 
     const handleGenerateDashboardAiInsights = async () => {
@@ -659,6 +718,26 @@ export default function LocalSeoManager() {
                     return;
                 }
             }
+
+            const schemaQa = validateSchemaIdentityGeo(payload.schemaMarkup);
+            if (schemaQa.errors.length > 0) {
+                setSaveStatus({
+                    type: 'error',
+                    message: `Schema QA failed: ${schemaQa.errors[0]}`,
+                });
+                setSaving(false);
+                return;
+            }
+
+            if (Boolean(editForm.isPublished) && schemaQa.warnings.length > 0) {
+                setSaveStatus({
+                    type: 'error',
+                    message: `Publish blocked by Schema QA: ${schemaQa.warnings[0]}`,
+                });
+                setSaving(false);
+                return;
+            }
+
             if (typeof payload.hreflangOverrides === 'string' && payload.hreflangOverrides) {
                 try {
                     payload.hreflangOverrides = JSON.parse(payload.hreflangOverrides as string);
@@ -1685,6 +1764,13 @@ export default function LocalSeoManager() {
                                         Schema Markup (JSON-LD)
                                     </label>
                                     <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleFormatSchemaMarkup}
+                                            className="px-3 py-1.5 rounded-full border border-[#E8E3E1] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0E8EF]/40 transition-colors"
+                                        >
+                                            Format JSON
+                                        </button>
                                         <button
                                             type="button"
                                             onClick={handleInjectSchemaOrgJson}

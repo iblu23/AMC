@@ -9,21 +9,58 @@
 // ─── Polish Transliteration Map ─────────────────────────────────────────────────
 
 const POLISH_CHAR_MAP: Record<string, string> = {
-    ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n',
-    ó: 'o', ś: 's', ź: 'z', ż: 'z',
-    Ą: 'A', Ć: 'C', Ę: 'E', Ł: 'L', Ń: 'N',
-    Ó: 'O', Ś: 'S', Ź: 'Z', Ż: 'Z',
+    ą: 'a',
+    ć: 'c',
+    ę: 'e',
+    ł: 'l',
+    ń: 'n',
+    ó: 'o',
+    ś: 's',
+    ź: 'z',
+    ż: 'z',
+    Ą: 'A',
+    Ć: 'C',
+    Ę: 'E',
+    Ł: 'L',
+    Ń: 'N',
+    Ó: 'O',
+    Ś: 'S',
+    Ź: 'Z',
+    Ż: 'Z',
 };
 
 const EXTENDED_CHAR_MAP: Record<string, string> = {
     ...POLISH_CHAR_MAP,
-    à: 'a', á: 'a', â: 'a', ã: 'a', ä: 'a', å: 'a',
-    è: 'e', é: 'e', ê: 'e', ë: 'e',
-    ì: 'i', í: 'i', î: 'i', ï: 'i',
-    ò: 'o', ô: 'o', õ: 'o', ö: 'o',
-    ù: 'u', ú: 'u', û: 'u', ü: 'u',
-    ç: 'c', ñ: 'n', š: 's', ž: 'z', ľ: 'l',
-    ß: 'ss', æ: 'ae', œ: 'oe',
+    à: 'a',
+    á: 'a',
+    â: 'a',
+    ã: 'a',
+    ä: 'a',
+    å: 'a',
+    è: 'e',
+    é: 'e',
+    ê: 'e',
+    ë: 'e',
+    ì: 'i',
+    í: 'i',
+    î: 'i',
+    ï: 'i',
+    ò: 'o',
+    ô: 'o',
+    õ: 'o',
+    ö: 'o',
+    ù: 'u',
+    ú: 'u',
+    û: 'u',
+    ü: 'u',
+    ç: 'c',
+    ñ: 'n',
+    š: 's',
+    ž: 'z',
+    ľ: 'l',
+    ß: 'ss',
+    æ: 'ae',
+    œ: 'oe',
 };
 
 // ─── Slug Generation ────────────────────────────────────────────────────────────
@@ -95,54 +132,105 @@ export interface SeoAnalysis {
 function scoreTitleLength(title: string): SeoFieldScore {
     const len = title.trim().length;
     if (len === 0) return { score: 0, level: 'red', message: 'Brak tytułu SEO' };
-    if (len < SEO_LIMITS.title.min) return { score: 30, level: 'red', message: `Za krótki tytuł (${len}/${SEO_LIMITS.title.min} min)` };
-    if (len > SEO_LIMITS.title.max) return { score: 50, level: 'yellow', message: `Za długi tytuł (${len}/${SEO_LIMITS.title.max} max)` };
-    if (len >= SEO_LIMITS.title.optimal && len <= SEO_LIMITS.title.max) return { score: 100, level: 'green', message: `Optymalny tytuł (${len} znaków)` };
+    if (len < SEO_LIMITS.title.min)
+        return {
+            score: 30,
+            level: 'red',
+            message: `Za krótki tytuł (${len}/${SEO_LIMITS.title.min} min)`,
+        };
+    if (len > SEO_LIMITS.title.max)
+        return {
+            score: 50,
+            level: 'yellow',
+            message: `Za długi tytuł (${len}/${SEO_LIMITS.title.max} max)`,
+        };
+    if (len >= SEO_LIMITS.title.optimal && len <= SEO_LIMITS.title.max)
+        return { score: 100, level: 'green', message: `Optymalny tytuł (${len} znaków)` };
     return { score: 75, level: 'yellow', message: `Akceptowalna długość (${len} znaków)` };
 }
 
 function scoreDescriptionLength(desc: string): SeoFieldScore {
     const len = desc.trim().length;
     if (len === 0) return { score: 0, level: 'red', message: 'Brak meta opisu' };
-    if (len < SEO_LIMITS.description.min) return { score: 30, level: 'red', message: `Za krótki opis (${len}/${SEO_LIMITS.description.min} min)` };
-    if (len > SEO_LIMITS.description.max) return { score: 50, level: 'yellow', message: `Za długi opis (${len}/${SEO_LIMITS.description.max} max)` };
-    if (len >= SEO_LIMITS.description.optimal && len <= SEO_LIMITS.description.max) return { score: 100, level: 'green', message: `Optymalny opis (${len} znaków)` };
+    if (len < SEO_LIMITS.description.min)
+        return {
+            score: 30,
+            level: 'red',
+            message: `Za krótki opis (${len}/${SEO_LIMITS.description.min} min)`,
+        };
+    if (len > SEO_LIMITS.description.max)
+        return {
+            score: 50,
+            level: 'yellow',
+            message: `Za długi opis (${len}/${SEO_LIMITS.description.max} max)`,
+        };
+    if (len >= SEO_LIMITS.description.optimal && len <= SEO_LIMITS.description.max)
+        return { score: 100, level: 'green', message: `Optymalny opis (${len} znaków)` };
     return { score: 75, level: 'yellow', message: `Akceptowalna długość (${len} znaków)` };
 }
 
 function scoreSlug(slug: string): SeoFieldScore {
     if (!slug) return { score: 0, level: 'red', message: 'Brak slug URL' };
-    if (/[^a-z0-9-]/.test(slug)) return { score: 20, level: 'red', message: 'Slug zawiera niedozwolone znaki' };
-    if (slug.length > SEO_LIMITS.slug.max) return { score: 50, level: 'yellow', message: `Slug za długi (${slug.length}/${SEO_LIMITS.slug.max})` };
-    if (slug.includes('--')) return { score: 60, level: 'yellow', message: 'Slug zawiera podwójne myślniki' };
+    if (/[^a-z0-9-]/.test(slug))
+        return { score: 20, level: 'red', message: 'Slug zawiera niedozwolone znaki' };
+    if (slug.length > SEO_LIMITS.slug.max)
+        return {
+            score: 50,
+            level: 'yellow',
+            message: `Slug za długi (${slug.length}/${SEO_LIMITS.slug.max})`,
+        };
+    if (slug.includes('--'))
+        return { score: 60, level: 'yellow', message: 'Slug zawiera podwójne myślniki' };
     return { score: 100, level: 'green', message: 'Poprawny slug URL' };
 }
 
 function scoreKeywords(keywords: string): SeoFieldScore {
     if (!keywords.trim()) return { score: 0, level: 'red', message: 'Brak słów kluczowych' };
-    const kws = keywords.split(',').map((k) => k.trim()).filter(Boolean);
-    if (kws.length < SEO_LIMITS.keywords.min) return { score: 40, level: 'yellow', message: `Za mało słów kluczowych (${kws.length}/${SEO_LIMITS.keywords.min} min)` };
-    if (kws.length > SEO_LIMITS.keywords.max) return { score: 60, level: 'yellow', message: `Za dużo słów kluczowych (${kws.length}/${SEO_LIMITS.keywords.max} max)` };
+    const kws = keywords
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean);
+    if (kws.length < SEO_LIMITS.keywords.min)
+        return {
+            score: 40,
+            level: 'yellow',
+            message: `Za mało słów kluczowych (${kws.length}/${SEO_LIMITS.keywords.min} min)`,
+        };
+    if (kws.length > SEO_LIMITS.keywords.max)
+        return {
+            score: 60,
+            level: 'yellow',
+            message: `Za dużo słów kluczowych (${kws.length}/${SEO_LIMITS.keywords.max} max)`,
+        };
     return { score: 100, level: 'green', message: `${kws.length} słów kluczowych` };
 }
 
 function scoreImageAlt(imageAlt: string, hasImage: boolean): SeoFieldScore {
     if (!hasImage) return { score: 50, level: 'yellow', message: 'Brak obrazka' };
-    if (!imageAlt.trim()) return { score: 20, level: 'red', message: 'Brak tekstu alternatywnego obrazka' };
+    if (!imageAlt.trim())
+        return { score: 20, level: 'red', message: 'Brak tekstu alternatywnego obrazka' };
     if (imageAlt.length < 10) return { score: 50, level: 'yellow', message: 'Tekst alt za krótki' };
     if (imageAlt.length > 125) return { score: 70, level: 'yellow', message: 'Tekst alt za długi' };
     return { score: 100, level: 'green', message: 'Poprawny tekst alt' };
 }
 
 function scoreOgTags(ogTitle: string, ogDescription: string): SeoFieldScore {
-    if (!ogTitle && !ogDescription) return { score: 0, level: 'red', message: 'Brak tagów Open Graph' };
-    if (!ogTitle || !ogDescription) return { score: 50, level: 'yellow', message: 'Niekompletne tagi OG' };
+    if (!ogTitle && !ogDescription)
+        return { score: 0, level: 'red', message: 'Brak tagów Open Graph' };
+    if (!ogTitle || !ogDescription)
+        return { score: 50, level: 'yellow', message: 'Niekompletne tagi OG' };
     return { score: 100, level: 'green', message: 'Tagi OG kompletne' };
 }
 
 function scoreCanonical(canonical: string): SeoFieldScore {
-    if (!canonical.trim()) return { score: 30, level: 'yellow', message: 'Brak canonical URL (zostanie wygenerowany automatycznie)' };
-    if (!canonical.startsWith('/') && !canonical.startsWith('http')) return { score: 40, level: 'red', message: 'Nieprawidłowy format canonical URL' };
+    if (!canonical.trim())
+        return {
+            score: 30,
+            level: 'yellow',
+            message: 'Brak canonical URL (zostanie wygenerowany automatycznie)',
+        };
+    if (!canonical.startsWith('/') && !canonical.startsWith('http'))
+        return { score: 40, level: 'red', message: 'Nieprawidłowy format canonical URL' };
     return { score: 100, level: 'green', message: 'Canonical URL ustawiony' };
 }
 
@@ -159,7 +247,8 @@ function scoreReadability(text: string): SeoFieldScore {
     const sentences = text.split(/[.!?]+/).filter((s) => s.trim().length > 0);
     const words = text.split(/\s+/).filter((w) => w.length > 0);
 
-    if (words.length < 20) return { score: 40, level: 'yellow', message: 'Za mało tekstu do analizy czytelności' };
+    if (words.length < 20)
+        return { score: 40, level: 'yellow', message: 'Za mało tekstu do analizy czytelności' };
 
     const avgSentenceLength = words.length / Math.max(sentences.length, 1);
     const longWords = words.filter((w) => w.length > 12).length;
@@ -175,16 +264,21 @@ function scoreReadability(text: string): SeoFieldScore {
 
     readabilityScore = Math.max(0, readabilityScore);
 
-    const level: SeoLevel = readabilityScore >= 70 ? 'green' : readabilityScore >= 40 ? 'yellow' : 'red';
+    const level: SeoLevel =
+        readabilityScore >= 70 ? 'green' : readabilityScore >= 40 ? 'yellow' : 'red';
     return { score: readabilityScore, level, message: `Czytelność: ${readabilityScore}/100` };
 }
 
 // ─── Keyword Density ────────────────────────────────────────────────────────────
 
 function scoreKeywordDensity(text: string, keywords: string): SeoFieldScore {
-    if (!text.trim() || !keywords.trim()) return { score: 0, level: 'red', message: 'Brak treści lub słów kluczowych' };
+    if (!text.trim() || !keywords.trim())
+        return { score: 0, level: 'red', message: 'Brak treści lub słów kluczowych' };
 
-    const kws = keywords.split(',').map((k) => k.trim().toLowerCase()).filter(Boolean);
+    const kws = keywords
+        .split(',')
+        .map((k) => k.trim().toLowerCase())
+        .filter(Boolean);
     const textLower = text.toLowerCase();
     const words = textLower.split(/\s+/);
     const totalWords = words.length;
@@ -200,9 +294,20 @@ function scoreKeywordDensity(text: string, keywords: string): SeoFieldScore {
 
     const density = (foundCount / totalWords) * 100;
 
-    if (density === 0) return { score: 10, level: 'red', message: 'Słowa kluczowe nie występują w treści' };
-    if (density < 1) return { score: 50, level: 'yellow', message: `Niska gęstość słów kluczowych (${density.toFixed(1)}%)` };
-    if (density > 4) return { score: 50, level: 'yellow', message: `Za wysoka gęstość słów kluczowych (${density.toFixed(1)}%)` };
+    if (density === 0)
+        return { score: 10, level: 'red', message: 'Słowa kluczowe nie występują w treści' };
+    if (density < 1)
+        return {
+            score: 50,
+            level: 'yellow',
+            message: `Niska gęstość słów kluczowych (${density.toFixed(1)}%)`,
+        };
+    if (density > 4)
+        return {
+            score: 50,
+            level: 'yellow',
+            message: `Za wysoka gęstość słów kluczowych (${density.toFixed(1)}%)`,
+        };
     return { score: 100, level: 'green', message: `Optymalna gęstość (${density.toFixed(1)}%)` };
 }
 
@@ -234,7 +339,17 @@ export function analyzeSeo(input: SeoInputData): SeoAnalysis {
     const readability = scoreReadability(fullText);
     const keywordDensity = scoreKeywordDensity(fullText, input.seoKeywords);
 
-    const scores = [title, description, slug, keywords, imageAlt, ogTags, canonical, readability, keywordDensity];
+    const scores = [
+        title,
+        description,
+        slug,
+        keywords,
+        imageAlt,
+        ogTags,
+        canonical,
+        readability,
+        keywordDensity,
+    ];
     const avgScore = Math.round(scores.reduce((sum, s) => sum + s.score, 0) / scores.length);
     const overallLevel: SeoLevel = avgScore >= 70 ? 'green' : avgScore >= 40 ? 'yellow' : 'red';
 
@@ -283,6 +398,7 @@ export function buildProcedureJsonLd(
         '@context': 'https://schema.org',
         '@type': 'MedicalProcedure',
         '@id': url,
+        identifier: `medical-procedure-${procedure.slug}`,
         name: procedure.name,
         description: desc,
         url,
@@ -349,10 +465,16 @@ export function buildProcedureBreadcrumbJsonLd(
     ];
 
     if (procedure.category) {
-        items.push({ name: procedure.category, url: `${siteUrl}/zabiegi?category=${encodeURIComponent(procedure.category)}` });
+        items.push({
+            name: procedure.category,
+            url: `${siteUrl}/zabiegi?category=${encodeURIComponent(procedure.category)}`,
+        });
     }
     if (procedure.subcategory) {
-        items.push({ name: procedure.subcategory, url: `${siteUrl}/zabiegi?subcategory=${encodeURIComponent(procedure.subcategory)}` });
+        items.push({
+            name: procedure.subcategory,
+            url: `${siteUrl}/zabiegi?subcategory=${encodeURIComponent(procedure.subcategory)}`,
+        });
     }
     items.push({ name: procedure.name, url: `${siteUrl}/zabiegi/${procedure.slug}` });
 
@@ -393,7 +515,11 @@ export function autoGenerateSeoFields(data: {
             .trim()
             .substring(0, 160);
     } else {
-        seoDescription = `${data.name} — profesjonalny zabieg w Art Medical Center. Sprawdź szczegóły, cenę i umów konsultację.`.substring(0, 160);
+        seoDescription =
+            `${data.name} — profesjonalny zabieg w Art Medical Center. Sprawdź szczegóły, cenę i umów konsultację.`.substring(
+                0,
+                160
+            );
     }
 
     const keywordParts = [data.name];
