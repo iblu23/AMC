@@ -51,6 +51,14 @@ function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     return String(value);
 }
 
+function parseOptionalNullableFormValue(form: FormData, key: string): string | null | undefined {
+    if (!form.has(key)) return undefined;
+    const value = form.get(key);
+    if (value === null) return undefined;
+    const normalized = String(value).trim();
+    return normalized.length > 0 ? normalized : null;
+}
+
 function parseNumericId(value: string): number | null {
     const parsed = Number.parseInt(value, 10);
     return Number.isNaN(parsed) ? null : parsed;
@@ -185,6 +193,7 @@ async function parseUpdatePayload(request: NextRequest) {
             : undefined;
 
         return procedureUpdateSchema.parse({
+            slug: parseOptionalNullableFormValue(form, 'slug'),
             name: parseFormValue(form.get('name')),
             category: parseFormValue(form.get('category')),
             subcategory: parseFormValue(form.get('subcategory')),
@@ -202,15 +211,15 @@ async function parseUpdatePayload(request: NextRequest) {
             is_active: parseFormValue(form.get('is_active')),
             is_featured: parseFormValue(form.get('is_featured')),
             staff_ids,
-            seo_title: parseFormValue(form.get('seo_title')),
-            seo_description: parseFormValue(form.get('seo_description')),
-            seo_keywords: parseFormValue(form.get('seo_keywords')),
-            canonical_url: parseFormValue(form.get('canonical_url')),
-            og_title: parseFormValue(form.get('og_title')),
-            og_description: parseFormValue(form.get('og_description')),
-            og_image_url: parseFormValue(form.get('og_image_url')),
-            og_image_alt: parseFormValue(form.get('og_image_alt')),
-            image_alt: parseFormValue(form.get('image_alt')),
+            seo_title: parseOptionalNullableFormValue(form, 'seo_title'),
+            seo_description: parseOptionalNullableFormValue(form, 'seo_description'),
+            seo_keywords: parseOptionalNullableFormValue(form, 'seo_keywords'),
+            canonical_url: parseOptionalNullableFormValue(form, 'canonical_url'),
+            og_title: parseOptionalNullableFormValue(form, 'og_title'),
+            og_description: parseOptionalNullableFormValue(form, 'og_description'),
+            og_image_url: parseOptionalNullableFormValue(form, 'og_image_url'),
+            og_image_alt: parseOptionalNullableFormValue(form, 'og_image_alt'),
+            image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
         });
     }
@@ -270,6 +279,7 @@ async function parseCreatePayload(request: NextRequest) {
 
         return procedureCreateSchema.parse({
             name: parseFormValue(form.get('name')),
+            slug: parseOptionalNullableFormValue(form, 'slug'),
             category: parseFormValue(form.get('category')),
             subcategory: parseFormValue(form.get('subcategory')),
             description: parseFormValue(form.get('description')),
@@ -286,15 +296,15 @@ async function parseCreatePayload(request: NextRequest) {
             is_active: parseFormValue(form.get('is_active')),
             is_featured: parseFormValue(form.get('is_featured')),
             staff_ids,
-            seo_title: parseFormValue(form.get('seo_title')),
-            seo_description: parseFormValue(form.get('seo_description')),
-            seo_keywords: parseFormValue(form.get('seo_keywords')),
-            canonical_url: parseFormValue(form.get('canonical_url')),
-            og_title: parseFormValue(form.get('og_title')),
-            og_description: parseFormValue(form.get('og_description')),
-            og_image_url: parseFormValue(form.get('og_image_url')),
-            og_image_alt: parseFormValue(form.get('og_image_alt')),
-            image_alt: parseFormValue(form.get('image_alt')),
+            seo_title: parseOptionalNullableFormValue(form, 'seo_title'),
+            seo_description: parseOptionalNullableFormValue(form, 'seo_description'),
+            seo_keywords: parseOptionalNullableFormValue(form, 'seo_keywords'),
+            canonical_url: parseOptionalNullableFormValue(form, 'canonical_url'),
+            og_title: parseOptionalNullableFormValue(form, 'og_title'),
+            og_description: parseOptionalNullableFormValue(form, 'og_description'),
+            og_image_url: parseOptionalNullableFormValue(form, 'og_image_url'),
+            og_image_alt: parseOptionalNullableFormValue(form, 'og_image_alt'),
+            image_alt: parseOptionalNullableFormValue(form, 'image_alt'),
             seo_score: parseFormValue(form.get('seo_score')),
         });
     }
@@ -319,7 +329,21 @@ export async function updateProcedure(request: NextRequest, slugOrId: string) {
         const user = verifyTokenFromRequest(request);
         const payload = await parseUpdatePayload(request);
         const result = await updateProcedureInService(slugOrId, payload, user);
-        invalidateProceduresContent();
+        const previousSlug =
+            typeof (result as Record<string, unknown>)._previous_slug === 'string'
+                ? ((result as Record<string, unknown>)._previous_slug as string)
+                : undefined;
+        const currentSlug =
+            typeof (result as Record<string, unknown>)._current_slug === 'string'
+                ? ((result as Record<string, unknown>)._current_slug as string)
+                : typeof (result as Record<string, unknown>).slug === 'string'
+                  ? ((result as Record<string, unknown>).slug as string)
+                  : undefined;
+
+        invalidateProceduresContent(currentSlug);
+        if (previousSlug && previousSlug !== currentSlug) {
+            invalidateProceduresContent(previousSlug);
+        }
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         if (error instanceof NextResponse) return error;

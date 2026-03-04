@@ -306,6 +306,14 @@ export default function ProceduresManager() {
             data.append('is_active', formData.is_active ? 'true' : 'false');
             data.append('is_featured', formData.is_featured ? 'true' : 'false');
 
+            const resolvedSlug = (procedureSlug.trim() || generateSeoSlug(formData.name)).trim();
+            if (resolvedSlug) {
+                data.append('slug', resolvedSlug);
+                if (!procedureSlug.trim()) {
+                    setProcedureSlug(resolvedSlug);
+                }
+            }
+
             // SEO fields
             const seoAnalysis = analyzeSeo({
                 name: formData.name,
@@ -323,7 +331,10 @@ export default function ProceduresManager() {
             data.append('seo_title', seoData.seo_title);
             data.append('seo_description', seoData.seo_description);
             data.append('seo_keywords', seoData.seo_keywords);
-            data.append('canonical_url', seoData.canonical_url || `/zabiegi/${procedureSlug}`);
+            data.append(
+                'canonical_url',
+                seoData.canonical_url || (resolvedSlug ? `/zabiegi/${resolvedSlug}` : '')
+            );
             data.append('og_title', seoData.og_title);
             data.append('og_description', seoData.og_description);
             data.append('og_image_alt', seoData.og_image_alt);

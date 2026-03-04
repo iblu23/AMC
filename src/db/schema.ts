@@ -174,6 +174,58 @@ export const procedures = pgTable(
     })
 );
 
+// Procedure SEO Metadata Table
+export const procedureSeoMetadata = pgTable(
+    'procedure_seo_metadata',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        metaTitle: text('meta_title'),
+        metaDescription: text('meta_description'),
+        seoKeywords: text('seo_keywords'),
+        canonicalUrl: text('canonical_url'),
+        ogTitle: text('og_title'),
+        ogDescription: text('og_description'),
+        ogImageUrl: text('og_image_url'),
+        ogImageAlt: text('og_image_alt'),
+        imageAlt: text('image_alt'),
+        seoScore: integer('seo_score').default(0),
+        seoData: json('seo_data'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        uniqueProcedureIdx: uniqueIndex('procedure_seo_metadata_procedure_unique_idx').on(
+            table.procedureId
+        ),
+        canonicalIdx: index('procedure_seo_metadata_canonical_idx').on(table.canonicalUrl),
+    })
+);
+
+// Procedure Slug Redirects Table
+export const procedureSlugRedirects = pgTable(
+    'procedure_slug_redirects',
+    {
+        id: serial('id').primaryKey(),
+        procedureId: integer('procedure_id')
+            .references(() => procedures.id, { onDelete: 'cascade' })
+            .notNull(),
+        oldSlug: text('old_slug').notNull(),
+        newSlug: text('new_slug').notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        oldSlugUniqueIdx: uniqueIndex('procedure_slug_redirects_old_slug_unique_idx').on(
+            table.oldSlug
+        ),
+        procedureIdx: index('procedure_slug_redirects_procedure_idx').on(table.procedureId),
+        newSlugIdx: index('procedure_slug_redirects_new_slug_idx').on(table.newSlug),
+    })
+);
+
 // Procedure Categories Table
 export const procedureCategories = pgTable(
     'procedure_categories',
@@ -753,8 +805,24 @@ export const proceduresRelations = relations(procedures, ({ one, many }) => ({
     }),
     staffProcedures: many(staffProcedures),
     procedureSteps: many(procedureSteps),
+    seoMetadata: one(procedureSeoMetadata),
+    slugRedirects: many(procedureSlugRedirects),
     patientBookings: many(patientBookings),
     priceHistory: many(priceHistory),
+}));
+
+export const procedureSeoMetadataRelations = relations(procedureSeoMetadata, ({ one }) => ({
+    procedure: one(procedures, {
+        fields: [procedureSeoMetadata.procedureId],
+        references: [procedures.id],
+    }),
+}));
+
+export const procedureSlugRedirectsRelations = relations(procedureSlugRedirects, ({ one }) => ({
+    procedure: one(procedures, {
+        fields: [procedureSlugRedirects.procedureId],
+        references: [procedures.id],
+    }),
 }));
 
 export const procedureStepsRelations = relations(procedureSteps, ({ one }) => ({

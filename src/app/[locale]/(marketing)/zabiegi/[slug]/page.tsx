@@ -1,6 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { query } from '@/db/drizzle';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
@@ -20,17 +20,49 @@ interface ProcedureDetailRow {
     canonical_url: string | null;
 }
 
-async function getProcedureBySlug(slug: string): Promise<ProcedureDetailRow | null> {
+interface ProcedureLookupResult {
+    procedure: ProcedureDetailRow | null;
+    redirectSlug: string | null;
+}
+
+async function getProcedureBySlug(slug: string): Promise<ProcedureLookupResult> {
     const { rows } = await query<ProcedureDetailRow>(
-        `SELECT name, slug, category, description, detailed_description, image_url, image_alt,
-                seo_title, seo_description, seo_keywords, canonical_url
+        `SELECT p.name,
+                p.slug,
+                p.category,
+                p.description,
+                p.detailed_description,
+                p.image_url,
+                COALESCE(psm.image_alt, p.image_alt) as image_alt,
+                COALESCE(psm.meta_title, p.seo_title) as seo_title,
+                COALESCE(psm.meta_description, p.seo_description) as seo_description,
+                COALESCE(psm.seo_keywords, p.seo_keywords) as seo_keywords,
+                COALESCE(psm.canonical_url, p.canonical_url) as canonical_url
          FROM procedures
-         WHERE is_active = 1 AND slug = $1
+         p
+         LEFT JOIN procedure_seo_metadata psm ON psm.procedure_id = p.id
+         WHERE p.is_active = 1 AND p.slug = $1
          LIMIT 1`,
         [slug]
     );
 
-    return rows[0] ?? null;
+    if (rows[0]) {
+        return { procedure: rows[0], redirectSlug: null };
+    }
+
+    const redirectResult = await query<{ new_slug: string }>(
+        `SELECT psr.new_slug
+         FROM procedure_slug_redirects psr
+         INNER JOIN procedures p ON p.id = psr.procedure_id
+         WHERE psr.old_slug = $1 AND p.is_active = 1
+         LIMIT 1`,
+        [slug]
+    );
+
+    return {
+        procedure: null,
+        redirectSlug: redirectResult.rows[0]?.new_slug ?? null,
+    };
 }
 
 export async function generateMetadata({
@@ -39,7 +71,13 @@ export async function generateMetadata({
     params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
     const { locale, slug } = await params;
-    const procedure = await getProcedureBySlug(slug);
+    const lookup = await getProcedureBySlug(slug);
+
+    let procedure = lookup.procedure;
+    if (!procedure && lookup.redirectSlug) {
+        const redirectedLookup = await getProcedureBySlug(lookup.redirectSlug);
+        procedure = redirectedLookup.procedure;
+    }
 
     if (!procedure) {
         return generatePageMetadata({
@@ -74,10 +112,16 @@ export async function generateMetadata({
 export default async function ProcedureDetailPage({
     params,
 }: {
-    params: Promise<{ slug: string }>;
+    params: Promise<{ locale: string; slug: string }>;
 }) {
-    const { slug } = await params;
-    const procedure = await getProcedureBySlug(slug);
+    const { locale, slug } = await params;
+    const lookup = await getProcedureBySlug(slug);
+
+    if (lookup.redirectSlug) {
+        permanentRedirect(`/${locale}/zabiegi/${lookup.redirectSlug}`);
+    }
+
+    const procedure = lookup.procedure;
 
     if (!procedure) {
         notFound();

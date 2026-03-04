@@ -25,8 +25,7 @@ import {
     listStepsForProcedure,
     listStepTranslations,
     reorderProcedureStep,
-    recordPriceChange,
-    updateProcedure,
+    updateProcedureAtomic,
     updateProcedureStaffIds,
     updateProcedureStep,
     updateProcedureStepOrderAndContent,
@@ -37,6 +36,7 @@ import {
     listPriceList as repoListPriceList,
 } from '@/server/repositories/procedures.repository';
 import { JwtPayload } from '@/server/services/authService';
+import { generateSeoSlug } from '@/lib/procedureSeo';
 
 export class ProceduresDomainError extends Error {
     statusCode: number;
@@ -308,6 +308,21 @@ function toBool(input: unknown, fallback = false): boolean {
     return fallback;
 }
 
+function normalizeSlug(value?: string | null): string | null {
+    if (!value) return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    return trimmed
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '');
+}
+
+function buildProcedureCanonicalUrl(slug: string): string {
+    return `/zabiegi/${slug}`;
+}
+
 function applyTranslations<T extends Record<string, unknown>>(
     rows: T[],
     translations: Array<{ entity_id: number; field_name: string; value: string }>,
@@ -355,6 +370,7 @@ export async function listProceduresInService(lang?: string, activeOnly?: boolea
 export async function createProcedureInService(
     input: {
         name: string;
+        slug?: string | null;
         category?: string | null;
         subcategory?: string | null;
         description?: string | null;
@@ -386,8 +402,20 @@ export async function createProcedureInService(
 ) {
     const staffIdsJson = input.staff_ids ? JSON.stringify(input.staff_ids) : '[]';
 
+    const requestedSlug = normalizeSlug(input.slug);
+    const resolvedSlug = requestedSlug ?? generateSeoSlug(input.name);
+
+    if (!resolvedSlug) {
+        throw new ProceduresDomainError('Invalid slug generated for procedure', 400);
+    }
+
+    const canonicalUrl = input.canonical_url?.trim()
+        ? input.canonical_url
+        : buildProcedureCanonicalUrl(resolvedSlug);
+
     const procedureId = await createProcedure({
         name: input.name,
+        slug: resolvedSlug,
         category: input.category ?? null,
         subcategory: input.subcategory ?? null,
         description: input.description ?? null,
@@ -407,7 +435,7 @@ export async function createProcedureInService(
         seoTitle: input.seo_title ?? null,
         seoDescription: input.seo_description ?? null,
         seoKeywords: input.seo_keywords ?? null,
-        canonicalUrl: input.canonical_url ?? null,
+        canonicalUrl,
         ogTitle: input.og_title ?? null,
         ogDescription: input.og_description ?? null,
         ogImageUrl: input.og_image_url ?? null,
@@ -481,6 +509,7 @@ export async function updateProcedureInService(
     slugOrId: string,
     input: {
         name?: string;
+        slug?: string | null;
         category?: string | null;
         subcategory?: string | null;
         description?: string | null;
@@ -519,27 +548,36 @@ export async function updateProcedureInService(
     }
 
     const newPrice = input.price ?? existing.price;
-    if (input.price !== undefined && newPrice !== existing.price) {
-        try {
-            await recordPriceChange({
-                procedureId: existing.id,
-                oldPrice: existing.price,
-                newPrice,
-                changedBy: user?.id ?? null,
-            });
-        } catch {
-            // Price history is auxiliary audit data; updates should not fail if logging fails.
-        }
-    }
 
     const staffIdsJson =
         input.staff_ids !== undefined
             ? JSON.stringify(input.staff_ids)
             : (existing.staff_ids as string);
 
-    await updateProcedure({
+    const resolvedName = input.name ?? String(existing.name);
+    const requestedSlug =
+        input.slug !== undefined
+            ? normalizeSlug(input.slug)
+            : normalizeSlug((existing.slug as string | null | undefined) ?? null);
+    const slugSeed = requestedSlug ?? generateSeoSlug(resolvedName);
+
+    if (!slugSeed) {
+        throw new ProceduresDomainError('Invalid slug generated for procedure', 400);
+    }
+
+    const canonicalUrl =
+        input.canonical_url !== undefined
+            ? input.canonical_url?.trim()
+                ? input.canonical_url
+                : buildProcedureCanonicalUrl(slugSeed)
+            : ((existing.canonical_url as string | null | undefined) ??
+              buildProcedureCanonicalUrl(slugSeed));
+
+    const txResult = await updateProcedureAtomic({
         id: existing.id,
-        name: input.name ?? String(existing.name),
+        previousSlug: (existing.slug as string | null | undefined) ?? null,
+        slug: slugSeed,
+        name: resolvedName,
         category:
             input.category !== undefined ? input.category : (existing.category as string | null),
         subcategory:
@@ -595,10 +633,7 @@ export async function updateProcedureInService(
             input.seo_keywords !== undefined
                 ? input.seo_keywords
                 : (existing.seo_keywords as string | null),
-        canonicalUrl:
-            input.canonical_url !== undefined
-                ? input.canonical_url
-                : (existing.canonical_url as string | null),
+        canonicalUrl,
         ogTitle:
             input.og_title !== undefined ? input.og_title : (existing.og_title as string | null),
         ogDescription:
@@ -616,16 +651,30 @@ export async function updateProcedureInService(
         imageAlt:
             input.image_alt !== undefined ? input.image_alt : (existing.image_alt as string | null),
         seoScore: input.seo_score ?? (existing.seo_score as number) ?? 0,
+        seoData: (existing.seo_data as unknown) ?? null,
+        staffIds: input.staff_ids,
+        priceChange:
+            input.price !== undefined && newPrice !== existing.price
+                ? {
+                      oldPrice: existing.price,
+                      newPrice,
+                      changedBy: user?.id ?? null,
+                  }
+                : undefined,
     });
 
-    if (input.staff_ids !== undefined) {
-        await clearStaffAssignments(existing.id);
-        for (const sid of input.staff_ids) {
-            await assignStaffToProcedure(sid, existing.id);
-        }
+    const updated = (txResult.procedure ?? (await findProcedureById(existing.id))) as
+        | (Record<string, unknown> & { _previous_slug?: string; _current_slug?: string })
+        | null;
+
+    if (!updated) {
+        throw new ProceduresDomainError('Failed to update procedure', 500);
     }
 
-    return findProcedureById(existing.id);
+    updated._previous_slug = txResult.previousSlug ?? undefined;
+    updated._current_slug = txResult.currentSlug;
+
+    return updated;
 }
 
 export async function deleteProcedureInService(slugOrId: string) {

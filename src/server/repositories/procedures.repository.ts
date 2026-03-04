@@ -1,4 +1,5 @@
-import { query } from '@/db/drizzle';
+import type { PoolClient } from 'pg';
+import { pool, query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
 
 type TranslationRow = {
@@ -28,6 +29,258 @@ function generateSlug(name: string) {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
         .substring(0, 100);
+}
+
+export async function findProcedureBySlug(slug: string, client?: PoolClient) {
+    const runner = client ?? pool;
+    const { rows } = await runner.query('SELECT * FROM procedures WHERE slug = $1 LIMIT 1', [slug]);
+    return rows[0] ?? null;
+}
+
+export async function resolveProcedureRedirect(slug: string) {
+    const { rows } = await query<{ new_slug: string }>(
+        `SELECT new_slug
+         FROM procedure_slug_redirects
+         WHERE old_slug = $1
+         LIMIT 1`,
+        [slug]
+    );
+    return rows[0]?.new_slug ?? null;
+}
+
+export async function updateProcedureAtomic(input: {
+    id: number;
+    previousSlug: string | null;
+    slug: string;
+    name: string;
+    category: string | null;
+    subcategory: string | null;
+    description: string | null;
+    detailedDescription: string | null;
+    requirements: string | null;
+    preparations: string | null;
+    contraindications: string | null;
+    adverseEvents: string | null;
+    price: number;
+    priceText: string | null;
+    durationMinutes: number;
+    imageUrl: string | null;
+    isActive: boolean;
+    isFeatured: boolean;
+    staffIdsJson: string;
+    serviceId: number | null;
+    seoTitle: string | null;
+    seoDescription: string | null;
+    seoKeywords: string | null;
+    canonicalUrl: string | null;
+    ogTitle: string | null;
+    ogDescription: string | null;
+    ogImageUrl: string | null;
+    ogImageAlt: string | null;
+    imageAlt: string | null;
+    seoScore: number;
+    seoData?: unknown;
+    staffIds?: number[];
+    priceChange?: {
+        oldPrice: number;
+        newPrice: number;
+        changedBy: number | null;
+    };
+}) {
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+
+        const { rows: lockRows } = await client.query<{ slug: string | null }>(
+            'SELECT slug FROM procedures WHERE id = $1 FOR UPDATE',
+            [input.id]
+        );
+
+        if (!lockRows[0]) {
+            const notFoundError = new Error('Procedure not found');
+            (notFoundError as Error & { code?: string }).code = 'P404';
+            throw notFoundError;
+        }
+
+        const existingSlug = lockRows[0].slug;
+
+        const { rows: collisionRows } = await client.query<{ id: number }>(
+            'SELECT id FROM procedures WHERE slug = $1 AND id <> $2 LIMIT 1',
+            [input.slug, input.id]
+        );
+
+        if (collisionRows[0]) {
+            const conflictError = new Error('Procedure slug already exists');
+            (conflictError as Error & { code?: string }).code = '23505';
+            throw conflictError;
+        }
+
+        await client.query(
+            `UPDATE procedures SET
+                name = $1,
+                slug = $2,
+                category = $3,
+                subcategory = $4,
+                description = $5,
+                detailed_description = $6,
+                requirements = $7,
+                preparations = $8,
+                contraindications = $9,
+                adverse_events = $10,
+                price = $11,
+                price_text = $12,
+                duration_minutes = $13,
+                image_url = $14,
+                is_active = $15,
+                is_featured = $16,
+                staff_ids = $17,
+                service_id = $18,
+                seo_title = $19,
+                seo_description = $20,
+                seo_keywords = $21,
+                canonical_url = $22,
+                og_title = $23,
+                og_description = $24,
+                og_image_url = $25,
+                og_image_alt = $26,
+                image_alt = $27,
+                seo_score = $28,
+                seo_data = $29,
+                updated_at = CURRENT_TIMESTAMP
+             WHERE id = $30`,
+            [
+                input.name,
+                input.slug,
+                input.category,
+                input.subcategory,
+                input.description,
+                input.detailedDescription,
+                input.requirements,
+                input.preparations,
+                input.contraindications,
+                input.adverseEvents,
+                input.price,
+                input.priceText,
+                input.durationMinutes,
+                input.imageUrl,
+                input.isActive ? 1 : 0,
+                input.isFeatured ? 1 : 0,
+                input.staffIdsJson,
+                input.serviceId,
+                input.seoTitle,
+                input.seoDescription,
+                input.seoKeywords,
+                input.canonicalUrl,
+                input.ogTitle,
+                input.ogDescription,
+                input.ogImageUrl,
+                input.ogImageAlt,
+                input.imageAlt,
+                input.seoScore,
+                input.seoData ? JSON.stringify(input.seoData) : null,
+                input.id,
+            ]
+        );
+
+        await client.query(
+            `INSERT INTO procedure_seo_metadata (
+                procedure_id,
+                meta_title,
+                meta_description,
+                seo_keywords,
+                canonical_url,
+                og_title,
+                og_description,
+                og_image_url,
+                og_image_alt,
+                image_alt,
+                seo_score,
+                seo_data,
+                created_at,
+                updated_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+            ON CONFLICT (procedure_id) DO UPDATE SET
+                meta_title = EXCLUDED.meta_title,
+                meta_description = EXCLUDED.meta_description,
+                seo_keywords = EXCLUDED.seo_keywords,
+                canonical_url = EXCLUDED.canonical_url,
+                og_title = EXCLUDED.og_title,
+                og_description = EXCLUDED.og_description,
+                og_image_url = EXCLUDED.og_image_url,
+                og_image_alt = EXCLUDED.og_image_alt,
+                image_alt = EXCLUDED.image_alt,
+                seo_score = EXCLUDED.seo_score,
+                seo_data = EXCLUDED.seo_data,
+                updated_at = CURRENT_TIMESTAMP`,
+            [
+                input.id,
+                input.seoTitle,
+                input.seoDescription,
+                input.seoKeywords,
+                input.canonicalUrl,
+                input.ogTitle,
+                input.ogDescription,
+                input.ogImageUrl,
+                input.ogImageAlt,
+                input.imageAlt,
+                input.seoScore,
+                input.seoData ? JSON.stringify(input.seoData) : null,
+            ]
+        );
+
+        if (Array.isArray(input.staffIds)) {
+            await client.query('DELETE FROM staff_procedures WHERE procedure_id = $1', [input.id]);
+            for (const staffId of input.staffIds) {
+                await client.query(
+                    'INSERT INTO staff_procedures (staff_id, procedure_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
+                    [staffId, input.id]
+                );
+            }
+        }
+
+        if (input.priceChange && input.priceChange.oldPrice !== input.priceChange.newPrice) {
+            await client.query(
+                'INSERT INTO price_history (procedure_id, old_price, new_price, changed_by) VALUES ($1, $2, $3, $4)',
+                [
+                    input.id,
+                    input.priceChange.oldPrice,
+                    input.priceChange.newPrice,
+                    input.priceChange.changedBy,
+                ]
+            );
+        }
+
+        const oldSlug = (input.previousSlug ?? existingSlug ?? '').trim();
+        if (oldSlug && oldSlug !== input.slug) {
+            await client.query(
+                `INSERT INTO procedure_slug_redirects (procedure_id, old_slug, new_slug, created_at, updated_at)
+                 VALUES ($1, $2, $3, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                 ON CONFLICT (old_slug)
+                 DO UPDATE SET
+                    procedure_id = EXCLUDED.procedure_id,
+                    new_slug = EXCLUDED.new_slug,
+                    updated_at = CURRENT_TIMESTAMP`,
+                [input.id, oldSlug, input.slug]
+            );
+        }
+
+        await client.query('COMMIT');
+    } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+    } finally {
+        client.release();
+    }
+
+    const { rows } = await query('SELECT * FROM procedures WHERE id = $1 LIMIT 1', [input.id]);
+    const updated = rows[0] ?? null;
+
+    return {
+        previousSlug: input.previousSlug,
+        currentSlug: (updated?.slug as string | null) ?? input.slug,
+        procedure: updated,
+    };
 }
 
 async function ensureProcedureMedicalDetailColumns() {
@@ -62,6 +315,7 @@ function isMissingMedicalDetailColumnError(error: unknown): boolean {
 
 export async function createProcedure(input: {
     name: string;
+    slug?: string | null;
     category: string | null;
     subcategory: string | null;
     description: string | null;
@@ -90,7 +344,7 @@ export async function createProcedure(input: {
     seoScore?: number;
 }) {
     // Generate slug and handle potential collisions
-    const slug = generateSlug(input.name);
+    const slug = (input.slug ?? '').trim() || generateSlug(input.name);
     let slugSuffix = 0;
     let finalSlug = slug;
 
@@ -311,7 +565,8 @@ export async function findProcedureBySlugOrId(slugOrId: string, routeId: number)
             STRING_AGG(DISTINCT sp.staff_id::text, ',') as assigned_staff_ids
          FROM procedures p
          LEFT JOIN staff_procedures sp ON p.id = sp.procedure_id
-         WHERE p.slug = $1 OR p.id = $2
+         LEFT JOIN procedure_slug_redirects psr ON psr.old_slug = $1
+         WHERE p.slug = $1 OR p.id = $2 OR p.id = psr.procedure_id
          GROUP BY p.id`,
         [slugOrId, routeId]
     );

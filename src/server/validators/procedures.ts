@@ -5,6 +5,7 @@ export const proceduresLangSchema = z.enum(['pl', 'en', 'de']);
 const boolLike = z.union([z.boolean(), z.number(), z.string()]).optional();
 
 export const procedureUpdateSchema = z.object({
+    slug: z.string().trim().max(160).optional().nullable(),
     name: z.string().trim().min(1).optional(),
     category: z.string().trim().optional().nullable(),
     subcategory: z.string().trim().optional().nullable(),
@@ -36,6 +37,7 @@ export const procedureUpdateSchema = z.object({
 
 export const procedureCreateSchema = z.object({
     name: z.string().trim().min(1),
+    slug: z.string().trim().max(160).optional().nullable(),
     category: z.string().trim().optional().nullable(),
     subcategory: z.string().trim().optional().nullable(),
     description: z.string().trim().optional().nullable(),
