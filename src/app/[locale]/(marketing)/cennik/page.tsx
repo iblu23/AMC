@@ -4,6 +4,7 @@ import Pricing from '@/components/Pricing';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildLocalBusinessSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export async function generateMetadata({
     params,
@@ -34,7 +35,7 @@ export default function PriceListPage() {
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />
             <PageIntroBackground />
             <Pricing />

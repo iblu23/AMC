@@ -5,6 +5,7 @@ import PageIntroBackground from '@/components/PageIntroBackground';
 import { PROCEDURES } from '@/lib/seoConfig';
 import { buildMedicalProcedureSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export async function generateMetadata({
     params,
@@ -45,7 +46,7 @@ export default function ProceduresPage() {
                 <script
                     key={i}
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />
             ))}
             <PageIntroBackground />

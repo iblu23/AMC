@@ -1,4 +1,5 @@
 import { buildAdminSeoSchema } from '@/lib/adminSeoSchema';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 export default async function AdminLayout({
     children,
@@ -21,7 +22,7 @@ export default async function AdminLayout({
         <div className="min-h-screen bg-gray-100">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
             />
             {children}
         </div>

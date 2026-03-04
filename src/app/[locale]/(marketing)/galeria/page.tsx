@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { buildImageGallerySchema } from '@/lib/medicalSchema';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 const GallerySection = dynamic(() => import('@/components/Gallery3D'));
 
@@ -35,7 +36,7 @@ export default function GalleryPage() {
         <div className="pt-32 pb-24 bg-transparent min-h-screen relative overflow-hidden">
             <script
                 type="application/ld+json"
-                dangerouslySetInnerHTML={{ __html: JSON.stringify(gallerySchema) }}
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(gallerySchema) }}
             />
             <PageIntroBackground />
             <GallerySection />

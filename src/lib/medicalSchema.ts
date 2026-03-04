@@ -18,6 +18,7 @@ import {
     type DoctorProfile,
     type ProcedureDefinition,
 } from './seoConfig';
+import { buildJsonLdScriptTag } from './jsonLd';
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
@@ -1056,5 +1057,5 @@ export function combineSchemas(schemas: JsonLd[]): JsonLd {
 export function generateJsonLdScript(schema: JsonLd | JsonLd[]): string {
     const data = Array.isArray(schema) ? combineSchemas(schema) : schema;
 
-    return `<script type="application/ld+json">${JSON.stringify(data, null, 2)}</script>`;
+    return buildJsonLdScriptTag(data, true);
 }

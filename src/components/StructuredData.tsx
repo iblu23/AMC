@@ -10,6 +10,7 @@
  */
 
 import type { JsonLd } from '@/lib/medicalSchema';
+import { serializeJsonLd } from '@/lib/jsonLd';
 
 interface StructuredDataProps {
     /** Single JSON-LD object or array of objects */
@@ -27,7 +28,7 @@ export const StructuredData = ({ data, testId }: StructuredDataProps) => {
                 <script
                     key={`structured-data-${testId || index}`}
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />
             ))}
         </>

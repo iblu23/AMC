@@ -36,6 +36,9 @@ import {
 } from 'lucide-react';
 import SeoSentinel from './SeoSentinel';
 import { buildSeoSentinelReport, type SeoSentinelReport } from '../../lib/seoSentinel';
+import { buildProcedureJsonLd } from '../../lib/procedureSeo';
+import { buildStaffPersonSchema } from '../../lib/staffSeo';
+import { SEO_CONFIG } from '../../lib/seoConfig';
 
 type ViewMode = 'grid' | 'trash';
 type DevicePreview = 'desktop' | 'tablet' | 'mobile';
@@ -163,6 +166,7 @@ export default function LocalSeoManager() {
     const [translatingItemId, setTranslatingItemId] = useState<number | null>(null);
     const [seoSentinelReport, setSeoSentinelReport] = useState<SeoSentinelReport | null>(null);
     const [hreflangInjected, setHreflangInjected] = useState(false);
+    const [schemaInjected, setSchemaInjected] = useState(false);
 
     // Load data
     const loadItems = useCallback(async () => {
@@ -318,6 +322,7 @@ export default function LocalSeoManager() {
     const openEdit = (item: ContentLocationItem) => {
         setEditingItem(item);
         setHreflangInjected(false);
+        setSchemaInjected(false);
         setEditForm({
             titleVariant: item.titleVariant ?? '',
             descriptionVariant: item.descriptionVariant ?? '',
@@ -420,6 +425,124 @@ export default function LocalSeoManager() {
         }));
         setHreflangInjected(true);
         window.setTimeout(() => setHreflangInjected(false), 1800);
+    };
+
+    const handleInjectSchemaOrgJson = () => {
+        if (!editingItem) return;
+
+        const siteUrl = SEO_CONFIG.siteUrl.replace(/\/$/, '');
+        const entityType = editingItem.entityType.toLowerCase();
+        const entitySlug = editingItem.entity?.slug || '';
+        const entityName = editingItem.entity?.name || 'Art Medical Center';
+        const locationSlug = editingItem.location?.slug || '';
+        const locationName = editingItem.location?.name || '';
+
+        const toAbsoluteUrl = (value: string): string => {
+            if (!value) return siteUrl;
+            if (value.startsWith('http://') || value.startsWith('https://')) {
+                return value;
+            }
+            return `${siteUrl}${value.startsWith('/') ? value : `/${value}`}`;
+        };
+
+        const defaultPathByEntityType = (() => {
+            if (entityType === 'procedure') return `/zabiegi/${entitySlug}/${locationSlug}`;
+            if (entityType === 'staff') return `/zespol/${entitySlug}/${locationSlug}`;
+            if (entityType === 'news') return `/aktualnosci/${entitySlug}/${locationSlug}`;
+            if (entityType === 'patient_content') {
+                return `/dla-pacjentow/${entitySlug}/${locationSlug}`;
+            }
+            return `/${entitySlug}/${locationSlug}`;
+        })();
+
+        const canonicalCandidate = String(editForm.canonicalUrl ?? '').trim();
+        const canonicalUrl = toAbsoluteUrl(canonicalCandidate || defaultPathByEntityType);
+        const titleVariant = String(editForm.titleVariant ?? '').trim() || entityName;
+        const descriptionVariant = String(editForm.descriptionVariant ?? '').trim();
+        const contentVariant = String(editForm.contentVariant ?? '').trim();
+
+        let schema: Record<string, unknown>;
+
+        if (entityType === 'procedure') {
+            schema = buildProcedureJsonLd(
+                {
+                    name: titleVariant,
+                    slug: entitySlug || 'zabieg',
+                    description: contentVariant,
+                    seoDescription: descriptionVariant,
+                },
+                siteUrl,
+                SEO_CONFIG.clinic.name
+            );
+            schema.url = canonicalUrl;
+            schema['@id'] = `${canonicalUrl}#medical-procedure`;
+            if (locationName) {
+                schema.areaServed = { '@type': 'Place', name: locationName };
+            }
+        } else if (entityType === 'staff') {
+            schema = buildStaffPersonSchema(
+                {
+                    name: entityName,
+                    slug: entitySlug || 'specjalista',
+                    canonicalUrl,
+                    bio: contentVariant,
+                    seoDescription: descriptionVariant,
+                },
+                siteUrl,
+                SEO_CONFIG.clinic.name
+            );
+        } else if (entityType === 'news') {
+            schema = {
+                '@context': 'https://schema.org',
+                '@type': 'NewsArticle',
+                '@id': `${canonicalUrl}#news-article`,
+                headline: titleVariant,
+                description: descriptionVariant,
+                articleBody: contentVariant,
+                url: canonicalUrl,
+                mainEntityOfPage: canonicalUrl,
+                datePublished: new Date(editingItem.createdAt).toISOString(),
+                dateModified: new Date(editingItem.updatedAt).toISOString(),
+                author: {
+                    '@type': 'Organization',
+                    name: SEO_CONFIG.clinic.name,
+                },
+                publisher: {
+                    '@type': 'Organization',
+                    name: SEO_CONFIG.clinic.name,
+                    logo: {
+                        '@type': 'ImageObject',
+                        url: SEO_CONFIG.clinic.logo,
+                    },
+                },
+            };
+        } else {
+            schema = {
+                '@context': 'https://schema.org',
+                '@type': 'MedicalBusiness',
+                '@id': `${canonicalUrl}#medical-business`,
+                name: titleVariant,
+                description: descriptionVariant,
+                url: canonicalUrl,
+                telephone: SEO_CONFIG.clinic.phone,
+                priceRange: SEO_CONFIG.clinic.priceRange,
+                address: {
+                    '@type': 'PostalAddress',
+                    streetAddress: SEO_CONFIG.clinic.address.streetAddress,
+                    addressLocality: locationName || SEO_CONFIG.clinic.address.addressLocality,
+                    addressRegion: SEO_CONFIG.clinic.address.addressRegion,
+                    postalCode: SEO_CONFIG.clinic.address.postalCode,
+                    addressCountry: editingItem.location?.country || 'PL',
+                },
+            };
+        }
+
+        setEditForm((prev) => ({
+            ...prev,
+            schemaMarkup: JSON.stringify(schema, null, 2),
+        }));
+        setSchemaInjected(true);
+        window.setTimeout(() => setSchemaInjected(false), 1800);
     };
 
     const handleGenerateDashboardAiInsights = async () => {
@@ -1562,6 +1685,16 @@ export default function LocalSeoManager() {
                                         Schema Markup (JSON-LD)
                                     </label>
                                     <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleInjectSchemaOrgJson}
+                                            className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                        >
+                                            <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                                            {schemaInjected
+                                                ? 'Inject Schema.org JSON ✓'
+                                                : 'Inject Schema.org JSON'}
+                                        </button>
                                         <button
                                             type="button"
                                             onClick={handleInjectHreflangEverywhere}

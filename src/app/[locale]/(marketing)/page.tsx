@@ -10,6 +10,7 @@ import {
     buildOrganizationSchema,
     buildLocalBusinessSchema,
 } from '@/lib/medicalSchema';
+import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
 const AboutSection = dynamic(() => import('@/components/AboutSection'));
@@ -53,7 +54,7 @@ export default function HomePage() {
                 <script
                     key={i}
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />
             ))}
             <ScrollNarrativeSection

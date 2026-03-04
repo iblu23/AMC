@@ -364,6 +364,7 @@ export interface StaffPersonSchemaInput {
     email?: string;
     phone?: string;
     seoKeywords?: string;
+    sameAs?: string[] | string;
 }
 
 export function buildStaffJsonLd(
@@ -680,6 +681,32 @@ export function buildStaffPersonSchema(
     siteUrl: string,
     clinicName: string
 ): Record<string, unknown> {
+    const parseDelimitedList = (value?: string): string[] =>
+        (value || '')
+            .split(/[,;\n]+/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+
+    const normalizeUrl = (value: string): string => {
+        if (!value) return value;
+        if (value.startsWith('http://') || value.startsWith('https://')) {
+            return value;
+        }
+        return `${siteUrl}${value.startsWith('/') ? value : `/${value}`}`;
+    };
+
+    const normalizeStringArray = (value?: string[] | string): string[] => {
+        if (Array.isArray(value)) {
+            return value.map((item) => item.trim()).filter(Boolean);
+        }
+
+        if (typeof value === 'string') {
+            return parseDelimitedList(value);
+        }
+
+        return [];
+    };
+
     const canonical = staffMember.canonicalUrl?.trim() ?? '';
     const url = canonical
         ? canonical.startsWith('http')
@@ -687,13 +714,30 @@ export function buildStaffPersonSchema(
             : `${siteUrl}${canonical.startsWith('/') ? canonical : `/${canonical}`}`
         : `${siteUrl}/zespol/${staffMember.slug}`;
 
+    const knowsAbout = Array.from(
+        new Set([
+            ...parseDelimitedList(staffMember.specialization),
+            ...parseDelimitedList(staffMember.specialties),
+        ])
+    );
+
+    const sameAs = Array.from(new Set(normalizeStringArray(staffMember.sameAs))).map((item) =>
+        normalizeUrl(item)
+    );
+
+    const imageUrl = staffMember.imageUrl ? normalizeUrl(staffMember.imageUrl) : undefined;
+
+    const description = staffMember.seoDescription || staffMember.bio || '';
+
     const schema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'Person',
         '@id': `${url}#person`,
         name: staffMember.name,
         url,
-        description: staffMember.seoDescription || staffMember.bio || '',
+        mainEntityOfPage: url,
+        additionalType: 'https://schema.org/Physician',
+        description,
         worksFor: {
             '@type': 'MedicalClinic',
             '@id': `${siteUrl}/#medical-clinic`,
@@ -705,28 +749,14 @@ export function buildStaffPersonSchema(
         schema.jobTitle = staffMember.title;
     }
 
-    if (staffMember.specialization) {
-        schema.knowsAbout = [staffMember.specialization];
+    if (knowsAbout.length > 0) {
+        schema.knowsAbout = knowsAbout;
     }
 
-    if (staffMember.specialties) {
-        const specialties = staffMember.specialties
-            .split(',')
-            .map((item) => item.trim())
-            .filter(Boolean);
-
-        if (specialties.length > 0) {
-            const knowsAbout = Array.isArray(schema.knowsAbout)
-                ? [...schema.knowsAbout, ...specialties]
-                : specialties;
-            schema.knowsAbout = Array.from(new Set(knowsAbout));
-        }
-    }
-
-    if (staffMember.imageUrl) {
+    if (imageUrl) {
         schema.image = {
             '@type': 'ImageObject',
-            url: staffMember.imageUrl,
+            url: imageUrl,
             ...(staffMember.imageAlt ? { description: staffMember.imageAlt } : {}),
         };
     }
@@ -737,6 +767,20 @@ export function buildStaffPersonSchema(
 
     if (staffMember.phone) {
         schema.telephone = staffMember.phone;
+    }
+
+    if (staffMember.email || staffMember.phone) {
+        schema.contactPoint = {
+            '@type': 'ContactPoint',
+            contactType: 'Rejestracja',
+            ...(staffMember.phone ? { telephone: staffMember.phone } : {}),
+            ...(staffMember.email ? { email: staffMember.email } : {}),
+            areaServed: 'PL',
+        };
+    }
+
+    if (sameAs.length > 0) {
+        schema.sameAs = sameAs;
     }
 
     if (staffMember.seoKeywords) {

@@ -13,6 +13,7 @@ import {
 import { buildStaffJsonLd, extractStaffSchemaMarkup } from '@/lib/staffSeo';
 import { monitorLocationCannibalization, validateSchemaCompleteness } from '@/lib/seoQuality';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import { serializeJsonLd } from '@/lib/jsonLd';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { getStaffLocationIntersection } from '@/server/services/locationIntersectionService';
 
@@ -213,13 +214,13 @@ export default async function StaffLocationPage({
             {injectedSchemaMarkup ? (
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(injectedSchemaMarkup) }}
                 />
             ) : null}
             {injectedStaffSchemaMarkup ? (
                 <script
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedStaffSchemaMarkup) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(injectedStaffSchemaMarkup) }}
                 />
             ) : null}
             <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">

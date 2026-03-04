@@ -5,6 +5,7 @@ import { buildMedicalClinicSchema } from '@/lib/medicalSchema';
 import { buildStaffJsonLd, generateSeoSlug } from '@/lib/staffSeo';
 import { listStaffInService } from '@/server/services/staffService';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { serializeJsonLd } from '@/lib/jsonLd';
 import StaffPageClient from './_client';
 
 export const revalidate = 300;
@@ -108,7 +109,7 @@ export default async function StaffPage() {
                 <script
                     key={i}
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+                    dangerouslySetInnerHTML={{ __html: serializeJsonLd(schema) }}
                 />
             ))}
             <StaffPageClient />
