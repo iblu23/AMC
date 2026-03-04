@@ -4,6 +4,8 @@ import {
     type ContentLocationItem,
     type ContentLocationRevision,
     type ContentLocationUpdatePayload,
+    type LocalSeoAiAssistPayload,
+    type LocalSeoAiInsights,
     type LocalSeoGenerationReport,
     type SeoQaData,
 } from '../../services/adminApi';
@@ -105,6 +107,10 @@ export default function LocalSeoManager() {
     const [editingItem, setEditingItem] = useState<ContentLocationItem | null>(null);
     const [editForm, setEditForm] = useState<Partial<ContentLocationUpdatePayload>>({});
     const [saving, setSaving] = useState(false);
+    const [aiDraftGenerating, setAiDraftGenerating] = useState(false);
+    const [aiInsightsGenerating, setAiInsightsGenerating] = useState(false);
+    const [aiInsights, setAiInsights] = useState<LocalSeoAiInsights | null>(null);
+    const [aiInsightsGeneratedAt, setAiInsightsGeneratedAt] = useState<string | null>(null);
 
     // Revision history
     const [revisionsItemId, setRevisionsItemId] = useState<number | null>(null);
@@ -283,6 +289,8 @@ export default function LocalSeoManager() {
     // Edit
     const openEdit = (item: ContentLocationItem) => {
         setEditingItem(item);
+        setAiInsights(null);
+        setAiInsightsGeneratedAt(null);
         setEditForm({
             titleVariant: item.titleVariant ?? '',
             descriptionVariant: item.descriptionVariant ?? '',
@@ -294,6 +302,98 @@ export default function LocalSeoManager() {
             hreflangOverrides: item.hreflangOverrides ?? '',
             changeSummary: '',
         });
+    };
+
+    const buildAiPayload = useCallback((): LocalSeoAiAssistPayload | null => {
+        if (!editingItem) return null;
+
+        const normalizeJsonField = (value: unknown): unknown => {
+            if (typeof value !== 'string') return value ?? null;
+            const trimmed = value.trim();
+            if (!trimmed) return null;
+            try {
+                return JSON.parse(trimmed);
+            } catch {
+                return trimmed;
+            }
+        };
+
+        return {
+            lang: 'pl',
+            context: {
+                entityType: editingItem.entityType,
+                entityName: editingItem.entity?.name,
+                entitySlug: editingItem.entity?.slug,
+                locationName: editingItem.location?.name,
+                locationSlug: editingItem.location?.slug,
+                country: editingItem.location?.country,
+            },
+            data: {
+                titleVariant: (editForm.titleVariant as string) ?? '',
+                descriptionVariant: (editForm.descriptionVariant as string) ?? '',
+                contentVariant: (editForm.contentVariant as string) ?? '',
+                canonicalUrl: (editForm.canonicalUrl as string) ?? '',
+                isCanonical: Boolean(editForm.isCanonical),
+                isPublished: Boolean(editForm.isPublished),
+                schemaMarkup: normalizeJsonField(editForm.schemaMarkup),
+                hreflangOverrides: normalizeJsonField(editForm.hreflangOverrides),
+            },
+        };
+    }, [editingItem, editForm]);
+
+    const handleGenerateWithAi = async () => {
+        const payload = buildAiPayload();
+        if (!payload) return;
+
+        try {
+            setAiDraftGenerating(true);
+            const response = await adminApi.generateLocalSeoWithAi(payload);
+            if (response.data?.generated) {
+                setEditForm((prev) => ({
+                    ...prev,
+                    titleVariant: response.data?.generated.titleVariant ?? prev.titleVariant,
+                    descriptionVariant:
+                        response.data?.generated.descriptionVariant ?? prev.descriptionVariant,
+                    contentVariant: response.data?.generated.contentVariant ?? prev.contentVariant,
+                    changeSummary:
+                        (prev.changeSummary as string) || 'AI-generated Local SEO content update',
+                }));
+                setSaveStatus({ type: 'success', message: 'AI content generated for this page' });
+            }
+        } catch (error) {
+            setSaveStatus({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'AI generation failed',
+            });
+        } finally {
+            setAiDraftGenerating(false);
+        }
+    };
+
+    const handleGenerateAiInsights = async () => {
+        const payload = buildAiPayload();
+        if (!payload) return;
+
+        try {
+            setAiInsightsGenerating(true);
+            const response = await adminApi.generateLocalSeoInsights(payload);
+            if (response.data?.insights) {
+                setAiInsights(response.data.insights);
+                setAiInsightsGeneratedAt(
+                    response.data.generatedAt
+                        ? new Date(response.data.generatedAt).toLocaleString('pl-PL')
+                        : null
+                );
+                setSaveStatus({ type: 'success', message: 'AI insights generated successfully' });
+            }
+        } catch (error) {
+            setSaveStatus({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'AI insights generation failed',
+            });
+        } finally {
+            setAiInsightsGenerating(false);
+        }
     };
 
     const handleSave = async () => {
@@ -1146,6 +1246,60 @@ export default function LocalSeoManager() {
 
                         {/* Modal Body */}
                         <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs text-[#8FA0B4]">
+                                    Use AI to improve Local SEO fields and review page-level
+                                    insights.
+                                </p>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleGenerateWithAi()}
+                                        disabled={aiDraftGenerating || aiInsightsGenerating}
+                                        className="px-3.5 py-2 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-sm text-[#2D202C] inline-flex items-center gap-2 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                    >
+                                        <Sparkles
+                                            className={`w-4 h-4 text-[#CEA277] ${aiDraftGenerating ? 'animate-pulse' : ''}`}
+                                        />
+                                        {aiDraftGenerating ? 'Generating…' : 'Generate with AI'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleGenerateAiInsights()}
+                                        disabled={aiDraftGenerating || aiInsightsGenerating}
+                                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
+                                    >
+                                        <Sparkles
+                                            className={`w-4 h-4 ${aiInsightsGenerating ? 'animate-pulse text-[#CEA277]' : ''}`}
+                                        />
+                                        {aiInsightsGenerating ? 'Generating…' : 'AI Insights'}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {aiInsights ? (
+                                <div className="rounded-xl border border-[#CEA277]/20 bg-gradient-to-br from-[#CEA277]/[0.03] via-white to-white p-4">
+                                    <div className="flex items-center justify-between gap-2 mb-2">
+                                        <h4 className="text-sm font-semibold text-[#2D202C]">
+                                            AI Insights
+                                        </h4>
+                                        {aiInsightsGeneratedAt ? (
+                                            <span className="text-xs text-[#8FA0B4]">
+                                                {aiInsightsGeneratedAt}
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                    <p className="text-sm text-[#2D202C]">{aiInsights.summary}</p>
+                                    {aiInsights.highlights.length > 0 ? (
+                                        <ul className="mt-2 list-disc list-inside text-sm text-[#5A6A7E] space-y-1">
+                                            {aiInsights.highlights.map((item) => (
+                                                <li key={item}>{item}</li>
+                                            ))}
+                                        </ul>
+                                    ) : null}
+                                </div>
+                            ) : null}
+
                             {/* Metadata Group */}
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                                 <div>

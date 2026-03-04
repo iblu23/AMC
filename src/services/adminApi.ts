@@ -669,6 +669,39 @@ export interface ContentLocationUpdatePayload {
     changeSummary?: string;
 }
 
+export interface LocalSeoAiAssistPayload {
+    context?: {
+        entityType?: string;
+        entityName?: string;
+        entitySlug?: string;
+        locationName?: string;
+        locationSlug?: string;
+        country?: string;
+    };
+    data: {
+        titleVariant?: string;
+        descriptionVariant?: string;
+        contentVariant?: string;
+        canonicalUrl?: string;
+        isCanonical?: boolean;
+        isPublished?: boolean;
+        schemaMarkup?: unknown;
+        hreflangOverrides?: unknown;
+    };
+    lang?: 'pl' | 'en' | 'de';
+}
+
+export interface LocalSeoAiGeneratedFields {
+    titleVariant: string;
+    descriptionVariant: string;
+    contentVariant: string;
+}
+
+export interface LocalSeoAiInsights {
+    summary: string;
+    highlights: string[];
+}
+
 export interface ContentLocationRevision {
     id: number;
     contentLocationId: number;
@@ -2201,6 +2234,32 @@ class AdminApiService {
         }>('/ai/analytics-report', {
             method: 'POST',
             body: JSON.stringify(payload),
+        });
+    }
+
+    async generateLocalSeoWithAi(payload: LocalSeoAiAssistPayload) {
+        return this.request<{
+            generated: LocalSeoAiGeneratedFields;
+            generatedAt: string;
+        }>('/ai/local-seo-assist', {
+            method: 'POST',
+            body: JSON.stringify({
+                mode: 'generate',
+                ...payload,
+            }),
+        });
+    }
+
+    async generateLocalSeoInsights(payload: LocalSeoAiAssistPayload) {
+        return this.request<{
+            insights: LocalSeoAiInsights;
+            generatedAt: string;
+        }>('/ai/local-seo-assist', {
+            method: 'POST',
+            body: JSON.stringify({
+                mode: 'insights',
+                ...payload,
+            }),
         });
     }
 

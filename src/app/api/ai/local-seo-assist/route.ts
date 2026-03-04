@@ -1,0 +1,249 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { requireSettingsAdmin } from '../auth';
+import { callHuggingFaceWithRetries, getHuggingFaceApiKey, HuggingFaceError } from '../huggingface';
+import { log } from '@/lib/logger';
+import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+type LocalSeoAssistMode = 'generate' | 'insights';
+
+type LocalSeoAssistRequest = {
+    mode?: LocalSeoAssistMode;
+    lang?: 'pl' | 'en' | 'de';
+    context?: {
+        entityType?: string;
+        entityName?: string;
+        entitySlug?: string;
+        locationName?: string;
+        locationSlug?: string;
+        country?: string;
+    };
+    data?: {
+        titleVariant?: string;
+        descriptionVariant?: string;
+        contentVariant?: string;
+        canonicalUrl?: string;
+        isCanonical?: boolean;
+        isPublished?: boolean;
+        schemaMarkup?: unknown;
+        hreflangOverrides?: unknown;
+    };
+};
+
+type LocalSeoGenerateResult = {
+    titleVariant: string;
+    descriptionVariant: string;
+    contentVariant: string;
+};
+
+type LocalSeoInsightsResult = {
+    summary: string;
+    highlights: string[];
+};
+
+function sanitizeGenerateResult(payload: Record<string, unknown>): LocalSeoGenerateResult {
+    return {
+        titleVariant: typeof payload.titleVariant === 'string' ? payload.titleVariant.trim() : '',
+        descriptionVariant:
+            typeof payload.descriptionVariant === 'string' ? payload.descriptionVariant.trim() : '',
+        contentVariant:
+            typeof payload.contentVariant === 'string' ? payload.contentVariant.trim() : '',
+    };
+}
+
+function sanitizeInsightsResult(payload: Record<string, unknown>): LocalSeoInsightsResult {
+    const highlights = Array.isArray(payload.highlights)
+        ? payload.highlights
+              .map((item) => String(item).trim())
+              .filter(Boolean)
+              .slice(0, 8)
+        : [];
+
+    return {
+        summary: typeof payload.summary === 'string' ? payload.summary.trim() : '',
+        highlights,
+    };
+}
+
+function buildContextBlock(requestBody: LocalSeoAssistRequest): string {
+    const context = requestBody.context ?? {};
+    const data = requestBody.data ?? {};
+
+    return JSON.stringify(
+        {
+            context: {
+                entityType: context.entityType ?? null,
+                entityName: context.entityName ?? null,
+                entitySlug: context.entitySlug ?? null,
+                locationName: context.locationName ?? null,
+                locationSlug: context.locationSlug ?? null,
+                country: context.country ?? null,
+            },
+            localSeoData: {
+                titleVariant: data.titleVariant ?? '',
+                descriptionVariant: data.descriptionVariant ?? '',
+                contentVariant: data.contentVariant ?? '',
+                canonicalUrl: data.canonicalUrl ?? '',
+                isCanonical: data.isCanonical ?? false,
+                isPublished: data.isPublished ?? false,
+                schemaMarkup: data.schemaMarkup ?? null,
+                hreflangOverrides: data.hreflangOverrides ?? null,
+            },
+        },
+        null,
+        2
+    );
+}
+
+function generatePrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
+    const contextBlock = buildContextBlock(requestBody);
+
+    return `You are a senior medical SEO copywriter for a premium aesthetics clinic.
+
+Language: ${langName}
+
+Task: improve Local SEO fields for one location page.
+
+Return ONLY valid JSON in this exact shape:
+{
+  "titleVariant": string,
+  "descriptionVariant": string,
+  "contentVariant": string
+}
+
+Rules:
+1. Keep titleVariant concise (max ~65 characters if possible).
+2. Keep descriptionVariant concise (max ~160 characters if possible).
+3. Keep contentVariant practical, medically responsible, and conversion-focused.
+4. Preserve factual constraints from source data and avoid medical guarantees.
+5. Do not include markdown wrappers or explanations outside JSON.
+
+Input JSON:
+${contextBlock}`;
+}
+
+function insightsPrompt(requestBody: LocalSeoAssistRequest, langName: string): string {
+    const contextBlock = buildContextBlock(requestBody);
+
+    return `You are a senior Local SEO analyst for a premium medical platform.
+
+Language: ${langName}
+
+Task: create a concise AI summary from all provided Local SEO page data.
+
+Return ONLY valid JSON in this exact shape:
+{
+  "summary": string,
+  "highlights": string[]
+}
+
+Rules:
+1. summary should be 2-4 sentences.
+2. highlights should contain 3-6 short bullet-style strings.
+3. Mention strengths, gaps, and next optimization opportunities.
+4. Use only evidence from input and do not invent missing facts.
+5. Do not include markdown wrappers or explanations outside JSON.
+
+Input JSON:
+${contextBlock}`;
+}
+
+export async function POST(request: NextRequest) {
+    const auth = await requireSettingsAdmin(request);
+    if (!auth.allowed) return auth.response;
+
+    try {
+        const body = (await request.json()) as LocalSeoAssistRequest;
+        const mode = body.mode;
+        const lang = body.lang ?? 'pl';
+
+        if (mode !== 'generate' && mode !== 'insights') {
+            return NextResponse.json(
+                { success: false, error: 'mode must be either generate or insights' },
+                { status: 400 }
+            );
+        }
+
+        if (!body.data || typeof body.data !== 'object') {
+            return NextResponse.json(
+                { success: false, error: 'data object is required' },
+                { status: 400 }
+            );
+        }
+
+        const serialized = JSON.stringify({ context: body.context ?? {}, data: body.data ?? {} });
+        if (serialized.length > 120000) {
+            return NextResponse.json(
+                { success: false, error: 'Local SEO payload too large' },
+                { status: 413 }
+            );
+        }
+
+        const apiKey = await getHuggingFaceApiKey();
+        if (!apiKey) {
+            return NextResponse.json(
+                { success: false, error: 'Hugging Face API key not configured.' },
+                { status: 503 }
+            );
+        }
+
+        const langName = { pl: 'Polish', en: 'English', de: 'German' }[lang] || 'Polish';
+        const prompt =
+            mode === 'generate' ? generatePrompt(body, langName) : insightsPrompt(body, langName);
+
+        const raw = (await callHuggingFaceWithRetries(apiKey, prompt, {
+            maxOutputTokens: mode === 'generate' ? 2200 : 1200,
+            temperature: 0.2,
+        })) as Record<string, unknown>;
+
+        if (mode === 'generate') {
+            const generated = sanitizeGenerateResult(raw);
+            return NextResponse.json({
+                success: true,
+                data: {
+                    generated,
+                    generatedAt: new Date().toISOString(),
+                },
+            });
+        }
+
+        const insights = sanitizeInsightsResult(raw);
+        return NextResponse.json({
+            success: true,
+            data: {
+                insights,
+                generatedAt: new Date().toISOString(),
+            },
+        });
+    } catch (error) {
+        const message =
+            error instanceof Error ? error.message : 'Failed to generate local SEO AI response';
+
+        log.error('AI local SEO assist error', {
+            route: '/api/ai/local-seo-assist',
+            error: message,
+        });
+
+        let status = 502;
+        if (error instanceof HuggingFaceError) {
+            switch (error.code) {
+                case 'rate_limit':
+                    status = 429;
+                    break;
+                case 'timeout':
+                    status = 504;
+                    break;
+                default:
+                    status = 502;
+            }
+        }
+
+        return NextResponse.json({ success: false, error: message }, { status });
+    }
+}
+
+export const GET = methodNotAllowed('GET');
+export const PUT = methodNotAllowed('PUT');
+export const DELETE = methodNotAllowed('DELETE');
