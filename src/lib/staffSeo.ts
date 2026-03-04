@@ -342,6 +342,22 @@ export interface StaffJsonLdInput {
     seoKeywords?: string;
 }
 
+export interface StaffPersonSchemaInput {
+    name: string;
+    slug: string;
+    canonicalUrl?: string;
+    title?: string;
+    specialization?: string;
+    specialties?: string;
+    bio?: string;
+    seoDescription?: string;
+    imageUrl?: string;
+    imageAlt?: string;
+    email?: string;
+    phone?: string;
+    seoKeywords?: string;
+}
+
 export function buildStaffJsonLd(
     staffMember: StaffJsonLdInput,
     siteUrl: string,
@@ -409,6 +425,90 @@ export function buildStaffJsonLd(
     }
 
     return schema;
+}
+
+export function buildStaffPersonSchema(
+    staffMember: StaffPersonSchemaInput,
+    siteUrl: string,
+    clinicName: string
+): Record<string, unknown> {
+    const canonical = staffMember.canonicalUrl?.trim() ?? '';
+    const url = canonical
+        ? canonical.startsWith('http')
+            ? canonical
+            : `${siteUrl}${canonical.startsWith('/') ? canonical : `/${canonical}`}`
+        : `${siteUrl}/zespol/${staffMember.slug}`;
+
+    const schema: Record<string, unknown> = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        '@id': `${url}#person`,
+        name: staffMember.name,
+        url,
+        description: staffMember.seoDescription || staffMember.bio || '',
+        worksFor: {
+            '@type': 'MedicalClinic',
+            '@id': `${siteUrl}/#medical-clinic`,
+            name: clinicName,
+        },
+    };
+
+    if (staffMember.title) {
+        schema.jobTitle = staffMember.title;
+    }
+
+    if (staffMember.specialization) {
+        schema.knowsAbout = [staffMember.specialization];
+    }
+
+    if (staffMember.specialties) {
+        const specialties = staffMember.specialties
+            .split(',')
+            .map((item) => item.trim())
+            .filter(Boolean);
+
+        if (specialties.length > 0) {
+            const knowsAbout = Array.isArray(schema.knowsAbout)
+                ? [...schema.knowsAbout, ...specialties]
+                : specialties;
+            schema.knowsAbout = Array.from(new Set(knowsAbout));
+        }
+    }
+
+    if (staffMember.imageUrl) {
+        schema.image = {
+            '@type': 'ImageObject',
+            url: staffMember.imageUrl,
+            ...(staffMember.imageAlt ? { description: staffMember.imageAlt } : {}),
+        };
+    }
+
+    if (staffMember.email) {
+        schema.email = staffMember.email;
+    }
+
+    if (staffMember.phone) {
+        schema.telephone = staffMember.phone;
+    }
+
+    if (staffMember.seoKeywords) {
+        schema.keywords = staffMember.seoKeywords;
+    }
+
+    return schema;
+}
+
+export function extractStaffSchemaMarkup(seoData: unknown): unknown {
+    if (!seoData || typeof seoData !== 'object' || Array.isArray(seoData)) {
+        return null;
+    }
+
+    const candidate = seoData as {
+        schemaMarkup?: unknown;
+        schema_markup?: unknown;
+    };
+
+    return candidate.schemaMarkup ?? candidate.schema_markup ?? null;
 }
 
 // ─── Breadcrumb JSON-LD for Staff Hierarchy ─────────────────────────────────────

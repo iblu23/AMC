@@ -52,6 +52,26 @@ function handleStaffError(error: unknown, fallbackMessage: string): NextResponse
     );
 }
 
+function parseSeoDataFromForm(form: FormData): unknown {
+    const raw = form.get('seo_data');
+    if (raw === null) return undefined;
+
+    const normalized = String(raw).trim();
+    if (!normalized) return null;
+
+    try {
+        return JSON.parse(normalized);
+    } catch {
+        throw new ZodError([
+            {
+                code: 'custom',
+                path: ['seo_data'],
+                message: 'Invalid seo_data JSON',
+            },
+        ]);
+    }
+}
+
 export async function listStaff(request: Request) {
     try {
         const url = new URL(request.url);
@@ -77,6 +97,7 @@ export async function createStaff(request: Request) {
 
         if (contentType.includes('multipart/form-data')) {
             const form = await request.formData();
+            const parsedSeoData = parseSeoDataFromForm(form);
 
             const payload = staffPayloadSchema.parse({
                 name: String(form.get('name') ?? ''),
@@ -106,6 +127,7 @@ export async function createStaff(request: Request) {
                 og_image_alt: String(form.get('og_image_alt') ?? '') || null,
                 image_alt: String(form.get('image_alt') ?? '') || null,
                 seo_score: String(form.get('seo_score') ?? '') || null,
+                seo_data: parsedSeoData,
             });
 
             const result = await createStaffInService(payload);
@@ -140,6 +162,7 @@ export async function updateStaff(request: Request, staffId: number) {
 
         if (contentType.includes('multipart/form-data')) {
             const form = await request.formData();
+            const parsedSeoData = parseSeoDataFromForm(form);
             const optionalValue = (key: string) => {
                 const value = form.get(key);
                 if (value === null) return undefined;
@@ -177,6 +200,7 @@ export async function updateStaff(request: Request, staffId: number) {
                 og_image_alt: optionalValue('og_image_alt'),
                 image_alt: optionalValue('image_alt'),
                 seo_score: optionalValue('seo_score'),
+                seo_data: parsedSeoData,
             });
 
             const result = await updateStaffInService(staffId, payload);

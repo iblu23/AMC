@@ -52,6 +52,9 @@ export interface StaffSeoData {
     has_image_alt?: boolean;
     has_canonical?: boolean;
     has_og_tags?: boolean;
+    schemaMarkup?: Record<string, unknown> | Array<Record<string, unknown>>;
+    schema_markup?: Record<string, unknown> | Array<Record<string, unknown>>;
+    [key: string]: unknown;
 }
 
 export interface CalendarSlot {

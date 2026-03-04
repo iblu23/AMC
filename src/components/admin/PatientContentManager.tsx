@@ -27,6 +27,8 @@ import {
 } from 'lucide-react';
 import AIFormFillButton from './AIFormFillButton';
 import TranslationTabs from './TranslationTabs';
+import SeoSentinel from './SeoSentinel';
+import type { SeoSentinelReport } from '../../lib/seoSentinel';
 
 const CONTENT_TYPES: { value: PatientContentType; label: string; icon: typeof FileText }[] = [
     { value: 'guide', label: 'Poradnik medyczny', icon: BookOpen },
@@ -161,6 +163,7 @@ export default function PatientContentManager() {
     const [filterCategory, setFilterCategory] = useState<string>('');
     const [searchQuery, setSearchQuery] = useState('');
     const [showTranslations, setShowTranslations] = useState<number | null>(null);
+    const [seoSentinelReport, setSeoSentinelReport] = useState<SeoSentinelReport | null>(null);
 
     const loadItems = useCallback(async () => {
         try {
@@ -224,6 +227,14 @@ export default function PatientContentManager() {
     const handleSave = async () => {
         if (!formData.title.trim()) {
             setSaveStatus({ type: 'error', message: 'Tytuł jest wymagany' });
+            return;
+        }
+
+        if (formData.is_published === 1 && seoSentinelReport && !seoSentinelReport.canPublish) {
+            setSaveStatus({
+                type: 'error',
+                message: 'Publikacja zablokowana: popraw błędy SEO Sentinel przed zapisaniem.',
+            });
             return;
         }
 
@@ -964,6 +975,21 @@ export default function PatientContentManager() {
                                             </label>
                                         </div>
                                     </div>
+
+                                    <SeoSentinel
+                                        input={{
+                                            profile: 'patient-content',
+                                            isDraft: formData.is_published !== 1,
+                                            metaTitle: formData.seo_metadata.seoTitle,
+                                            metaDescription: formData.seo_metadata.metaDescription,
+                                            h1: formData.title,
+                                            slug: formData.slug,
+                                            canonicalUrl: `/pacjenci/${formData.slug || 'wpis'}`,
+                                            schemaExpectedTypes: ['WebPage'],
+                                            locales: ['pl', 'en', 'de'],
+                                        }}
+                                        onReportChange={setSeoSentinelReport}
+                                    />
                                 </div>
 
                                 {/* Right: Preview */}

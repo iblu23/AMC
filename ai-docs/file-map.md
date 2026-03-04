@@ -75,7 +75,113 @@
 
 ## Marketing Routes (`src/app/[locale]/(marketing)/`)
 
-- Home, News, Blog, Pricing, Contact, Gallery, Team, Procedures (`zabiegi/`), Booking (`rezerwacja/`).
+The marketing route group contains all public-facing pages with the glassmorphism design system.
+
+### File Structure
+
+```
+src/app/[locale]/(marketing)/
+├── layout.tsx              # Marketing shell with transparent header
+├── page.tsx               # Home page with dynamic imports
+├── _shell.tsx             # Footer and shell wrapper
+├── @modal/                # Parallel route for modals
+│   └── (.)zabiegi/
+│       └── [slug]/
+│           └── page.tsx   # Procedure modal
+├── zabiegi/               # Procedures
+│   ├── page.tsx
+│   └── [slug]/
+│       ├── page.tsx
+│       └── [location]/    # Location-based SEO pages
+│           └── page.tsx
+├── zespol/                # Team/Staff
+│   ├── page.tsx
+│   └── [slug]/
+├── aktualnosci/           # News
+│   ├── page.tsx
+│   └── [slug]/
+├── dla-pacjentow/         # Patient info
+│   ├── page.tsx
+│   └── [slug]/
+├── cennik/                # Pricing
+│   └── page.tsx
+├── galeria/               # Gallery
+│   └── page.tsx
+├── kontakt/               # Contact
+│   └── page.tsx
+└── rezerwacja/            # Booking flow
+    └── page.tsx
+```
+
+### Marketing Page Implementation
+
+```tsx
+// src/app/[locale]/(marketing)/page.tsx
+import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
+import Hero from '@/components/Hero';
+import DeferredHomeSections from '@/components/DeferredHomeSections';
+
+// Dynamic imports for code splitting
+const AboutSection = dynamic(() => import('@/components/AboutSection'));
+const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'));
+const Partners = dynamic(() => import('@/components/Partners'));
+
+export async function generateMetadata({ params }): Promise<Metadata> {
+    const { locale } = await params;
+    return generatePageMetadata({
+        /* ... */
+    });
+}
+
+export default function HomePage() {
+    return (
+        <>
+            <Hero /> {/* Static - critical */}
+            <FeaturedGallery /> {/* Dynamic - SSR */}
+            <AboutSection /> {/* Dynamic - SSR */}
+            <DeferredHomeSections /> {/* Client deferred */}
+            <Partners /> {/* Dynamic - SSR */}
+        </>
+    );
+}
+```
+
+### Marketing Layout Structure
+
+```tsx
+// src/app/[locale]/(marketing)/layout.tsx
+export default async function MarketingLayout({
+    children,
+    modal, // Parallel route slot
+}: {
+    children: React.ReactNode;
+    modal: React.ReactNode;
+}) {
+    return (
+        <div className="min-h-screen bg-transparent">
+            <SafePremiumBackground />
+            <LandingHeader />
+            <main id="main-content">
+                <PageTransitionOrchestrator>{children}</PageTransitionOrchestrator>
+            </main>
+            {modal} {/* Modal parallel route */}
+            <MarketingShell year={currentYear} />
+        </div>
+    );
+}
+```
+
+### Key Marketing Components
+
+| Component                  | File                                                   | Type   | Purpose                          |
+| -------------------------- | ------------------------------------------------------ | ------ | -------------------------------- |
+| LandingHeader              | `src/components/LandingHeader.tsx`                     | Client | Transparent scroll-aware header  |
+| SafePremiumBackground      | `src/components/SafePremiumBackground.tsx`             | Client | 3D background with fallback      |
+| Hero                       | `src/components/Hero.tsx`                              | Client | Hero section with animations     |
+| Partners                   | `src/components/Partners.tsx`                          | Client | Partner logos with glassmorphism |
+| DeferredHomeSections       | `src/components/DeferredHomeSections.tsx`              | Client | Below-fold lazy loader           |
+| PageTransitionOrchestrator | `src/components/motion/PageTransitionOrchestrator.tsx` | Client | Page transition animations       |
 
 ### Location-Based Pages
 

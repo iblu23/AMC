@@ -1,17 +1,19 @@
 'use client';
 
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useRef } from 'react';
 import {
     analyzeStaffSeo,
     generateSeoSlug,
     generateStaffCanonicalUrl,
     autoGenerateStaffSeoFields,
+    buildStaffPersonSchema,
     SEO_LIMITS,
     type StaffSeoAnalysis,
     type SeoFieldScore,
     type SeoLevel,
     type StaffSeoInputData,
 } from '../../lib/staffSeo';
+import SeoSentinel from './SeoSentinel';
 import {
     Search,
     Globe,
@@ -39,6 +41,7 @@ export interface StaffSeoFormData {
     og_description: string;
     og_image_alt: string;
     image_alt: string;
+    schema_markup: string;
 }
 
 interface StaffSeoFieldsProps {
@@ -200,6 +203,7 @@ export default function StaffSeoFields({
     onSlugChange,
     existingId,
 }: StaffSeoFieldsProps) {
+    const schemaMarkupSectionRef = useRef<HTMLDivElement | null>(null);
     const [slugStatus, setSlugStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>(
         'idle'
     );
@@ -224,6 +228,20 @@ export default function StaffSeoFields({
     );
 
     const analysis = useMemo(() => analyzeStaffSeo(input), [input]);
+
+    const schemaMarkupValidation = useMemo(() => {
+        const raw = seoData.schema_markup.trim();
+        if (!raw) {
+            return { isValid: null as boolean | null, message: 'Brak JSON-LD' };
+        }
+
+        try {
+            JSON.parse(raw);
+            return { isValid: true as boolean | null, message: 'Valid JSON' };
+        } catch {
+            return { isValid: false as boolean | null, message: 'Invalid JSON' };
+        }
+    }, [seoData.schema_markup]);
 
     const checkSlugAvailability = useCallback(
         async (slugToCheck: string) => {
@@ -284,22 +302,77 @@ export default function StaffSeoFields({
         onSeoChange({ ...seoData, [field]: value });
     };
 
+    const handleInjectSchemaMarkup = () => {
+        const resolvedSlug = slug || generateSeoSlug(name);
+
+        if (!slug && onSlugChange) {
+            onSlugChange(resolvedSlug);
+            void checkSlugAvailability(resolvedSlug);
+        }
+
+        const schema = buildStaffPersonSchema(
+            {
+                name,
+                title,
+                slug: resolvedSlug,
+                canonicalUrl: seoData.canonical_url || generateStaffCanonicalUrl(resolvedSlug),
+                specialization,
+                bio,
+                seoDescription: seoData.seo_description,
+                specialties: undefined,
+                imageUrl: hasImage ? _imageUrl : undefined,
+                imageAlt: seoData.image_alt || undefined,
+                seoKeywords: seoData.seo_keywords,
+            },
+            SEO_PREVIEW_BASE_URL,
+            'Art Medical Center'
+        );
+
+        update('schema_markup', JSON.stringify(schema, null, 2));
+    };
+
+    const handleFormatSchemaMarkup = () => {
+        const raw = seoData.schema_markup.trim();
+        if (!raw) return;
+
+        try {
+            const parsed = JSON.parse(raw);
+            update('schema_markup', JSON.stringify(parsed, null, 2));
+        } catch {
+            // keep current textarea value unchanged when invalid JSON
+        }
+    };
+
     return (
         <div className="space-y-4 border-t border-gray-200 pt-4">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
                 <h4 className="text-sm font-bold text-[#1A2332] flex items-center gap-2">
                     <Search size={16} className="text-[#1D5394]" />
                     SEO &amp; Meta
                 </h4>
-                <button
-                    type="button"
-                    onClick={handleAutoGenerate}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
-                >
-                    <Sparkles size={14} />
-                    Auto-generuj SEO
-                </button>
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() =>
+                            schemaMarkupSectionRef.current?.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'center',
+                            })
+                        }
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-2 hover:bg-[#F0E8EF]/40 transition-colors"
+                    >
+                        Schema Markup (JSON-LD)
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleAutoGenerate}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
+                    >
+                        <Sparkles size={14} />
+                        Auto-generuj SEO
+                    </button>
+                </div>
             </div>
 
             {/* Overall Score */}
@@ -523,6 +596,70 @@ export default function StaffSeoFields({
                     Zostaw puste dla automatycznej generacji
                 </p>
             </div>
+
+            <div ref={schemaMarkupSectionRef}>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                        <label className="block text-sm font-medium text-[#5A6A7E]">
+                            Schema Markup (JSON-LD)
+                        </label>
+                        <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] ${
+                                schemaMarkupValidation.isValid === true
+                                    ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200'
+                                    : schemaMarkupValidation.isValid === false
+                                      ? 'bg-red-50 text-red-700 ring-1 ring-red-200'
+                                      : 'bg-gray-50 text-gray-600 ring-1 ring-gray-200'
+                            }`}
+                        >
+                            {schemaMarkupValidation.isValid === true ? (
+                                <CheckCircle2 className="h-3 w-3" />
+                            ) : schemaMarkupValidation.isValid === false ? (
+                                <AlertCircle className="h-3 w-3" />
+                            ) : null}
+                            {schemaMarkupValidation.message}
+                        </span>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleInjectSchemaMarkup}
+                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                    >
+                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                        Inject Person Schema
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleFormatSchemaMarkup}
+                        disabled={schemaMarkupValidation.isValid !== true}
+                        className="px-3 py-1.5 rounded-full border border-[#E8E3E1] bg-white text-xs text-[#5A6A7E] inline-flex items-center gap-1.5 hover:bg-[#F0E8EF]/40 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                    >
+                        Format JSON
+                    </button>
+                </div>
+                <textarea
+                    rows={5}
+                    value={seoData.schema_markup}
+                    onChange={(e) => update('schema_markup', e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                    placeholder='{"@context": "https://schema.org", "@type": "Person", ...}'
+                />
+            </div>
+
+            <SeoSentinel
+                input={{
+                    profile: 'staff',
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                    h1: name,
+                    slug,
+                    canonicalUrl: seoData.canonical_url,
+                    schemaMarkup: seoData.schema_markup,
+                    schemaExpectedTypes: ['Person'],
+                    requireSchema: true,
+                    locales: ['pl', 'en', 'de'],
+                }}
+            />
         </div>
     );
 }

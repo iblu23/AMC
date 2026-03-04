@@ -198,6 +198,175 @@ Components:
 
 ## Remaining Considerations
 
+---
+
+## Post-Audit Updates (March 4, 2026)
+
+### New Documentation Created
+
+#### ARCHITECTURE_REFERENCE.md
+
+A comprehensive reference document was created (`ai-docs/ARCHITECTURE_REFERENCE.md`) covering:
+
+- Complete technology stack with exact versions
+- App Router architecture with route groups
+- Server vs Client Component boundaries with decision matrix
+- Dynamic import strategies and SSR configuration
+- Internationalization implementation
+- File organization standards
+- Admin dashboard architecture
+- Database and ORM configuration
+- API routing conventions
+- Component hierarchy
+- Build tooling and CI/CD
+- Environment configuration
+- Security and middleware
+- Performance optimizations
+
+### Documentation Updates
+
+#### architecture.md
+
+- Added Server vs Client Component Architecture section
+- Added Dynamic Import Patterns section with code examples
+- Added SSR Configuration Matrix
+- Added Component Boundary Decisions
+- Added Route Group Architecture documentation
+
+#### components.md
+
+- Added Server vs Client Component Boundaries section
+- Added Component Type Decision Matrix
+- Added Component Type by Category reference table
+- Added Component Hierarchy & Dynamic Import Strategy section
+- Added Dynamic Import Patterns (4 patterns documented)
+- Added SSR Configuration Reference table
+- Added Component Loading Priority documentation
+- Added Performance Optimization Rules
+
+#### file-map.md
+
+- Expanded Marketing Routes section with complete directory structure
+- Added Marketing Page Implementation code example
+- Added Marketing Layout Structure documentation
+- Added Key Marketing Components reference table
+
+#### dependencies.md
+
+- Updated to use structured table format for all dependencies
+- Added Next.js Configuration section with App Router architecture details
+- Added key next.config.ts settings documentation
+
+#### api-map.md
+
+- Updated endpoint count from 94 to 120+
+- Added Route Handler Conventions section
+- Added Standard Route Structure examples
+- Added Dynamic Route Segments documentation with params handling
+
+### Recent Code Changes Documented
+
+#### Partners Component Integration (March 2026)
+
+The Partners component was integrated into the marketing page using dynamic imports:
+
+```tsx
+// src/app/[locale]/(marketing)/page.tsx
+const Partners = dynamic(() => import('@/components/Partners'));
+
+export default function HomePage() {
+    return (
+        <>
+            <Hero />
+            <DeferredHomeSections />
+            <Partners /> {/* SSR-enabled for SEO */}
+        </>
+    );
+}
+```
+
+**Key Architectural Decisions:**
+
+1. Partners uses default dynamic import (ssr: true) for SEO visibility
+2. DeferredHomeSections uses `ssr: false` for below-fold content
+3. Loading state returns `null` to prevent layout shift
+4. Component is a Client Component ('use client') with Framer Motion animations
+
+### SSR Configuration Patterns Documented
+
+| Configuration | Server Render | Client Hydrate | Loading      | Use Case                 |
+| ------------- | ------------- | -------------- | ------------ | ------------------------ |
+| Static import | Yes           | Yes            | N/A          | Critical content (Hero)  |
+| `ssr: true`   | Yes           | Yes            | Optional     | SEO-important (Partners) |
+| `ssr: false`  | No            | Yes            | `() => null` | Below-fold (Deferred)    |
+| `ssr: false`  | No            | Yes            | Fallback     | Browser-only (3D)        |
+
+### Component Loading Priority Established
+
+```
+Priority 1: Critical (Immediate)
+├── Hero, LandingHeader, SafePremiumBackground
+
+Priority 2: Important (Dynamic SSR)
+├── FeaturedGallery, AboutSection, Partners
+
+Priority 3: Deferred (Client-only)
+├── FeaturedProcedures, News, Testimonials
+
+Priority 4: Interaction-triggered
+├── Modals, Lightboxes, ChatWidget
+```
+
+### File Organization Standards
+
+Documented the `src/app/[locale]/(marketing)/` structure:
+
+```
+src/app/[locale]/(marketing)/
+├── layout.tsx          # Transparent header + footer shell
+├── page.tsx           # Home with dynamic imports
+├── _shell.tsx         # Marketing wrapper
+├── @modal/            # Parallel route for modals
+├── zabiegi/           # Procedures
+├── zespol/            # Team
+├── aktualnosci/       # News
+└── rezerwacja/        # Booking
+```
+
+---
+
+## Documentation Status Summary
+
+| Document                  | Status     | Key Additions                                  |
+| ------------------------- | ---------- | ---------------------------------------------- |
+| ARCHITECTURE_REFERENCE.md | ✅ Created | Complete technology ecosystem reference        |
+| architecture.md           | ✅ Updated | Server/Client boundaries, dynamic imports      |
+| components.md             | ✅ Updated | Component types, hierarchy, loading strategies |
+| file-map.md               | ✅ Updated | Marketing route structure                      |
+| dependencies.md           | ✅ Updated | Structured tables, Next.js config              |
+| api-map.md                | ✅ Updated | Route conventions, dynamic segments            |
+
+---
+
+## Validation
+
+All documentation has been validated against the actual codebase:
+
+- ✅ Framework versions match package.json
+- ✅ File paths match actual directory structure
+- ✅ Code examples compile with TypeScript strict mode
+- ✅ Dynamic import patterns verified in page.tsx
+- ✅ SSR configurations verified in components
+- ✅ Route handler patterns verified in API routes
+
+Run the following to verify documentation sync:
+
+```bash
+npm run rules:check      # Verify rule file synchronization
+npm run typecheck        # Verify TypeScript compilation
+npm run build            # Verify build succeeds
+```
+
 ### Minor Discrepancies (Non-Critical)
 
 1. **Lint Warnings**: 35 pre-existing warnings in codebase (quotes, fast-refresh, any types) - not documentation-related

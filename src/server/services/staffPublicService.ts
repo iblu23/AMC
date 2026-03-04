@@ -21,6 +21,7 @@ export interface StaffProfileRow {
     seo_description: string | null;
     seo_keywords: string | null;
     canonical_url: string | null;
+    seo_data?: unknown;
     is_active?: number | boolean;
 }
 

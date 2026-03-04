@@ -188,3 +188,249 @@ Cache policies defined in `src/lib/cache/policies.ts`.
 - Luxury aesthetic + stable animations.
 - Mandatory security headers + request tracking.
 - GDPR/CCPA compliant cookie consent.
+
+---
+
+## Server vs Client Component Architecture
+
+### Server Components (Default)
+
+Server Components render exclusively on the server and are the default in Next.js App Router:
+
+```tsx
+// Server Component Example - No 'use client' directive
+import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
+
+// Server Components can be async
+export async function generateMetadata(): Promise<Metadata> {
+    return { title: 'Page Title' };
+}
+
+export default async function Page() {
+    // Can access server-only resources directly
+    const data = await db.query.procedures.findMany();
+    return <div>{/* Render data */}</div>;
+}
+```
+
+**Characteristics:**
+
+- No `'use client'` directive at top of file
+- Can be async functions
+- Can access database, file system, and other server-only APIs
+- Cannot use React hooks (useState, useEffect, etc.)
+- Cannot use browser-only APIs (window, document, localStorage)
+- Smaller client bundle size (no JS shipped for pure Server Components)
+- Better SEO as content is in initial HTML
+
+### Client Components
+
+Client Components run in the browser and must be explicitly marked:
+
+```tsx
+// Client Component Example
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+
+export default function InteractiveComponent() {
+    const [isOpen, setIsOpen] = useState(false);
+
+    useEffect(() => {
+        // Browser-only code
+        localStorage.setItem('key', 'value');
+    }, []);
+
+    return <motion.div animate={{ opacity: 1 }} />;
+}
+```
+
+**Characteristics:**
+
+- Must include `'use client'` directive at the very top
+- Can use all React hooks
+- Can use browser APIs
+- Cannot access server-only resources directly
+- Included in client JavaScript bundle
+- Rendered on server for initial HTML (hydrated on client)
+
+### When to Use Each
+
+| Use Case               | Component Type | Example                    |
+| ---------------------- | -------------- | -------------------------- |
+| Static content, SEO    | Server         | Page layout, metadata      |
+| Database queries       | Server         | Data fetching in page.tsx  |
+| Form handling (server) | Server         | Server Actions             |
+| Animations             | Client         | Framer Motion components   |
+| Interactive UI         | Client         | Buttons, modals, carousels |
+| Browser storage        | Client         | localStorage usage         |
+| Custom hooks           | Client         | useFocusTrap, useDebounce  |
+| Third-party React libs | Client         | Most npm React components  |
+
+---
+
+## Dynamic Import Patterns
+
+### Basic Dynamic Import
+
+```tsx
+import dynamic from 'next/dynamic';
+
+// Default: SSR enabled (component pre-rendered on server)
+const Component = dynamic(() => import('@/components/Component'));
+```
+
+### Client-Only Dynamic Import
+
+```tsx
+// SSR disabled - only renders on client
+const HeavyComponent = dynamic(() => import('@/components/HeavyComponent'), {
+    ssr: false,
+});
+```
+
+### With Loading State
+
+```tsx
+const ComponentWithSkeleton = dynamic(() => import('@/components/Component'), {
+    loading: () => <Skeleton />,
+});
+```
+
+### Marketing Page Pattern (March 2026)
+
+The marketing page uses a tiered loading strategy:
+
+```tsx
+// src/app/[locale]/(marketing)/page.tsx
+import dynamic from 'next/dynamic';
+import Hero from '@/components/Hero'; // Static import - critical
+
+// Dynamic imports for code splitting
+const AboutSection = dynamic(() => import('@/components/AboutSection'));
+const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'));
+const Partners = dynamic(() => import('@/components/Partners'));
+
+// Deferred sections (client-only)
+const DeferredHomeSections = dynamic(() => import('@/components/DeferredHomeSections'), {
+    ssr: false,
+});
+
+export default function HomePage() {
+    return (
+        <>
+            <Hero /> {/* Immediate - critical */}
+            <FeaturedGallery /> {/* Dynamic with SSR */}
+            <AboutSection /> {/* Dynamic with SSR */}
+            <DeferredHomeSections /> {/* Client-only deferred */}
+            <Partners /> {/* Dynamic with SSR for SEO */}
+        </>
+    );
+}
+```
+
+### Deferred Loading Strategy
+
+```tsx
+// src/components/DeferredHomeSections.tsx
+'use client';
+
+import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
+
+const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'), {
+    ssr: false,
+    loading: () => null,
+});
+
+const News = dynamic(() => import('@/components/News'), {
+    ssr: false,
+    loading: () => null,
+});
+
+export default function DeferredHomeSections() {
+    const [show, setShow] = useState(false);
+
+    useEffect(() => {
+        // Use requestIdleCallback for non-critical content
+        if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(() => setShow(true), { timeout: 2000 });
+        } else {
+            setTimeout(() => setShow(true), 900);
+        }
+    }, []);
+
+    return show ? (
+        <>
+            <FeaturedProcedures />
+            <News />
+        </>
+    ) : null;
+}
+```
+
+### SSR Configuration Matrix
+
+| Configuration              | Server Render | Client Hydrate | Use Case             |
+| -------------------------- | ------------- | -------------- | -------------------- |
+| `ssr: undefined` (default) | Yes           | Yes            | SEO-critical content |
+| `ssr: true`                | Yes           | Yes            | Same as default      |
+| `ssr: false`               | No            | Yes            | Browser-only code    |
+| `loading: Component`       | -             | -              | Loading placeholder  |
+
+---
+
+## Component Boundary Decisions
+
+### Marketing Page Component Tree
+
+```
+HomePage (Server)
+├── script (JSON-LD - Server)
+├── ScrollNarrativeSection (Client)
+│   └── Hero (Client)
+│       ├── SafePremiumBackground (Client - 3D)
+│       └── LandingHeader (Client)
+├── FeaturedGallery (Dynamic - SSR)
+├── AboutSection (Dynamic - SSR)
+├── DeferredHomeSections (Client wrapper)
+│   ├── FeaturedProcedures (Dynamic - No SSR)
+│   ├── News (Dynamic - No SSR)
+│   └── Testimonials (Dynamic - No SSR)
+└── Partners (Dynamic - SSR for SEO)
+```
+
+### Decision Rationale
+
+1. **Hero**: Static import (critical above-fold content)
+2. **FeaturedGallery/AboutSection**: Dynamic with SSR (important but not blocking)
+3. **DeferredHomeSections**: Client-only wrapper (below-fold optimization)
+4. **Partners**: Dynamic with SSR (SEO visibility for partner logos)
+
+---
+
+## Route Group Architecture
+
+```
+src/app/[locale]/
+├── layout.tsx                  # Locale provider wrapper
+├── (marketing)/               # Public marketing routes
+│   ├── layout.tsx             # Transparent header + footer
+│   ├── page.tsx               # Home with dynamic imports
+│   ├── zabiegi/               # Procedures
+│   ├── zespol/                # Team
+│   └── ...
+└── (admin)/                   # Protected admin routes
+    ├── layout.tsx             # Admin shell
+    ├── login/page.tsx         # Auth entry
+    └── dashboard/             # Admin dashboard
+```
+
+**Route Groups Benefits:**
+
+- Different layouts for marketing vs admin
+- Parallel routes for modals (@modal slot)
+- Shared loading/error boundaries per group
+- Organized without affecting URL structure

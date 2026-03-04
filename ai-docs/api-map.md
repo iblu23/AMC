@@ -2,9 +2,61 @@
 
 ## Pattern
 
-- All Next APIs live in `src/app/api/**/route.ts` (94 endpoints total).
+- All Next APIs live in `src/app/api/**/route.ts` (120+ endpoints total).
 - Domain-heavy handlers commonly delegate to `src/server/controllers/*`.
 - Most handlers expose `{ success, data?, error? }` envelopes.
+- Route handlers support standard HTTP methods: GET, POST, PUT, DELETE, PATCH.
+
+## Route Handler Conventions
+
+### Standard Route Structure
+
+```typescript
+// src/app/api/resource/route.ts
+import { NextRequest, NextResponse } from 'next/server';
+import { withErrorHandling } from '@/lib/withErrorHandling';
+
+export const GET = withErrorHandling(async (request: NextRequest) => {
+    const data = await fetchResource();
+    return NextResponse.json({ success: true, data });
+});
+
+export const POST = withErrorHandling(async (request: NextRequest) => {
+    const body = await request.json();
+    const data = await createResource(body);
+    return NextResponse.json({ success: true, data }, { status: 201 });
+});
+```
+
+### Dynamic Route Segments
+
+```typescript
+// src/app/api/resource/[id]/route.ts
+export const GET = withErrorHandling(
+    async (request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+        const { id } = await params;
+        const data = await fetchResourceById(id);
+        return NextResponse.json({ success: true, data });
+    }
+);
+
+export const PUT = withErrorHandling(
+    async (request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+        const { id } = await params;
+        const body = await request.json();
+        const data = await updateResource(id, body);
+        return NextResponse.json({ success: true, data });
+    }
+);
+
+export const DELETE = withErrorHandling(
+    async (request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+        const { id } = await params;
+        await deleteResource(id);
+        return NextResponse.json({ success: true });
+    }
+);
+```
 
 ## Main Domains
 

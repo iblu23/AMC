@@ -28,6 +28,34 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
+function toSchemaMarkupString(value: unknown): string {
+    if (!value) return '';
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return '';
+        try {
+            return JSON.stringify(JSON.parse(trimmed), null, 2);
+        } catch {
+            return trimmed;
+        }
+    }
+
+    try {
+        return JSON.stringify(value, null, 2);
+    } catch {
+        return '';
+    }
+}
+
+function extractStaffSchemaMarkup(seoData: unknown): unknown {
+    if (!seoData || typeof seoData !== 'object' || Array.isArray(seoData)) {
+        return null;
+    }
+
+    const candidate = seoData as { schemaMarkup?: unknown; schema_markup?: unknown };
+    return candidate.schemaMarkup ?? candidate.schema_markup ?? null;
+}
+
 export default function StaffManager() {
     const [staff, setStaff] = useState<Staff[]>([]);
     const [loading, setLoading] = useState(true);
@@ -66,6 +94,7 @@ export default function StaffManager() {
         og_description: '',
         og_image_alt: '',
         image_alt: '',
+        schema_markup: '',
     });
     const [staffSlug, setStaffSlug] = useState('');
 
@@ -167,6 +196,7 @@ export default function StaffManager() {
             og_description: member.og_description || '',
             og_image_alt: member.og_image_alt || '',
             image_alt: member.image_alt || '',
+            schema_markup: toSchemaMarkupString(extractStaffSchemaMarkup(member.seo_data)),
         });
         setStaffSlug(member.slug || '');
         setShowForm(true);
@@ -256,6 +286,7 @@ export default function StaffManager() {
             og_description: '',
             og_image_alt: '',
             image_alt: '',
+            schema_markup: '',
         });
         setStaffSlug('');
         setShowForm(true);
@@ -302,6 +333,31 @@ export default function StaffManager() {
             if (seoData.og_description) data.append('og_description', seoData.og_description);
             if (seoData.og_image_alt) data.append('og_image_alt', seoData.og_image_alt);
             if (seoData.image_alt) data.append('image_alt', seoData.image_alt);
+
+            const schemaMarkupRaw = seoData.schema_markup.trim();
+            if (schemaMarkupRaw) {
+                try {
+                    const parsedSchema = JSON.parse(schemaMarkupRaw) as Record<string, unknown>;
+                    const existingSeoData =
+                        editingStaff?.seo_data &&
+                        typeof editingStaff.seo_data === 'object' &&
+                        !Array.isArray(editingStaff.seo_data)
+                            ? (editingStaff.seo_data as Record<string, unknown>)
+                            : {};
+
+                    data.append(
+                        'seo_data',
+                        JSON.stringify({
+                            ...existingSeoData,
+                            schemaMarkup: parsedSchema,
+                        })
+                    );
+                } catch {
+                    alert('Schema Markup (JSON-LD) musi być poprawnym JSON.');
+                    setSaving(false);
+                    return;
+                }
+            }
 
             const seoAnalysis = analyzeStaffSeo({
                 name: formData.name,

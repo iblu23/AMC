@@ -2,11 +2,43 @@
 
 ### Core Runtime
 
-- `next` v15.5.4 (App Router)
-- `react` v19.2.4, `react-dom` v19.2.4
-- `typescript` v5.9.3 (strict mode)
-- `next-intl` v4.8.3 for i18n and locale routing
-- `@tanstack/react-query` v5.90.20 and `zustand` v5.0.11 for data/state sync
+| Package                 | Version | Purpose                         |
+| ----------------------- | ------- | ------------------------------- |
+| `next`                  | 15.5.4  | React framework with App Router |
+| `react`                 | 19.2.4  | UI library                      |
+| `react-dom`             | 19.2.4  | DOM renderer                    |
+| `typescript`            | 5.9.3   | Type system (strict mode)       |
+| `next-intl`             | 4.8.3   | i18n and locale routing         |
+| `@tanstack/react-query` | 5.90.20 | Server state synchronization    |
+| `zustand`               | 5.0.11  | Client state management         |
+
+### Next.js Configuration
+
+**App Router Architecture:**
+
+- Route groups: `(marketing)`, `(admin)`
+- Parallel routes: `@modal` slot for modals
+- Dynamic imports with SSR control
+- Server Components by default
+
+**Key next.config.ts Settings:**
+
+```typescript
+{
+    poweredByHeader: false,
+    reactStrictMode: true,
+    productionBrowserSourceMaps: false,
+    typescript: { ignoreBuildErrors: true },
+    compiler: {
+        removeConsole: { exclude: ['error', 'warn'] }
+    },
+    modularizeImports: {
+        'lucide-react': {
+            transform: 'lucide-react/dist/esm/icons/{{kebabCase member}}'
+        }
+    }
+}
+```
 
 ### UI / Interaction
 

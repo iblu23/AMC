@@ -36,12 +36,14 @@ import {
 import SerpPreview from '@/components/admin/news-editor/SerpPreview';
 import SocialPreview from '@/components/admin/news-editor/SocialPreview';
 import SeoScorePanel from '@/components/admin/news-editor/SeoScorePanel';
+import SeoSentinel from '@/components/admin/SeoSentinel';
 import { BlockEditor } from '@/components/admin/news-editor/block-editor';
 import HeadingPlanner from '@/components/admin/news-editor/HeadingPlanner';
 import ImageOptimizer from '@/components/admin/news-editor/ImageOptimizer';
 import NewsTranslationPanel, {
     type TranslationStatus,
 } from '@/components/admin/news-editor/NewsTranslationPanel';
+import { buildSeoSentinelReport, type SeoSentinelInput } from '@/lib/seoSentinel';
 
 interface NewsArticleEditorProps {
     articleId?: string;
@@ -351,6 +353,60 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         [focusKeyword]
     );
 
+    const generatedNewsSchemaMarkup = useMemo(
+        () =>
+            JSON.stringify(
+                {
+                    '@context': 'https://schema.org',
+                    '@type': watchAll.seo.schemaType || 'NewsArticle',
+                    headline: title || 'Untitled article',
+                    description: watchAll.seo.metaDescription || excerpt || '',
+                    datePublished: existingArticle?.published_at || new Date().toISOString(),
+                    url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.com'}/news/${slug || 'article-slug'}`,
+                },
+                null,
+                2
+            ),
+        [
+            existingArticle?.published_at,
+            excerpt,
+            slug,
+            title,
+            watchAll.seo.metaDescription,
+            watchAll.seo.schemaType,
+        ]
+    );
+
+    const newsSentinelInput = useMemo<SeoSentinelInput>(
+        () => ({
+            profile: 'news',
+            isDraft: !watchAll.isPublished,
+            metaTitle: watchAll.seo.seoTitle,
+            metaDescription: watchAll.seo.metaDescription,
+            h1: title,
+            slug,
+            canonicalUrl: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://artmedicalcenter.com'}/news/${slug || 'article-slug'}`,
+            schemaMarkup: generatedNewsSchemaMarkup,
+            schemaExpectedTypes: [watchAll.seo.schemaType || 'NewsArticle'],
+            requireSchema: true,
+            locales: ['pl', 'en', 'de'],
+        }),
+        [
+            generatedNewsSchemaMarkup,
+            slug,
+            title,
+            watchAll.isPublished,
+            watchAll.seo.metaDescription,
+            watchAll.seo.schemaType,
+            watchAll.seo.seoTitle,
+        ]
+    );
+
+    const strictNewsPublishReady = useMemo(
+        () => buildSeoSentinelReport({ ...newsSentinelInput, isDraft: false }).canPublish,
+        [newsSentinelInput]
+    );
+
     const requirements = useMemo(() => {
         const keyword = (focusKeyword || '').trim().toLowerCase();
         const densityOk = keywordDensity >= 0.5 && keywordDensity <= 3;
@@ -463,6 +519,14 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
 
     const handleSaveWithPublishState = useCallback(
         (isPublished: boolean) => {
+            if (isPublished && !strictNewsPublishReady) {
+                setSaveMessage({
+                    type: 'error',
+                    text: 'Publish blocked: fix SEO Sentinel critical issues first.',
+                });
+                return;
+            }
+
             setValue('isPublished', isPublished, { shouldDirty: true, shouldTouch: true });
             void handleSubmit(
                 (data) => {
@@ -482,7 +546,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                 }
             )();
         },
-        [handleSubmit, mutation, setValue]
+        [handleSubmit, mutation, setValue, strictNewsPublishReady]
     );
 
     const handleOptimizeSeo = useCallback(async () => {
@@ -738,7 +802,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     <button
                         type="button"
                         onClick={() => handleSaveWithPublishState(true)}
-                        disabled={mutation.isPending || !canSubmit}
+                        disabled={mutation.isPending || !canSubmit || !strictNewsPublishReady}
                         className="flex items-center gap-1.5 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-500 dark:hover:bg-blue-600"
                     >
                         {mutation.isPending ? (
@@ -1231,6 +1295,8 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
 
                 {/* Sidebar */}
                 <div className="space-y-6">
+                    <SeoSentinel input={newsSentinelInput} />
+
                     <SeoScorePanel score={seoScore} />
 
                     <CollapsibleSection

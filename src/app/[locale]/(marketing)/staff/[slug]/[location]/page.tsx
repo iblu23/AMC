@@ -10,7 +10,7 @@ import {
     combineSchemas,
     generateJsonLdScript,
 } from '@/lib/medicalSchema';
-import { buildStaffJsonLd } from '@/lib/staffSeo';
+import { buildStaffJsonLd, extractStaffSchemaMarkup } from '@/lib/staffSeo';
 import { monitorLocationCannibalization, validateSchemaCompleteness } from '@/lib/seoQuality';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
@@ -193,6 +193,9 @@ export default async function StaffLocationPage({
 
     const jsonLdScript = generateJsonLdScript(combineSchemas(schemas));
     const injectedSchemaMarkup = parseJsonLdSchemaMarkup(data.contentLocation?.schema_markup);
+    const injectedStaffSchemaMarkup = parseJsonLdSchemaMarkup(
+        extractStaffSchemaMarkup(data.staff.seo_data)
+    );
     const dayNames = DAY_NAMES[(locale as 'pl' | 'en' | 'de') || 'pl'] || DAY_NAMES.pl;
 
     return (
@@ -202,6 +205,12 @@ export default async function StaffLocationPage({
                 <script
                     type="application/ld+json"
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
+                />
+            ) : null}
+            {injectedStaffSchemaMarkup ? (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedStaffSchemaMarkup) }}
                 />
             ) : null}
             <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">

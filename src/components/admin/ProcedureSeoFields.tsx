@@ -13,6 +13,7 @@ import {
     type SeoInputData,
 } from '../../lib/procedureSeo';
 import { Search, Globe, Image, FileText, Hash, Link2, BarChart3, Sparkles } from 'lucide-react';
+import SeoSentinel from './SeoSentinel';
 
 const SEO_PREVIEW_BASE_URL =
     process.env.NEXT_PUBLIC_SITE_URL || process.env.VITE_SITE_URL || 'https://artmedicalcenter.com';
@@ -440,6 +441,19 @@ export default function ProcedureSeoFields({
                     Zostaw puste dla automatycznej generacji
                 </p>
             </div>
+
+            <SeoSentinel
+                input={{
+                    profile: 'procedures',
+                    metaTitle: seoData.seo_title,
+                    metaDescription: seoData.seo_description,
+                    h1: name,
+                    slug,
+                    canonicalUrl: seoData.canonical_url,
+                    schemaExpectedTypes: ['MedicalProcedure'],
+                    locales: ['pl', 'en', 'de'],
+                }}
+            />
         </div>
     );
 }

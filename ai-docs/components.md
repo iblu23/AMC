@@ -1,5 +1,101 @@
 # Components
 
+## Server vs Client Component Boundaries
+
+### Understanding Component Types
+
+Next.js 15 App Router uses Server Components by default. Understanding when to use each type is critical for optimal performance.
+
+#### Server Components (Default)
+
+Server Components execute exclusively on the server:
+
+```tsx
+// Server Component - No 'use client' directive
+import { db } from '@/db/drizzle';
+import { procedures } from '@/db/schema';
+
+export default async function ProcedureList() {
+    // Direct database access - no API needed
+    const data = await db.query.procedures.findMany();
+
+    return (
+        <ul>
+            {data.map((proc) => (
+                <li key={proc.id}>{proc.name}</li>
+            ))}
+        </ul>
+    );
+}
+```
+
+**Key characteristics:**
+
+- No `'use client'` directive
+- Can be async
+- Access server-only resources (database, file system)
+- Zero client JavaScript for pure Server Components
+- Rendered to HTML on server
+- Cannot use React hooks or browser APIs
+
+#### Client Components
+
+Client Components run in the browser with server-side pre-rendering:
+
+```tsx
+// Client Component - Must include 'use client'
+'use client';
+
+import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
+
+export default function AnimatedCard({ children }) {
+    const [isHovered, setIsHovered] = useState(false);
+
+    return (
+        <motion.div
+            animate={{ scale: isHovered ? 1.02 : 1 }}
+            onHoverStart={() => setIsHovered(true)}
+            onHoverEnd={() => setIsHovered(false)}
+        >
+            {children}
+        </motion.div>
+    );
+}
+```
+
+**Key characteristics:**
+
+- Must include `'use client'` at the very top
+- Can use all React hooks
+- Can access browser APIs (window, document, localStorage)
+- Included in client JavaScript bundle
+- Pre-rendered on server, hydrated on client
+
+### Component Type Decision Matrix
+
+| Requirement                      | Server             | Client             |
+| -------------------------------- | ------------------ | ------------------ |
+| Database queries                 | ✅ Direct access   | ❌ Requires API    |
+| SEO-critical content             | ✅ In initial HTML | ✅ In initial HTML |
+| React hooks (useState/useEffect) | ❌ Not available   | ✅ Available       |
+| Browser APIs                     | ❌ Not available   | ✅ Available       |
+| Third-party React components     | ❌ Usually not     | ✅ Yes             |
+| Bundle size optimization         | ✅ Zero JS         | ⚠️ Adds JS         |
+
+### Component Type by Category
+
+| Component              | Type   | Reason                               |
+| ---------------------- | ------ | ------------------------------------ |
+| `Hero`                 | Client | Animations, interactive elements     |
+| `LandingHeader`        | Client | Scroll detection, mobile menu state  |
+| `Partners`             | Client | Framer Motion animations             |
+| `GlassPanel`           | Client | Motion animations, hover effects     |
+| `FeaturedGallery`      | Client | Image interactions, lightbox         |
+| `DeferredHomeSections` | Client | Dynamic imports, client-side loading |
+| `AdminDashboard`       | Client | State management, forms              |
+| `BookingManager`       | Client | Real-time updates, form handling     |
+
 ## Marketing Shell
 
 - `LandingHeader`, `MedicalHeader`, `Hero`, `HeroSection`, `SafePremiumBackground`, `Footer`, `Partners`, `ChatWidget`.
@@ -114,6 +210,140 @@ GlassPanel component uses multi-layer glassmorphism:
 ## Heavy/Optional
 
 - `src/components/3d/*` and effect modules under `src/components/effects/*` are performance-sensitive and lazily loaded where possible.
+
+---
+
+## Component Hierarchy & Dynamic Import Strategy
+
+### Marketing Page Component Tree
+
+```
+HomePage (Server Component)
+├── JSON-LD Schema Scripts (Server)
+├── ScrollNarrativeSection (Client)
+│   └── Hero (Client - 'use client')
+│       ├── SafePremiumBackground (Client - 3D/WebGL)
+│       ├── LandingHeader (Client - scroll detection)
+│       └── Hero content
+├── ScrollNarrativeSection (Client)
+│   ├── FeaturedGallery (Dynamic - SSR enabled)
+│   │   └── ProgressiveImage (Client)
+│   └── AboutSection (Dynamic - SSR enabled)
+├── DeferredHomeSections (Client wrapper)
+│   ├── FeaturedProcedures (Dynamic - ssr: false)
+│   ├── News (Dynamic - ssr: false)
+│   └── Testimonials (Dynamic - ssr: false)
+└── Partners (Dynamic - SSR enabled)
+    └── PartnerLogo (Client)
+        └── motion.div animations
+```
+
+### Dynamic Import Patterns
+
+#### Pattern 1: Critical Content (Static Import)
+
+```tsx
+// page.tsx - Static import for above-fold critical content
+import Hero from '@/components/Hero';
+
+export default function Page() {
+    return <Hero />; // Included in initial bundle
+}
+```
+
+#### Pattern 2: SEO-Important Content (Dynamic with SSR)
+
+```tsx
+// Dynamic import but pre-rendered on server for SEO
+const Partners = dynamic(() => import('@/components/Partners'));
+const AboutSection = dynamic(() => import('@/components/AboutSection'));
+
+export default function Page() {
+    return (
+        <>
+            <AboutSection /> {/* SSR for SEO */}
+            <Partners /> {/* SSR for partner logo visibility */}
+        </>
+    );
+}
+```
+
+#### Pattern 3: Below-Fold Content (Client-Only)
+
+```tsx
+// DeferredHomeSections.tsx
+'use client';
+
+const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'), {
+    ssr: false, // Client-only rendering
+    loading: () => null, // No loading state to prevent layout shift
+});
+
+export default function DeferredHomeSections() {
+    const [show, setShow] = useState(false);
+
+    useEffect(() => {
+        // Defer loading until after critical content
+        const timer = setTimeout(() => setShow(true), 250);
+        return () => clearTimeout(timer);
+    }, []);
+
+    return show ? <FeaturedProcedures /> : null;
+}
+```
+
+#### Pattern 4: Heavy 3D Components (Lazy + No SSR)
+
+```tsx
+// Lazy load heavy 3D components
+const PremiumBackground = dynamic(() => import('@/components/3d/PremiumBackground'), {
+    ssr: false,
+    loading: () => <div className="bg-gradient-to-b from-gray-900 to-gray-800" />,
+});
+```
+
+### SSR Configuration Reference
+
+| Pattern           | `ssr` Option        | Loading      | Use Case          |
+| ----------------- | ------------------- | ------------ | ----------------- |
+| Critical          | N/A (static)        | N/A          | Hero, header      |
+| SEO-Important     | `true` or undefined | Optional     | Partners, About   |
+| Below-fold        | `false`             | `() => null` | Deferred sections |
+| Browser-only      | `false`             | Fallback     | 3D backgrounds    |
+| Heavy interactive | `false`             | Skeleton     | Charts, maps      |
+
+### Component Loading Priority
+
+```
+Priority 1: Critical Path (Immediate)
+├── Hero
+├── LandingHeader
+└── SafePremiumBackground (with fallback)
+
+Priority 2: Important (After critical)
+├── FeaturedGallery
+├── AboutSection
+└── Partners
+
+Priority 3: Deferred (requestIdleCallback)
+├── FeaturedProcedures (0ms delay)
+├── News (250ms delay)
+└── Testimonials (500ms delay)
+
+Priority 4: Interaction-triggered
+├── Modals
+├── Lightboxes
+└── ChatWidget
+```
+
+### Performance Optimization Rules
+
+1. **Use Server Components by default** - Only add `'use client'` when necessary
+2. **Static import critical content** - Hero, navigation, above-fold
+3. **Dynamic import with SSR for SEO** - Content that should be indexed
+4. **ssr: false for below-fold** - Defer loading until after initial paint
+5. **Provide loading fallbacks** - Prevent layout shift with skeletons
+6. **Use requestIdleCallback** - Load non-critical content during idle time
 
 ---
 

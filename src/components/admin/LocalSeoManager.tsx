@@ -34,6 +34,8 @@ import {
     Sparkles,
     Languages,
 } from 'lucide-react';
+import SeoSentinel from './SeoSentinel';
+import type { SeoSentinelReport } from '../../lib/seoSentinel';
 
 type ViewMode = 'grid' | 'trash';
 type DevicePreview = 'desktop' | 'tablet' | 'mobile';
@@ -91,6 +93,14 @@ function formatEntityTypeLabel(entityType: string): string {
     if (normalized === 'staff') return 'Team';
     if (normalized === 'patient_content') return 'Patient Content';
     return normalized.replace('_', ' ');
+}
+
+function getSchemaTypesForEntity(entityType: string): string[] {
+    const normalized = entityType.toLowerCase();
+    if (normalized === 'procedure') return ['MedicalProcedure'];
+    if (normalized === 'staff') return ['Person'];
+    if (normalized === 'news') return ['NewsArticle'];
+    return ['MedicalBusiness'];
 }
 
 export default function LocalSeoManager() {
@@ -151,6 +161,7 @@ export default function LocalSeoManager() {
     const [seoQaError, setSeoQaError] = useState<string | null>(null);
     const [seoQaIncludeSsr, setSeoQaIncludeSsr] = useState(false);
     const [translatingItemId, setTranslatingItemId] = useState<number | null>(null);
+    const [seoSentinelReport, setSeoSentinelReport] = useState<SeoSentinelReport | null>(null);
 
     // Load data
     const loadItems = useCallback(async () => {
@@ -476,6 +487,15 @@ export default function LocalSeoManager() {
 
     const handleSave = async () => {
         if (!editingItem) return;
+
+        if (Boolean(editForm.isPublished) && seoSentinelReport && !seoSentinelReport.canPublish) {
+            setSaveStatus({
+                type: 'error',
+                message: 'Publish blocked: fix SEO Sentinel critical issues first.',
+            });
+            return;
+        }
+
         try {
             setSaving(true);
             // Parse schema markup if string
@@ -1583,6 +1603,30 @@ export default function LocalSeoManager() {
                                     placeholder='{"en": "/en/procedures/...", "de": "/de/procedures/..."}'
                                 />
                             </div>
+
+                            <SeoSentinel
+                                input={{
+                                    profile: 'local-seo',
+                                    isDraft: !editForm.isPublished,
+                                    metaTitle: String(editForm.titleVariant ?? ''),
+                                    metaDescription: String(editForm.descriptionVariant ?? ''),
+                                    h1:
+                                        String(editForm.titleVariant ?? '').trim() ||
+                                        editingItem.entity?.name ||
+                                        '',
+                                    slug: editingItem.entity?.slug || '',
+                                    canonicalUrl: String(editForm.canonicalUrl ?? ''),
+                                    schemaMarkup: editForm.schemaMarkup,
+                                    schemaExpectedTypes: getSchemaTypesForEntity(
+                                        editingItem.entityType
+                                    ),
+                                    requireSchema: true,
+                                    hreflangOverrides: editForm.hreflangOverrides,
+                                    requireHreflang: true,
+                                    locales: ['pl', 'en', 'de'],
+                                }}
+                                onReportChange={setSeoSentinelReport}
+                            />
 
                             {/* Toggles */}
                             <div className="flex items-center gap-6">
