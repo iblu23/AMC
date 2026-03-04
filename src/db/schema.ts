@@ -976,6 +976,35 @@ export const locationTestimonials = pgTable(
     })
 );
 
+// Staff Locations Junction Table - Links staff members to supported locations
+export const staffLocations = pgTable(
+    'staff_locations',
+    {
+        id: serial('id').primaryKey(),
+        staffId: integer('staff_id')
+            .references(() => staff.id, { onDelete: 'cascade' })
+            .notNull(),
+        locationId: integer('location_id')
+            .references(() => locations.id, { onDelete: 'cascade' })
+            .notNull(),
+        availabilityNote: text('availability_note'),
+        isPrimary: integer('is_primary').default(0).notNull(),
+        isActive: integer('is_active').default(1).notNull(),
+        orderIndex: integer('order_index').default(0).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        staffIdx: index('staff_locations_staff_idx').on(table.staffId),
+        locationIdx: index('staff_locations_location_idx').on(table.locationId),
+        activeIdx: index('staff_locations_active_idx').on(table.isActive),
+        uniqueStaffLocation: uniqueIndex('staff_locations_unique_idx').on(
+            table.staffId,
+            table.locationId
+        ),
+    })
+);
+
 // AI Content Generation Queue Table
 export const aiContentQueue = pgTable(
     'ai_content_queue',
@@ -1099,6 +1128,7 @@ export const staffRelations = relations(staff, ({ many }) => ({
     patientBookings: many(patientBookings),
     blockedTimes: many(staffBlockedTimes),
     calendar: many(staffCalendar),
+    staffLocations: many(staffLocations),
 }));
 
 export const newsRelations = relations(news, ({ one }) => ({
@@ -1246,8 +1276,20 @@ export const locationsRelations = relations(locations, ({ many }) => ({
     contentLocations: many(contentLocations),
     locationFaqs: many(locationFaqs),
     locationTestimonials: many(locationTestimonials),
+    staffLocations: many(staffLocations),
     aiContentQueue: many(aiContentQueue),
     indexationStatus: many(indexationStatus),
+}));
+
+export const staffLocationsRelations = relations(staffLocations, ({ one }) => ({
+    staff: one(staff, {
+        fields: [staffLocations.staffId],
+        references: [staff.id],
+    }),
+    location: one(locations, {
+        fields: [staffLocations.locationId],
+        references: [locations.id],
+    }),
 }));
 
 export const contentLocationsRelations = relations(contentLocations, ({ one }) => ({

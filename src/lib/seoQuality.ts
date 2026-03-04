@@ -58,6 +58,20 @@ export interface ContentQualityScore {
     recommendations: string[];
 }
 
+export interface SchemaCompletenessResult {
+    isComplete: boolean;
+    missingFields: string[];
+}
+
+export interface CannibalizationResult {
+    entityType: string;
+    entityId: number;
+    hasRisk: boolean;
+    canonicalCount: number;
+    variantCount: number;
+    duplicateTitleVariants: string[];
+}
+
 // ─── SimHash Implementation for Duplicate Detection ─────────────────────────────
 
 /**
@@ -428,6 +442,76 @@ export async function scoreContentQuality(url: string): Promise<ContentQualitySc
         overallScore: Math.round(overallScore),
         factors,
         recommendations,
+    };
+}
+
+export function validateSchemaCompleteness(
+    schemas: Array<Record<string, unknown>>
+): SchemaCompletenessResult {
+    const requiredRootFields = ['@context', '@type'];
+    const missing = new Set<string>();
+
+    for (const schema of schemas) {
+        for (const field of requiredRootFields) {
+            if (!schema[field]) {
+                missing.add(field);
+            }
+        }
+
+        if (!schema['@id'] && !schema.url) {
+            missing.add('@id|url');
+        }
+    }
+
+    return {
+        isComplete: missing.size === 0,
+        missingFields: Array.from(missing),
+    };
+}
+
+export async function monitorLocationCannibalization(
+    entityType: string,
+    entityId: number
+): Promise<CannibalizationResult> {
+    const { rows } = await query<{
+        title_variant: string | null;
+        is_canonical: number;
+    }>(
+        `SELECT title_variant, is_canonical
+         FROM content_locations
+         WHERE entity_type = $1 AND entity_id = $2`,
+        [entityType, entityId]
+    );
+
+    const normalizedTitles = rows
+        .map((row) => (row.title_variant || '').trim().toLowerCase())
+        .filter(Boolean);
+    const seen = new Set<string>();
+    const duplicateTitleVariants = normalizedTitles.filter((title) => {
+        if (seen.has(title)) return true;
+        seen.add(title);
+        return false;
+    });
+
+    const canonicalCount = rows.filter((row) => Number(row.is_canonical) === 1).length;
+    const hasRisk = canonicalCount !== 1 || duplicateTitleVariants.length > 0;
+
+    if (hasRisk) {
+        logger.warn('Cannibalization risk detected for location variants', {
+            entityType,
+            entityId,
+            canonicalCount,
+            duplicateTitleVariants,
+        });
+    }
+
+    return {
+        entityType,
+        entityId,
+        hasRisk,
+        canonicalCount,
+        variantCount: rows.length,
+        duplicateTitleVariants,
     };
 }
 
