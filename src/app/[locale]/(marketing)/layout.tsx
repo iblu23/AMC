@@ -2,7 +2,13 @@ import LandingHeader from '@/components/LandingHeader';
 import { SafePremiumBackground } from '@/components/SafePremiumBackground';
 import MarketingShell from './_shell';
 
-export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
+export default async function MarketingLayout({
+    children,
+    modal,
+}: {
+    children: React.ReactNode;
+    modal: React.ReactNode;
+}) {
     const currentYear = new Date().getFullYear();
 
     return (
@@ -12,6 +18,7 @@ export default async function MarketingLayout({ children }: { children: React.Re
             <main id="main-content" tabIndex={-1} className="relative z-10">
                 {children}
             </main>
+            {modal}
             <MarketingShell year={currentYear} />
         </div>
     );

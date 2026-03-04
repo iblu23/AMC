@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
@@ -9,6 +10,11 @@ import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
+
+const StaffModal = dynamic(() => import('@/components/StaffModal').then((mod) => mod.StaffModal), {
+    ssr: false,
+    loading: () => null,
+});
 
 interface StaffMember extends ModalStaffMember {
     image: string;
@@ -19,8 +25,8 @@ interface StaffMember extends ModalStaffMember {
 
 export default function StaffPageClient() {
     const { t, i18n } = useTranslation();
-    const router = useRouter();
     const pathname = usePathname();
+    const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
     const [staffFromApi, setStaffFromApi] = useState<Staff[]>([]);
     const [loadError, setLoadError] = useState(false);
     const [loading, setLoading] = useState(true);
@@ -86,15 +92,56 @@ export default function StaffPageClient() {
             });
     }, [staffFromApi, t]);
 
+    const { listingPath, currentSlug } = useMemo(() => {
+        const normalizedPath =
+            pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
+        const segments = normalizedPath.split('/').filter(Boolean);
+
+        if (segments.length < 2) {
+            return { listingPath: normalizedPath, currentSlug: null as string | null };
+        }
+
+        const section = segments[1];
+        const isStaffSection = section === 'zespol' || section === 'team';
+        if (!isStaffSection) {
+            return { listingPath: normalizedPath, currentSlug: null as string | null };
+        }
+
+        const basePath = `/${segments.slice(0, 2).join('/')}`;
+        if (segments.length === 2) {
+            return { listingPath: basePath, currentSlug: null as string | null };
+        }
+
+        return { listingPath: basePath, currentSlug: segments[2] || null };
+    }, [pathname]);
+
+    useEffect(() => {
+        if (!currentSlug) {
+            setSelectedStaff(null);
+            return;
+        }
+
+        const matched = specialists.find((member) => member.slug === currentSlug) ?? null;
+        setSelectedStaff(matched);
+    }, [currentSlug, specialists]);
+
     const handleSelectStaff = useCallback(
         (member: StaffMember) => {
             if (!member.slug) return;
-            const normalizedPath =
-                pathname.endsWith('/') && pathname.length > 1 ? pathname.slice(0, -1) : pathname;
-            router.push(`${normalizedPath}/${member.slug}`);
+            setSelectedStaff(member);
+            if (window.location.pathname !== `${listingPath}/${member.slug}`) {
+                window.history.pushState(null, '', `${listingPath}/${member.slug}`);
+            }
         },
-        [pathname, router]
+        [listingPath]
     );
+
+    const handleCloseStaffModal = useCallback(() => {
+        setSelectedStaff(null);
+        if (window.location.pathname !== listingPath) {
+            window.history.pushState(null, '', listingPath);
+        }
+    }, [listingPath]);
 
     return (
         <div className="pt-32 pb-20 min-h-screen bg-transparent relative overflow-hidden">
@@ -257,6 +304,10 @@ export default function StaffPageClient() {
                     <StaffCarousel specialists={specialists} onSelectStaff={handleSelectStaff} />
                 )}
             </div>
+
+            {selectedStaff ? (
+                <StaffModal selectedItem={selectedStaff} onClose={handleCloseStaffModal} />
+            ) : null}
         </div>
     );
 }
