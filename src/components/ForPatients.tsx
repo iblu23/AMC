@@ -1,7 +1,7 @@
 'use client';
 
-import { memo, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
+import { memo, useCallback, useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import {
     ClipboardList,
@@ -13,6 +13,8 @@ import {
     HelpCircle,
     BookOpen,
     Download,
+    X,
+    ArrowRight,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SectionIntroBackground from './SectionIntroBackground';
@@ -41,6 +43,18 @@ const ICON_MAP: Record<string, typeof ClipboardList> = {
     Download,
 };
 
+const ICON_GRADIENT: Record<string, { from: string; to: string }> = {
+    ClipboardList: { from: 'rgba(59,130,246,0.25)', to: 'rgba(59,130,246,0.05)' },
+    Bed: { from: 'rgba(16,185,129,0.25)', to: 'rgba(16,185,129,0.05)' },
+    Coffee: { from: 'rgba(245,158,11,0.25)', to: 'rgba(245,158,11,0.05)' },
+    CreditCard: { from: 'rgba(139,92,246,0.25)', to: 'rgba(139,92,246,0.05)' },
+    Heart: { from: 'rgba(244,63,94,0.25)', to: 'rgba(244,63,94,0.05)' },
+    FileText: { from: 'rgba(100,116,139,0.25)', to: 'rgba(100,116,139,0.05)' },
+    HelpCircle: { from: 'rgba(6,182,212,0.25)', to: 'rgba(6,182,212,0.05)' },
+    BookOpen: { from: 'rgba(99,102,241,0.25)', to: 'rgba(99,102,241,0.05)' },
+    Download: { from: 'rgba(20,184,166,0.25)', to: 'rgba(20,184,166,0.05)' },
+};
+
 const ICON_COLORS: Record<string, string> = {
     ClipboardList: 'text-blue-500',
     Bed: 'text-emerald-500',
@@ -59,9 +73,31 @@ const FALLBACK_ITEMS = [
     { icon_key: 'Coffee', translationKey: 'stay' },
 ];
 
+interface SelectedContent {
+    title: string;
+    summary?: string;
+    content?: string;
+    icon_key: string;
+}
+
+const cardVariants = {
+    hidden: { opacity: 0, y: 40, scale: 0.95 },
+    visible: (i: number) => ({
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        transition: {
+            duration: 0.7,
+            delay: i * 0.12,
+            ease: [0.22, 1, 0.36, 1],
+        },
+    }),
+};
+
 const ForPatients = memo(() => {
     const { t, i18n } = useTranslation();
     const [dynamicItems, setDynamicItems] = useState<PatientContentItem[] | null>(null);
+    const [selectedContent, setSelectedContent] = useState<SelectedContent | null>(null);
 
     useEffect(() => {
         const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
@@ -75,76 +111,353 @@ const ForPatients = memo(() => {
                     setDynamicItems(json.data);
                 }
             })
-            .catch(() => {
-                // Fallback to i18n translations
-            });
+            .catch(() => {});
     }, [i18n.resolvedLanguage, i18n.language]);
 
-    // Split title segments like in OurCenterContent
+    const handleCloseModal = useCallback(() => setSelectedContent(null), []);
+
+    useEffect(() => {
+        if (!selectedContent) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') handleCloseModal();
+        };
+        const orig = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.body.style.overflow = orig;
+            document.removeEventListener('keydown', onKey);
+        };
+    }, [selectedContent, handleCloseModal]);
+
     const introTitleSegments = `${t('patients.title')} ${t('patients.titleHighlight')}`
         .split(' ')
         .map((segment) => segment.trim())
         .filter(Boolean);
 
+    const renderGlassCard = (
+        key: string | number,
+        index: number,
+        iconKey: string,
+        title: string,
+        summary: string | undefined,
+        content: string | undefined
+    ) => {
+        const IconComp = ICON_MAP[iconKey] || FileText;
+        const colorClass = ICON_COLORS[iconKey] || 'text-slate-500';
+        const gradient = ICON_GRADIENT[iconKey] || ICON_GRADIENT.FileText;
+
+        return (
+            <motion.div
+                key={key}
+                custom={index}
+                variants={cardVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: '-40px' }}
+                whileHover={{
+                    y: -8,
+                    transition: { duration: 0.35, ease: 'easeOut' },
+                }}
+                onClick={() => setSelectedContent({ title, summary, content, icon_key: iconKey })}
+                className="group relative cursor-pointer"
+                style={{ willChange: 'transform' }}
+            >
+                {/* Layer 0: Ambient glow behind card */}
+                <div
+                    className="absolute -inset-3 rounded-[2rem] blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                    style={{
+                        background: `radial-gradient(ellipse at center, ${gradient.from} 0%, transparent 70%)`,
+                    }}
+                />
+
+                {/* Layer 1: Gradient border frame */}
+                <div className="absolute inset-0 rounded-[1.75rem] p-px overflow-hidden">
+                    <div
+                        className="w-full h-full rounded-[1.75rem] opacity-60 group-hover:opacity-100 transition-opacity duration-500"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.12) 50%, rgba(206,162,119,0.3) 100%)',
+                        }}
+                    />
+                </div>
+
+                {/* Layer 2: Main glass panel */}
+                <div
+                    className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-white/50 via-white/35 to-white/45 dark:from-white/10 dark:via-white/5 dark:to-white/12 backdrop-blur-2xl group-hover:shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] shadow-[0_8px_32px_-8px_rgba(0,0,0,0.08)] transition-shadow duration-500"
+                    style={{
+                        boxShadow:
+                            '0 8px 32px -8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -1px 0 rgba(255,255,255,0.1)',
+                    }}
+                >
+                    {/* Inner radial highlights */}
+                    <div
+                        className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
+                        style={{
+                            background:
+                                'radial-gradient(ellipse at 30% 0%, rgba(255,255,255,0.25) 0%, transparent 50%), radial-gradient(ellipse at 70% 100%, rgba(206,162,119,0.06) 0%, transparent 40%)',
+                        }}
+                    />
+
+                    {/* Noise texture */}
+                    <div
+                        className="absolute inset-0 rounded-[1.75rem] pointer-events-none"
+                        style={{
+                            backgroundImage:
+                                "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")",
+                            opacity: 0.03,
+                        }}
+                    />
+
+                    {/* Top accent line */}
+                    <div
+                        className="absolute top-0 inset-x-0 h-px opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                        style={{
+                            background:
+                                'linear-gradient(90deg, transparent 0%, rgba(139,92,246,0.4) 20%, rgba(206,162,119,0.4) 80%, transparent 100%)',
+                        }}
+                    />
+
+                    {/* Card content */}
+                    <div className="relative z-10 p-8 sm:p-10 flex flex-col items-center text-center min-h-[320px]">
+                        {/* Icon container with glow */}
+                        <div className="relative mb-8">
+                            <div
+                                className="absolute -inset-4 rounded-full blur-xl opacity-40 group-hover:opacity-70 transition-opacity duration-500"
+                                style={{
+                                    background: `radial-gradient(circle, ${gradient.from} 0%, transparent 70%)`,
+                                }}
+                            />
+                            <div
+                                className="relative w-18 h-18 sm:w-20 sm:h-20 rounded-2xl bg-white/30 dark:bg-white/5 backdrop-blur-sm flex items-center justify-center ring-1 ring-white/40 group-hover:ring-primary/30 transition-all duration-500 group-hover:scale-110 group-hover:rotate-3"
+                                style={{ width: '4.5rem', height: '4.5rem' }}
+                            >
+                                <IconComp
+                                    className={`${colorClass} transition-transform duration-500 group-hover:scale-110`}
+                                    size={34}
+                                />
+                            </div>
+                        </div>
+
+                        {/* Title */}
+                        <h3 className="font-script text-lg sm:text-xl font-semibold text-foreground mb-4 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors duration-300">
+                            {title}
+                        </h3>
+
+                        {/* Decorative divider */}
+                        <div className="flex items-center gap-2 mb-5">
+                            <div className="h-px w-6 bg-gradient-to-r from-transparent to-primary/25" />
+                            <div className="w-1 h-1 rounded-full bg-primary/30" />
+                            <div className="h-px w-6 bg-gradient-to-l from-transparent to-primary/25" />
+                        </div>
+
+                        {/* Summary text */}
+                        <p className="text-foreground/70 text-sm leading-relaxed flex-1 line-clamp-4">
+                            {summary}
+                        </p>
+
+                        {/* CTA hint */}
+                        <div className="mt-6 flex items-center gap-1.5 text-xs font-medium text-primary/60 uppercase tracking-wider opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-400">
+                            <span>{t('buttons.learnMore', 'Learn More')}</span>
+                            <ArrowRight
+                                size={12}
+                                className="group-hover:translate-x-0.5 transition-transform duration-300"
+                            />
+                        </div>
+                    </div>
+
+                    {/* Hover shimmer */}
+                    <div
+                        className="absolute inset-0 pointer-events-none rounded-[1.75rem] opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+                        style={{
+                            background:
+                                'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%)',
+                        }}
+                    />
+                </div>
+            </motion.div>
+        );
+    };
+
     const renderCards = () => {
         if (dynamicItems) {
-            return dynamicItems.map((item, index) => {
-                const iconKey = item.icon_key || 'FileText';
-                const IconComp = ICON_MAP[iconKey] || FileText;
-                const colorClass = ICON_COLORS[iconKey] || 'text-slate-500';
-
-                return (
-                    <motion.div
-                        key={item.id}
-                        whileHover={{ scale: 1.05, zIndex: 10 }}
-                        initial={{ opacity: 0, y: 30 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.5, delay: index * 0.1 }}
-                        className="group relative bg-white dark:bg-[#201526] p-8 rounded-3xl text-center cursor-pointer border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
-                    >
-                        <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
-                            <IconComp className={colorClass} size={32} />
-                        </div>
-                        <h3 className="font-script text-xl font-medium text-primary mb-4 uppercase tracking-wide">
-                            {item.title}
-                        </h3>
-                        <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-                            {item.summary}
-                        </p>
-                        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                    </motion.div>
-                );
-            });
+            return dynamicItems.map((item, index) =>
+                renderGlassCard(
+                    item.id,
+                    index,
+                    item.icon_key || 'FileText',
+                    item.title,
+                    item.summary,
+                    item.content
+                )
+            );
         }
 
-        return FALLBACK_ITEMS.map((item, index) => {
-            const IconComp = ICON_MAP[item.icon_key] || FileText;
-            const colorClass = ICON_COLORS[item.icon_key] || 'text-slate-500';
+        return FALLBACK_ITEMS.map((item, index) =>
+            renderGlassCard(
+                item.translationKey,
+                index,
+                item.icon_key,
+                t(`patients.items.${item.translationKey}.title`),
+                t(`patients.items.${item.translationKey}.desc`),
+                undefined
+            )
+        );
+    };
 
-            return (
+    const renderDetailModal = () => {
+        if (!selectedContent) return null;
+        const iconKey = selectedContent.icon_key || 'FileText';
+        const IconComp = ICON_MAP[iconKey] || FileText;
+        const colorClass = ICON_COLORS[iconKey] || 'text-slate-500';
+        const gradient = ICON_GRADIENT[iconKey] || ICON_GRADIENT.FileText;
+
+        return (
+            <AnimatePresence>
                 <motion.div
-                    key={item.translationKey}
-                    whileHover={{ scale: 1.05, zIndex: 10 }}
-                    initial={{ opacity: 0, y: 30 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                    className="group relative bg-white dark:bg-[#201526] p-8 rounded-3xl text-center cursor-pointer border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
+                    className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
                 >
-                    <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
-                        <IconComp className={colorClass} size={32} />
-                    </div>
-                    <h3 className="font-script text-xl font-medium text-primary mb-4 uppercase tracking-wide">
-                        {t(`patients.items.${item.translationKey}.title`)}
-                    </h3>
-                    <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-                        {t(`patients.items.${item.translationKey}.desc`)}
-                    </p>
-                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                    {/* Backdrop */}
+                    <motion.div
+                        className="absolute inset-0 bg-black/50 backdrop-blur-md"
+                        onClick={handleCloseModal}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        aria-hidden="true"
+                    />
+
+                    {/* Modal */}
+                    <motion.div
+                        className="relative w-full max-w-2xl"
+                        initial={{ scale: 0.92, opacity: 0, y: 24 }}
+                        animate={{ scale: 1, opacity: 1, y: 0 }}
+                        exit={{ scale: 0.92, opacity: 0, y: 24 }}
+                        transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="patient-modal-title"
+                    >
+                        <div className="relative group">
+                            {/* Glow effect */}
+                            <div
+                                className="absolute -inset-2 rounded-[2rem] blur-xl"
+                                style={{
+                                    background:
+                                        'linear-gradient(135deg, var(--glow-color-1-hex, rgba(139,92,246,0.3)) 0%, var(--glow-color-2-hex, rgba(206,162,119,0.3)) 100%)',
+                                    opacity: 0.4,
+                                }}
+                            />
+
+                            {/* Main panel */}
+                            <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-medical shadow-2xl border border-primary/10">
+                                <div className="relative z-10">
+                                    <div
+                                        className="rounded-[1.75rem] border border-white/40 dark:border-white/10 bg-white/92 dark:bg-slate-900/92 backdrop-blur-2xl shadow-xl"
+                                        style={{ backgroundColor: 'rgba(255,255,255,0.92)' }}
+                                    >
+                                        {/* Header */}
+                                        <div className="flex items-start justify-between p-6 sm:p-8 pb-0">
+                                            <div className="flex items-center gap-5">
+                                                <div className="relative flex-shrink-0">
+                                                    <div
+                                                        className="absolute -inset-3 rounded-full blur-lg"
+                                                        style={{
+                                                            background: `radial-gradient(circle, ${gradient.from} 0%, transparent 70%)`,
+                                                            opacity: 0.6,
+                                                        }}
+                                                    />
+                                                    <div className="relative w-14 h-14 rounded-xl bg-white/40 backdrop-blur-sm flex items-center justify-center ring-1 ring-white/50">
+                                                        <IconComp
+                                                            className={colorClass}
+                                                            size={28}
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div>
+                                                    <h2
+                                                        id="patient-modal-title"
+                                                        className="font-script text-xl sm:text-2xl font-semibold text-foreground uppercase tracking-wide"
+                                                    >
+                                                        {selectedContent.title}
+                                                    </h2>
+                                                    {/* Decorative line */}
+                                                    <div className="mt-2 h-px w-16 bg-gradient-to-r from-primary/40 to-transparent" />
+                                                </div>
+                                            </div>
+                                            <motion.button
+                                                onClick={handleCloseModal}
+                                                className="p-2 rounded-full bg-black/5 hover:bg-black/10 transition-colors duration-300 mt-1"
+                                                whileHover={{ scale: 1.1, rotate: 90 }}
+                                                whileTap={{ scale: 0.9 }}
+                                                aria-label={t('buttons.close')}
+                                            >
+                                                <X className="w-5 h-5 text-foreground/60" />
+                                            </motion.button>
+                                        </div>
+
+                                        {/* Content */}
+                                        <div className="p-6 sm:p-8 max-h-[60vh] overflow-y-auto">
+                                            {selectedContent.summary && (
+                                                <p className="text-foreground/75 text-base leading-relaxed mb-6 font-medium">
+                                                    {selectedContent.summary}
+                                                </p>
+                                            )}
+                                            {selectedContent.content && (
+                                                <div
+                                                    className="prose prose-slate dark:prose-invert max-w-none text-sm leading-relaxed [&_p]:mb-4 [&_ul]:mb-4 [&_li]:mb-1"
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: selectedContent.content,
+                                                    }}
+                                                />
+                                            )}
+                                            {!selectedContent.content &&
+                                                !selectedContent.summary && (
+                                                    <p className="text-foreground/50 text-sm italic text-center py-8">
+                                                        {t(
+                                                            'patients.noContentYet',
+                                                            'Detailed information coming soon.'
+                                                        )}
+                                                    </p>
+                                                )}
+                                        </div>
+
+                                        {/* Footer accent */}
+                                        <div className="px-6 sm:px-8 pb-6 sm:pb-8">
+                                            <div className="flex items-center justify-center gap-3 pt-4 border-t border-primary/5">
+                                                <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/20" />
+                                                <div className="w-1 h-1 rounded-full bg-primary/25" />
+                                                <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/20" />
+                                            </div>
+                                        </div>
+
+                                        {/* Shimmer */}
+                                        <motion.div
+                                            className="absolute inset-0 pointer-events-none rounded-[1.75rem]"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.08) 50%, transparent 60%)',
+                                            }}
+                                            initial={{ x: '-100%' }}
+                                            animate={{ x: '200%' }}
+                                            transition={{
+                                                duration: 2,
+                                                delay: 0.5,
+                                                ease: 'easeInOut',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
                 </motion.div>
-            );
-        });
+            </AnimatePresence>
+        );
     };
 
     return (
@@ -316,10 +629,14 @@ const ForPatients = memo(() => {
                     </div>
                 </section>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {/* Patient Information Grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
                     {renderCards()}
                 </div>
             </div>
+
+            {/* Detail Modal */}
+            {selectedContent && renderDetailModal()}
         </section>
     );
 });
