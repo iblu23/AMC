@@ -1,5 +1,5 @@
-import { AdminSkeleton } from '@/components/SkeletonLoader';
+import { LuxuryRouteLoading } from '@/components/loading/LuxuryRouteLoading';
 
 export default function AdminLoading() {
-    return <AdminSkeleton />;
+    return <LuxuryRouteLoading variant="admin" />;
 }

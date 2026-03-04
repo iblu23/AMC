@@ -21,8 +21,10 @@ import {
     buildLocationAwareProcedureSchema,
     generateJsonLdScript,
 } from '@/lib/medicalSchema';
+import { log } from '@/lib/logger';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
-import { DOCTORS, SEO_CONFIG, getSiteUrlForLocale } from '@/lib/seoConfig';
+import { SEO_CONFIG, getSiteUrlForLocale } from '@/lib/seoConfig';
+import { buildStaffJsonLd } from '@/lib/staffSeo';
 
 export const revalidate = 300; // 5 minutes
 
@@ -41,6 +43,8 @@ interface ProcedureRow {
     seo_title: string | null;
     seo_description: string | null;
     seo_keywords: string | null;
+    created_at: string | Date;
+    updated_at: string | Date;
 }
 
 interface LocationRow {
@@ -69,6 +73,8 @@ interface ContentLocationRow {
     ai_content_status: string;
     canonical_url: string | null;
     is_canonical: number;
+    created_at: string | Date;
+    updated_at: string | Date;
 }
 
 interface FAQRow {
@@ -79,12 +85,36 @@ interface FAQRow {
     category: string | null;
 }
 
+interface ProcedurePhysicianRow {
+    id: number;
+    name: string;
+    title: string;
+    slug: string;
+    specialization: string | null;
+    specialties: string | null;
+    top_skills: string | null;
+    achievements: string | null;
+    groups_clubs: string | null;
+    best_procedures: string | null;
+    bio: string | null;
+    image_url: string | null;
+    image_alt: string | null;
+    email: string | null;
+    phone: string | null;
+    seo_description: string | null;
+    seo_keywords: string | null;
+    total_surgeries: number | null;
+    happy_patients_percent: number | null;
+    seo_data: unknown;
+}
+
 // Fetch procedure data
 async function getProcedureBySlug(slug: string): Promise<ProcedureRow | null> {
     const { rows } = await query<ProcedureRow>(
         `SELECT id, name, slug, description, detailed_description, category,
                 preparations, recovery_time, contraindications, image_url,
-                seo_title, seo_description, seo_keywords
+                seo_title, seo_description, seo_keywords,
+                created_at, updated_at
          FROM procedures
          WHERE slug = $1 AND is_active = 1`,
         [slug]
@@ -124,7 +154,9 @@ async function getContentLocation(
                 cl.ai_generated_content,
                 cl.ai_content_status,
                 cl.canonical_url,
-                cl.is_canonical
+                  cl.is_canonical,
+                  cl.created_at,
+                  cl.updated_at
          FROM content_locations cl
          LEFT JOIN content_translations tt
            ON tt.entity_type = 'content_locations'
@@ -147,6 +179,19 @@ async function getContentLocation(
     return rows[0] ?? null;
 }
 
+function toIsoDate(value?: string | Date | null): string | undefined {
+    if (!value) {
+        return undefined;
+    }
+
+    if (value instanceof Date) {
+        return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
+    }
+
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? undefined : parsed.toISOString();
+}
+
 // Fetch location-specific FAQs
 async function getLocationFAQs(
     entityType: string,
@@ -161,6 +206,42 @@ async function getLocationFAQs(
         [entityType, entityId, locationId]
     );
     return rows;
+}
+
+async function getStaffForProcedure(procedureId: number): Promise<ProcedurePhysicianRow[]> {
+    const { rows } = await query<ProcedurePhysicianRow>(
+        `SELECT s.id, s.name, s.title, s.slug, s.specialization, s.specialties,
+                s.top_skills, s.achievements, s.groups_clubs, s.best_procedures,
+                s.bio, s.image_url, s.image_alt, s.email, s.phone,
+                s.seo_description, s.seo_keywords, s.total_surgeries,
+                s.happy_patients_percent, s.seo_data
+         FROM staff s
+         INNER JOIN staff_procedures sp ON sp.staff_id = s.id
+         WHERE sp.procedure_id = $1
+           AND s.is_active = 1
+         ORDER BY s.order_index ASC, s.id ASC
+         LIMIT 5`,
+        [procedureId]
+    );
+
+    return rows;
+}
+
+function resolveCanonicalUrl(
+    siteUrl: string,
+    fallbackUrl: string,
+    override?: string | null
+): string {
+    const raw = override?.trim();
+    if (!raw) {
+        return fallbackUrl;
+    }
+
+    if (raw.startsWith('http://') || raw.startsWith('https://')) {
+        return raw;
+    }
+
+    return `${siteUrl}${raw.startsWith('/') ? raw : `/${raw}`}`;
 }
 
 // Generate metadata
@@ -191,6 +272,7 @@ export async function generateMetadata({
         location.id,
         locale
     );
+    const canonicalOverride = contentLocation?.canonical_url?.trim() || undefined;
 
     // Use location-variant metadata or generate dynamically
     const title =
@@ -212,7 +294,7 @@ export async function generateMetadata({
     return generatePageMetadata({
         title,
         description,
-        canonical: `/zabiegi/${procedure.slug}/${location.slug}`,
+        canonical: canonicalOverride || `/zabiegi/${procedure.slug}/${location.slug}`,
         keywords:
             typeof keywords === 'string' ? keywords.split(',').map((k) => k.trim()) : keywords,
         image: ogOverride.imageUrl || procedure.image_url || undefined,
@@ -243,9 +325,10 @@ export default async function ProcedureLocationPage({
         notFound();
     }
 
-    const [contentLocation, faqs] = await Promise.all([
+    const [contentLocation, faqs, physicians] = await Promise.all([
         getContentLocation('procedure', procedure.id, location.id, locale),
         getLocationFAQs('procedure', procedure.id, location.id),
+        getStaffForProcedure(procedure.id),
     ]);
 
     // Build location data object
@@ -293,17 +376,122 @@ export default async function ProcedureLocationPage({
 
     const siteUrl = getSiteUrlForLocale(locale);
     const localeBaseUrl = `${siteUrl}/${locale}`;
-    const canonicalUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}/${location.slug}`;
+    const fallbackCanonicalUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}/${location.slug}`;
+    const canonicalUrl = resolveCanonicalUrl(
+        siteUrl,
+        fallbackCanonicalUrl,
+        contentLocation?.canonical_url
+    );
     const procedureBaseUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}`;
     const procedurePrimaryUrl = `${localeBaseUrl}/zabiegi/${procedure.slug}`;
     const homepageUrl = `${siteUrl}/${locale}`;
     const logoUrl = SEO_CONFIG.clinic.logo;
-    const doctor = DOCTORS.find((item) => item.id === 'artur-sliwinski');
-    const doctorName = doctor?.name || 'Dr. N. Med. Artur Śliwiński';
-    const doctorDescription = doctor?.description || 'Specjalista chirurgii ogólnej i plastycznej.';
-    const doctorImage = doctor?.image ? `${siteUrl}${doctor.image}` : undefined;
 
     const procedureSchema = buildLocationAwareProcedureSchema(procedureData, locationData);
+    if (physicians.length === 0) {
+        log.warn('No active physicians assigned to procedure location page', {
+            route: '/[locale]/zabiegi/[slug]/[location]',
+            procedureId: procedure.id,
+            procedureSlug: procedure.slug,
+            locationSlug: location.slug,
+        });
+    }
+
+    const physicianSchemas =
+        physicians.length > 0
+            ? physicians.map((physician) =>
+                  buildStaffJsonLd(
+                      {
+                          name: physician.name,
+                          title: physician.title || undefined,
+                          slug: physician.slug,
+                          canonicalUrl: `/zespol/${physician.slug}`,
+                          specialization: physician.specialization || undefined,
+                          specialties: physician.specialties || undefined,
+                          topSkills: physician.top_skills || undefined,
+                          bestProcedures: physician.best_procedures || undefined,
+                          achievements: physician.achievements || undefined,
+                          groupsClubs: physician.groups_clubs || undefined,
+                          bio: physician.bio || undefined,
+                          seoDescription: physician.seo_description || undefined,
+                          imageUrl: physician.image_url || undefined,
+                          imageAlt: physician.image_alt || undefined,
+                          email: physician.email || undefined,
+                          phone: physician.phone || undefined,
+                          seoKeywords: physician.seo_keywords || undefined,
+                          totalSurgeries: physician.total_surgeries || undefined,
+                          happyPatientsPercent: physician.happy_patients_percent || undefined,
+                          seoData: physician.seo_data,
+                      },
+                      siteUrl,
+                      SEO_CONFIG.clinic.name
+                  )
+              )
+            : [
+                  buildStaffJsonLd(
+                      {
+                          name: 'Dr n. med. Artur Śliwiński',
+                          slug: 'dr-artur-sliwinski',
+                          canonicalUrl: '/zespol/dr-artur-sliwinski',
+                      },
+                      siteUrl,
+                      SEO_CONFIG.clinic.name
+                  ),
+              ];
+
+    const physicianIds = physicianSchemas
+        .map((schema) => schema['@id'])
+        .filter((id): id is string => typeof id === 'string' && id.length > 0);
+
+    const physicianItemListNode: Record<string, unknown> = {
+        '@type': 'ItemList',
+        '@id': `${canonicalUrl}#physicians`,
+        name: `Specjaliści wykonujący zabieg ${procedure.name}`,
+        numberOfItems: physicianIds.length,
+        itemListElement: physicianIds.map((id, index) => ({
+            '@type': 'ListItem',
+            position: index + 1,
+            item: { '@id': id },
+        })),
+    };
+
+    const datePublished =
+        toIsoDate(contentLocation?.created_at) || toIsoDate(procedure.created_at) || undefined;
+    const dateModified =
+        toIsoDate(contentLocation?.updated_at) || toIsoDate(procedure.updated_at) || undefined;
+
+    const webPageNode: Record<string, unknown> = {
+        '@type': ['WebPage', 'MedicalWebPage'],
+        '@id': `${canonicalUrl}#webpage`,
+        url: canonicalUrl,
+        name:
+            contentLocation?.title_variant ??
+            `${procedure.name} | ${SEO_CONFIG.clinic.legalName} — ${location.name}`,
+        description:
+            contentLocation?.description_variant ??
+            procedure.description ??
+            SEO_CONFIG.defaultDescription,
+        inLanguage: locale,
+        isPartOf: { '@id': `${siteUrl}/#website` },
+        publisher: { '@id': `${siteUrl}/#organization` },
+        breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
+        mainEntity: {
+            '@id': `${procedurePrimaryUrl}#procedure`,
+        },
+        about: [
+            { '@id': `${siteUrl}/#localbusiness-${location.slug}` },
+            { '@id': `${procedurePrimaryUrl}#procedure` },
+            ...physicianIds.map((id) => ({ '@id': id })),
+        ],
+        ...(physicianIds.length > 0 ? { hasPart: [{ '@id': `${canonicalUrl}#physicians` }] } : {}),
+        ...(datePublished ? { datePublished } : {}),
+        ...(dateModified ? { dateModified } : {}),
+        ...(physicianIds[0] ? { reviewedBy: { '@id': physicianIds[0] } } : {}),
+        speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['h1.speakable', '.prose.speakable', '.faq-question'],
+        },
+    };
 
     const jsonLdGraph: Record<string, unknown>[] = [
         {
@@ -329,30 +517,8 @@ export default async function ProcedureLocationPage({
             contentUrl: logoUrl,
             caption: `${SEO_CONFIG.clinic.legalName} logo`,
         },
-        {
-            '@type': 'WebPage',
-            '@id': `${canonicalUrl}#webpage`,
-            url: canonicalUrl,
-            name:
-                contentLocation?.title_variant ??
-                `${procedure.name} | ${SEO_CONFIG.clinic.legalName} — ${location.name}`,
-            description:
-                contentLocation?.description_variant ??
-                procedure.description ??
-                SEO_CONFIG.defaultDescription,
-            inLanguage: locale,
-            isPartOf: { '@id': `${siteUrl}/#website` },
-            publisher: { '@id': `${siteUrl}/#organization` },
-            breadcrumb: { '@id': `${canonicalUrl}#breadcrumb` },
-            mainEntity: {
-                '@id': `${procedurePrimaryUrl}#procedure`,
-            },
-            about: [
-                { '@id': `${siteUrl}/#localbusiness-${location.slug}` },
-                { '@id': `${procedurePrimaryUrl}#procedure` },
-                { '@id': `${siteUrl}/zespol/dr-artur-sliwinski#physician` },
-            ],
-        },
+        physicianItemListNode,
+        webPageNode,
         {
             '@type': 'BreadcrumbList',
             '@id': `${canonicalUrl}#breadcrumb`,
@@ -460,20 +626,15 @@ export default async function ProcedureLocationPage({
                 ],
             },
         },
-        {
-            '@type': 'Physician',
-            '@id': `${siteUrl}/zespol/dr-artur-sliwinski#physician`,
-            name: doctorName,
-            description: doctorDescription,
-            url: `${siteUrl}/zespol/dr-artur-sliwinski`,
-            ...(doctorImage ? { image: doctorImage } : {}),
-            medicalSpecialty: ['PlasticSurgery', 'GeneralSurgery'],
+        ...physicianSchemas.map((schema) => ({
+            ...schema,
             worksFor: { '@id': `${siteUrl}/#localbusiness-${location.slug}` },
-        },
+        })),
         {
             ...procedureSchema,
             '@id': `${procedurePrimaryUrl}#procedure`,
             url: canonicalUrl,
+            performer: physicianIds.map((id) => ({ '@id': id })),
             areaServed: [
                 {
                     '@type': 'City',
@@ -496,15 +657,21 @@ export default async function ProcedureLocationPage({
     ];
 
     if (faqs.length > 0) {
+        webPageNode.hasPart = [
+            ...(Array.isArray(webPageNode.hasPart) ? webPageNode.hasPart : []),
+            { '@id': `${canonicalUrl}#faq` },
+        ];
+
         jsonLdGraph.push({
             '@type': 'FAQPage',
             '@id': `${canonicalUrl}#faq`,
+            inLanguage: locale,
             mainEntity: faqs.map((faq) => ({
                 '@type': 'Question',
-                name: faq.question,
+                name: faq.speakable_question || faq.question,
                 acceptedAnswer: {
                     '@type': 'Answer',
-                    text: faq.answer,
+                    text: faq.speakable_answer || faq.answer,
                 },
             })),
         });

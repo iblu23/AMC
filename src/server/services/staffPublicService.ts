@@ -16,6 +16,8 @@ export interface StaffProfileRow {
     bio: string | null;
     image_url: string | null;
     image_alt: string | null;
+    email: string | null;
+    phone: string | null;
     slug: string;
     seo_title: string | null;
     seo_description: string | null;

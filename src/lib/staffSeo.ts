@@ -331,8 +331,13 @@ export interface StaffJsonLdInput {
     title?: string;
     slug: string;
     canonicalUrl?: string;
+    mainEntityOfPage?: string;
     specialization?: string;
     specialties?: string;
+    topSkills?: string;
+    bestProcedures?: string;
+    achievements?: string;
+    groupsClubs?: string;
     bio?: string;
     seoDescription?: string;
     imageUrl?: string;
@@ -340,6 +345,9 @@ export interface StaffJsonLdInput {
     email?: string;
     phone?: string;
     seoKeywords?: string;
+    totalSurgeries?: number;
+    happyPatientsPercent?: number;
+    seoData?: unknown;
 }
 
 export interface StaffPersonSchemaInput {
@@ -363,6 +371,58 @@ export function buildStaffJsonLd(
     siteUrl: string,
     clinicName: string
 ): Record<string, unknown> {
+    const parseDelimitedList = (value?: string): string[] =>
+        (value || '')
+            .split(/[,;\n]+/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+
+    const normalizeUrl = (value: string): string => {
+        if (!value) return value;
+        if (value.startsWith('http://') || value.startsWith('https://')) {
+            return value;
+        }
+        return `${siteUrl}${value.startsWith('/') ? value : `/${value}`}`;
+    };
+
+    const normalizeObjectArray = (value: unknown): Record<string, unknown>[] => {
+        if (!Array.isArray(value)) return [];
+        return value.filter(
+            (item): item is Record<string, unknown> =>
+                typeof item === 'object' && item !== null && !Array.isArray(item)
+        );
+    };
+
+    const normalizeStringArray = (value: unknown): string[] => {
+        if (Array.isArray(value)) {
+            return value
+                .map((item) => (typeof item === 'string' ? item.trim() : ''))
+                .filter(Boolean);
+        }
+
+        if (typeof value === 'string') {
+            return parseDelimitedList(value);
+        }
+
+        return [];
+    };
+
+    const toPositiveNumber = (value: unknown): number | undefined => {
+        if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value;
+        if (typeof value === 'string') {
+            const parsed = Number(value);
+            if (Number.isFinite(parsed) && parsed > 0) return parsed;
+        }
+        return undefined;
+    };
+
+    const seoDataObject =
+        staffMember.seoData &&
+        typeof staffMember.seoData === 'object' &&
+        !Array.isArray(staffMember.seoData)
+            ? (staffMember.seoData as Record<string, unknown>)
+            : undefined;
+
     const canonical = staffMember.canonicalUrl?.trim() ?? '';
     const url = canonical
         ? canonical.startsWith('http')
@@ -371,37 +431,157 @@ export function buildStaffJsonLd(
         : `${siteUrl}/zespol/${staffMember.slug}`;
     const desc = staffMember.seoDescription || staffMember.bio || '';
 
+    const mainEntityOfPage =
+        typeof staffMember.mainEntityOfPage === 'string' &&
+        staffMember.mainEntityOfPage.trim().length > 0
+            ? normalizeUrl(staffMember.mainEntityOfPage.trim())
+            : url;
+
+    const nameParts = staffMember.name.trim().split(/\s+/).filter(Boolean);
+    const knownPrefixes = ['dr', 'dr.', 'lek', 'lek.', 'prof', 'prof.', 'n.', 'med.'];
+    const filteredNameParts = [...nameParts];
+    while (
+        filteredNameParts.length > 1 &&
+        knownPrefixes.includes(filteredNameParts[0].toLowerCase())
+    ) {
+        filteredNameParts.shift();
+    }
+
+    const givenName =
+        typeof seoDataObject?.givenName === 'string' && seoDataObject.givenName.trim().length > 0
+            ? seoDataObject.givenName.trim()
+            : filteredNameParts.length > 1
+              ? filteredNameParts[0]
+              : undefined;
+
+    const familyName =
+        typeof seoDataObject?.familyName === 'string' && seoDataObject.familyName.trim().length > 0
+            ? seoDataObject.familyName.trim()
+            : filteredNameParts.length > 1
+              ? filteredNameParts[filteredNameParts.length - 1]
+              : undefined;
+
+    const honorificPrefix =
+        typeof seoDataObject?.honorificPrefix === 'string' &&
+        seoDataObject.honorificPrefix.trim().length > 0
+            ? seoDataObject.honorificPrefix.trim()
+            : staffMember.title;
+
+    const medicalSpecialty = Array.from(
+        new Set([
+            ...parseDelimitedList(staffMember.specialization),
+            ...parseDelimitedList(staffMember.specialties),
+            ...normalizeStringArray(seoDataObject?.medicalSpecialty),
+        ])
+    );
+
+    const knowsAbout = Array.from(
+        new Set([
+            ...parseDelimitedList(staffMember.specialties),
+            ...parseDelimitedList(staffMember.topSkills),
+            ...parseDelimitedList(staffMember.bestProcedures),
+            ...normalizeStringArray(seoDataObject?.knowsAbout),
+        ])
+    );
+
+    const awards = Array.from(
+        new Set([
+            ...parseDelimitedList(staffMember.achievements),
+            ...normalizeStringArray(seoDataObject?.award),
+        ])
+    );
+
+    const memberships = Array.from(
+        new Set([
+            ...parseDelimitedList(staffMember.groupsClubs),
+            ...normalizeStringArray(seoDataObject?.memberOf),
+        ])
+    );
+
+    const sameAs = Array.from(new Set(normalizeStringArray(seoDataObject?.sameAs))).map((value) =>
+        normalizeUrl(value)
+    );
+
+    const alumniFromSeo = normalizeObjectArray(seoDataObject?.alumniOf);
+    const alumniFromStrings = normalizeStringArray(seoDataObject?.alumniOf).map((name) => ({
+        '@type': 'EducationalOrganization',
+        name,
+    }));
+    const alumniOf = [...alumniFromSeo, ...alumniFromStrings];
+
+    const ratingValue = toPositiveNumber(
+        seoDataObject?.ratingValue ?? seoDataObject?.aggregateRatingValue
+    );
+    const reviewCount = toPositiveNumber(
+        seoDataObject?.reviewCount ?? seoDataObject?.aggregateRatingReviewCount
+    );
+    const bestRating =
+        toPositiveNumber(seoDataObject?.bestRating) ??
+        (typeof ratingValue === 'number' ? Math.max(5, ratingValue) : 5);
+    const worstRating = toPositiveNumber(seoDataObject?.worstRating) ?? 1;
+
+    const imageUrl = staffMember.imageUrl ? normalizeUrl(staffMember.imageUrl) : undefined;
+    const imageCaption =
+        typeof seoDataObject?.imageCaption === 'string' &&
+        seoDataObject.imageCaption.trim().length > 0
+            ? seoDataObject.imageCaption.trim()
+            : staffMember.imageAlt ||
+              `${staffMember.name}${staffMember.title ? ` - ${staffMember.title}` : ''}`;
+
+    const genderValue =
+        typeof seoDataObject?.gender === 'string' && seoDataObject.gender.trim().length > 0
+            ? seoDataObject.gender.trim()
+            : undefined;
+    const gender =
+        genderValue && genderValue.startsWith('http')
+            ? genderValue
+            : genderValue
+              ? `https://schema.org/${genderValue}`
+              : undefined;
+
     const schema: Record<string, unknown> = {
         '@context': 'https://schema.org',
         '@type': 'Physician',
-        '@id': url,
+        '@id': `${url}#person`,
+        mainEntityOfPage,
         name: staffMember.name,
         description: desc,
         url,
     };
 
+    if (givenName) {
+        schema.givenName = givenName;
+    }
+
+    if (familyName) {
+        schema.familyName = familyName;
+    }
+
+    if (honorificPrefix) {
+        schema.honorificPrefix = honorificPrefix;
+    }
+
+    if (gender) {
+        schema.gender = gender;
+    }
+
     if (staffMember.title) {
         schema.jobTitle = staffMember.title;
     }
 
-    if (staffMember.specialization) {
-        schema.medicalSpecialty = staffMember.specialization;
+    if (medicalSpecialty.length > 0) {
+        schema.medicalSpecialty = medicalSpecialty;
     }
 
-    if (staffMember.specialties) {
-        const specialtiesArr = staffMember.specialties
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean);
-        if (specialtiesArr.length > 0) {
-            schema.knowsAbout = specialtiesArr;
-        }
+    if (knowsAbout.length > 0) {
+        schema.knowsAbout = knowsAbout;
     }
 
-    if (staffMember.imageUrl) {
+    if (imageUrl) {
         schema.image = {
             '@type': 'ImageObject',
-            url: staffMember.imageUrl,
+            url: imageUrl,
+            ...(imageCaption ? { caption: imageCaption } : {}),
             ...(staffMember.imageAlt ? { description: staffMember.imageAlt } : {}),
         };
     }
@@ -418,6 +598,74 @@ export function buildStaffJsonLd(
 
     if (staffMember.phone) {
         schema.telephone = staffMember.phone;
+    }
+
+    if (staffMember.email || staffMember.phone) {
+        schema.contactPoint = {
+            '@type': 'ContactPoint',
+            contactType:
+                typeof seoDataObject?.contactType === 'string' &&
+                seoDataObject.contactType.trim().length > 0
+                    ? seoDataObject.contactType.trim()
+                    : 'Rejestracja',
+            ...(staffMember.phone ? { telephone: staffMember.phone } : {}),
+            ...(staffMember.email ? { email: staffMember.email } : {}),
+            areaServed:
+                typeof seoDataObject?.areaServed === 'string' &&
+                seoDataObject.areaServed.trim().length > 0
+                    ? seoDataObject.areaServed.trim()
+                    : 'PL',
+        };
+    }
+
+    if (awards.length > 0) {
+        schema.award = awards;
+    }
+
+    if (memberships.length > 0) {
+        schema.memberOf = memberships;
+    }
+
+    if (alumniOf.length > 0) {
+        schema.alumniOf = alumniOf;
+    }
+
+    if (sameAs.length > 0) {
+        schema.sameAs = sameAs;
+    }
+
+    if (typeof ratingValue === 'number' && typeof reviewCount === 'number') {
+        schema.aggregateRating = {
+            '@type': 'AggregateRating',
+            ratingValue,
+            reviewCount,
+            bestRating,
+            worstRating,
+        };
+    }
+
+    if (
+        typeof staffMember.totalSurgeries === 'number' &&
+        Number.isFinite(staffMember.totalSurgeries)
+    ) {
+        schema.interactionStatistic = {
+            '@type': 'InteractionCounter',
+            interactionType: { '@type': 'https://schema.org/PerformAction' },
+            userInteractionCount: staffMember.totalSurgeries,
+        };
+    }
+
+    if (
+        typeof staffMember.happyPatientsPercent === 'number' &&
+        Number.isFinite(staffMember.happyPatientsPercent)
+    ) {
+        schema.additionalProperty = [
+            {
+                '@type': 'PropertyValue',
+                name: 'HappyPatientsPercent',
+                value: staffMember.happyPatientsPercent,
+            },
+        ];
     }
 
     if (staffMember.seoKeywords) {
