@@ -93,8 +93,8 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
             contraindications: 'Aktywne infekcje, nieuregulowane choroby przewlekłe.',
             adverse_events: 'Obrzęk, zasinienie, przejściowy dyskomfort, rzadko infekcja.',
             duration_minutes: 90,
-            price: 5000,
-            price_text: 'od 5 000 zł',
+            price: 0,
+            price_text: 'do ustalenia indywidualnie',
         },
     },
     news: {
@@ -122,7 +122,7 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
             description: 'Indywidualna konsultacja z chirurgiem plastycznym...',
             category: 'Konsultacje',
             duration_minutes: 30,
-            price: 300,
+            price: 0,
         },
     },
 };

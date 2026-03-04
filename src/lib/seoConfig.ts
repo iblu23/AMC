@@ -643,11 +643,14 @@ export const PROCEDURES: ProcedureDefinition[] = [
 // ─── Main Configuration ─────────────────────────────────────────────────────────
 
 const siteUrl =
-    (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL) || 'https://artmedicalcenter-vision.vercel.app';
+    (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_URL) ||
+    'https://artmedicalcenter-vision.vercel.app';
 
 export const SEO_CONFIG: SEOConfig = {
     siteUrl: siteUrl.replace(/\/$/, ''), // strip trailing slash
-    siteName: (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_NAME) || 'Art Medical Center',
+    siteName:
+        (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_SITE_NAME) ||
+        'Art Medical Center',
     siteNameShort: 'AMC',
     defaultTitle: 'Art Medical Center AMC – Plastic Surgery & Aesthetic Medicine Szczecin',
     defaultDescription:
@@ -682,7 +685,7 @@ export const SEO_CONFIG: SEOConfig = {
                 closes: '17:00',
             },
         ],
-        priceRange: '$100 - $25000',
+        priceRange: '$$',
         mapUrl: 'https://maps.app.goo.gl/V5FgDxJNRsyiVxZk8',
         logo: 'https://artmedicalcenter-vision.vercel.app/images/logo/logo.png',
         image: `${siteUrl}/images/logo/logo.webp`,
@@ -705,7 +708,9 @@ export const SEO_CONFIG: SEOConfig = {
         ],
     },
     verification: {
-        google: (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) || undefined,
+        google:
+            (typeof process !== 'undefined' && process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION) ||
+            undefined,
     },
 };
 

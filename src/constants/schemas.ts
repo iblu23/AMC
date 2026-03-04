@@ -41,7 +41,7 @@ export const medicalClinicSchema = {
             closes: '17:00',
         },
     ],
-    priceRange: '$100 - $25000',
+    priceRange: '$$',
     medicalSpecialty: [
         'Plastic Surgery',
         'Reconstructive Surgery',

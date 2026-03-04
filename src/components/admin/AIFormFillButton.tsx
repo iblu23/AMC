@@ -63,10 +63,10 @@ export default function AIFormFillButton({
     const placeholders: Record<string, string> = {
         staff: 'Wklej bio lekarza, np.:\n\ndr n. med. Artur Śliwiński — specjalista chirurgii plastycznej, rekonstrukcyjnej i estetycznej. Absolwent Pomorskiego Uniwersytetu Medycznego w Szczecinie. Ponad 15 lat doświadczenia w chirurgii plastycznej. Specjalizuje się w zabiegach odmładzających twarzy, plastyce powiek, rhinoplastyce oraz augmentacji piersi.',
         procedure:
-            'Opisz zabieg, np.:\n\nPlastyka powiek (Blepharoplastyka) — zabieg chirurgiczny korygujący opadające powieki górne i/lub dolne. Czas trwania ok. 90 minut. Wymaga konsultacji wstępnej i badań krwi. Cena od 5000 zł. Kategoria: Chirurgia Plastyczna, podkategoria: Twarz.',
+            'Opisz zabieg, np.:\n\nPlastyka powiek (Blepharoplastyka) — zabieg chirurgiczny korygujący opadające powieki górne i/lub dolne. Czas trwania ok. 90 minut. Wymaga konsultacji wstępnej i badań krwi. Cena do ustalenia indywidualnie. Kategoria: Chirurgia Plastyczna, podkategoria: Twarz.',
         news: 'Wklej treść artykułu lub opisz temat:\n\nArt Medical Center wprowadza innowacyjną technikę Deep Plane Face Lift, która zapewnia naturalnie wyglądające rezultaty odmłodzenia twarzy z krótszym czasem rekonwalescencji.',
         service:
-            'Opisz usługę, np.:\n\nKonsultacja chirurgiczna — indywidualna konsultacja z chirurgiem plastycznym. Czas trwania 30 minut. Cena 300 zł. Kategoria: Konsultacje.',
+            'Opisz usługę, np.:\n\nKonsultacja chirurgiczna — indywidualna konsultacja z chirurgiem plastycznym. Czas trwania 30 minut. Cena do ustalenia indywidualnie. Kategoria: Konsultacje.',
     };
 
     return (
