@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 
 const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'), {
@@ -19,6 +19,10 @@ const Testimonials = dynamic(() => import('@/components/Testimonials'), {
 });
 
 export default function DeferredHomeSections() {
+    const proceduresRef = useRef<HTMLDivElement>(null);
+    const newsRef = useRef<HTMLDivElement>(null);
+    const testimonialsRef = useRef<HTMLDivElement>(null);
+
     const [showProcedures, setShowProcedures] = useState(false);
     const [showNews, setShowNews] = useState(false);
     const [showTestimonials, setShowTestimonials] = useState(false);
@@ -60,9 +64,52 @@ export default function DeferredHomeSections() {
         };
     }, []);
 
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                for (const entry of entries) {
+                    if (!entry.isIntersecting) continue;
+
+                    if (entry.target === proceduresRef.current) {
+                        setShowProcedures(true);
+                    }
+
+                    if (entry.target === newsRef.current) {
+                        setShowNews(true);
+                    }
+
+                    if (entry.target === testimonialsRef.current) {
+                        setShowTestimonials(true);
+                    }
+
+                    observer.unobserve(entry.target);
+                }
+            },
+            { rootMargin: '300px 0px 300px 0px', threshold: 0.01 }
+        );
+
+        if (proceduresRef.current) observer.observe(proceduresRef.current);
+        if (newsRef.current) observer.observe(newsRef.current);
+        if (testimonialsRef.current) observer.observe(testimonialsRef.current);
+
+        const fallbackId = globalThis.setTimeout(() => {
+            setShowProcedures(true);
+            setShowNews(true);
+            setShowTestimonials(true);
+        }, 5000);
+
+        return () => {
+            observer.disconnect();
+            globalThis.clearTimeout(fallbackId);
+        };
+    }, []);
+
     return (
         <>
             <div
+                ref={proceduresRef}
                 data-bp="featured-procedures"
                 className="content-defer"
                 style={{ paddingBottom: 'var(--section-gap-procedures-news, 0)' }}
@@ -71,6 +118,7 @@ export default function DeferredHomeSections() {
             </div>
 
             <div
+                ref={newsRef}
                 data-bp="news"
                 className="content-defer"
                 style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}
@@ -78,7 +126,9 @@ export default function DeferredHomeSections() {
                 {showNews ? <News /> : null}
             </div>
 
-            <div className="content-defer">{showTestimonials ? <Testimonials /> : null}</div>
+            <div ref={testimonialsRef} className="content-defer">
+                {showTestimonials ? <Testimonials /> : null}
+            </div>
         </>
     );
 }

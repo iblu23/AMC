@@ -1,8 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Script from 'next/script';
 import { usePathname } from 'next/navigation';
+import {
+    initHotjar,
+    initMixpanel,
+    initPosthog,
+    loadContentSquare,
+    scheduleIdleTask,
+    scheduleOnFirstInteraction,
+} from '@/lib/analytics/runtime';
+import { startLongTaskObserver } from '@/lib/performance/longTaskObserver';
 
 type AnalyticsTrackerProps = {
     gaMeasurementId?: string;
@@ -69,9 +78,20 @@ export function AnalyticsTracker({
     contentsquareScriptSrc,
 }: AnalyticsTrackerProps) {
     const pathname = usePathname();
+    const [deferredVendorsReady, setDeferredVendorsReady] = useState(false);
 
     const hasInitializedRef = useRef(false);
     const posthogRef = useRef<PosthogModule | null>(null);
+    const stableClientContextRef = useRef<{
+        browser: string;
+        operatingSystem: string;
+        language: string | null;
+        timezone: string | null;
+        platform: string | null;
+        hardwareConcurrency: number | null;
+        deviceMemoryGb: number | null;
+        countryHint: string | null;
+    } | null>(null);
 
     const pagePath = useMemo(() => pathname, [pathname]);
 
@@ -293,6 +313,41 @@ export function AnalyticsTracker({
         }
     };
 
+    const getStableClientContext = () => {
+        if (stableClientContextRef.current) {
+            return stableClientContextRef.current;
+        }
+
+        const context = {
+            browser: getBrowser(),
+            operatingSystem: getOperatingSystem(),
+            language: typeof navigator === 'undefined' ? null : navigator.language || null,
+            timezone:
+                typeof Intl === 'undefined'
+                    ? null
+                    : Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+            platform: typeof navigator === 'undefined' ? null : navigator.platform || null,
+            hardwareConcurrency:
+                typeof navigator === 'undefined' ? null : navigator.hardwareConcurrency || null,
+            deviceMemoryGb:
+                typeof navigator !== 'undefined' &&
+                typeof (navigator as Navigator & { deviceMemory?: number }).deviceMemory ===
+                    'number'
+                    ? Math.round(
+                          (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 0
+                      )
+                    : null,
+            countryHint: getCountryHintFromTimezone(),
+        };
+
+        stableClientContextRef.current = context;
+        return context;
+    };
+
+    useEffect(() => {
+        return scheduleOnFirstInteraction(() => setDeferredVendorsReady(true));
+    }, []);
+
     useEffect(() => {
         if (hasInitializedRef.current) {
             return;
@@ -300,21 +355,52 @@ export function AnalyticsTracker({
 
         hasInitializedRef.current = true;
 
-        if (posthogKey) {
-            import('posthog-js')
-                .then((module) => {
-                    const posthog = module.default as unknown as PosthogModule;
-                    posthog.init(posthogKey, {
-                        api_host: posthogHost || 'https://eu.i.posthog.com',
-                        capture_pageview: false,
-                    });
-                    posthogRef.current = posthog;
-                })
-                .catch(() => {
-                    posthogRef.current = null;
-                });
-        }
+        if (!posthogKey) return;
+
+        let cancelled = false;
+        const cancelIdle = scheduleIdleTask(() => {
+            void initPosthog(posthogKey, posthogHost).then((posthog) => {
+                if (cancelled) return;
+                posthogRef.current = posthog;
+            });
+        }, 2000);
+
+        return () => {
+            cancelled = true;
+            cancelIdle();
+        };
     }, [posthogHost, posthogKey]);
+
+    useEffect(() => {
+        if (!deferredVendorsReady) {
+            return;
+        }
+
+        const cancelIdle = scheduleIdleTask(() => {
+            if (hotjarSiteId) {
+                initHotjar(hotjarSiteId, hotjarSnippetVersion || '6');
+            }
+
+            if (mixpanelToken) {
+                void initMixpanel(mixpanelToken, mixpanelApiHost);
+            }
+
+            if (contentsquareScriptSrc) {
+                loadContentSquare(contentsquareScriptSrc);
+            }
+        }, 2200);
+
+        return () => {
+            cancelIdle();
+        };
+    }, [
+        contentsquareScriptSrc,
+        deferredVendorsReady,
+        hotjarSiteId,
+        hotjarSnippetVersion,
+        mixpanelApiHost,
+        mixpanelToken,
+    ]);
 
     useEffect(() => {
         if (!pagePath || typeof window === 'undefined') {
@@ -365,84 +451,135 @@ export function AnalyticsTracker({
         trackedPages.add(fullPath);
         window.sessionStorage.setItem(TRACKED_PAGES_KEY, JSON.stringify(Array.from(trackedPages)));
 
-        const visitorId = getOrCreateVisitorId();
-        const sessionId = getOrCreateSessionId();
-        const landingPath = getOrCreateLandingPath();
-        const attribution = getAttributionParams();
-        const referrerDomain = getReferrerDomain();
-        const network = getNetworkDetails();
+        const cancelIdle = scheduleIdleTask(() => {
+            const visitorId = getOrCreateVisitorId();
+            const sessionId = getOrCreateSessionId();
+            const landingPath = getOrCreateLandingPath();
+            const attribution = getAttributionParams();
+            const referrerDomain = getReferrerDomain();
+            const network = getNetworkDetails();
+            const stableContext = getStableClientContext();
 
-        window.sessionStorage.setItem(
-            ATTRIBUTION_KEY,
-            JSON.stringify({
-                ...(readStoredAttribution() || {}),
-                ...attribution,
-                referrerDomain,
-            })
-        );
-
-        void fetch('/api/visits', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                path: pagePath,
-                fullPath,
-                queryString: window.location.search || null,
-                pageTitle: document.title || null,
-                eventType: 'page_view',
-                visitorId,
-                sessionId,
-                landingPath,
-                referrer: document.referrer || null,
-                referrerDomain,
-                source: classifyTrafficSource(),
-                utmSource: attribution.utmSource,
-                utmMedium: attribution.utmMedium,
-                utmCampaign: attribution.utmCampaign,
-                utmTerm: attribution.utmTerm,
-                utmContent: attribution.utmContent,
-                browser: getBrowser(),
-                operatingSystem: getOperatingSystem(),
-                language: navigator.language || null,
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
-                userAgent: navigator.userAgent || null,
-                platform: navigator.platform || null,
-                deviceType: getDeviceType(),
-                screenResolution:
-                    typeof window !== 'undefined'
-                        ? `${window.screen.width}x${window.screen.height}`
-                        : undefined,
-                viewportWidth: window.innerWidth,
-                viewportHeight: window.innerHeight,
-                screenWidth: window.screen.width,
-                screenHeight: window.screen.height,
-                colorDepth: window.screen.colorDepth,
-                pixelRatioX100: Math.round((window.devicePixelRatio || 1) * 100),
-                hardwareConcurrency: navigator.hardwareConcurrency || null,
-                deviceMemoryGb:
-                    typeof (navigator as Navigator & { deviceMemory?: number }).deviceMemory ===
-                    'number'
-                        ? Math.round(
-                              (navigator as Navigator & { deviceMemory?: number }).deviceMemory || 0
-                          )
-                        : null,
-                connectionEffectiveType: network.effectiveType,
-                networkRttMs: network.rttMs,
-                networkDownlinkKbps: network.downlinkKbps,
-                countryHint: getCountryHintFromTimezone(),
-                isConversion: isConversionPath(fullPath),
-            }),
-            keepalive: true,
-        }).catch(() => {
-            trackedPages.delete(fullPath);
             window.sessionStorage.setItem(
-                TRACKED_PAGES_KEY,
-                JSON.stringify(Array.from(trackedPages))
+                ATTRIBUTION_KEY,
+                JSON.stringify({
+                    ...(readStoredAttribution() || {}),
+                    ...attribution,
+                    referrerDomain,
+                })
             );
-        });
+
+            void fetch('/api/visits', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    path: pagePath,
+                    fullPath,
+                    queryString: window.location.search || null,
+                    pageTitle: document.title || null,
+                    eventType: 'page_view',
+                    visitorId,
+                    sessionId,
+                    landingPath,
+                    referrer: document.referrer || null,
+                    referrerDomain,
+                    source: classifyTrafficSource(),
+                    utmSource: attribution.utmSource,
+                    utmMedium: attribution.utmMedium,
+                    utmCampaign: attribution.utmCampaign,
+                    utmTerm: attribution.utmTerm,
+                    utmContent: attribution.utmContent,
+                    browser: stableContext.browser,
+                    operatingSystem: stableContext.operatingSystem,
+                    language: stableContext.language,
+                    timezone: stableContext.timezone,
+                    userAgent: navigator.userAgent || null,
+                    platform: stableContext.platform,
+                    deviceType: getDeviceType(),
+                    screenResolution:
+                        typeof window !== 'undefined'
+                            ? `${window.screen.width}x${window.screen.height}`
+                            : undefined,
+                    viewportWidth: window.innerWidth,
+                    viewportHeight: window.innerHeight,
+                    screenWidth: window.screen.width,
+                    screenHeight: window.screen.height,
+                    colorDepth: window.screen.colorDepth,
+                    pixelRatioX100: Math.round((window.devicePixelRatio || 1) * 100),
+                    hardwareConcurrency: stableContext.hardwareConcurrency,
+                    deviceMemoryGb: stableContext.deviceMemoryGb,
+                    connectionEffectiveType: network.effectiveType,
+                    networkRttMs: network.rttMs,
+                    networkDownlinkKbps: network.downlinkKbps,
+                    countryHint: stableContext.countryHint,
+                    isConversion: isConversionPath(fullPath),
+                }),
+                keepalive: true,
+            }).catch(() => {
+                trackedPages.delete(fullPath);
+                window.sessionStorage.setItem(
+                    TRACKED_PAGES_KEY,
+                    JSON.stringify(Array.from(trackedPages))
+                );
+            });
+        }, 1800);
+
+        return () => {
+            cancelIdle();
+        };
     }, [gaMeasurementId, pagePath]);
+
+    useEffect(() => {
+        if (!pagePath || typeof window === 'undefined') {
+            return;
+        }
+
+        const stopObserving = startLongTaskObserver({
+            flushIntervalMs: 20000,
+            onFlush: (summary) => {
+                const stableContext = getStableClientContext();
+                const payload = {
+                    path: pagePath,
+                    fullPath: `${pagePath}${window.location.search || ''}`,
+                    queryString: `longTaskCount=${summary.count}&longTaskTotalMs=${Math.round(summary.totalDurationMs)}&longTaskMaxMs=${Math.round(summary.maxDurationMs)}`,
+                    pageTitle: document.title || null,
+                    eventType: 'long_task_summary',
+                    visitorId: getOrCreateVisitorId(),
+                    sessionId: getOrCreateSessionId(),
+                    landingPath: getOrCreateLandingPath(),
+                    browser: stableContext.browser,
+                    operatingSystem: stableContext.operatingSystem,
+                    viewportWidth: window.innerWidth,
+                    viewportHeight: window.innerHeight,
+                };
+
+                const body = JSON.stringify(payload);
+
+                if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
+                    const blob = new Blob([body], { type: 'application/json' });
+                    navigator.sendBeacon('/api/visits', blob);
+                    return;
+                }
+
+                void fetch('/api/visits', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body,
+                    keepalive: true,
+                }).catch(() => {
+                    // no-op
+                });
+            },
+        });
+
+        return () => {
+            stopObserving();
+        };
+    }, [pagePath]);
 
     return (
         <>
@@ -456,22 +593,6 @@ export function AnalyticsTracker({
                         {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} window.gtag = window.gtag || gtag; gtag('js', new Date()); gtag('config', '${gaMeasurementId}', { send_page_view: false });`}
                     </Script>
                 </>
-            ) : null}
-
-            {hotjarSiteId ? (
-                <Script id="hotjar-init" strategy="lazyOnload">
-                    {`(function(h,o,t,j,a,r){h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};h._hjSettings={hjid:${hotjarSiteId},hjsv:${hotjarSnippetVersion || '6'}};a=o.getElementsByTagName('head')[0];r=o.createElement('script');r.async=1;r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;a.appendChild(r);})(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');`}
-                </Script>
-            ) : null}
-
-            {mixpanelToken ? (
-                <Script id="mixpanel-init" strategy="lazyOnload">
-                    {`(function(e,c){if(!c.__SV){var l,h;window.mixpanel=c;c._i=[];c.init=function(q,r,f){function t(d,a){var g=a.split('.');2==g.length&&(d=d[g[0]],a=g[1]);d[a]=function(){d.push([a].concat(Array.prototype.slice.call(arguments,0)))}}var b=c;'undefined'!==typeof f?b=c[f]=[]:f='mixpanel';b.people=b.people||[];b.toString=function(d){var a='mixpanel';'mixpanel'!==f&&(a+='.'+f);d||(a+=' (stub)');return a};b.people.toString=function(){return b.toString(1)+'.people (stub)'};l='disable time_event track track_pageview track_links track_forms track_with_groups add_group set_group remove_group register register_once alias unregister identify name_tag set_config reset opt_in_tracking opt_out_tracking has_opted_in_tracking has_opted_out_tracking clear_opt_in_out_tracking start_batch_senders start_session_recording stop_session_recording people.set people.set_once people.unset people.increment people.append people.union people.track_charge people.clear_charges people.delete_user people.remove'.split(' ');for(h=0;h<l.length;h++)t(b,l[h]);var n='set set_once union unset remove delete'.split(' ');b.get_group=function(){function d(p){a[p]=function(){b.push([g,[p].concat(Array.prototype.slice.call(arguments,0))])}}for(var a={},g=['get_group'].concat(Array.prototype.slice.call(arguments,0)),m=0;m<n.length;m++)d(n[m]);return a};c._i.push([q,r,f])};c.__SV=1.2;var k=e.createElement('script');k.type='text/javascript';k.async=!0;k.src='undefined'!==typeof MIXPANEL_CUSTOM_LIB_URL?MIXPANEL_CUSTOM_LIB_URL:'https://cdn.mxpnl.com/libs/mixpanel-2-latest.min.js';e=e.getElementsByTagName('script')[0];e.parentNode.insertBefore(k,e)}})(document,window.mixpanel||[]);mixpanel.init('${mixpanelToken}',{autocapture:true,record_sessions_percent:100,api_host:'${mixpanelApiHost || 'https://api-eu.mixpanel.com'}'});`}
-                </Script>
-            ) : null}
-
-            {contentsquareScriptSrc ? (
-                <Script id="contentsquare-uxa" src={contentsquareScriptSrc} strategy="lazyOnload" />
             ) : null}
         </>
     );

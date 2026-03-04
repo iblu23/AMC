@@ -24,6 +24,7 @@ const PhotoGridCarousel = dynamic(() => import('./PhotoGridCarousel'), {
 const TeamPhotosCarousel = memo(() => {
     const { t } = useTranslation();
     const { photos, loading } = useSectionPhotos('home_team');
+    const { shouldReduceAnimations } = usePerformanceMode();
     const [currentIndex, setCurrentIndex] = useState(0);
 
     const showNext = useCallback(() => {
@@ -35,10 +36,11 @@ const TeamPhotosCarousel = memo(() => {
     }, [photos.length]);
 
     useEffect(() => {
+        if (shouldReduceAnimations) return;
         if (photos.length <= 1) return;
         const interval = setInterval(showNext, 5000);
         return () => clearInterval(interval);
-    }, [photos.length, showNext]);
+    }, [photos.length, shouldReduceAnimations, showNext]);
 
     if (loading || photos.length === 0) return null;
 
@@ -50,10 +52,12 @@ const TeamPhotosCarousel = memo(() => {
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, delay: 0.5, ease: 'easeOut' }}
+            initial={shouldReduceAnimations ? false : { opacity: 0, y: 30 }}
+            whileInView={shouldReduceAnimations ? undefined : { opacity: 1, y: 0 }}
+            viewport={shouldReduceAnimations ? undefined : { once: true }}
+            transition={
+                shouldReduceAnimations ? undefined : { duration: 0.8, delay: 0.5, ease: 'easeOut' }
+            }
             className="mt-8 sm:mt-10 w-full"
         >
             <p className="text-center text-xs uppercase tracking-[0.2em] text-primary font-medium mb-3">
@@ -63,15 +67,8 @@ const TeamPhotosCarousel = memo(() => {
                 className="relative rounded-2xl overflow-hidden shadow-2xl group border border-white/20"
                 style={{ aspectRatio: '16/8.4' }}
             >
-                <AnimatePresence>
-                    <motion.div
-                        key={currentIndex}
-                        className="w-full h-full absolute inset-0"
-                        initial={{ opacity: 0, scale: 1.05 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.98 }}
-                        transition={{ duration: 0.5, ease: 'easeOut' }}
-                    >
+                {shouldReduceAnimations ? (
+                    <div className="w-full h-full absolute inset-0">
                         <picture>
                             <source
                                 type="image/avif"
@@ -102,8 +99,50 @@ const TeamPhotosCarousel = memo(() => {
                                 height={activeHeight}
                             />
                         </picture>
-                    </motion.div>
-                </AnimatePresence>
+                    </div>
+                ) : (
+                    <AnimatePresence>
+                        <motion.div
+                            key={currentIndex}
+                            className="w-full h-full absolute inset-0"
+                            initial={{ opacity: 0, scale: 1.05 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.98 }}
+                            transition={{ duration: 0.5, ease: 'easeOut' }}
+                        >
+                            <picture>
+                                <source
+                                    type="image/avif"
+                                    srcSet={buildOptimizedSrcSet(
+                                        activeSource,
+                                        [640, 960, 1280, 1600, 1920],
+                                        'avif'
+                                    )}
+                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
+                                />
+                                <source
+                                    type="image/webp"
+                                    srcSet={buildOptimizedSrcSet(
+                                        activeSource,
+                                        [640, 960, 1280, 1600, 1920],
+                                        'webp'
+                                    )}
+                                    sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1600px"
+                                />
+                                <img
+                                    src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 88)}
+                                    alt={activeAlt}
+                                    className="w-full h-full object-cover absolute inset-0"
+                                    loading="lazy"
+                                    fetchPriority="auto"
+                                    decoding="async"
+                                    width={activeWidth}
+                                    height={activeHeight}
+                                />
+                            </picture>
+                        </motion.div>
+                    </AnimatePresence>
+                )}
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
@@ -159,8 +198,9 @@ TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 const Hero = memo(() => {
     const { t } = useTranslation();
     const headlineLine2 = t('hero.headline.line2', '').trim();
-    const { isMobile } = usePerformanceMode();
+    const { isMobile, shouldReduceAnimations } = usePerformanceMode();
     const [showPhotoGrid, setShowPhotoGrid] = useState(false);
+    const [showTeamCarousel, setShowTeamCarousel] = useState(false);
 
     useEffect(() => {
         if (typeof window === 'undefined') return;
@@ -181,6 +221,28 @@ const Hero = memo(() => {
         }
 
         const timeoutId = globalThis.setTimeout(onIdle, 1200);
+        return () => globalThis.clearTimeout(timeoutId);
+    }, []);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const onIdle = () => setShowTeamCarousel(true);
+
+        if ('requestIdleCallback' in window) {
+            const idleWindow = window as Window & {
+                requestIdleCallback: (
+                    callback: () => void,
+                    options?: { timeout: number }
+                ) => number;
+                cancelIdleCallback?: (id: number) => void;
+            };
+
+            const idleId = idleWindow.requestIdleCallback(onIdle, { timeout: 2400 });
+            return () => idleWindow.cancelIdleCallback?.(idleId);
+        }
+
+        const timeoutId = globalThis.setTimeout(onIdle, 1700);
         return () => globalThis.clearTimeout(timeoutId);
     }, []);
 
@@ -219,11 +281,15 @@ const Hero = memo(() => {
                 <div className="text-center">
                     <motion.div
                         className="relative group w-full"
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+                        initial={shouldReduceAnimations ? false : { opacity: 0, y: 30 }}
+                        animate={shouldReduceAnimations ? undefined : { opacity: 1, y: 0 }}
+                        transition={
+                            shouldReduceAnimations
+                                ? undefined
+                                : { duration: 0.8, ease: [0.22, 1, 0.36, 1] }
+                        }
                         whileHover={
-                            !isMobile
+                            !isMobile && !shouldReduceAnimations
                                 ? {
                                       scale: 1.005,
                                       y: -4,
@@ -413,7 +479,7 @@ const Hero = memo(() => {
 
                     {/* Team Photos Carousel */}
                     <div data-bp="hero-team-carousel" className="relative z-30 w-full">
-                        <TeamPhotosCarousel />
+                        {showTeamCarousel ? <TeamPhotosCarousel /> : null}
                     </div>
                 </div>
             </div>
