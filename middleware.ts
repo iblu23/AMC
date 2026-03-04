@@ -24,6 +24,13 @@ function detectLocale(request: NextRequest): 'pl' | 'en' | 'de' {
 
 const STATIC_FILE_PATTERN =
     /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|mp4|mp3|pdf)$/i;
+const SITEMAP_FILE_PATTERN = /^\/sitemap(?:-[a-z]{2})?\.xml$/i;
+const LEGACY_SECTION_REDIRECTS: Array<[string, string]> = [
+    ['/aktualnosci', '/news'],
+    ['/zabiegi', '/procedures'],
+    ['/dla-pacjentow', '/patients'],
+    ['/zespol', '/team'],
+];
 
 function appendRequestOverrideHeaders(response: NextResponse, requestId: string): void {
     const existingOverrides = response.headers.get('x-middleware-override-headers');
@@ -168,6 +175,22 @@ function detectGeoCountry(request: NextRequest): string {
     );
 }
 
+function getLegacySectionRedirect(pathname: string): string | null {
+    const segments = pathname.split('/').filter(Boolean);
+    if (segments.length < 2) return null;
+
+    const [locale, section, ...rest] = segments;
+    if (!routing.locales.includes(locale as 'pl' | 'en' | 'de')) return null;
+
+    const sectionPath = `/${section}`;
+    const mapping = LEGACY_SECTION_REDIRECTS.find(([legacy]) => legacy === sectionPath);
+    if (!mapping) return null;
+
+    const [, target] = mapping;
+    const suffix = rest.length > 0 ? `/${rest.join('/')}` : '';
+    return `/${locale}${target}${suffix}`;
+}
+
 export default async function middleware(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
@@ -192,7 +215,7 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         pathname === '/favicon.ico' ||
         pathname === '/favicon.png' ||
         pathname === '/robots.txt' ||
-        pathname === '/sitemap.xml' ||
+        SITEMAP_FILE_PATTERN.test(pathname) ||
         pathname === '/manifest.json' ||
         pathname === '/sw.js' ||
         pathname.startsWith('/workbox-') ||
@@ -242,6 +265,15 @@ export default async function middleware(request: NextRequest): Promise<NextResp
             },
         });
         return finalizeResponse(apiResponse, request, requestId, startedAt);
+    }
+
+    const legacyRedirectPath = getLegacySectionRedirect(pathname);
+    if (legacyRedirectPath) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = legacyRedirectPath;
+        const redirectResponse = NextResponse.redirect(redirectUrl, 308);
+        appendRequestOverrideHeaders(redirectResponse, requestId);
+        return finalizeResponse(redirectResponse, request, requestId, startedAt);
     }
 
     const hasLocalePrefix = routing.locales.some(

@@ -3,11 +3,10 @@
 
 User-agent: *
 Allow: /
-Allow: /api/sitemap/index
-Allow: /api/sitemap/staff
-Allow: /api/sitemap/procedures
-Allow: /api/sitemap/news
-Allow: /api/sitemap/patients
+Allow: /sitemap.xml
+Allow: /sitemap-en.xml
+Allow: /sitemap-pl.xml
+Allow: /sitemap-de.xml
 Disallow: /admin
 Disallow: /admin/*
 Disallow: /api/*
@@ -16,31 +15,27 @@ Disallow: /api-demo
 
 # Sitemap
 Sitemap: https://artmedicalcenter-vision.vercel.app/sitemap.xml
-Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/index
-Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/staff
-Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/procedures
-Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/news
-Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/patients
+Sitemap: https://artmedicalcenter-vision.vercel.app/sitemap-en.xml
+Sitemap: https://artmedicalcenter-vision.vercel.app/sitemap-pl.xml
+Sitemap: https://artmedicalcenter-vision.vercel.app/sitemap-de.xml
 
 # Google
 User-agent: Googlebot
 Allow: /
-Allow: /api/sitemap/index
-Allow: /api/sitemap/staff
-Allow: /api/sitemap/procedures
-Allow: /api/sitemap/news
-Allow: /api/sitemap/patients
+Allow: /sitemap.xml
+Allow: /sitemap-en.xml
+Allow: /sitemap-pl.xml
+Allow: /sitemap-de.xml
 Disallow: /admin
 Disallow: /api/*
 
 # Bing
 User-agent: Bingbot
 Allow: /
-Allow: /api/sitemap/index
-Allow: /api/sitemap/staff
-Allow: /api/sitemap/procedures
-Allow: /api/sitemap/news
-Allow: /api/sitemap/patients
+Allow: /sitemap.xml
+Allow: /sitemap-en.xml
+Allow: /sitemap-pl.xml
+Allow: /sitemap-de.xml
 Disallow: /admin
 Disallow: /api/*
 

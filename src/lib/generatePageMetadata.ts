@@ -8,6 +8,58 @@ import {
     buildImageUrl,
 } from './seoConfig';
 
+const LEGACY_SECTION_MAP: Array<[string, string]> = [
+    ['/aktualnosci', '/news'],
+    ['/zabiegi', '/procedures'],
+    ['/dla-pacjentow', '/patients'],
+    ['/zespol', '/team'],
+];
+
+function normalizeSectionPath(path: string): string {
+    let normalized = path.startsWith('/') ? path : `/${path}`;
+
+    const localePrefixMatch = normalized.match(/^\/(pl|en|de)(\/.*|$)/);
+    if (localePrefixMatch) {
+        normalized = localePrefixMatch[2] || '/';
+    }
+
+    if (normalized === '') {
+        normalized = '/';
+    }
+
+    for (const [legacyPrefix, targetPrefix] of LEGACY_SECTION_MAP) {
+        if (normalized === legacyPrefix || normalized.startsWith(`${legacyPrefix}/`)) {
+            return `${targetPrefix}${normalized.slice(legacyPrefix.length)}`;
+        }
+    }
+
+    return normalized;
+}
+
+function normalizeCanonicalPath(canonical: string | undefined): string {
+    if (!canonical) {
+        return '/';
+    }
+
+    if (canonical.startsWith('http://') || canonical.startsWith('https://')) {
+        try {
+            const url = new URL(canonical);
+            return normalizeSectionPath(url.pathname);
+        } catch {
+            return '/';
+        }
+    }
+
+    return normalizeSectionPath(canonical);
+}
+
+function toLocalePath(path: string, locale: string): string {
+    if (path === '/') {
+        return `/${locale}`;
+    }
+    return `/${locale}${path}`;
+}
+
 export interface PageMetadataOptions {
     title: string;
     description: string;
@@ -43,18 +95,19 @@ export function generatePageMetadata({
     medical,
 }: PageMetadataOptions): Metadata {
     const fullTitle = `${title} | ${SEO_CONFIG.siteName}`;
-    const canonicalUrl = canonical ? buildCanonicalUrl(canonical) : SEO_CONFIG.siteUrl;
+    const normalizedPath = normalizeCanonicalPath(canonical);
+    const canonicalUrl = buildCanonicalUrl(toLocalePath(normalizedPath, locale));
     const imageUrl = image ? buildImageUrl(image) : SEO_CONFIG.defaultImage;
     const localeInfo = LOCALE_MAP[locale] ?? LOCALE_MAP[DEFAULT_LANGUAGE];
 
     const hreflangAlternates = Object.fromEntries(
         SUPPORTED_LANGUAGES.map((lang) => {
-            const langPrefix = lang === DEFAULT_LANGUAGE ? '' : `/${lang}`;
-            const pagePath = canonical ?? '/';
-            const url = `${SEO_CONFIG.siteUrl}${langPrefix}${pagePath === '/' ? '' : pagePath}`;
+            const url = buildCanonicalUrl(toLocalePath(normalizedPath, lang));
             return [LOCALE_MAP[lang].hreflang, url];
         })
     );
+
+    const xDefaultUrl = buildCanonicalUrl(toLocalePath(normalizedPath, 'en'));
 
     return {
         title: fullTitle,
@@ -75,7 +128,10 @@ export function generatePageMetadata({
               },
         alternates: {
             canonical: canonicalUrl,
-            languages: hreflangAlternates,
+            languages: {
+                ...hreflangAlternates,
+                'x-default': xDefaultUrl,
+            },
         },
         openGraph: {
             type,
