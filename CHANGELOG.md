@@ -4,6 +4,189 @@ All notable changes to the AMC luxury medical platform are documented here.
 
 ## [Unreleased]
 
+### SEO Management System (2026-03-04)
+
+#### Procedure SEO (`src/lib/procedureSeo.ts`, `src/components/admin/ProcedureSeoFields.tsx`)
+
+**New Features:**
+
+- **Comprehensive SEO Analysis**: Real-time SEO scoring with 9 metrics (title, description, slug, keywords, imageAlt, ogTags, canonical, readability, keywordDensity)
+- **Polish Transliteration**: Full Polish character mapping (ą, ć, ę, ł, ń, ó, ś, ź, ż) to ASCII for URL-friendly slugs
+- **Auto-Generation**: AI-powered auto-generation of SEO fields based on procedure content
+- **Visual Score Meter**: Color-coded progress indicators (red/yellow/green) for each SEO metric
+- **Limits & Validation**: Enforced character limits (title: 30-60, description: 120-160, slug: max 75)
+- **Keyword Density Analysis**: Automatic analysis of keyword usage in content
+- **Readability Scoring**: Flesch Reading Ease adapted for Polish medical content
+
+**Technical Implementation:**
+
+```typescript
+// SEO score thresholds
+SEO_LIMITS = {
+    title: { min: 30, optimal: 50, max: 60 },
+    description: { min: 120, optimal: 150, max: 160 },
+    slug: { max: 75 },
+    keywords: { min: 3, max: 10 },
+};
+```
+
+**Database Migration:**
+
+- `scripts/add-procedure-seo-columns.sql` - Adds 11 SEO columns to procedures table
+
+#### Staff SEO (`src/lib/staffSeo.ts`, `src/components/admin/StaffSeoFields.tsx`)
+
+**New Features:**
+
+- **Mirrored Procedure SEO**: Consistent SEO analysis for staff profiles
+- **Schema.org Physician Support**: JSON-LD structured data generation for medical professionals
+- **Staff-Specific Metrics**: Tailored analysis for doctor/specialist profiles
+- **Slug Availability Check**: Real-time validation against existing staff slugs
+
+**Database Migration:**
+
+- `scripts/add-staff-seo-columns.sql` - Adds 12 SEO columns to staff table (includes slug)
+
+#### Unified Slug Check API (`src/app/api/admin/check-slug/route.ts`)
+
+**New Endpoint:**
+
+- `GET /api/admin/check-slug?slug={slug}&type={procedure|staff|service|news}&exclude_id={id}`
+- Validates slug uniqueness across entity types
+- Supports exclusion of current entity (for edit operations)
+
+---
+
+### Patient Content Management System (2026-03-03)
+
+#### Patient Content API (`src/app/api/patient-content/`)
+
+**New Endpoints:**
+
+- `GET /api/patient-content` - List content with filtering (type, category, published status)
+- `POST /api/patient-content` - Create new content (admin only)
+- `GET /api/patient-content/[id]` - Get single content item
+- `PUT /api/patient-content/[id]` - Update content (admin only)
+- `DELETE /api/patient-content/[id]` - Delete content (admin only)
+
+**Content Types:**
+
+- `guide` - Medical guides and educational content
+- `preparation` - Pre-visit preparation instructions
+- `faq` - Frequently asked questions
+- `resource` - Downloadable resources and documents
+
+**Categories:**
+
+- `before-visit` - Pre-appointment preparation
+- `post-op` - Post-operative care instructions
+- `stay` - Clinic stay information
+- `finance` - Payment and financing information
+- `general` - General information
+
+**Features:**
+
+- Multi-language support via content_translations table
+- Icon selection (Lucide icons)
+- File attachments with download tracking
+- SEO metadata per content item
+- Publish/draft workflow with scheduling
+- Ordering via order_index
+
+#### Patient Content Manager (`src/components/admin/PatientContentManager.tsx`)
+
+**Admin Interface:**
+
+- List view with search and filter capabilities
+- Content type badges and category grouping
+- Drag-and-drop reordering
+- Inline publish/unpublish toggle
+- Translation management via TranslationTabs integration
+- AI form filling support via AIFormFillButton
+
+**Database Migration:**
+
+- `scripts/add-patient-content-table.sql` - Creates patient_content table with indexes
+
+---
+
+### News Block Editor (2026-03-02)
+
+#### Block-Based Editor (`src/components/admin/news-editor/block-editor/`)
+
+**New Architecture:**
+
+- **BlockEditor** - Main container with drag-and-drop support (@dnd-kit)
+- **BlockWrapper** - Sortable wrapper for individual blocks
+- **BlockRenderer** - Renders different block types
+- **InlineToolbar** - Floating formatting toolbar for text selection
+- **EditableContent** - Content-editable wrapper with cursor preservation
+
+**Block Types:**
+
+| Type          | Description                      |
+| ------------- | -------------------------------- |
+| `paragraph`   | Rich text paragraph              |
+| `heading`     | H2, H3, H4 headings              |
+| `image`       | Image with caption and alignment |
+| `quote`       | Blockquote with attribution      |
+| `list`        | Bulleted lists                   |
+| `orderedList` | Numbered lists                   |
+| `table`       | Data tables                      |
+| `divider`     | Horizontal rule                  |
+| `callout`     | Highlighted info boxes           |
+| `code`        | Code blocks                      |
+| `html`        | Raw HTML embed                   |
+| `poll`        | Interactive poll widget          |
+
+**Features:**
+
+- **Drag & Drop**: Reorder blocks via @dnd-kit/sortable
+- **Undo/Redo**: Full history stack with keyboard shortcuts (Ctrl+Z/Ctrl+Y)
+- **Inline Formatting**: Bold, italic, link, text alignment toolbar
+- **HTML Conversion**: Bidirectional conversion between blocks and HTML
+- **Paste Handling**: Smart paste from Word/Google Docs
+- **Accessibility**: Keyboard navigation, ARIA labels, focus management
+
+**Utilities:**
+
+- `block-factory.ts` - Block creation helpers
+- `html-parser.ts` - HTML to blocks conversion
+- `html-serializer.ts` - Blocks to HTML export
+- `selection.ts` - Text selection and range utilities
+
+---
+
+### Chatbot Enhancements (2026-03-01)
+
+#### Enhanced Prompts (`src/app/api/chatbot/message/route.ts`)
+
+**Luxury Brand Voice:**
+
+- Refined persona for "discerning local and international clientele"
+- Emphasis on "refined luxury, absolute discretion, uncompromising medical integrity"
+- Target demographic: high-income professionals aged 28-60
+- Tone: warm yet professionally distant, reassuring without being familiar
+
+**Safety Guardrails:**
+
+- Explicit prohibition on diagnosis and treatment advice
+- Mandatory in-person consultation disclaimer
+- Emergency redirection to human staff
+- Evidence-based medical standards (EU regulatory frameworks)
+
+**Admin Language Rule:**
+
+- Automatic language detection from admin dashboard context
+- Persistent language selection across conversation
+- Support for Polish, English, German
+
+**See Also:**
+
+- `ai-docs/chatbot-prompt-inventory.md` - Complete prompt documentation
+
+---
+
 ### News System Enhancements (2026-02-28)
 
 #### NewsManager (`src/components/admin/NewsManager.tsx`)

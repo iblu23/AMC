@@ -922,5 +922,101 @@
             "retention": "Retention-Analyse & Churn",
             "platformBreakdown": "Betriebssysteme & Auflösungen"
         }
+    },
+    "cookies": {
+        "banner": {
+            "title": "Cookie-Einstellungen",
+            "description": "Wir verwenden Cookies, um Ihre Erfahrung zu verbessern, den Website-Traffic zu analysieren und Inhalte zu personalisieren. Sie können wählen, welche Cookies Sie zulassen möchten. Notwendige Cookies sind immer aktiv, da sie für die Funktion der Website erforderlich sind.",
+            "acceptAll": "Alle akzeptieren",
+            "rejectAll": "Alle ablehnen",
+            "customize": "Anpassen",
+            "policyLink": "Erfahren Sie mehr in unserer",
+            "policyLinkText": "Cookie-Richtlinie"
+        },
+        "settings": {
+            "title": "Cookie-Einstellungen",
+            "description": "Wählen Sie, welchen Cookie-Typen Sie zustimmen möchten. Notwendige Cookies können nicht deaktiviert werden, da sie für die grundlegende Funktionalität der Website erforderlich sind.",
+            "savePreferences": "Einstellungen speichern",
+            "alwaysOn": "Immer aktiv",
+            "close": "Schließen"
+        },
+        "categories": {
+            "essential": {
+                "title": "Notwendig",
+                "description": "Erforderlich für die Funktion der Website. Diese ermöglichen Kernfunktionen wie Sicherheit, Sitzungsverwaltung und Barrierefreiheit."
+            },
+            "functional": {
+                "title": "Funktional",
+                "description": "Ermöglichen erweiterte Funktionalität wie Leistungsüberwachung und personalisierte Einstellungen."
+            },
+            "analytics": {
+                "title": "Analytisch",
+                "description": "Helfen uns zu verstehen, wie Besucher mit der Website interagieren, indem sie anonyme Nutzungsdaten sammeln."
+            },
+            "marketing": {
+                "title": "Marketing",
+                "description": "Werden verwendet, um Besucher websiteübergreifend zu verfolgen und relevante Werbung und Engagement-Tools anzuzeigen."
+            }
+        },
+        "trigger": {
+            "label": "Cookie-Einstellungen"
+        }
+    },
+    "cookiePolicy": {
+        "title": "Cookie-Richtlinie",
+        "lastUpdated": "Zuletzt aktualisiert: März 2026",
+        "whatAreCookies": {
+            "title": "Was sind Cookies?",
+            "content": "Cookies sind kleine Textdateien, die auf Ihrem Gerät gespeichert werden, wenn Sie eine Website besuchen. Sie werden häufig verwendet, um Websites effizient zu betreiben und den Website-Betreibern Informationen bereitzustellen."
+        },
+        "howWeUse": {
+            "title": "Wie wir Cookies verwenden",
+            "content": "Art Medical Center verwendet Cookies und ähnliche Technologien, um sicherzustellen, dass unsere Website ordnungsgemäß funktioniert, den Traffic und die Nutzung zu analysieren und personalisierte Inhalte bereitzustellen. Wir respektieren Ihre Privatsphäre und halten die EU-Datenschutz-Grundverordnung (DSGVO) und die ePrivacy-Richtlinie ein."
+        },
+        "categories": {
+            "title": "Arten von Cookies, die wir verwenden",
+            "essential": {
+                "title": "Notwendige Cookies",
+                "description": "Diese Cookies sind unbedingt erforderlich, damit die Website funktioniert. Sie ermöglichen Kernfunktionen wie Sicherheit, Sitzungsverwaltung und Netzwerkverwaltung.",
+                "examples": "Beispiele: Sitzungscookies, CSRF-Token, Spracheinstellung"
+            },
+            "functional": {
+                "title": "Funktionale Cookies",
+                "description": "Diese Cookies ermöglichen erweiterte Funktionalität und Personalisierung, wie das Speichern Ihrer Theme-Einstellungen und die Bereitstellung von Leistungseinblicken.",
+                "examples": "Beispiele: Vercel Analytics, Speed Insights, Theme-Einstellungen"
+            },
+            "analytics": {
+                "title": "Analytische Cookies",
+                "description": "Diese Cookies helfen uns zu verstehen, wie Besucher mit unserer Website interagieren, indem sie Informationen anonym sammeln und melden.",
+                "examples": "Beispiele: Google Analytics, PostHog"
+            },
+            "marketing": {
+                "title": "Marketing-Cookies",
+                "description": "Diese Cookies werden verwendet, um Besucher websiteübergreifend zu verfolgen und relevante Werbung und Engagement-Tools anzuzeigen.",
+                "examples": "Beispiele: Hotjar, Mixpanel, ContentSquare"
+            }
+        },
+        "manageConsent": {
+            "title": "Einwilligung verwalten",
+            "content": "Sie können Ihre Cookie-Einwilligung jederzeit über den Cookie-Einstellungsbutton auf dieser Seite oder unten links auf jeder Seite unserer Website ändern oder widerrufen.",
+            "currentStatus": "Ihr aktueller Einwilligungsstatus",
+            "essential": "Notwendig",
+            "functional": "Funktional",
+            "analytics": "Analytisch",
+            "marketing": "Marketing",
+            "changePreferences": "Cookie-Einstellungen ändern"
+        },
+        "thirdParty": {
+            "title": "Drittanbieter-Dienste",
+            "content": "Wir verwenden die folgenden Drittanbieter-Dienste, die Cookies setzen können:"
+        },
+        "rights": {
+            "title": "Ihre Rechte",
+            "content": "Gemäß der DSGVO haben Sie das Recht auf Zugang, Berichtigung und Löschung Ihrer personenbezogenen Daten. Sie können auch der Verarbeitung Ihrer Daten widersprechen oder die Datenübertragbarkeit verlangen. Für Anfragen kontaktieren Sie uns bitte über die untenstehenden Informationen."
+        },
+        "contact": {
+            "title": "Kontakt",
+            "content": "Wenn Sie Fragen zu unserer Verwendung von Cookies haben, kontaktieren Sie bitte Art Medical Center unter kontakt@artmedicalcenter.pl."
+        }
     }
 }

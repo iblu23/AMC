@@ -206,3 +206,186 @@ The following components have been enhanced with glassmorphism design:
 | FeaturedGallery  | `src/components/FeaturedGallery.tsx`   | Glassmorphism visual effects                           |
 | Services         | `src/components/Services.tsx`          | Glassmorphism with scroll animations                   |
 | ConsultationPage | `src/components/ConsultationPage.tsx`  | Premium glassmorphism effects                          |
+
+---
+
+## Admin Components (Recent Additions)
+
+### SEO Management Components
+
+#### ProcedureSeoFields (`src/components/admin/ProcedureSeoFields.tsx`)
+
+Comprehensive SEO configuration panel for medical procedures.
+
+**Features:**
+
+- Real-time SEO score analysis (0-100%)
+- Visual score meters with color coding (red/yellow/green)
+- Auto-generation of SEO fields via AI
+- Polish transliteration for URL slugs
+- Field validation with character counters
+- Open Graph preview
+
+**Props Interface:**
+
+```typescript
+interface ProcedureSeoFieldsProps {
+    name: string;
+    slug: string;
+    description: string;
+    category: string;
+    hasImage: boolean;
+    imageUrl?: string;
+    seoData: SeoFormData;
+    onSeoChange: (data: SeoFormData) => void;
+    onSlugChange?: (slug: string) => void;
+}
+```
+
+**SEO Metrics Analyzed:**
+
+1. Title length (30-60 characters optimal)
+2. Meta description (120-160 characters optimal)
+3. Slug validity (URL-safe, max 75 chars)
+4. Keywords (3-10 keywords optimal)
+5. Image alt text
+6. Open Graph tags completeness
+7. Canonical URL format
+8. Readability score
+9. Keyword density
+
+#### StaffSeoFields (`src/components/admin/StaffSeoFields.tsx`)
+
+SEO configuration panel for staff/doctor profiles.
+
+**Features:**
+
+- Mirrors ProcedureSeoFields functionality
+- Schema.org Physician structured data support
+- Slug availability checking with real-time validation
+- Staff-specific SEO recommendations
+- Bio content analysis for keyword density
+
+**Additional Props:**
+
+```typescript
+interface StaffSeoFieldsProps {
+    name: string;
+    title: string;
+    specialization: string;
+    bio: string;
+    existingId?: number | null; // For exclude in slug check
+    // ... (inherited from ProcedureSeoFields)
+}
+```
+
+---
+
+### Patient Content Management
+
+#### PatientContentManager (`src/components/admin/PatientContentManager.tsx`)
+
+Admin interface for managing "Dla Pacjentów" (For Patients) dynamic content.
+
+**Features:**
+
+- Content type selection (guide, preparation, faq, resource)
+- Category assignment (before-visit, post-op, stay, finance, general)
+- Icon picker (Lucide icons)
+- File upload for downloadable resources
+- Translation management via TranslationTabs
+- AI-assisted content generation
+- Publish/unpublish workflow
+- Drag-and-drop reordering
+
+**Content Types:**
+
+| Type          | Icon          | Purpose                                |
+| ------------- | ------------- | -------------------------------------- |
+| `guide`       | BookOpen      | Medical guides and educational content |
+| `preparation` | ClipboardList | Pre-visit preparation instructions     |
+| `faq`         | HelpCircle    | Frequently asked questions             |
+| `resource`    | Download      | Downloadable documents                 |
+
+---
+
+### News Block Editor System
+
+#### BlockEditor (`src/components/admin/news-editor/block-editor/BlockEditor.tsx`)
+
+Main container for the block-based content editor.
+
+**Features:**
+
+- Drag-and-drop block reordering (@dnd-kit)
+- Visual / Preview / HTML view modes
+- Undo/Redo history (50 steps)
+- Block insertion menu
+- Keyboard shortcuts (Ctrl+Z, Ctrl+Y)
+
+**Block Types Supported:**
+
+| Block        | Type          | Description                        |
+| ------------ | ------------- | ---------------------------------- |
+| Paragraph    | `paragraph`   | Rich text with inline formatting   |
+| Heading      | `heading`     | H2, H3, H4 with level options      |
+| Image        | `image`       | With caption, alignment, alt text  |
+| Quote        | `quote`       | Blockquote with attribution        |
+| List         | `list`        | Bulleted lists                     |
+| Ordered List | `orderedList` | Numbered lists                     |
+| Table        | `table`       | Data tables with cells             |
+| Divider      | `divider`     | Horizontal rule                    |
+| Callout      | `callout`     | Highlighted info/tip/warning boxes |
+| Code         | `code`        | Syntax-highlighted code blocks     |
+| HTML         | `html`        | Raw HTML embed                     |
+| Poll         | `poll`        | Interactive voting widget          |
+
+#### InlineToolbar (`src/components/admin/news-editor/block-editor/InlineToolbar.tsx`)
+
+Floating formatting toolbar for text selection.
+
+**Features:**
+
+- Appears on text selection
+- Bold, italic, underline, strikethrough
+- Text alignment (left, center, right, justify)
+- Link insertion/editing
+- Heading level conversion
+- List conversion
+
+#### BlockWrapper (`src/components/admin/news-editor/block-editor/BlockWrapper.tsx`)
+
+Sortable wrapper for individual blocks.
+
+**Features:**
+
+- Drag handle for reordering
+- Block actions menu (duplicate, delete, move)
+- Focus state management
+- Animation on reorder
+
+#### BlockRenderer (`src/components/admin/news-editor/block-editor/BlockRenderer.tsx`)
+
+Renders different block types based on type property.
+
+#### EditableContent (`src/components/admin/news-editor/block-editor/EditableContent.tsx`)
+
+Content-editable wrapper with cursor preservation.
+
+**Features:**
+
+- Preserves cursor position on updates
+- Handles paste events (plain text, HTML, Word)
+- Emits change events
+- Manages focus state
+
+#### Utility Modules
+
+- `block-factory.ts` - Block creation helpers
+- `html-parser.ts` - HTML to blocks conversion
+- `html-serializer.ts` - Blocks to HTML export
+- `selection.ts` - Text selection utilities
+
+#### useBlockEditor Hook (`src/components/admin/news-editor/block-editor/hooks/useBlockEditor.ts`)
+
+Main state management hook for the block editor with undo/redo history.

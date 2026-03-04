@@ -85,6 +85,25 @@
 - `news/` - CRUD operations.
 - `news/[slug]` - single news operations.
 
+### Patient Content (`patient-content/*`)
+
+- `patient-content/` - List content with filtering (type, category, published status).
+- `patient-content/[id]` - Single content operations (GET/PUT/DELETE).
+
+**Query Parameters:**
+
+- `type` - Filter by content_type (guide, preparation, faq, resource)
+- `category` - Filter by category (before-visit, post-op, stay, finance, general)
+- `published` - Filter by published status (default: true)
+- `lang` - Language for translations
+- `limit` / `page` - Pagination
+
+### Admin Utilities (`admin/*`)
+
+- `admin/check-slug` - Validate slug uniqueness across entity types.
+    - Query: `?slug={slug}&type={procedure|staff|service|news}&exclude_id={id}`
+    - Returns: `{ available: boolean, slug: string, type: string }`
+
 ### Testimonials (`testimonials/*`)
 
 - `testimonials/` - CRUD operations.

@@ -35,10 +35,17 @@ function appendRequestOverrideHeaders(response: NextResponse, requestId: string)
     );
 
     overrideSet.add('x-request-id');
+    overrideSet.add('x-geo-country');
 
     response.headers.set('x-middleware-override-headers', Array.from(overrideSet).join(','));
     response.headers.set('x-middleware-request-x-request-id', requestId);
     response.headers.set('x-request-id', requestId);
+    if (response.headers.has('x-geo-country')) {
+        response.headers.set(
+            'x-middleware-request-x-geo-country',
+            response.headers.get('x-geo-country')!
+        );
+    }
 }
 
 const ADMIN_PAGE_PATTERN = /^\/(pl|en|de)?\/?admin(\/.*)?$/;
@@ -153,12 +160,25 @@ function finalizeResponse(
     return response;
 }
 
+function detectGeoCountry(request: NextRequest): string {
+    return (
+        request.headers.get('x-vercel-ip-country') ??
+        (request as NextRequest & { geo?: { country?: string } }).geo?.country ??
+        ''
+    );
+}
+
 export default async function middleware(request: NextRequest): Promise<NextResponse> {
     const pathname = request.nextUrl.pathname;
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
     const startedAt = Date.now();
     const requestHeaders = new Headers(request.headers);
     requestHeaders.set('x-request-id', requestId);
+
+    const geoCountry = detectGeoCountry(request);
+    if (geoCountry) {
+        requestHeaders.set('x-geo-country', geoCountry);
+    }
 
     log.info('Request started', {
         route: pathname,

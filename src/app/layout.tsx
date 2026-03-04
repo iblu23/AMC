@@ -12,10 +12,10 @@ import {
     Allura,
 } from 'next/font/google';
 import '../index.css';
+import { headers } from 'next/headers';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { DEFAULT_FONT_FAMILIES } from '@/config/fonts';
-import { VercelInsights } from '@/app/components/VercelInsights';
-import { AnalyticsTracker } from '@/app/components/AnalyticsTracker';
+import { CookieConsentWrapper } from '@/app/components/CookieConsentWrapper';
 
 const headingFont = Playfair_Display({
     subsets: ['latin', 'latin-ext'],
@@ -135,6 +135,9 @@ export default async function RootLayout({
     const { locale } = await params;
     const lang = locale && ['pl', 'en', 'de'].includes(locale) ? locale : 'pl';
 
+    const reqHeaders = await headers();
+    const geoCountry = reqHeaders.get('x-geo-country') ?? undefined;
+
     const defaultFontVars = {
         '--font-heading': `${headingFont.style.fontFamily}, serif`,
         '--font-body': `${bodyFont.style.fontFamily}, sans-serif`,
@@ -164,32 +167,40 @@ export default async function RootLayout({
                 data-font-body={DEFAULT_FONT_FAMILIES.body}
                 data-font-accent={DEFAULT_FONT_FAMILIES.accent}
             >
-                <ErrorBoundary>{children}</ErrorBoundary>
-                <AnalyticsTracker
-                    gaMeasurementId={
-                        process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || process.env.VITE_GA_TRACKING_ID
-                    }
-                    posthogKey={process.env.NEXT_PUBLIC_POSTHOG_KEY || process.env.VITE_POSTHOG_KEY}
-                    posthogHost={
-                        process.env.NEXT_PUBLIC_POSTHOG_HOST || process.env.VITE_POSTHOG_HOST
-                    }
-                    hotjarSiteId={
-                        process.env.NEXT_PUBLIC_HOTJAR_SITE_ID || process.env.VITE_HOTJAR_SITE_ID
-                    }
-                    hotjarSnippetVersion={
-                        process.env.NEXT_PUBLIC_HOTJAR_SNIPPET_VERSION ||
-                        process.env.VITE_HOTJAR_SNIPPET_VERSION
-                    }
-                    mixpanelToken={
-                        process.env.NEXT_PUBLIC_MIXPANEL_TOKEN || process.env.VITE_MIXPANEL_TOKEN
-                    }
-                    mixpanelApiHost={process.env.NEXT_PUBLIC_MIXPANEL_API_HOST}
-                    contentsquareScriptSrc={
-                        process.env.NEXT_PUBLIC_CONTENTSQUARE_UXA_SRC ||
-                        'https://t.contentsquare.net/uxa/59fe185985515.js'
-                    }
-                />
-                <VercelInsights />
+                <ErrorBoundary>
+                    <CookieConsentWrapper
+                        geoCountry={geoCountry}
+                        gaMeasurementId={
+                            process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
+                            process.env.VITE_GA_TRACKING_ID
+                        }
+                        posthogKey={
+                            process.env.NEXT_PUBLIC_POSTHOG_KEY || process.env.VITE_POSTHOG_KEY
+                        }
+                        posthogHost={
+                            process.env.NEXT_PUBLIC_POSTHOG_HOST || process.env.VITE_POSTHOG_HOST
+                        }
+                        hotjarSiteId={
+                            process.env.NEXT_PUBLIC_HOTJAR_SITE_ID ||
+                            process.env.VITE_HOTJAR_SITE_ID
+                        }
+                        hotjarSnippetVersion={
+                            process.env.NEXT_PUBLIC_HOTJAR_SNIPPET_VERSION ||
+                            process.env.VITE_HOTJAR_SNIPPET_VERSION
+                        }
+                        mixpanelToken={
+                            process.env.NEXT_PUBLIC_MIXPANEL_TOKEN ||
+                            process.env.VITE_MIXPANEL_TOKEN
+                        }
+                        mixpanelApiHost={process.env.NEXT_PUBLIC_MIXPANEL_API_HOST}
+                        contentsquareScriptSrc={
+                            process.env.NEXT_PUBLIC_CONTENTSQUARE_UXA_SRC ||
+                            'https://t.contentsquare.net/uxa/59fe185985515.js'
+                        }
+                    >
+                        {children}
+                    </CookieConsentWrapper>
+                </ErrorBoundary>
             </body>
         </html>
     );

@@ -922,5 +922,101 @@
             "retention": "Retencja i churn",
             "platformBreakdown": "Systemy operacyjne i rozdzielczości"
         }
+    },
+    "cookies": {
+        "banner": {
+            "title": "Preferencje plików cookie",
+            "description": "Używamy plików cookie, aby poprawić Twoje doświadczenia, analizować ruch na stronie i personalizować treści. Możesz wybrać, które pliki cookie chcesz zaakceptować. Niezbędne pliki cookie są zawsze aktywne, ponieważ są konieczne do działania strony.",
+            "acceptAll": "Zaakceptuj wszystkie",
+            "rejectAll": "Odrzuć wszystkie",
+            "customize": "Dostosuj",
+            "policyLink": "Dowiedz się więcej w naszej",
+            "policyLinkText": "Polityce cookies"
+        },
+        "settings": {
+            "title": "Ustawienia plików cookie",
+            "description": "Wybierz, na jakie rodzaje plików cookie wyrażasz zgodę. Niezbędne pliki cookie nie mogą być wyłączone, ponieważ są wymagane do podstawowego działania strony.",
+            "savePreferences": "Zapisz preferencje",
+            "alwaysOn": "Zawsze włączone",
+            "close": "Zamknij"
+        },
+        "categories": {
+            "essential": {
+                "title": "Niezbędne",
+                "description": "Wymagane do działania strony. Umożliwiają podstawowe funkcje, takie jak bezpieczeństwo, zarządzanie sesją i dostępność."
+            },
+            "functional": {
+                "title": "Funkcjonalne",
+                "description": "Umożliwiają rozszerzoną funkcjonalność, taką jak monitorowanie wydajności i spersonalizowane ustawienia."
+            },
+            "analytics": {
+                "title": "Analityczne",
+                "description": "Pomagają nam zrozumieć, w jaki sposób odwiedzający korzystają ze strony, zbierając anonimowe dane o użytkowaniu."
+            },
+            "marketing": {
+                "title": "Marketingowe",
+                "description": "Służą do śledzenia odwiedzających na stronach internetowych i wyświetlania odpowiednich reklam i narzędzi zaangażowania."
+            }
+        },
+        "trigger": {
+            "label": "Ustawienia plików cookie"
+        }
+    },
+    "cookiePolicy": {
+        "title": "Polityka plików cookie",
+        "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
+        "whatAreCookies": {
+            "title": "Czym są pliki cookie?",
+            "content": "Pliki cookie to małe pliki tekstowe umieszczane na Twoim urządzeniu podczas odwiedzania strony internetowej. Są powszechnie stosowane, aby strony działały prawidłowo i dostarczały informacji właścicielom witryn."
+        },
+        "howWeUse": {
+            "title": "Jak używamy plików cookie",
+            "content": "Art Medical Center wykorzystuje pliki cookie i podobne technologie, aby zapewnić prawidłowe działanie naszej strony internetowej, analizować ruch i stosowanie oraz dostarczać spersonalizowane treści. Szanujemy Twoją prywatność i przestrzegamy Ogólnego Rozporządzenia o Ochronie Danych Osobowych (RODO) oraz Dyrektywy ePrivacy."
+        },
+        "categories": {
+            "title": "Rodzaje plików cookie, które stosujemy",
+            "essential": {
+                "title": "Niezbędne pliki cookie",
+                "description": "Te pliki cookie są ściśle niezbędne do działania strony. Umożliwiają podstawowe funkcje, takie jak bezpieczeństwo, zarządzanie sesją i zarządzanie siecią.",
+                "examples": "Przykłady: pliki cookie sesji, tokeny CSRF, preferencje języka"
+            },
+            "functional": {
+                "title": "Funkcjonalne pliki cookie",
+                "description": "Te pliki cookie umożliwiają rozszerzoną funkcjonalność i personalizację, taką jak zapamiętywanie preferencji motywu i dostarczanie informacji o wydajności.",
+                "examples": "Przykłady: Vercel Analytics, Speed Insights, ustawienia motywu"
+            },
+            "analytics": {
+                "title": "Analityczne pliki cookie",
+                "description": "Te pliki cookie pomagają nam zrozumieć, w jaki sposób odwiedzający korzystają z naszej strony, zbierając i raportując informacje anonimowo.",
+                "examples": "Przykłady: Google Analytics, PostHog"
+            },
+            "marketing": {
+                "title": "Marketingowe pliki cookie",
+                "description": "Te pliki cookie służą do śledzenia odwiedzających na stronach internetowych i wyświetlania odpowiednich reklam i narzędzi zaangażowania.",
+                "examples": "Przykłady: Hotjar, Mixpanel, ContentSquare"
+            }
+        },
+        "manageConsent": {
+            "title": "Zarządzanie zgodą",
+            "content": "Możesz zmienić lub wycofać zgodę na pliki cookie w dowolnym momencie, korzystając z przycisku ustawień plików cookie na tej stronie lub w lewym dolnym rogu dowolnej strony naszej witryny.",
+            "currentStatus": "Twoja obecna zgoda",
+            "essential": "Niezbędne",
+            "functional": "Funkcjonalne",
+            "analytics": "Analityczne",
+            "marketing": "Marketingowe",
+            "changePreferences": "Zmień preferencje plików cookie"
+        },
+        "thirdParty": {
+            "title": "Usługi stron trzecich",
+            "content": "Korzystamy z następujących usług stron trzecich, które mogą ustawiać pliki cookie:"
+        },
+        "rights": {
+            "title": "Twoje prawa",
+            "content": "Na mocy RODO masz prawo do dostępu, sprostowania i usunięcia swoich danych osobowych. Możesz również sprzeciwić się przetwarzaniu danych lub żądać przenoszenia danych. W przypadku jakichkolwiek zapytań prosimy o kontakt, korzystając z poniższych informacji."
+        },
+        "contact": {
+            "title": "Kontakt",
+            "content": "Jeśli masz pytania dotyczące naszego stosowania plików cookie, skontaktuj się z Art Medical Center pod adresem kontakt@artmedicalcenter.pl."
+        }
     }
 }
