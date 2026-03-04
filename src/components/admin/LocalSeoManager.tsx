@@ -1,0 +1,1257 @@
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+    adminApi,
+    type ContentLocationItem,
+    type ContentLocationRevision,
+    type ContentLocationUpdatePayload,
+} from '../../services/adminApi';
+import {
+    Search,
+    Filter,
+    RefreshCw,
+    Edit3,
+    Trash2,
+    Eye,
+    EyeOff,
+    RotateCcw,
+    CheckSquare,
+    Square,
+    Globe,
+    MapPin,
+    X,
+    AlertCircle,
+    CheckCircle,
+    Monitor,
+    Tablet,
+    Smartphone,
+    History,
+    Archive,
+    ArchiveRestore,
+    Sparkles,
+} from 'lucide-react';
+
+type ViewMode = 'grid' | 'trash';
+type DevicePreview = 'desktop' | 'tablet' | 'mobile';
+
+const ENTITY_TYPES = [
+    { value: '', label: 'All types' },
+    { value: 'procedure', label: 'Procedures' },
+    { value: 'staff', label: 'Staff' },
+    { value: 'news', label: 'News' },
+    { value: 'patient_content', label: 'Patient Content' },
+];
+
+const AI_STATUSES = [
+    { value: '', label: 'All statuses' },
+    { value: 'pending', label: 'Pending' },
+    { value: 'generating', label: 'Generating' },
+    { value: 'review_required', label: 'Review Required' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'published', label: 'Published' },
+    { value: 'rejected', label: 'Rejected' },
+];
+
+const ITEMS_PER_PAGE = 50;
+
+function statusColor(status: string): string {
+    switch (status) {
+        case 'published':
+        case 'approved':
+            return 'bg-emerald-100 text-emerald-700';
+        case 'review_required':
+            return 'bg-amber-100 text-amber-700';
+        case 'pending':
+        case 'generating':
+            return 'bg-blue-100 text-blue-700';
+        case 'rejected':
+            return 'bg-red-100 text-red-700';
+        default:
+            return 'bg-gray-100 text-gray-600';
+    }
+}
+
+function formatDate(date: string | null): string {
+    if (!date) return '—';
+    return new Date(date).toLocaleDateString('pl-PL', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+}
+
+export default function LocalSeoManager() {
+    // Data
+    const [items, setItems] = useState<ContentLocationItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [total, setTotal] = useState(0);
+    const [page, setPage] = useState(0);
+
+    // Filters
+    const [searchQuery, setSearchQuery] = useState('');
+    const [filterEntityType, setFilterEntityType] = useState('');
+    const [filterAiStatus, setFilterAiStatus] = useState('');
+    const [filterPublished, setFilterPublished] = useState<boolean | null>(null);
+    const [viewMode, setViewMode] = useState<ViewMode>('grid');
+
+    // Selection & bulk
+    const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+    const [bulkLoading, setBulkLoading] = useState(false);
+
+    // Edit modal
+    const [editingItem, setEditingItem] = useState<ContentLocationItem | null>(null);
+    const [editForm, setEditForm] = useState<Partial<ContentLocationUpdatePayload>>({});
+    const [saving, setSaving] = useState(false);
+
+    // Revision history
+    const [revisionsItemId, setRevisionsItemId] = useState<number | null>(null);
+    const [revisions, setRevisions] = useState<ContentLocationRevision[]>([]);
+    const [revisionsLoading, setRevisionsLoading] = useState(false);
+
+    // Preview
+    const [previewItem, setPreviewItem] = useState<ContentLocationItem | null>(null);
+    const [previewDevice, setPreviewDevice] = useState<DevicePreview>('desktop');
+
+    // Status
+    const [saveStatus, setSaveStatus] = useState<{
+        type: 'success' | 'error';
+        message: string;
+    } | null>(null);
+
+    // Load data
+    const loadItems = useCallback(async () => {
+        try {
+            setLoading(true);
+            const response = await adminApi.getContentLocations({
+                entityType: filterEntityType || undefined,
+                aiStatus: filterAiStatus || undefined,
+                search: searchQuery || undefined,
+                showDeleted: viewMode === 'trash',
+                published: filterPublished ?? undefined,
+                limit: ITEMS_PER_PAGE,
+                offset: page * ITEMS_PER_PAGE,
+            });
+            if (response.data) {
+                setItems(response.data);
+                const meta = (response as Record<string, unknown>).meta as
+                    | { total?: number }
+                    | undefined;
+                setTotal(meta?.total ?? response.data.length);
+            }
+        } catch {
+            setSaveStatus({ type: 'error', message: 'Failed to load content locations' });
+        } finally {
+            setLoading(false);
+        }
+    }, [filterEntityType, filterAiStatus, searchQuery, viewMode, filterPublished, page]);
+
+    useEffect(() => {
+        void loadItems();
+    }, [loadItems]);
+
+    // Clear status after 5s
+    useEffect(() => {
+        if (!saveStatus) return;
+        const timer = setTimeout(() => setSaveStatus(null), 5000);
+        return () => clearTimeout(timer);
+    }, [saveStatus]);
+
+    // Selection helpers
+    const allSelected = useMemo(
+        () => items.length > 0 && items.every((i) => selectedIds.has(i.id)),
+        [items, selectedIds]
+    );
+
+    const toggleSelect = (id: number) => {
+        setSelectedIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    };
+
+    const toggleSelectAll = () => {
+        if (allSelected) {
+            setSelectedIds(new Set());
+        } else {
+            setSelectedIds(new Set(items.map((i) => i.id)));
+        }
+    };
+
+    // Bulk operations
+    const handleBulkAction = async (action: string) => {
+        if (selectedIds.size === 0) return;
+        try {
+            setBulkLoading(true);
+            const result = await adminApi.bulkContentLocationAction(
+                action,
+                Array.from(selectedIds)
+            );
+            if (result.data) {
+                setSaveStatus({
+                    type: 'success',
+                    message: `${action}: ${result.data.affected} of ${result.data.requested} items updated`,
+                });
+            }
+            setSelectedIds(new Set());
+            await loadItems();
+        } catch (err) {
+            setSaveStatus({
+                type: 'error',
+                message: err instanceof Error ? err.message : 'Bulk operation failed',
+            });
+        } finally {
+            setBulkLoading(false);
+        }
+    };
+
+    // Edit
+    const openEdit = (item: ContentLocationItem) => {
+        setEditingItem(item);
+        setEditForm({
+            titleVariant: item.titleVariant ?? '',
+            descriptionVariant: item.descriptionVariant ?? '',
+            contentVariant: item.contentVariant ?? '',
+            canonicalUrl: item.canonicalUrl ?? '',
+            isCanonical: item.isCanonical,
+            isPublished: item.isPublished,
+            schemaMarkup: item.schemaMarkup ?? '',
+            hreflangOverrides: item.hreflangOverrides ?? '',
+            changeSummary: '',
+        });
+    };
+
+    const handleSave = async () => {
+        if (!editingItem) return;
+        try {
+            setSaving(true);
+            // Parse schema markup if string
+            const payload = { ...editForm };
+            if (typeof payload.schemaMarkup === 'string' && payload.schemaMarkup) {
+                try {
+                    payload.schemaMarkup = JSON.parse(payload.schemaMarkup as string);
+                } catch {
+                    setSaveStatus({ type: 'error', message: 'Invalid JSON in schema markup' });
+                    setSaving(false);
+                    return;
+                }
+            }
+            if (typeof payload.hreflangOverrides === 'string' && payload.hreflangOverrides) {
+                try {
+                    payload.hreflangOverrides = JSON.parse(payload.hreflangOverrides as string);
+                } catch {
+                    setSaveStatus({
+                        type: 'error',
+                        message: 'Invalid JSON in hreflang overrides',
+                    });
+                    setSaving(false);
+                    return;
+                }
+            }
+
+            await adminApi.updateContentLocation(editingItem.id, payload);
+            setSaveStatus({ type: 'success', message: 'Saved successfully' });
+            setEditingItem(null);
+            await loadItems();
+        } catch (err) {
+            setSaveStatus({
+                type: 'error',
+                message: err instanceof Error ? err.message : 'Save failed',
+            });
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // Toggle publish
+    const handleTogglePublish = async (item: ContentLocationItem) => {
+        try {
+            await adminApi.updateContentLocation(item.id, {
+                isPublished: !item.isPublished,
+                changeSummary: item.isPublished ? 'Unpublished' : 'Published',
+            });
+            setSaveStatus({
+                type: 'success',
+                message: item.isPublished ? 'Unpublished' : 'Published',
+            });
+            await loadItems();
+        } catch (err) {
+            setSaveStatus({
+                type: 'error',
+                message: err instanceof Error ? err.message : 'Toggle failed',
+            });
+        }
+    };
+
+    // Soft delete
+    const handleDelete = async (id: number) => {
+        if (!confirm('Move this item to trash?')) return;
+        try {
+            await adminApi.deleteContentLocation(id);
+            setSaveStatus({ type: 'success', message: 'Moved to trash' });
+            await loadItems();
+        } catch (err) {
+            setSaveStatus({
+                type: 'error',
+                message: err instanceof Error ? err.message : 'Delete failed',
+            });
+        }
+    };
+
+    // Restore
+    const handleRestore = async (ids: number[]) => {
+        try {
+            await adminApi.bulkContentLocationAction('restore', ids);
+            setSaveStatus({ type: 'success', message: 'Restored successfully' });
+            await loadItems();
+        } catch (err) {
+            setSaveStatus({
+                type: 'error',
+                message: err instanceof Error ? err.message : 'Restore failed',
+            });
+        }
+    };
+
+    // Revisions
+    const loadRevisions = async (id: number) => {
+        try {
+            setRevisionsItemId(id);
+            setRevisionsLoading(true);
+            const result = await adminApi.getContentLocationRevisions(id);
+            setRevisions(result.data ?? []);
+        } catch {
+            setSaveStatus({ type: 'error', message: 'Failed to load revisions' });
+        } finally {
+            setRevisionsLoading(false);
+        }
+    };
+
+    const handleRollback = async (revisionNumber: number) => {
+        if (!revisionsItemId) return;
+        if (
+            !confirm(
+                `Rollback to revision #${revisionNumber}? Current state will be saved as a new revision.`
+            )
+        )
+            return;
+        try {
+            await adminApi.rollbackContentLocation(revisionsItemId, revisionNumber);
+            setSaveStatus({
+                type: 'success',
+                message: `Rolled back to revision #${revisionNumber}`,
+            });
+            setRevisionsItemId(null);
+            await loadItems();
+        } catch (err) {
+            setSaveStatus({
+                type: 'error',
+                message: err instanceof Error ? err.message : 'Rollback failed',
+            });
+        }
+    };
+
+    const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+
+    // KPIs
+    const publishedCount = items.filter((i) => i.isPublished).length;
+    const pendingReviewCount = items.filter((i) => i.aiContentStatus === 'review_required').length;
+    const totalPageViews = items.reduce((sum, i) => sum + (i.pageViews ?? 0), 0);
+
+    return (
+        <div className="space-y-6">
+            {/* Status Alert */}
+            {saveStatus && (
+                <div
+                    className={`rounded-xl p-4 flex items-start gap-3 ${
+                        saveStatus.type === 'success'
+                            ? 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                            : 'bg-red-50 border border-red-200 text-red-700'
+                    }`}
+                >
+                    {saveStatus.type === 'success' ? (
+                        <CheckCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                    ) : (
+                        <AlertCircle className="w-5 h-5 mt-0.5 flex-shrink-0" />
+                    )}
+                    <p className="text-sm">{saveStatus.message}</p>
+                    <button
+                        onClick={() => setSaveStatus(null)}
+                        className="ml-auto text-current opacity-60 hover:opacity-100"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
+            )}
+
+            {/* Header */}
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div>
+                    <h2 className="text-2xl font-bold text-[#2D202C] tracking-tight">
+                        Local SEO Pages
+                    </h2>
+                    <p className="text-sm text-[#8FA0B4] mt-1">
+                        Manage dynamically generated location landing pages, metadata, and schema
+                        markup
+                    </p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <button
+                        onClick={() => {
+                            setViewMode('grid');
+                            setPage(0);
+                        }}
+                        className={`px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
+                            viewMode === 'grid'
+                                ? 'bg-[#2D202C] text-white'
+                                : 'border border-[#E8E3E1] text-[#5A6A7E] hover:bg-[#F0E8EF]/40'
+                        }`}
+                    >
+                        <Globe className="w-4 h-4 inline mr-1.5" />
+                        Active Pages
+                    </button>
+                    <button
+                        onClick={() => {
+                            setViewMode('trash');
+                            setPage(0);
+                        }}
+                        className={`px-3.5 py-2 rounded-full text-sm font-medium transition-colors ${
+                            viewMode === 'trash'
+                                ? 'bg-[#2D202C] text-white'
+                                : 'border border-[#E8E3E1] text-[#5A6A7E] hover:bg-[#F0E8EF]/40'
+                        }`}
+                    >
+                        <Archive className="w-4 h-4 inline mr-1.5" />
+                        Trash
+                    </button>
+                    <button
+                        onClick={() => void loadItems()}
+                        disabled={loading}
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
+                    >
+                        <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                        Refresh
+                    </button>
+                </div>
+            </div>
+
+            {/* KPI Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="rounded-xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white to-[#FAFBFD] p-4 shadow-sm">
+                    <p className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
+                        Total Pages
+                    </p>
+                    <p className="text-2xl font-bold text-[#2D202C] mt-1">{total}</p>
+                </div>
+                <div className="rounded-xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white to-[#FAFBFD] p-4 shadow-sm">
+                    <p className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
+                        Published
+                    </p>
+                    <p className="text-2xl font-bold text-emerald-600 mt-1">{publishedCount}</p>
+                </div>
+                <div className="rounded-xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white to-[#FAFBFD] p-4 shadow-sm">
+                    <p className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
+                        Needs Review
+                    </p>
+                    <p className="text-2xl font-bold text-amber-600 mt-1">{pendingReviewCount}</p>
+                </div>
+                <div className="rounded-xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white to-[#FAFBFD] p-4 shadow-sm">
+                    <p className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
+                        Page Views
+                    </p>
+                    <p className="text-2xl font-bold text-[#1D5394] mt-1">
+                        {totalPageViews.toLocaleString()}
+                    </p>
+                </div>
+            </div>
+
+            {/* Filters Bar */}
+            <div className="rounded-xl border border-[#E8E3E1]/60 bg-white p-4 flex flex-wrap items-center gap-3">
+                <div className="relative flex-1 min-w-[200px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8FA0B4]" />
+                    <input
+                        type="text"
+                        placeholder="Search by title, location, entity..."
+                        value={searchQuery}
+                        onChange={(e) => {
+                            setSearchQuery(e.target.value);
+                            setPage(0);
+                        }}
+                        className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                    />
+                </div>
+                <select
+                    value={filterEntityType}
+                    onChange={(e) => {
+                        setFilterEntityType(e.target.value);
+                        setPage(0);
+                    }}
+                    className="px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm text-[#2D202C] bg-white focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                >
+                    {ENTITY_TYPES.map((t) => (
+                        <option key={t.value} value={t.value}>
+                            {t.label}
+                        </option>
+                    ))}
+                </select>
+                <select
+                    value={filterAiStatus}
+                    onChange={(e) => {
+                        setFilterAiStatus(e.target.value);
+                        setPage(0);
+                    }}
+                    className="px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm text-[#2D202C] bg-white focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                >
+                    {AI_STATUSES.map((s) => (
+                        <option key={s.value} value={s.value}>
+                            {s.label}
+                        </option>
+                    ))}
+                </select>
+                <select
+                    value={filterPublished === null ? '' : filterPublished ? 'true' : 'false'}
+                    onChange={(e) => {
+                        const v = e.target.value;
+                        setFilterPublished(v === '' ? null : v === 'true');
+                        setPage(0);
+                    }}
+                    className="px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm text-[#2D202C] bg-white focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                >
+                    <option value="">All publish states</option>
+                    <option value="true">Published</option>
+                    <option value="false">Unpublished</option>
+                </select>
+                <Filter className="w-4 h-4 text-[#8FA0B4]" />
+            </div>
+
+            {/* Bulk Actions (when selected) */}
+            {selectedIds.size > 0 && (
+                <div className="rounded-xl border border-[#CEA277]/30 bg-[#CEA277]/5 p-3 flex flex-wrap items-center gap-3">
+                    <span className="text-sm font-medium text-[#2D202C]">
+                        {selectedIds.size} selected
+                    </span>
+                    {viewMode === 'grid' ? (
+                        <>
+                            <button
+                                onClick={() => void handleBulkAction('publish')}
+                                disabled={bulkLoading}
+                                className="px-3 py-1.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700 hover:bg-emerald-200 disabled:opacity-50 transition-colors"
+                            >
+                                Publish
+                            </button>
+                            <button
+                                onClick={() => void handleBulkAction('unpublish')}
+                                disabled={bulkLoading}
+                                className="px-3 py-1.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700 hover:bg-amber-200 disabled:opacity-50 transition-colors"
+                            >
+                                Unpublish
+                            </button>
+                            <button
+                                onClick={() => void handleBulkAction('delete')}
+                                disabled={bulkLoading}
+                                className="px-3 py-1.5 rounded-full text-xs font-medium bg-red-100 text-red-700 hover:bg-red-200 disabled:opacity-50 transition-colors"
+                            >
+                                Move to Trash
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <button
+                                onClick={() => void handleBulkAction('restore')}
+                                disabled={bulkLoading}
+                                className="px-3 py-1.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700 hover:bg-blue-200 disabled:opacity-50 transition-colors"
+                            >
+                                Restore All
+                            </button>
+                            <button
+                                onClick={() => {
+                                    if (
+                                        confirm(
+                                            'Permanently delete selected items? This cannot be undone.'
+                                        )
+                                    )
+                                        void handleBulkAction('permanent_delete');
+                                }}
+                                disabled={bulkLoading}
+                                className="px-3 py-1.5 rounded-full text-xs font-medium bg-red-100 text-red-700 hover:bg-red-200 disabled:opacity-50 transition-colors"
+                            >
+                                Permanently Delete
+                            </button>
+                        </>
+                    )}
+                    <button
+                        onClick={() => setSelectedIds(new Set())}
+                        className="ml-auto text-xs text-[#5A6A7E] hover:text-[#2D202C]"
+                    >
+                        Clear
+                    </button>
+                </div>
+            )}
+
+            {/* Loading State */}
+            {loading && (
+                <div className="py-12 flex flex-col items-center justify-center gap-3">
+                    <div className="animate-spin rounded-full h-10 w-10 border-2 border-[#F0E8EF] border-t-[#CEA277]" />
+                    <p className="text-sm text-[#8FA0B4]">Loading local SEO pages…</p>
+                </div>
+            )}
+
+            {/* Grid */}
+            {!loading && items.length === 0 && (
+                <div className="py-16 text-center text-[#8FA0B4]">
+                    <Globe className="w-12 h-12 mx-auto mb-3 opacity-30" />
+                    <p className="text-lg font-medium text-[#2D202C]">
+                        {viewMode === 'trash' ? 'Trash is empty' : 'No local SEO pages found'}
+                    </p>
+                    <p className="text-sm mt-1">
+                        {viewMode === 'trash'
+                            ? 'Deleted pages will appear here for recovery'
+                            : 'Generate pages from the Analytics dashboard or adjust your filters'}
+                    </p>
+                </div>
+            )}
+
+            {!loading && items.length > 0 && (
+                <div className="rounded-xl border border-[#E8E3E1]/60 bg-white overflow-hidden">
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-sm">
+                            <thead>
+                                <tr className="text-left text-[#5A6A7E] border-b border-[#E8ECF0] bg-[#FAFBFD]">
+                                    <th className="py-3 pl-4 pr-2 w-10">
+                                        <button
+                                            onClick={toggleSelectAll}
+                                            className="text-[#8FA0B4] hover:text-[#2D202C]"
+                                        >
+                                            {allSelected ? (
+                                                <CheckSquare className="w-4 h-4" />
+                                            ) : (
+                                                <Square className="w-4 h-4" />
+                                            )}
+                                        </button>
+                                    </th>
+                                    <th className="py-3 px-3 font-medium">Entity / Location</th>
+                                    <th className="py-3 px-3 font-medium">Type</th>
+                                    <th className="py-3 px-3 font-medium">AI Status</th>
+                                    <th className="py-3 px-3 font-medium">Published</th>
+                                    <th className="py-3 px-3 font-medium text-right">Views</th>
+                                    <th className="py-3 px-3 font-medium">Updated</th>
+                                    <th className="py-3 px-3 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {items.map((item) => (
+                                    <tr
+                                        key={item.id}
+                                        className={`border-b border-[#F0F3F6] transition-colors hover:bg-[#F7F5F4]/50 ${
+                                            selectedIds.has(item.id) ? 'bg-[#CEA277]/5' : ''
+                                        }`}
+                                    >
+                                        <td className="py-3 pl-4 pr-2">
+                                            <button
+                                                onClick={() => toggleSelect(item.id)}
+                                                className="text-[#8FA0B4] hover:text-[#2D202C]"
+                                            >
+                                                {selectedIds.has(item.id) ? (
+                                                    <CheckSquare className="w-4 h-4 text-[#CEA277]" />
+                                                ) : (
+                                                    <Square className="w-4 h-4" />
+                                                )}
+                                            </button>
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <div className="font-medium text-[#2D202C] truncate max-w-[300px]">
+                                                {item.entity?.name ?? `Entity #${item.entityId}`}
+                                            </div>
+                                            <div className="text-xs text-[#8FA0B4] flex items-center gap-1 mt-0.5">
+                                                <MapPin className="w-3 h-3" />
+                                                {item.location?.name ??
+                                                    `Location #${item.locationId}`}
+                                                {item.location?.country
+                                                    ? `, ${item.location.country}`
+                                                    : ''}
+                                            </div>
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-[#F0E8EF] text-[#2D202C] capitalize">
+                                                {item.entityType.replace('_', ' ')}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <span
+                                                className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${statusColor(item.aiContentStatus)}`}
+                                            >
+                                                {item.aiContentStatus.replace('_', ' ')}
+                                            </span>
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <button
+                                                onClick={() => void handleTogglePublish(item)}
+                                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
+                                                    item.isPublished
+                                                        ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
+                                                        : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
+                                                }`}
+                                            >
+                                                {item.isPublished ? (
+                                                    <Eye className="w-3 h-3" />
+                                                ) : (
+                                                    <EyeOff className="w-3 h-3" />
+                                                )}
+                                                {item.isPublished ? 'Live' : 'Draft'}
+                                            </button>
+                                        </td>
+                                        <td className="py-3 px-3 text-right font-medium text-[#2D202C]">
+                                            {(item.pageViews ?? 0).toLocaleString()}
+                                        </td>
+                                        <td className="py-3 px-3 text-xs text-[#8FA0B4]">
+                                            {formatDate(item.updatedAt)}
+                                        </td>
+                                        <td className="py-3 px-3">
+                                            <div className="flex items-center justify-end gap-1">
+                                                {viewMode === 'trash' ? (
+                                                    <button
+                                                        onClick={() =>
+                                                            void handleRestore([item.id])
+                                                        }
+                                                        className="p-1.5 rounded-lg text-blue-600 hover:bg-blue-50 transition-colors"
+                                                        title="Restore"
+                                                    >
+                                                        <ArchiveRestore className="w-4 h-4" />
+                                                    </button>
+                                                ) : (
+                                                    <>
+                                                        <button
+                                                            onClick={() => setPreviewItem(item)}
+                                                            className="p-1.5 rounded-lg text-[#5A6A7E] hover:bg-[#F0E8EF]/60 transition-colors"
+                                                            title="Preview"
+                                                        >
+                                                            <Eye className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => openEdit(item)}
+                                                            className="p-1.5 rounded-lg text-[#5A6A7E] hover:bg-[#F0E8EF]/60 transition-colors"
+                                                            title="Edit"
+                                                        >
+                                                            <Edit3 className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            onClick={() =>
+                                                                void loadRevisions(item.id)
+                                                            }
+                                                            className="p-1.5 rounded-lg text-[#5A6A7E] hover:bg-[#F0E8EF]/60 transition-colors"
+                                                            title="History"
+                                                        >
+                                                            <History className="w-4 h-4" />
+                                                        </button>
+                                                        <button
+                                                            onClick={() =>
+                                                                void handleDelete(item.id)
+                                                            }
+                                                            className="p-1.5 rounded-lg text-red-400 hover:bg-red-50 transition-colors"
+                                                            title="Delete"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Pagination */}
+                    {totalPages > 1 && (
+                        <div className="flex items-center justify-between px-4 py-3 border-t border-[#E8ECF0]">
+                            <p className="text-xs text-[#8FA0B4]">
+                                Showing {page * ITEMS_PER_PAGE + 1}-
+                                {Math.min((page + 1) * ITEMS_PER_PAGE, total)} of {total}
+                            </p>
+                            <div className="flex items-center gap-1">
+                                <button
+                                    onClick={() => setPage(Math.max(0, page - 1))}
+                                    disabled={page === 0}
+                                    className="px-3 py-1.5 rounded-lg border border-[#E8E3E1] text-xs text-[#5A6A7E] disabled:opacity-40 hover:bg-[#F0E8EF]/40 transition-colors"
+                                >
+                                    Previous
+                                </button>
+                                <span className="text-xs text-[#5A6A7E] px-2">
+                                    {page + 1} / {totalPages}
+                                </span>
+                                <button
+                                    onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
+                                    disabled={page >= totalPages - 1}
+                                    className="px-3 py-1.5 rounded-lg border border-[#E8E3E1] text-xs text-[#5A6A7E] disabled:opacity-40 hover:bg-[#F0E8EF]/40 transition-colors"
+                                >
+                                    Next
+                                </button>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            )}
+
+            {/* Edit Modal */}
+            {editingItem && (
+                <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 backdrop-blur-sm overflow-y-auto p-4 pt-8">
+                    <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl">
+                        {/* Modal Header */}
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E3E1]">
+                            <div>
+                                <h3 className="text-lg font-semibold text-[#2D202C]">
+                                    Edit Local SEO Page
+                                </h3>
+                                <p className="text-xs text-[#8FA0B4] mt-0.5">
+                                    {editingItem.entity?.name} — {editingItem.location?.name}
+                                </p>
+                            </div>
+                            <button
+                                onClick={() => setEditingItem(null)}
+                                className="p-2 rounded-lg hover:bg-[#F0F4F8] text-[#6B7C93]"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        {/* Modal Body */}
+                        <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+                            {/* Metadata Group */}
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                                <div>
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                        Title Variant
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={(editForm.titleVariant as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                titleVariant: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                        Canonical URL
+                                    </label>
+                                    <input
+                                        type="text"
+                                        value={(editForm.canonicalUrl as string) ?? ''}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                canonicalUrl: e.target.value,
+                                            }))
+                                        }
+                                        className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    />
+                                </div>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                    Description Variant
+                                </label>
+                                <textarea
+                                    rows={3}
+                                    value={(editForm.descriptionVariant as string) ?? ''}
+                                    onChange={(e) =>
+                                        setEditForm((f) => ({
+                                            ...f,
+                                            descriptionVariant: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                />
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                    Content Variant
+                                </label>
+                                <textarea
+                                    rows={5}
+                                    value={(editForm.contentVariant as string) ?? ''}
+                                    onChange={(e) =>
+                                        setEditForm((f) => ({
+                                            ...f,
+                                            contentVariant: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                />
+                            </div>
+
+                            {/* Schema Markup */}
+                            <div>
+                                <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                    Schema Markup (JSON-LD)
+                                </label>
+                                <textarea
+                                    rows={5}
+                                    value={
+                                        typeof editForm.schemaMarkup === 'string'
+                                            ? editForm.schemaMarkup
+                                            : editForm.schemaMarkup
+                                              ? JSON.stringify(editForm.schemaMarkup, null, 2)
+                                              : ''
+                                    }
+                                    onChange={(e) =>
+                                        setEditForm((f) => ({
+                                            ...f,
+                                            schemaMarkup: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    placeholder='{"@context": "https://schema.org", ...}'
+                                />
+                            </div>
+
+                            {/* Hreflang Overrides */}
+                            <div>
+                                <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                    Hreflang Overrides (JSON)
+                                </label>
+                                <textarea
+                                    rows={3}
+                                    value={
+                                        typeof editForm.hreflangOverrides === 'string'
+                                            ? editForm.hreflangOverrides
+                                            : editForm.hreflangOverrides
+                                              ? JSON.stringify(editForm.hreflangOverrides, null, 2)
+                                              : ''
+                                    }
+                                    onChange={(e) =>
+                                        setEditForm((f) => ({
+                                            ...f,
+                                            hreflangOverrides: e.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                    placeholder='{"en": "/en/procedures/...", "de": "/de/procedures/..."}'
+                                />
+                            </div>
+
+                            {/* Toggles */}
+                            <div className="flex items-center gap-6">
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={editForm.isPublished ?? false}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                isPublished: e.target.checked,
+                                            }))
+                                        }
+                                        className="w-4 h-4 rounded border-[#E8E3E1] text-[#CEA277] focus:ring-[#CEA277]"
+                                    />
+                                    <span className="text-sm text-[#2D202C]">Published</span>
+                                </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        checked={editForm.isCanonical ?? false}
+                                        onChange={(e) =>
+                                            setEditForm((f) => ({
+                                                ...f,
+                                                isCanonical: e.target.checked,
+                                            }))
+                                        }
+                                        className="w-4 h-4 rounded border-[#E8E3E1] text-[#CEA277] focus:ring-[#CEA277]"
+                                    />
+                                    <span className="text-sm text-[#2D202C]">Canonical</span>
+                                </label>
+                            </div>
+
+                            {/* Change summary */}
+                            <div>
+                                <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1.5">
+                                    Change Summary (for revision history)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={(editForm.changeSummary as string) ?? ''}
+                                    onChange={(e) =>
+                                        setEditForm((f) => ({
+                                            ...f,
+                                            changeSummary: e.target.value,
+                                        }))
+                                    }
+                                    placeholder="e.g. Updated meta description for Berlin page"
+                                    className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
+                                />
+                            </div>
+                        </div>
+
+                        {/* Modal Footer */}
+                        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-[#E8E3E1]">
+                            <button
+                                onClick={() => setEditingItem(null)}
+                                className="px-4 py-2.5 rounded-lg border border-[#E8E3E1] text-sm text-[#5A6A7E] hover:bg-[#F0F4F8] transition-colors"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                onClick={() => void handleSave()}
+                                disabled={saving}
+                                className="px-6 py-2.5 rounded-lg bg-[#2D202C] text-white text-sm font-medium hover:bg-[#2D202C]/90 transition-colors disabled:opacity-50"
+                            >
+                                {saving ? 'Saving…' : 'Save Changes'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Revision History Modal */}
+            {revisionsItemId !== null && (
+                <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 backdrop-blur-sm overflow-y-auto p-4 pt-8">
+                    <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E3E1]">
+                            <div className="flex items-center gap-2">
+                                <History className="w-5 h-5 text-[#CEA277]" />
+                                <h3 className="text-lg font-semibold text-[#2D202C]">
+                                    Revision History
+                                </h3>
+                            </div>
+                            <button
+                                onClick={() => setRevisionsItemId(null)}
+                                className="p-2 rounded-lg hover:bg-[#F0F4F8] text-[#6B7C93]"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="p-6 max-h-[70vh] overflow-y-auto">
+                            {revisionsLoading ? (
+                                <div className="py-8 flex items-center justify-center gap-2 text-sm text-[#8FA0B4]">
+                                    <RefreshCw className="w-4 h-4 animate-spin" /> Loading
+                                    revisions…
+                                </div>
+                            ) : revisions.length === 0 ? (
+                                <p className="text-sm text-[#8FA0B4] py-8 text-center">
+                                    No revisions yet
+                                </p>
+                            ) : (
+                                <div className="space-y-3">
+                                    {revisions.map((rev) => (
+                                        <div
+                                            key={rev.id}
+                                            className="rounded-xl border border-[#E8E3E1] p-4 hover:border-[#CEA277]/30 transition-colors"
+                                        >
+                                            <div className="flex items-start justify-between">
+                                                <div>
+                                                    <span className="inline-block px-2 py-0.5 rounded-full text-xs font-medium bg-[#F0E8EF] text-[#2D202C]">
+                                                        Rev #{rev.revisionNumber}
+                                                    </span>
+                                                    <span className="text-xs text-[#8FA0B4] ml-2">
+                                                        {formatDate(rev.createdAt)}
+                                                    </span>
+                                                    {rev.changedByEmail && (
+                                                        <span className="text-xs text-[#8FA0B4] ml-2">
+                                                            by {rev.changedByEmail}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <button
+                                                    onClick={() =>
+                                                        void handleRollback(rev.revisionNumber)
+                                                    }
+                                                    className="px-3 py-1 rounded-lg text-xs font-medium text-[#1D5394] border border-[#1D5394]/20 hover:bg-[#1D5394]/5 transition-colors"
+                                                >
+                                                    <RotateCcw className="w-3 h-3 inline mr-1" />
+                                                    Rollback
+                                                </button>
+                                            </div>
+                                            {rev.changeSummary && (
+                                                <p className="text-sm text-[#5A6A7E] mt-2">
+                                                    {rev.changeSummary}
+                                                </p>
+                                            )}
+                                            <div className="mt-2 grid grid-cols-2 gap-2 text-xs text-[#8FA0B4]">
+                                                <div>
+                                                    <span className="font-medium">Title:</span>{' '}
+                                                    {rev.titleVariant
+                                                        ? rev.titleVariant.substring(0, 60) + '…'
+                                                        : '—'}
+                                                </div>
+                                                <div>
+                                                    <span className="font-medium">Canonical:</span>{' '}
+                                                    {rev.canonicalUrl ?? '—'}
+                                                </div>
+                                                <div>
+                                                    <span className="font-medium">Published:</span>{' '}
+                                                    {rev.isPublished ? 'Yes' : 'No'}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Preview Modal */}
+            {previewItem && (
+                <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 backdrop-blur-sm overflow-y-auto p-4 pt-8">
+                    <div className="w-full max-w-5xl bg-white rounded-2xl shadow-2xl">
+                        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E3E1]">
+                            <div className="flex items-center gap-3">
+                                <Eye className="w-5 h-5 text-[#CEA277]" />
+                                <h3 className="text-lg font-semibold text-[#2D202C]">
+                                    Live Preview
+                                </h3>
+                                <div className="flex items-center gap-1 ml-4">
+                                    {(
+                                        [
+                                            { device: 'desktop', icon: Monitor, width: '100%' },
+                                            { device: 'tablet', icon: Tablet, width: '768px' },
+                                            { device: 'mobile', icon: Smartphone, width: '375px' },
+                                        ] as const
+                                    ).map(({ device, icon: Icon }) => (
+                                        <button
+                                            key={device}
+                                            onClick={() => setPreviewDevice(device)}
+                                            className={`p-2 rounded-lg transition-colors ${
+                                                previewDevice === device
+                                                    ? 'bg-[#2D202C] text-white'
+                                                    : 'text-[#5A6A7E] hover:bg-[#F0E8EF]/40'
+                                            }`}
+                                            title={device}
+                                        >
+                                            <Icon className="w-4 h-4" />
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <button
+                                onClick={() => setPreviewItem(null)}
+                                className="p-2 rounded-lg hover:bg-[#F0F4F8] text-[#6B7C93]"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="p-6 flex justify-center">
+                            <div
+                                className="border border-[#E8E3E1] rounded-xl overflow-hidden bg-white transition-all duration-300"
+                                style={{
+                                    width:
+                                        previewDevice === 'desktop'
+                                            ? '100%'
+                                            : previewDevice === 'tablet'
+                                              ? '768px'
+                                              : '375px',
+                                    maxWidth: '100%',
+                                }}
+                            >
+                                {/* Simulated browser chrome */}
+                                <div className="bg-[#F7F5F4] px-4 py-2 flex items-center gap-2 border-b border-[#E8E3E1]">
+                                    <div className="flex gap-1.5">
+                                        <div className="w-3 h-3 rounded-full bg-red-300" />
+                                        <div className="w-3 h-3 rounded-full bg-amber-300" />
+                                        <div className="w-3 h-3 rounded-full bg-emerald-300" />
+                                    </div>
+                                    <div className="flex-1 bg-white rounded px-3 py-1 text-xs text-[#8FA0B4] truncate">
+                                        {previewItem.canonicalUrl
+                                            ? `https://artmedicalcenter.pl/pl${previewItem.canonicalUrl}`
+                                            : '—'}
+                                    </div>
+                                </div>
+
+                                {/* Page preview content */}
+                                <div className="p-6 space-y-6">
+                                    {/* Title */}
+                                    <div>
+                                        <h1 className="text-2xl font-bold text-[#2D202C]">
+                                            {previewItem.titleVariant ??
+                                                previewItem.entity?.name ??
+                                                'Untitled'}
+                                        </h1>
+                                        <div className="flex items-center gap-2 mt-2 text-sm text-[#8FA0B4]">
+                                            <MapPin className="w-4 h-4" />
+                                            {previewItem.location?.name},{' '}
+                                            {previewItem.location?.country}
+                                        </div>
+                                    </div>
+
+                                    {/* Meta Description */}
+                                    <div className="rounded-lg bg-[#F7F5F4] p-4">
+                                        <p className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1">
+                                            Meta Description
+                                        </p>
+                                        <p className="text-sm text-[#5A6A7E]">
+                                            {previewItem.descriptionVariant ?? '—'}
+                                        </p>
+                                    </div>
+
+                                    {/* Content */}
+                                    <div>
+                                        <p className="text-xs font-medium uppercase tracking-wide text-[#8FA0B4] mb-1">
+                                            Content Variant
+                                        </p>
+                                        <p className="text-sm text-[#2D202C] leading-relaxed">
+                                            {previewItem.contentVariant ?? '—'}
+                                        </p>
+                                    </div>
+
+                                    {/* AI Content */}
+                                    {previewItem.aiGeneratedContent && (
+                                        <div className="rounded-lg border border-[#CEA277]/20 bg-[#CEA277]/5 p-4">
+                                            <div className="flex items-center gap-2 mb-2">
+                                                <Sparkles className="w-4 h-4 text-[#CEA277]" />
+                                                <p className="text-xs font-medium uppercase tracking-wide text-[#CEA277]">
+                                                    AI Generated Content
+                                                </p>
+                                            </div>
+                                            <p className="text-sm text-[#2D202C] leading-relaxed">
+                                                {previewItem.aiGeneratedContent}
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {/* Schema Preview */}
+                                    {previewItem.schemaMarkup && (
+                                        <div className="rounded-lg bg-[#1A2332] p-4 overflow-auto">
+                                            <p className="text-xs font-medium text-[#CEA277] mb-2">
+                                                Schema Markup (JSON-LD)
+                                            </p>
+                                            <pre className="text-xs text-green-300 whitespace-pre-wrap">
+                                                {typeof previewItem.schemaMarkup === 'string'
+                                                    ? previewItem.schemaMarkup
+                                                    : JSON.stringify(
+                                                          previewItem.schemaMarkup,
+                                                          null,
+                                                          2
+                                                      )}
+                                            </pre>
+                                        </div>
+                                    )}
+
+                                    {/* Info Bar */}
+                                    <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#E8E3E1] text-xs text-[#8FA0B4]">
+                                        <span>Canonical: {previewItem.canonicalUrl ?? '—'}</span>
+                                        <span>Status: {previewItem.aiContentStatus}</span>
+                                        <span>
+                                            Views: {(previewItem.pageViews ?? 0).toLocaleString()}
+                                        </span>
+                                        <span>Updated: {formatDate(previewItem.updatedAt)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}

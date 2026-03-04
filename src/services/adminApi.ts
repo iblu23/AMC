@@ -632,6 +632,94 @@ export interface SeoQaData {
     variants: SeoQaVariant[];
 }
 
+export interface ContentLocationItem {
+    id: number;
+    entityType: string;
+    entityId: number;
+    locationId: number;
+    location: { name: string; slug: string; country: string } | null;
+    entity: { name: string; slug: string } | null;
+    titleVariant: string | null;
+    descriptionVariant: string | null;
+    contentVariant: string | null;
+    aiGeneratedContent: string | null;
+    aiContentStatus: string;
+    canonicalUrl: string | null;
+    isCanonical: boolean;
+    hreflangOverrides: unknown;
+    schemaMarkup: unknown;
+    isPublished: boolean;
+    isDeleted: boolean;
+    pageViews: number;
+    lastViewedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface ContentLocationUpdatePayload {
+    titleVariant?: string;
+    descriptionVariant?: string;
+    contentVariant?: string;
+    aiGeneratedContent?: string;
+    canonicalUrl?: string;
+    isCanonical?: boolean;
+    isPublished?: boolean;
+    schemaMarkup?: unknown;
+    hreflangOverrides?: unknown;
+    changeSummary?: string;
+}
+
+export interface ContentLocationRevision {
+    id: number;
+    contentLocationId: number;
+    revisionNumber: number;
+    titleVariant: string | null;
+    descriptionVariant: string | null;
+    contentVariant: string | null;
+    aiGeneratedContent: string | null;
+    canonicalUrl: string | null;
+    schemaMarkup: unknown;
+    hreflangOverrides: unknown;
+    isCanonical: boolean;
+    isPublished: boolean;
+    changedBy: number | null;
+    changedByEmail: string | null;
+    changeSummary: string | null;
+    createdAt: string;
+}
+
+export interface LocalSeoGenerationReport {
+    generatedAt: string;
+    targetCities: {
+        total: number;
+        countries: Record<string, number>;
+    };
+    byEntityType: Record<
+        'procedure' | 'staff' | 'news' | 'patient_content',
+        {
+            approvedCount: number;
+            eligibleCount: number;
+            skippedCount: number;
+            combinationsPlanned: number;
+            created: number;
+            existing: number;
+            skippedExamples: Array<{
+                id: number;
+                title: string;
+                missingFields: string[];
+            }>;
+        }
+    >;
+    totals: {
+        approved: number;
+        eligible: number;
+        skipped: number;
+        plannedCombinations: number;
+        created: number;
+        existing: number;
+    };
+}
+
 export interface GallerySection {
     id: number;
     section_key: string;
@@ -1896,6 +1984,76 @@ class AdminApiService {
         return this.request<SeoQaData>(endpoint, {
             method: 'POST',
         });
+    }
+
+    async generateAllLocalSeoPages() {
+        return this.request<LocalSeoGenerationReport>('/content-locations/generate-all', {
+            method: 'POST',
+        });
+    }
+
+    // Content Location Admin Management
+    async getContentLocations(opts?: {
+        entityType?: string;
+        aiStatus?: string;
+        search?: string;
+        showDeleted?: boolean;
+        published?: boolean | null;
+        limit?: number;
+        offset?: number;
+    }) {
+        const params = new URLSearchParams();
+        if (opts?.entityType) params.set('entityType', opts.entityType);
+        if (opts?.aiStatus) params.set('aiStatus', opts.aiStatus);
+        if (opts?.search) params.set('search', opts.search);
+        if (opts?.showDeleted) params.set('showDeleted', 'true');
+        if (opts?.published === true) params.set('published', 'true');
+        if (opts?.published === false) params.set('published', 'false');
+        if (opts?.limit) params.set('limit', String(opts.limit));
+        if (opts?.offset) params.set('offset', String(opts.offset));
+        return this.request<ContentLocationItem[]>(`/content-locations?${params}`);
+    }
+
+    async getContentLocation(id: number) {
+        return this.request<ContentLocationItem>(`/content-locations/${id}`);
+    }
+
+    async updateContentLocation(id: number, data: Partial<ContentLocationUpdatePayload>) {
+        return this.request<{ id: number; revision: number }>(`/content-locations/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteContentLocation(id: number, permanent = false) {
+        const qs = permanent ? '?permanent=true' : '';
+        return this.request<{ id: number; permanent: boolean }>(`/content-locations/${id}${qs}`, {
+            method: 'DELETE',
+        });
+    }
+
+    async getContentLocationRevisions(id: number) {
+        return this.request<ContentLocationRevision[]>(`/content-locations/${id}/revisions`);
+    }
+
+    async rollbackContentLocation(id: number, revisionNumber: number) {
+        return this.request<{ id: number; rolledBackTo: number; newRevision: number }>(
+            `/content-locations/${id}/revisions`,
+            {
+                method: 'POST',
+                body: JSON.stringify({ revisionNumber }),
+            }
+        );
+    }
+
+    async bulkContentLocationAction(action: string, ids: number[]) {
+        return this.request<{ action: string; requested: number; affected: number }>(
+            '/content-locations/bulk',
+            {
+                method: 'POST',
+                body: JSON.stringify({ action, ids }),
+            }
+        );
     }
 
     // Section Backgrounds

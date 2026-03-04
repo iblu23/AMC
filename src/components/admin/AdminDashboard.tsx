@@ -24,6 +24,7 @@ import {
     Star,
     BarChart3,
     FileText,
+    Globe,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -55,6 +56,7 @@ const AccountSettings = lazy(() => import('./AccountSettings'));
 const ChatbotManager = lazy(() => import('./ChatbotManager'));
 const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 const PatientContentManager = lazy(() => import('./PatientContentManager'));
+const LocalSeoManager = lazy(() => import('./LocalSeoManager'));
 
 type TabType =
     | 'dashboard'
@@ -68,6 +70,7 @@ type TabType =
     | 'procedures'
     | 'patients'
     | 'patient-content'
+    | 'local-seo'
     | 'fonts'
     | 'gallery-sections'
     | 'chatbot'
@@ -353,6 +356,11 @@ export default function AdminDashboard() {
             label: t('admin.nav.patientContent', { defaultValue: 'Treści pacjentów' }),
             icon: FileText,
         },
+        {
+            id: 'local-seo' as TabType,
+            label: t('admin.nav.localSeo', { defaultValue: 'Local SEO' }),
+            icon: Globe,
+        },
         { id: 'settings' as TabType, label: t('admin.nav.account'), icon: Lock },
     ];
 
@@ -559,6 +567,7 @@ export default function AdminDashboard() {
                         {activeTab === 'chatbot' && <ChatbotManager />}
                         {activeTab === 'testimonials' && <TestimonialsManager />}
                         {activeTab === 'patient-content' && <PatientContentManager />}
+                        {activeTab === 'local-seo' && <LocalSeoManager />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>
                 </main>

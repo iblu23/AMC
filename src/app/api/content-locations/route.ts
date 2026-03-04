@@ -64,6 +64,9 @@ export const GET = withErrorHandling(
         const locationId = searchParams.get('locationId');
         const locationSlug = searchParams.get('locationSlug');
         const aiStatus = searchParams.get('aiStatus');
+        const search = searchParams.get('search');
+        const showDeleted = searchParams.get('showDeleted') === 'true';
+        const publishedFilter = searchParams.get('published'); // 'true' | 'false' | null
         const limit = Math.min(parseInt(searchParams.get('limit') ?? '100'), 500);
         const offset = parseInt(searchParams.get('offset') ?? '0');
 
@@ -72,13 +75,33 @@ export const GET = withErrorHandling(
                     cl.*,
                     l.name as location_name,
                     l.slug as location_slug,
-                    l.country as location_country
+                    l.country as location_country,
+                    COALESCE(p.name, s.name, n.title, pc.title) AS entity_name,
+                    COALESCE(p.slug, s.slug, n.slug, pc.slug) AS entity_slug
                 FROM content_locations cl
                 JOIN locations l ON l.id = cl.location_id
+                LEFT JOIN procedures p ON cl.entity_type = 'procedure' AND p.id = cl.entity_id
+                LEFT JOIN staff s ON cl.entity_type = 'staff' AND s.id = cl.entity_id
+                LEFT JOIN news n ON cl.entity_type = 'news' AND n.id = cl.entity_id
+                LEFT JOIN patient_content pc ON cl.entity_type = 'patient_content' AND pc.id = cl.entity_id
                 WHERE 1=1
             `;
         const params: (string | number)[] = [];
         let paramIndex = 1;
+
+        // Soft-delete filter
+        if (showDeleted) {
+            sql += ` AND cl.is_deleted = 1`;
+        } else {
+            sql += ` AND cl.is_deleted = 0`;
+        }
+
+        // Published filter
+        if (publishedFilter === 'true') {
+            sql += ` AND cl.is_published = 1`;
+        } else if (publishedFilter === 'false') {
+            sql += ` AND cl.is_published = 0`;
+        }
 
         if (entityType) {
             sql += ` AND cl.entity_type = $${paramIndex++}`;
@@ -105,11 +128,32 @@ export const GET = withErrorHandling(
             params.push(aiStatus);
         }
 
-        sql += ` ORDER BY cl.created_at DESC`;
+        if (search) {
+            sql += ` AND (
+                cl.title_variant ILIKE $${paramIndex} OR
+                cl.description_variant ILIKE $${paramIndex} OR
+                l.name ILIKE $${paramIndex} OR
+                COALESCE(p.name, s.name, n.title, pc.title) ILIKE $${paramIndex}
+            )`;
+            params.push(`%${search}%`);
+            paramIndex++;
+        }
+
+        // Count query (same filters, no limit/offset)
+        const countSql = sql.replace(
+            /SELECT[\s\S]+?FROM content_locations/,
+            'SELECT COUNT(*) AS total FROM content_locations'
+        );
+        const { rows: countRows } = await query<{ total: string }>(countSql, params);
+        const total = parseInt(countRows[0]?.total ?? '0', 10);
+
+        sql += ` ORDER BY cl.updated_at DESC`;
         sql += ` LIMIT $${paramIndex++} OFFSET $${paramIndex++}`;
         params.push(limit, offset);
 
-        const { rows } = await query<ContentLocationRow>(sql, params);
+        const { rows } = await query<
+            ContentLocationRow & { entity_name?: string; entity_slug?: string }
+        >(sql, params);
 
         const mappings = rows.map((row) => ({
             id: row.id,
@@ -137,6 +181,10 @@ export const GET = withErrorHandling(
             hreflangOverrides: row.hreflang_overrides,
             pageViews: row.page_views,
             lastViewedAt: row.last_viewed_at,
+            isPublished: Boolean(row.is_published),
+            isDeleted: Boolean(row.is_deleted),
+            schemaMarkup: row.schema_markup,
+            entity: row.entity_name ? { name: row.entity_name, slug: row.entity_slug } : null,
             createdAt: row.created_at,
             updatedAt: row.updated_at,
         }));
@@ -144,7 +192,7 @@ export const GET = withErrorHandling(
         return NextResponse.json({
             success: true,
             data: mappings,
-            meta: { limit, offset, count: mappings.length },
+            meta: { limit, offset, count: mappings.length, total },
         });
     },
     { route: '/api/content-locations' }

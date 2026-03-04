@@ -873,6 +873,15 @@ export const contentLocations = pgTable(
         // Metadata
         pageViews: integer('page_views').default(0),
         lastViewedAt: timestamp('last_viewed_at'),
+        // Admin management
+        schemaMarkup: json('schema_markup'),
+        isPublished: integer('is_published').default(1).notNull(),
+        publishedAt: timestamp('published_at'),
+        publishedBy: integer('published_by').references(() => adminUsers.id),
+        isDeleted: integer('is_deleted').default(0).notNull(),
+        deletedAt: timestamp('deleted_at'),
+        deletedBy: integer('deleted_by').references(() => adminUsers.id),
+        lastEditedBy: integer('last_edited_by').references(() => adminUsers.id),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
@@ -886,6 +895,8 @@ export const contentLocations = pgTable(
         ),
         canonicalIdx: index('content_locations_canonical_idx').on(table.canonicalUrl),
         statusIdx: index('content_locations_status_idx').on(table.aiContentStatus),
+        deletedIdx: index('content_locations_is_deleted_idx').on(table.isDeleted),
+        publishedIdx: index('content_locations_is_published_idx').on(table.isPublished),
     })
 );
 
@@ -925,6 +936,39 @@ export const locationFaqs = pgTable(
         entityIdx: index('location_faqs_entity_idx').on(table.entityType, table.entityId),
         categoryIdx: index('location_faqs_category_idx').on(table.category),
         publishedIdx: index('location_faqs_published_idx').on(table.isPublished),
+    })
+);
+
+// Content Location Revisions Table - Audit trail for content location edits
+export const contentLocationRevisions = pgTable(
+    'content_location_revisions',
+    {
+        id: serial('id').primaryKey(),
+        contentLocationId: integer('content_location_id')
+            .references(() => contentLocations.id, { onDelete: 'cascade' })
+            .notNull(),
+        revisionNumber: integer('revision_number').default(1).notNull(),
+        titleVariant: text('title_variant'),
+        descriptionVariant: text('description_variant'),
+        contentVariant: text('content_variant'),
+        aiGeneratedContent: text('ai_generated_content'),
+        canonicalUrl: text('canonical_url'),
+        schemaMarkup: json('schema_markup'),
+        hreflangOverrides: json('hreflang_overrides'),
+        isCanonical: integer('is_canonical').default(0),
+        isPublished: integer('is_published').default(1),
+        changedBy: integer('changed_by').references(() => adminUsers.id),
+        changedByEmail: text('changed_by_email'),
+        changeSummary: text('change_summary'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        contentLocationIdx: index('content_location_revisions_cl_idx').on(table.contentLocationId),
+        changedByIdx: index('content_location_revisions_changed_by_idx').on(table.changedBy),
+        uniqueRevision: uniqueIndex('content_location_revisions_unique_idx').on(
+            table.contentLocationId,
+            table.revisionNumber
+        ),
     })
 );
 

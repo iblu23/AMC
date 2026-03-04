@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import {
     adminApi,
     type AnalyticsAiReport,
+    type LocalSeoGenerationReport,
     type SeoQaData,
     type WebAnalyticsData,
 } from '@/services/adminApi';
@@ -658,6 +659,10 @@ export default function WebAnalyticsDashboard() {
     const [seoQaRefreshing, setSeoQaRefreshing] = useState(false);
     const [seoQaError, setSeoQaError] = useState<string | null>(null);
     const [seoQaIncludeSsr, setSeoQaIncludeSsr] = useState(false);
+    const [localSeoGenerating, setLocalSeoGenerating] = useState(false);
+    const [localSeoGenerationReport, setLocalSeoGenerationReport] =
+        useState<LocalSeoGenerationReport | null>(null);
+    const [localSeoGenerationError, setLocalSeoGenerationError] = useState<string | null>(null);
     const [startDate, setStartDate] = useState<string>(() => {
         const end = new Date();
         const start = new Date();
@@ -742,6 +747,27 @@ export default function WebAnalyticsDashboard() {
             setSeoQaError(message);
         } finally {
             setSeoQaRefreshing(false);
+        }
+    };
+
+    const generateAllLocalSeoPages = async () => {
+        try {
+            setLocalSeoGenerating(true);
+            setLocalSeoGenerationError(null);
+
+            const response = await adminApi.generateAllLocalSeoPages();
+            if (response.data) {
+                setLocalSeoGenerationReport(response.data);
+                await loadSeoQa(true);
+            }
+        } catch (generationError) {
+            const message =
+                generationError instanceof Error
+                    ? generationError.message
+                    : 'Failed to generate local SEO pages';
+            setLocalSeoGenerationError(message);
+        } finally {
+            setLocalSeoGenerating(false);
         }
     };
 
@@ -1557,8 +1583,32 @@ export default function WebAnalyticsDashboard() {
                             <Sparkles className="w-4 h-4 text-[#CEA277]" />
                             Full Refresh
                         </button>
+                        <button
+                            onClick={() => void generateAllLocalSeoPages()}
+                            disabled={seoQaLoading || seoQaRefreshing || localSeoGenerating}
+                            className="px-3.5 py-2 rounded-full border border-[#1D5394]/20 bg-[#1D5394]/5 text-sm text-[#1D5394] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#1D5394]/10 transition-colors"
+                        >
+                            <Globe
+                                className={`w-4 h-4 ${localSeoGenerating ? 'animate-spin' : ''}`}
+                            />
+                            Generate all local SEO pages
+                        </button>
                     </div>
                 </div>
+
+                {localSeoGenerationError ? (
+                    <p className="text-sm text-red-600 mb-3">{localSeoGenerationError}</p>
+                ) : null}
+
+                {localSeoGenerationReport ? (
+                    <div className="mb-4 rounded-xl border border-[#E8E3E1] bg-white/80 px-4 py-3 text-sm text-[#5A6A7E]">
+                        <span className="font-medium text-[#2D202C] mr-2">Generation summary:</span>
+                        {localSeoGenerationReport.totals.created} new pages,{' '}
+                        {localSeoGenerationReport.totals.existing} already existed,{' '}
+                        {localSeoGenerationReport.totals.skipped} skipped by gating rules across{' '}
+                        {localSeoGenerationReport.targetCities.total} cities.
+                    </div>
+                ) : null}
 
                 {seoQaLoading && !seoQa ? (
                     <div className="py-8 flex items-center justify-center gap-2 text-sm text-[#8FA0B4]">
