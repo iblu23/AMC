@@ -33,17 +33,21 @@ AMC-VISION is a production-grade luxury medical platform built with modern web t
 
 ### Admin Dashboard
 
-- **15+ Management Modules**: Bookings, Staff, Procedures, Patients, Testimonials, News, Gallery, Chatbot, Translations, Fonts, Services, Section Backgrounds, and more
+- **20+ Management Modules**: Bookings, Staff, Procedures, Patients, Testimonials, News, Gallery, Chatbot, Translations, Fonts, Services, Section Backgrounds, Patient Content, SEO Configuration, Price Management, and more
 - **Real-time Updates**: Live booking status, availability management
-- **Content Management**: Full CRUD operations with rich text editing
+- **Content Management**: Full CRUD operations with rich text editing and block editor
+- **SEO Management**: Per-entity SEO scoring, auto-generation, and metadata editing
 - **Analytics**: Performance insights and user tracking
 
 ### API
 
-- **94 Endpoints** across 20+ domains
+- **100+ Endpoints** across 25+ domains
 - RESTful design with consistent envelope format: `{ success, data?, error? }`
 - Full authentication and authorization
 - Request ID propagation for debugging
+- Image optimization endpoint with Sharp
+- Dynamic sitemap generation for SEO
+- Cookie consent management (GDPR/CCPA)
 
 ### Booking System
 
@@ -72,12 +76,15 @@ src/
 │   ├── [locale]/
 │   │   ├── (marketing)/     # Public pages
 │   │   └── (admin)/         # Admin pages
-│   └── api/                 # 94 route handlers
+│   ├── api/                 # 100+ route handlers
+│   └── components/          # App-level components (AnalyticsTracker)
 ├── components/
 │   ├── marketing/           # Public-facing components
 │   ├── admin/               # Admin dashboard components
 │   ├── 3d/                  # Three.js/R3F components
 │   ├── effects/             # Visual effects
+│   ├── images/              # Image optimization components
+│   ├── booking/             # Booking flow components
 │   └── shared/              # Reusable UI components
 ├── domains/                 # Domain modules
 │   ├── auth/                # Authentication
@@ -89,10 +96,15 @@ src/
 │   ├── services/            # Business logic
 │   ├── repositories/        # Data access
 │   └── validators/          # Input validation
+├── lib/                     # Utilities
+│   ├── cache/               # Caching policies
+│   ├── performance/         # Performance monitoring
+│   ├── analytics/           # Analytics utilities
+│   └── cookies/             # Cookie management
+├── workers/                 # Web workers
 ├── db/
 │   ├── schema.ts            # Drizzle schema
 │   └── drizzle.ts           # Database client
-├── lib/                     # Utilities
 └── data/                    # Static data (themes, etc.)
 ```
 

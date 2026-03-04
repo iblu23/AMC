@@ -74,8 +74,61 @@ GlassPanel component uses multi-layer glassmorphism:
 | Services         | `src/components/Services.tsx`          | Glassmorphism with scroll animations                   |
 | ConsultationPage | `src/components/ConsultationPage.tsx`  | Premium glassmorphism effects                          |
 
+## Performance Optimizations
+
+### Image Optimization
+
+- **Sharp-based optimization** (`src/app/api/optimize-image/route.ts`): On-the-fly image resizing and format conversion.
+- **WebP/AVIF support**: Automatic modern format serving with JPEG fallback.
+- **Responsive images**: `src/components/images/ResponsiveImage.tsx` and `ProgressiveImage.tsx` with lazy loading.
+- **CDN integration**: Cloudflare R2 for media storage with edge caching.
+
+### Caching Strategy
+
+| Cache Type       | Policy                                                                   | Use Case           |
+| ---------------- | ------------------------------------------------------------------------ | ------------------ |
+| Immutable Assets | `public, max-age=31536000, immutable`                                    | Versioned JS/CSS   |
+| Public SWR Long  | `public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000` | Static content     |
+| Semi-Dynamic SWR | `public, max-age=300, s-maxage=3600, stale-while-revalidate=86400`       | API responses      |
+| Private Short    | `private, max-age=30, stale-while-revalidate=120`                        | User-specific data |
+
+Cache policies defined in `src/lib/cache/policies.ts`.
+
+### Code Splitting & Lazy Loading
+
+- **Deferred sections** (`src/components/DeferredHomeSections.tsx`): Below-fold content lazy loaded.
+- **Heavy component dynamic imports**: 3D backgrounds, effect modules loaded on demand.
+- **Web Workers**: Photo grid calculations offloaded to `src/workers/photoGridRows.worker.ts`.
+
+### Performance Monitoring
+
+- **Long Task Observer** (`src/lib/performance/longTaskObserver.ts`): Monitors main thread blocking.
+- **Core Web Vitals**: Integrated with `@vercel/speed-insights`.
+- **Analytics deferral**: Non-critical analytics scripts loaded after hydration.
+
+## SEO Architecture
+
+### Slug Management
+
+- **Polish transliteration** (`src/lib/procedureSeo.ts`, `src/lib/staffSeo.ts`): Automatic character mapping (ą→a, ć→c, etc.).
+- **Cross-entity uniqueness**: `src/app/api/admin/check-slug/route.ts` validates slugs across procedures, staff, services, news.
+- **Locale-aware URLs**: Language-prefixed routes (`/pl/`, `/en/`, `/de/`) with German TLD support.
+
+### Dynamic Sitemaps
+
+- **Sitemap index** (`src/app/api/sitemap/index/route.ts`): XML index linking all sitemaps.
+- **Entity sitemaps**: Separate sitemaps for procedures, staff, news, patient content.
+- **Lastmod tracking**: Automatic update timestamps.
+
+### Metadata Generation
+
+- **OpenGraph support** (`src/lib/generatePageMetadata.ts`): Dynamic OG images, titles, descriptions.
+- **JSON-LD structured data**: Schema.org Physician markup for staff profiles.
+- **Canonical URLs**: Locale-aware canonical link generation.
+
 ## Constraints
 
 - App Router only (no `/pages`).
 - Luxury aesthetic + stable animations.
 - Mandatory security headers + request tracking.
+- GDPR/CCPA compliant cookie consent.

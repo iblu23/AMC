@@ -48,6 +48,13 @@ export async function resolveProcedureRedirect(slug: string) {
     return rows[0]?.new_slug ?? null;
 }
 
+async function ensureProcedureAtomicUpdateColumns(client: PoolClient) {
+    await client.query(
+        `ALTER TABLE procedures
+         ADD COLUMN IF NOT EXISTS detailed_description TEXT`
+    );
+}
+
 export async function updateProcedureAtomic(input: {
     id: number;
     previousSlug: string | null;
@@ -90,6 +97,7 @@ export async function updateProcedureAtomic(input: {
     const client = await pool.connect();
 
     try {
+        await ensureProcedureAtomicUpdateColumns(client);
         await client.query('BEGIN');
 
         const { rows: lockRows } = await client.query<{ slug: string | null }>(

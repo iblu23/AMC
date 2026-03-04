@@ -14,19 +14,55 @@
 ## Key Files
 
 - `src/app/layout.tsx`: Root layout.
-- `middleware.ts`: Locale and trace-id.
+- `src/app/[locale]/layout.tsx`: Locale-specific layout.
+- `middleware.ts`: Locale, trace-id, and security headers.
 - `next.config.ts`: Build and security config.
 - `.agents/rules.md`: Agent behavior and constraints.
 - `src/db/schema.ts` & `drizzle.config.ts`: Database definition.
 - `lib/logger.ts`, `lib/withErrorHandling.ts`: API helpers.
+
+## Library Structure (`src/lib/`)
+
+### Core Utilities
+
 - `src/lib/procedureSeo.ts`: SEO utilities for procedures.
 - `src/lib/staffSeo.ts`: SEO utilities for staff profiles.
+- `src/lib/generatePageMetadata.ts`: Page metadata generation with OpenGraph.
+- `src/lib/seoConfig.ts`: SEO configuration and site URL helpers.
+- `src/lib/queryClient.ts`: React Query client configuration.
+- `src/lib/visitTracking.ts`: Visit analytics tracking.
+
+### Performance & Caching
+
+- `src/lib/cache/policies.ts`: Cache-Control policy constants and helper.
+- `src/lib/cache/invalidation.ts`: Cache invalidation strategies.
+- `src/lib/performance/longTaskObserver.ts`: Long task performance monitoring.
+
+### Analytics & Cookies
+
+- `src/lib/analytics/runtime.ts`: Analytics runtime configuration.
+- `src/lib/cookies/`: Cookie management utilities.
+
+### Build & Runtime
+
+- `src/lib/buildRequestHeaders.ts`: Request header builders.
+- `src/lib/runtimeEnv.ts`: Runtime environment validation.
+- `src/lib/client-logger.ts`: Client-side logging utilities.
 
 ## Database Migration Scripts
 
 - `scripts/add-procedure-seo-columns.sql`: Adds SEO columns to procedures table.
 - `scripts/add-staff-seo-columns.sql`: Adds SEO columns to staff table.
 - `scripts/add-patient-content-table.sql`: Creates patient_content table.
+- `scripts/validate-drizzle-migration.ts`: Validates Drizzle schema against database.
+
+## Web Workers (`src/workers/`)
+
+- `src/workers/photoGridRows.worker.ts`: Web Worker for photo grid layout calculations.
+
+## App-Level Components (`src/app/components/`)
+
+- `src/app/components/AnalyticsTracker.tsx`: Analytics tracking component.
 
 ## Marketing Routes (`src/app/[locale]/(marketing)/`)
 

@@ -47,6 +47,32 @@
 
 ---
 
+## Performance & Caching Terms
+
+| Term                             | Definition                                                    |
+| -------------------------------- | ------------------------------------------------------------- |
+| **SWR (Stale-While-Revalidate)** | Caching strategy serving stale content while fetching updates |
+| **Long Task Observer**           | Performance API monitoring main thread blocking tasks         |
+| **Deferred Loading**             | Lazy loading below-fold content after initial paint           |
+| **Sharp**                        | High-performance Node.js image processing library             |
+| **Cache Invalidation**           | Strategy for removing/refreshing cached data on changes       |
+| **Immutable Asset**              | Versioned file with infinite cache lifetime                   |
+
+---
+
+## SEO Terms
+
+| Term                | Definition                                                   |
+| ------------------- | ------------------------------------------------------------ |
+| **Transliteration** | Converting Polish characters (ą,ć,ę) to ASCII for URLs       |
+| **Sitemap Index**   | XML file listing all sitemaps for search engines             |
+| **OpenGraph**       | Protocol for rich social media sharing previews              |
+| **JSON-LD**         | JavaScript Object Notation for Linked Data (structured data) |
+| **Canonical URL**   | Preferred URL for duplicate/similar content                  |
+| **Schema.org**      | Collaborative vocabulary for structured data markup          |
+
+---
+
 ## Multi-Layer Glassmorphism Structure
 
 - **Layer 0 (Ambient Glow)**: Background blur effect behind card (`blur-2xl`)

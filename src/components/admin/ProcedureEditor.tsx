@@ -7,6 +7,7 @@ import {
     type Service,
     type Staff,
 } from '../../services/adminApi';
+import { generateSeoSlug } from '../../lib/procedureSeo';
 import {
     ArrowLeft,
     Plus,
@@ -322,6 +323,10 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             procedureFormData.append('staff_ids', JSON.stringify(formData.staff_ids));
             procedureFormData.append('is_active', formData.is_active ? 'true' : 'false');
             procedureFormData.append('is_featured', formData.is_featured ? 'true' : 'false');
+            const resolvedSlug = _procedure?.slug || generateSeoSlug(formData.name);
+            if (resolvedSlug) {
+                procedureFormData.append('slug', resolvedSlug);
+            }
             if (formData.service_id) {
                 procedureFormData.append('service_id', formData.service_id);
             }
@@ -394,7 +399,9 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
             }
         } catch (err) {
             console.error('Failed to save procedure:', err);
-            setError('Nie udało się zapisać zabiegu');
+            const message =
+                err instanceof Error && err.message ? err.message : 'Nie udało się zapisać zabiegu';
+            setError(message);
         } finally {
             setSaving(false);
         }

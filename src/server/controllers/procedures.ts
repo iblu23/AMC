@@ -46,6 +46,14 @@ function getPgCode(error: unknown): string | undefined {
     return undefined;
 }
 
+function getPgConstraint(error: unknown): string | undefined {
+    if (typeof error === 'object' && error !== null && 'constraint' in error) {
+        const constraint = (error as { constraint?: unknown }).constraint;
+        if (typeof constraint === 'string') return constraint;
+    }
+    return undefined;
+}
+
 function parseFormValue(value: FormDataEntryValue | null): string | undefined {
     if (value === null) return undefined;
     return String(value);
@@ -136,6 +144,7 @@ function parseJsonNumberArray(input: string): number[] {
 
 function handleError(error: unknown, fallbackMessage: string): NextResponse {
     const pgCode = getPgCode(error);
+    const pgConstraint = getPgConstraint(error);
 
     if (pgCode === '23503') {
         // Foreign key violation – record is still referenced elsewhere
@@ -150,6 +159,20 @@ function handleError(error: unknown, fallbackMessage: string): NextResponse {
 
     if (pgCode === '23505') {
         // Unique constraint violation
+        if (
+            pgConstraint === 'procedures_slug_key' ||
+            pgConstraint === 'procedures_slug_idx' ||
+            pgConstraint === 'procedures_slug_unique'
+        ) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Adres URL (slug) już istnieje. Użyj innej nazwy lub zmień slug.',
+                },
+                { status: 409 }
+            );
+        }
+
         return NextResponse.json(
             {
                 success: false,

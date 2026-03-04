@@ -10,6 +10,7 @@ import {
     deleteProceduresInCategory,
     deleteImage,
     findProcedureById,
+    findProcedureBySlug,
     findProcedureStepById,
     findProcedureStepByIdForDelete,
     findProcedureBySlugOrId,
@@ -323,6 +324,28 @@ function buildProcedureCanonicalUrl(slug: string): string {
     return `/zabiegi/${slug}`;
 }
 
+async function ensureUniqueProcedureSlug(
+    baseSlug: string,
+    excludeProcedureId?: number
+): Promise<string> {
+    let candidate = baseSlug;
+    let suffix = 2;
+
+    for (;;) {
+        const existing = (await findProcedureBySlug(candidate)) as Record<string, unknown> | null;
+
+        if (
+            !existing ||
+            (excludeProcedureId !== undefined && Number(existing.id) === excludeProcedureId)
+        ) {
+            return candidate;
+        }
+
+        candidate = `${baseSlug}-${suffix}`;
+        suffix += 1;
+    }
+}
+
 function applyTranslations<T extends Record<string, unknown>>(
     rows: T[],
     translations: Array<{ entity_id: number; field_name: string; value: string }>,
@@ -403,11 +426,13 @@ export async function createProcedureInService(
     const staffIdsJson = input.staff_ids ? JSON.stringify(input.staff_ids) : '[]';
 
     const requestedSlug = normalizeSlug(input.slug);
-    const resolvedSlug = requestedSlug ?? generateSeoSlug(input.name);
+    const slugSeed = requestedSlug ?? generateSeoSlug(input.name);
 
-    if (!resolvedSlug) {
+    if (!slugSeed) {
         throw new ProceduresDomainError('Invalid slug generated for procedure', 400);
     }
+
+    const resolvedSlug = await ensureUniqueProcedureSlug(slugSeed);
 
     const canonicalUrl = input.canonical_url?.trim()
         ? input.canonical_url
@@ -560,23 +585,24 @@ export async function updateProcedureInService(
             ? normalizeSlug(input.slug)
             : normalizeSlug((existing.slug as string | null | undefined) ?? null);
     const slugSeed = requestedSlug ?? generateSeoSlug(resolvedName);
-
     if (!slugSeed) {
         throw new ProceduresDomainError('Invalid slug generated for procedure', 400);
     }
+
+    const finalSlug = await ensureUniqueProcedureSlug(slugSeed, existing.id);
 
     const canonicalUrl =
         input.canonical_url !== undefined
             ? input.canonical_url?.trim()
                 ? input.canonical_url
-                : buildProcedureCanonicalUrl(slugSeed)
+                : buildProcedureCanonicalUrl(finalSlug)
             : ((existing.canonical_url as string | null | undefined) ??
-              buildProcedureCanonicalUrl(slugSeed));
+              buildProcedureCanonicalUrl(finalSlug));
 
     const txResult = await updateProcedureAtomic({
         id: existing.id,
         previousSlug: (existing.slug as string | null | undefined) ?? null,
-        slug: slugSeed,
+        slug: finalSlug,
         name: resolvedName,
         category:
             input.category !== undefined ? input.category : (existing.category as string | null),

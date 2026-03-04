@@ -1,6 +1,7 @@
 import { useState, useEffect, useDeferredValue } from 'react';
 import Image from 'next/image';
 import { adminApi, type Procedure, type PriceHistory, type Staff } from '../../services/adminApi';
+import { generateSeoSlug } from '../../lib/procedureSeo';
 import {
     Plus,
     Edit2,
@@ -152,6 +153,10 @@ export default function PriceManager() {
             data.append('price_text', formData.price_text);
             data.append('duration_minutes', String(formData.duration_minutes));
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
+            const resolvedSlug = editingProcedure?.slug || generateSeoSlug(formData.name);
+            if (resolvedSlug) {
+                data.append('slug', resolvedSlug);
+            }
             if (imageFile) {
                 data.append('image', imageFile);
             }
@@ -166,7 +171,9 @@ export default function PriceManager() {
             loadData();
         } catch (error) {
             console.error('Failed to save procedure:', error);
-            alert('Nie udało się zapisać');
+            const message =
+                error instanceof Error && error.message ? error.message : 'Nie udało się zapisać';
+            alert(message);
         } finally {
             setSaving(false);
         }

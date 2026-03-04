@@ -187,7 +187,37 @@
 
 ### Optimize Image (`optimize-image/*`)
 
-- `optimize-image/` - image optimization.
+- `optimize-image/` - Image optimization with Sharp.
+    - Query params: `src` (required), `width` (16-3840, default 1280), `quality` (30-95, default 75), `format` (webp/avif/jpeg)
+    - Returns: Optimized image stream with appropriate cache headers
+    - Rate limited per client IP
+
+### Sitemap (`sitemap/*`)
+
+- `sitemap/index` - Sitemap index (XML) linking all sitemaps.
+- `sitemap/procedures` - Procedures sitemap with localized slugs.
+- `sitemap/staff` - Staff profiles sitemap.
+- `sitemap/news` - News articles sitemap.
+- `sitemap/patients` - Patient content sitemap.
+
+### Consent (`consent/*`)
+
+- `consent/` - Cookie consent management (GDPR/CCPA compliant).
+    - POST: Record consent preferences
+    - Actions: `accept_all`, `reject_all`, `custom`, `withdraw`
+    - Stores: consentId, preferences, region, version
+
+### Documents (`documents/*`)
+
+- `documents/stream/[id]` - Secure document streaming with access control.
+
+### Media Proxy (`media-proxy/*`)
+
+- `media-proxy/` - Proxy for external media with caching.
+
+### Analytics (`analytics-report/*`)
+
+- `analytics-report/` - Analytics data aggregation and reporting.
 
 ## Cross-Cutting
 

@@ -84,6 +84,23 @@ GlassPanel component uses multi-layer glassmorphism:
 - `src/components/loading/*` - loading states:
     - `ContentSkeleton`, `ImageSkeleton`, `WebGLSkeleton`
 
+## Performance & Deferred Loading
+
+- `src/components/DeferredHomeSections.tsx` - Lazy loads below-fold homepage sections.
+- `src/components/OptimizedImage.tsx` - Image component with automatic optimization.
+
+## Image Components
+
+- `src/components/images/ProgressiveImage.tsx` - Progressive image loading with blur-up effect.
+- `src/components/images/ResponsiveImage.tsx` - Responsive images with srcset support.
+- `src/components/PhotoGridCarousel.tsx` - Photo grid with carousel functionality.
+- `src/components/RotatingImages.tsx` - Auto-rotating image showcase.
+
+## Content Rendering
+
+- `src/components/NewsContentRenderer.tsx` - Sanitized HTML content renderer with poll widgets.
+- `src/app/components/AnalyticsTracker.tsx` - Analytics initialization and tracking.
+
 ## Our Center
 
 - `src/components/OurCenter/*` - center info components:
