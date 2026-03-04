@@ -29,6 +29,8 @@
 - `src/lib/staffSeo.ts`: SEO utilities for staff profiles.
 - `src/lib/generatePageMetadata.ts`: Page metadata generation with OpenGraph.
 - `src/lib/seoConfig.ts`: SEO configuration and site URL helpers.
+- `src/lib/medicalSchema.ts`: Schema.org structured data builders (MedicalClinic, Physician, MedicalProcedure, FAQPage, Location-aware schemas).
+- `src/lib/seoQuality.ts`: SEO quality assurance (duplicate detection, canonical management, indexation monitoring).
 - `src/lib/queryClient.ts`: React Query client configuration.
 - `src/lib/visitTracking.ts`: Visit analytics tracking.
 
@@ -67,6 +69,42 @@
 ## Marketing Routes (`src/app/[locale]/(marketing)/`)
 
 - Home, News, Blog, Pricing, Contact, Gallery, Team, Procedures (`zabiegi/`), Booking (`rezerwacja/`).
+
+### Location-Based Pages
+
+- `src/app/[locale]/(marketing)/zabiegi/[slug]/[location]/page.tsx` - Procedure-location intersection pages
+    - Dynamic landing pages for procedure + location combinations
+    - Full Schema.org markup with speakable properties
+    - AI-generated location-specific content
+    - Voice search optimized
+
+## API Routes (`src/app/api/`)
+
+### Location-Based SEO APIs
+
+- `src/app/api/locations/route.ts` - Location CRUD (GET/POST)
+- `src/app/api/locations/[slug]/route.ts` - Single location operations (GET/PUT/DELETE)
+- `src/app/api/content-locations/route.ts` - Content-location mappings
+- `src/app/api/ai/generate-location-content/route.ts` - AI content generation
+- `src/app/api/sitemap/procedures/route.ts` - Updated to include location URLs
+
+## Database Schema (`src/db/schema.ts`)
+
+### Location-Based Tables
+
+- `locations` - Geographic entities with SEO metadata
+- `content_locations` - Content-location junction table
+- `location_faqs` - Location-specific FAQ content
+- `location_testimonials` - Regional patient testimonials
+- `ai_content_queue` - AI generation job queue
+- `indexation_status` - Google index monitoring
+- `duplicate_content_groups` - Duplicate detection storage
+
+**Enums Added:**
+
+- `location_type_enum` - city, region, country, metro_area, district
+- `content_entity_type_enum` - procedure, staff, news, patient_content, service
+- `ai_content_status_enum` - pending, generating, review_required, approved, published, rejected
 
 ## Admin Routes (`src/app/[locale]/(admin)/`)
 

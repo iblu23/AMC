@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
+import { SharedElement } from './motion/SharedElement';
 
 interface ProcedureCardProps {
     categoryKey: string;
@@ -53,14 +54,16 @@ const ProcedureCard = ({
                 className="group/grid relative aspect-[3/4] rounded-2xl overflow-hidden cursor-pointer border border-[color:var(--beige-medium-hex,#ddcab7)]/80 hover:border-[color:var(--beige-rich-hex,#d6b79a)] transition-all duration-500 shadow-[0_14px_28px_rgba(132,97,70,0.12)] hover:shadow-[0_18px_36px_rgba(132,97,70,0.2)]"
             >
                 {/* Image */}
-                <Image
-                    src={image || '/images/procedures/default.png'}
-                    alt={displayName}
-                    className="w-full h-full object-cover transition-all duration-700 group-hover/grid:scale-110 group-hover/grid:brightness-105"
-                    width={400}
-                    height={530}
-                    unoptimized
-                />
+                <SharedElement layoutId={`procedure-image-${itemKey}`} className="w-full h-full">
+                    <Image
+                        src={image || '/images/procedures/default.png'}
+                        alt={displayName}
+                        className="w-full h-full object-cover transition-all duration-700 group-hover/grid:scale-110 group-hover/grid:brightness-105"
+                        width={400}
+                        height={530}
+                        unoptimized
+                    />
+                </SharedElement>
 
                 {/* Multi-layer gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[color:var(--beige-pearl-hex,#fbf7f1)]/85 via-[color:var(--beige-lightest-hex,#f6ede3)]/35 to-transparent opacity-80 group-hover/grid:opacity-95 transition-opacity duration-500" />
@@ -84,9 +87,11 @@ const ProcedureCard = ({
                 {/* Content */}
                 <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-4">
                     <div className="backdrop-blur-md bg-[color:var(--beige-pearl-hex,#fbf7f1)]/75 rounded-xl p-3 border border-[color:var(--beige-medium-hex,#ddcab7)]/70 group-hover/grid:bg-[color:var(--beige-lightest-hex,#f6ede3)]/90 group-hover/grid:border-[color:var(--beige-rich-hex,#d6b79a)] transition-all duration-300">
-                        <p className="text-[color:var(--beige-ebony-hex,#3e2f25)] text-sm sm:text-base font-medium leading-snug line-clamp-2">
-                            {displayName}
-                        </p>
+                        <SharedElement layoutId={`procedure-title-${itemKey}`}>
+                            <p className="text-[color:var(--beige-ebony-hex,#3e2f25)] text-sm sm:text-base font-medium leading-snug line-clamp-2">
+                                {displayName}
+                            </p>
+                        </SharedElement>
 
                         {/* Hover reveal arrow */}
                         <div className="flex items-center gap-1.5 mt-1.5 opacity-0 group-hover/grid:opacity-100 transition-all duration-300 translate-y-1 group-hover/grid:translate-y-0">

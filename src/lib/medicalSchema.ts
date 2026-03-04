@@ -432,3 +432,629 @@ export function buildOrganizationSchema(): JsonLd {
         },
     };
 }
+
+// ─── Location Interface ─────────────────────────────────────────────────────────
+
+export interface LocationData {
+    id: number;
+    name: string;
+    slug: string;
+    type: 'city' | 'region' | 'country' | 'metro_area' | 'district';
+    country: string;
+    countryCode: string;
+    region?: string;
+    regionCode?: string;
+    postalCode?: string;
+    latitude?: string | number;
+    longitude?: string | number;
+    population?: number;
+    distanceFromClinicKm?: number;
+    parkingInfo?: string;
+    publicTransportInfo?: string;
+    accommodationInfo?: string;
+    nearbyLandmarks?: string[];
+}
+
+// ─── Location-Aware MedicalProcedure Schema ─────────────────────────────────────
+
+export interface LocationProcedureData extends ProcedureDefinition {
+    locationContext?: {
+        preparation?: string;
+        followUp?: string;
+        localConsiderations?: string;
+        parkingInfo?: string;
+        transportInfo?: string;
+    };
+}
+
+export function buildLocationAwareProcedureSchema(
+    procedure: LocationProcedureData,
+    location?: LocationData
+): JsonLd {
+    const baseSchema = buildMedicalProcedureSchema(procedure);
+
+    if (!location) {
+        return baseSchema;
+    }
+
+    // Enhance with location context
+    const schema: JsonLd = {
+        ...baseSchema,
+        '@id': `${SEO_CONFIG.siteUrl}/zabiegi/${procedure.slug}/${location.slug}`,
+        url: buildCanonicalUrl(`/zabiegi/${procedure.slug}/${location.slug}`),
+        // Add availableAt for location
+        availableAt: {
+            '@type': 'MedicalClinic',
+            '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
+            name: SEO_CONFIG.clinic.name,
+            address: {
+                '@type': 'PostalAddress',
+                streetAddress: SEO_CONFIG.clinic.address.streetAddress,
+                addressLocality: SEO_CONFIG.clinic.address.addressLocality,
+                addressRegion: SEO_CONFIG.clinic.address.addressRegion,
+                postalCode: SEO_CONFIG.clinic.address.postalCode,
+                addressCountry: SEO_CONFIG.clinic.address.addressCountry,
+            },
+            geo: {
+                '@type': 'GeoCoordinates',
+                latitude: SEO_CONFIG.clinic.geo.latitude,
+                longitude: SEO_CONFIG.clinic.geo.longitude,
+            },
+        },
+        // Add areaServed for the target location
+        areaServed: {
+            '@type': 'City',
+            name: location.name,
+            ...(location.latitude && location.longitude
+                ? {
+                      geo: {
+                          '@type': 'GeoCoordinates',
+                          latitude: Number(location.latitude),
+                          longitude: Number(location.longitude),
+                      },
+                  }
+                : {}),
+        },
+    };
+
+    // Add location-specific preparation if available
+    if (procedure.locationContext?.preparation) {
+        schema.preparation =
+            `${baseSchema.preparation || ''}\n\n${procedure.locationContext.preparation}`.trim();
+    }
+
+    // Add location-specific followup if available
+    if (procedure.locationContext?.followUp) {
+        schema.followup =
+            `${baseSchema.followup || ''}\n\n${procedure.locationContext.followUp}`.trim();
+    }
+
+    // Add speakable markup for voice search
+    schema.speakable = {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['.procedure-summary', '.procedure-preparation', '.procedure-recovery'],
+        xpath: ['/html/head/title', "//div[@class='procedure-summary']"],
+    };
+
+    return schema;
+}
+
+// ─── Service Area Schema ────────────────────────────────────────────────────────
+
+export function buildServiceAreaSchema(locations: LocationData[]): JsonLd {
+    const { clinic } = SEO_CONFIG;
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'MedicalClinic',
+        '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic-service-area`,
+        name: `${clinic.name} - Service Area`,
+        url: SEO_CONFIG.siteUrl,
+        address: {
+            '@type': 'PostalAddress',
+            streetAddress: clinic.address.streetAddress,
+            addressLocality: clinic.address.addressLocality,
+            addressRegion: clinic.address.addressRegion,
+            postalCode: clinic.address.postalCode,
+            addressCountry: clinic.address.addressCountry,
+        },
+        geo: {
+            '@type': 'GeoCoordinates',
+            latitude: clinic.geo.latitude,
+            longitude: clinic.geo.longitude,
+        },
+        areaServed: [
+            // Primary 500km service area
+            {
+                '@type': 'GeoCircle',
+                name: 'Primary Service Area',
+                geoMidpoint: {
+                    '@type': 'GeoCoordinates',
+                    latitude: clinic.geo.latitude,
+                    longitude: clinic.geo.longitude,
+                },
+                geoRadius: '500 km',
+            },
+            // Individual cities
+            ...locations
+                .filter((loc) => loc.type === 'city')
+                .map((loc) => ({
+                    '@type': 'City' as const,
+                    name: loc.name,
+                    ...(loc.latitude && loc.longitude
+                        ? {
+                              geo: {
+                                  '@type': 'GeoCoordinates' as const,
+                                  latitude: Number(loc.latitude),
+                                  longitude: Number(loc.longitude),
+                              },
+                          }
+                        : {}),
+                })),
+        ],
+    };
+}
+
+// ─── Location-Aware FAQ Schema with Speakable Markup ────────────────────────────
+
+export interface LocationFAQItem extends FAQItem {
+    speakableQuestion?: string; // Optimized for voice search
+    speakableAnswer?: string;
+    keywords?: string[];
+    category?: string;
+}
+
+export function buildLocationFAQSchema(faqs: LocationFAQItem[], _location?: LocationData): JsonLd {
+    const mainEntity = faqs.map((faq) => {
+        const item: JsonLd = {
+            '@type': 'Question',
+            name: faq.question,
+            ...(faq.speakableQuestion
+                ? {
+                      speakable: {
+                          '@type': 'SpeakableSpecification',
+                          cssSelector: ['.faq-question'],
+                      },
+                  }
+                : {}),
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: faq.answer,
+                ...(faq.speakableAnswer
+                    ? {
+                          speakable: {
+                              '@type': 'SpeakableSpecification',
+                              cssSelector: ['.faq-answer'],
+                          },
+                      }
+                    : {}),
+            },
+        };
+
+        // Add about field for category
+        if (faq.category) {
+            item.about = {
+                '@type': 'Thing',
+                name: faq.category,
+            };
+        }
+
+        // Add keywords as mentions
+        if (faq.keywords?.length) {
+            item.keywords = faq.keywords.join(', ');
+        }
+
+        return item;
+    });
+
+    const schema: JsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity,
+    };
+
+    // Add speakable sections for the whole FAQ
+    if (faqs.some((f) => f.speakableQuestion || f.speakableAnswer)) {
+        schema.speakable = {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['.faq-section', '.faq-question', '.faq-answer'],
+        };
+    }
+
+    return schema;
+}
+
+// ─── Local Business Schema with Service Area ────────────────────────────────────
+
+export function buildLocationLocalBusinessSchema(
+    location?: LocationData,
+    procedureCount?: number
+): JsonLd {
+    const { clinic } = SEO_CONFIG;
+
+    const schema: JsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'LocalBusiness',
+        '@id': location
+            ? `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business`
+            : `${SEO_CONFIG.siteUrl}/#local-business`,
+        name: location ? `${clinic.name} - ${location.name}` : clinic.name,
+        description: location
+            ? `Art Medical Center serves patients from ${location.name} and surrounding areas with world-class plastic surgery and aesthetic medicine.`
+            : SEO_CONFIG.defaultDescription,
+        url: location ? buildCanonicalUrl(`/lokalizacja/${location.slug}`) : SEO_CONFIG.siteUrl,
+        telephone: clinic.phone,
+        email: clinic.email,
+        address: {
+            '@type': 'PostalAddress',
+            streetAddress: clinic.address.streetAddress,
+            addressLocality: clinic.address.addressLocality,
+            addressRegion: clinic.address.addressRegion,
+            postalCode: clinic.address.postalCode,
+            addressCountry: clinic.address.addressCountry,
+        },
+        geo: {
+            '@type': 'GeoCoordinates',
+            latitude: clinic.geo.latitude,
+            longitude: clinic.geo.longitude,
+        },
+        openingHoursSpecification: clinic.openingHours.map((hours) => ({
+            '@type': 'OpeningHoursSpecification',
+            dayOfWeek: hours.dayOfWeek,
+            opens: hours.opens,
+            closes: hours.closes,
+        })),
+        priceRange: clinic.priceRange,
+        image: buildImageUrl(clinic.image),
+        logo: clinic.logo,
+        hasMap: clinic.mapUrl,
+        sameAs: clinic.socialLinks.map((link) => link.url),
+        // Add speakable for voice search
+        speakable: {
+            '@type': 'SpeakableSpecification',
+            cssSelector: ['.clinic-name', '.clinic-description', '.clinic-contact'],
+        },
+    };
+
+    // Add service area for location pages
+    if (location) {
+        schema.areaServed = {
+            '@type': 'City',
+            name: location.name,
+            ...(location.latitude && location.longitude
+                ? {
+                      geo: {
+                          '@type': 'GeoCoordinates',
+                          latitude: Number(location.latitude),
+                          longitude: Number(location.longitude),
+                      },
+                  }
+                : {}),
+        };
+
+        // Add estimated distance
+        if (location.distanceFromClinicKm) {
+            (schema as Record<string, unknown>)['additionalProperty'] = {
+                '@type': 'PropertyValue',
+                name: 'Distance from Clinic',
+                value: `${location.distanceFromClinicKm} km`,
+                unitCode: 'KMT',
+            };
+        }
+    }
+
+    // Add aggregate service info
+    if (procedureCount) {
+        schema.numberOfEmployees = {
+            '@type': 'QuantitativeValue',
+            value: procedureCount,
+            unitText: 'procedures available',
+        };
+    }
+
+    return schema;
+}
+
+// ─── Review Schema for Location Testimonials ────────────────────────────────────
+
+export interface LocationTestimonialData {
+    id: string | number;
+    patientName: string;
+    patientLocation: string;
+    procedureName: string;
+    content: string;
+    rating: number;
+    datePublished: string;
+    imageUrl?: string;
+    travelDistanceKm?: number;
+}
+
+export function buildLocationReviewSchema(
+    testimonial: LocationTestimonialData,
+    location?: LocationData
+): JsonLd {
+    const schema: JsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Review',
+        '@id': `${SEO_CONFIG.siteUrl}/testimonials/${testimonial.id}`,
+        author: {
+            '@type': 'Person',
+            name: testimonial.patientName,
+            address: {
+                '@type': 'PostalAddress',
+                addressLocality: testimonial.patientLocation,
+            },
+        },
+        reviewRating: {
+            '@type': 'Rating',
+            ratingValue: testimonial.rating,
+            bestRating: 5,
+        },
+        reviewBody: testimonial.content,
+        datePublished: testimonial.datePublished,
+        itemReviewed: {
+            '@type': 'MedicalProcedure',
+            name: testimonial.procedureName,
+            provider: {
+                '@type': 'MedicalClinic',
+                '@id': `${SEO_CONFIG.siteUrl}/#medical-clinic`,
+                name: SEO_CONFIG.clinic.name,
+            },
+        },
+        publisher: {
+            '@type': 'Organization',
+            name: SEO_CONFIG.clinic.name,
+        },
+    };
+
+    if (testimonial.imageUrl) {
+        schema.image = buildImageUrl(testimonial.imageUrl);
+    }
+
+    // Add location context
+    if (location) {
+        schema.about = {
+            '@type': 'City',
+            name: location.name,
+        };
+    }
+
+    if (testimonial.travelDistanceKm) {
+        (schema as Record<string, unknown>)['additionalProperty'] = {
+            '@type': 'PropertyValue',
+            name: 'Travel Distance',
+            value: `${testimonial.travelDistanceKm} km`,
+            unitCode: 'KMT',
+        };
+    }
+
+    // Add speakable for voice search
+    schema.speakable = {
+        '@type': 'SpeakableSpecification',
+        cssSelector: ['.review-body', '.review-rating'],
+    };
+
+    return schema;
+}
+
+// ─── Aggregate Rating Schema for Location ───────────────────────────────────────
+
+export function buildLocationAggregateRatingSchema(
+    ratingValue: number,
+    reviewCount: number,
+    location?: LocationData
+): JsonLd {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'AggregateRating',
+        ratingValue: Number(ratingValue.toFixed(1)),
+        reviewCount: reviewCount,
+        bestRating: 5,
+        worstRating: 1,
+        ...(location
+            ? {
+                  itemReviewed: {
+                      '@type': 'MedicalClinic',
+                      '@id': `${SEO_CONFIG.siteUrl}/lokalizacja/${location.slug}#local-business`,
+                      name: `${SEO_CONFIG.clinic.name} - ${location.name}`,
+                  },
+              }
+            : {}),
+    };
+}
+
+// ─── Breadcrumb Schema with Location Support ────────────────────────────────────
+
+export interface LocationBreadcrumbItem extends BreadcrumbItem {
+    locationSlug?: string;
+}
+
+export function buildLocationBreadcrumbSchema(
+    items: LocationBreadcrumbItem[],
+    currentLocation?: LocationData
+): JsonLd {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: items.map((item, index) => {
+            const listItem: JsonLd = {
+                '@type': 'ListItem',
+                position: index + 1,
+                name: item.name,
+                item: item.url,
+            };
+
+            // Add location context to breadcrumb
+            if (item.locationSlug && currentLocation) {
+                listItem.item = {
+                    '@type': 'WebPage',
+                    '@id': item.url,
+                    name: item.name,
+                    about: {
+                        '@type': 'City',
+                        name: currentLocation.name,
+                    },
+                };
+            }
+
+            return listItem;
+        }),
+    };
+}
+
+// ─── Medical Web Page Schema with Location Context ──────────────────────────────
+
+export interface LocationArticleMeta extends ArticleMeta {
+    location?: LocationData;
+    speakableSections?: string[];
+}
+
+export function buildLocationArticleSchema(article: LocationArticleMeta): JsonLd {
+    const baseSchema = buildArticleSchema(article);
+
+    const schema: JsonLd = {
+        ...baseSchema,
+    };
+
+    // Add location context
+    if (article.location) {
+        schema.about = {
+            '@type': 'City',
+            name: article.location.name,
+            ...(article.location.latitude && article.location.longitude
+                ? {
+                      geo: {
+                          '@type': 'GeoCoordinates',
+                          latitude: Number(article.location.latitude),
+                          longitude: Number(article.location.longitude),
+                      },
+                  }
+                : {}),
+        };
+
+        // Add spatial coverage
+        (schema as Record<string, unknown>)['spatialCoverage'] = {
+            '@type': 'Place',
+            name: article.location.name,
+            geo: {
+                '@type': 'GeoCoordinates',
+                latitude: Number(article.location.latitude),
+                longitude: Number(article.location.longitude),
+            },
+        };
+    }
+
+    // Add speakable sections
+    if (article.speakableSections?.length) {
+        schema.speakable = {
+            '@type': 'SpeakableSpecification',
+            cssSelector: article.speakableSections,
+        };
+    }
+
+    return schema;
+}
+
+// ─── Combined Location Page Schema ──────────────────────────────────────────────
+
+export interface LocationPageData {
+    location: LocationData;
+    procedures?: ProcedureDefinition[];
+    testimonials?: LocationTestimonialData[];
+    faqs?: LocationFAQItem[];
+    averageRating?: number;
+    reviewCount?: number;
+}
+
+export function buildLocationPageSchema(data: LocationPageData): JsonLd[] {
+    const schemas: JsonLd[] = [];
+
+    // LocalBusiness schema
+    schemas.push(buildLocationLocalBusinessSchema(data.location, data.procedures?.length));
+
+    // Service area
+    schemas.push(buildServiceAreaSchema([data.location]));
+
+    // Aggregate rating if available
+    if (data.averageRating && data.reviewCount) {
+        schemas.push(
+            buildLocationAggregateRatingSchema(data.averageRating, data.reviewCount, data.location)
+        );
+    }
+
+    // Individual reviews
+    if (data.testimonials?.length) {
+        for (const testimonial of data.testimonials.slice(0, 3)) {
+            schemas.push(buildLocationReviewSchema(testimonial, data.location));
+        }
+    }
+
+    // FAQ schema
+    if (data.faqs?.length) {
+        schemas.push(buildLocationFAQSchema(data.faqs, data.location));
+    }
+
+    return schemas;
+}
+
+// ─── E-E-A-T Author Schema ──────────────────────────────────────────────────────
+
+export function buildAuthorSchema(name: string, credentials?: string, imageUrl?: string): JsonLd {
+    const schema: JsonLd = {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name,
+        ...(credentials
+            ? {
+                  hasCredential: {
+                      '@type': 'EducationalOccupationalCredential',
+                      credentialCategory: 'Medical Degree',
+                      name: credentials,
+                  },
+              }
+            : {}),
+    };
+
+    if (imageUrl) {
+        schema.image = buildImageUrl(imageUrl);
+    }
+
+    return schema;
+}
+
+// ─── Medical Audience Schema ────────────────────────────────────────────────────
+
+export function buildMedicalAudienceSchema(
+    audienceType: 'Patient' | 'Clinician' | 'Researcher' = 'Patient'
+): JsonLd {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'MedicalAudience',
+        audienceType,
+        healthCondition: {
+            '@type': 'MedicalCondition',
+            name: 'Cosmetic Concerns',
+        },
+    };
+}
+
+// ─── Utility: Combine Multiple Schemas ──────────────────────────────────────────
+
+export function combineSchemas(schemas: JsonLd[]): JsonLd {
+    if (schemas.length === 1) {
+        return schemas[0];
+    }
+
+    return {
+        '@context': 'https://schema.org',
+        '@graph': schemas,
+    };
+}
+
+// ─── Utility: Safe JSON-LD Script Tag ───────────────────────────────────────────
+
+export function generateJsonLdScript(schema: JsonLd | JsonLd[]): string {
+    const data = Array.isArray(schema) ? combineSchemas(schema) : schema;
+
+    return `<script type="application/ld+json">${JSON.stringify(data, null, 2)}</script>`;
+}

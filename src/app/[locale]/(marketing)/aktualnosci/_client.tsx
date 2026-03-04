@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
@@ -9,6 +9,7 @@ import { useNews, type NewsArticlePublic } from '@/hooks/useNews';
 import { NewsModal } from '@/components/NewsModal';
 import SectionIntroBackground from '@/components/SectionIntroBackground';
 import PageIntroBackground from '@/components/PageIntroBackground';
+import { SharedElement } from '@/components/motion/SharedElement';
 
 export default function NewsPageClient() {
     const { t } = useTranslation();
@@ -17,6 +18,8 @@ export default function NewsPageClient() {
     const articlesPerPage = 6;
 
     const { articles, loading, totalPages } = useNews(currentPage, articlesPerPage);
+    const getNewsLayoutKey = (article: NewsArticlePublic) =>
+        `news-${article.slug || String(article.id)}`;
 
     const paginate = (pageNumber: number) => {
         setCurrentPage(pageNumber);
@@ -174,7 +177,7 @@ export default function NewsPageClient() {
                         {t('news.noArticles', 'Brak artykułów')}
                     </div>
                 ) : (
-                    <>
+                    <LayoutGroup id="news-page-shared-elements">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                             <AnimatePresence>
                                 {articles.map((article, index) => (
@@ -189,13 +192,18 @@ export default function NewsPageClient() {
                                     >
                                         <div className="relative aspect-[4/3] overflow-hidden">
                                             {article.image_url && (
-                                                <Image
-                                                    src={article.image_url}
-                                                    alt={article.title}
-                                                    fill
-                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                                                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                                                />
+                                                <SharedElement
+                                                    layoutId={`news-image-${getNewsLayoutKey(article)}`}
+                                                    className="w-full h-full"
+                                                >
+                                                    <Image
+                                                        src={article.image_url}
+                                                        alt={article.title}
+                                                        fill
+                                                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                                        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                                    />
+                                                </SharedElement>
                                             )}
                                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60" />
                                             <div className="absolute top-4 left-4 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-normal text-primary flex items-center gap-2 shadow-sm border border-white/20">
@@ -212,9 +220,13 @@ export default function NewsPageClient() {
                                             </div>
                                         </div>
                                         <div className="p-8 flex flex-col flex-grow">
-                                            <h3 className="text-xl font-normal text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-primary transition-colors">
-                                                {article.title}
-                                            </h3>
+                                            <SharedElement
+                                                layoutId={`news-title-${getNewsLayoutKey(article)}`}
+                                            >
+                                                <h3 className="text-xl font-normal text-slate-900 dark:text-white mb-4 line-clamp-2 group-hover:text-primary transition-colors">
+                                                    {article.title}
+                                                </h3>
+                                            </SharedElement>
                                             <p className="text-slate-600 dark:text-slate-400 mb-6 line-clamp-3 leading-relaxed flex-grow">
                                                 {article.excerpt}
                                             </p>
@@ -227,8 +239,14 @@ export default function NewsPageClient() {
                             </AnimatePresence>
                         </div>
 
-                        <NewsModal article={selectedItem} onClose={() => setSelectedItem(null)} />
-                    </>
+                        <NewsModal
+                            article={selectedItem}
+                            sharedLayoutKey={
+                                selectedItem ? getNewsLayoutKey(selectedItem) : undefined
+                            }
+                            onClose={() => setSelectedItem(null)}
+                        />
+                    </LayoutGroup>
                 )}
 
                 {totalPages > 1 && (

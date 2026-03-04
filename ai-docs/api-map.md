@@ -98,6 +98,53 @@
 - `lang` - Language for translations
 - `limit` / `page` - Pagination
 
+### Locations (`locations/*`)
+
+Location-based SEO infrastructure for geographic targeting.
+
+- `locations/` - CRUD operations for geographic locations.
+    - Query params: `country`, `type`, `isPrimary`, `isActive`, `limit`, `offset`
+- `locations/[slug]` - Single location operations (GET/PUT/DELETE).
+
+**Location Entity Types:** `city`, `region`, `country`, `metro_area`, `district`
+
+### Content Locations (`content-locations/*`)
+
+Manages relationships between content and geographic locations.
+
+- `content-locations/` - List and create content-location mappings.
+    - Query params: `entityType`, `entityId`, `locationId`, `locationSlug`, `aiStatus`
+- `content-locations/[id]` - Single mapping operations.
+
+**Supported Entity Types:** `procedure`, `staff`, `news`, `patient_content`, `service`
+
+### AI Content Generation (`ai/*`)
+
+AI-powered content generation for location-based SEO.
+
+- `ai/generate-location-content` - Generate location-aware content.
+    - Request: `{ entityType, entityId, locationId, contentType, customInstructions?, generateQueue? }`
+    - Content Types: `full_page`, `summary`, `faq`, `meta`, `testimonial_prompt`
+    - Features: E-E-A-T compliance, medical disclaimer injection, multilingual support
+
+### QA & Monitoring (`qa/*`)
+
+SEO quality assurance and monitoring endpoints (via `src/lib/seoQuality.ts`):
+
+- Duplicate content detection using SimHash algorithm
+- Canonical tag management
+- Google indexation status tracking
+- Content quality scoring (readability, keyword density)
+- Automated QA report generation
+
+**Database Tables:**
+
+- `ai_content_queue` - AI generation jobs
+- `indexation_status` - Google index tracking
+- `duplicate_content_groups` - Duplicate content groups
+- `location_faqs` - Location-specific FAQs
+- `location_testimonials` - Regional testimonials
+
 ### Admin Utilities (`admin/*`)
 
 - `admin/check-slug` - Validate slug uniqueness across entity types.

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
 
 const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'), {
     ssr: false,
@@ -114,7 +115,15 @@ export default function DeferredHomeSections() {
                 className="content-defer"
                 style={{ paddingBottom: 'var(--section-gap-procedures-news, 0)' }}
             >
-                {showProcedures ? <FeaturedProcedures /> : null}
+                {showProcedures ? (
+                    <ScrollNarrativeSection
+                        narrativeId="featured-procedures"
+                        pin
+                        depthPlane="foreground"
+                    >
+                        <FeaturedProcedures />
+                    </ScrollNarrativeSection>
+                ) : null}
             </div>
 
             <div
@@ -123,11 +132,27 @@ export default function DeferredHomeSections() {
                 className="content-defer"
                 style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}
             >
-                {showNews ? <News /> : null}
+                {showNews ? (
+                    <ScrollNarrativeSection
+                        narrativeId="news-narrative"
+                        depthPlane="midground"
+                        revealOffset={32}
+                    >
+                        <News />
+                    </ScrollNarrativeSection>
+                ) : null}
             </div>
 
             <div ref={testimonialsRef} className="content-defer">
-                {showTestimonials ? <Testimonials /> : null}
+                {showTestimonials ? (
+                    <ScrollNarrativeSection
+                        narrativeId="testimonials-narrative"
+                        depthPlane="background"
+                        revealOffset={28}
+                    >
+                        <Testimonials />
+                    </ScrollNarrativeSection>
+                ) : null}
             </div>
         </>
     );

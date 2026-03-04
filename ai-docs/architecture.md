@@ -20,6 +20,62 @@
 
 - `middleware.ts` (locale + trace-id) → `src/app` (SSR/Layouts) → `src/app/api` (Route Handlers) → `src/server` (logic) → `src/db` (SQL).
 
+## Location-Based SEO Infrastructure
+
+### Overview
+
+The platform now supports dynamic location-procedure intersection pages for enhanced local SEO targeting. This creates unique landing pages for every combination of medical service and geographic location.
+
+### Key Components
+
+1. **Database Layer** (`src/db/schema.ts`)
+    - `locations` table - Geographic entities with SEO metadata
+    - `content_locations` junction - Links content to locations
+    - `location_faqs` - Location-specific FAQ content
+    - `location_testimonials` - Regional patient testimonials
+    - `ai_content_queue` - AI generation job queue
+    - `indexation_status` - Google index monitoring
+    - `duplicate_content_groups` - Duplicate detection
+
+2. **API Layer** (`src/app/api/`)
+    - `/api/locations/*` - Location CRUD operations
+    - `/api/content-locations` - Content-location mappings
+    - `/api/ai/generate-location-content` - AI content generation
+
+3. **Page Layer** (`src/app/[locale]/(marketing)/`)
+    - `/zabiegi/[slug]/[location]/page.tsx` - Procedure-location intersection pages
+    - Full Schema.org markup with speakable properties
+    - Voice search optimization
+
+4. **Schema.org Markup** (`src/lib/medicalSchema.ts`)
+    - Location-aware MedicalProcedure schema
+    - ServiceArea with GeoCircle (500km radius)
+    - Speakable markup for voice search
+    - LocalBusiness with location context
+    - FAQPage with speakable Q&A
+
+5. **QA System** (`src/lib/seoQuality.ts`)
+    - Duplicate content detection (SimHash)
+    - Canonical tag management
+    - Indexation monitoring
+    - Content quality scoring
+
+### URL Structure
+
+```
+/zabiegi/{procedure-slug}/{location-slug}
+/zespol/{staff-slug}/{location-slug}
+/aktualnosci/{news-slug}/{location-slug}
+```
+
+### Service Area
+
+Primary service area is defined as a 500km GeoCircle around Szczecin, covering:
+
+- Poland (domestic)
+- Germany (primary international)
+- Additional target cities via `locations` table
+
 ## Design System (Glassmorphism)
 
 ### Color Palette

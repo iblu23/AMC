@@ -3,7 +3,7 @@
 import { useCallback, useEffect, memo, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
@@ -587,22 +587,27 @@ const DetailedProcedures = memo(
                         </div>
                     </section>
 
-                    {/* Procedure Listings */}
-                    <div data-bp="procedure-filters">
-                        <ProcedureFilters
-                            categories={categories}
-                            expandedCategory={expandedCategory}
-                            expandedSubcategory={expandedSubcategory}
-                            onCategoryToggle={handleCategoryToggle}
-                            onSubcategoryToggle={handleSubcategoryToggle}
-                            onProcedureClick={handleProcedureClickWithData}
-                        />
-                    </div>
-                </div>
+                    <LayoutGroup id="procedures-shared-elements">
+                        {/* Procedure Listings */}
+                        <div data-bp="procedure-filters">
+                            <ProcedureFilters
+                                categories={categories}
+                                expandedCategory={expandedCategory}
+                                expandedSubcategory={expandedSubcategory}
+                                onCategoryToggle={handleCategoryToggle}
+                                onSubcategoryToggle={handleSubcategoryToggle}
+                                onProcedureClick={handleProcedureClickWithData}
+                            />
+                        </div>
 
-                {selectedProcedure && (
-                    <ProcedureModal selectedItem={selectedProcedure} onClose={handleModalClose} />
-                )}
+                        {selectedProcedure && (
+                            <ProcedureModal
+                                selectedItem={selectedProcedure}
+                                onClose={handleModalClose}
+                            />
+                        )}
+                    </LayoutGroup>
+                </div>
             </section>
         );
     }

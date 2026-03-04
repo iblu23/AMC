@@ -1,0 +1,119 @@
+:root {
+    --motion-duration-fast: 280ms;
+    --motion-duration-medium: 420ms;
+    --motion-duration-slow: 580ms;
+    --motion-route-duration: var(--motion-duration-medium);
+
+    --motion-ease-entrance: cubic-bezier(0.16, 1, 0.3, 1);
+    --motion-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+    --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+    --motion-ease-shared: cubic-bezier(0.33, 1, 0.68, 1);
+    --motion-route-ease: var(--motion-ease-standard);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: var(--motion-route-duration);
+    animation-timing-function: var(--motion-route-ease);
+}
+
+html[data-motion-nav-direction='forward'] ::view-transition-old(root) {
+    animation-name: motion-route-forward-out;
+}
+
+html[data-motion-nav-direction='forward'] ::view-transition-new(root) {
+    animation-name: motion-route-forward-in;
+}
+
+html[data-motion-nav-direction='backward'] ::view-transition-old(root) {
+    animation-name: motion-route-backward-out;
+}
+
+html[data-motion-nav-direction='backward'] ::view-transition-new(root) {
+    animation-name: motion-route-backward-in;
+}
+
+html[data-motion-nav-direction='lateral'] ::view-transition-old(root) {
+    animation-name: motion-route-lateral-out;
+}
+
+html[data-motion-nav-direction='lateral'] ::view-transition-new(root) {
+    animation-name: motion-route-lateral-in;
+}
+
+@keyframes motion-route-forward-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-12px) scale(0.995);
+    }
+}
+
+@keyframes motion-route-forward-in {
+    from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.995);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes motion-route-backward-out {
+    from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(8px) scale(0.997);
+    }
+}
+
+@keyframes motion-route-backward-in {
+    from {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.997);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes motion-route-lateral-out {
+    from {
+        opacity: 1;
+        transform: scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: scale(0.996);
+    }
+}
+
+@keyframes motion-route-lateral-in {
+    from {
+        opacity: 0;
+        transform: scale(1.004);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --motion-route-duration: 0.01ms;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+}

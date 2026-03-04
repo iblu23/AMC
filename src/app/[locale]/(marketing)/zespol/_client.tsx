@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { LayoutGroup, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
@@ -281,33 +281,38 @@ export default function StaffPageClient() {
                     </div>
                 </section>
 
-                {loading ? (
-                    <div className="flex justify-center py-16">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-                    </div>
-                ) : loadError ? (
-                    <div className="flex flex-col items-center justify-center py-16 gap-4">
-                        <p className="text-muted-foreground text-sm">
-                            {t(
-                                'errors.loadFailed',
-                                'Nie udało się załadować danych. Spróbuj ponownie.'
-                            )}
-                        </p>
-                        <button
-                            onClick={loadStaff}
-                            className="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90 transition-colors"
-                        >
-                            {t('buttons.retry', 'Spróbuj ponownie')}
-                        </button>
-                    </div>
-                ) : (
-                    <StaffCarousel specialists={specialists} onSelectStaff={handleSelectStaff} />
-                )}
-            </div>
+                <LayoutGroup id="staff-shared-elements">
+                    {loading ? (
+                        <div className="flex justify-center py-16">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                        </div>
+                    ) : loadError ? (
+                        <div className="flex flex-col items-center justify-center py-16 gap-4">
+                            <p className="text-muted-foreground text-sm">
+                                {t(
+                                    'errors.loadFailed',
+                                    'Nie udało się załadować danych. Spróbuj ponownie.'
+                                )}
+                            </p>
+                            <button
+                                onClick={loadStaff}
+                                className="px-4 py-2 bg-primary text-white rounded-lg text-sm hover:bg-primary/90 transition-colors"
+                            >
+                                {t('buttons.retry', 'Spróbuj ponownie')}
+                            </button>
+                        </div>
+                    ) : (
+                        <StaffCarousel
+                            specialists={specialists}
+                            onSelectStaff={handleSelectStaff}
+                        />
+                    )}
 
-            {selectedStaff ? (
-                <StaffModal selectedItem={selectedStaff} onClose={handleCloseStaffModal} />
-            ) : null}
+                    {selectedStaff ? (
+                        <StaffModal selectedItem={selectedStaff} onClose={handleCloseStaffModal} />
+                    ) : null}
+                </LayoutGroup>
+            </div>
         </div>
     );
 }

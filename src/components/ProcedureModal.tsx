@@ -15,9 +15,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { useFocusTrap } from '../hooks/useFocusTrap';
+import { SharedElement } from './motion/SharedElement';
 import type { Staff, ProcedureStep } from '../services/adminApi';
 
 export interface ProcedureItem {
+    slug?: string;
     title: string;
     description: string;
     longDescription?: string;
@@ -126,6 +128,8 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
     const springTransition = prefersReducedMotion
         ? { duration: 0.01 }
         : { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const };
+    const procedureLayoutKey =
+        selectedItem.slug || selectedItem.title.toLowerCase().replace(/\s+/g, '-');
 
     return createPortal(
         <AnimatePresence>
@@ -170,12 +174,14 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                                     {selectedItem.subcategory}
                                 </span>
                             )}
-                            <h2
-                                id="procedure-modal-title"
-                                className="pr-12 font-serif text-[1.7rem] sm:text-[2.1rem] lg:text-[2.45rem] font-semibold leading-[1.18] tracking-tight text-black dark:text-[#f3e5d1]"
-                            >
-                                {selectedItem.title}
-                            </h2>
+                            <SharedElement layoutId={`procedure-title-${procedureLayoutKey}`}>
+                                <h2
+                                    id="procedure-modal-title"
+                                    className="pr-12 font-serif text-[1.7rem] sm:text-[2.1rem] lg:text-[2.45rem] font-semibold leading-[1.18] tracking-tight text-black dark:text-[#f3e5d1]"
+                                >
+                                    {selectedItem.title}
+                                </h2>
+                            </SharedElement>
                             <div className="mt-5 h-px w-28 bg-gradient-to-r from-[#a97a45]/90 via-[#cfab78]/70 to-transparent dark:from-[#d6a46a]/80 dark:via-[#ba8851]/60 dark:to-transparent" />
                         </header>
 
@@ -208,14 +214,19 @@ export const ProcedureModal = ({ selectedItem, onClose }: ProcedureModalProps) =
                         {selectedItem.image && (
                             <div className="relative mb-10 overflow-hidden rounded-[1.65rem] border border-[#d0b084]/55 dark:border-[#8f6942]/55 aspect-[16/10] md:aspect-[21/9] shadow-[0_18px_46px_rgba(79,48,20,0.24)] dark:shadow-[0_16px_42px_rgba(0,0,0,0.5)]">
                                 <div className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#22160e]/45 via-transparent to-white/10 dark:from-black/45 dark:via-transparent dark:to-white/5" />
-                                <Image
-                                    src={selectedItem.image}
-                                    alt={selectedItem.title}
-                                    className="w-full h-full object-cover"
-                                    fill
-                                    sizes="100vw"
-                                    unoptimized
-                                />
+                                <SharedElement
+                                    layoutId={`procedure-image-${procedureLayoutKey}`}
+                                    className="w-full h-full"
+                                >
+                                    <Image
+                                        src={selectedItem.image}
+                                        alt={selectedItem.title}
+                                        className="w-full h-full object-cover"
+                                        fill
+                                        sizes="100vw"
+                                        unoptimized
+                                    />
+                                </SharedElement>
                             </div>
                         )}
 

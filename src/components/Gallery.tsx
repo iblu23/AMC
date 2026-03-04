@@ -1,6 +1,7 @@
 import { memo, useState, useMemo, useRef, useCallback } from 'react';
 import dynamic from 'next/dynamic';
 import {
+    LayoutGroup,
     motion,
     AnimatePresence,
     useInView,
@@ -17,6 +18,7 @@ import { getPhotoEffect } from './PhotoEffects';
 import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySections';
 import SectionIntroBackground from './SectionIntroBackground';
 import { resolveMediaUrl } from '../utils/mediaUrl';
+import { SharedElement } from './motion/SharedElement';
 
 const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
     ssr: false,
@@ -105,6 +107,7 @@ const GallerySectionBlock = memo(
                 }),
             [photos]
         );
+        const displayedImages = expanded ? galleryUrls : galleryUrls.slice(0, 8);
 
         return (
             <motion.div
@@ -229,7 +232,7 @@ const GallerySectionBlock = memo(
                                 </p>
                             </div>
                         ) : (
-                            <>
+                            <LayoutGroup id={`gallery-shared-${sectionKey}`}>
                                 <motion.div
                                     className="photo-fx-gallery-grid"
                                     style={{ y: prefersReduced ? 0 : parallaxY }}
@@ -265,28 +268,36 @@ const GallerySectionBlock = memo(
                                                     }}
                                                     layout
                                                 >
-                                                    <PhotoEffect
-                                                        src={
-                                                            galleryUrls[i] ||
-                                                            resolveMediaUrl(photo.url)
-                                                        }
-                                                        alt={photo.alt_text || photo.original_name}
-                                                        index={i}
-                                                        priority={index === 0 && i === 0}
-                                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                                        blurDataURL={getBlurDataURL(
-                                                            photo.alt_text || photo.original_name
-                                                        )}
-                                                        onClick={() => setSelectedIndex(i)}
+                                                    <SharedElement
+                                                        layoutId={`gallery-image-${sectionKey}-${i}`}
                                                         className="h-full"
-                                                    />
+                                                    >
+                                                        <PhotoEffect
+                                                            src={
+                                                                galleryUrls[i] ||
+                                                                resolveMediaUrl(photo.url)
+                                                            }
+                                                            alt={
+                                                                photo.alt_text ||
+                                                                photo.original_name
+                                                            }
+                                                            index={i}
+                                                            priority={index === 0 && i === 0}
+                                                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                                            blurDataURL={getBlurDataURL(
+                                                                photo.alt_text ||
+                                                                    photo.original_name
+                                                            )}
+                                                            onClick={() => setSelectedIndex(i)}
+                                                            className="h-full"
+                                                        />
+                                                    </SharedElement>
                                                 </motion.div>
                                             );
                                         })}
                                     </AnimatePresence>
                                 </motion.div>
 
-                                {/* Expand/Collapse — glass button */}
                                 {photos.length > 8 && (
                                     <motion.div
                                         className="flex justify-center pt-4"
@@ -323,20 +334,20 @@ const GallerySectionBlock = memo(
                                         </motion.button>
                                     </motion.div>
                                 )}
-                            </>
+
+                                {selectedIndex !== null && (
+                                    <GalleryModal
+                                        images={displayedImages}
+                                        initialIndex={selectedIndex}
+                                        isOpen={true}
+                                        sharedLayoutPrefix={`gallery-image-${sectionKey}`}
+                                        onClose={() => setSelectedIndex(null)}
+                                    />
+                                )}
+                            </LayoutGroup>
                         )}
                     </div>
                 </div>
-
-                {/* Lightbox Modal */}
-                {selectedIndex !== null && (
-                    <GalleryModal
-                        images={expanded ? galleryUrls : galleryUrls.slice(0, 8)}
-                        initialIndex={selectedIndex}
-                        isOpen={true}
-                        onClose={() => setSelectedIndex(null)}
-                    />
-                )}
             </motion.div>
         );
     }

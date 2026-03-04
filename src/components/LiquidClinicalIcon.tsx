@@ -1,8 +1,8 @@
 import { useRef, useCallback, useEffect, memo } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { animate, m, useAnimationControls } from 'framer-motion';
+import { TransitionLink } from './TransitionLink';
 
 interface LiquidClinicalIconProps {
     image: string;
@@ -80,7 +80,7 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
             }
             animate={controls}
         >
-            <Link href="/zabiegi" className="block">
+            <TransitionLink to="/zabiegi" className="block">
                 <div
                     ref={ghostContainerRef}
                     className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center"
@@ -105,7 +105,7 @@ const LiquidClinicalIcon = memo(({ image, labelKey, index }: LiquidClinicalIconP
                         <div className="liquid-clinical-morph-overlay" />
                     </div>
                 </div>
-            </Link>
+            </TransitionLink>
         </m.div>
     );
 });

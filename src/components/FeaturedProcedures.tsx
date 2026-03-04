@@ -2,12 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OptimizedImage } from './OptimizedImage';
 import { adminApi, type Procedure } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
+import { TransitionLink } from './TransitionLink';
 
 const ProcedureSkeletonCard = () => (
     <div className="animate-pulse bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10">
@@ -224,8 +224,8 @@ const FeaturedProcedures = () => {
                             viewport={{ once: true }}
                             transition={{ delay: index * 0.1 }}
                         >
-                            <Link
-                                href={`/zabiegi#${procedure.slug}`}
+                            <TransitionLink
+                                to={`/zabiegi#${procedure.slug}`}
                                 className="group block bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 active:border-primary/30 sm:hover:border-primary/30 transition-all duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
                             >
                                 <div className="relative h-48 sm:h-64 overflow-hidden">
@@ -254,7 +254,7 @@ const FeaturedProcedures = () => {
                                         {t('buttons.seeMore')} <ArrowRight size={16} />
                                     </div>
                                 </div>
-                            </Link>
+                            </TransitionLink>
                         </motion.div>
                     ))}
                 </div>

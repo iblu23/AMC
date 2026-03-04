@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { RotatingImages } from './RotatingImages';
 import { CertificationsModal } from './CertificationsModal';
+import { SharedElement } from './motion/SharedElement';
 
 export interface StaffCertification {
     name: string;
@@ -32,6 +33,7 @@ export interface StaffMember {
     bio?: string;
     isArturSliwinski?: boolean;
     id?: number;
+    slug?: string;
     yearsOfExperience?: number;
     patientAssessment?: string;
     topSkills?: string;
@@ -135,6 +137,11 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
     const [mounted, setMounted] = useState(false);
     const [showCertifications, setShowCertifications] = useState(false);
     const [rotatingImages, setRotatingImages] = useState<string[]>([]);
+    const staffLayoutKey =
+        selectedItem?.slug ||
+        selectedItem?.id?.toString() ||
+        selectedItem?.name?.toLowerCase().replace(/\s+/g, '-') ||
+        'staff';
 
     useEffect(() => {
         const loadRotatingImages = async () => {
@@ -305,22 +312,32 @@ export const StaffModal = ({ selectedItem, onClose }: StaffModalProps) => {
                                     <div className="relative lg:w-[42%] xl:w-[40%] flex-shrink-0">
                                         <div className="relative aspect-[3/4] sm:aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[500px]">
                                             {rotatingImages.length > 0 ? (
-                                                <RotatingImages
-                                                    images={rotatingImages}
-                                                    alt={selectedItem.name}
-                                                    interval={4000}
-                                                    className="object-cover"
-                                                />
+                                                <SharedElement
+                                                    layoutId={`staff-image-${staffLayoutKey}`}
+                                                    className="w-full h-full"
+                                                >
+                                                    <RotatingImages
+                                                        images={rotatingImages}
+                                                        alt={selectedItem.name}
+                                                        interval={4000}
+                                                        className="object-cover"
+                                                    />
+                                                </SharedElement>
                                             ) : selectedItem.image ? (
-                                                <Image
-                                                    src={selectedItem.image}
-                                                    alt={selectedItem.name}
-                                                    className="object-cover"
-                                                    fill
-                                                    sizes="(max-width: 1024px) 100vw, 42vw"
-                                                    style={{ objectPosition: '50% 15%' }}
-                                                    unoptimized
-                                                />
+                                                <SharedElement
+                                                    layoutId={`staff-image-${staffLayoutKey}`}
+                                                    className="w-full h-full"
+                                                >
+                                                    <Image
+                                                        src={selectedItem.image}
+                                                        alt={selectedItem.name}
+                                                        className="object-cover"
+                                                        fill
+                                                        sizes="(max-width: 1024px) 100vw, 42vw"
+                                                        style={{ objectPosition: '50% 15%' }}
+                                                        unoptimized
+                                                    />
+                                                </SharedElement>
                                             ) : null}
 
                                             {/* Gradient overlays for text readability */}

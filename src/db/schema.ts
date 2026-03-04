@@ -27,6 +27,28 @@ export const consultationStatusEnum = pgEnum('consultation_status', [
     'unavailable',
     'by_appointment',
 ]);
+export const locationTypeEnum = pgEnum('location_type', [
+    'city',
+    'region',
+    'country',
+    'metro_area',
+    'district',
+]);
+export const contentTypeEnum = pgEnum('content_entity_type', [
+    'procedure',
+    'staff',
+    'news',
+    'patient_content',
+    'service',
+]);
+export const aiContentStatusEnum = pgEnum('ai_content_status', [
+    'pending',
+    'generating',
+    'review_required',
+    'approved',
+    'published',
+    'rejected',
+]);
 
 // Staff Table
 export const staff = pgTable(
@@ -776,6 +798,299 @@ export const patientContent = pgTable(
     })
 );
 
+// ─── Location-Based SEO Tables ──────────────────────────────────────────────────
+
+// Locations Table - Geographic entities for location-based landing pages
+export const locations = pgTable(
+    'locations',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        slug: text('slug').notNull(),
+        type: locationTypeEnum('type').notNull().default('city'),
+        country: text('country').notNull(),
+        countryCode: text('country_code').notNull(), // ISO 3166-1 alpha-2
+        region: text('region'), // State/Voivodeship
+        regionCode: text('region_code'), // ISO 3166-2
+        postalCode: text('postal_code'),
+        latitude: decimal('latitude', { precision: 10, scale: 8 }),
+        longitude: decimal('longitude', { precision: 11, scale: 8 }),
+        population: integer('population'),
+        distanceFromClinicKm: integer('distance_from_clinic_km'), // Pre-calculated
+        isActive: integer('is_active').default(1).notNull(),
+        isPrimary: integer('is_primary').default(0).notNull(), // Primary target locations
+        orderIndex: integer('order_index').default(0).notNull(),
+        // SEO Fields
+        metaTitle: text('meta_title'),
+        metaDescription: text('meta_description'),
+        seoKeywords: text('seo_keywords'),
+        // Location-specific content
+        parkingInfo: text('parking_info'),
+        publicTransportInfo: text('public_transport_info'),
+        accommodationInfo: text('accommodation_info'),
+        localInsurancePartners: json('local_insurance_partners'), // Array of {name, url, description}
+        nearbyLandmarks: json('nearby_landmarks'), // Array of landmark names
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        slugIdx: uniqueIndex('locations_slug_idx').on(table.slug),
+        countryIdx: index('locations_country_idx').on(table.country),
+        typeIdx: index('locations_type_idx').on(table.type),
+        activeIdx: index('locations_active_idx').on(table.isActive),
+        primaryIdx: index('locations_primary_idx').on(table.isPrimary),
+        distanceIdx: index('locations_distance_idx').on(table.distanceFromClinicKm),
+        geoIdx: index('locations_geo_idx').on(table.latitude, table.longitude),
+    })
+);
+
+// Content Location Junction Table - Links content to locations
+export const contentLocations = pgTable(
+    'content_locations',
+    {
+        id: serial('id').primaryKey(),
+        entityType: contentTypeEnum('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        locationId: integer('location_id')
+            .references(() => locations.id, { onDelete: 'cascade' })
+            .notNull(),
+        // Location-specific content variants
+        titleVariant: text('title_variant'), // Location-specific title
+        descriptionVariant: text('description_variant'),
+        contentVariant: text('content_variant'), // Additional location context
+        // AI-generated content
+        aiGeneratedContent: text('ai_generated_content'),
+        aiContentStatus: aiContentStatusEnum('ai_content_status').default('pending'),
+        aiGeneratedAt: timestamp('ai_generated_at'),
+        aiReviewedAt: timestamp('ai_reviewed_at'),
+        aiReviewedBy: integer('ai_reviewed_by').references(() => adminUsers.id),
+        // Local testimonials references
+        localTestimonialIds: json('local_testimonial_ids'), // Array of testimonial IDs
+        // SEO
+        canonicalUrl: text('canonical_url'),
+        isCanonical: integer('is_canonical').default(0).notNull(), // Primary location for this content
+        hreflangOverrides: json('hreflang_overrides'), // {en: '...', de: '...'}
+        // Metadata
+        pageViews: integer('page_views').default(0),
+        lastViewedAt: timestamp('last_viewed_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('content_locations_entity_idx').on(table.entityType, table.entityId),
+        locationIdx: index('content_locations_location_idx').on(table.locationId),
+        uniqueEntityLocation: uniqueIndex('content_locations_unique_idx').on(
+            table.entityType,
+            table.entityId,
+            table.locationId
+        ),
+        canonicalIdx: index('content_locations_canonical_idx').on(table.canonicalUrl),
+        statusIdx: index('content_locations_status_idx').on(table.aiContentStatus),
+    })
+);
+
+// Location FAQs Table - Location-specific FAQ content
+export const locationFaqs = pgTable(
+    'location_faqs',
+    {
+        id: serial('id').primaryKey(),
+        locationId: integer('location_id')
+            .references(() => locations.id, { onDelete: 'cascade' })
+            .notNull(),
+        entityType: contentTypeEnum('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        question: text('question').notNull(),
+        answer: text('answer').notNull(),
+        questionEn: text('question_en'),
+        answerEn: text('answer_en'),
+        questionDe: text('question_de'),
+        answerDe: text('answer_de'),
+        // FAQ categorization
+        category: text('category'), // 'parking', 'transport', 'insurance', 'recovery', 'general'
+        orderIndex: integer('order_index').default(0).notNull(),
+        isAiGenerated: integer('is_ai_generated').default(0).notNull(),
+        aiPrompt: text('ai_prompt'), // Store the prompt for transparency
+        // SEO
+        speakableText: text('speakable_text'), // Optimized for voice search
+        keywords: json('keywords'), // Array of keywords for this FAQ
+        // Status
+        isPublished: integer('is_published').default(1).notNull(),
+        reviewedBy: integer('reviewed_by').references(() => adminUsers.id),
+        reviewedAt: timestamp('reviewed_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        locationIdx: index('location_faqs_location_idx').on(table.locationId),
+        entityIdx: index('location_faqs_entity_idx').on(table.entityType, table.entityId),
+        categoryIdx: index('location_faqs_category_idx').on(table.category),
+        publishedIdx: index('location_faqs_published_idx').on(table.isPublished),
+    })
+);
+
+// Location Testimonials Table - Region-specific patient testimonials
+export const locationTestimonials = pgTable(
+    'location_testimonials',
+    {
+        id: serial('id').primaryKey(),
+        locationId: integer('location_id')
+            .references(() => locations.id, { onDelete: 'cascade' })
+            .notNull(),
+        // Can be linked to procedure or general
+        procedureId: integer('procedure_id').references(() => procedures.id, {
+            onDelete: 'set null',
+        }),
+        // Testimonial content
+        patientName: text('patient_name').notNull(),
+        patientLocation: text('patient_location'), // "Berlin, Germany"
+        patientPhotoUrl: text('patient_photo_url'),
+        procedureName: text('procedure_name'), // "Rhinoplasty"
+        content: text('content').notNull(),
+        contentEn: text('content_en'),
+        contentDe: text('content_de'),
+        rating: integer('rating'), // 1-5
+        // Location context
+        travelDistanceKm: integer('travel_distance_km'), // How far they traveled
+        accommodationUsed: text('accommodation_used'), // Hotel name if applicable
+        // Verification
+        isVerified: integer('is_verified').default(0).notNull(),
+        verifiedBy: integer('verified_by').references(() => adminUsers.id),
+        verifiedAt: timestamp('verified_at'),
+        consentObtained: integer('consent_obtained').default(0).notNull(),
+        // Media
+        beforeImageUrl: text('before_image_url'),
+        afterImageUrl: text('after_image_url'),
+        videoUrl: text('video_url'),
+        // SEO
+        isPublished: integer('is_published').default(0).notNull(),
+        publishedAt: timestamp('published_at'),
+        schemaMarkup: json('schema_markup'), // Pre-built Review schema
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        locationIdx: index('location_testimonials_location_idx').on(table.locationId),
+        procedureIdx: index('location_testimonials_procedure_idx').on(table.procedureId),
+        publishedIdx: index('location_testimonials_published_idx').on(table.isPublished),
+        verifiedIdx: index('location_testimonials_verified_idx').on(table.isVerified),
+    })
+);
+
+// AI Content Generation Queue Table
+export const aiContentQueue = pgTable(
+    'ai_content_queue',
+    {
+        id: serial('id').primaryKey(),
+        entityType: contentTypeEnum('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        locationId: integer('location_id').references(() => locations.id, { onDelete: 'cascade' }),
+        taskType: text('task_type').notNull(), // 'procedure_location_page', 'faq_generation', 'testimonial_summary'
+        status: text('status').notNull().default('pending'), // 'pending', 'processing', 'completed', 'failed'
+        priority: integer('priority').default(5).notNull(), // 1-10, higher = more important
+        // Request details
+        promptTemplate: text('prompt_template'),
+        customInstructions: text('custom_instructions'),
+        // Response
+        generatedContent: text('generated_content'),
+        generatedMetadata: json('generated_metadata'), // {wordCount, readingLevel, keywords}
+        errorMessage: text('error_message'),
+        // Processing
+        attempts: integer('attempts').default(0).notNull(),
+        lastAttemptAt: timestamp('last_attempt_at'),
+        processedAt: timestamp('processed_at'),
+        processedBy: text('processed_by'), // Worker identifier
+        // Review workflow
+        reviewStatus: text('review_status'), // 'pending_review', 'approved', 'rejected'
+        reviewedBy: integer('reviewed_by').references(() => adminUsers.id),
+        reviewedAt: timestamp('reviewed_at'),
+        reviewNotes: text('review_notes'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('ai_content_queue_entity_idx').on(table.entityType, table.entityId),
+        locationIdx: index('ai_content_queue_location_idx').on(table.locationId),
+        statusIdx: index('ai_content_queue_status_idx').on(table.status),
+        priorityIdx: index('ai_content_queue_priority_idx').on(table.priority),
+        reviewIdx: index('ai_content_queue_review_idx').on(table.reviewStatus),
+    })
+);
+
+// Indexation Monitoring Table
+export const indexationStatus = pgTable(
+    'indexation_status',
+    {
+        id: serial('id').primaryKey(),
+        url: text('url').notNull(),
+        urlPattern: text('url_pattern'), // '/zabiegi/*/szczecin'
+        entityType: contentTypeEnum('entity_type'),
+        entityId: integer('entity_id'),
+        locationId: integer('location_id').references(() => locations.id, { onDelete: 'cascade' }),
+        // Indexation status
+        isIndexed: integer('is_indexed'), // NULL = unknown, 0 = no, 1 = yes
+        lastCheckedAt: timestamp('last_checked_at'),
+        checkMethod: text('check_method'), // 'google_search_console', 'site:operator', 'api'
+        // Google Search Console data
+        gscImpressions: integer('gsc_impressions'),
+        gscClicks: integer('gsc_clicks'),
+        gscPosition: decimal('gsc_position', { precision: 5, scale: 2 }),
+        gscLastUpdated: timestamp('gsc_last_updated'),
+        // Crawl data
+        lastCrawledAt: timestamp('last_crawled_at'),
+        crawlStatus: text('crawl_status'), // 'success', 'error', 'redirect'
+        httpStatus: integer('http_status'),
+        // Issues
+        hasIssues: integer('has_issues').default(0),
+        issues: json('issues'), // Array of {type, message, severity}
+        // Canonical
+        canonicalUrl: text('canonical_url'),
+        isCanonicalCorrect: integer('is_canonical_correct'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        urlIdx: uniqueIndex('indexation_status_url_idx').on(table.url),
+        entityIdx: index('indexation_status_entity_idx').on(table.entityType, table.entityId),
+        locationIdx: index('indexation_status_location_idx').on(table.locationId),
+        indexedIdx: index('indexation_status_indexed_idx').on(table.isIndexed),
+        checkedIdx: index('indexation_status_checked_idx').on(table.lastCheckedAt),
+    })
+);
+
+// Duplicate Content Detection Table
+export const duplicateContentGroups = pgTable(
+    'duplicate_content_groups',
+    {
+        id: serial('id').primaryKey(),
+        groupHash: text('group_hash').notNull(), // SimHash or similar
+        similarityScore: decimal('similarity_score', { precision: 5, scale: 2 }).notNull(), // 0-100
+        // Canonical URL (the one that should rank)
+        canonicalUrl: text('canonical_url').notNull(),
+        canonicalEntityType: contentTypeEnum('canonical_entity_type').notNull(),
+        canonicalEntityId: integer('canonical_entity_id').notNull(),
+        canonicalLocationId: integer('canonical_location_id').references(() => locations.id),
+        // Duplicate URLs
+        duplicateUrls: json('duplicate_urls').notNull(), // Array of {url, entityType, entityId, locationId}
+        // Analysis
+        analysisMethod: text('analysis_method').notNull(), // 'simhash', 'minhash', 'tfidf'
+        commonContent: text('common_content'), // Shared text snippet
+        detectedAt: timestamp('detected_at').defaultNow().notNull(),
+        resolvedAt: timestamp('resolved_at'),
+        resolution: text('resolution'), // 'canonicalized', 'merged', 'deleted', 'no_action'
+        reviewedBy: integer('reviewed_by').references(() => adminUsers.id),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        hashIdx: index('duplicate_content_hash_idx').on(table.groupHash),
+        canonicalIdx: index('duplicate_content_canonical_idx').on(
+            table.canonicalEntityType,
+            table.canonicalEntityId
+        ),
+        resolvedIdx: index('duplicate_content_resolved_idx').on(table.resolvedAt),
+    })
+);
+
 // Relations
 export const staffRelations = relations(staff, ({ many }) => ({
     news: many(news),
@@ -922,5 +1237,70 @@ export const priceHistoryRelations = relations(priceHistory, ({ one }) => ({
     changedByAdmin: one(adminUsers, {
         fields: [priceHistory.changedBy],
         references: [adminUsers.id],
+    }),
+}));
+
+// ─── Location-Based SEO Relations ───────────────────────────────────────────────
+
+export const locationsRelations = relations(locations, ({ many }) => ({
+    contentLocations: many(contentLocations),
+    locationFaqs: many(locationFaqs),
+    locationTestimonials: many(locationTestimonials),
+    aiContentQueue: many(aiContentQueue),
+    indexationStatus: many(indexationStatus),
+}));
+
+export const contentLocationsRelations = relations(contentLocations, ({ one }) => ({
+    location: one(locations, {
+        fields: [contentLocations.locationId],
+        references: [locations.id],
+    }),
+    reviewedByAdmin: one(adminUsers, {
+        fields: [contentLocations.aiReviewedBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const locationFaqsRelations = relations(locationFaqs, ({ one }) => ({
+    location: one(locations, {
+        fields: [locationFaqs.locationId],
+        references: [locations.id],
+    }),
+    reviewer: one(adminUsers, {
+        fields: [locationFaqs.reviewedBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const locationTestimonialsRelations = relations(locationTestimonials, ({ one }) => ({
+    location: one(locations, {
+        fields: [locationTestimonials.locationId],
+        references: [locations.id],
+    }),
+    procedure: one(procedures, {
+        fields: [locationTestimonials.procedureId],
+        references: [procedures.id],
+    }),
+    verifier: one(adminUsers, {
+        fields: [locationTestimonials.verifiedBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const aiContentQueueRelations = relations(aiContentQueue, ({ one }) => ({
+    location: one(locations, {
+        fields: [aiContentQueue.locationId],
+        references: [locations.id],
+    }),
+    reviewer: one(adminUsers, {
+        fields: [aiContentQueue.reviewedBy],
+        references: [adminUsers.id],
+    }),
+}));
+
+export const indexationStatusRelations = relations(indexationStatus, ({ one }) => ({
+    location: one(locations, {
+        fields: [indexationStatus.locationId],
+        references: [locations.id],
     }),
 }));

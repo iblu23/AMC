@@ -7,10 +7,12 @@ import { useTranslation } from 'react-i18next';
 import { sanitizeHtml } from '../utils/sanitize';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import NewsContentRenderer from './NewsContentRenderer';
+import { SharedElement } from './motion/SharedElement';
 import type { NewsArticlePublic } from '../hooks/useNews';
 
 interface NewsModalProps {
     article: NewsArticlePublic | null;
+    sharedLayoutKey?: string;
     onClose: () => void;
 }
 
@@ -20,7 +22,7 @@ const LOCALE_MAP: Record<string, string> = {
     de: 'de-DE',
 };
 
-export const NewsModal = ({ article, onClose }: NewsModalProps) => {
+export const NewsModal = ({ article, sharedLayoutKey, onClose }: NewsModalProps) => {
     const [sanitizedContent, setSanitizedContent] = useState('');
     const [mounted, setMounted] = useState(false);
     const { t, i18n } = useTranslation();
@@ -164,16 +166,34 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                             {/* Hero Image */}
                             {article.image_url && (
                                 <div className="relative h-64 sm:h-80 md:h-96 lg:h-[420px] overflow-hidden">
-                                    <Image
-                                        src={article.image_url}
-                                        alt={article.image_alt || article.title}
-                                        className="w-full h-full object-cover"
-                                        fill
-                                        priority
-                                        sizes="(max-width: 768px) 100vw, 1024px"
-                                        quality={92}
-                                        unoptimized
-                                    />
+                                    {sharedLayoutKey ? (
+                                        <SharedElement
+                                            layoutId={`news-image-${sharedLayoutKey}`}
+                                            className="w-full h-full"
+                                        >
+                                            <Image
+                                                src={article.image_url}
+                                                alt={article.image_alt || article.title}
+                                                className="w-full h-full object-cover"
+                                                fill
+                                                priority
+                                                sizes="(max-width: 768px) 100vw, 1024px"
+                                                quality={92}
+                                                unoptimized
+                                            />
+                                        </SharedElement>
+                                    ) : (
+                                        <Image
+                                            src={article.image_url}
+                                            alt={article.image_alt || article.title}
+                                            className="w-full h-full object-cover"
+                                            fill
+                                            priority
+                                            sizes="(max-width: 768px) 100vw, 1024px"
+                                            quality={92}
+                                            unoptimized
+                                        />
+                                    )}
                                     <div className="absolute inset-0 bg-gradient-to-t from-white/80 via-transparent to-transparent" />
                                     <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent" />
                                 </div>
@@ -203,17 +223,35 @@ export const NewsModal = ({ article, onClose }: NewsModalProps) => {
                                 </motion.div>
 
                                 {/* Title */}
-                                <motion.h2
-                                    id="news-modal-title"
-                                    initial={
-                                        prefersReducedMotion ? undefined : { opacity: 0, y: 12 }
-                                    }
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.14, duration: 0.5 }}
-                                    className="font-script text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
-                                >
-                                    {article.title}
-                                </motion.h2>
+                                {sharedLayoutKey ? (
+                                    <SharedElement layoutId={`news-title-${sharedLayoutKey}`}>
+                                        <motion.h2
+                                            id="news-modal-title"
+                                            initial={
+                                                prefersReducedMotion
+                                                    ? undefined
+                                                    : { opacity: 0, y: 12 }
+                                            }
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: 0.14, duration: 0.5 }}
+                                            className="font-script text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                        >
+                                            {article.title}
+                                        </motion.h2>
+                                    </SharedElement>
+                                ) : (
+                                    <motion.h2
+                                        id="news-modal-title"
+                                        initial={
+                                            prefersReducedMotion ? undefined : { opacity: 0, y: 12 }
+                                        }
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{ delay: 0.14, duration: 0.5 }}
+                                        className="font-script text-[2rem] sm:text-[2.5rem] md:text-[3rem] font-bold leading-[1.12] tracking-tight text-[var(--dark-plum,#2d202c)] mb-2"
+                                    >
+                                        {article.title}
+                                    </motion.h2>
+                                )}
 
                                 {/* Accent line */}
                                 <motion.div

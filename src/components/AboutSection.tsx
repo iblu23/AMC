@@ -2,9 +2,9 @@
 
 import { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
-import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { TransitionLink } from './TransitionLink';
 
 const AboutSection = () => {
     const { t } = useTranslation();
@@ -102,8 +102,8 @@ const AboutSection = () => {
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.6, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         >
-                            <Link
-                                href="/nasze-centrum"
+                            <TransitionLink
+                                to="/nasze-centrum"
                                 className="group/cta relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-primary/8 via-primary/4 to-transparent text-foreground/70 font-medium tracking-[0.1em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_25px_rgba(139,92,�12)]"
                             >
                                 <span className="relative z-10 flex items-center gap-2">
@@ -114,7 +114,7 @@ const AboutSection = () => {
                                     />
                                 </span>
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover/cta:opacity-100 transition-opacity duration-300" />
-                            </Link>
+                            </TransitionLink>
                         </motion.div>
 
                         {/* Bottom decorative lines */}

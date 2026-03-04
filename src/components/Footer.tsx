@@ -2,9 +2,10 @@
 
 import { Facebook, Instagram, Mail, MapPin, Phone } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { memo } from 'react';
+import { TransitionLink } from './TransitionLink';
+import { SharedElement } from './motion/SharedElement';
 
 interface FooterProps {
     year?: number;
@@ -30,16 +31,18 @@ const Footer = memo(({ year }: FooterProps) => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
                     {/* Brand */}
                     <div className="space-y-6">
-                        <Link href="/" className="flex items-center">
-                            <Image
-                                src="/listlogo.png"
-                                alt="Art Medical Center"
-                                width={160}
-                                height={48}
-                                className="h-12 w-auto"
-                                loading="lazy"
-                            />
-                        </Link>
+                        <TransitionLink to="/" className="flex items-center">
+                            <SharedElement layoutId="brand-mark">
+                                <Image
+                                    src="/listlogo.png"
+                                    alt="Art Medical Center"
+                                    width={160}
+                                    height={48}
+                                    className="h-12 w-auto"
+                                    loading="lazy"
+                                />
+                            </SharedElement>
+                        </TransitionLink>
                         <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
                             {t('footer.description')}
                         </p>
@@ -71,12 +74,12 @@ const Footer = memo(({ year }: FooterProps) => {
                         <ul className="space-y-4">
                             {navigationLinks.map((item) => (
                                 <li key={item.to}>
-                                    <Link
-                                        href={item.to}
+                                    <TransitionLink
+                                        to={item.to}
                                         className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
                                     >
                                         {t(item.labelKey)}
-                                    </Link>
+                                    </TransitionLink>
                                 </li>
                             ))}
                         </ul>
@@ -90,12 +93,12 @@ const Footer = memo(({ year }: FooterProps) => {
                         <ul className="space-y-4">
                             {popularProcedures.map((key) => (
                                 <li key={key}>
-                                    <Link
-                                        href="/zabiegi"
+                                    <TransitionLink
+                                        to="/zabiegi"
                                         className="text-slate-600 dark:text-slate-400 hover:text-primary transition-colors font-medium"
                                     >
                                         {t(`home.recommended.procedures.${key}.title`)}
-                                    </Link>
+                                    </TransitionLink>
                                 </li>
                             ))}
                         </ul>

@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import Hero from '@/components/Hero';
 import DeferredHomeSections from '@/components/DeferredHomeSections';
+import { ScrollNarrativeSection } from '@/components/motion/ScrollNarrativeSection';
 import {
     buildMedicalClinicSchema,
     buildWebSiteSchema,
@@ -54,27 +55,39 @@ export default function HomePage() {
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
                 />
             ))}
-            <Hero />
-
-            <section
-                data-bp="gallery-about"
-                className="bg-transparent relative z-10 contain-content"
-                style={{
-                    paddingTop: 'var(--section-gap-hero-gallery, 1rem)',
-                    paddingBottom: 'var(--section-gap-gallery-procedures, 0)',
-                }}
+            <ScrollNarrativeSection
+                narrativeId="hero-intro"
+                depthPlane="foreground"
+                revealOffset={18}
             >
-                <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
-                    <div className="grid grid-cols-1 lg:grid-cols-[35%_65%] gap-6">
-                        <div className="h-full">
-                            <FeaturedGallery />
-                        </div>
-                        <div className="h-full">
-                            <AboutSection />
+                <Hero />
+            </ScrollNarrativeSection>
+
+            <ScrollNarrativeSection
+                narrativeId="gallery-about"
+                depthPlane="midground"
+                revealOffset={30}
+            >
+                <section
+                    data-bp="gallery-about"
+                    className="bg-transparent relative z-10 contain-content"
+                    style={{
+                        paddingTop: 'var(--section-gap-hero-gallery, 1rem)',
+                        paddingBottom: 'var(--section-gap-gallery-procedures, 0)',
+                    }}
+                >
+                    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                        <div className="grid grid-cols-1 lg:grid-cols-[35%_65%] gap-6">
+                            <div className="h-full">
+                                <FeaturedGallery />
+                            </div>
+                            <div className="h-full">
+                                <AboutSection />
+                            </div>
                         </div>
                     </div>
-                </div>
-            </section>
+                </section>
+            </ScrollNarrativeSection>
 
             <DeferredHomeSections />
         </div>

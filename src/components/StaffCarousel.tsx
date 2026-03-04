@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { motion, useInView, useReducedMotion } from 'framer-motion';
 import Image from 'next/image';
+import { SharedElement } from './motion/SharedElement';
 
 interface StaffMember {
+    id?: number;
     name: string;
     role: string;
     image: string;
@@ -26,6 +28,8 @@ const PortraitCard = ({
     index: number;
     onSelectStaff: (member: StaffMember) => void;
 }) => {
+    const getStaffLayoutKey = (staff: StaffMember) =>
+        staff.slug || (staff.id ? String(staff.id) : staff.name.toLowerCase().replace(/\s+/g, '-'));
     const cardRef = useRef<HTMLDivElement>(null);
     const isInView = useInView(cardRef, {
         once: true,
@@ -136,17 +140,22 @@ const PortraitCard = ({
 
                     {/* Portrait image */}
                     <div className="relative w-full h-full">
-                        <Image
-                            src={member.image}
-                            alt={member.name}
-                            className="w-full h-full object-cover transition-transform duration-700"
-                            fill
-                            style={{
-                                transform: isHovered ? 'scale(1.05)' : 'scale(1)',
-                                objectPosition: '50% 15%',
-                            }}
-                            unoptimized
-                        />
+                        <SharedElement
+                            layoutId={`staff-image-${getStaffLayoutKey(member)}`}
+                            className="w-full h-full"
+                        >
+                            <Image
+                                src={member.image}
+                                alt={member.name}
+                                className="w-full h-full object-cover transition-transform duration-700"
+                                fill
+                                style={{
+                                    transform: isHovered ? 'scale(1.05)' : 'scale(1)',
+                                    objectPosition: '50% 15%',
+                                }}
+                                unoptimized
+                            />
+                        </SharedElement>
 
                         {/* Gradient overlay for text readability */}
                         <div

@@ -5,90 +5,106 @@ This directory contains React Three Fiber components for creating immersive 3D e
 ## Components
 
 ### Scene3D
+
 The main 3D canvas wrapper that provides lighting, camera, and controls.
 
 ```jsx
 import { Scene3D } from './components/3d';
 
 <Scene3D cameraPosition={[0, 0, 5]} enableControls={true}>
-  {/* Your 3D content here */}
-</Scene3D>
+    {/* Your 3D content here */}
+</Scene3D>;
 ```
 
 **Props:**
+
 - `cameraPosition` - Array of [x, y, z] coordinates for camera position (default: [0, 0, 5])
 - `enableControls` - Enable orbit controls for user interaction (default: true)
 - `children` - 3D objects to render in the scene
 
+**Adaptive Features:**
+
+- GPU tier detection on initialization using `WebGLRenderer.capabilities` + `navigator.hardwareConcurrency`
+- Automatic high/mid/low quality profiles for DPR, antialiasing, shadows, and shadow map resolution
+- `AdaptiveDpr` + `PerformanceMonitor` driven degradation under sustained sub-45 FPS load
+- Automatic WebGL fallback to CSS Houdini-based animated background when GPU acceleration is unavailable
+
 ### MedicalModel
-Animated 3D shapes with distortion effects, perfect for medical/aesthetic themes.
+
+Animated 3D shapes with distance-based LOD switching, perfect for medical/aesthetic themes.
 
 ```jsx
 import { MedicalModel } from './components/3d';
 
-<MedicalModel 
-  type="sphere" 
-  color="#4f46e5" 
-  autoRotate={true} 
-/>
+<MedicalModel type="sphere" color="#4f46e5" autoRotate={true} />;
 ```
 
 **Props:**
+
 - `type` - Shape type: 'sphere', 'box', or 'torus' (default: 'sphere')
 - `color` - Hex color code (default: '#4f46e5')
 - `autoRotate` - Enable automatic rotation (default: true)
 
 **Features:**
+
 - Hover effects with scale animation
-- Mesh distortion material for organic look
+- Three.js `LOD` object with near/high-poly, mid, and far/low-poly meshes
 - Floating animation
 
 ### ParticleField
-Animated particle system for background effects.
+
+Instanced shader-based ambient motion field for background effects.
 
 ```jsx
 import { ParticleField } from './components/3d';
 
-<ParticleField count={1000} color="#4f46e5" />
+<ParticleField count={1000} color="#4f46e5" />;
 ```
 
 **Props:**
+
 - `count` - Number of particles (default: 1000)
 - `color` - Particle color (default: '#4f46e5')
 
 **Features:**
-- Automatic rotation
-- Vertex colors
-- Optimized with buffer geometry
+
+- Custom GLSL vertex sine-wave displacement
+- Noise-style color shifts in fragment shader
+- Instanced rendering + uniform caching for performance
 
 ### AnimatedLogo3D
+
 3D text logo with glass-like transmission material.
 
 ```jsx
 import { AnimatedLogo3D } from './components/3d';
 
-<AnimatedLogo3D text="AMC" color="#4f46e5" />
+<AnimatedLogo3D text="AMC" color="#4f46e5" />;
 ```
 
 **Props:**
+
 - `text` - Text to display (default: 'AMC')
 - `color` - Text color (default: '#4f46e5')
 
 **Features:**
+
 - Glass transmission effect
 - Chromatic aberration
 - Smooth animation
 
 ### Hero3D
+
 Complete hero section with 3D background.
 
 ```jsx
 import { Hero3D } from './components/3d';
 
-<Hero3D />
+<Hero3D />;
 ```
 
 **Features:**
+
 - Particle field background
 - Animated medical model
 - Overlay text content
@@ -97,68 +113,74 @@ import { Hero3D } from './components/3d';
 ## Usage Examples
 
 ### Basic Scene
+
 ```jsx
 import { Scene3D, MedicalModel } from './components/3d';
 
 function MyComponent() {
-  return (
-    <div className="h-screen">
-      <Scene3D>
-        <MedicalModel type="sphere" color="#6366f1" />
-      </Scene3D>
-    </div>
-  );
+    return (
+        <div className="h-screen">
+            <Scene3D>
+                <MedicalModel type="sphere" color="#6366f1" />
+            </Scene3D>
+        </div>
+    );
 }
 ```
 
 ### Complex Scene
+
 ```jsx
 import { Scene3D, MedicalModel, ParticleField } from './components/3d';
 
 function ComplexScene() {
-  return (
-    <div className="h-screen">
-      <Scene3D cameraPosition={[0, 0, 10]}>
-        <ParticleField count={2000} color="#4f46e5" />
-        <MedicalModel type="torus" color="#6366f1" />
-        <MedicalModel type="sphere" color="#8b5cf6" />
-      </Scene3D>
-    </div>
-  );
+    return (
+        <div className="h-screen">
+            <Scene3D cameraPosition={[0, 0, 10]}>
+                <ParticleField count={2000} color="#4f46e5" />
+                <MedicalModel type="torus" color="#6366f1" />
+                <MedicalModel type="sphere" color="#8b5cf6" />
+            </Scene3D>
+        </div>
+    );
 }
 ```
 
 ### Hero Section
+
 ```jsx
 import { Hero3D } from './components/3d';
 
 function HomePage() {
-  return (
-    <div>
-      <Hero3D />
-      {/* Rest of your page content */}
-    </div>
-  );
+    return (
+        <div>
+            <Hero3D />
+            {/* Rest of your page content */}
+        </div>
+    );
 }
 ```
 
 ## Performance Tips
 
 1. **Lazy Loading**: Use React.lazy() to load 3D components only when needed
+
 ```jsx
 const Hero3D = lazy(() => import('./components/3d/Hero3D'));
 ```
 
 2. **Particle Count**: Reduce particle count on mobile devices
+
 ```jsx
 const isMobile = window.innerWidth < 768;
-<ParticleField count={isMobile ? 500 : 1000} />
+<ParticleField count={isMobile ? 500 : 1000} />;
 ```
 
 3. **Suspense Boundaries**: Always wrap 3D components in Suspense
+
 ```jsx
 <Suspense fallback={<Loader />}>
-  <Hero3D />
+    <Hero3D />
 </Suspense>
 ```
 
@@ -169,7 +191,7 @@ const isMobile = window.innerWidth < 768;
 - Safari 14+
 - Edge 90+
 
-WebGL 2.0 support required.
+WebGL is preferred; non-WebGL and disabled-acceleration environments automatically use CSS fallback animation.
 
 ## Dependencies
 
@@ -187,8 +209,8 @@ These components are client-side only. For server-side rendering (SSR):
 
 ```jsx
 const Hero3D = dynamic(() => import('./components/3d/Hero3D'), {
-  ssr: false,
-  loading: () => <div>Loading 3D content...</div>
+    ssr: false,
+    loading: () => <div>Loading 3D content...</div>,
 });
 ```
 
@@ -203,6 +225,7 @@ All components accept standard Three.js props and can be extended with additiona
 **Import errors**: Ensure all dependencies are installed
 
 For more information, visit:
+
 - [React Three Fiber Docs](https://docs.pmnd.rs/react-three-fiber)
 - [Three.js Docs](https://threejs.org/docs/)
 - [Drei Components](https://github.com/pmndrs/drei)

@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useEffect, useRef, memo, useCallback } from 'react';
-import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useOptimizedScroll } from '../hooks/useOptimizedScroll';
 import { useNavigationScroll } from '../hooks/useNavigationScroll';
+import { TransitionLink } from './TransitionLink';
+import { SharedElement } from './motion/SharedElement';
 import _logo from '../../icons/logo.png';
 const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
 
@@ -131,17 +132,19 @@ const LandingHeader = memo(() => {
                 <div className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
                     <div className="flex items-center justify-between">
                         <div className="flex-shrink-0 relative z-50">
-                            <Link href="/" className="flex items-center group">
-                                <motion.img
-                                    src={logo}
-                                    alt="Art Medical Center"
-                                    className={`w-auto transition-all duration-700 ${scrolled ? 'h-9 sm:h-10' : 'h-11 sm:h-14'}`}
-                                    width={180}
-                                    height={45}
-                                    whileHover={{ scale: 1.03 }}
-                                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                                />
-                            </Link>
+                            <TransitionLink to="/" className="flex items-center group">
+                                <SharedElement layoutId="brand-mark">
+                                    <motion.img
+                                        src={logo}
+                                        alt="Art Medical Center"
+                                        className={`w-auto transition-all duration-700 ${scrolled ? 'h-9 sm:h-10' : 'h-11 sm:h-14'}`}
+                                        width={180}
+                                        height={45}
+                                        whileHover={{ scale: 1.03 }}
+                                        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                                    />
+                                </SharedElement>
+                            </TransitionLink>
                         </div>
 
                         <div
@@ -162,11 +165,10 @@ const LandingHeader = memo(() => {
                                             animate={isActive ? 'active' : 'rest'}
                                             className="relative"
                                         >
-                                            <Link
-                                                href={item.href}
+                                            <TransitionLink
+                                                to={item.href}
                                                 onMouseEnter={() => prefetchRoute(item.href)}
                                                 className="relative block px-3 xl:px-4 py-2.5"
-                                                suppressHydrationWarning
                                             >
                                                 <span
                                                     className={`relative text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
@@ -186,7 +188,7 @@ const LandingHeader = memo(() => {
                                                         ease: [0.22, 1, 0.36, 1],
                                                     }}
                                                 />
-                                            </Link>
+                                            </TransitionLink>
                                         </motion.div>
                                     );
                                 })}
@@ -252,7 +254,7 @@ const LandingHeader = memo(() => {
                             <div className="hidden md:block w-px h-4 bg-foreground/8" />
 
                             <div className="hidden md:block">
-                                <Link href="/konsultacje">
+                                <TransitionLink to="/konsultacje">
                                     <motion.span
                                         className="relative inline-flex items-center px-6 lg:px-7 py-2.5 text-[0.65rem] lg:text-[0.68rem] font-light tracking-[0.28em] uppercase text-foreground/70 hover:text-foreground border border-foreground/10 hover:border-beige-richest/35 transition-all duration-600 group overflow-hidden cursor-pointer"
                                         whileHover={{ scale: 1.02 }}
@@ -268,7 +270,7 @@ const LandingHeader = memo(() => {
                                             {t('buttons.bookAppointment')}
                                         </span>
                                     </motion.span>
-                                </Link>
+                                </TransitionLink>
                             </div>
 
                             <motion.button
@@ -331,8 +333,8 @@ const LandingHeader = memo(() => {
                                                     ease: [0.22, 1, 0.36, 1],
                                                 }}
                                             >
-                                                <Link
-                                                    href={item.href}
+                                                <TransitionLink
+                                                    to={item.href}
                                                     className={`block px-6 py-3 text-[0.72rem] tracking-[0.22em] uppercase transition-all duration-400 ${
                                                         isActive
                                                             ? 'text-foreground font-normal'
@@ -353,7 +355,7 @@ const LandingHeader = memo(() => {
                                                         )}
                                                         {t(item.labelKey)}
                                                     </span>
-                                                </Link>
+                                                </TransitionLink>
                                             </motion.div>
                                         );
                                     })}
@@ -364,12 +366,12 @@ const LandingHeader = memo(() => {
                                         className="mt-4 pt-4 mx-6"
                                     >
                                         <div className="h-px bg-gradient-to-r from-transparent via-foreground/5 to-transparent mb-5" />
-                                        <Link
-                                            href="/konsultacje"
+                                        <TransitionLink
+                                            to="/konsultacje"
                                             className="block w-full py-3.5 text-center text-[0.68rem] tracking-[0.28em] uppercase font-light text-foreground/70 hover:text-foreground border border-foreground/10 hover:border-beige-richest/30 transition-all duration-500"
                                         >
                                             {t('buttons.bookAppointment')}
-                                        </Link>
+                                        </TransitionLink>
                                     </motion.div>
                                 </nav>
                             </div>

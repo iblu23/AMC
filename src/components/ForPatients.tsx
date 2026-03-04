@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useState } from 'react';
-import { motion, AnimatePresence, type Variants } from 'framer-motion';
+import { motion, AnimatePresence, LayoutGroup, type Variants } from 'framer-motion';
 import Image from 'next/image';
 import {
     ClipboardList,
@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SectionIntroBackground from './SectionIntroBackground';
+import { SharedElement } from './motion/SharedElement';
 
 interface PatientContentItem {
     id: number;
@@ -78,6 +79,7 @@ interface SelectedContent {
     summary?: string;
     content?: string;
     icon_key: string;
+    sharedLayoutKey: string;
 }
 
 const cardVariants: Variants = {
@@ -159,7 +161,15 @@ const ForPatients = memo(() => {
                     y: -8,
                     transition: { duration: 0.35, ease: 'easeOut' },
                 }}
-                onClick={() => setSelectedContent({ title, summary, content, icon_key: iconKey })}
+                onClick={() =>
+                    setSelectedContent({
+                        title,
+                        summary,
+                        content,
+                        icon_key: iconKey,
+                        sharedLayoutKey: `for-patients-${String(key)}`,
+                    })
+                }
                 className="group relative cursor-pointer"
                 style={{ willChange: 'transform' }}
             >
@@ -228,21 +238,25 @@ const ForPatients = memo(() => {
                                     background: `radial-gradient(circle, ${gradient.from} 0%, transparent 70%)`,
                                 }}
                             />
-                            <div
-                                className="relative rounded-2xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/40 dark:ring-[#b59468]/30 group-hover:ring-[#ccb08a]/65 transition-all duration-500"
-                                style={{ width: '4.5rem', height: '4.5rem' }}
-                            >
-                                <IconComp
-                                    className={`${colorClass} transition-transform duration-500 group-hover:scale-105`}
-                                    size={34}
-                                />
-                            </div>
+                            <SharedElement layoutId={`for-patients-icon-${String(key)}`}>
+                                <div
+                                    className="relative rounded-2xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/40 dark:ring-[#b59468]/30 group-hover:ring-[#ccb08a]/65 transition-all duration-500"
+                                    style={{ width: '4.5rem', height: '4.5rem' }}
+                                >
+                                    <IconComp
+                                        className={`${colorClass} transition-transform duration-500 group-hover:scale-105`}
+                                        size={34}
+                                    />
+                                </div>
+                            </SharedElement>
                         </div>
 
                         {/* Title */}
-                        <h3 className="font-script text-lg sm:text-xl font-semibold text-foreground mb-4 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors duration-300">
-                            {title}
-                        </h3>
+                        <SharedElement layoutId={`for-patients-title-${String(key)}`}>
+                            <h3 className="font-script text-lg sm:text-xl font-semibold text-foreground mb-4 uppercase tracking-widest leading-tight group-hover:text-primary transition-colors duration-300">
+                                {title}
+                            </h3>
+                        </SharedElement>
 
                         {/* Decorative divider */}
                         <div className="flex items-center gap-2 mb-5">
@@ -371,20 +385,28 @@ const ForPatients = memo(() => {
                                                             opacity: 0.6,
                                                         }}
                                                     />
-                                                    <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/40 dark:ring-[#b59468]/30">
-                                                        <IconComp
-                                                            className={colorClass}
-                                                            size={28}
-                                                        />
-                                                    </div>
+                                                    <SharedElement
+                                                        layoutId={`for-patients-icon-${selectedContent.sharedLayoutKey}`}
+                                                    >
+                                                        <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-[#fff7ea]/80 to-[#f9ebd7]/80 dark:from-[#2a1f1d]/80 dark:to-[#251b19]/80 backdrop-blur-sm flex items-center justify-center ring-1 ring-[#d6c0a0]/40 dark:ring-[#b59468]/30">
+                                                            <IconComp
+                                                                className={colorClass}
+                                                                size={28}
+                                                            />
+                                                        </div>
+                                                    </SharedElement>
                                                 </div>
                                                 <div>
-                                                    <h2
-                                                        id="patient-modal-title"
-                                                        className="font-script text-xl sm:text-2xl font-semibold text-foreground uppercase tracking-wide"
+                                                    <SharedElement
+                                                        layoutId={`for-patients-title-${selectedContent.sharedLayoutKey}`}
                                                     >
-                                                        {selectedContent.title}
-                                                    </h2>
+                                                        <h2
+                                                            id="patient-modal-title"
+                                                            className="font-script text-xl sm:text-2xl font-semibold text-foreground uppercase tracking-wide"
+                                                        >
+                                                            {selectedContent.title}
+                                                        </h2>
+                                                    </SharedElement>
                                                     {/* Decorative line */}
                                                     <div className="mt-2 h-px w-16 bg-gradient-to-r from-primary/40 to-transparent" />
                                                 </div>
@@ -629,14 +651,16 @@ const ForPatients = memo(() => {
                     </div>
                 </section>
 
-                {/* Patient Information Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
-                    {renderCards()}
-                </div>
-            </div>
+                <LayoutGroup id="for-patients-shared-elements">
+                    {/* Patient Information Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 lg:gap-10">
+                        {renderCards()}
+                    </div>
 
-            {/* Detail Modal */}
-            {selectedContent && renderDetailModal()}
+                    {/* Detail Modal */}
+                    {selectedContent && renderDetailModal()}
+                </LayoutGroup>
+            </div>
         </section>
     );
 });

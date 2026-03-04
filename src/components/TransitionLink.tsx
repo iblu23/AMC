@@ -1,18 +1,16 @@
-import React, { forwardRef } from 'react';
+import React, { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import Link from 'next/link';
 import { useTransitionLink } from '../hooks/useViewTransitions';
 import { TransitionType } from '../utils/transitions/pageTransitions';
 
-interface TransitionLinkProps {
+type NextLinkBaseProps = ComponentPropsWithoutRef<typeof Link>;
+
+interface TransitionLinkProps extends Omit<NextLinkBaseProps, 'href' | 'onClick'> {
     to: string;
     transitionType?: TransitionType;
     showLoader?: boolean;
     loaderText?: string;
     disabled?: boolean;
-    children: React.ReactNode;
-    className?: string;
-    replace?: boolean;
-    state?: Record<string, unknown>;
     onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
@@ -31,7 +29,6 @@ export const TransitionLink = forwardRef<HTMLAnchorElement, TransitionLinkProps>
             className = '',
             children,
             replace,
-            state: _state,
             onClick,
             ...props
         },

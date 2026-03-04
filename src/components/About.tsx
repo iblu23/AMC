@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { Target, Users, Award } from 'lucide-react';
-import Link from 'next/link';
+import { TransitionLink } from './TransitionLink';
 
 const About = () => {
     const stats = [
@@ -126,12 +126,12 @@ const About = () => {
                             ))}
                         </div>
 
-                        <Link
-                            href="/nasze-centrum"
+                        <TransitionLink
+                            to="/nasze-centrum"
                             className="inline-flex items-center justify-center gap-3 px-6 sm:px-8 py-4 sm:py-4 bg-slate-900 dark:bg-primary text-white rounded-2xl font-medium text-sm sm:text-base hover:scale-105 active:scale-95 transition-all shadow-xl w-full sm:w-auto"
                         >
                             Poznaj naszą historię <span>→</span>
-                        </Link>
+                        </TransitionLink>
                     </div>
 
                     <div className="relative">

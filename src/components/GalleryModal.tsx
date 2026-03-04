@@ -5,15 +5,23 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 import { useGalleryNavigation } from '../hooks/useGalleryNavigation';
+import { SharedElement } from './motion/SharedElement';
 
 interface GalleryModalProps {
     images: string[];
     initialIndex: number;
     isOpen: boolean;
+    sharedLayoutPrefix?: string;
     onClose: () => void;
 }
 
-export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryModalProps) => {
+export const GalleryModal = ({
+    images,
+    initialIndex,
+    isOpen,
+    sharedLayoutPrefix,
+    onClose,
+}: GalleryModalProps) => {
     const { t } = useTranslation();
     const [mounted, setMounted] = useState(false);
     const modalRef = useRef<HTMLDivElement>(null);
@@ -208,19 +216,40 @@ export const GalleryModal = ({ images, initialIndex, isOpen, onClose }: GalleryM
                             />
 
                             {/* The image */}
-                            <Image
-                                src={images[currentIndex]}
-                                alt={t('gallery.imageAlt', { index: currentIndex + 1 })}
-                                className="max-w-full max-h-[85vh] object-contain rounded-xl"
-                                style={{
-                                    boxShadow:
-                                        '0 30px 80px -20px rgba(0,0,0,0.6), 0 0 60px -10px rgba(178,155,137,0.2)',
-                                }}
-                                width={1200}
-                                height={900}
-                                priority
-                                unoptimized
-                            />
+                            {sharedLayoutPrefix ? (
+                                <SharedElement
+                                    layoutId={`${sharedLayoutPrefix}-${currentIndex}`}
+                                    className="max-w-full max-h-[85vh]"
+                                >
+                                    <Image
+                                        src={images[currentIndex]}
+                                        alt={t('gallery.imageAlt', { index: currentIndex + 1 })}
+                                        className="max-w-full max-h-[85vh] object-contain rounded-xl"
+                                        style={{
+                                            boxShadow:
+                                                '0 30px 80px -20px rgba(0,0,0,0.6), 0 0 60px -10px rgba(178,155,137,0.2)',
+                                        }}
+                                        width={1200}
+                                        height={900}
+                                        priority
+                                        unoptimized
+                                    />
+                                </SharedElement>
+                            ) : (
+                                <Image
+                                    src={images[currentIndex]}
+                                    alt={t('gallery.imageAlt', { index: currentIndex + 1 })}
+                                    className="max-w-full max-h-[85vh] object-contain rounded-xl"
+                                    style={{
+                                        boxShadow:
+                                            '0 30px 80px -20px rgba(0,0,0,0.6), 0 0 60px -10px rgba(178,155,137,0.2)',
+                                    }}
+                                    width={1200}
+                                    height={900}
+                                    priority
+                                    unoptimized
+                                />
+                            )}
 
                             {/* Warm cinematic vignette overlay */}
                             <div
