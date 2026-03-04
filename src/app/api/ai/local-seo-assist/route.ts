@@ -3,6 +3,7 @@ import { requireSettingsAdmin } from '../auth';
 import { callHuggingFaceWithRetries, getHuggingFaceApiKey, HuggingFaceError } from '../huggingface';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
+import { SEO_CONFIG, buildImageUrl } from '@/lib/seoConfig';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -36,6 +37,8 @@ type LocalSeoGenerateResult = {
     titleVariant: string;
     descriptionVariant: string;
     contentVariant: string;
+    schemaMarkup: unknown;
+    hreflangOverrides: unknown;
 };
 
 type LocalSeoInsightsResult = {
@@ -43,13 +46,93 @@ type LocalSeoInsightsResult = {
     highlights: string[];
 };
 
-function sanitizeGenerateResult(payload: Record<string, unknown>): LocalSeoGenerateResult {
+function asRecord(value: unknown): Record<string, unknown> | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return null;
+    }
+    return value as Record<string, unknown>;
+}
+
+function asString(value: unknown): string | undefined {
+    if (typeof value !== 'string') return undefined;
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+}
+
+function parseSchemaLike(value: unknown): Record<string, unknown> | null {
+    const objectValue = asRecord(value);
+    if (objectValue) return objectValue;
+
+    if (typeof value === 'string') {
+        const trimmed = value.trim();
+        if (!trimmed) return null;
+        try {
+            const parsed = JSON.parse(trimmed);
+            return asRecord(parsed);
+        } catch {
+            return null;
+        }
+    }
+
+    return null;
+}
+
+function withOgFallbacks(
+    generatedSchema: unknown,
+    requestBody: LocalSeoAssistRequest
+): Record<string, unknown> {
+    const existingSchema = parseSchemaLike(requestBody.data?.schemaMarkup);
+    const schema = parseSchemaLike(generatedSchema) ?? existingSchema ?? {};
+
+    const openGraph = asRecord(schema.openGraph) ?? {};
+    const imageFromSchema =
+        asString(schema.ogImageUrl) ??
+        asString(schema.og_image_url) ??
+        asString(schema.imageUrl) ??
+        asString(schema.image) ??
+        asString(openGraph.imageUrl) ??
+        asString(openGraph.image);
+
+    const altFromSchema =
+        asString(schema.ogImageAlt) ??
+        asString(schema.og_image_alt) ??
+        asString(schema.imageAlt) ??
+        asString(openGraph.imageAlt);
+
+    const fallbackImageUrl = buildImageUrl(SEO_CONFIG.defaultImage);
+    const fallbackAltBase = requestBody.context?.entityName || 'Art Medical Center';
+    const fallbackAltLocation = requestBody.context?.locationName
+        ? ` — ${requestBody.context.locationName}`
+        : '';
+    const fallbackImageAlt = `${fallbackAltBase}${fallbackAltLocation}`;
+
+    const ogImageUrl = imageFromSchema || fallbackImageUrl;
+    const ogImageAlt = altFromSchema || fallbackImageAlt;
+
+    return {
+        ...schema,
+        ogImageUrl,
+        ogImageAlt,
+        openGraph: {
+            ...openGraph,
+            imageUrl: asString(openGraph.imageUrl) || ogImageUrl,
+            imageAlt: asString(openGraph.imageAlt) || ogImageAlt,
+        },
+    };
+}
+
+function sanitizeGenerateResult(
+    payload: Record<string, unknown>,
+    requestBody: LocalSeoAssistRequest
+): LocalSeoGenerateResult {
     return {
         titleVariant: typeof payload.titleVariant === 'string' ? payload.titleVariant.trim() : '',
         descriptionVariant:
             typeof payload.descriptionVariant === 'string' ? payload.descriptionVariant.trim() : '',
         contentVariant:
             typeof payload.contentVariant === 'string' ? payload.contentVariant.trim() : '',
+        schemaMarkup: withOgFallbacks(payload.schemaMarkup, requestBody),
+        hreflangOverrides: payload.hreflangOverrides ?? null,
     };
 }
 
@@ -110,15 +193,20 @@ Return ONLY valid JSON in this exact shape:
 {
   "titleVariant": string,
   "descriptionVariant": string,
-  "contentVariant": string
+    "contentVariant": string,
+    "schemaMarkup": object,
+    "hreflangOverrides": object
 }
 
 Rules:
 1. Keep titleVariant concise (max ~65 characters if possible).
 2. Keep descriptionVariant concise (max ~160 characters if possible).
 3. Keep contentVariant practical, medically responsible, and conversion-focused.
-4. Preserve factual constraints from source data and avoid medical guarantees.
-5. Do not include markdown wrappers or explanations outside JSON.
+4. Generate schemaMarkup as valid JSON-LD object for this local SEO page (MedicalClinic + relevant context if possible).
+5. Include ogImageUrl and ogImageAlt in schemaMarkup. If you can infer image values from context, provide best available values.
+6. Generate hreflangOverrides as an object with locale keys like "pl", "en", "de" and URL paths as values.
+7. Preserve factual constraints from source data and avoid medical guarantees.
+8. Do not include markdown wrappers or explanations outside JSON.
 
 Input JSON:
 ${contextBlock}`;
@@ -199,7 +287,7 @@ export async function POST(request: NextRequest) {
         })) as Record<string, unknown>;
 
         if (mode === 'generate') {
-            const generated = sanitizeGenerateResult(raw);
+            const generated = sanitizeGenerateResult(raw, body);
             return NextResponse.json({
                 success: true,
                 data: {

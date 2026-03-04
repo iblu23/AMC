@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import {
     type LocationData,
     buildLocationArticleSchema,
@@ -72,13 +73,15 @@ export async function generateMetadata({
         data.article.excerpt ||
         `Artykuł medyczny dla pacjentów z ${data.location.name}.`;
 
+    const ogOverride = extractLocalSeoOgOverride(data.contentLocation?.schema_markup);
+
     return generatePageMetadata({
         title,
         description,
         canonical: `/blog/${data.article.slug}/${data.location.slug}`,
         keywords: [data.location.name, data.location.country, 'medical blog', 'Art Medical Center'],
-        image: data.article.image_url || undefined,
-        imageAlt: data.article.image_alt || data.article.title,
+        image: ogOverride.imageUrl || data.article.image_url || undefined,
+        imageAlt: ogOverride.imageAlt || data.article.image_alt || data.article.title,
         type: 'article',
         locale,
         medical: {

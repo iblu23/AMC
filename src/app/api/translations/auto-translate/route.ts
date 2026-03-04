@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '../auth';
 import { LANG_NAMES, SUPPORTED_LANGS, TRANSLATABLE_FIELDS } from '../constants';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
@@ -109,6 +110,10 @@ export async function POST(request: NextRequest) {
             }
         }
 
+        if (body.entityType === 'content_locations') {
+            await revalidateTranslatedContentLocation(body.entityId);
+        }
+
         return NextResponse.json({ success: true, data: results });
     } catch (error) {
         log.error('Error auto-translating', {
@@ -119,6 +124,78 @@ export async function POST(request: NextRequest) {
             { success: false, error: 'Failed to auto-translate' },
             { status: 500 }
         );
+    }
+}
+
+async function revalidateTranslatedContentLocation(contentLocationId: number): Promise<void> {
+    const { rows } = await query<{
+        entity_type: string;
+        location_slug: string | null;
+        procedure_slug: string | null;
+        staff_slug: string | null;
+        news_slug: string | null;
+        patient_content_slug: string | null;
+    }>(
+        `SELECT
+            cl.entity_type,
+            l.slug AS location_slug,
+            p.slug AS procedure_slug,
+            s.slug AS staff_slug,
+            n.slug AS news_slug,
+            pc.slug AS patient_content_slug
+         FROM content_locations cl
+         JOIN locations l ON l.id = cl.location_id
+         LEFT JOIN procedures p ON cl.entity_type = 'procedure' AND p.id = cl.entity_id
+         LEFT JOIN staff s ON cl.entity_type = 'staff' AND s.id = cl.entity_id
+         LEFT JOIN news n ON cl.entity_type = 'news' AND n.id = cl.entity_id
+         LEFT JOIN patient_content pc ON cl.entity_type = 'patient_content' AND pc.id = cl.entity_id
+         WHERE cl.id = $1
+         LIMIT 1`,
+        [contentLocationId]
+    );
+
+    const row = rows[0];
+    if (!row) return;
+
+    const locales: Array<'pl' | 'en' | 'de'> = ['pl', 'en', 'de'];
+    const localePrefix = (locale: 'pl' | 'en' | 'de') => `/${locale}`;
+
+    const paths = new Set<string>();
+
+    if (row.entity_type === 'procedure' && row.procedure_slug && row.location_slug) {
+        for (const locale of locales) {
+            paths.add(`${localePrefix(locale)}/zabiegi/${row.procedure_slug}/${row.location_slug}`);
+        }
+        paths.add('/api/sitemap/procedures');
+    }
+
+    if (row.entity_type === 'staff' && row.staff_slug && row.location_slug) {
+        for (const locale of locales) {
+            paths.add(`${localePrefix(locale)}/staff/${row.staff_slug}/${row.location_slug}`);
+        }
+        paths.add('/api/sitemap/staff');
+    }
+
+    if (row.entity_type === 'news' && row.news_slug && row.location_slug) {
+        for (const locale of locales) {
+            paths.add(`${localePrefix(locale)}/blog/${row.news_slug}/${row.location_slug}`);
+        }
+        paths.add('/api/sitemap/news');
+    }
+
+    if (row.entity_type === 'patient_content' && row.patient_content_slug) {
+        for (const locale of locales) {
+            paths.add(`${localePrefix(locale)}/patients/${row.patient_content_slug}`);
+            paths.add(`${localePrefix(locale)}/dla-pacjentow/${row.patient_content_slug}`);
+        }
+        paths.add('/api/sitemap/patients');
+    }
+
+    paths.add('/api/sitemap/index');
+    paths.add('/sitemap.xml');
+
+    for (const path of paths) {
+        revalidatePath(path);
     }
 }
 

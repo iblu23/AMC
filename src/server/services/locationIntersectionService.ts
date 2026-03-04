@@ -31,6 +31,7 @@ export interface IntersectionContentRow {
     title_variant: string | null;
     description_variant: string | null;
     content_variant: string | null;
+    schema_markup: unknown;
     ai_generated_content: string | null;
     ai_content_status: string;
     canonical_url: string | null;
@@ -116,16 +117,39 @@ export async function getLocationBySlug(slug: string): Promise<LocationRow | nul
 export async function getIntersectionContent(
     entityType: 'procedure' | 'staff' | 'news',
     entityId: number,
-    locationId: number
+    locationId: number,
+    locale?: string
 ): Promise<IntersectionContentRow | null> {
+    const lang = normalizeLang(locale);
+
     const { rows } = await query<IntersectionContentRow>(
-        `SELECT id, title_variant, description_variant, content_variant,
+        `SELECT
+                cl.id,
+                COALESCE(tt.value, cl.title_variant) AS title_variant,
+                COALESCE(td.value, cl.description_variant) AS description_variant,
+                COALESCE(tc.value, cl.content_variant) AS content_variant,
+                cl.schema_markup,
                 ai_generated_content, ai_content_status, canonical_url, is_canonical,
                 local_testimonial_ids
-         FROM content_locations
-         WHERE entity_type = $1 AND entity_id = $2 AND location_id = $3
+         FROM content_locations cl
+         LEFT JOIN content_translations tt
+           ON tt.entity_type = 'content_locations'
+          AND tt.entity_id = cl.id
+          AND tt.field_name = 'title_variant'
+          AND tt.lang = $4
+         LEFT JOIN content_translations td
+           ON td.entity_type = 'content_locations'
+          AND td.entity_id = cl.id
+          AND td.field_name = 'description_variant'
+          AND td.lang = $4
+         LEFT JOIN content_translations tc
+           ON tc.entity_type = 'content_locations'
+          AND tc.entity_id = cl.id
+          AND tc.field_name = 'content_variant'
+          AND tc.lang = $4
+         WHERE cl.entity_type = $1 AND cl.entity_id = $2 AND cl.location_id = $3
          LIMIT 1`,
-        [entityType, entityId, locationId]
+        [entityType, entityId, locationId, lang]
     );
 
     return rows[0] ?? null;
@@ -263,7 +287,7 @@ export async function getStaffLocationIntersection(
     }
 
     const [contentLocation, faqs, availability] = await Promise.all([
-        getIntersectionContent('staff', staff.id, location.id),
+        getIntersectionContent('staff', staff.id, location.id, locale),
         getLocationFaqs(location.id, 'staff', staff.id, locale),
         query<StaffAvailabilityRow>(
             `SELECT day_of_week, start_time, end_time
@@ -345,7 +369,7 @@ export async function getBlogLocationIntersection(
         return null;
     }
 
-    const contentLocation = await getIntersectionContent('news', article.id, location.id);
+    const contentLocation = await getIntersectionContent('news', article.id, location.id, locale);
 
     if (!contentLocation) {
         return null;

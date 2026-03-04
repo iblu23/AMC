@@ -15,6 +15,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { query } from '@/db/drizzle';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import {
     type LocationData,
     buildLocationAwareProcedureSchema,
@@ -67,6 +68,7 @@ interface ContentLocationRow {
     title_variant: string | null;
     description_variant: string | null;
     content_variant: string | null;
+    schema_markup: unknown;
     ai_generated_content: string | null;
     ai_content_status: string;
     canonical_url: string | null;
@@ -111,14 +113,40 @@ async function getLocationBySlug(slug: string): Promise<LocationRow | null> {
 async function getContentLocation(
     entityType: string,
     entityId: number,
-    locationId: number
+    locationId: number,
+    locale: string
 ): Promise<ContentLocationRow | null> {
+    const normalizedLocale = locale === 'en' || locale === 'de' ? locale : 'pl';
+
     const { rows } = await query<ContentLocationRow>(
-        `SELECT id, title_variant, description_variant, content_variant,
-                ai_generated_content, ai_content_status, canonical_url, is_canonical
-         FROM content_locations
-         WHERE entity_type = $1 AND entity_id = $2 AND location_id = $3`,
-        [entityType, entityId, locationId]
+        `SELECT
+                cl.id,
+                COALESCE(tt.value, cl.title_variant) AS title_variant,
+                COALESCE(td.value, cl.description_variant) AS description_variant,
+                COALESCE(tc.value, cl.content_variant) AS content_variant,
+                cl.schema_markup,
+                cl.ai_generated_content,
+                cl.ai_content_status,
+                cl.canonical_url,
+                cl.is_canonical
+         FROM content_locations cl
+         LEFT JOIN content_translations tt
+           ON tt.entity_type = 'content_locations'
+          AND tt.entity_id = cl.id
+          AND tt.field_name = 'title_variant'
+          AND tt.lang = $4
+         LEFT JOIN content_translations td
+           ON td.entity_type = 'content_locations'
+          AND td.entity_id = cl.id
+          AND td.field_name = 'description_variant'
+          AND td.lang = $4
+         LEFT JOIN content_translations tc
+           ON tc.entity_type = 'content_locations'
+          AND tc.entity_id = cl.id
+          AND tc.field_name = 'content_variant'
+          AND tc.lang = $4
+         WHERE cl.entity_type = $1 AND cl.entity_id = $2 AND cl.location_id = $3`,
+        [entityType, entityId, locationId, normalizedLocale]
     );
     return rows[0] ?? null;
 }
@@ -161,7 +189,12 @@ export async function generateMetadata({
         });
     }
 
-    const contentLocation = await getContentLocation('procedure', procedure.id, location.id);
+    const contentLocation = await getContentLocation(
+        'procedure',
+        procedure.id,
+        location.id,
+        locale
+    );
 
     // Use location-variant metadata or generate dynamically
     const title =
@@ -178,14 +211,16 @@ export async function generateMetadata({
         ? `${procedure.seo_keywords}, ${location.name}, ${location.country}`
         : [procedure.name.toLowerCase(), location.name.toLowerCase(), 'zabieg', 'szczecin'];
 
+    const ogOverride = extractLocalSeoOgOverride(contentLocation?.schema_markup);
+
     return generatePageMetadata({
         title,
         description,
         canonical: `/zabiegi/${procedure.slug}/${location.slug}`,
         keywords:
             typeof keywords === 'string' ? keywords.split(',').map((k) => k.trim()) : keywords,
-        image: procedure.image_url || undefined,
-        imageAlt: procedure.name,
+        image: ogOverride.imageUrl || procedure.image_url || undefined,
+        imageAlt: ogOverride.imageAlt || procedure.name,
         locale,
         medical: {
             contentType: 'MedicalProcedure',
@@ -213,7 +248,7 @@ export default async function ProcedureLocationPage({
     }
 
     const [contentLocation, faqs] = await Promise.all([
-        getContentLocation('procedure', procedure.id, location.id),
+        getContentLocation('procedure', procedure.id, location.id, locale),
         getLocationFAQs('procedure', procedure.id, location.id),
     ]);
 

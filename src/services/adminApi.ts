@@ -695,6 +695,8 @@ export interface LocalSeoAiGeneratedFields {
     titleVariant: string;
     descriptionVariant: string;
     contentVariant: string;
+    schemaMarkup?: unknown;
+    hreflangOverrides?: unknown;
 }
 
 export interface LocalSeoAiInsights {

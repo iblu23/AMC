@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { extractLocalSeoOgOverride } from '@/lib/localSeoOg';
 import {
     type LocationData,
     buildLocationBreadcrumbSchema,
@@ -90,13 +91,15 @@ export async function generateMetadata({
             .filter(Boolean),
     ].filter(Boolean);
 
+    const ogOverride = extractLocalSeoOgOverride(data.contentLocation?.schema_markup);
+
     return generatePageMetadata({
         title,
         description,
         canonical: `/staff/${data.staff.slug}/${data.location.slug}`,
         keywords,
-        image: data.staff.image_url || undefined,
-        imageAlt: data.staff.image_alt || data.staff.name,
+        image: ogOverride.imageUrl || data.staff.image_url || undefined,
+        imageAlt: ogOverride.imageAlt || data.staff.image_alt || data.staff.name,
         locale,
         medical: {
             contentType: 'PhysicianProfile',
