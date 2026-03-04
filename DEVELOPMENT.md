@@ -295,6 +295,33 @@ src/
 | `/admin/login`       | Login       | Admin authentication       |
 | `/admin/news/create` | News Editor | Create/edit news articles  |
 
+### SEO Sentinel (Admin Quality Gate)
+
+- **Profile config source**: `src/config/seoSentinelProfiles.ts`
+- **Validator consumer**: `src/lib/seoSentinel.ts`
+- **Editor → profile mapping**:
+    - Procedures editor → `procedures`
+    - Staff editor → `staff`
+    - News editor → `news`
+    - Local SEO manager → `local-seo`
+    - Patient Content manager → `patient-content`
+- **Tuning knobs**:
+    - `weights.*` changes each check contribution to final score
+    - `thresholds.green` / `thresholds.yellow` control traffic-light state
+    - `thresholds.publish` controls strict publish gate
+    - `thresholds.publishDraft` controls draft-mode tolerance
+
+**Recommended baseline thresholds (QA start point)**
+
+| Profile           | Green ≥ | Yellow ≥ | Publish ≥ | Publish Draft ≥ |
+| ----------------- | ------- | -------- | --------- | --------------- |
+| `procedures`      | 82      | 55       | 74        | 64              |
+| `staff`           | 82      | 55       | 74        | 64              |
+| `news`            | 80      | 52       | 75        | 62              |
+| `local-seo`       | 82      | 55       | 80        | 65              |
+| `patient-content` | 78      | 50       | 68        | 58              |
+| `default`         | 80      | 50       | 70        | 60              |
+
 ### API Endpoints (`src/app/api/`)
 
 94 endpoints across 20+ domains. See [API Reference](#api-development) for details.

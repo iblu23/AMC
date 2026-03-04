@@ -13,6 +13,7 @@ import {
     type SeoLevel,
     type StaffSeoInputData,
 } from '../../lib/staffSeo';
+import { buildSeoSentinelReport } from '../../lib/seoSentinel';
 import SeoSentinel from './SeoSentinel';
 import {
     Search,
@@ -207,6 +208,7 @@ export default function StaffSeoFields({
     const [slugStatus, setSlugStatus] = useState<'idle' | 'checking' | 'available' | 'taken'>(
         'idle'
     );
+    const [hreflangInjected, setHreflangInjected] = useState(false);
 
     const input: StaffSeoInputData = useMemo(
         () => ({
@@ -329,6 +331,42 @@ export default function StaffSeoFields({
         );
 
         update('schema_markup', JSON.stringify(schema, null, 2));
+    };
+
+    const handleInjectHreflangEverywhere = async () => {
+        const resolvedSlug = slug || generateSeoSlug(name);
+
+        if (!slug && onSlugChange) {
+            onSlugChange(resolvedSlug);
+            void checkSlugAvailability(resolvedSlug);
+        }
+
+        const resolvedCanonical = seoData.canonical_url || generateStaffCanonicalUrl(resolvedSlug);
+
+        if (!seoData.canonical_url) {
+            onSeoChange({ ...seoData, canonical_url: resolvedCanonical });
+        }
+
+        const report = buildSeoSentinelReport({
+            profile: 'staff',
+            metaTitle: seoData.seo_title,
+            metaDescription: seoData.seo_description,
+            h1: name,
+            slug: resolvedSlug,
+            canonicalUrl: resolvedCanonical,
+            schemaMarkup: seoData.schema_markup,
+            schemaExpectedTypes: ['Person'],
+            requireSchema: true,
+            locales: ['pl', 'en', 'de'],
+        });
+
+        try {
+            await navigator.clipboard.writeText(report.hreflangSnippet);
+            setHreflangInjected(true);
+            window.setTimeout(() => setHreflangInjected(false), 1800);
+        } catch {
+            setHreflangInjected(false);
+        }
     };
 
     const handleFormatSchemaMarkup = () => {
@@ -627,6 +665,16 @@ export default function StaffSeoFields({
                     >
                         <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
                         Inject Person Schema
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => void handleInjectHreflangEverywhere()}
+                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                    >
+                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                        {hreflangInjected
+                            ? 'Hreflang Injectjon everywhere ✓'
+                            : 'Hreflang Injectjon everywhere'}
                     </button>
                     <button
                         type="button"

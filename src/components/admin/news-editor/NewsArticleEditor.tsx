@@ -202,6 +202,7 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
     const [optimizing, setOptimizing] = useState(false);
     const [enhancing, setEnhancing] = useState(false);
     const [improvingReadability, setImprovingReadability] = useState(false);
+    const [hreflangInjected, setHreflangInjected] = useState(false);
     const [persistedSlug, setPersistedSlug] = useState<string | undefined>(
         isEditMode ? articleId : undefined
     );
@@ -406,6 +407,17 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
         () => buildSeoSentinelReport({ ...newsSentinelInput, isDraft: false }).canPublish,
         [newsSentinelInput]
     );
+
+    const handleInjectHreflangEverywhere = useCallback(async () => {
+        const report = buildSeoSentinelReport(newsSentinelInput);
+        try {
+            await navigator.clipboard.writeText(report.hreflangSnippet);
+            setHreflangInjected(true);
+            window.setTimeout(() => setHreflangInjected(false), 1800);
+        } catch {
+            setHreflangInjected(false);
+        }
+    }, [newsSentinelInput]);
 
     const requirements = useMemo(() => {
         const keyword = (focusKeyword || '').trim().toLowerCase();
@@ -744,6 +756,16 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                     )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => void handleInjectHreflangEverywhere()}
+                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                    >
+                        <Sparkles className="h-3.5 w-3.5 text-[#CEA277]" />
+                        {hreflangInjected
+                            ? 'Hreflang Injectjon everywhere ✓'
+                            : 'Hreflang Injectjon everywhere'}
+                    </button>
                     <button
                         type="button"
                         onClick={handleOptimizeSeo}

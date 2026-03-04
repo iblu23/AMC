@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
     analyzeSeo,
     generateSeoSlug,
@@ -12,6 +12,7 @@ import {
     type SeoLevel,
     type SeoInputData,
 } from '../../lib/procedureSeo';
+import { buildSeoSentinelReport } from '../../lib/seoSentinel';
 import { Search, Globe, Image, FileText, Hash, Link2, BarChart3, Sparkles } from 'lucide-react';
 import SeoSentinel from './SeoSentinel';
 
@@ -164,6 +165,8 @@ export default function ProcedureSeoFields({
     onSeoChange,
     onSlugChange,
 }: ProcedureSeoFieldsProps) {
+    const [hreflangInjected, setHreflangInjected] = useState(false);
+
     const input: SeoInputData = useMemo(
         () => ({
             name,
@@ -209,6 +212,38 @@ export default function ProcedureSeoFields({
         onSeoChange({ ...seoData, [field]: value });
     };
 
+    const handleInjectHreflangEverywhere = async () => {
+        const resolvedSlug = slug || generateSeoSlug(name);
+        const resolvedCanonical = seoData.canonical_url || generateCanonicalUrl(resolvedSlug);
+
+        if (!slug && onSlugChange) {
+            onSlugChange(resolvedSlug);
+        }
+
+        if (!seoData.canonical_url) {
+            onSeoChange({ ...seoData, canonical_url: resolvedCanonical });
+        }
+
+        const report = buildSeoSentinelReport({
+            profile: 'procedures',
+            metaTitle: seoData.seo_title,
+            metaDescription: seoData.seo_description,
+            h1: name,
+            slug: resolvedSlug,
+            canonicalUrl: resolvedCanonical,
+            schemaExpectedTypes: ['MedicalProcedure'],
+            locales: ['pl', 'en', 'de'],
+        });
+
+        try {
+            await navigator.clipboard.writeText(report.hreflangSnippet);
+            setHreflangInjected(true);
+            window.setTimeout(() => setHreflangInjected(false), 1800);
+        } catch {
+            setHreflangInjected(false);
+        }
+    };
+
     return (
         <div className="space-y-4 border-t border-gray-200 pt-4">
             {/* Header */}
@@ -217,14 +252,26 @@ export default function ProcedureSeoFields({
                     <Search size={16} className="text-[#1D5394]" />
                     SEO &amp; Meta
                 </h4>
-                <button
-                    type="button"
-                    onClick={handleAutoGenerate}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
-                >
-                    <Sparkles size={14} />
-                    Auto-generuj SEO
-                </button>
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => void handleInjectHreflangEverywhere()}
+                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                    >
+                        <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                        {hreflangInjected
+                            ? 'Hreflang Injectjon everywhere ✓'
+                            : 'Hreflang Injectjon everywhere'}
+                    </button>
+                    <button
+                        type="button"
+                        onClick={handleAutoGenerate}
+                        className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors"
+                    >
+                        <Sparkles size={14} />
+                        Auto-generuj SEO
+                    </button>
+                </div>
             </div>
 
             {/* Overall Score */}

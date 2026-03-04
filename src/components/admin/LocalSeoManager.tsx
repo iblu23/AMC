@@ -35,7 +35,7 @@ import {
     Languages,
 } from 'lucide-react';
 import SeoSentinel from './SeoSentinel';
-import type { SeoSentinelReport } from '../../lib/seoSentinel';
+import { buildSeoSentinelReport, type SeoSentinelReport } from '../../lib/seoSentinel';
 
 type ViewMode = 'grid' | 'trash';
 type DevicePreview = 'desktop' | 'tablet' | 'mobile';
@@ -162,6 +162,7 @@ export default function LocalSeoManager() {
     const [seoQaIncludeSsr, setSeoQaIncludeSsr] = useState(false);
     const [translatingItemId, setTranslatingItemId] = useState<number | null>(null);
     const [seoSentinelReport, setSeoSentinelReport] = useState<SeoSentinelReport | null>(null);
+    const [hreflangInjected, setHreflangInjected] = useState(false);
 
     // Load data
     const loadItems = useCallback(async () => {
@@ -316,6 +317,7 @@ export default function LocalSeoManager() {
     // Edit
     const openEdit = (item: ContentLocationItem) => {
         setEditingItem(item);
+        setHreflangInjected(false);
         setEditForm({
             titleVariant: item.titleVariant ?? '',
             descriptionVariant: item.descriptionVariant ?? '',
@@ -393,6 +395,31 @@ export default function LocalSeoManager() {
         } finally {
             setAiDraftGenerating(false);
         }
+    };
+
+    const handleInjectHreflangEverywhere = () => {
+        if (!editingItem) return;
+
+        const report = buildSeoSentinelReport({
+            profile: 'local-seo',
+            isDraft: !(editForm.isPublished ?? false),
+            metaTitle: String(editForm.titleVariant ?? ''),
+            metaDescription: String(editForm.descriptionVariant ?? ''),
+            h1: String(editForm.titleVariant ?? '').trim() || editingItem.entity?.name || '',
+            slug: editingItem.entity?.slug || '',
+            canonicalUrl: String(editForm.canonicalUrl ?? ''),
+            schemaMarkup: editForm.schemaMarkup,
+            schemaExpectedTypes: getSchemaTypesForEntity(editingItem.entityType),
+            requireSchema: true,
+            locales: ['pl', 'en', 'de'],
+        });
+
+        setEditForm((prev) => ({
+            ...prev,
+            hreflangOverrides: report.hreflangSnippet,
+        }));
+        setHreflangInjected(true);
+        window.setTimeout(() => setHreflangInjected(false), 1800);
     };
 
     const handleGenerateDashboardAiInsights = async () => {
@@ -1534,17 +1561,29 @@ export default function LocalSeoManager() {
                                     <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
                                         Schema Markup (JSON-LD)
                                     </label>
-                                    <button
-                                        type="button"
-                                        onClick={() => void handleGenerateWithAi()}
-                                        disabled={aiDraftGenerating}
-                                        className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
-                                    >
-                                        <Sparkles
-                                            className={`w-3.5 h-3.5 text-[#CEA277] ${aiDraftGenerating ? 'animate-pulse' : ''}`}
-                                        />
-                                        {aiDraftGenerating ? 'Generating…' : 'Generate with AI'}
-                                    </button>
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleInjectHreflangEverywhere}
+                                            className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                        >
+                                            <Sparkles className="w-3.5 h-3.5 text-[#CEA277]" />
+                                            {hreflangInjected
+                                                ? 'Hreflang Injectjon everywhere ✓'
+                                                : 'Hreflang Injectjon everywhere'}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => void handleGenerateWithAi()}
+                                            disabled={aiDraftGenerating}
+                                            className="px-3 py-1.5 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-xs text-[#2D202C] inline-flex items-center gap-1.5 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                                        >
+                                            <Sparkles
+                                                className={`w-3.5 h-3.5 text-[#CEA277] ${aiDraftGenerating ? 'animate-pulse' : ''}`}
+                                            />
+                                            {aiDraftGenerating ? 'Generating…' : 'Generate with AI'}
+                                        </button>
+                                    </div>
                                 </div>
                                 <textarea
                                     rows={5}

@@ -123,6 +123,33 @@ src/
 - **Indexation Monitoring**: Google Search Console integration
 - **Polish Transliteration**: Automatic slug generation (ą→a, ć→c, ę→e, etc.)
 
+### SEO Sentinel (Admin)
+
+- **Central tuning file**: `src/config/seoSentinelProfiles.ts`
+- **Validator runtime**: `src/lib/seoSentinel.ts` (consumes profile config)
+- **Profile mapping**:
+    - Procedures → `procedures`
+    - Staff → `staff`
+    - News → `news`
+    - Local SEO → `local-seo`
+    - Patient Content → `patient-content`
+- **What to tune**:
+    - `weights.*` controls checklist contribution to score
+    - `thresholds.green/yellow` controls traffic-light state
+    - `thresholds.publish` controls strict publish gating
+    - `thresholds.publishDraft` controls draft-mode tolerance
+
+**Recommended baseline thresholds (QA start point)**
+
+| Profile           | Green ≥ | Yellow ≥ | Publish ≥ | Publish Draft ≥ |
+| ----------------- | ------- | -------- | --------- | --------------- |
+| `procedures`      | 82      | 55       | 74        | 64              |
+| `staff`           | 82      | 55       | 74        | 64              |
+| `news`            | 80      | 52       | 75        | 62              |
+| `local-seo`       | 82      | 55       | 80        | 65              |
+| `patient-content` | 78      | 50       | 68        | 58              |
+| `default`         | 80      | 50       | 70        | 60              |
+
 ### Security & Compliance
 
 - JWT-based authentication
