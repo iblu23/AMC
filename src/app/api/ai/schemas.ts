@@ -125,4 +125,36 @@ export const FORM_SCHEMAS: Record<string, FormSchema> = {
             price: 0,
         },
     },
+    patient_content: {
+        fields: {
+            title: { type: 'string', description: 'Title of the patient content item (in Polish)' },
+            summary: {
+                type: 'string',
+                description: 'Short summary for card display (1-2 sentences, in Polish)',
+            },
+            content: {
+                type: 'string',
+                description:
+                    'Full detailed content in HTML or Markdown (in Polish). Include practical medical guidance.',
+            },
+            category: {
+                type: 'string',
+                description: 'Category: before-visit, post-op, stay, finance, or general',
+            },
+            icon_key: {
+                type: 'string',
+                description:
+                    'Lucide icon name, e.g. ClipboardList, Bed, Coffee, CreditCard, FileText, Heart',
+            },
+        },
+        example: {
+            title: 'Przygotowanie do zabiegu',
+            summary:
+                'Dowiedz się jak przygotować się do planowanego zabiegu chirurgicznego w naszej klinice.',
+            content:
+                '## Przed zabiegiem\n\nNależy odstawić leki przeciwkrzepliwe minimum 7 dni przed zabiegiem. Wykonaj zlecone badania krwi nie później niż 3 dni przed planowaną datą zabiegu.\n\n## Dzień zabiegu\n\nProszę przyjść na czczo. Zabierz ze sobą wygodne, luźne ubranie.',
+            category: 'before-visit',
+            icon_key: 'ClipboardList',
+        },
+    },
 };

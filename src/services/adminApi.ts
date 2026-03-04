@@ -454,6 +454,32 @@ export interface TestimonialTranslations {
     de?: { content: string; author: string; procedure_name: string };
 }
 
+export type PatientContentType = 'guide' | 'preparation' | 'faq' | 'resource';
+
+export interface PatientContent {
+    id: number;
+    content_type: PatientContentType;
+    title: string;
+    slug: string;
+    summary?: string;
+    content?: string;
+    icon_key?: string;
+    category?: string;
+    file_url?: string;
+    file_name?: string;
+    image_url?: string;
+    seo_metadata?: {
+        seoTitle?: string;
+        metaDescription?: string;
+        focusKeyword?: string;
+    };
+    order_index: number;
+    is_published: number;
+    published_at?: string;
+    created_at: string;
+    updated_at: string;
+}
+
 export interface ApiResponse<T> {
     success: boolean;
     data?: T;
@@ -1999,6 +2025,45 @@ class AdminApiService {
         return this.request<ProcedureCategory>(`/procedure-categories/${id}/background`, {
             method: 'DELETE',
         });
+    }
+
+    // Patient Content
+    async getPatientContent(opts?: {
+        type?: string;
+        category?: string;
+        published?: boolean;
+        page?: number;
+        limit?: number;
+    }) {
+        const params = new URLSearchParams();
+        if (opts?.type) params.set('type', opts.type);
+        if (opts?.category) params.set('category', opts.category);
+        if (opts?.published === false) params.set('published', 'false');
+        if (opts?.page) params.set('page', String(opts.page));
+        if (opts?.limit) params.set('limit', String(opts.limit));
+        return this.request<PatientContent[]>(`/patient-content?${params}`);
+    }
+
+    async getPatientContentItem(id: number) {
+        return this.request<PatientContent>(`/patient-content/${id}`);
+    }
+
+    async createPatientContent(data: Partial<PatientContent>) {
+        return this.request<PatientContent>('/patient-content', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updatePatientContent(id: number, data: Partial<PatientContent>) {
+        return this.request<PatientContent>(`/patient-content/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deletePatientContent(id: number) {
+        return this.request<void>(`/patient-content/${id}`, { method: 'DELETE' });
     }
 }
 

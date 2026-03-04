@@ -3,7 +3,7 @@ import { adminApi } from '../../services/adminApi';
 import { Wand2, Loader2, X, Sparkles } from 'lucide-react';
 
 interface AIFormFillButtonProps {
-    formType: 'staff' | 'procedure' | 'news' | 'service';
+    formType: 'staff' | 'procedure' | 'news' | 'service' | 'patient_content';
     onFill: (data: Record<string, string | number>) => void;
     onFillMultilingual?: (data: Record<string, Record<string, string | number>>) => void;
     disabled?: boolean;
@@ -67,6 +67,8 @@ export default function AIFormFillButton({
         news: 'Wklej treść artykułu lub opisz temat:\n\nArt Medical Center wprowadza innowacyjną technikę Deep Plane Face Lift, która zapewnia naturalnie wyglądające rezultaty odmłodzenia twarzy z krótszym czasem rekonwalescencji.',
         service:
             'Opisz usługę, np.:\n\nKonsultacja chirurgiczna — indywidualna konsultacja z chirurgiem plastycznym. Czas trwania 30 minut. Cena do ustalenia indywidualnie. Kategoria: Konsultacje.',
+        patient_content:
+            'Opisz treść dla pacjenta, np.:\n\nPrzygotowanie do zabiegu rinoplastyki — pacjent powinien odstawić leki przeciwkrzepliwe 7 dni przed zabiegiem, wykonać badania krwi, przyjść na czczo w dniu zabiegu. Kategoria: przygotowanie do wizyty.',
     };
 
     return (

@@ -669,6 +669,37 @@ export const siteSettings = pgTable(
     })
 );
 
+// Patient Content Table — dynamic content for the "Dla Pacjentów" page
+export const patientContent = pgTable(
+    'patient_content',
+    {
+        id: serial('id').primaryKey(),
+        contentType: text('content_type').notNull(), // 'guide' | 'preparation' | 'faq' | 'resource'
+        title: text('title').notNull(),
+        slug: text('slug').notNull(),
+        summary: text('summary'),
+        content: text('content'),
+        iconKey: text('icon_key'), // lucide icon name
+        category: text('category'), // e.g. 'before-visit', 'post-op', 'stay', 'finance'
+        fileUrl: text('file_url'), // downloadable resource URL
+        fileName: text('file_name'),
+        imageUrl: text('image_url'),
+        seoMetadata: json('seo_metadata'),
+        orderIndex: integer('order_index').default(0).notNull(),
+        isPublished: integer('is_published').default(0).notNull(),
+        publishedAt: timestamp('published_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        slugIdx: uniqueIndex('patient_content_slug_idx').on(table.slug),
+        typeIdx: index('patient_content_type_idx').on(table.contentType),
+        categoryIdx: index('patient_content_category_idx').on(table.category),
+        publishedIdx: index('patient_content_published_idx').on(table.isPublished),
+        orderIdx: index('patient_content_order_idx').on(table.orderIndex),
+    })
+);
+
 // Relations
 export const staffRelations = relations(staff, ({ many }) => ({
     news: many(news),

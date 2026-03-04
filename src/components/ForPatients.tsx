@@ -1,14 +1,84 @@
 'use client';
 
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { ClipboardList, Bed, Coffee } from 'lucide-react';
+import {
+    ClipboardList,
+    Bed,
+    Coffee,
+    CreditCard,
+    Heart,
+    FileText,
+    HelpCircle,
+    BookOpen,
+    Download,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SectionIntroBackground from './SectionIntroBackground';
 
+interface PatientContentItem {
+    id: number;
+    content_type: string;
+    title: string;
+    slug: string;
+    summary?: string;
+    content?: string;
+    icon_key?: string;
+    category?: string;
+    order_index: number;
+}
+
+const ICON_MAP: Record<string, typeof ClipboardList> = {
+    ClipboardList,
+    Bed,
+    Coffee,
+    CreditCard,
+    Heart,
+    FileText,
+    HelpCircle,
+    BookOpen,
+    Download,
+};
+
+const ICON_COLORS: Record<string, string> = {
+    ClipboardList: 'text-blue-500',
+    Bed: 'text-emerald-500',
+    Coffee: 'text-amber-500',
+    CreditCard: 'text-violet-500',
+    Heart: 'text-rose-500',
+    FileText: 'text-slate-500',
+    HelpCircle: 'text-cyan-500',
+    BookOpen: 'text-indigo-500',
+    Download: 'text-teal-500',
+};
+
+const FALLBACK_ITEMS = [
+    { icon_key: 'ClipboardList', translationKey: 'prep' },
+    { icon_key: 'Bed', translationKey: 'recovery' },
+    { icon_key: 'Coffee', translationKey: 'stay' },
+];
+
 const ForPatients = memo(() => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const [dynamicItems, setDynamicItems] = useState<PatientContentItem[] | null>(null);
+
+    useEffect(() => {
+        const lang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+        const params = new URLSearchParams({ published: 'true', limit: '50' });
+        if (lang !== 'pl') params.set('lang', lang);
+
+        fetch(`/api/patient-content?${params}`)
+            .then((res) => res.json())
+            .then((json) => {
+                if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+                    setDynamicItems(json.data);
+                }
+            })
+            .catch(() => {
+                // Fallback to i18n translations
+            });
+    }, [i18n.resolvedLanguage, i18n.language]);
 
     // Split title segments like in OurCenterContent
     const introTitleSegments = `${t('patients.title')} ${t('patients.titleHighlight')}`
@@ -16,20 +86,66 @@ const ForPatients = memo(() => {
         .map((segment) => segment.trim())
         .filter(Boolean);
 
-    const info = [
-        {
-            icon: <ClipboardList className="text-blue-500" size={32} />,
-            key: 'prep',
-        },
-        {
-            icon: <Bed className="text-emerald-500" size={32} />,
-            key: 'recovery',
-        },
-        {
-            icon: <Coffee className="text-amber-500" size={32} />,
-            key: 'stay',
-        },
-    ];
+    const renderCards = () => {
+        if (dynamicItems) {
+            return dynamicItems.map((item, index) => {
+                const iconKey = item.icon_key || 'FileText';
+                const IconComp = ICON_MAP[iconKey] || FileText;
+                const colorClass = ICON_COLORS[iconKey] || 'text-slate-500';
+
+                return (
+                    <motion.div
+                        key={item.id}
+                        whileHover={{ scale: 1.05, zIndex: 10 }}
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: index * 0.1 }}
+                        className="group relative bg-white dark:bg-[#201526] p-8 rounded-3xl text-center cursor-pointer border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
+                    >
+                        <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
+                            <IconComp className={colorClass} size={32} />
+                        </div>
+                        <h3 className="font-script text-xl font-medium text-primary mb-4 uppercase tracking-wide">
+                            {item.title}
+                        </h3>
+                        <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+                            {item.summary}
+                        </p>
+                        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                    </motion.div>
+                );
+            });
+        }
+
+        return FALLBACK_ITEMS.map((item, index) => {
+            const IconComp = ICON_MAP[item.icon_key] || FileText;
+            const colorClass = ICON_COLORS[item.icon_key] || 'text-slate-500';
+
+            return (
+                <motion.div
+                    key={item.translationKey}
+                    whileHover={{ scale: 1.05, zIndex: 10 }}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    className="group relative bg-white dark:bg-[#201526] p-8 rounded-3xl text-center cursor-pointer border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
+                >
+                    <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
+                        <IconComp className={colorClass} size={32} />
+                    </div>
+                    <h3 className="font-script text-xl font-medium text-primary mb-4 uppercase tracking-wide">
+                        {t(`patients.items.${item.translationKey}.title`)}
+                    </h3>
+                    <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
+                        {t(`patients.items.${item.translationKey}.desc`)}
+                    </p>
+                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                </motion.div>
+            );
+        });
+    };
 
     return (
         <section id="dla-pacjentow" className="py-6 bg-transparent relative">
@@ -201,27 +317,7 @@ const ForPatients = memo(() => {
                 </section>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    {info.map((item, index) => (
-                        <motion.div
-                            key={index}
-                            whileHover={{
-                                scale: 1.05,
-                                zIndex: 10,
-                            }}
-                            className="group relative bg-white dark:bg-[#201526] p-8 rounded-3xl text-center cursor-pointer border border-primary/10 ring-2 ring-primary/5 group-hover:ring-primary/30 transition-all duration-300"
-                        >
-                            <div className="w-16 h-16 bg-slate-100 dark:bg-white/5 text-primary rounded-2xl flex items-center justify-center mx-auto mb-6 ring-1 ring-primary/10 group-hover:ring-primary/40 transition-all duration-300">
-                                {item.icon}
-                            </div>
-                            <h3 className="font-script text-xl font-medium text-primary mb-4 uppercase tracking-wide">
-                                {t(`patients.items.${item.key}.title`)}
-                            </h3>
-                            <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">
-                                {t(`patients.items.${item.key}.desc`)}
-                            </p>
-                            <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                        </motion.div>
-                    ))}
+                    {renderCards()}
                 </div>
             </div>
         </section>

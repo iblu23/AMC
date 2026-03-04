@@ -23,6 +23,7 @@ import {
     Bot,
     Star,
     BarChart3,
+    FileText,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -53,6 +54,7 @@ const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 const AccountSettings = lazy(() => import('./AccountSettings'));
 const ChatbotManager = lazy(() => import('./ChatbotManager'));
 const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
+const PatientContentManager = lazy(() => import('./PatientContentManager'));
 
 type TabType =
     | 'dashboard'
@@ -65,6 +67,7 @@ type TabType =
     | 'prices'
     | 'procedures'
     | 'patients'
+    | 'patient-content'
     | 'fonts'
     | 'gallery-sections'
     | 'chatbot'
@@ -189,6 +192,7 @@ export default function AdminDashboard() {
                     'prices',
                     'procedures',
                     'patients',
+                    'patient-content',
                     'fonts',
                     'gallery-sections',
                     'chatbot',
@@ -344,6 +348,11 @@ export default function AdminDashboard() {
         { id: 'fonts' as TabType, label: t('admin.nav.fonts'), icon: Type },
         { id: 'chatbot' as TabType, label: t('admin.nav.chatbot'), icon: Bot },
         { id: 'testimonials' as TabType, label: t('admin.nav.testimonials'), icon: Star },
+        {
+            id: 'patient-content' as TabType,
+            label: t('admin.nav.patientContent', { defaultValue: 'Treści pacjentów' }),
+            icon: FileText,
+        },
         { id: 'settings' as TabType, label: t('admin.nav.account'), icon: Lock },
     ];
 
@@ -549,6 +558,7 @@ export default function AdminDashboard() {
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
                         {activeTab === 'chatbot' && <ChatbotManager />}
                         {activeTab === 'testimonials' && <TestimonialsManager />}
+                        {activeTab === 'patient-content' && <PatientContentManager />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>
                 </main>
