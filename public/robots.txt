@@ -3,6 +3,11 @@
 
 User-agent: *
 Allow: /
+Allow: /api/sitemap/index
+Allow: /api/sitemap/staff
+Allow: /api/sitemap/procedures
+Allow: /api/sitemap/news
+Allow: /api/sitemap/patients
 Disallow: /admin
 Disallow: /admin/*
 Disallow: /api/*
@@ -11,16 +16,31 @@ Disallow: /api-demo
 
 # Sitemap
 Sitemap: https://artmedicalcenter-vision.vercel.app/sitemap.xml
+Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/index
+Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/staff
+Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/procedures
+Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/news
+Sitemap: https://artmedicalcenter-vision.vercel.app/api/sitemap/patients
 
 # Google
 User-agent: Googlebot
 Allow: /
+Allow: /api/sitemap/index
+Allow: /api/sitemap/staff
+Allow: /api/sitemap/procedures
+Allow: /api/sitemap/news
+Allow: /api/sitemap/patients
 Disallow: /admin
 Disallow: /api/*
 
 # Bing
 User-agent: Bingbot
 Allow: /
+Allow: /api/sitemap/index
+Allow: /api/sitemap/staff
+Allow: /api/sitemap/procedures
+Allow: /api/sitemap/news
+Allow: /api/sitemap/patients
 Disallow: /admin
 Disallow: /api/*
 
