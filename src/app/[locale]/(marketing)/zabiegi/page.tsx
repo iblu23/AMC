@@ -1,7 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { Metadata } from 'next';
 import DetailedProcedures from '@/components/DetailedProcedures';
-import Pricing from '@/components/Pricing';
 import PageIntroBackground from '@/components/PageIntroBackground';
 import { PROCEDURES } from '@/lib/seoConfig';
 import { buildMedicalProcedureSchema, buildFAQSchema } from '@/lib/medicalSchema';
@@ -51,7 +50,6 @@ export default function ProceduresPage() {
             ))}
             <PageIntroBackground />
             <DetailedProcedures />
-            <Pricing />
         </div>
     );
 }

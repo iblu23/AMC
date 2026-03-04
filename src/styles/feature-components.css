@@ -804,6 +804,22 @@
     line-height: 1.7;
 }
 
+.news-content-wrapper .news-content-rich img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.news-content-wrapper .news-content-rich iframe {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+}
+
+.news-content-wrapper .news-poll-host {
+    min-height: 220px;
+}
+
 /* Responsive adjustments for content blocks */
 @media (max-width: 640px) {
     .news-content-wrapper .info-box {

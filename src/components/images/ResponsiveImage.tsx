@@ -179,9 +179,11 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
     const containerStyle: React.CSSProperties = {
         position: 'relative',
         overflow: 'hidden',
-        ...(aspectRatio && { aspectRatio }),
-        ...(width && { width }),
-        ...(height && { height }),
+        ...(aspectRatio
+            ? { aspectRatio }
+            : width && height
+              ? { aspectRatio: `${width} / ${height}` }
+              : {}),
     };
 
     const imageStyle: React.CSSProperties = {
@@ -216,7 +218,14 @@ export const ResponsiveImage: React.FC<ResponsiveImageProps> = ({
         >
             {/* Placeholder */}
             {placeholder !== 'empty' && !isLoaded && (
-                <img src={getPlaceholder()} alt="" style={placeholderStyle} aria-hidden="true" />
+                <img
+                    src={getPlaceholder()}
+                    alt=""
+                    style={placeholderStyle}
+                    aria-hidden="true"
+                    width={width}
+                    height={height}
+                />
             )}
 
             {/* Main image with modern format support */}

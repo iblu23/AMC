@@ -1358,12 +1358,12 @@ export default function NewsCreatePage() {
                             : '';
                     case 'image':
                         if (!block.content.url) return '';
-                        return `<figure><img src="${escapeHtml(block.content.url)}" alt="${escapeHtml(block.content.alt || '')}"/>${block.content.caption ? `<figcaption>${escapeHtml(block.content.caption)}</figcaption>` : ''}</figure>`;
+                        return `<figure class="article-figure"><img src="${escapeHtml(block.content.url)}" alt="${escapeHtml(block.content.alt || '')}" width="1600" height="900" loading="lazy" decoding="async"/>${block.content.caption ? `<figcaption>${escapeHtml(block.content.caption)}</figcaption>` : ''}</figure>`;
                     case 'video': {
                         if (!block.content.url) return '';
                         const embedUrl = getVideoEmbedUrl(block.content.url);
                         if (embedUrl) {
-                            return `<div class="news-embed" data-type="video" data-url="${escapeHtml(block.content.url)}"><div class="news-embed-responsive"><iframe src="${escapeHtml(embedUrl)}" frameborder="0" allowfullscreen loading="lazy" title="Video"></iframe></div></div>`;
+                            return `<div class="news-embed" data-type="video" data-url="${escapeHtml(block.content.url)}"><div class="news-embed-responsive"><iframe src="${escapeHtml(embedUrl)}" frameborder="0" allowfullscreen loading="lazy" width="560" height="315" title="Video"></iframe></div></div>`;
                         }
                         return `<p><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.url)}</a></p>`;
                     }
@@ -1375,7 +1375,7 @@ export default function NewsCreatePage() {
                         if (!block.content.url) return '';
                         const embedSrc = getEmbedUrl(block.content.url);
                         if (embedSrc) {
-                            return `<div class="news-embed" data-type="embed" data-url="${escapeHtml(block.content.url)}"><div class="news-embed-responsive"><iframe src="${escapeHtml(embedSrc)}" frameborder="0" allowfullscreen loading="lazy" title="Embedded content"></iframe></div></div>`;
+                            return `<div class="news-embed" data-type="embed" data-url="${escapeHtml(block.content.url)}"><div class="news-embed-responsive"><iframe src="${escapeHtml(embedSrc)}" frameborder="0" allowfullscreen loading="lazy" width="560" height="315" title="Embedded content"></iframe></div></div>`;
                         }
                         return `<div class="news-embed" data-type="embed" data-url="${escapeHtml(block.content.url)}"><a href="${escapeHtml(block.content.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(block.content.url)}</a></div>`;
                     }
@@ -1396,7 +1396,7 @@ export default function NewsCreatePage() {
                         const imgs = block.content.images
                             .map(
                                 (img) =>
-                                    `<figure class="news-gallery-item"><img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.alt || '')}" loading="lazy"/></figure>`
+                                    `<figure class="news-gallery-item"><img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.alt || '')}" loading="lazy" decoding="async" width="1200" height="1200"/></figure>`
                             )
                             .join('');
                         return `<div class="news-gallery" data-type="gallery">${imgs}</div>`;

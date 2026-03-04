@@ -28,10 +28,16 @@ function serializeBlock(block: EditorBlock): string {
         case 'image': {
             const altAttr = block.alt ? ` alt="${escapeHtml(block.alt)}"` : ' alt=""';
             const srcAttr = block.src ? ` src="${escapeHtml(block.src)}"` : '';
+            const width =
+                Number.isFinite(block.width) && Number(block.width) > 0
+                    ? Number(block.width)
+                    : 1600;
+            const height = Math.round((width * 9) / 16);
+            const sizingAttrs = ` width="${width}" height="${height}" loading="lazy" decoding="async"`;
             if (block.caption) {
-                return `<figure class="article-figure">\n  <img${srcAttr}${altAttr} />\n  <figcaption>${block.caption}</figcaption>\n</figure>`;
+                return `<figure class="article-figure">\n  <img${srcAttr}${altAttr}${sizingAttrs} />\n  <figcaption>${block.caption}</figcaption>\n</figure>`;
             }
-            return `<img${srcAttr}${altAttr} />`;
+            return `<img${srcAttr}${altAttr}${sizingAttrs} />`;
         }
         case 'quote': {
             if (block.isExpert) {

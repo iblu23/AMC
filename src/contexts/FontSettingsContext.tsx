@@ -84,8 +84,35 @@ function usesBundledDefaultFonts(config: FontConfig) {
 
 const MANAGED_GOOGLE_FONT_LINK_SELECTOR = 'link[data-font-settings-google="true"]';
 
+function ensureFontPreconnects() {
+    if (typeof window === 'undefined') return;
+
+    const preconnects: Array<{ href: string; crossOrigin?: string }> = [
+        { href: 'https://fonts.googleapis.com' },
+        { href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
+    ];
+
+    for (const entry of preconnects) {
+        const existing = document.head.querySelector<HTMLLinkElement>(
+            `link[rel="preconnect"][href="${entry.href}"]`
+        );
+
+        if (existing) continue;
+
+        const link = document.createElement('link');
+        link.rel = 'preconnect';
+        link.href = entry.href;
+        if (entry.crossOrigin) {
+            link.crossOrigin = entry.crossOrigin;
+        }
+        document.head.appendChild(link);
+    }
+}
+
 function loadGoogleFonts(config: FontConfig) {
     if (typeof window === 'undefined') return;
+
+    ensureFontPreconnects();
 
     let link = document.head.querySelector<HTMLLinkElement>(MANAGED_GOOGLE_FONT_LINK_SELECTOR);
 
@@ -119,7 +146,12 @@ function loadGoogleFonts(config: FontConfig) {
 
     const currentHref = link.getAttribute('href') || '';
     if (currentHref !== config.googleFontsUrl) {
-        link.media = 'all';
+        link.media = 'print';
+        link.onload = () => {
+            if (link) {
+                link.media = 'all';
+            }
+        };
         link.href = config.googleFontsUrl;
     } else if (link.media === 'print') {
         link.media = 'all';

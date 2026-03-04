@@ -33,6 +33,8 @@ export function ProgressiveImage({
     aspectRatio,
     objectFit = 'cover',
     style,
+    width,
+    height,
     ...props
 }: ProgressiveImageProps) {
     const [isLoaded, setIsLoaded] = useState(false);
@@ -83,7 +85,11 @@ export function ProgressiveImage({
         position: 'relative',
         overflow: 'hidden',
         backgroundColor: placeholderColor,
-        ...(aspectRatio && { aspectRatio }),
+        ...(aspectRatio
+            ? { aspectRatio }
+            : typeof width === 'number' && typeof height === 'number' && width > 0 && height > 0
+              ? { aspectRatio: `${width} / ${height}` }
+              : {}),
         ...style,
     };
 
@@ -119,6 +125,8 @@ export function ProgressiveImage({
                     aria-hidden="true"
                     style={placeholderStyle}
                     loading="eager"
+                    width={width}
+                    height={height}
                 />
             )}
 
@@ -132,6 +140,8 @@ export function ProgressiveImage({
                     loading={priority ? 'eager' : 'lazy'}
                     decoding="async"
                     fetchPriority={priority ? 'high' : 'auto'}
+                    width={width}
+                    height={height}
                     {...props}
                 />
             )}

@@ -245,6 +245,28 @@ export default function NewsContentRenderer({ html, className }: NewsContentRend
         if (!containerRef.current) return;
         const el = containerRef.current;
 
+        const imageElements = el.querySelectorAll<HTMLImageElement>('img');
+        imageElements.forEach((img) => {
+            if (!img.getAttribute('loading')) {
+                img.setAttribute('loading', 'lazy');
+            }
+            if (!img.getAttribute('decoding')) {
+                img.setAttribute('decoding', 'async');
+            }
+
+            const hasWidth = img.hasAttribute('width');
+            const hasHeight = img.hasAttribute('height');
+            if (!hasWidth || !hasHeight) {
+                if (img.closest('.news-gallery-item')) {
+                    img.setAttribute('width', '1200');
+                    img.setAttribute('height', '1200');
+                } else if (img.closest('figure.article-figure')) {
+                    img.setAttribute('width', '1600');
+                    img.setAttribute('height', '900');
+                }
+            }
+        });
+
         const pollElements = el.querySelectorAll<HTMLElement>('[data-type="poll"]');
         const detectedPolls: Array<{ id: string; question: string; options: string[] }> = [];
 
@@ -259,23 +281,54 @@ export default function NewsContentRenderer({ html, className }: NewsContentRend
             if (question && options.length > 0) {
                 const id = `poll-${i}`;
                 pollEl.id = id;
+                const measuredHeight = Math.ceil(pollEl.getBoundingClientRect().height);
+                pollEl.style.minHeight = `${Math.max(measuredHeight, 220)}px`;
+                pollEl.classList.add('news-poll-host');
                 pollEl.innerHTML = '';
                 detectedPolls.push({ id, question, options });
             }
         });
 
-        const embedElements = el.querySelectorAll<HTMLElement>('.news-embed-responsive iframe');
-        embedElements.forEach((iframe) => {
-            const src = iframe.getAttribute('src');
-            if (src) {
+        const embedElements = el.querySelectorAll<HTMLIFrameElement>('iframe');
+        embedElements.forEach((iframe, index) => {
+            if (!iframe.getAttribute('loading')) {
                 iframe.setAttribute('loading', 'lazy');
-                iframe.style.border = 'none';
+            }
+            if (!iframe.getAttribute('width')) {
+                iframe.setAttribute('width', '560');
+            }
+            if (!iframe.getAttribute('height')) {
+                iframe.setAttribute('height', '315');
+            }
+            if (!iframe.getAttribute('title')) {
+                iframe.setAttribute('title', `Embedded content ${index + 1}`);
+            }
+            iframe.style.border = 'none';
+
+            if (!iframe.closest('.news-embed-responsive')) {
+                const currentParent = iframe.parentElement;
+                if (!currentParent) {
+                    return;
+                }
+
+                const responsiveWrapper = document.createElement('div');
+                responsiveWrapper.className = 'news-embed-responsive';
+                currentParent.insertBefore(responsiveWrapper, iframe);
+                responsiveWrapper.appendChild(iframe);
+
+                if (!responsiveWrapper.closest('.news-embed')) {
+                    const outerWrapper = document.createElement('div');
+                    outerWrapper.className = 'news-embed';
+                    const hostParent = responsiveWrapper.parentElement;
+                    if (hostParent) {
+                        hostParent.insertBefore(outerWrapper, responsiveWrapper);
+                        outerWrapper.appendChild(responsiveWrapper);
+                    }
+                }
             }
         });
 
-        if (detectedPolls.length > 0) {
-            setPolls(detectedPolls);
-        }
+        setPolls(detectedPolls);
     }, [html]);
 
     return (

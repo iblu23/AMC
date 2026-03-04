@@ -16,7 +16,17 @@ interface OptimizedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 
  */
 export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
     (
-        { src, alt, priority = false, className = '', sizes = '100vw', aspectRatio, ...props },
+        {
+            src,
+            alt,
+            priority = false,
+            className = '',
+            sizes = '100vw',
+            aspectRatio,
+            width,
+            height,
+            ...props
+        },
         ref
     ) => {
         const [loaded, setLoaded] = useState(false);
@@ -66,10 +76,21 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
             setImageSrc(src);
         };
 
+        const parsedWidth = Number(width);
+        const parsedHeight = Number(height);
+        const resolvedAspectRatio =
+            aspectRatio ||
+            (Number.isFinite(parsedWidth) &&
+            Number.isFinite(parsedHeight) &&
+            parsedWidth > 0 &&
+            parsedHeight > 0
+                ? `${parsedWidth} / ${parsedHeight}`
+                : undefined);
+
         return (
             <div
                 className={`relative overflow-hidden ${aspectRatio ? '' : ''}`}
-                style={aspectRatio ? { aspectRatio } : {}}
+                style={resolvedAspectRatio ? { aspectRatio: resolvedAspectRatio } : {}}
             >
                 <picture>
                     {/* AVIF format - best compression (only for local images) */}
@@ -89,6 +110,8 @@ export const OptimizedImage = forwardRef<HTMLImageElement, OptimizedImageProps>(
                         decoding="async"
                         fetchPriority={priority ? 'high' : 'auto'}
                         sizes={sizes}
+                        width={width}
+                        height={height}
                         onLoad={handleLoad}
                         onError={handleError}
                         {...props}

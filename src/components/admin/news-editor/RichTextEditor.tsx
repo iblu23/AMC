@@ -69,13 +69,15 @@ const CONTENT_BLOCKS: ContentBlock[] = [
         icon: <Lightbulb size={16} />,
         label: 'Info Box',
         description: 'Highlight key information (Good to Know)',
-        template: '\n<div class="info-box">\n  <div class="info-box-icon">💡</div>\n  <div class="info-box-content">\n    <strong>Good to Know:</strong>\n    <p>Your important insight here...</p>\n  </div>\n</div>\n',
+        template:
+            '\n<div class="info-box">\n  <div class="info-box-icon">💡</div>\n  <div class="info-box-content">\n    <strong>Good to Know:</strong>\n    <p>Your important insight here...</p>\n  </div>\n</div>\n',
     },
     {
         icon: <MessageSquareQuote size={16} />,
         label: 'Expert Quote',
         description: 'Add a credibility-building expert quote',
-        template: '\n<blockquote class="expert-quote">\n  <p>"Your expert quote here — emphasizing natural results and personalization."</p>\n  <cite>— Dr. Name, Aesthetic Surgery Specialist</cite>\n</blockquote>\n',
+        template:
+            '\n<blockquote class="expert-quote">\n  <p>"Your expert quote here — emphasizing natural results and personalization."</p>\n  <cite>— Dr. Name, Aesthetic Surgery Specialist</cite>\n</blockquote>\n',
     },
     {
         icon: <HelpCircle size={16} />,
@@ -87,19 +89,22 @@ const CONTENT_BLOCKS: ContentBlock[] = [
         icon: <Table2 size={16} />,
         label: 'Comparison Table',
         description: 'Compare procedures, features, or options',
-        template: '\n<div class="comparison-table-wrapper">\n<table class="comparison-table">\n  <thead>\n    <tr>\n      <th>Procedure</th>\n      <th>Recovery Time</th>\n      <th>Result</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Mini facelift</td>\n      <td>7–10 days</td>\n      <td>Natural look</td>\n    </tr>\n    <tr>\n      <td>Fat transfer</td>\n      <td>5–7 days</td>\n      <td>Subtle contouring</td>\n    </tr>\n    <tr>\n      <td>Thread lift</td>\n      <td>3–5 days</td>\n      <td>Gentle lift</td>\n    </tr>\n  </tbody>\n</table>\n</div>\n',
+        template:
+            '\n<div class="comparison-table-wrapper">\n<table class="comparison-table">\n  <thead>\n    <tr>\n      <th>Procedure</th>\n      <th>Recovery Time</th>\n      <th>Result</th>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Mini facelift</td>\n      <td>7–10 days</td>\n      <td>Natural look</td>\n    </tr>\n    <tr>\n      <td>Fat transfer</td>\n      <td>5–7 days</td>\n      <td>Subtle contouring</td>\n    </tr>\n    <tr>\n      <td>Thread lift</td>\n      <td>3–5 days</td>\n      <td>Gentle lift</td>\n    </tr>\n  </tbody>\n</table>\n</div>\n',
     },
     {
         icon: <FileText size={16} />,
         label: 'Section Summary',
         description: 'Add a brief recap at the end of a section',
-        template: '\n<div class="section-summary">\n  <strong>In summary:</strong> Your key takeaway from this section goes here.\n</div>\n',
+        template:
+            '\n<div class="section-summary">\n  <strong>In summary:</strong> Your key takeaway from this section goes here.\n</div>\n',
     },
     {
         icon: <ImagePlus size={16} />,
         label: 'Image with Caption',
         description: 'Insert an image with descriptive caption',
-        template: '\n<figure class="article-figure">\n  <img src="/images/your-image.jpg" alt="Descriptive alt text" />\n  <figcaption>Image caption — describe what the reader sees</figcaption>\n</figure>\n',
+        template:
+            '\n<figure class="article-figure">\n  <img src="/images/your-image.jpg" alt="Descriptive alt text" width="1600" height="900" loading="lazy" decoding="async" />\n  <figcaption>Image caption — describe what the reader sees</figcaption>\n</figure>\n',
     },
     {
         icon: <Minus size={16} />,

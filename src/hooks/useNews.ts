@@ -55,7 +55,7 @@ function legacyBlocksToHtml(rawContent: string): string {
                 }
 
                 if (block.type === 'image' && block.content.url) {
-                    return `<figure><img src="${escapeHtml(block.content.url)}" alt="${escapeHtml(block.content.alt || '')}"/>${block.content.caption ? `<figcaption>${escapeHtml(block.content.caption)}</figcaption>` : ''}</figure>`;
+                    return `<figure class="article-figure"><img src="${escapeHtml(block.content.url)}" alt="${escapeHtml(block.content.alt || '')}" width="1600" height="900" loading="lazy" decoding="async"/>${block.content.caption ? `<figcaption>${escapeHtml(block.content.caption)}</figcaption>` : ''}</figure>`;
                 }
 
                 if (block.type === 'video' && block.content.url) {
@@ -114,17 +114,66 @@ export function normalizeImageUrl(url: string | undefined): string | undefined {
 export function normalizeContentImageSources(content: string): string {
     if (!content) return content;
 
-    return content.replace(
-        /(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi,
-        (match, prefix: string, src: string, suffix: string) => {
-            const normalizedSrc = normalizeImageUrl(src);
-            if (!normalizedSrc) {
-                return match;
-            }
+    if (typeof window === 'undefined') {
+        return content.replace(
+            /(<img\b[^>]*\bsrc=["'])([^"']+)(["'])/gi,
+            (match, prefix: string, src: string, suffix: string) => {
+                const normalizedSrc = normalizeImageUrl(src);
+                if (!normalizedSrc) {
+                    return match;
+                }
 
-            return `${prefix}${normalizedSrc}${suffix}`;
+                return `${prefix}${normalizedSrc}${suffix}`;
+            }
+        );
+    }
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(content, 'text/html');
+
+    doc.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
+        const currentSrc = img.getAttribute('src') || '';
+        const normalizedSrc = normalizeImageUrl(currentSrc);
+        if (normalizedSrc) {
+            img.setAttribute('src', normalizedSrc);
         }
-    );
+
+        if (!img.getAttribute('loading')) {
+            img.setAttribute('loading', 'lazy');
+        }
+        if (!img.getAttribute('decoding')) {
+            img.setAttribute('decoding', 'async');
+        }
+
+        const hasWidth = img.hasAttribute('width');
+        const hasHeight = img.hasAttribute('height');
+        if (!hasWidth || !hasHeight) {
+            if (img.closest('.news-gallery-item')) {
+                img.setAttribute('width', '1200');
+                img.setAttribute('height', '1200');
+            } else if (img.closest('figure.article-figure') || img.closest('figure')) {
+                img.setAttribute('width', '1600');
+                img.setAttribute('height', '900');
+            }
+        }
+    });
+
+    doc.querySelectorAll<HTMLIFrameElement>('iframe').forEach((iframe, index) => {
+        if (!iframe.getAttribute('loading')) {
+            iframe.setAttribute('loading', 'lazy');
+        }
+        if (!iframe.getAttribute('width')) {
+            iframe.setAttribute('width', '560');
+        }
+        if (!iframe.getAttribute('height')) {
+            iframe.setAttribute('height', '315');
+        }
+        if (!iframe.getAttribute('title')) {
+            iframe.setAttribute('title', `Embedded content ${index + 1}`);
+        }
+    });
+
+    return doc.body.innerHTML;
 }
 
 function normalizeArticle(article: NewsArticlePublic): NewsArticlePublic {
