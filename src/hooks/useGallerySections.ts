@@ -60,6 +60,7 @@ export function useSectionPhotos(sectionKey: string) {
     const [photos, setPhotos] = useState<GallerySectionPhoto[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         if (!sectionKey) return;
@@ -73,9 +74,14 @@ export function useSectionPhotos(sectionKey: string) {
                 const response = await fetchWithRetry(() => adminApi.getSectionPhotos(sectionKey));
                 if (!cancelled && response.data && response.data.length > 0) {
                     setPhotos(response.data);
+                } else if (!cancelled) {
+                    setPhotos([]);
                 }
-            } catch {
-                // API unavailable or section doesn't exist
+            } catch (e) {
+                if (!cancelled) {
+                    setError(e instanceof Error ? e.message : 'Failed to load section photos');
+                    setPhotos([]);
+                }
             }
 
             if (!cancelled) setLoading(false);
@@ -85,7 +91,9 @@ export function useSectionPhotos(sectionKey: string) {
         return () => {
             cancelled = true;
         };
-    }, [sectionKey]);
+    }, [sectionKey, reloadKey]);
 
-    return { photos, loading, error };
+    const retry = () => setReloadKey((prev) => prev + 1);
+
+    return { photos, loading, error, retry };
 }

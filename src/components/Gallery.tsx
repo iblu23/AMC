@@ -30,13 +30,24 @@ interface GallerySectionBlockProps {
 const GallerySectionBlock = memo(
     ({ sectionKey, title, description, index }: GallerySectionBlockProps) => {
         const { t } = useTranslation();
-        const { photos, loading } = useSectionPhotos(sectionKey);
+        const { photos, loading, error } = useSectionPhotos(sectionKey);
         const [expanded, setExpanded] = useState(false);
         const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
         const visiblePhotos = expanded ? photos : photos.slice(0, 8);
 
-        const galleryUrls = useMemo(() => photos.map((p) => resolveMediaUrl(p.url)), [photos]);
+        const galleryUrls = useMemo(
+            () =>
+                photos.map((p) => {
+                    const resolved = resolveMediaUrl(p.url);
+                    if (!resolved) return resolved;
+
+                    const versionSeed = p.created_at || String(p.id);
+                    const separator = resolved.includes('?') ? '&' : '?';
+                    return `${resolved}${separator}v=${encodeURIComponent(versionSeed)}`;
+                }),
+            [photos]
+        );
 
         return (
             <motion.div
@@ -77,6 +88,12 @@ const GallerySectionBlock = memo(
                             <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary border-t-transparent" />
                         </div>
                     </div>
+                ) : error ? (
+                    <div className="text-center py-8">
+                        <p className="text-muted-foreground/80 text-sm">
+                            {t('gallery.emptySectionPhotos')}
+                        </p>
+                    </div>
                 ) : photos.length === 0 ? (
                     <div className="text-center py-8">
                         <p className="text-muted-foreground/60 text-sm">
@@ -99,7 +116,7 @@ const GallerySectionBlock = memo(
                                             className="h-full"
                                         >
                                             <PhotoEffect
-                                                src={resolveMediaUrl(photo.url)}
+                                                src={galleryUrls[i] || resolveMediaUrl(photo.url)}
                                                 alt={photo.alt_text || photo.original_name}
                                                 index={i}
                                                 priority={index === 0 && i === 0}

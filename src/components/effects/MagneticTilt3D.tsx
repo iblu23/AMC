@@ -1,18 +1,61 @@
-import { useRef, useState, useCallback, memo } from 'react';
+import { useRef, useState, useCallback, memo, useMemo, useEffect } from 'react';
 import { motion, useSpring, useInView, useReducedMotion } from 'framer-motion';
-import Image from 'next/image';
 import { LUXE, type PhotoEffectProps } from './shared';
 import { useIsMobile } from '../../hooks/useReducedMotion';
 import { gpuLayer } from '../../utils/hardwareAcceleration';
+import { buildOptimizedImageUrl, buildOptimizedSrcSet } from '../../utils/responsiveImageUrl';
 
 export const MagneticTilt3D = memo(
-    ({ src, alt, className = '', onClick, index = 0 }: PhotoEffectProps) => {
+    ({
+        src,
+        alt,
+        className = '',
+        onClick,
+        index = 0,
+        priority = false,
+        sizes,
+    }: PhotoEffectProps) => {
         const ref = useRef<HTMLDivElement>(null);
         const prefersReduced = useReducedMotion();
         const isMobile = useIsMobile();
         const [glowPos, setGlowPos] = useState({ x: 50, y: 50 });
         const [isHovered, setIsHovered] = useState(false);
+        const [isLoaded, setIsLoaded] = useState(false);
+        const [hasError, setHasError] = useState(false);
+        const [forceOriginal, setForceOriginal] = useState(false);
         const isInView = useInView(ref, { once: true, margin: '-60px' });
+        const shouldLoad = priority || isInView;
+
+        useEffect(() => {
+            setIsLoaded(false);
+            setHasError(false);
+            setForceOriginal(false);
+        }, [src]);
+
+        const responsiveSizes = sizes || '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw';
+        const sourceForOptimization = useMemo(() => src.replace(/[?&]v=[^&]+/, ''), [src]);
+
+        const avifSrcSet = useMemo(
+            () =>
+                shouldLoad && !forceOriginal
+                    ? buildOptimizedSrcSet(sourceForOptimization, [360, 640, 960, 1280], 'avif', 58)
+                    : '',
+            [forceOriginal, shouldLoad, sourceForOptimization]
+        );
+        const webpSrcSet = useMemo(
+            () =>
+                shouldLoad && !forceOriginal
+                    ? buildOptimizedSrcSet(sourceForOptimization, [360, 640, 960, 1280], 'webp', 72)
+                    : '',
+            [forceOriginal, shouldLoad, sourceForOptimization]
+        );
+        const jpegFallback = useMemo(
+            () =>
+                shouldLoad && !forceOriginal
+                    ? buildOptimizedImageUrl(sourceForOptimization, 960, 'jpeg', 84)
+                    : sourceForOptimization,
+            [forceOriginal, shouldLoad, sourceForOptimization]
+        );
 
         const springConfig = { stiffness: 150, damping: 15, mass: 0.5 };
         const rotateX = useSpring(0, springConfig);
@@ -66,15 +109,46 @@ export const MagneticTilt3D = memo(
                     }}
                 >
                     {/* The image */}
-                    <Image
-                        src={src}
-                        alt={alt}
-                        className={`w-full h-full object-cover transition-transform duration-700 ease-out ${isMobile ? 'group-hover:scale-105' : 'group-hover:scale-[1.12]'}`}
-                        style={gpuLayer}
-                        fill
-                        sizes="100vw"
-                        unoptimized
-                    />
+                    <picture>
+                        {!forceOriginal && avifSrcSet && (
+                            <source srcSet={avifSrcSet} sizes={responsiveSizes} type="image/avif" />
+                        )}
+                        {!forceOriginal && webpSrcSet && (
+                            <source srcSet={webpSrcSet} sizes={responsiveSizes} type="image/webp" />
+                        )}
+                        <img
+                            src={
+                                shouldLoad
+                                    ? jpegFallback
+                                    : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
+                            }
+                            alt={alt}
+                            className={`w-full h-full object-cover transition-transform duration-700 ease-out ${isMobile ? 'group-hover:scale-105' : 'group-hover:scale-[1.12]'} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+                            style={gpuLayer}
+                            loading={priority ? 'eager' : 'lazy'}
+                            decoding="async"
+                            fetchPriority={priority ? 'high' : 'auto'}
+                            sizes={responsiveSizes}
+                            onLoad={() => setIsLoaded(true)}
+                            onError={() => {
+                                if (!forceOriginal) {
+                                    setForceOriginal(true);
+                                    return;
+                                }
+                                setHasError(true);
+                            }}
+                        />
+                    </picture>
+
+                    {!isLoaded && !hasError && (
+                        <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-white/30 via-white/15 to-white/25" />
+                    )}
+
+                    {hasError && (
+                        <div className="absolute inset-0 flex items-center justify-center bg-white/20 backdrop-blur-sm">
+                            <div className="h-10 w-10 rounded-full border border-primary/25" />
+                        </div>
+                    )}
 
                     {/* Cursor-following rose-gold spotlight */}
                     <div

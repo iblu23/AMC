@@ -42,6 +42,9 @@ function buildError(message: string, status: number, requestId: string) {
             status,
             headers: {
                 'x-request-id': requestId,
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Methods': 'GET, OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type, x-request-id',
             },
         }
     );
@@ -87,6 +90,9 @@ export async function GET(request: NextRequest) {
                 'Content-Disposition': 'inline',
                 'Cache-Control': 'public, max-age=31536000, immutable',
                 'x-request-id': requestId,
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Methods': 'GET, OPTIONS',
+                'Access-Control-Allow-Headers': 'Content-Type, x-request-id',
                 Vary: 'Accept',
             },
         });
@@ -99,6 +105,17 @@ export async function GET(request: NextRequest) {
 
         return buildError('Failed to load media', 500, requestId);
     }
+}
+
+export async function OPTIONS() {
+    return new NextResponse(null, {
+        status: 204,
+        headers: {
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, x-request-id',
+        },
+    });
 }
 
 export async function POST(request: NextRequest) {
