@@ -165,21 +165,25 @@ const GallerySectionBlock = memo(
                     <div className="relative z-10 px-6 sm:px-10 lg:px-14 py-12 sm:py-16 lg:py-20 space-y-10">
                         {/* Section Header — editorial typography */}
                         <div className="text-center space-y-5">
-                            {/* Champagne metallic divider above title */}
+                            {/* Purple decorative divider above title */}
                             <motion.div
-                                className="h-[1px] w-20 mx-auto gallery-champagne-accent rounded-full"
+                                className="h-[2px] w-20 mx-auto rounded-full"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.7) 30%, rgba(139, 92, 246, 0.9) 50%, rgba(139, 92, 246, 0.7) 70%, transparent 100%)',
+                                }}
                                 initial={{ width: 0, opacity: 0 }}
                                 animate={isInView ? { width: 80, opacity: 1 } : {}}
                                 transition={{ duration: 1, delay: 0.3, ease: EASE_LUXE }}
                             />
 
                             <motion.h3
-                                className="font-script text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight leading-[1.15]"
+                                className="font-script text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight leading-[1.15] text-black"
                                 initial={{ opacity: 0, y: 20 }}
                                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                                 transition={{ duration: 0.7, delay: 0.2, ease: EASE_LUXE }}
                             >
-                                <span className="text-gradient">{title}</span>
+                                {title}
                             </motion.h3>
 
                             {description && (
@@ -193,9 +197,13 @@ const GallerySectionBlock = memo(
                                 </motion.p>
                             )}
 
-                            {/* Platinum line below description */}
+                            {/* Purple line below description */}
                             <motion.div
-                                className="h-px w-12 mx-auto gallery-platinum-line rounded-full"
+                                className="h-[1.5px] w-12 mx-auto rounded-full"
+                                style={{
+                                    background:
+                                        'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.5) 30%, rgba(139, 92, 246, 0.7) 50%, rgba(139, 92, 246, 0.5) 70%, transparent 100%)',
+                                }}
                                 initial={{ width: 0, opacity: 0 }}
                                 animate={isInView ? { width: 48, opacity: 1 } : {}}
                                 transition={{ duration: 0.8, delay: 0.45, ease: EASE_LUXE }}
@@ -479,16 +487,14 @@ const Gallery = memo(() => {
                                                 ease: EASE_LUXE,
                                             }}
                                         >
-                                            <span className="text-foreground">
+                                            <span className="text-black">
                                                 {t('gallery.title')}
                                                 <br />
-                                                <span className="text-gradient">
-                                                    {t('gallery.titleHighlight')}
-                                                </span>
+                                                {t('gallery.titleHighlight')}
                                             </span>
                                         </motion.h2>
 
-                                        {/* Champagne metallic accent line */}
+                                        {/* Purple accent line */}
                                         <motion.div
                                             className="flex justify-center mb-5"
                                             initial={{ opacity: 0, scaleX: 0 }}
@@ -499,7 +505,13 @@ const Gallery = memo(() => {
                                                 ease: EASE_LUXE,
                                             }}
                                         >
-                                            <div className="h-[1px] w-20 gallery-champagne-accent rounded-full" />
+                                            <div
+                                                className="h-[2px] w-20 rounded-full"
+                                                style={{
+                                                    background:
+                                                        'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.6) 30%, rgba(139, 92, 246, 0.85) 50%, rgba(139, 92, 246, 0.6) 70%, transparent 100%)',
+                                                }}
+                                            />
                                         </motion.div>
 
                                         {/* Decorative platinum ornament */}
@@ -510,15 +522,26 @@ const Gallery = memo(() => {
                                             transition={{ duration: 0.5, delay: 0.45 }}
                                         >
                                             <div className="flex items-center gap-3">
-                                                <div className="h-px w-6 gallery-platinum-line" />
+                                                <div
+                                                    className="h-px w-6"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.5))',
+                                                    }}
+                                                />
                                                 <div
                                                     className="w-1.5 h-1.5 rounded-full"
                                                     style={{
-                                                        background:
-                                                            'linear-gradient(135deg, rgba(206,162,119,0.5), rgba(200,200,220,0.4))',
+                                                        background: 'rgba(139, 92, 246, 0.6)',
                                                     }}
                                                 />
-                                                <div className="h-px w-6 gallery-platinum-line" />
+                                                <div
+                                                    className="h-px w-6"
+                                                    style={{
+                                                        background:
+                                                            'linear-gradient(90deg, rgba(139, 92, 246, 0.5), transparent)',
+                                                    }}
+                                                />
                                             </div>
                                         </motion.div>
                                     </div>
