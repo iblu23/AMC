@@ -33,6 +33,8 @@ import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import CategoryEditor from '../../components/admin/CategoryEditor';
+import ProcedureSeoFields, { type SeoFormData } from '../../components/admin/ProcedureSeoFields';
+import { generateSeoSlug, analyzeSeo } from '../../lib/procedureSeo';
 
 const ensureArray = (val: unknown): number[] => {
     const normalize = (input: unknown[]): number[] =>
@@ -93,6 +95,17 @@ export default function ProceduresManager() {
         is_active: true,
         is_featured: false,
     });
+    const [seoData, setSeoData] = useState<SeoFormData>({
+        seo_title: '',
+        seo_description: '',
+        seo_keywords: '',
+        canonical_url: '',
+        og_title: '',
+        og_description: '',
+        og_image_alt: '',
+        image_alt: '',
+    });
+    const [procedureSlug, setProcedureSlug] = useState('');
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const [saving, setSaving] = useState(false);
@@ -193,6 +206,17 @@ export default function ProceduresManager() {
             is_active: Boolean(procedure.is_active),
             is_featured: Boolean(procedure.is_featured),
         });
+        setSeoData({
+            seo_title: procedure.seo_title || '',
+            seo_description: procedure.seo_description || '',
+            seo_keywords: procedure.seo_keywords || '',
+            canonical_url: procedure.canonical_url || '',
+            og_title: procedure.og_title || '',
+            og_description: procedure.og_description || '',
+            og_image_alt: procedure.og_image_alt || '',
+            image_alt: procedure.image_alt || '',
+        });
+        setProcedureSlug(procedure.slug || '');
         setImagePreview(procedure.image_url || null);
         setShowForm(true);
     };
@@ -215,6 +239,17 @@ export default function ProceduresManager() {
             is_active: true,
             is_featured: false,
         });
+        setSeoData({
+            seo_title: '',
+            seo_description: '',
+            seo_keywords: '',
+            canonical_url: '',
+            og_title: '',
+            og_description: '',
+            og_image_alt: '',
+            image_alt: '',
+        });
+        setProcedureSlug('');
         setImageFile(null);
         setImagePreview(null);
         setShowForm(true);
@@ -270,6 +305,30 @@ export default function ProceduresManager() {
             data.append('staff_ids', JSON.stringify(formData.staff_ids));
             data.append('is_active', formData.is_active ? 'true' : 'false');
             data.append('is_featured', formData.is_featured ? 'true' : 'false');
+
+            // SEO fields
+            const seoAnalysis = analyzeSeo({
+                name: formData.name,
+                seoTitle: seoData.seo_title,
+                seoDescription: seoData.seo_description,
+                seoKeywords: seoData.seo_keywords,
+                slug: procedureSlug,
+                canonicalUrl: seoData.canonical_url,
+                ogTitle: seoData.og_title,
+                ogDescription: seoData.og_description,
+                imageAlt: seoData.image_alt,
+                hasImage: Boolean(imagePreview),
+                description: formData.description,
+            });
+            data.append('seo_title', seoData.seo_title);
+            data.append('seo_description', seoData.seo_description);
+            data.append('seo_keywords', seoData.seo_keywords);
+            data.append('canonical_url', seoData.canonical_url || `/zabiegi/${procedureSlug}`);
+            data.append('og_title', seoData.og_title);
+            data.append('og_description', seoData.og_description);
+            data.append('og_image_alt', seoData.og_image_alt);
+            data.append('image_alt', seoData.image_alt);
+            data.append('seo_score', String(seoAnalysis.overall.score));
 
             // If there's a new image file, upload it first and get the URL
             if (imageFile) {
@@ -927,6 +986,7 @@ export default function ProceduresManager() {
                                 <AIFormFillButton
                                     formType="procedure"
                                     onFill={(data) => {
+                                        const newName = String(data.name || '');
                                         setFormData((prev) => ({
                                             ...prev,
                                             name: String(data.name || prev.name),
@@ -955,6 +1015,43 @@ export default function ProceduresManager() {
                                                 Number(data.duration_minutes) ||
                                                 prev.duration_minutes,
                                         }));
+                                        // Auto-generate SEO from AI-filled data
+                                        if (newName) {
+                                            const slug = generateSeoSlug(newName);
+                                            setProcedureSlug(slug);
+                                            const desc = String(data.description || '');
+                                            const cat = String(data.category || '');
+                                            const seoTitle =
+                                                `${newName} | Art Medical Center`.substring(0, 60);
+                                            const seoDesc = desc
+                                                ? desc
+                                                      .replace(/\n+/g, ' ')
+                                                      .replace(/\s+/g, ' ')
+                                                      .trim()
+                                                      .substring(0, 160)
+                                                : `${newName} — profesjonalny zabieg w Art Medical Center.`.substring(
+                                                      0,
+                                                      160
+                                                  );
+                                            const keywords = [
+                                                newName,
+                                                cat,
+                                                'zabieg',
+                                                'Art Medical Center',
+                                            ]
+                                                .filter(Boolean)
+                                                .join(', ');
+                                            setSeoData((prev) => ({
+                                                ...prev,
+                                                seo_title: prev.seo_title || seoTitle,
+                                                seo_description: prev.seo_description || seoDesc,
+                                                seo_keywords: prev.seo_keywords || keywords,
+                                                og_title: prev.og_title || seoTitle,
+                                                og_description: prev.og_description || seoDesc,
+                                                canonical_url:
+                                                    prev.canonical_url || `/zabiegi/${slug}`,
+                                            }));
+                                        }
                                     }}
                                 />
                             </div>
@@ -1264,6 +1361,19 @@ export default function ProceduresManager() {
                                     ))}
                                 </div>
                             </div>
+
+                            {/* SEO & Meta Fields */}
+                            <ProcedureSeoFields
+                                name={formData.name}
+                                slug={procedureSlug || generateSeoSlug(formData.name)}
+                                description={formData.description}
+                                category={formData.category}
+                                hasImage={Boolean(imagePreview)}
+                                imageUrl={imagePreview || undefined}
+                                seoData={seoData}
+                                onSeoChange={setSeoData}
+                                onSlugChange={setProcedureSlug}
+                            />
 
                             {/* Translations */}
                             <TranslationTabs

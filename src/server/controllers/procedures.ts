@@ -201,6 +201,16 @@ async function parseUpdatePayload(request: NextRequest) {
             is_active: parseFormValue(form.get('is_active')),
             is_featured: parseFormValue(form.get('is_featured')),
             staff_ids,
+            seo_title: parseFormValue(form.get('seo_title')),
+            seo_description: parseFormValue(form.get('seo_description')),
+            seo_keywords: parseFormValue(form.get('seo_keywords')),
+            canonical_url: parseFormValue(form.get('canonical_url')),
+            og_title: parseFormValue(form.get('og_title')),
+            og_description: parseFormValue(form.get('og_description')),
+            og_image_url: parseFormValue(form.get('og_image_url')),
+            og_image_alt: parseFormValue(form.get('og_image_alt')),
+            image_alt: parseFormValue(form.get('image_alt')),
+            seo_score: parseFormValue(form.get('seo_score')),
         });
     }
 
@@ -274,6 +284,16 @@ async function parseCreatePayload(request: NextRequest) {
             is_active: parseFormValue(form.get('is_active')),
             is_featured: parseFormValue(form.get('is_featured')),
             staff_ids,
+            seo_title: parseFormValue(form.get('seo_title')),
+            seo_description: parseFormValue(form.get('seo_description')),
+            seo_keywords: parseFormValue(form.get('seo_keywords')),
+            canonical_url: parseFormValue(form.get('canonical_url')),
+            og_title: parseFormValue(form.get('og_title')),
+            og_description: parseFormValue(form.get('og_description')),
+            og_image_url: parseFormValue(form.get('og_image_url')),
+            og_image_alt: parseFormValue(form.get('og_image_alt')),
+            image_alt: parseFormValue(form.get('image_alt')),
+            seo_score: parseFormValue(form.get('seo_score')),
         });
     }
 

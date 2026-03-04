@@ -22,6 +22,16 @@ export const procedureUpdateSchema = z.object({
     is_active: boolLike,
     is_featured: boolLike,
     staff_ids: z.array(z.number().int()).optional(),
+    seo_title: z.string().trim().max(70).optional().nullable(),
+    seo_description: z.string().trim().max(200).optional().nullable(),
+    seo_keywords: z.string().trim().optional().nullable(),
+    canonical_url: z.string().trim().optional().nullable(),
+    og_title: z.string().trim().max(70).optional().nullable(),
+    og_description: z.string().trim().max(200).optional().nullable(),
+    og_image_url: z.string().trim().optional().nullable(),
+    og_image_alt: z.string().trim().optional().nullable(),
+    image_alt: z.string().trim().optional().nullable(),
+    seo_score: z.coerce.number().int().min(0).max(100).optional(),
 });
 
 export const procedureCreateSchema = z.object({
@@ -42,6 +52,16 @@ export const procedureCreateSchema = z.object({
     is_active: boolLike.default(true),
     is_featured: boolLike.default(false),
     staff_ids: z.array(z.number().int()).optional(),
+    seo_title: z.string().trim().max(70).optional().nullable(),
+    seo_description: z.string().trim().max(200).optional().nullable(),
+    seo_keywords: z.string().trim().optional().nullable(),
+    canonical_url: z.string().trim().optional().nullable(),
+    og_title: z.string().trim().max(70).optional().nullable(),
+    og_description: z.string().trim().max(200).optional().nullable(),
+    og_image_url: z.string().trim().optional().nullable(),
+    og_image_alt: z.string().trim().optional().nullable(),
+    image_alt: z.string().trim().optional().nullable(),
+    seo_score: z.coerce.number().int().min(0).max(100).optional(),
 });
 
 export const procedureBulkDeleteSchema = z.object({

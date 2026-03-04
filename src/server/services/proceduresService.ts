@@ -371,6 +371,16 @@ export async function createProcedureInService(
         is_active?: unknown;
         is_featured?: unknown;
         staff_ids?: number[];
+        seo_title?: string | null;
+        seo_description?: string | null;
+        seo_keywords?: string | null;
+        canonical_url?: string | null;
+        og_title?: string | null;
+        og_description?: string | null;
+        og_image_url?: string | null;
+        og_image_alt?: string | null;
+        image_alt?: string | null;
+        seo_score?: number;
     },
     _user: JwtPayload | null
 ) {
@@ -394,6 +404,16 @@ export async function createProcedureInService(
         isFeatured: toBool(input.is_featured, false),
         staffIdsJson,
         serviceId: input.service_id ?? null,
+        seoTitle: input.seo_title ?? null,
+        seoDescription: input.seo_description ?? null,
+        seoKeywords: input.seo_keywords ?? null,
+        canonicalUrl: input.canonical_url ?? null,
+        ogTitle: input.og_title ?? null,
+        ogDescription: input.og_description ?? null,
+        ogImageUrl: input.og_image_url ?? null,
+        ogImageAlt: input.og_image_alt ?? null,
+        imageAlt: input.image_alt ?? null,
+        seoScore: input.seo_score ?? 0,
     });
 
     if (!procedureId) {
@@ -477,6 +497,16 @@ export async function updateProcedureInService(
         is_active?: unknown;
         is_featured?: unknown;
         staff_ids?: number[];
+        seo_title?: string | null;
+        seo_description?: string | null;
+        seo_keywords?: string | null;
+        canonical_url?: string | null;
+        og_title?: string | null;
+        og_description?: string | null;
+        og_image_url?: string | null;
+        og_image_alt?: string | null;
+        image_alt?: string | null;
+        seo_score?: number;
     },
     user: JwtPayload | null
 ) {
@@ -555,6 +585,37 @@ export async function updateProcedureInService(
             input.service_id !== undefined
                 ? input.service_id
                 : (existing.service_id as number | null),
+        seoTitle:
+            input.seo_title !== undefined ? input.seo_title : (existing.seo_title as string | null),
+        seoDescription:
+            input.seo_description !== undefined
+                ? input.seo_description
+                : (existing.seo_description as string | null),
+        seoKeywords:
+            input.seo_keywords !== undefined
+                ? input.seo_keywords
+                : (existing.seo_keywords as string | null),
+        canonicalUrl:
+            input.canonical_url !== undefined
+                ? input.canonical_url
+                : (existing.canonical_url as string | null),
+        ogTitle:
+            input.og_title !== undefined ? input.og_title : (existing.og_title as string | null),
+        ogDescription:
+            input.og_description !== undefined
+                ? input.og_description
+                : (existing.og_description as string | null),
+        ogImageUrl:
+            input.og_image_url !== undefined
+                ? input.og_image_url
+                : (existing.og_image_url as string | null),
+        ogImageAlt:
+            input.og_image_alt !== undefined
+                ? input.og_image_alt
+                : (existing.og_image_alt as string | null),
+        imageAlt:
+            input.image_alt !== undefined ? input.image_alt : (existing.image_alt as string | null),
+        seoScore: input.seo_score ?? (existing.seo_score as number) ?? 0,
     });
 
     if (input.staff_ids !== undefined) {

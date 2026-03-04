@@ -165,8 +165,30 @@ export interface Procedure {
     steps?: ProcedureStep[];
     is_active: boolean;
     is_featured?: boolean;
+    seo_title?: string;
+    seo_description?: string;
+    seo_keywords?: string;
+    canonical_url?: string;
+    og_title?: string;
+    og_description?: string;
+    og_image_url?: string;
+    og_image_alt?: string;
+    image_alt?: string;
+    seo_score?: number;
+    seo_data?: ProcedureSeoData;
     created_at: string;
     updated_at: string;
+}
+
+export interface ProcedureSeoData {
+    keyword_density?: Record<string, number>;
+    readability_score?: number;
+    title_length?: number;
+    description_length?: number;
+    has_image_alt?: boolean;
+    has_canonical?: boolean;
+    has_og_tags?: boolean;
+    breadcrumb_path?: string[];
 }
 
 export interface ProcedureCategory {

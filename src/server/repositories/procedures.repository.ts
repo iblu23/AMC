@@ -78,6 +78,16 @@ export async function createProcedure(input: {
     isFeatured: boolean;
     staffIdsJson: string;
     serviceId: number | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+    seoKeywords?: string | null;
+    canonicalUrl?: string | null;
+    ogTitle?: string | null;
+    ogDescription?: string | null;
+    ogImageUrl?: string | null;
+    ogImageAlt?: string | null;
+    imageAlt?: string | null;
+    seoScore?: number;
 }) {
     // Generate slug and handle potential collisions
     const slug = generateSlug(input.name);
@@ -115,16 +125,32 @@ export async function createProcedure(input: {
         input.serviceId,
     ];
 
+    const seoValues = [
+        input.seoTitle ?? null,
+        input.seoDescription ?? null,
+        input.seoKeywords ?? null,
+        input.canonicalUrl ?? null,
+        input.ogTitle ?? null,
+        input.ogDescription ?? null,
+        input.ogImageUrl ?? null,
+        input.ogImageAlt ?? null,
+        input.imageAlt ?? null,
+        input.seoScore ?? 0,
+    ];
+
     const insertWithAllColumns = async () => {
         const { rows } = await query(
             `INSERT INTO procedures (
                 name, slug, category, subcategory, description, detailed_description,
                 requirements, preparations, contraindications, adverse_events, price,
                 price_text, duration_minutes, image_url, is_active, is_featured,
-                staff_ids, service_id, created_at, updated_at
-            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+                staff_ids, service_id,
+                seo_title, seo_description, seo_keywords, canonical_url,
+                og_title, og_description, og_image_url, og_image_alt, image_alt, seo_score,
+                created_at, updated_at
+            ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
             RETURNING id`,
-            insertValues
+            [...insertValues, ...seoValues]
         );
         return rows[0]?.id;
     };
@@ -364,6 +390,16 @@ export async function updateProcedure(input: {
     isFeatured: boolean;
     staffIdsJson: string;
     serviceId: number | null;
+    seoTitle?: string | null;
+    seoDescription?: string | null;
+    seoKeywords?: string | null;
+    canonicalUrl?: string | null;
+    ogTitle?: string | null;
+    ogDescription?: string | null;
+    ogImageUrl?: string | null;
+    ogImageAlt?: string | null;
+    imageAlt?: string | null;
+    seoScore?: number;
 }) {
     const updateWithMedicalDetails = async () => {
         await query(
@@ -371,8 +407,12 @@ export async function updateProcedure(input: {
                 name = $1, category = $2, subcategory = $3, description = $4, detailed_description = $5,
                 requirements = $6, preparations = $7, contraindications = $8, adverse_events = $9,
                 price = $10, price_text = $11, duration_minutes = $12, image_url = $13, is_active = $14,
-                is_featured = $15, staff_ids = $16, service_id = $17, updated_at = CURRENT_TIMESTAMP
-             WHERE id = $18`,
+                is_featured = $15, staff_ids = $16, service_id = $17,
+                seo_title = $18, seo_description = $19, seo_keywords = $20, canonical_url = $21,
+                og_title = $22, og_description = $23, og_image_url = $24, og_image_alt = $25,
+                image_alt = $26, seo_score = $27,
+                updated_at = CURRENT_TIMESTAMP
+             WHERE id = $28`,
             [
                 input.name,
                 input.category,
@@ -391,6 +431,16 @@ export async function updateProcedure(input: {
                 input.isFeatured ? 1 : 0,
                 input.staffIdsJson,
                 input.serviceId,
+                input.seoTitle ?? null,
+                input.seoDescription ?? null,
+                input.seoKeywords ?? null,
+                input.canonicalUrl ?? null,
+                input.ogTitle ?? null,
+                input.ogDescription ?? null,
+                input.ogImageUrl ?? null,
+                input.ogImageAlt ?? null,
+                input.imageAlt ?? null,
+                input.seoScore ?? 0,
                 input.id,
             ]
         );
