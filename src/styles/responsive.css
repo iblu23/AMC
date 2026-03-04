@@ -252,6 +252,24 @@
     }
 }
 
+@media (hover: none) and (pointer: coarse) {
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover,
+    .security-pillar-card,
+    .surface-glass,
+    .surface-gloss {
+        -webkit-backdrop-filter: blur(14px);
+        backdrop-filter: blur(14px);
+    }
+
+    .panel-glass-hover,
+    .security-pillar-card,
+    .btn-premium {
+        transition-duration: 220ms;
+    }
+}
+
 /* iOS Safari specific fixes */
 @supports (-webkit-overflow-scrolling: touch) {
     body {

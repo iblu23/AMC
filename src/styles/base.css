@@ -195,6 +195,7 @@ img[width][height] {
         -moz-text-size-adjust: 100%;
         -ms-text-size-adjust: 100%;
         text-size-adjust: 100%;
+        min-height: 100%;
     }
 
     body {
@@ -207,6 +208,8 @@ img[width][height] {
         -moz-font-feature-settings: 'kern' 1;
         overscroll-behavior-y: contain;
         touch-action: manipulation;
+        min-height: 100vh;
+        min-height: 100dvh;
     }
 
     /* Typography System */
@@ -269,16 +272,46 @@ img[width][height] {
     }
 }
 
+/* Dynamic viewport baseline for mobile Safari + modern browsers */
+:root {
+    --app-vh: 100vh;
+}
+
+@supports (height: 100dvh) {
+    :root {
+        --app-vh: 100dvh;
+    }
+}
+
 /* Fix for iOS Safari viewport units */
 .min-h-screen {
     min-height: 100vh;
+    min-height: var(--app-vh);
     min-height: -webkit-fill-available;
+}
+
+.h-screen {
+    height: 100vh;
+    height: var(--app-vh);
+    height: -webkit-fill-available;
 }
 
 /* Fix font rendering inside glassmorphic/backdrop-blur containers */
 @supports (-webkit-touch-callout: none) {
     body {
         min-height: -webkit-fill-available;
+    }
+
+    .glass,
+    .bg-gradient-glass-beige,
+    .panel-glass-hover,
+    .security-pillar-card,
+    .surface-glass,
+    .surface-gloss {
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
     }
 }
 

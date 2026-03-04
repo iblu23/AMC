@@ -173,6 +173,14 @@ const Services = memo(() => {
     });
 
     useMotionValueEvent(scrollYProgress, 'change', (latest) => {
+        if (shouldReduceAnimations) {
+            return;
+        }
+
+        if (Math.abs(latest - progressRef.current) < 0.008) {
+            return;
+        }
+
         progressRef.current = latest;
         const newOffsets: number[] = [];
         overflowRef.current.forEach((overflow) => {
@@ -358,7 +366,7 @@ const Services = memo(() => {
                                             width={400}
                                             height={600}
                                             draggable={false}
-                                            unoptimized
+                                            sizes="(max-width: 768px) 80vw, (max-width: 1200px) 33vw, 400px"
                                         />
                                         <div className="col-scroll__overlay" />
                                         <div className="col-scroll__caption">

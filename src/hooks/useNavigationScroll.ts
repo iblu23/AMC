@@ -107,9 +107,15 @@ export const useNavigationScroll = ({
 
             const touchY = e.touches[0].clientY;
             const deltaY = touchStartY.current - touchY;
+            const navElement = navRef.current;
+            const atTop = navElement.scrollTop <= 0;
+            const atBottom =
+                navElement.scrollTop + navElement.clientHeight >= navElement.scrollHeight - 1;
 
-            // Allow natural scrolling
-            navRef.current.scrollTop += deltaY;
+            if ((atTop && deltaY < 0) || (atBottom && deltaY > 0)) {
+                e.preventDefault();
+            }
+
             touchStartY.current = touchY;
         },
         [enableTouchScroll]
@@ -204,7 +210,7 @@ export const useNavigationScroll = ({
             checkScrollable();
         };
 
-        window.addEventListener('resize', handleResize);
+        window.addEventListener('resize', handleResize, { passive: true });
         return () => window.removeEventListener('resize', handleResize);
     }, [checkScrollable]);
 

@@ -338,6 +338,7 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
     const glRef = useRef<WebGLRenderingContext | null>(null);
     const programRef = useRef<WebGLProgram | null>(null);
     const rafRef = useRef<number>(0);
+    const timeoutRef = useRef<number>(0);
     const mouseRef = useRef({ x: 0.5, y: 0.5, targetX: 0.5, targetY: 0.5 });
     const startTimeRef = useRef(Date.now());
     const uniformsRef = useRef<{
@@ -478,14 +479,15 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
             glCtx.viewport(0, 0, canvas.width, canvas.height);
         };
         resize();
-        window.addEventListener('resize', resize);
+        window.addEventListener('resize', resize, { passive: true });
 
-        // Mouse tracking
-        const onMouseMove = (e: MouseEvent) => {
+        // Pointer tracking (skip on coarse touch to reduce main-thread work)
+        const onPointerMove = (e: PointerEvent) => {
+            if (e.pointerType === 'touch') return;
             mouseRef.current.targetX = e.clientX / window.innerWidth;
             mouseRef.current.targetY = 1.0 - e.clientY / window.innerHeight;
         };
-        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('pointermove', onPointerMove, { passive: true });
 
         startTimeRef.current = Date.now();
         let colorRefreshCounter = 0;
@@ -517,16 +519,15 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
             glCtx.uniform3f(uniformsRef.current.uColorWarm, ...colors.warm);
 
             glCtx.drawArrays(glCtx.TRIANGLE_STRIP, 0, 4);
-
-            rafRef.current = requestAnimationFrame(render);
         };
+
         // When animations should be reduced, render at a lower rate for perf
         const startRenderLoop = () => {
             if (shouldReduceAnimations || isMobile) {
                 const fps = isMobile ? 30 : 20; // 30 FPS mobile, 20 FPS reduced motion
                 const renderStep = () => {
                     render();
-                    rafRef.current = window.setTimeout(() => {
+                    timeoutRef.current = window.setTimeout(() => {
                         rafRef.current = requestAnimationFrame(renderStep);
                     }, 1000 / fps);
                 };
@@ -545,8 +546,11 @@ const PrismWebGLBackground = memo(({ className = '', style }: PrismWebGLBackgrou
             if (rafRef.current) {
                 cancelAnimationFrame(rafRef.current);
             }
+            if (timeoutRef.current) {
+                clearTimeout(timeoutRef.current);
+            }
             window.removeEventListener('resize', resize);
-            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('pointermove', onPointerMove);
             if (programRef.current) {
                 glCtx.deleteProgram(programRef.current);
             }

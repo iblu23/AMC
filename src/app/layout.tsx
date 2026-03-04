@@ -88,8 +88,8 @@ const alluraFont = Allura({
 
 const CRITICAL_ABOVE_FOLD_CSS = `
 html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%}
-body{margin:0;min-height:100vh;background:transparent;color:hsl(var(--foreground));font-family:var(--font-body,sans-serif);font-weight:var(--font-body-weight,400)}
-#start{position:relative;min-height:100vh}
+body{margin:0;min-height:100vh;min-height:100dvh;background:transparent;color:hsl(var(--foreground));font-family:var(--font-body,sans-serif);font-weight:var(--font-body-weight,400)}
+#start{position:relative;min-height:100vh;min-height:100dvh}
 img{max-width:100%;height:auto}
 `;
 
