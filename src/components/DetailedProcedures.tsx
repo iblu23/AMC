@@ -331,8 +331,11 @@ const DetailedProcedures = memo(
         };
 
         const routeProcedureSlug = useMemo(
-            () => extractProcedureSlugFromPath(pathname),
-            [pathname]
+            () =>
+                extractProcedureSlugFromPath(
+                    typeof window !== 'undefined' ? window.location.pathname : pathname
+                ),
+            [pathname, selectedProcedure]
         );
 
         useEffect(() => {

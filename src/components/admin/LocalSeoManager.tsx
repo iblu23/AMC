@@ -4,6 +4,8 @@ import {
     type ContentLocationItem,
     type ContentLocationRevision,
     type ContentLocationUpdatePayload,
+    type LocalSeoGenerationReport,
+    type SeoQaData,
 } from '../../services/adminApi';
 import {
     Search,
@@ -118,6 +120,15 @@ export default function LocalSeoManager() {
         type: 'success' | 'error';
         message: string;
     } | null>(null);
+    const [localSeoGenerating, setLocalSeoGenerating] = useState(false);
+    const [localSeoGenerationReport, setLocalSeoGenerationReport] =
+        useState<LocalSeoGenerationReport | null>(null);
+    const [localSeoGenerationError, setLocalSeoGenerationError] = useState<string | null>(null);
+    const [seoQa, setSeoQa] = useState<SeoQaData | null>(null);
+    const [seoQaLoading, setSeoQaLoading] = useState(false);
+    const [seoQaRefreshing, setSeoQaRefreshing] = useState(false);
+    const [seoQaError, setSeoQaError] = useState<string | null>(null);
+    const [seoQaIncludeSsr, setSeoQaIncludeSsr] = useState(false);
 
     // Load data
     const loadItems = useCallback(async () => {
@@ -134,9 +145,7 @@ export default function LocalSeoManager() {
             });
             if (response.data) {
                 setItems(response.data);
-                const meta = (response as Record<string, unknown>).meta as
-                    | { total?: number }
-                    | undefined;
+                const meta = (response as unknown as { meta?: { total?: number } }).meta;
                 setTotal(meta?.total ?? response.data.length);
             }
         } catch {
@@ -149,6 +158,70 @@ export default function LocalSeoManager() {
     useEffect(() => {
         void loadItems();
     }, [loadItems]);
+
+    const loadSeoQa = async (isBackgroundRefresh = false) => {
+        try {
+            setSeoQaError(null);
+            if (isBackgroundRefresh) {
+                setSeoQaRefreshing(true);
+            } else {
+                setSeoQaLoading(true);
+            }
+
+            const response = await adminApi.getSeoQaDashboard({
+                limit: 60,
+                includeSsr: seoQaIncludeSsr,
+                bypassCache: isBackgroundRefresh,
+            });
+
+            if (response.data) {
+                setSeoQa(response.data);
+            }
+        } catch (loadError) {
+            const message =
+                loadError instanceof Error ? loadError.message : 'Failed to load SEO QA dashboard';
+            setSeoQaError(message);
+        } finally {
+            setSeoQaLoading(false);
+            setSeoQaRefreshing(false);
+        }
+    };
+
+    const refreshSeoQa = async () => {
+        try {
+            setSeoQaRefreshing(true);
+            setSeoQaError(null);
+
+            const response = await adminApi.refreshSeoQaDashboard({
+                limit: 60,
+                includeSsr: seoQaIncludeSsr,
+            });
+
+            if (response.data) {
+                setSeoQa(response.data);
+            }
+        } catch (refreshError) {
+            const message =
+                refreshError instanceof Error
+                    ? refreshError.message
+                    : 'Failed to refresh SEO QA dashboard';
+            setSeoQaError(message);
+        } finally {
+            setSeoQaRefreshing(false);
+        }
+    };
+
+    useEffect(() => {
+        void loadSeoQa();
+    }, [seoQaIncludeSsr]);
+
+    useEffect(() => {
+        const timer = window.setInterval(() => {
+            void loadSeoQa(true);
+        }, 45_000);
+
+        return () => window.clearInterval(timer);
+    }, [seoQaIncludeSsr]);
 
     // Clear status after 5s
     useEffect(() => {
@@ -352,6 +425,28 @@ export default function LocalSeoManager() {
         }
     };
 
+    const generateAllLocalSeoPages = async () => {
+        try {
+            setLocalSeoGenerating(true);
+            setLocalSeoGenerationError(null);
+
+            const response = await adminApi.generateAllLocalSeoPages();
+            if (response.data) {
+                setLocalSeoGenerationReport(response.data);
+                await loadItems();
+                await loadSeoQa(true);
+            }
+        } catch (generationError) {
+            const message =
+                generationError instanceof Error
+                    ? generationError.message
+                    : 'Failed to generate local SEO pages';
+            setLocalSeoGenerationError(message);
+        } finally {
+            setLocalSeoGenerating(false);
+        }
+    };
+
     const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
 
     // KPIs
@@ -398,6 +493,14 @@ export default function LocalSeoManager() {
                 </div>
                 <div className="flex items-center gap-2">
                     <button
+                        onClick={() => void generateAllLocalSeoPages()}
+                        disabled={loading || localSeoGenerating}
+                        className="px-3.5 py-2 rounded-full border border-[#1D5394]/20 bg-[#1D5394]/5 text-sm text-[#1D5394] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#1D5394]/10 transition-colors"
+                    >
+                        <Globe className={`w-4 h-4 ${localSeoGenerating ? 'animate-spin' : ''}`} />
+                        Generate all local SEO pages
+                    </button>
+                    <button
                         onClick={() => {
                             setViewMode('grid');
                             setPage(0);
@@ -434,6 +537,231 @@ export default function LocalSeoManager() {
                         Refresh
                     </button>
                 </div>
+            </div>
+
+            {localSeoGenerationError ? (
+                <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                    {localSeoGenerationError}
+                </div>
+            ) : null}
+
+            {localSeoGenerationReport ? (
+                <div className="rounded-xl border border-[#E8E3E1] bg-white/80 px-4 py-3 text-sm text-[#5A6A7E]">
+                    <span className="font-medium text-[#2D202C] mr-2">Generation summary:</span>
+                    {localSeoGenerationReport.totals.created} new pages,{' '}
+                    {localSeoGenerationReport.totals.existing} already existed,{' '}
+                    {localSeoGenerationReport.totals.skipped} skipped by gating rules across{' '}
+                    {localSeoGenerationReport.targetCities.total} cities.
+                </div>
+            ) : null}
+
+            <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
+                <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                    <div>
+                        <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                            Location-Based SEO QA Dashboard
+                        </h3>
+                        <p className="text-xs text-[#8FA0B4] mt-1">
+                            Validation for location landing pages: SSR metadata, crawl/index status,
+                            rankings, duplicate risk, and AI traffic insights.
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <label className="inline-flex items-center gap-2 text-xs text-[#5A6A7E] px-3 py-2 border border-[#E8E3E1] rounded-full bg-white">
+                            <input
+                                type="checkbox"
+                                checked={seoQaIncludeSsr}
+                                onChange={(event) => setSeoQaIncludeSsr(event.target.checked)}
+                            />
+                            SSR checks
+                        </label>
+                        <button
+                            onClick={() => void loadSeoQa(true)}
+                            disabled={seoQaLoading || seoQaRefreshing}
+                            className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
+                        >
+                            <RefreshCw
+                                className={`w-4 h-4 ${seoQaRefreshing ? 'animate-spin' : ''}`}
+                            />
+                            Sync
+                        </button>
+                        <button
+                            onClick={() => void refreshSeoQa()}
+                            disabled={seoQaLoading || seoQaRefreshing}
+                            className="px-3.5 py-2 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-sm text-[#2D202C] inline-flex items-center gap-2 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
+                        >
+                            <Sparkles className="w-4 h-4 text-[#CEA277]" />
+                            Full Refresh
+                        </button>
+                    </div>
+                </div>
+
+                {seoQaLoading && !seoQa ? (
+                    <div className="py-8 flex items-center justify-center gap-2 text-sm text-[#8FA0B4]">
+                        <RefreshCw className="w-4 h-4 animate-spin" /> Loading SEO QA metrics…
+                    </div>
+                ) : null}
+
+                {seoQaError ? <p className="text-sm text-red-600 mb-3">{seoQaError}</p> : null}
+
+                {seoQa ? (
+                    <>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+                            <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                                <p className="text-xs uppercase tracking-wide text-[#8FA0B4]">
+                                    Tracked Pages
+                                </p>
+                                <p className="text-2xl font-bold text-[#2D202C] mt-1">
+                                    {seoQa.totals.trackedPages.toLocaleString()}
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                                <p className="text-xs uppercase tracking-wide text-[#8FA0B4]">
+                                    Indexed Pages
+                                </p>
+                                <p className="text-2xl font-bold text-[#2D202C] mt-1">
+                                    {seoQa.totals.indexedPages.toLocaleString()}
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                                <p className="text-xs uppercase tracking-wide text-[#8FA0B4]">
+                                    SSR Metadata Pass
+                                </p>
+                                <p className="text-2xl font-bold text-[#2D202C] mt-1">
+                                    {seoQa.totals.ssrPassRate}%
+                                </p>
+                            </div>
+                            <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                                <p className="text-xs uppercase tracking-wide text-[#8FA0B4]">
+                                    Avg Position
+                                </p>
+                                <p className="text-2xl font-bold text-[#2D202C] mt-1">
+                                    {seoQa.totals.averagePosition.toFixed(2)}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 mb-5">
+                            <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                                <h4 className="text-sm font-semibold text-[#2D202C] mb-2">
+                                    Crawl & Indexation Monitor
+                                </h4>
+                                <div className="grid grid-cols-2 gap-2 text-sm mb-3">
+                                    {Object.entries(seoQa.monitors.crawlStatus).map(
+                                        ([status, count]) => (
+                                            <div
+                                                key={status}
+                                                className="rounded-lg bg-[#F7F5F4] px-3 py-2 flex items-center justify-between"
+                                            >
+                                                <span className="text-[#5A6A7E] capitalize">
+                                                    {status}
+                                                </span>
+                                                <span className="font-semibold text-[#2D202C]">
+                                                    {count}
+                                                </span>
+                                            </div>
+                                        )
+                                    )}
+                                </div>
+                                <p className="text-xs text-[#8FA0B4]">
+                                    Crawl errors detected: {seoQa.totals.crawlErrors}
+                                </p>
+                            </div>
+
+                            <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                                <h4 className="text-sm font-semibold text-[#2D202C] mb-2">
+                                    AI Traffic Analytics Insights
+                                </h4>
+                                <p className="text-sm text-[#5A6A7E] mb-2">
+                                    {seoQa.aiInsights.summary}
+                                </p>
+                                <p className="text-xs text-[#8FA0B4] mb-1 uppercase tracking-wide">
+                                    Risk level: {seoQa.aiInsights.riskLevel}
+                                </p>
+                                <ul className="list-disc list-inside text-sm text-[#5A6A7E] space-y-1">
+                                    {seoQa.aiInsights.findings.slice(0, 3).map((item) => (
+                                        <li key={item}>{item}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div className="rounded-xl border border-[#E8E3E1] bg-white/70 p-4">
+                            <h4 className="text-sm font-semibold text-[#2D202C] mb-2">
+                                Location Variant QA Matrix
+                            </h4>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-sm">
+                                    <thead>
+                                        <tr className="text-left text-[#5A6A7E] border-b border-[#E8ECF0]">
+                                            <th className="py-2 pr-3">Variant</th>
+                                            <th className="py-2 pr-3">Schema</th>
+                                            <th className="py-2 pr-3">OpenGraph</th>
+                                            <th className="py-2 pr-3">hreflang</th>
+                                            <th className="py-2 pr-3">Indexed</th>
+                                            <th className="py-2 pr-3">Pos.</th>
+                                            <th className="py-2 pr-3">Sessions 24h</th>
+                                            <th className="py-2">Duplicate</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {seoQa.variants.slice(0, 18).map((item) => (
+                                            <tr
+                                                key={`${item.entityId}-${item.locationId}`}
+                                                className="border-b border-[#F0F3F6]"
+                                            >
+                                                <td className="py-2 pr-3 text-[#2D202C] font-medium">
+                                                    {item.procedureName} · {item.locationName}
+                                                </td>
+                                                <td className="py-2 pr-3 text-[#5A6A7E]">
+                                                    {item.metadataValidation.schemaMedicalClinic ===
+                                                    null
+                                                        ? 'n/a'
+                                                        : item.metadataValidation
+                                                                .schemaMedicalClinic
+                                                          ? 'pass'
+                                                          : 'fail'}
+                                                </td>
+                                                <td className="py-2 pr-3 text-[#5A6A7E]">
+                                                    {item.metadataValidation.openGraph === null
+                                                        ? 'n/a'
+                                                        : item.metadataValidation.openGraph
+                                                          ? 'pass'
+                                                          : 'fail'}
+                                                </td>
+                                                <td className="py-2 pr-3 text-[#5A6A7E]">
+                                                    {item.metadataValidation.hreflang === null
+                                                        ? 'n/a'
+                                                        : item.metadataValidation.hreflang
+                                                          ? 'pass'
+                                                          : 'fail'}
+                                                </td>
+                                                <td className="py-2 pr-3 text-[#5A6A7E]">
+                                                    {item.indexation.isIndexed === 1
+                                                        ? 'yes'
+                                                        : item.indexation.isIndexed === 0
+                                                          ? 'no'
+                                                          : 'unknown'}
+                                                </td>
+                                                <td className="py-2 pr-3 text-[#5A6A7E]">
+                                                    {item.rankings.averagePosition > 0
+                                                        ? item.rankings.averagePosition.toFixed(1)
+                                                        : '—'}
+                                                </td>
+                                                <td className="py-2 pr-3 text-[#5A6A7E]">
+                                                    {item.performance.sessions24h}
+                                                </td>
+                                                <td className="py-2 text-[#5A6A7E]">
+                                                    {item.seoQuality.duplicateRisk ? 'risk' : 'ok'}
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </>
+                ) : null}
             </div>
 
             {/* KPI Cards */}
@@ -607,7 +935,7 @@ export default function LocalSeoManager() {
                     <p className="text-sm mt-1">
                         {viewMode === 'trash'
                             ? 'Deleted pages will appear here for recovery'
-                            : 'Generate pages from the Analytics dashboard or adjust your filters'}
+                            : 'Generate pages from this Local SEO dashboard or adjust your filters'}
                     </p>
                 </div>
             )}
@@ -1220,7 +1548,7 @@ export default function LocalSeoManager() {
                                     )}
 
                                     {/* Schema Preview */}
-                                    {previewItem.schemaMarkup && (
+                                    {previewItem.schemaMarkup ? (
                                         <div className="rounded-lg bg-[#1A2332] p-4 overflow-auto">
                                             <p className="text-xs font-medium text-[#CEA277] mb-2">
                                                 Schema Markup (JSON-LD)
@@ -1228,14 +1556,14 @@ export default function LocalSeoManager() {
                                             <pre className="text-xs text-green-300 whitespace-pre-wrap">
                                                 {typeof previewItem.schemaMarkup === 'string'
                                                     ? previewItem.schemaMarkup
-                                                    : JSON.stringify(
+                                                    : (JSON.stringify(
                                                           previewItem.schemaMarkup,
                                                           null,
                                                           2
-                                                      )}
+                                                      ) ?? '')}
                                             </pre>
                                         </div>
-                                    )}
+                                    ) : null}
 
                                     {/* Info Bar */}
                                     <div className="flex flex-wrap items-center gap-4 pt-4 border-t border-[#E8E3E1] text-xs text-[#8FA0B4]">

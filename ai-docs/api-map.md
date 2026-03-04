@@ -127,7 +127,7 @@ AI-powered content generation for location-based SEO.
     - Content Types: `full_page`, `summary`, `faq`, `meta`, `testimonial_prompt`
     - Features: E-E-A-T compliance, medical disclaimer injection, multilingual support
 
-### QA & Monitoring (`qa/*`)
+### QA & Monitoring (`qa/*`, `dashboard/seo-qa`)
 
 SEO quality assurance and monitoring endpoints (via `src/lib/seoQuality.ts`):
 
@@ -144,6 +144,207 @@ SEO quality assurance and monitoring endpoints (via `src/lib/seoQuality.ts`):
 - `duplicate_content_groups` - Duplicate content groups
 - `location_faqs` - Location-specific FAQs
 - `location_testimonials` - Regional testimonials
+
+#### Dashboard SEO QA (`/api/dashboard/seo-qa`)
+
+Comprehensive SEO quality dashboard for administrators.
+
+**Endpoints:**
+
+- `GET /api/dashboard/seo-qa` - SEO quality overview with duplicate detection
+- `GET /api/dashboard/seo-qa?action=indexation` - Google indexation status
+- `GET /api/dashboard/seo-qa?action=traffic` - Traffic analytics per page
+- `GET /api/dashboard/seo-qa?action=ssr-check` - SSR/render quality checks
+- `POST /api/dashboard/seo-qa` - Trigger duplicate content scan
+
+**Features:**
+
+- SimHash-based duplicate content detection (64-bit hashes)
+- Google Search Console integration for indexation status
+- Page-level traffic and conversion tracking
+- SSR schema validation (MedicalClinic, OpenGraph, hreflang, canonical)
+- Automated similarity scoring and grouping
+
+### AI Analytics (`ai/analytics-report`)
+
+- `ai/analytics-report/` - Analytics data aggregation and AI-powered insights
+- Aggregates visitor data, conversion metrics, and engagement patterns
+- Provides AI-generated recommendations for content optimization
+
+### Content Location Extended Operations (`content-locations/*`)
+
+Additional content-location management endpoints:
+
+- `content-locations/bulk/` - Bulk create/update content-location mappings
+- `content-locations/generate-all/` - Generate content for all location combinations
+- `content-locations/[id]/revisions/` - Content revision history and rollback
+
+### Location Extended (`locations/[slug]/*`)
+
+- `locations/[slug]/content/` - Content specific to a location
+- `locations/[slug]/staff/` - Staff members available at a location
+
+### Procedure Extended (`procedures/*`)
+
+- `procedures/check-slug/` - Validate slug availability for new procedures
+
+### Staff Extended (`staff/[id]/*`)
+
+- `staff/[id]/certifications/photos/` - Manage certification photos
+- `staff/[id]/certifications/photos/[photoId]/` - Single certification photo operations
+
+### Patient Extended (`patients/[patientId]/*`)
+
+- `patients/[patientId]/communications/` - Patient communication history
+- `patients/[patientId]/send-email/` - Send email to patient
+- `patients/[patientId]/send-sms/` - Send SMS to patient
+
+### Gallery Extended (`gallery-sections/*`)
+
+- `gallery-sections/photos/all/` - Retrieve all photos across sections
+
+### SSH Management (`ssh/*`)
+
+- `ssh/` - SSH connection management for server administration
+
+### Visits (`visits/*`)
+
+- `visits/` - Visit tracking and analytics aggregation
+
+### Images Extended (`images/*`)
+
+- `images/upload/` - Single image upload endpoint
+- `images/upload-multiple/` - Batch image upload endpoint
+
+### Documents (`documents/*`)
+
+- `documents/stream/[id]/` - Secure document streaming with access control
+
+### Media Proxy (`media-proxy/*`)
+
+- `media-proxy/` - Proxy for external media with caching
+
+### Analytics (`analytics-report/*`)
+
+- `analytics-report/` - Analytics data aggregation and reporting
+
+### Consent (`consent/*`)
+
+- `consent/` - Cookie consent management (GDPR/CCPA compliant)
+    - POST: Record consent preferences
+    - Actions: `accept_all`, `reject_all`, `custom`, `withdraw`
+    - Stores: consentId, preferences, region, version
+
+### Settings Extended (`settings/*`)
+
+- `settings/fonts/` - Font settings management
+- `settings/fonts/reset/` - Reset font settings to defaults
+
+### Dashboard Extended (`dashboard/*`)
+
+- `dashboard/stats/` - Dashboard statistics
+- `dashboard/revenue/` - Revenue data
+- `dashboard/analytics/` - Detailed analytics data
+- `dashboard/seo-qa/` - SEO quality assurance dashboard
+
+### Contact (`contact/*`)
+
+- `contact/` - Contact form submission with hCaptcha validation
+
+### Data (`data/*`)
+
+- `data/` - Utility data endpoint for application configuration
+
+### Optimize Image (`optimize-image/*`)
+
+- `optimize-image/` - Image optimization with Sharp
+    - Query params: `src` (required), `width` (16-3840, default 1280), `quality` (30-95, default 75), `format` (webp/avif/jpeg)
+    - Returns: Optimized image stream with appropriate cache headers
+    - Rate limited per client IP
+
+### Sitemap (`sitemap/*`)
+
+- `sitemap/index/` - Sitemap index (XML) linking all sitemaps
+- `sitemap/procedures/` - Procedures sitemap with localized slugs
+- `sitemap/staff/` - Staff profiles sitemap
+- `sitemap/news/` - News articles sitemap
+- `sitemap/patients/` - Patient content sitemap
+
+### Testimonials (`testimonials/*`)
+
+- `testimonials/` - CRUD operations
+- `testimonials/[id]/` - Single testimonial operations
+- `testimonials/[id]/translate/` - Translation operations
+- `testimonials/[id]/visibility/` - Visibility toggle
+- `testimonials/sync/` - Sync operations
+
+### Services (`services/*`)
+
+- `services/` - CRUD operations
+- `services/[slug]/` - Single service operations
+- `services/categories/` - Service categories
+
+### Specialties (`specialties/*`)
+
+- `specialties/` - CRUD operations
+- `specialties/[id]/` - Single specialty operations
+- `specialties/reorder/` - Specialty ordering
+
+### Images (`images/*`)
+
+- `images/` - CRUD operations
+- `images/[id]/` - Single image operations
+- `images/categories/` - Image categories
+
+### Gallery Sections (`gallery-sections/*`)
+
+- `gallery-sections/` - CRUD operations
+- `gallery-sections/[sectionKey]/` - Single section operations
+- `gallery-sections/[sectionKey]/photos/` - Photos management
+- `gallery-sections/[sectionKey]/photos/[photoId]/` - Single photo operations
+- `gallery-sections/[sectionKey]/photos/reorder/` - Photo ordering
+- `gallery-sections/photos/all/` - All photos across sections
+
+### Section Backgrounds (`section-backgrounds/*`)
+
+- `section-backgrounds/` - CRUD operations
+- `section-backgrounds/[pageKey]/` - Single background operations
+
+### Profiles Media (`profiles-media/*`)
+
+- `profiles-media/[entityType]/[entityId]/` - Media links by entity
+
+### Translations (`translations/*`)
+
+- `translations/config/` - Translation configuration
+- `translations/batch/` - Batch translation
+- `translations/auto-translate/` - Automatic translation
+- `translations/[entityType]/[entityId]/` - Entity translations
+
+### Chatbot (`chatbot/*`)
+
+- `chatbot/status/` - Chatbot status and welcome message
+- `chatbot/config/` - Chatbot configuration (GET/PUT)
+- `chatbot/message/` - Send message (POST)
+    - Modes: `chat`, `news_draft`, `article_enhance`
+    - Supports HuggingFace inference API with key pooling
+    - Default model: `Qwen/Qwen2.5-72B-Instruct`
+- `chatbot/conversations/` - Conversation management
+
+### AI (`ai/*`)
+
+- `ai/fill-form/` - AI form filling
+- `ai/fill-form-multilingual/` - Multilingual form filling
+- `ai/form-schemas/` - Form schema definitions
+- `ai/generate-location-content/` - AI content generation for locations
+    - Content types: `full_page`, `summary`, `faq`, `meta`, `testimonial_prompt`
+    - E-E-A-T compliant with medical disclaimers
+- `ai/analytics-report/` - AI-powered analytics insights
+
+### Root (`/`)
+
+- `route.ts` - Root API probe/metadata endpoint
+    - Returns: `{ success: true, timestamp, environment, version }`
 
 ### Admin Utilities (`admin/*`)
 

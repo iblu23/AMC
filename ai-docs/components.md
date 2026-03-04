@@ -117,6 +117,105 @@ GlassPanel component uses multi-layer glassmorphism:
 
 ---
 
+## SEO Management Components
+
+### ProcedureSeoFields (`src/components/admin/ProcedureSeoFields.tsx`)
+
+Comprehensive SEO configuration panel for medical procedures with real-time scoring.
+
+**Features:**
+
+- Real-time SEO score analysis (0-100%)
+- Visual score meters with color coding (red/yellow/green)
+- Auto-generation of SEO fields via AI
+- Polish transliteration for URL slugs (ą→a, ć→c, ę→e, ł→l, ń→n, ó→o, ś→s, ź→z, ż→z)
+- Field validation with character counters
+- Open Graph preview
+
+**SEO Metrics Analyzed:**
+
+1. Title length (30-60 characters optimal)
+2. Meta description (120-160 characters optimal)
+3. Slug validity (URL-safe, max 75 chars)
+4. Keywords (3-10 keywords optimal)
+5. Image alt text
+6. Open Graph tags completeness
+7. Canonical URL format
+8. Readability score
+9. Keyword density
+
+### StaffSeoFields (`src/components/admin/StaffSeoFields.tsx`)
+
+SEO configuration panel for staff/doctor profiles.
+
+**Features:**
+
+- Mirrors ProcedureSeoFields functionality
+- Schema.org Physician structured data support
+- Slug availability checking with real-time validation
+- Staff-specific SEO recommendations
+- Bio content analysis for keyword density
+
+### SEO Quality Utilities (`src/lib/seoQuality.ts`)
+
+SEO quality assurance library with duplicate detection.
+
+**Features:**
+
+- SimHash-based duplicate content detection (64-bit hashes)
+- Content fingerprinting with n-gram analysis
+- Canonical URL management
+- Google indexation status tracking
+- Content quality scoring (readability, keyword density)
+
+---
+
+## Patient Content Management Components
+
+### PatientContentManager (`src/components/admin/PatientContentManager.tsx`)
+
+Admin interface for managing "Dla Pacjentów" (For Patients) dynamic content.
+
+**Features:**
+
+- Content type selection (guide, preparation, faq, resource)
+- Category assignment (before-visit, post-op, stay, finance, general)
+- Icon picker (Lucide icons)
+- File upload for downloadable resources
+- Translation management via TranslationTabs integration
+- AI-assisted content generation
+- Publish/unpublish workflow with scheduling
+- Drag-and-drop reordering
+
+**Content Types:**
+
+| Type          | Icon          | Purpose                                |
+| ------------- | ------------- | -------------------------------------- |
+| `guide`       | BookOpen      | Medical guides and educational content |
+| `preparation` | ClipboardList | Pre-visit preparation instructions     |
+| `faq`         | HelpCircle    | Frequently asked questions             |
+| `resource`    | Download      | Downloadable documents                 |
+
+---
+
+## Location-Based SEO Components
+
+### Location Management
+
+Components for managing geographic targeting and location-procedure intersections.
+
+**Location Types:** `city`, `region`, `country`, `metro_area`, `district`
+
+**Entity Types:** `procedure`, `staff`, `news`, `patient_content`, `service`
+
+### AI Content Generation
+
+- `ai/generate-location-content/` - Generates E-E-A-T compliant content
+- Content types: `full_page`, `summary`, `faq`, `meta`, `testimonial_prompt`
+- Includes medical disclaimers and evidence-based guidelines
+
+---
+
 ## News System Components
 
 ### NewsManager (`src/components/admin/NewsManager.tsx`)

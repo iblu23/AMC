@@ -25,14 +25,15 @@
 
 ### Core Utilities
 
-- `src/lib/procedureSeo.ts`: SEO utilities for procedures.
-- `src/lib/staffSeo.ts`: SEO utilities for staff profiles.
+- `src/lib/procedureSeo.ts`: SEO utilities for procedures with Polish transliteration and scoring.
+- `src/lib/staffSeo.ts`: SEO utilities for staff profiles with Schema.org Physician support.
 - `src/lib/generatePageMetadata.ts`: Page metadata generation with OpenGraph.
 - `src/lib/seoConfig.ts`: SEO configuration and site URL helpers.
 - `src/lib/medicalSchema.ts`: Schema.org structured data builders (MedicalClinic, Physician, MedicalProcedure, FAQPage, Location-aware schemas).
-- `src/lib/seoQuality.ts`: SEO quality assurance (duplicate detection, canonical management, indexation monitoring).
+- `src/lib/seoQuality.ts`: SEO quality assurance (SimHash duplicate detection, canonical management, indexation monitoring, content scoring).
 - `src/lib/queryClient.ts`: React Query client configuration.
 - `src/lib/visitTracking.ts`: Visit analytics tracking.
+- `src/lib/transliterate.ts`: Polish character transliteration (ą→a, ć→c, ę→e, ł→l, ń→n, ó→o, ś→s, ź→z, ż→z).
 
 ### Performance & Caching
 
@@ -53,10 +54,16 @@
 
 ## Database Migration Scripts
 
-- `scripts/add-procedure-seo-columns.sql`: Adds SEO columns to procedures table.
-- `scripts/add-staff-seo-columns.sql`: Adds SEO columns to staff table.
-- `scripts/add-patient-content-table.sql`: Creates patient_content table.
+- `scripts/add-procedure-seo-columns.sql`: Adds 11 SEO columns to procedures table (meta_title, meta_description, og_title, og_description, canonical_url, focus_keywords, schema_markup, seo_score, last_seo_check, slug, image_alt).
+- `scripts/add-staff-seo-columns.sql`: Adds 12 SEO columns to staff table (includes slug field).
+- `scripts/add-patient-content-table.sql`: Creates patient_content table with indexes.
+- `scripts/add-location-tables.sql`: Creates location-based SEO tables (locations, content_locations, location_faqs, location_testimonials).
+- `scripts/add-ai-content-queue.sql`: Creates AI content generation queue tables.
 - `scripts/validate-drizzle-migration.ts`: Validates Drizzle schema against database.
+- `scripts/fix-procedure-deletion.js`: Fixes procedure deletion cascading issues.
+- `scripts/migrate-media-to-blob.js`: Migrates media storage to blob format.
+- `scripts/export-seed-data.js`: Exports seed data for development.
+- `scripts/sync-znany-lekarz.js`: Syncs data with Znany Lekarz platform.
 
 ## Web Workers (`src/workers/`)
 

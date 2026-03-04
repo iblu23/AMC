@@ -1,6 +1,48 @@
 # Chatbot Prompt Inventory
 
-Last updated: 2026-02-28
+Last updated: 2026-03-04
+
+## AI Model Configuration
+
+### Default Model
+
+- **Provider**: HuggingFace Inference API
+- **Default Model**: `Qwen/Qwen2.5-72B-Instruct`
+- **Fallback Model**: Same as default (Qwen2.5-72B-Instruct)
+- **Legacy Model Deprecated**: `mistralai/Mistral-7B-Instruct-v0.3` (auto-redirects to Qwen)
+
+### Model Selection Logic
+
+```typescript
+const DEFAULT_HUGGINGFACE_MODEL = 'Qwen/Qwen2.5-72B-Instruct';
+
+function resolveModelForProvider(provider: ChatbotProvider, rawModel: unknown): string {
+    const model = String(rawModel ?? '').trim();
+    if (!model) return DEFAULT_HUGGINGFACE_MODEL;
+
+    // Auto-redirect deprecated Mistral model
+    if (model === 'mistralai/Mistral-7B-Instruct-v0.3') {
+        return DEFAULT_HUGGINGFACE_MODEL;
+    }
+
+    // Validate HuggingFace format (must include '/')
+    if (provider === 'huggingface' && !model.includes('/')) {
+        return DEFAULT_HUGGINGFACE_MODEL;
+    }
+
+    return model;
+}
+```
+
+### API Key Pooling
+
+Multiple API keys are supported via:
+
+- `HF_TOKENS` / `HUGGINGFACE_API_KEYS` environment variables (comma/newline separated)
+- `HF_TOKEN` / `HUGGINGFACE_API_KEY` single key
+- Database config: `chatbot_config.huggingfaceApiKeys` (array) or `huggingfaceApiKey` (single)
+
+Keys are deduplicated before use.
 
 ## Purpose
 
@@ -159,7 +201,67 @@ This applies to chat and content modes in admin-originated requests.
 
 ## Internal Repair Prompt (Malformed JSON Recovery)
 
-If `news_draft`/`article_enhance` output is malformed, a repair pass may run via Hugging Face using:
+If `news_draft`/`article_enhance` output is malformed, a multi-stage recovery process is attempted:
+
+### Stage 1: Balanced JSON Extraction
+
+```typescript
+function extractBalancedJsonSegment(input: string, startIndex: number): string | null {
+    const opening = input[startIndex];
+    const closing = opening === '{' ? '}' : opening === '[' ? ']' : '';
+    if (!closing) return null;
+
+    let depth = 0;
+    let inString = false;
+    let isEscaped = false;
+
+    for (let index = startIndex; index < input.length; index += 1) {
+        const char = input[index];
+
+        if (inString) {
+            if (isEscaped) {
+                isEscaped = false;
+                continue;
+            }
+            if (char === '\\') {
+                isEscaped = true;
+                continue;
+            }
+            if (char === '"') {
+                inString = false;
+            }
+            continue;
+        }
+
+        if (char === '"') {
+            inString = true;
+            continue;
+        }
+
+        if (char === opening) {
+            depth += 1;
+        } else if (char === closing) {
+            depth -= 1;
+            if (depth === 0) {
+                return input.slice(startIndex, index + 1);
+            }
+        }
+    }
+    return null;
+}
+```
+
+### Stage 2: Code Fence Stripping
+
+````typescript
+function stripCodeFences(input: string): string {
+    return input.replace(/```(?:json)?\s*/gi, '').replace(/```/g, '');
+}
+````
+
+### Stage 3: Repair Pass via Hugging Face
+
+If extraction fails, a repair pass may run via Hugging Face using:
 
 System message:
 
@@ -179,7 +281,26 @@ Tekst do naprawy:
 {malformedReply}
 ```
 
-If repair still fails, fallback extraction/parsing logic attempts to recover a usable draft object.
+### Stage 4: Fallback Extraction
+
+If all repair attempts fail, fallback extraction attempts to recover a usable draft object by:
+
+- Extracting title from first H1 or quoted text
+- Extracting excerpt from first paragraph
+- Extracting content from remaining text
+- Wrapping in valid JSON structure
+
+### NewsDraft Type Definition
+
+```typescript
+type NewsDraft = {
+    title: string;
+    excerpt: string;
+    content: string;
+};
+```
+
+Validation requires both `title` and `content` fields to be non-empty.
 
 ---
 

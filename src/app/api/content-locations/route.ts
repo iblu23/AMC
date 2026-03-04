@@ -34,6 +34,9 @@ interface ContentLocationRow {
     canonical_url: string | null;
     is_canonical: number;
     hreflang_overrides: unknown;
+    schema_markup: unknown;
+    is_published: boolean | number;
+    is_deleted: boolean | number;
     page_views: number;
     last_viewed_at: Date | null;
     created_at: Date;
@@ -91,16 +94,16 @@ export const GET = withErrorHandling(
 
         // Soft-delete filter
         if (showDeleted) {
-            sql += ` AND cl.is_deleted = 1`;
+            sql += ' AND cl.is_deleted = 1';
         } else {
-            sql += ` AND cl.is_deleted = 0`;
+            sql += ' AND cl.is_deleted = 0';
         }
 
         // Published filter
         if (publishedFilter === 'true') {
-            sql += ` AND cl.is_published = 1`;
+            sql += ' AND cl.is_published = 1';
         } else if (publishedFilter === 'false') {
-            sql += ` AND cl.is_published = 0`;
+            sql += ' AND cl.is_published = 0';
         }
 
         if (entityType) {
@@ -147,7 +150,7 @@ export const GET = withErrorHandling(
         const { rows: countRows } = await query<{ total: string }>(countSql, params);
         const total = parseInt(countRows[0]?.total ?? '0', 10);
 
-        sql += ` ORDER BY cl.updated_at DESC`;
+        sql += ' ORDER BY cl.updated_at DESC';
         sql += ` LIMIT $${paramIndex++} OFFSET $${paramIndex++}`;
         params.push(limit, offset);
 

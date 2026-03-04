@@ -41,8 +41,20 @@
 - Build: `vite` v7.3.1, `terser` v5.46.0, `lightningcss` v1.31.1
 - Bundle analysis: `@next/bundle-analyzer` v16.1.6, `rollup-plugin-visualizer` v6.0.5
 
+### Additional Runtime Dependencies
+
+- Form handling: `react-hook-form` v7.71.2 + `@hookform/resolvers` v5.2.2
+- Internationalization: `i18next` v25.8.0 + `react-i18next` v16.5.4 + `i18next-browser-languagedetector` v8.2.0
+- Terminal UI: `@xterm/xterm` v6.0.0 + addons
+- SSH operations: `node-ssh` v13.2.1 + `ssh2` v1.17.0
+- Analytics: `posthog-js` v1.356.1, `mixpanel-browser` v2.75.0
+- Express (legacy routes): `express` v5.2.1
+
 ### Notes / Watchlist
 
 - Heavy runtime deps: 3D stack, OpenTelemetry, AWS SDK - keep lazy-loading and code-splitting in mind.
 - Dev tooling includes Storybook and Playwright which increase CI surface; scope jobs to changed files where possible.
 - React 19 is the current runtime version; ensure all UI libraries are compatible.
+- `@react-three/fiber` is at v10.0.0-alpha.2 (prerelease) - monitor for stable release.
+- Express is used only for legacy raw SQL routes - prefer Next.js route handlers for new APIs.
+- Sharp v0.34.5 requires Node.js 18+ for AVIF/HEIF support.

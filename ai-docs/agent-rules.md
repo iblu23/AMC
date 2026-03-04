@@ -51,6 +51,8 @@ For ANY task, follow this workflow:
 
 **NEVER**: Prisma, new ORMs, legacy Vite app, Pages Router
 
+**Note**: Express is used only for legacy raw SQL routes - prefer Next.js route handlers for all new APIs.
+
 ---
 
 ## Architecture Rules

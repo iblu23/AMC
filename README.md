@@ -1,10 +1,18 @@
 # AMC-VISION - Luxury Medical Platform
 
-Production Next.js 15 platform for Art Medical Center — a luxury medical website with admin dashboard and comprehensive API.
+Production Next.js 15 platform for Art Medical Center — a luxury medical website with comprehensive admin dashboard, booking system, and AI-powered content management.
 
 ## Overview
 
-AMC-VISION is a production-grade luxury medical platform built with modern web technologies. It features a marketing site with premium 3D visuals, a comprehensive admin dashboard, and a full-featured API for booking management, payments, and content administration.
+AMC-VISION is a production-grade luxury medical platform serving Art Medical Center in Szczecin, Poland. The platform delivers a premium digital experience for discerning local and international clientele seeking aesthetic medicine procedures.
+
+### Key Capabilities
+
+- **Marketing Site**: 12+ content sections with premium glassmorphism design, 3D visuals, and scroll-triggered animations
+- **Admin Dashboard**: 20+ management modules for bookings, staff, procedures, content, SEO, and analytics
+- **Booking System**: Complete appointment flow with real-time availability, payments, and automated notifications
+- **AI Integration**: Chatbot with medical-grade safety guardrails, content generation, and form auto-fill
+- **Multi-language**: Full i18n support for Polish, English, and German
 
 ## Tech Stack
 
@@ -22,274 +30,164 @@ AMC-VISION is a production-grade luxury medical platform built with modern web t
 | Testing     | Vitest + Playwright             | 4.0.18 / 1.58.2  |
 | Payments    | Stripe                          | 16.12.0          |
 
-## Features
+## Architecture
 
-### Marketing Site
+### Design System: Glassmorphism
 
-- **12+ Content Sections**: Hero, FeaturedProcedures, News, Testimonials, Gallery, Contact, About, Services, Staff, Pricing, ForPatients, Partners
-- **3D Visuals**: Premium WebGL backgrounds, particle effects, interactive 3D components
-- **Theme System**: Customizable themes with Safari-safe color formats
-- **Performance**: Dynamic loading, optimized images (AVIF/WebP), lazy-loaded components
+The platform features a comprehensive glassmorphism design system with multi-layer visual effects:
 
-### Admin Dashboard
+- **Color Palette**: Warm beige tones (#cea277 gold, #f0e8ef cashmere, #ede8f5 iris) on dark plum (#2d202c) base
+- **Transparent Headers**: Scroll-aware navigation with backdrop blur
+- **Glass Panels**: 5-layer glassmorphism with gradient borders and radial highlights
+- **Animations**: Scroll-triggered entrances, wave patterns, reduced motion support
 
-- **20+ Management Modules**: Bookings, Staff, Procedures, Patients, Testimonials, News, Gallery, Chatbot, Translations, Fonts, Services, Section Backgrounds, Patient Content, SEO Configuration, Price Management, and more
-- **Real-time Updates**: Live booking status, availability management
-- **Content Management**: Full CRUD operations with rich text editing and block editor
-- **SEO Management**: Per-entity SEO scoring, auto-generation, and metadata editing
-- **Analytics**: Performance insights and user tracking
-
-### API
-
-- **100+ Endpoints** across 25+ domains
-- RESTful design with consistent envelope format: `{ success, data?, error? }`
-- Full authentication and authorization
-- Request ID propagation for debugging
-- Image optimization endpoint with Sharp
-- Dynamic sitemap generation for SEO
-- Cookie consent management (GDPR/CCPA)
-
-### Booking System
-
-- Complete booking flow: service selection → datetime → details → payment → confirmation
-- Real-time availability checking
-- Staff assignment and calendar integration
-- Automated email/SMS notifications
-
-### Payment Integration
-
-- Stripe integration with payment intents
-- Payment confirmation and refund processing
-- Secure payment flow with 3D Secure support
-
-### Internationalization
-
-- Full i18n support for 3 locales: `pl`, `en`, `de`
-- Translatable content across all sections
-- Locale-aware routing and content delivery
-
-## Architecture Overview
+### Project Structure
 
 ```
 src/
 ├── app/
 │   ├── [locale]/
-│   │   ├── (marketing)/     # Public pages
-│   │   └── (admin)/         # Admin pages
-│   ├── api/                 # 100+ route handlers
-│   └── components/          # App-level components (AnalyticsTracker)
+│   │   ├── (marketing)/     # Public pages with glassmorphism design
+│   │   └── (admin)/         # Admin dashboard
+│   ├── api/                 # 120+ REST endpoints
+│   └── components/          # App-level components
 ├── components/
-│   ├── marketing/           # Public-facing components
-│   ├── admin/               # Admin dashboard components
-│   ├── 3d/                  # Three.js/R3F components
-│   ├── effects/             # Visual effects
-│   ├── images/              # Image optimization components
-│   ├── booking/             # Booking flow components
-│   └── shared/              # Reusable UI components
-├── domains/                 # Domain modules
-│   ├── auth/                # Authentication
-│   ├── booking/             # Booking logic
-│   ├── payments/            # Payment processing
-│   └── procedures/          # Procedure management
-├── server/
+│   ├── admin/               # 25+ management modules
+│   ├── 3d/                  # Premium WebGL backgrounds
+│   ├── effects/             # Visual effects (GlassElevation, etc.)
+│   ├── booking/             # Booking flow steps
+│   └── shared/              # Design system components
+├── domains/                 # Domain modules (auth, booking, payments, procedures)
+├── server/                  # Backend layer
 │   ├── controllers/         # Request handlers
 │   ├── services/            # Business logic
 │   ├── repositories/        # Data access
 │   └── validators/          # Input validation
 ├── lib/                     # Utilities
-│   ├── cache/               # Caching policies
-│   ├── performance/         # Performance monitoring
-│   ├── analytics/           # Analytics utilities
-│   └── cookies/             # Cookie management
-├── workers/                 # Web workers
-├── db/
-│   ├── schema.ts            # Drizzle schema
-│   └── drizzle.ts           # Database client
-└── data/                    # Static data (themes, etc.)
+│   ├── seoQuality.ts        # SimHash duplicate detection
+│   ├── procedureSeo.ts      # Polish transliteration
+│   ├── medicalSchema.ts     # Schema.org structured data
+│   └── cache/               # Caching policies
+├── db/                      # Drizzle ORM schema
+└── workers/                 # Web workers
 ```
 
-## Getting Started
+## Core Features
 
-### Prerequisites
+### Marketing Site
 
-- Node.js 18+ (LTS recommended)
-- PostgreSQL database (Neon recommended)
-- npm or pnpm
+- **Hero Section**: Premium 3D background with animated logo
+- **Services**: Procedure catalog with category filtering
+- **Staff Carousel**: Glassmorphism cards with wave animations
+- **News**: Block-based editor with drag-and-drop
+- **Gallery**: Optimized image grid with lazy loading
+- **Testimonials**: Patient reviews with star ratings
+- **Contact**: hCaptcha-protected forms
+- **Partners**: Logo showcase with glassmorphism
 
-### Installation
+### Admin Dashboard
 
-1. **Install dependencies:**
+- **Booking Manager**: Calendar view, status management, bulk operations
+- **Staff Manager**: Profiles, certifications, availability, calendar
+- **Procedures Manager**: SEO scoring, price history, staff assignment
+- **Patient Content**: "Dla Pacjentów" guides, preparation instructions, FAQs
+- **News Manager**: Block editor with AI-assisted writing
+- **Gallery Manager**: Section organization, photo uploads, reordering
+- **SEO Tools**: Per-entity scoring, duplicate detection, indexation tracking
+- **Chatbot Manager**: Prompt configuration, conversation history
+- **Translation Manager**: Multi-language content management
 
-    ```bash
-    npm install
-    ```
+### API Highlights
 
-2. **Create environment file:**
+- **120+ Endpoints** across 25+ domains
+- Consistent envelope format: `{ success, data?, error? }`
+- Request ID propagation for tracing
+- Image optimization with Sharp (AVIF/WebP)
+- Dynamic sitemap generation
+- GDPR/CCPA cookie consent management
 
-    ```bash
-    cp .env.example .env.local
-    ```
+### AI & Automation
 
-3. **Configure environment variables** (see below)
+- **Chatbot**: Qwen2.5-72B-Instruct model with medical safety guardrails
+    - No diagnosis or treatment advice
+    - Mandatory consultation disclaimers
+    - Emergency redirection protocols
+- **Content Generation**: AI-powered SEO content for procedures and locations
+- **Form Auto-fill**: Intelligent form completion from natural language
 
-4. **Start development server:**
+### SEO Infrastructure
 
-    ```bash
-    npm run dev
-    ```
+- **Location-Based SEO**: Dynamic landing pages for procedure + location combinations
+- **Schema.org Markup**: MedicalClinic, Physician, MedicalProcedure, FAQPage
+- **Duplicate Detection**: SimHash algorithm with 64-bit fingerprints
+- **Indexation Monitoring**: Google Search Console integration
+- **Polish Transliteration**: Automatic slug generation (ą→a, ć→c, ę→e, etc.)
 
-5. **Open in browser:**
-    ```
-    http://localhost:3000
-    ```
+### Security & Compliance
 
-## Environment Variables
+- JWT-based authentication
+- hCaptcha integration
+- Security headers via middleware
+- PII redaction in logs
+- GDPR/CCPA compliant cookie consent
+- Encrypted payment processing (Stripe)
 
-See `.env.example` for the complete list. Common required keys:
+### Performance
 
-| Variable                        | Description                  |
-| ------------------------------- | ---------------------------- |
-| `DATABASE_URL`                  | PostgreSQL connection string |
-| `NEXT_PUBLIC_SITE_URL`          | Public site URL              |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 ID        |
-| `NEXT_PUBLIC_POSTHOG_KEY`       | PostHog project API key      |
-| `NEXT_PUBLIC_HOTJAR_SITE_ID`    | Hotjar site ID               |
-| `NEXT_PUBLIC_MIXPANEL_TOKEN`    | Mixpanel project token       |
-| `HCAPTCHA_SECRET_KEY`           | hCaptcha secret              |
-| `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` | hCaptcha site key            |
-| `R2_*`                          | Cloudflare R2 storage keys   |
-| `STRIPE_SECRET_KEY`             | Stripe API secret            |
-| `STRIPE_WEBHOOK_SECRET`         | Stripe webhook secret        |
+- **Lighthouse Target**: ≥ 90
+- **Load Time Target**: < 2s
+- Server Components by default
+- Lazy-loaded 3D components
+- Web Workers for heavy computations
+- Cloudflare R2 CDN for media
 
-## Scripts
+## Database Schema
 
-### Development
+### Core Tables
 
-```bash
-npm run dev              # Start Next.js dev server
-npm run dev:debug        # Dev server with debug mode
-```
+- `procedures` - Medical procedures with SEO metadata
+- `staff` - Medical staff profiles with certifications
+- `bookings` - Appointment reservations with payment status
+- `patients` - Patient records and communications
+- `news` - Articles with block-based content
+- `testimonials` - Patient reviews with translations
 
-### Build & Production
+### SEO Tables
 
-```bash
-npm run build            # Production build
-npm run start            # Start production server
-npm run build:analyze    # Build with bundle analyzer
-```
+- `locations` - Geographic entities for local SEO
+- `content_locations` - Content-location junction
+- `ai_content_queue` - AI generation jobs
+- `indexation_status` - Google index monitoring
+- `duplicate_content_groups` - Duplicate detection storage
 
-### Quality Assurance
+### Supporting Tables
 
-```bash
-npm run typecheck        # TypeScript type checking
-npm run lint             # ESLint checks
-npm run format           # Prettier formatting
-npm run format:check     # Check formatting
-```
+- `gallery_sections` - Photo organization
+- `patient_content` - "Dla Pacjentów" content
+- `translations` - Multi-language content
+- `site_settings` - Configuration storage
 
-### Testing
+## Development Standards
 
-```bash
-npm run test             # Vitest unit tests
-npm run test:watch       # Vitest watch mode
-npm run test:coverage    # Vitest with coverage
-npm run test:e2e         # Playwright E2E tests
-```
+- **TypeScript**: Strict mode, no `any` types
+- **Components**: Small, focused (< 300 lines), reusable
+- **API**: RESTful with consistent error handling
+- **Database**: Drizzle ORM, idempotent migrations
+- **Testing**: Vitest unit tests, Playwright E2E
+- **Documentation**: AI docs in `ai-docs/`
 
-### Database
+## Important Notes
 
-```bash
-npm run db:generate      # Generate Drizzle migrations
-npm run db:push          # Push schema to database
-npm run db:migrate       # Run migrations
-npm run db:studio        # Open Drizzle Studio
-npm run db:check         # Check migration status
-```
-
-### AI Rules
-
-```bash
-npm run rules:sync       # Sync AI rules across files
-npm run rules:check      # Check rules consistency
-```
-
-## Project Structure
-
-### Marketing Pages (`src/app/[locale]/(marketing)`)
-
-- Home page with hero and featured content
-- Procedure listings and details
-- Staff profiles
-- News and blog
-- Contact and booking
-- About and services
-
-### Admin Pages (`src/app/[locale]/(admin)`)
-
-- Dashboard with analytics
-- Booking management
-- Staff and procedure administration
-- Patient records
-- Content management (news, testimonials, gallery)
-- System configuration
-
-### API Routes (`src/app/api`)
-
-- Authentication (`/api/auth/*`)
-- Bookings (`/api/bookings/*`)
-- Staff (`/api/staff/*`)
-- Procedures (`/api/procedures/*`)
-- Payments (`/api/payments/*`)
-- Patients (`/api/patients/*`)
-- And 15+ more domains...
-
-## Performance
-
-- **Lighthouse Score**: Target ≥ 90
-- **Load Time**: Target < 2s
-- **Marketing Shell**: Dynamic loading for non-critical widgets
-- **3D Background**: Client-side loading with fallback
-- **Images**: Modern formats (AVIF, WebP) with Next.js optimization
-- **Caching**: Immutable static assets, optimized media delivery
-- **Upload Pipeline**: Cloudflare R2 storage with automatic transcoding
-
-## Contributing
-
-### Code Standards
-
-- TypeScript strict mode — no `any` types
-- Small, focused components (< 300 lines)
-- Reusable hooks and services
-- Descriptive naming conventions
-- Proper error handling — no silent failures
-- No `console.log` in production code
-- No TODOs or partial implementations
-
-### Testing Requirements
-
-- Unit tests for utilities and services
-- Integration tests for API routes
-- E2E tests for critical user flows
-- All tests must pass before merge
-
-### PR Process
-
-1. Create feature branch from `main`
-2. Make minimal, focused changes
-3. Run `npm run typecheck && npm run lint && npm run build`
-4. Add/update tests as needed
-5. Submit PR with clear description
-
-### AI Rules Compliance
-
-- Follow `.github/copilot-instructions.md` as canonical source
-- Run `npm run rules:check` to verify consistency
-- Consult `ai-docs/` before making architectural changes
+- **App Router Only**: No Pages Router (`src/pages` deprecated)
+- **Server Components Preferred**: Client components only when necessary
+- **Legacy Code**: `legacy/` directory removed - all code is App Router
+- **AI Documentation**: See `ai-docs/` for architecture, API map, components, and agent rules
+- **Rule Sync**: Run `npm run rules:check` to verify copilot instructions are synchronized
 
 ## License
 
-Proprietary — All rights reserved. This is a private project for Art Medical Center.
+Proprietary — All rights reserved. Art Medical Center.
 
 ---
 
-**Maintained by the AMC development team.** For questions, contact the development team directly.
+**Maintained by the AMC development team.**
