@@ -57,7 +57,7 @@ export default function PriceManager() {
     const loadData = async () => {
         try {
             const [proceduresRes, staffRes] = await Promise.all([
-                adminApi.getProcedures({ activeOnly: false }),
+                adminApi.getProcedures({ activeOnly: true }),
                 adminApi.getStaff(false),
             ]);
             setProcedures(proceduresRes.data || []);
