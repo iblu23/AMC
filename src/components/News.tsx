@@ -1,13 +1,18 @@
 'use client';
 
 import { useState, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, useInView } from 'framer-motion';
 import { Calendar, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useNews, type NewsArticlePublic } from '../hooks/useNews';
-import { NewsModal } from './NewsModal';
+
+const NewsModal = dynamic(() => import('./NewsModal').then((mod) => mod.NewsModal), {
+    ssr: false,
+    loading: () => null,
+});
 
 const News = () => {
     const { t } = useTranslation();
@@ -338,7 +343,9 @@ const News = () => {
                     </div>
                 )}
 
-                <NewsModal article={selectedItem} onClose={() => setSelectedItem(null)} />
+                {selectedItem && (
+                    <NewsModal article={selectedItem} onClose={() => setSelectedItem(null)} />
+                )}
             </div>
         </section>
     );

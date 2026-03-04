@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import {
     Plus,
@@ -52,9 +53,6 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import { adminApi } from '@/services/adminApi';
 import { resolveFeaturedImageFromBlocks } from './imageFallback';
-import SerpPreview from '@/components/admin/news-editor/SerpPreview';
-import SocialPreview from '@/components/admin/news-editor/SocialPreview';
-import SeoScorePanel from '@/components/admin/news-editor/SeoScorePanel';
 import {
     calculateSeoScore as calculateRichSeoScore,
     calculateKeywordDensity,
@@ -65,6 +63,20 @@ import {
     getReadabilityColor,
 } from '@/domains/news/seo-utils';
 import { DEFAULT_SEO, type NewsSeoMetadata } from '@/domains/news/types';
+
+// Lazy load SEO preview components - only needed when SEO tab is active
+const SerpPreview = dynamic(() => import('@/components/admin/news-editor/SerpPreview'), {
+    ssr: false,
+    loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-32" />,
+});
+const SocialPreview = dynamic(() => import('@/components/admin/news-editor/SocialPreview'), {
+    ssr: false,
+    loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-32" />,
+});
+const SeoScorePanel = dynamic(() => import('@/components/admin/news-editor/SeoScorePanel'), {
+    ssr: false,
+    loading: () => <div className="animate-pulse bg-gray-100 rounded-lg h-24" />,
+});
 // import toast, { Toaster } from "react-hot-toast";
 // Note: Toast library not found in project, using local notifications or console for now.
 

@@ -1,14 +1,19 @@
 import { memo, useState, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
-import { GalleryModal } from './GalleryModal';
 import BackgroundDecoration from './shared/BackgroundDecoration';
 import { getPhotoEffect } from './PhotoEffects';
 import { useGallerySections, useSectionPhotos } from '../hooks/useGallerySections';
 import SectionIntroBackground from './SectionIntroBackground';
 import { resolveMediaUrl } from '../utils/mediaUrl';
+
+const GalleryModal = dynamic(() => import('./GalleryModal').then((mod) => mod.GalleryModal), {
+    ssr: false,
+    loading: () => null,
+});
 
 function getBlurDataURL(seed: string): string {
     const encoded = encodeURIComponent(seed.slice(0, 64));
@@ -134,12 +139,14 @@ const GallerySectionBlock = memo(
                 )}
 
                 {/* Lightbox Modal */}
-                <GalleryModal
-                    images={expanded ? galleryUrls : galleryUrls.slice(0, 8)}
-                    initialIndex={selectedIndex ?? 0}
-                    isOpen={selectedIndex !== null}
-                    onClose={() => setSelectedIndex(null)}
-                />
+                {selectedIndex !== null && (
+                    <GalleryModal
+                        images={expanded ? galleryUrls : galleryUrls.slice(0, 8)}
+                        initialIndex={selectedIndex}
+                        isOpen={true}
+                        onClose={() => setSelectedIndex(null)}
+                    />
+                )}
             </motion.div>
         );
     }

@@ -1,13 +1,19 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
-import { StaffModal, type StaffMember as ModalStaffMember } from '@/components/StaffModal';
+import type { StaffMember as ModalStaffMember } from '@/components/StaffModal';
 import { StaffCarousel } from '@/components/StaffCarousel';
 import { adminApi, type Staff } from '@/services/adminApi';
 import PageIntroBackground from '@/components/PageIntroBackground';
+
+const StaffModal = dynamic(() => import('@/components/StaffModal').then((mod) => mod.StaffModal), {
+    ssr: false,
+    loading: () => null,
+});
 
 interface StaffMember extends ModalStaffMember {
     image: string;
@@ -244,7 +250,9 @@ export default function StaffPageClient() {
                 )}
             </div>
 
-            <StaffModal selectedItem={selectedStaff} onClose={() => setSelectedStaff(null)} />
+            {selectedStaff && (
+                <StaffModal selectedItem={selectedStaff} onClose={() => setSelectedStaff(null)} />
+            )}
         </div>
     );
 }

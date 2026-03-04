@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, memo, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
-import { ProcedureModal } from './ProcedureModal';
 import { useProcedureFiltering } from '../hooks/useProcedureFiltering';
 import ProcedureFilters from './ProcedureFilters';
 import {
@@ -13,6 +13,11 @@ import {
     type ProcedureCategory as DbProcedureCategory,
 } from '../services/adminApi';
 import SectionIntroBackground from './SectionIntroBackground';
+
+const ProcedureModal = dynamic(() => import('./ProcedureModal').then((mod) => mod.ProcedureModal), {
+    ssr: false,
+    loading: () => null,
+});
 
 type ProcedureCategoryView = {
     key: string;
@@ -203,7 +208,8 @@ const DetailedProcedures = memo(() => {
                         preparations: fullProcedure.preparations || procedureSummary.preparations,
                         contraindications:
                             fullProcedure.contraindications || procedureSummary.contraindications,
-                        adverseEvents: fullProcedure.adverse_events || procedureSummary.adverseEvents,
+                        adverseEvents:
+                            fullProcedure.adverse_events || procedureSummary.adverseEvents,
                         subcategory: fullProcedure.subcategory,
                         assignedStaff: fullProcedure.assigned_staff,
                         steps: fullProcedure.steps,
@@ -449,10 +455,12 @@ const DetailedProcedures = memo(() => {
                 </div>
             </div>
 
-            <ProcedureModal
-                selectedItem={selectedProcedure}
-                onClose={() => setSelectedProcedure(null)}
-            />
+            {selectedProcedure && (
+                <ProcedureModal
+                    selectedItem={selectedProcedure}
+                    onClose={() => setSelectedProcedure(null)}
+                />
+            )}
         </section>
     );
 });

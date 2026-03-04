@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, Check, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -8,8 +9,17 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { adminApi } from '../services/adminApi';
 import { trackVisitEvent } from '@/lib/visitTracking';
-import BookingCalendar from './booking/BookingCalendar';
 import PageIntroBackground from '../components/PageIntroBackground';
+
+// Lazy load BookingCalendar - only needed when user reaches calendar step
+const BookingCalendar = dynamic(() => import('./booking/BookingCalendar'), {
+    ssr: false,
+    loading: () => (
+        <div className="flex justify-center items-center h-96">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary" />
+        </div>
+    ),
+});
 
 type BookingStep = 'specialist' | 'calendar' | 'form' | 'confirmation';
 
