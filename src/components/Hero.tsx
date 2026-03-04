@@ -158,6 +158,7 @@ TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 
 const Hero = memo(() => {
     const { t } = useTranslation();
+    const headlineLine2 = t('hero.headline.line2', '').trim();
     const { isMobile } = usePerformanceMode();
 
     return (
@@ -335,9 +336,9 @@ const Hero = memo(() => {
                                             <span className="block bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent transform origin-center hover:scale-105 transition-transform duration-500 cursor-default bg-[length:200%_auto] animate-gradient">
                                                 {t('hero.headline.highlight')}
                                             </span>
-                                            {t('hero.headline.line2').trim() ? (
+                                            {headlineLine2 ? (
                                                 <span className="block text-4xl sm:text-5xl md:text-6xl mt-4 font-light text-foreground/80 font-serif tracking-wide">
-                                                    {t('hero.headline.line2')}
+                                                    {headlineLine2}
                                                 </span>
                                             ) : null}
                                         </motion.h1>
