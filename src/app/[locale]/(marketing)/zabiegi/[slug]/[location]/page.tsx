@@ -21,6 +21,7 @@ import {
     buildLocationAwareProcedureSchema,
     generateJsonLdScript,
 } from '@/lib/medicalSchema';
+import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { DOCTORS, SEO_CONFIG, getSiteUrlForLocale } from '@/lib/seoConfig';
 
 export const revalidate = 300; // 5 minutes
@@ -513,6 +514,7 @@ export default async function ProcedureLocationPage({
         '@context': 'https://schema.org',
         '@graph': jsonLdGraph,
     });
+    const injectedSchemaMarkup = parseJsonLdSchemaMarkup(contentLocation?.schema_markup);
 
     // Determine display content
     const displayTitle =
@@ -525,6 +527,12 @@ export default async function ProcedureLocationPage({
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
             {/* JSON-LD Structured Data */}
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
+            {injectedSchemaMarkup ? (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
+                />
+            ) : null}
 
             {/* Hero Section */}
             <section className="relative py-20 lg:py-28 bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900">

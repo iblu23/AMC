@@ -13,6 +13,7 @@ import {
 import { buildStaffJsonLd } from '@/lib/staffSeo';
 import { monitorLocationCannibalization, validateSchemaCompleteness } from '@/lib/seoQuality';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { getStaffLocationIntersection } from '@/server/services/locationIntersectionService';
 
 export const revalidate = 300;
@@ -191,11 +192,18 @@ export default async function StaffLocationPage({
     validateSchemaCompleteness(schemas as Array<Record<string, unknown>>);
 
     const jsonLdScript = generateJsonLdScript(combineSchemas(schemas));
+    const injectedSchemaMarkup = parseJsonLdSchemaMarkup(data.contentLocation?.schema_markup);
     const dayNames = DAY_NAMES[(locale as 'pl' | 'en' | 'de') || 'pl'] || DAY_NAMES.pl;
 
     return (
         <div className="min-h-screen pt-28 pb-20">
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
+            {injectedSchemaMarkup ? (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
+                />
+            ) : null}
             <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
                 <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
                     {data.contentLocation?.title_variant ||

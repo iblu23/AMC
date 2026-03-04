@@ -12,6 +12,7 @@ import {
 } from '@/lib/medicalSchema';
 import { monitorLocationCannibalization, validateSchemaCompleteness } from '@/lib/seoQuality';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
+import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
 import { getBlogLocationIntersection } from '@/server/services/locationIntersectionService';
 
 export const revalidate = 300;
@@ -141,10 +142,17 @@ export default async function BlogLocationPage({
     validateSchemaCompleteness(schemas as Array<Record<string, unknown>>);
 
     const jsonLdScript = generateJsonLdScript(combineSchemas(schemas));
+    const injectedSchemaMarkup = parseJsonLdSchemaMarkup(data.contentLocation?.schema_markup);
 
     return (
         <div className="min-h-screen pt-28 pb-20">
             <div dangerouslySetInnerHTML={{ __html: jsonLdScript }} />
+            {injectedSchemaMarkup ? (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(injectedSchemaMarkup) }}
+                />
+            ) : null}
             <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
                     {data.contentLocation.title_variant ||

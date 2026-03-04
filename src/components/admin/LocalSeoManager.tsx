@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
     adminApi,
     type ContentLocationItem,
@@ -94,6 +94,8 @@ function formatEntityTypeLabel(entityType: string): string {
 }
 
 export default function LocalSeoManager() {
+    const schemaMarkupSectionRef = useRef<HTMLDivElement | null>(null);
+
     // Data
     const [items, setItems] = useState<ContentLocationItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -1412,6 +1414,18 @@ export default function LocalSeoManager() {
                                 <div className="flex items-center gap-2">
                                     <button
                                         type="button"
+                                        onClick={() =>
+                                            schemaMarkupSectionRef.current?.scrollIntoView({
+                                                behavior: 'smooth',
+                                                block: 'center',
+                                            })
+                                        }
+                                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 hover:bg-[#F0E8EF]/40 transition-colors"
+                                    >
+                                        Schema Markup (JSON-LD)
+                                    </button>
+                                    <button
+                                        type="button"
                                         onClick={() => void handleGenerateWithAi()}
                                         disabled={aiDraftGenerating}
                                         className="px-3.5 py-2 rounded-full border border-[#CEA277]/30 bg-gradient-to-r from-[#CEA277]/5 to-[#CEA277]/10 text-sm text-[#2D202C] inline-flex items-center gap-2 disabled:opacity-60 hover:from-[#CEA277]/10 hover:to-[#CEA277]/20 transition-all"
@@ -1495,7 +1509,7 @@ export default function LocalSeoManager() {
                             </div>
 
                             {/* Schema Markup */}
-                            <div>
+                            <div ref={schemaMarkupSectionRef}>
                                 <div className="mb-1.5 flex items-center justify-between gap-2">
                                     <label className="block text-xs font-medium uppercase tracking-wide text-[#8FA0B4]">
                                         Schema Markup (JSON-LD)
