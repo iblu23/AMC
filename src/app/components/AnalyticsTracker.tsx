@@ -29,14 +29,9 @@ type PosthogModule = {
     capture: (event: string, properties?: Record<string, unknown>) => void;
 };
 
-type MixpanelWindowModule = {
-    track: (eventName: string, properties?: Record<string, unknown>) => void;
-};
-
 declare global {
     interface Window {
         hj?: (...args: unknown[]) => void;
-        mixpanel?: MixpanelWindowModule;
     }
 }
 

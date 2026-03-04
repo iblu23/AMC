@@ -69,8 +69,8 @@ export async function initPosthog(
     posthogHost?: string
 ): Promise<PosthogInstance | null> {
     try {
-        const module = await import('posthog-js');
-        const posthog = module.default as unknown as PosthogInstance;
+        const posthogModule = await import('posthog-js');
+        const posthog = posthogModule.default as unknown as PosthogInstance;
         posthog.init(posthogKey, {
             api_host: posthogHost || 'https://eu.i.posthog.com',
             capture_pageview: false,
@@ -83,8 +83,8 @@ export async function initPosthog(
 
 export async function initMixpanel(token: string, apiHost?: string): Promise<void> {
     try {
-        const module = await import('mixpanel-browser');
-        const mixpanel = module.default as unknown as MixpanelInstance;
+        const mixpanelModule = await import('mixpanel-browser');
+        const mixpanel = mixpanelModule.default as unknown as MixpanelInstance;
         mixpanel.init(token, {
             autocapture: true,
             record_sessions_percent: 100,
