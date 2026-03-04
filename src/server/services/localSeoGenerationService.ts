@@ -997,7 +997,18 @@ async function insertContentLocationRows(rows: ContentLocationInsertRow[]): Prom
             is_canonical
         )
         VALUES ${placeholders}
-        ON CONFLICT (entity_type, entity_id, location_id) DO NOTHING`,
+        ON CONFLICT (entity_type, entity_id, location_id) DO UPDATE
+        SET title_variant = EXCLUDED.title_variant,
+            description_variant = EXCLUDED.description_variant,
+            content_variant = EXCLUDED.content_variant,
+            ai_content_status = EXCLUDED.ai_content_status,
+            canonical_url = EXCLUDED.canonical_url,
+            is_canonical = EXCLUDED.is_canonical,
+            is_deleted = 0,
+            deleted_at = NULL,
+            deleted_by = NULL,
+            updated_at = NOW()
+        WHERE content_locations.is_deleted = 1`,
         values
     );
 

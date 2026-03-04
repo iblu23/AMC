@@ -139,6 +139,9 @@ export async function detectDuplicateContent(
                 canonical_url
          FROM content_locations
          WHERE ai_content_status IN ('approved', 'published')
+           AND is_deleted = 0
+           AND canonical_url IS NOT NULL
+           AND canonical_url <> ''
          ${entityType ? 'AND entity_type = $1' : ''}`,
         entityType ? [entityType] : []
     );
@@ -182,6 +185,9 @@ export async function detectDuplicateContent(
 
         // Determine canonical (first created or marked as canonical)
         const canonical = group[0];
+        if (!canonical?.url) {
+            continue;
+        }
 
         results.push({
             groupHash: hash.slice(0, 64), // Truncate for storage

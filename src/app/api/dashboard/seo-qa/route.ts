@@ -369,6 +369,8 @@ async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean, reque
          JOIN locations l ON l.id = cl.location_id
          JOIN procedures p ON p.id = cl.entity_id
          WHERE cl.entity_type = 'procedure'
+                     AND cl.is_deleted = 0
+                     AND cl.is_published = 1
            AND p.is_active = 1
            AND l.is_active = 1
            AND cl.canonical_url IS NOT NULL
@@ -716,6 +718,8 @@ export async function POST(request: NextRequest) {
             `SELECT canonical_url
              FROM content_locations
              WHERE entity_type = 'procedure'
+                             AND is_deleted = 0
+                             AND is_published = 1
                AND canonical_url IS NOT NULL
              ORDER BY updated_at DESC
              LIMIT $1`,
@@ -726,10 +730,28 @@ export async function POST(request: NextRequest) {
             .map((row) => normalizePath(row.canonical_url))
             .filter((value) => value.length > 0);
 
-        await Promise.all([
+        const refreshTasks = await Promise.allSettled([
             detectDuplicateContent('procedure', 85),
             updateIndexationStatus(urls, 'api-refresh'),
         ]);
+
+        const failedTask = refreshTasks.find((task) => task.status === 'rejected');
+        if (failedTask) {
+            const reason =
+                failedTask.status === 'rejected'
+                    ? failedTask.reason instanceof Error
+                        ? failedTask.reason.message
+                        : 'Unknown error'
+                    : null;
+
+            log.warn(
+                'SEO QA refresh auxiliary task failed but dashboard payload will still return',
+                {
+                    requestId,
+                    reason,
+                }
+            );
+        }
 
         const payload = await buildSeoQaPayload(limit, includeSsrChecks, requestId);
 
