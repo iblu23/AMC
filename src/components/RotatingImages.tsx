@@ -31,14 +31,16 @@ export const RotatingImages = ({
     if (images.length === 0) return null;
     if (images.length === 1) {
         return (
-            <Image
-                src={images[0]}
-                alt={alt}
-                className={`w-full h-full object-contain ${className}`}
-                width={800}
-                height={600}
-                unoptimized
-            />
+            <div className="relative w-full h-full">
+                <Image
+                    src={images[0]}
+                    alt={alt}
+                    className={`${className || 'object-cover'}`}
+                    fill
+                    sizes="100vw"
+                    unoptimized
+                />
+            </div>
         );
     }
 

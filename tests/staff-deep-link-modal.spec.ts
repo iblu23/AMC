@@ -34,7 +34,7 @@ test.describe('Staff deep-link modal routing', () => {
         await expect(page.locator('[data-bp="team-modal"]')).not.toBeVisible();
     });
 
-    test('direct slug navigation falls back to full staff page', async ({ page }) => {
+    test('direct slug navigation shows modal on the team page', async ({ page }) => {
         await page.goto('/pl/zespol', { waitUntil: 'networkidle' });
         await dismissCookieDialogIfPresent(page);
 
@@ -46,9 +46,11 @@ test.describe('Staff deep-link modal routing', () => {
 
         const slugUrl = page.url();
 
+        // Hard reload on the slug URL — should render the team page with
+        // the modal pre-opened, not a plain-text fallback.
         await page.goto(slugUrl, { waitUntil: 'networkidle' });
 
-        await expect(page.locator('[data-bp="team-modal"]')).toHaveCount(0);
-        await expect(page.locator('h1').first()).toBeVisible();
+        await expect(page.locator('[data-bp="team-carousel"]')).toBeVisible();
+        await expect(page.locator('[data-bp="team-modal"]')).toBeVisible();
     });
 });

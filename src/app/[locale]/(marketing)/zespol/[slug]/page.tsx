@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 import { getActiveStaffBySlug } from '@/server/services/staffPublicService';
+import StaffPageClient from '../_client';
 
 export const revalidate = 300;
 
@@ -63,22 +64,8 @@ export default async function StaffDetailPage({
         notFound();
     }
 
-    return (
-        <div className="pt-32 pb-24 min-h-screen">
-            <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h1 className="text-3xl md:text-4xl font-semibold tracking-tight text-foreground">
-                    {staff.name}
-                </h1>
-                <p className="mt-3 text-lg text-foreground/80">
-                    {staff.title}
-                    {staff.specialization ? ` — ${staff.specialization}` : ''}
-                </p>
-                {staff.bio ? (
-                    <p className="mt-8 whitespace-pre-line leading-relaxed text-foreground/85">
-                        {staff.bio}
-                    </p>
-                ) : null}
-            </div>
-        </div>
-    );
+    // Render the full team page — StaffPageClient reads the slug from the
+    // URL pathname and auto-opens the matching modal, giving the same
+    // experience as client-side navigation into the modal.
+    return <StaffPageClient />;
 }
