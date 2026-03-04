@@ -55,6 +55,7 @@ const normalizeCategoryName = (name: string | null | undefined): string => {
 };
 
 const SUPPORTED_LOCALES = ['pl', 'en', 'de'] as const;
+const PROCEDURES_ROUTE_SEGMENTS = ['zabiegi', 'procedures'] as const;
 
 const extractProcedureSlugFromPath = (pathname: string | null): string | null => {
     if (!pathname) return null;
@@ -65,7 +66,13 @@ const extractProcedureSlugFromPath = (pathname: string | null): string | null =>
     );
     const offset = hasLocalePrefix ? 1 : 0;
 
-    if (segments[offset] !== 'zabiegi') return null;
+    if (
+        !PROCEDURES_ROUTE_SEGMENTS.includes(
+            segments[offset] as (typeof PROCEDURES_ROUTE_SEGMENTS)[number]
+        )
+    ) {
+        return null;
+    }
 
     return segments[offset + 1] || null;
 };
@@ -73,15 +80,22 @@ const extractProcedureSlugFromPath = (pathname: string | null): string | null =>
 const buildProceduresBasePath = (pathname: string | null, fallbackLocale: string): string => {
     const segments = pathname?.split('/').filter(Boolean) || [];
     const localeInPath = segments[0];
+    const routeSegmentInPath =
+        segments[1] &&
+        PROCEDURES_ROUTE_SEGMENTS.includes(
+            segments[1] as (typeof PROCEDURES_ROUTE_SEGMENTS)[number]
+        )
+            ? segments[1]
+            : null;
 
     if (
         localeInPath &&
         SUPPORTED_LOCALES.includes(localeInPath as (typeof SUPPORTED_LOCALES)[number])
     ) {
-        return `/${localeInPath}/zabiegi`;
+        return `/${localeInPath}/${routeSegmentInPath || 'procedures'}`;
     }
 
-    return `/${fallbackLocale}/zabiegi`;
+    return `/${fallbackLocale}/procedures`;
 };
 
 const DetailedProcedures = memo(

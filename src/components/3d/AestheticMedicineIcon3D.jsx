@@ -1,9 +1,11 @@
 import { useRef, useState, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, MeshTransmissionMaterial } from '@react-three/drei';
+import { Float } from '@react-three/drei';
 import { motion } from 'framer-motion';
 import * as THREE from 'three';
 import { usePerformanceMode } from '../../hooks/useReducedMotion';
+import { useAdaptive3DQuality, AdaptiveScenePerformance } from './adaptiveQuality';
+import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
 
 // Elegant 3D Lotus Flower for Aesthetic Medicine
 function LotusFlower({ isHovered, isMobile }) {
@@ -190,11 +192,15 @@ function ElegantRing({ isHovered, isMobile }) {
 export function AestheticMedicineIcon3D({ isActive = false }) {
     const [isHovered, setIsHovered] = useState(false);
     const { isMobile, shouldDisable3D } = usePerformanceMode();
+    const { webglSupported, profile, degradeQuality } = useAdaptive3DQuality();
 
-    if (shouldDisable3D) {
+    if (shouldDisable3D || !webglSupported) {
         return (
-            <div className="relative w-full h-full bg-gradient-to-br from-primary/10 to-accent/10 rounded-xl flex items-center justify-center">
-                <div className="text-4xl">🌸</div>
+            <div className="relative w-full h-full rounded-xl overflow-hidden">
+                <PremiumBackgroundFallback fixed={false} className="w-full h-full rounded-xl" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-4xl">🌸</div>
+                </div>
             </div>
         );
     }
@@ -211,14 +217,19 @@ export function AestheticMedicineIcon3D({ isActive = false }) {
             <Canvas
                 camera={{ position: [0, 0.5, 2], fov: 45 }}
                 gl={{
-                    antialias: !isMobile,
+                    antialias: profile.antialias && !isMobile,
                     alpha: true,
                     powerPreference: 'high-performance',
                     stencil: false,
                 }}
-                dpr={isMobile ? [1, 1.5] : [1, 2]}
+                dpr={profile.dpr}
                 style={{ background: 'white' }}
+                shadows={profile.shadows && !isMobile}
             >
+                <AdaptiveScenePerformance
+                    dprRange={profile.dpr}
+                    onSustainedDecline={degradeQuality}
+                />
                 {/* Soft ambient lighting */}
                 <ambientLight intensity={0.6} />
 

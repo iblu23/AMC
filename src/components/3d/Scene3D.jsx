@@ -3,6 +3,9 @@ import { OrbitControls, PerspectiveCamera, Environment } from '@react-three/drei
 import { Suspense, useMemo } from 'react';
 import { usePerformanceMode } from '../../hooks/useReducedMotion';
 import { performanceOptimizer } from '../../utils/performanceOptimizer';
+import { useAdaptive3DQuality, AdaptiveScenePerformance } from './adaptiveQuality';
+import { ThreeQualityProvider } from './AdaptiveQualityContext';
+import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
 
 function Loader() {
     return (
@@ -14,27 +17,30 @@ function Loader() {
 
 export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls = true }) {
     const { shouldDisable3D, isMobile } = usePerformanceMode();
+    const { webglSupported, effectiveTier, profile, degradeQuality } = useAdaptive3DQuality();
 
     const canvasConfig = useMemo(() => {
         const config = performanceOptimizer.getCanvasConfig();
         return {
-            dpr: config.dpr,
+            dpr: profile.dpr,
             gl: {
-                antialias: config.antialias,
+                antialias: profile.antialias && config.antialias,
                 powerPreference: config.powerPreference,
                 alpha: config.alpha,
                 stencil: config.stencil,
                 depth: true, // Keep depth for 3D
                 preserveDrawingBuffer: config.preserveDrawingBuffer,
             },
-            shadows: !isMobile, // Disable shadows on mobile
+            shadows: profile.shadows && !isMobile,
             frameloop: shouldDisable3D ? 'demand' : 'always',
         };
-    }, [shouldDisable3D, isMobile]);
+    }, [shouldDisable3D, isMobile, profile]);
 
-    if (shouldDisable3D) {
+    if (shouldDisable3D || !webglSupported) {
         return (
-            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/5 to-accent/5" />
+            <div className="w-full h-full">
+                <PremiumBackgroundFallback fixed={false} className="w-full h-full rounded-2xl" />
+            </div>
         );
     }
 
@@ -42,15 +48,19 @@ export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls =
         <div className="w-full h-full">
             <Canvas {...canvasConfig}>
                 <Suspense fallback={null}>
+                    <AdaptiveScenePerformance
+                        dprRange={profile.dpr}
+                        onSustainedDecline={degradeQuality}
+                    />
                     <PerspectiveCamera makeDefault position={cameraPosition} />
 
                     <ambientLight intensity={0.5} />
                     <directionalLight
                         position={[10, 10, 5]}
                         intensity={1}
-                        castShadow={!isMobile}
-                        shadow-mapSize-width={isMobile ? 512 : 1024}
-                        shadow-mapSize-height={isMobile ? 512 : 1024}
+                        castShadow={profile.shadows && !isMobile}
+                        shadow-mapSize-width={profile.shadowMapSize}
+                        shadow-mapSize-height={profile.shadowMapSize}
                     />
                     <spotLight
                         position={[-10, 10, -5]}
@@ -60,7 +70,15 @@ export function Scene3D({ children, cameraPosition = [0, 0, 5], enableControls =
                         castShadow={false}
                     />
 
-                    {children}
+                    <ThreeQualityProvider
+                        value={{
+                            tier: effectiveTier,
+                            lodDistances: [profile.lodNear, profile.lodMid, profile.lodFar],
+                            instanceCount: profile.instanceCount,
+                        }}
+                    >
+                        {children}
+                    </ThreeQualityProvider>
 
                     {enableControls && (
                         <OrbitControls

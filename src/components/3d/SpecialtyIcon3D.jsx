@@ -1,9 +1,11 @@
 import { useRef, useState, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useTexture, Float, MeshDistortMaterial } from '@react-three/drei';
+import { useTexture, Float } from '@react-three/drei';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import * as THREE from 'three';
+import { useAdaptive3DQuality, AdaptiveScenePerformance } from './adaptiveQuality';
+import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
 
 // 3D Icon Plane with hover effects
 function IconPlane({ imageUrl, isHovered }) {
@@ -117,6 +119,18 @@ function IconFallback({ imageUrl, alt }) {
 export function SpecialtyIcon3D({ imageUrl, alt, isActive }) {
     const [isHovered, setIsHovered] = useState(false);
     const containerRef = useRef();
+    const { webglSupported, profile, degradeQuality } = useAdaptive3DQuality();
+
+    if (!webglSupported) {
+        return (
+            <div className="relative w-full h-full rounded-xl overflow-hidden">
+                <PremiumBackgroundFallback fixed={false} className="w-full h-full rounded-xl" />
+                <div className="absolute inset-0 p-2">
+                    <IconFallback imageUrl={imageUrl} alt={alt} />
+                </div>
+            </div>
+        );
+    }
 
     return (
         <motion.div
@@ -139,15 +153,27 @@ export function SpecialtyIcon3D({ imageUrl, alt, isActive }) {
                     className="w-full h-full"
                     camera={{ position: [0, 0, 2.5], fov: 50 }}
                     gl={{
-                        antialias: true,
+                        antialias: profile.antialias,
                         alpha: true,
                         powerPreference: 'high-performance',
                     }}
+                    dpr={profile.dpr}
+                    shadows={profile.shadows}
                     style={{ background: 'transparent' }}
                 >
+                    <AdaptiveScenePerformance
+                        dprRange={profile.dpr}
+                        onSustainedDecline={degradeQuality}
+                    />
                     {/* Lighting */}
                     <ambientLight intensity={0.8} />
-                    <directionalLight position={[2, 2, 2]} intensity={0.6} castShadow />
+                    <directionalLight
+                        position={[2, 2, 2]}
+                        intensity={0.6}
+                        castShadow={profile.shadows}
+                        shadow-mapSize-width={profile.shadowMapSize}
+                        shadow-mapSize-height={profile.shadowMapSize}
+                    />
                     <pointLight position={[-2, -2, 2]} intensity={0.3} color="#B29B89" />
 
                     {/* Hover spotlight effect */}

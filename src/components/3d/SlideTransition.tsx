@@ -2,6 +2,8 @@ import { useEffect, useRef, useMemo } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePerformanceMode } from '../../hooks/useReducedMotion';
+import { useAdaptive3DQuality, AdaptiveScenePerformance } from './adaptiveQuality';
+import { PremiumBackgroundFallback } from './PremiumBackgroundFallback';
 
 // ─── Shader code ───
 
@@ -425,23 +427,25 @@ export default function SlideTransition({
     className,
 }: SlideTransitionProps) {
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
+    const { webglSupported, profile, degradeQuality } = useAdaptive3DQuality();
 
     // Aspect ratio: use a fixed internal coordinate system (4:3 at base)
     const planeW = 120;
     const planeH = 90;
 
-    // Optimize DPR based on device
-    const dpr = useMemo(() => {
-        if (typeof window === 'undefined') return 1;
-        if (isMobile) return Math.min(1.5, window.devicePixelRatio);
-        return Math.min(2, window.devicePixelRatio);
-    }, [isMobile]);
+    if (!webglSupported) {
+        return (
+            <div className={className}>
+                <PremiumBackgroundFallback fixed={false} className="w-full h-full rounded-2xl" />
+            </div>
+        );
+    }
 
     return (
         <div className={className}>
             <Canvas
                 gl={{
-                    antialias: !isMobile,
+                    antialias: profile.antialias && !isMobile,
                     alpha: true,
                     powerPreference: 'high-performance',
                     stencil: false,
@@ -449,9 +453,14 @@ export default function SlideTransition({
                 }}
                 camera={{ fov: 80, near: 1, far: 10000 }}
                 style={{ width: '100%', height: '100%' }}
-                dpr={dpr}
+                dpr={profile.dpr}
+                shadows={profile.shadows && !isMobile}
                 frameloop={shouldReduceAnimations ? 'demand' : 'always'}
             >
+                <AdaptiveScenePerformance
+                    dprRange={profile.dpr}
+                    onSustainedDecline={degradeQuality}
+                />
                 <CameraSetup width={planeW} height={planeH} />
                 <SlideMesh
                     imageUrl={imageUrl1}

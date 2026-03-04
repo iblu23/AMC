@@ -1,75 +1,150 @@
-import { useRef, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { usePerformanceMode } from '../../hooks/useReducedMotion';
 import { performanceOptimizer } from '../../utils/performanceOptimizer';
+import { useThreeQuality } from './AdaptiveQualityContext';
+
+const vertexShader = /* glsl */ `
+    uniform float uTime;
+    uniform float uAmplitude;
+
+    attribute float aSeed;
+
+    varying float vWave;
+
+    void main() {
+        vec3 transformed = position;
+        float wave = sin(uTime * 0.65 + aSeed * 6.2831 + instanceMatrix[3].x * 0.2 + instanceMatrix[3].z * 0.25);
+        transformed += normal * wave * uAmplitude;
+        vWave = wave;
+
+        vec4 mvPosition = modelViewMatrix * instanceMatrix * vec4(transformed, 1.0);
+        gl_Position = projectionMatrix * mvPosition;
+    }
+`;
+
+const fragmentShader = /* glsl */ `
+    uniform vec3 uBaseColor;
+    uniform vec3 uShiftColor;
+    uniform float uOpacity;
+
+    varying float vWave;
+
+    void main() {
+        float waveMix = smoothstep(-1.0, 1.0, vWave);
+        vec3 color = mix(uBaseColor, uShiftColor, waveMix * 0.55);
+        gl_FragColor = vec4(color, uOpacity);
+    }
+`;
 
 export function ParticleField({ count = 1000, color = '#4f46e5' }) {
-    const pointsRef = useRef();
+    const meshRef = useRef();
+    const materialRef = useRef();
     const { isMobile, isLowPower, shouldReduceAnimations } = usePerformanceMode();
+    const { instanceCount, tier } = useThreeQuality();
 
-    // Optimize particle count based on device capabilities
     const optimizedCount = useMemo(() => {
-        return performanceOptimizer.getOptimizedParticleCount(count);
-    }, [count]);
+        const tierScale = tier === 'high' ? 1 : tier === 'mid' ? 0.75 : 0.45;
+        const deviceCount = performanceOptimizer.getOptimizedParticleCount(count);
+        return Math.max(24, Math.floor(Math.min(deviceCount, instanceCount) * tierScale));
+    }, [count, instanceCount, tier]);
 
-    const particles = useMemo(() => {
-        const positions = new Float32Array(optimizedCount * 3);
-        const colors = new Float32Array(optimizedCount * 3);
-        const colorObj = new THREE.Color(color);
+    const { geometry, matrices } = useMemo(() => {
+        const baseGeometry = new THREE.IcosahedronGeometry(isMobile ? 0.05 : 0.04, 0);
+        const seedArray = new Float32Array(optimizedCount);
+        const matrixArray = new Float32Array(optimizedCount * 16);
 
-        for (let i = 0; i < optimizedCount; i++) {
-            positions[i * 3] = (Math.random() - 0.5) * 20;
-            positions[i * 3 + 1] = (Math.random() - 0.5) * 20;
-            positions[i * 3 + 2] = (Math.random() - 0.5) * 20;
+        const dummy = new THREE.Object3D();
+        for (let i = 0; i < optimizedCount; i += 1) {
+            const radius = 6 + Math.random() * 10;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.random() * Math.PI;
 
-            colors[i * 3] = colorObj.r;
-            colors[i * 3 + 1] = colorObj.g;
-            colors[i * 3 + 2] = colorObj.b;
+            const x = radius * Math.sin(phi) * Math.cos(theta);
+            const y = (Math.random() - 0.5) * 10;
+            const z = radius * Math.sin(phi) * Math.sin(theta);
+
+            dummy.position.set(x, y, z);
+            dummy.rotation.set(
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
+                Math.random() * Math.PI
+            );
+            const scale = isMobile ? 0.85 + Math.random() * 0.45 : 1 + Math.random() * 0.65;
+            dummy.scale.setScalar(scale);
+            dummy.updateMatrix();
+
+            dummy.matrix.toArray(matrixArray, i * 16);
+            seedArray[i] = Math.random();
         }
 
-        return { positions, colors };
-    }, [optimizedCount, color]);
+        baseGeometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seedArray, 1));
 
-    // Optimize rotation updates with performance-aware throttling
+        return {
+            geometry: baseGeometry,
+            seeds: seedArray,
+            matrices: matrixArray,
+        };
+    }, [optimizedCount, isMobile]);
+
+    const uniforms = useMemo(() => {
+        const baseColor = new THREE.Color(color);
+        const shiftColor = baseColor.clone().offsetHSL(0.08, 0.05, 0.08);
+        return {
+            uTime: { value: 0 },
+            uAmplitude: { value: isLowPower ? 0.045 : 0.08 },
+            uOpacity: { value: isLowPower ? 0.24 : 0.34 },
+            uBaseColor: { value: baseColor },
+            uShiftColor: { value: shiftColor },
+        };
+    }, [color, isLowPower]);
+
+    useEffect(() => {
+        if (!meshRef.current) return;
+
+        for (let i = 0; i < optimizedCount; i += 1) {
+            const matrix = new THREE.Matrix4();
+            matrix.fromArray(matrices, i * 16);
+            meshRef.current.setMatrixAt(i, matrix);
+        }
+        meshRef.current.instanceMatrix.needsUpdate = true;
+    }, [optimizedCount, matrices]);
+
     useFrame((state) => {
-        if (!pointsRef.current) return;
+        if (!meshRef.current || !materialRef.current) return;
 
-        const time = state.clock.elapsedTime;
-
-        // Throttle updates based on device capabilities
-        if (!performanceOptimizer.throttleFrameUpdates(time, shouldReduceAnimations ? 3 : 2))
+        const elapsed = state.clock.elapsedTime;
+        if (!performanceOptimizer.throttleFrameUpdates(elapsed, shouldReduceAnimations ? 3 : 2)) {
             return;
+        }
 
-        const speed = isLowPower ? 0.5 : 1;
-        pointsRef.current.rotation.y = time * 0.05 * speed;
-        pointsRef.current.rotation.x = time * 0.03 * speed;
+        materialRef.current.uniforms.uTime.value = elapsed;
+        const speed = isLowPower ? 0.03 : 0.05;
+        meshRef.current.rotation.y = elapsed * speed;
+        meshRef.current.rotation.x = elapsed * speed * 0.55;
     });
 
+    useEffect(() => {
+        return () => {
+            geometry.dispose();
+            if (materialRef.current) {
+                materialRef.current.dispose();
+            }
+        };
+    }, [geometry]);
+
     return (
-        <points ref={pointsRef} frustumCulled={true}>
-            <bufferGeometry>
-                <bufferAttribute
-                    attach="attributes-position"
-                    count={particles.positions.length / 3}
-                    array={particles.positions}
-                    itemSize={3}
-                />
-                <bufferAttribute
-                    attach="attributes-color"
-                    count={particles.colors.length / 3}
-                    array={particles.colors}
-                    itemSize={3}
-                />
-            </bufferGeometry>
-            <pointsMaterial
-                size={isMobile ? 0.1 : 0.05}
-                vertexColors
+        <instancedMesh ref={meshRef} args={[geometry, null, optimizedCount]} frustumCulled>
+            <shaderMaterial
+                ref={materialRef}
+                vertexShader={vertexShader}
+                fragmentShader={fragmentShader}
+                uniforms={uniforms}
                 transparent
-                opacity={isLowPower ? 0.6 : 0.8}
-                sizeAttenuation
                 depthWrite={false}
+                blending={THREE.NormalBlending}
             />
-        </points>
+        </instancedMesh>
     );
 }
