@@ -299,7 +299,9 @@ export default function TestimonialsManager() {
                         </p>
                     </div>
                     <div className="bg-white rounded-lg p-3 border border-blue-200 text-xs text-[#5A6A7E] font-mono">
-                        {'[{ "author": "Anna K.", "content": "Świetna klinika...", "rating": 5, "source": "ZnanyLekarz", "external_id": "zl-12345", "procedure_name": "Botoks" }]'}
+                        {
+                            '[{ "author": "Anna K.", "content": "Świetna klinika...", "rating": 5, "source": "ZnanyLekarz", "external_id": "zl-12345", "procedure_name": "Botoks" }]'
+                        }
                     </div>
                     <textarea
                         value={syncJson}
@@ -395,7 +397,8 @@ export default function TestimonialsManager() {
                                         <StarRating value={t.rating} readonly />
                                         <span
                                             className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                                                sourceColor[t.source] || 'bg-[#F0F4F8] text-[#5A6A7E]'
+                                                sourceColor[t.source] ||
+                                                'bg-[#F0F4F8] text-[#5A6A7E]'
                                             }`}
                                         >
                                             {t.source}
@@ -473,7 +476,7 @@ export default function TestimonialsManager() {
             {/* Add / Edit Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[95vh] overflow-y-auto">
                         <div className="flex items-center justify-between p-6 border-b">
                             <h3 className="text-lg font-semibold text-[#1A2332]">
                                 {editing ? 'Edytuj opinię' : 'Dodaj nową opinię'}
@@ -513,9 +516,9 @@ export default function TestimonialsManager() {
                                     onChange={(e) =>
                                         setFormData((p) => ({ ...p, content: e.target.value }))
                                     }
-                                    rows={4}
+                                    rows={10}
                                     placeholder="Treść opinii pacjenta..."
-                                    className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394]"
+                                    className="w-full border border-[#DDE2E8] rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#1D5394] resize-y"
                                 />
                             </div>
 

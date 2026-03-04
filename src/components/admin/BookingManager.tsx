@@ -562,7 +562,7 @@ export default function BookingManager() {
                     onClick={() => setSelectedBooking(null)}
                 >
                     <div
-                        className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-lg overflow-hidden"
+                        className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[92vh] overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <div className="p-6 border-b flex justify-between items-center bg-[#F7F9FB]">

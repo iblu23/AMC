@@ -395,13 +395,13 @@ export default function RichTextEditor({
                         value={value}
                         onChange={(e) => onChange(e.target.value)}
                         placeholder={placeholder}
-                        rows={24}
-                        className="w-full resize-none bg-transparent p-4 font-mono text-sm leading-relaxed text-gray-900 placeholder-gray-400 focus:outline-none dark:text-gray-100 dark:placeholder-gray-500"
+                        rows={34}
+                        className="w-full resize-y bg-transparent p-4 font-mono text-sm leading-relaxed text-gray-900 placeholder-gray-400 focus:outline-none dark:text-gray-100 dark:placeholder-gray-500"
                         aria-label="Article content editor"
                     />
                 </div>
 
-                <div className="overflow-auto p-4 max-h-[600px]">
+                <div className="overflow-auto p-4 max-h-[80vh]">
                     <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-400">
                         Live Preview
                     </p>

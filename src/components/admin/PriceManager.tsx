@@ -429,7 +429,7 @@ export default function PriceManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[95vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
                             <h3 className="text-xl font-bold">
                                 {editingProcedure ? 'Edytuj zabieg' : 'Nowy zabieg'}
@@ -541,8 +541,8 @@ export default function PriceManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, description: e.target.value })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -569,8 +569,8 @@ export default function PriceManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, preparations: e.target.value })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -586,8 +586,8 @@ export default function PriceManager() {
                                             contraindications: e.target.value,
                                         })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -600,8 +600,8 @@ export default function PriceManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, adverse_events: e.target.value })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -727,7 +727,7 @@ export default function PriceManager() {
             {/* Price History Modal */}
             {showHistory && selectedProcedure && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-lg max-h-[80vh] overflow-hidden">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[92vh] overflow-hidden">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div>
                                 <h3 className="text-xl font-bold">Historia cen</h3>
@@ -741,7 +741,7 @@ export default function PriceManager() {
                             </button>
                         </div>
 
-                        <div className="p-6 overflow-y-auto max-h-96">
+                        <div className="p-6 overflow-y-auto max-h-[72vh]">
                             {priceHistory.length === 0 ? (
                                 <p className="text-center text-[#5A6A7E]">
                                     Brak historii zmian cen
@@ -800,7 +800,7 @@ export default function PriceManager() {
             {/* Bulk Update Modal */}
             {showBulkUpdate && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[80vh] overflow-hidden">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-4xl max-h-[92vh] overflow-hidden">
                         <div className="p-6 border-b flex justify-between items-center">
                             <h3 className="text-xl font-bold">Aktualizacja zbiorcza cen</h3>
                             <button
@@ -811,7 +811,7 @@ export default function PriceManager() {
                             </button>
                         </div>
 
-                        <div className="p-6 overflow-y-auto max-h-96">
+                        <div className="p-6 overflow-y-auto max-h-[72vh]">
                             <div className="space-y-2">
                                 {bulkPrices.map((bp) => {
                                     const original = procedures.find((p) => p.id === bp.id);

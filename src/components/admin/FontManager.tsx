@@ -559,8 +559,8 @@ export default function FontManager() {
                             <textarea
                                 value={config.googleFontsUrl}
                                 onChange={(e) => updateConfig('googleFontsUrl', e.target.value)}
-                                rows={3}
-                                className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-xs font-mono text-[#5A6A7E] bg-[#F7F9FB]"
+                                rows={8}
+                                className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-xs font-mono text-[#5A6A7E] bg-[#F7F9FB] resize-y"
                             />
                             <p className="text-xs text-[#8FA0B4] mt-1">
                                 URL jest automatycznie aktualizowany przy zmianie czcionek. Możesz

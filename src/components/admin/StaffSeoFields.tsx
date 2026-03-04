@@ -503,8 +503,8 @@ export default function StaffSeoFields({
                     onChange={(e) => update('seo_description', e.target.value)}
                     placeholder="Zoptymalizowany opis wyświetlany w wynikach wyszukiwania..."
                     maxLength={200}
-                    rows={3}
-                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                    rows={6}
+                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm resize-y"
                 />
             </div>
 
@@ -599,8 +599,8 @@ export default function StaffSeoFields({
                             value={seoData.og_description}
                             onChange={(e) => update('og_description', e.target.value)}
                             placeholder="Domyślnie: meta opis"
-                            rows={2}
-                            className="w-full px-3 py-1.5 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm"
+                            rows={5}
+                            className="w-full px-3 py-1.5 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm resize-y"
                         />
                     </div>
                     <div>
@@ -686,7 +686,7 @@ export default function StaffSeoFields({
                     </button>
                 </div>
                 <textarea
-                    rows={5}
+                    rows={12}
                     value={seoData.schema_markup}
                     onChange={(e) => update('schema_markup', e.target.value)}
                     className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"

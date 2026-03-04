@@ -486,7 +486,7 @@ export default function StaffManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-4xl max-h-[95vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div className="flex items-center gap-3">
                                 <h3 className="text-xl font-bold">
@@ -719,7 +719,7 @@ export default function StaffManager() {
                                                 achievements: e.target.value,
                                             })
                                         }
-                                        rows={2}
+                                        rows={4}
                                         placeholder="np. 500+ surgeries, international speaker"
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
@@ -736,7 +736,7 @@ export default function StaffManager() {
                                                 groups_clubs: e.target.value,
                                             })
                                         }
-                                        rows={2}
+                                        rows={4}
                                         placeholder="np. PTChP"
                                         className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                     />
@@ -755,7 +755,7 @@ export default function StaffManager() {
                                             best_procedures: e.target.value,
                                         })
                                     }
-                                    rows={2}
+                                    rows={4}
                                     placeholder="np. rhinoplasty, facelift"
                                     className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
                                 />
@@ -810,8 +810,8 @@ export default function StaffManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, bio: e.target.value })
                                     }
-                                    rows={4}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={10}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 

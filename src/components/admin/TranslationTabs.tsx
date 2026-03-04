@@ -364,7 +364,7 @@ export default function TranslationTabs({
                                                 field.placeholder ||
                                                 `${field.label} (${LANGUAGES.find((l) => l.code === activeLang)?.name})`
                                             }
-                                            rows={3}
+                                            rows={6}
                                             className={`w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent ${
                                                 isAutoTranslated
                                                     ? 'border-[#DDE2E8] bg-[#EAF1FB]/50'

@@ -638,8 +638,8 @@ export default function ChatbotManager() {
                             <textarea
                                 value={systemPrompt}
                                 onChange={(e) => setSystemPrompt(e.target.value)}
-                                rows={16}
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
+                                rows={24}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono resize-y"
                                 placeholder="Define the chatbot's personality, tone, and behavioral rules for the frontend widget..."
                             />
                         </div>
@@ -700,8 +700,8 @@ export default function ChatbotManager() {
                             <textarea
                                 value={assistantSystemPrompt}
                                 onChange={(e) => setAssistantSystemPrompt(e.target.value)}
-                                rows={16}
-                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono"
+                                rows={24}
+                                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-[#1D5394] text-sm font-mono resize-y"
                                 placeholder="Define the backend AI assistant's processing logic, safety guardrails, and response generation rules..."
                             />
                         </div>

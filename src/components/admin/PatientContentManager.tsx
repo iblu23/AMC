@@ -613,7 +613,7 @@ export default function PatientContentManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-start justify-center z-[60] p-4 overflow-y-auto">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl my-8">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-6xl my-8">
                         {/* Modal header */}
                         <div className="p-5 border-b border-[#E2E6EA] flex justify-between items-center bg-[#F7F9FB] rounded-t-2xl">
                             <div>
@@ -654,7 +654,7 @@ export default function PatientContentManager() {
                             </div>
                         </div>
 
-                        <div className="p-5 space-y-5 max-h-[70vh] overflow-y-auto">
+                        <div className="p-5 space-y-5 max-h-[82vh] overflow-y-auto">
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
                                 {/* Left: Form */}
                                 <div className="space-y-4">
@@ -782,9 +782,9 @@ export default function PatientContentManager() {
                                                     summary: e.target.value,
                                                 }))
                                             }
-                                            rows={3}
+                                            rows={6}
                                             placeholder="Krótki opis widoczny na stronie pacjenta..."
-                                            className="w-full px-3 py-2.5 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-none"
+                                            className="w-full px-3 py-2.5 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                         />
                                     </div>
 
@@ -801,9 +801,9 @@ export default function PatientContentManager() {
                                                     content: e.target.value,
                                                 }))
                                             }
-                                            rows={8}
+                                            rows={16}
                                             placeholder="Pełna treść artykułu / poradnika..."
-                                            className="w-full px-3 py-2.5 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-none"
+                                            className="w-full px-3 py-2.5 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                         />
                                     </div>
 
@@ -910,9 +910,9 @@ export default function PatientContentManager() {
                                                             },
                                                         }))
                                                     }
-                                                    rows={2}
+                                                    rows={5}
                                                     placeholder="Opis wyświetlany w Google"
-                                                    className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] resize-none"
+                                                    className="w-full px-3 py-2 text-sm border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] resize-y"
                                                 />
                                             </div>
                                             <div>

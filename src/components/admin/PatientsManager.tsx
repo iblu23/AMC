@@ -617,7 +617,7 @@ export default function PatientsManager() {
             {/* Patient Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-4xl max-h-[95vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
                             <h3 className="text-xl font-bold">
                                 {editingPatient
@@ -735,8 +735,8 @@ export default function PatientsManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, address: e.target.value })
                                     }
-                                    rows={2}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={4}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -749,9 +749,9 @@ export default function PatientsManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, notes: e.target.value })
                                     }
-                                    rows={3}
+                                    rows={8}
                                     placeholder={t('admin.patients.form.notesPlaceholder')}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -1034,7 +1034,7 @@ export default function PatientsManager() {
             {/* New Booking Form Modal */}
             {showBookingForm && selectedPatient && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-md">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[92vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
                             <h3 className="text-lg font-bold">{t('admin.patients.booking.new')}</h3>
                             <button
@@ -1126,8 +1126,8 @@ export default function PatientsManager() {
                                             notes: e.target.value,
                                         })
                                     }
-                                    rows={2}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={6}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -1158,7 +1158,7 @@ export default function PatientsManager() {
             {/* Communication Form Modal */}
             {showCommunicationForm && selectedPatient && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-md">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[92vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center">
                             <h3 className="text-lg font-bold">
                                 {t('admin.patients.communication.addEntry')}
@@ -1235,8 +1235,8 @@ export default function PatientsManager() {
                                         })
                                     }
                                     required
-                                    rows={4}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={10}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 

@@ -591,8 +591,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             onChange={(e) =>
                                 setFormData({ ...formData, description: e.target.value })
                             }
-                            rows={3}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            rows={8}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                             placeholder="Szczegółowy opis zabiegu..."
                         />
                     </div>
@@ -621,8 +621,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             onChange={(e) =>
                                 setFormData({ ...formData, preparations: e.target.value })
                             }
-                            rows={3}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            rows={8}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                             placeholder="Wpisz zalecenia przygotowawcze przed zabiegiem..."
                         />
                     </div>
@@ -636,8 +636,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             onChange={(e) =>
                                 setFormData({ ...formData, contraindications: e.target.value })
                             }
-                            rows={3}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            rows={8}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                             placeholder="Wpisz przeciwwskazania do zabiegu..."
                         />
                     </div>
@@ -651,8 +651,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                             onChange={(e) =>
                                 setFormData({ ...formData, adverse_events: e.target.value })
                             }
-                            rows={3}
-                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                            rows={8}
+                            className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                             placeholder="Wpisz możliwe zdarzenia niepożądane po zabiegu..."
                         />
                     </div>
@@ -858,8 +858,8 @@ export default function ProcedureEditor({ procedureId, onBack, onSave }: Procedu
                                                     })
                                                 }
                                                 placeholder="Instrukcje dla tego kroku..."
-                                                rows={2}
-                                                className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm bg-[#F7F9FB]"
+                                                rows={5}
+                                                className="w-full px-3 py-2 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent text-sm bg-[#F7F9FB] resize-y"
                                             />
 
                                             {/* Image Upload Zone */}

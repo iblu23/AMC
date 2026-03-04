@@ -137,7 +137,7 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
 
     return (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-xl shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div className="bg-white rounded-xl shadow-xl max-w-5xl w-full max-h-[95vh] overflow-y-auto">
                 <div className="sticky top-0 bg-white border-b border-[#DDE2E8] px-6 py-4 flex justify-between items-center">
                     <h3 className="text-xl font-bold text-[#1A2332]">
                         {category ? 'Edytuj kategorię' : 'Nowa kategoria'}
@@ -181,8 +181,8 @@ export default function CategoryEditor({ category, onClose, onSave }: CategoryEd
                                 onChange={(e) =>
                                     setFormData({ ...formData, description: e.target.value })
                                 }
-                                rows={3}
-                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                rows={8}
+                                className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                             />
                         </div>
 

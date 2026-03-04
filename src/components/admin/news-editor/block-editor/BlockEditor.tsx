@@ -264,7 +264,7 @@ function InsertBlockMenu({
                             autoFocus
                         />
                     </div>
-                    <div className="p-1.5 max-h-72 overflow-y-auto">
+                    <div className="p-1.5 max-h-[55vh] overflow-y-auto">
                         {filtered.map((opt, i) => (
                             <button
                                 key={`${opt.type}-${i}`}
@@ -542,7 +542,7 @@ export default function BlockEditor({
             {/* Editor content area */}
             <div ref={editorRef} className="relative">
                 {view === 'visual' && (
-                    <div className="min-h-[400px] px-12 py-6">
+                    <div className="min-h-[560px] px-12 py-6">
                         {/* Floating inline toolbar */}
                         <InlineToolbar
                             containerRef={editorRef}
@@ -632,7 +632,7 @@ export default function BlockEditor({
                 )}
 
                 {view === 'preview' && (
-                    <div className="min-h-[400px] p-8 max-h-[700px] overflow-y-auto">
+                    <div className="min-h-[560px] p-8 max-h-[82vh] overflow-y-auto">
                         <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#8FA0B4]">
                             Live Preview
                         </p>
@@ -674,7 +674,7 @@ export default function BlockEditor({
                         <textarea
                             value={htmlSource}
                             onChange={(e) => setHtmlSource(e.target.value)}
-                            rows={20}
+                            rows={32}
                             className="w-full font-mono text-xs p-4 border border-[#E2E6EA] rounded-lg bg-[#F8F9FA] focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/20 focus:outline-none resize-y leading-relaxed"
                             spellCheck={false}
                         />

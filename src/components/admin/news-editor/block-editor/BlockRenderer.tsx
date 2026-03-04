@@ -641,7 +641,7 @@ function EmbedRenderer({
                     <textarea
                         value={block.html}
                         onChange={(e) => onBlockUpdate({ html: e.target.value })}
-                        rows={6}
+                        rows={12}
                         className="w-full font-mono text-xs p-3 border border-[#E2E6EA] rounded-lg bg-[#F8F9FA] focus:border-[#1D5394] focus:ring-1 focus:ring-[#1D5394]/20 focus:outline-none resize-y"
                         placeholder="Paste embed HTML here…"
                     />
@@ -687,7 +687,7 @@ function CodeRenderer({
                     <textarea
                         value={block.content}
                         onChange={(e) => onBlockUpdate({ content: e.target.value })}
-                        rows={6}
+                        rows={12}
                         className="w-full bg-transparent font-mono text-sm focus:outline-none resize-y"
                         placeholder="Your code here…"
                     />

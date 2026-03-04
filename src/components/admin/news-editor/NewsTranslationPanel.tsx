@@ -365,8 +365,8 @@ export default function NewsTranslationPanel({
                                     handleFieldChange(activeLang, 'excerpt', e.target.value)
                                 }
                                 placeholder={`Brief summary (${activeLang === 'en' ? 'English' : 'German'})`}
-                                rows={2}
-                                className={`w-full resize-none rounded-md border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:bg-gray-800 dark:text-gray-100 ${
+                                rows={5}
+                                className={`w-full resize-y rounded-md border px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:bg-gray-800 dark:text-gray-100 ${
                                     autoFlags[activeLang]?.excerpt
                                         ? 'border-blue-200 bg-blue-50/50 dark:border-blue-800 dark:bg-blue-900/20'
                                         : 'border-gray-200 dark:border-gray-600'

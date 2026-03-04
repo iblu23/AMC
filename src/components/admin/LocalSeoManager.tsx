@@ -172,6 +172,11 @@ export default function LocalSeoManager() {
     const [hreflangInjected, setHreflangInjected] = useState(false);
     const [schemaInjected, setSchemaInjected] = useState(false);
 
+    const liveSchemaQa = useMemo(
+        () => validateSchemaIdentityGeo(editForm.schemaMarkup),
+        [editForm.schemaMarkup]
+    );
+
     // Load data
     const loadItems = useCallback(async () => {
         try {
@@ -1635,7 +1640,7 @@ export default function LocalSeoManager() {
             {/* Edit Modal */}
             {editingItem && (
                 <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 backdrop-blur-sm overflow-y-auto p-4 pt-8">
-                    <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl">
+                    <div className="w-full max-w-6xl bg-white rounded-2xl shadow-2xl">
                         {/* Modal Header */}
                         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E3E1]">
                             <div>
@@ -1655,7 +1660,7 @@ export default function LocalSeoManager() {
                         </div>
 
                         {/* Modal Body */}
-                        <div className="p-6 space-y-5 max-h-[70vh] overflow-y-auto">
+                        <div className="p-6 space-y-5 max-h-[85vh] overflow-y-auto">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                                 <p className="text-xs text-[#8FA0B4]">
                                     Use AI to improve Local SEO fields.
@@ -1728,7 +1733,7 @@ export default function LocalSeoManager() {
                                     Description Variant
                                 </label>
                                 <textarea
-                                    rows={3}
+                                    rows={6}
                                     value={(editForm.descriptionVariant as string) ?? ''}
                                     onChange={(e) =>
                                         setEditForm((f) => ({
@@ -1745,7 +1750,7 @@ export default function LocalSeoManager() {
                                     Content Variant
                                 </label>
                                 <textarea
-                                    rows={5}
+                                    rows={12}
                                     value={(editForm.contentVariant as string) ?? ''}
                                     onChange={(e) =>
                                         setEditForm((f) => ({
@@ -1805,7 +1810,7 @@ export default function LocalSeoManager() {
                                     </div>
                                 </div>
                                 <textarea
-                                    rows={5}
+                                    rows={14}
                                     value={
                                         typeof editForm.schemaMarkup === 'string'
                                             ? editForm.schemaMarkup
@@ -1822,6 +1827,42 @@ export default function LocalSeoManager() {
                                     className="w-full px-3 py-2.5 rounded-lg border border-[#E8E3E1] text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30 focus:border-[#CEA277]"
                                     placeholder='{"@context": "https://schema.org", ...}'
                                 />
+                                {(liveSchemaQa.errors.length > 0 ||
+                                    liveSchemaQa.warnings.length > 0) && (
+                                    <div className="mt-3 rounded-xl border border-[#E8E3E1] bg-[#F8FAFC] p-3">
+                                        <p className="text-xs font-medium uppercase tracking-wide text-[#5A6A7E]">
+                                            Schema QA (live)
+                                        </p>
+                                        {liveSchemaQa.errors.length > 0 && (
+                                            <div className="mt-2">
+                                                <p className="text-xs font-semibold text-red-600">
+                                                    Errors ({liveSchemaQa.errors.length})
+                                                </p>
+                                                <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs text-red-700">
+                                                    {liveSchemaQa.errors.map((issue) => (
+                                                        <li key={`schema-qa-error-${issue}`}>
+                                                            {issue}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        )}
+                                        {liveSchemaQa.warnings.length > 0 && (
+                                            <div className="mt-2">
+                                                <p className="text-xs font-semibold text-amber-700">
+                                                    Warnings ({liveSchemaQa.warnings.length})
+                                                </p>
+                                                <ul className="mt-1 list-disc pl-4 space-y-0.5 text-xs text-amber-700">
+                                                    {liveSchemaQa.warnings.map((issue) => (
+                                                        <li key={`schema-qa-warning-${issue}`}>
+                                                            {issue}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
                             </div>
 
                             {/* Hreflang Overrides */}
@@ -1843,7 +1884,7 @@ export default function LocalSeoManager() {
                                     </button>
                                 </div>
                                 <textarea
-                                    rows={3}
+                                    rows={8}
                                     value={
                                         typeof editForm.hreflangOverrides === 'string'
                                             ? editForm.hreflangOverrides
@@ -1961,7 +2002,7 @@ export default function LocalSeoManager() {
             {/* Revision History Modal */}
             {revisionsItemId !== null && (
                 <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 backdrop-blur-sm overflow-y-auto p-4 pt-8">
-                    <div className="w-full max-w-3xl bg-white rounded-2xl shadow-2xl">
+                    <div className="w-full max-w-5xl bg-white rounded-2xl shadow-2xl">
                         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E3E1]">
                             <div className="flex items-center gap-2">
                                 <History className="w-5 h-5 text-[#CEA277]" />
@@ -1977,7 +2018,7 @@ export default function LocalSeoManager() {
                             </button>
                         </div>
 
-                        <div className="p-6 max-h-[70vh] overflow-y-auto">
+                        <div className="p-6 max-h-[82vh] overflow-y-auto">
                             {revisionsLoading ? (
                                 <div className="py-8 flex items-center justify-center gap-2 text-sm text-[#8FA0B4]">
                                     <RefreshCw className="w-4 h-4 animate-spin" /> Loading
@@ -2050,7 +2091,7 @@ export default function LocalSeoManager() {
 
             {translationsItem && (
                 <div className="fixed inset-0 z-[100] flex items-start justify-center bg-black/40 backdrop-blur-sm overflow-y-auto p-4 pt-8">
-                    <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl">
+                    <div className="w-full max-w-6xl bg-white rounded-2xl shadow-2xl">
                         <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E3E1]">
                             <div className="flex items-center gap-2">
                                 <Languages className="w-5 h-5 text-[#CEA277]" />
@@ -2065,7 +2106,7 @@ export default function LocalSeoManager() {
                                 <X className="w-5 h-5" />
                             </button>
                         </div>
-                        <div className="p-6 max-h-[70vh] overflow-y-auto">
+                        <div className="p-6 max-h-[82vh] overflow-y-auto">
                             <p className="text-xs text-[#8FA0B4] mb-4">
                                 {translationsItem.entity?.name} — {translationsItem.location?.name}
                             </p>
@@ -2123,7 +2164,7 @@ export default function LocalSeoManager() {
                                                         <p className="text-xs text-[#8FA0B4] mb-1">
                                                             Content
                                                         </p>
-                                                        <p className="text-[#5A6A7E] line-clamp-6">
+                                                        <p className="text-[#5A6A7E] whitespace-pre-wrap break-words">
                                                             {contentValue || '—'}
                                                         </p>
                                                     </div>

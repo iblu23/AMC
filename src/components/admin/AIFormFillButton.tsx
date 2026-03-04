@@ -91,7 +91,7 @@ export default function AIFormFillButton({
 
             {!isAutoFillMode && showModal && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60] p-4">
-                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-hidden">
                         <div className="p-5 border-b flex justify-between items-center bg-[#F7F9FB]">
                             <div className="flex items-center gap-2">
                                 <Wand2 size={20} className="text-[#1D5394]" />
@@ -114,7 +114,7 @@ export default function AIFormFillButton({
                             </button>
                         </div>
 
-                        <div className="p-5 space-y-4">
+                        <div className="p-5 space-y-4 max-h-[82vh] overflow-y-auto">
                             {/* Mode selector */}
                             {onFillMultilingual && (
                                 <div className="flex gap-2">
@@ -168,8 +168,8 @@ export default function AIFormFillButton({
                                     placeholder={
                                         placeholders[formType] || 'Wklej tekst do analizy...'
                                     }
-                                    rows={10}
-                                    className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-none"
+                                    rows={16}
+                                    className="w-full px-4 py-3 text-sm border border-[#DDE2E8] rounded-xl focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                     autoFocus
                                 />
                             )}

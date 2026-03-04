@@ -988,7 +988,7 @@ export default function ProceduresManager() {
             {/* Form Modal */}
             {showForm && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-5xl max-h-[95vh] overflow-y-auto">
                         <div className="p-6 border-b flex justify-between items-center sticky top-0 bg-white">
                             <div className="flex items-center gap-3">
                                 <h3 className="text-xl font-bold">
@@ -1173,8 +1173,8 @@ export default function ProceduresManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, description: e.target.value })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -1202,8 +1202,8 @@ export default function ProceduresManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, preparations: e.target.value })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -1219,8 +1219,8 @@ export default function ProceduresManager() {
                                             contraindications: e.target.value,
                                         })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -1233,8 +1233,8 @@ export default function ProceduresManager() {
                                     onChange={(e) =>
                                         setFormData({ ...formData, adverse_events: e.target.value })
                                     }
-                                    rows={3}
-                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent"
+                                    rows={8}
+                                    className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent resize-y"
                                 />
                             </div>
 
@@ -1451,7 +1451,7 @@ export default function ProceduresManager() {
             {/* Staff Assignment Modal */}
             {showStaffModal && selectedProcedure && (
                 <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-lg max-h-[80vh] overflow-hidden">
+                    <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] w-full max-w-2xl max-h-[92vh] overflow-hidden">
                         <div className="p-6 border-b flex justify-between items-center">
                             <div>
                                 <h3 className="text-xl font-bold">Przypisz personel</h3>
@@ -1465,7 +1465,7 @@ export default function ProceduresManager() {
                             </button>
                         </div>
 
-                        <div className="p-6 overflow-y-auto max-h-96">
+                        <div className="p-6 overflow-y-auto max-h-[72vh]">
                             <div className="space-y-2">
                                 {staff.map((member) => (
                                     <label

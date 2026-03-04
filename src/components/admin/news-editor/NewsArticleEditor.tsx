@@ -993,9 +993,9 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                 <textarea
                                     id="article-excerpt"
                                     {...register('excerpt')}
-                                    rows={2}
+                                    rows={5}
                                     placeholder="Brief summary of the article (used for cards & meta fallback)…"
-                                    className="w-full resize-none rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                 />
                             </div>
                         </div>
@@ -1047,10 +1047,10 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     {...register('seo.metaDescription', {
                                         onChange: () => setSeoEdited(true),
                                     })}
-                                    rows={3}
+                                    rows={6}
                                     maxLength={160}
                                     placeholder="Compelling meta description for search results (160 chars max)"
-                                    className="w-full resize-none rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                 />
                             </div>
 
@@ -1257,10 +1257,10 @@ export default function NewsArticleEditor({ articleId }: NewsArticleEditorProps)
                                     {...register('seo.ogDescription', {
                                         onChange: () => setSeoEdited(true),
                                     })}
-                                    rows={2}
+                                    rows={5}
                                     maxLength={200}
                                     placeholder="Description for Facebook sharing"
-                                    className="w-full resize-none rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+                                    className="w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-sm focus:border-blue-400 focus:outline-none focus:ring-1 focus:ring-blue-400 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
                                 />
                             </div>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
