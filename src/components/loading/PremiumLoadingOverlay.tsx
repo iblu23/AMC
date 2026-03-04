@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useCallback, useId, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion, type Variants } from 'framer-motion';
+import Image from 'next/image';
 
 // =============================================================================
 // TYPES & CONFIGURATION
@@ -443,6 +444,7 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [, setCanDismiss] = React.useState(false);
     const [isDismissing, setIsDismissing] = React.useState(false);
+    const [hasLogoError, setHasLogoError] = React.useState(false);
     const previouslyFocusedRef = useRef<HTMLElement | null>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
 
@@ -452,6 +454,7 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
             mountTimeRef.current = Date.now();
             setCanDismiss(false);
             setIsDismissing(false);
+            setHasLogoError(false);
 
             const timer = setTimeout(() => {
                 setCanDismiss(true);
@@ -647,12 +650,29 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                                 variants={effectiveReducedMotion ? undefined : itemVariants}
                             >
                                 <div className="relative">
-                                    <div
-                                        className="text-4xl md:text-5xl font-light tracking-wider"
-                                        style={{ fontFamily: 'var(--font-heading, serif)' }}
-                                    >
-                                        <span className="text-[hsl(var(--foreground))]">AMC</span>
-                                    </div>
+                                    {hasLogoError ? (
+                                        <div
+                                            className="text-4xl md:text-5xl font-light tracking-wider"
+                                            style={{ fontFamily: 'var(--font-heading, serif)' }}
+                                        >
+                                            <span className="text-[hsl(var(--foreground))]">
+                                                AMC
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <div className="relative w-20 h-20 md:w-24 md:h-24">
+                                            <Image
+                                                src="/listlogo.png"
+                                                alt="Art Medical Center"
+                                                fill
+                                                className="object-contain"
+                                                priority
+                                                onError={() => {
+                                                    setHasLogoError(true);
+                                                }}
+                                            />
+                                        </div>
+                                    )}
                                     <motion.div
                                         className="absolute -bottom-2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary))]/40 to-transparent"
                                         initial={effectiveReducedMotion ? false : { scaleX: 0 }}

@@ -70,6 +70,7 @@ export interface LoadingOverlayProviderProps {
 // =============================================================================
 
 const LoadingOverlayContext = createContext<LoadingOverlayContextValue | null>(null);
+const EMPTY_PAGE_LOAD_OPTIONS: UsePageLoadOptions = {};
 
 export const useLoadingOverlay = (): LoadingOverlayContextValue => {
     const context = useContext(LoadingOverlayContext);
@@ -89,7 +90,7 @@ export function LoadingOverlayProvider({
     enableOnInitialLoad = true,
     enableOnNavigation = true,
     minDisplayDuration = 800,
-    pageLoadOptions = {},
+    pageLoadOptions = EMPTY_PAGE_LOAD_OPTIONS,
     respectReducedMotion = true,
 }: LoadingOverlayProviderProps) {
     const pathname = usePathname();
@@ -118,24 +119,38 @@ export function LoadingOverlayProvider({
     const [isNavigating, setIsNavigating] = useState(false);
     const [initialLoadComplete, setInitialLoadComplete] = useState(false);
 
+    const handleInitialLoadComplete = useCallback(() => {
+        setInitialLoadComplete(true);
+        setIsVisible(false);
+        pageLoadOptions?.onComplete?.();
+    }, [pageLoadOptions]);
+
+    const handleInitialLoadTimeout = useCallback(() => {
+        setInitialLoadComplete(true);
+        setIsVisible(false);
+        pageLoadOptions?.onTimeout?.();
+    }, [pageLoadOptions]);
+
+    const initialLoadTrackingOptions = useMemo<UsePageLoadOptions>(() => {
+        if (!enableOnInitialLoad || initialLoadComplete) {
+            return EMPTY_PAGE_LOAD_OPTIONS;
+        }
+
+        return {
+            ...pageLoadOptions,
+            onComplete: handleInitialLoadComplete,
+            onTimeout: handleInitialLoadTimeout,
+        };
+    }, [
+        enableOnInitialLoad,
+        initialLoadComplete,
+        pageLoadOptions,
+        handleInitialLoadComplete,
+        handleInitialLoadTimeout,
+    ]);
+
     // Page load tracking for initial load
-    const pageLoadState = usePageLoad(
-        enableOnInitialLoad && !initialLoadComplete
-            ? {
-                  ...pageLoadOptions,
-                  onComplete: () => {
-                      setInitialLoadComplete(true);
-                      setIsVisible(false);
-                      pageLoadOptions?.onComplete?.();
-                  },
-                  onTimeout: () => {
-                      setInitialLoadComplete(true);
-                      setIsVisible(false);
-                      pageLoadOptions?.onTimeout?.();
-                  },
-              }
-            : {}
-    );
+    const pageLoadState = usePageLoad(initialLoadTrackingOptions);
 
     // Handle initial load
     useEffect(() => {

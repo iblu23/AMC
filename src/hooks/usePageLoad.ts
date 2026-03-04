@@ -90,12 +90,22 @@ async function checkFontsLoaded(): Promise<boolean> {
 /**
  * Waits for a specific image to load
  */
-function waitForImage(img: HTMLImageElement): Promise<void> {
+function waitForImage(img: HTMLImageElement, timeout: number): Promise<void> {
     return new Promise((resolve, reject) => {
-        if (img.complete && img.naturalHeight !== 0) {
+        if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
             resolve();
             return;
         }
+
+        if (img.complete && (img.naturalWidth === 0 || img.naturalHeight === 0)) {
+            reject(new Error(`Failed to load image: ${img.src}`));
+            return;
+        }
+
+        const timeoutId = setTimeout(() => {
+            cleanup();
+            reject(new Error(`Timed out waiting for image: ${img.src}`));
+        }, timeout);
 
         const handleLoad = () => {
             cleanup();
@@ -108,6 +118,7 @@ function waitForImage(img: HTMLImageElement): Promise<void> {
         };
 
         const cleanup = () => {
+            clearTimeout(timeoutId);
             img.removeEventListener('load', handleLoad);
             img.removeEventListener('error', handleError);
         };
@@ -307,13 +318,28 @@ export function usePageLoad(options: UsePageLoadOptions = {}): PageLoadProgress 
 
                 // Count and wait for images
                 if (opts.waitForImages) {
-                    const images = Array.from(document.querySelectorAll('img'));
-                    setTotalAssets((prev) => prev + images.length);
+                    const images = Array.from(
+                        document.querySelectorAll('img')
+                    ) as HTMLImageElement[];
+                    const trackableImages = images.filter((img) => {
+                        const isLazy = img.loading === 'lazy';
+                        const isVisible = img.getBoundingClientRect().top < window.innerHeight;
+                        const isHighPriority = img.fetchPriority === 'high';
+
+                        return !isLazy || img.complete || isVisible || isHighPriority;
+                    });
+
+                    setTotalAssets((prev) => prev + trackableImages.length);
+
+                    const perImageTimeout = Math.max(
+                        1000,
+                        Math.min(5000, Math.floor(opts.timeout / 2))
+                    );
 
                     await Promise.all(
-                        images.map(async (img) => {
+                        trackableImages.map(async (img) => {
                             try {
-                                await waitForImage(img as HTMLImageElement);
+                                await waitForImage(img, perImageTimeout);
                                 setLoadedAssets((prev) => prev + 1);
                             } catch {
                                 // Continue even if an image fails
