@@ -38,8 +38,8 @@ export default defineConfig({
     ],
     base: '/',
     build: {
-        target: 'esnext', // Use latest ES features for better performance
-        cssTarget: 'esnext',
+        target: 'baseline-widely-available',
+        cssTarget: 'baseline-widely-available',
         minify: 'terser',
         sourcemap: process.env.NODE_ENV === 'development' ? 'inline' : false, // Inline source maps in dev for better debugging
         terserOptions: {
@@ -198,7 +198,7 @@ export default defineConfig({
                     return 'assets/[ext]/[name]-[hash][extname]';
                 },
                 // Enhanced tree-shaking
-                interop: 'compat',
+                interop: 'auto',
                 generatedCode: {
                     arrowFunctions: true,
                     constBindings: true,
@@ -221,7 +221,7 @@ export default defineConfig({
         reportCompressedSize: true,
         cssMinify: 'lightningcss',
         modulePreload: {
-            polyfill: true,
+            polyfill: false,
             resolveDependencies: (_filename, deps) => {
                 // Exclude analytics from preloading
                 return deps.filter((dep) => !dep.includes('analytics') && !dep.includes('sentry'));

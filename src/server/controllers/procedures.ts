@@ -36,6 +36,7 @@ import {
     procedureUpdateSchema,
     reorderStepsSchema,
 } from '@/server/validators/procedures';
+import { invalidateProceduresContent } from '@/lib/cache/invalidation';
 
 function getPgCode(error: unknown): string | undefined {
     if (typeof error === 'object' && error !== null && 'code' in error) {
@@ -240,6 +241,7 @@ export async function createProcedure(request: NextRequest) {
         const user = verifyTokenFromRequest(request);
         const payload = await parseCreatePayload(request);
         const result = await createProcedureInService(payload, user);
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         if (error instanceof NextResponse) return error;
@@ -317,6 +319,7 @@ export async function updateProcedure(request: NextRequest, slugOrId: string) {
         const user = verifyTokenFromRequest(request);
         const payload = await parseUpdatePayload(request);
         const result = await updateProcedureInService(slugOrId, payload, user);
+        invalidateProceduresContent();
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         if (error instanceof NextResponse) return error;
@@ -330,6 +333,7 @@ export async function removeProcedure(request: NextRequest, slugOrId: string) {
 
     try {
         await deleteProcedureInService(slugOrId);
+        invalidateProceduresContent();
         return NextResponse.json({
             success: true,
             data: { message: 'Procedure deleted successfully' },
@@ -346,6 +350,7 @@ export async function deleteProceduresBulk(request: NextRequest) {
     try {
         const payload = procedureBulkDeleteSchema.parse(await request.json());
         await bulkDeleteProceduresInService(payload.ids);
+        invalidateProceduresContent();
         return NextResponse.json({
             success: true,
             data: { message: `Deleted ${payload.ids.length} procedures` },
@@ -372,6 +377,8 @@ export async function bulkUpdateProcedurePrices(request: NextRequest) {
                 user
             );
         }
+
+        invalidateProceduresContent();
 
         return NextResponse.json({
             success: true,
@@ -408,6 +415,7 @@ export async function removeProcedureCategory(request: NextRequest, category: st
             category,
             subcategory ?? undefined
         );
+        invalidateProceduresContent();
         return NextResponse.json({
             success: true,
             data: { message: `Deleted ${deletedCount} procedures from category` },
@@ -482,6 +490,7 @@ export async function assignProcedureStaff(request: NextRequest, slugOrId: strin
 
         const payload = assignStaffSchema.parse(await request.json());
         await assignProcedureStaffInService(procedureId, payload.staff_ids);
+        invalidateProceduresContent();
         return NextResponse.json({
             success: true,
             data: { message: 'Staff assigned successfully' },
@@ -581,6 +590,8 @@ export async function createProcedureStep(request: NextRequest, slugOrId: string
             imageId: input.imageId ?? null,
         });
 
+        invalidateProceduresContent();
+
         return NextResponse.json({ success: true, data: createdStep }, { status: 201 });
     } catch (error) {
         return handleError(error, 'Failed to create procedure step');
@@ -643,6 +654,8 @@ export async function updateProcedureStep(request: NextRequest, slugOrId: string
             imageId: input.imageId,
         });
 
+        invalidateProceduresContent();
+
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to update procedure step');
@@ -666,6 +679,8 @@ export async function deleteProcedureStep(request: NextRequest, slugOrId: string
             stepId: sid,
             keepInGallery,
         });
+
+        invalidateProceduresContent();
 
         return NextResponse.json({
             success: true,
@@ -695,6 +710,8 @@ export async function saveProcedureStepsBulk(request: NextRequest, slugOrId: str
             steps: payload.steps,
         });
 
+        invalidateProceduresContent();
+
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleError(error, 'Failed to save procedure steps');
@@ -716,6 +733,8 @@ export async function reorderProcedureSteps(request: NextRequest, slugOrId: stri
 
         const payload = reorderStepsSchema.parse(await request.json());
         const result = await reorderProcedureStepsInService(procedureId, payload.step_ids);
+
+        invalidateProceduresContent();
 
         return NextResponse.json({ success: true, data: result });
     } catch (error) {

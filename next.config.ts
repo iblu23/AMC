@@ -124,10 +124,6 @@ const nextConfig: NextConfig = {
                 ],
             },
             {
-                source: '/api/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'no-store, no-cache, must-revalidate' }],
-            },
-            {
                 source: '/api/optimize-image',
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },
@@ -136,24 +132,85 @@ const nextConfig: NextConfig = {
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },
             {
+                source: '/sitemap.xml',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+                    },
+                ],
+            },
+            {
+                source: '/sitemap-en.xml',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+                    },
+                ],
+            },
+            {
+                source: '/sitemap-pl.xml',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+                    },
+                ],
+            },
+            {
+                source: '/sitemap-de.xml',
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400',
+                    },
+                ],
+            },
+            {
                 source: '/Gallery/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+                    },
+                ],
             },
             {
                 source: '/icons/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+                    },
+                ],
             },
             {
                 source: '/uploads/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+                    },
+                ],
             },
             {
                 source: '/images/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+                    },
+                ],
             },
             {
                 source: '/media/(.*)',
-                headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+                headers: [
+                    {
+                        key: 'Cache-Control',
+                        value: 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000',
+                    },
+                ],
             },
         ];
     },

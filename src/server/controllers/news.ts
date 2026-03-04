@@ -9,6 +9,18 @@ import {
     updateNewsInService,
 } from '@/server/services/newsService';
 import { newsCreateSchema, newsListQuerySchema, newsUpdateSchema } from '@/server/validators/news';
+import { invalidateNewsContent } from '@/lib/cache/invalidation';
+
+function readSlug(value: unknown): string | undefined {
+    if (typeof value === 'object' && value !== null && 'slug' in value) {
+        const slug = (value as { slug?: unknown }).slug;
+        if (typeof slug === 'string' && slug.trim().length > 0) {
+            return slug.trim();
+        }
+    }
+
+    return undefined;
+}
 
 function unsupportedUploadResponse() {
     return NextResponse.json(
@@ -161,6 +173,7 @@ export async function createNews(request: NextRequest) {
     try {
         const payload = await parseCreatePayload(request);
         const result = await createNewsInService(payload);
+        invalidateNewsContent(readSlug(result));
         return NextResponse.json({ success: true, data: result }, { status: 201 });
     } catch (error) {
         if (error instanceof NextResponse) return error;
@@ -185,6 +198,7 @@ export async function updateNews(request: NextRequest, slug: string) {
     try {
         const payload = await parseUpdatePayload(request);
         const result = await updateNewsInService(slug, payload);
+        invalidateNewsContent(readSlug(result) ?? slug);
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         if (error instanceof NextResponse) return error;
@@ -195,6 +209,7 @@ export async function updateNews(request: NextRequest, slug: string) {
 export async function removeNews(slug: string) {
     try {
         await deleteNewsInService(slug);
+        invalidateNewsContent(slug);
         return NextResponse.json({
             success: true,
             data: { message: 'Article deleted successfully' },

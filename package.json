@@ -3,6 +3,16 @@
     "private": true,
     "version": "0.0.0",
     "type": "module",
+    "browserslist": {
+        "production": [
+            "defaults"
+        ],
+        "development": [
+            "last 1 chrome version",
+            "last 1 firefox version",
+            "last 1 safari version"
+        ]
+    },
     "scripts": {
         "dev": "next dev",
         "dev:debug": "NEXT_DEBUG=true next dev",

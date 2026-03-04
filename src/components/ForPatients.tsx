@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import Image from 'next/image';
 import {
     ClipboardList,
@@ -80,7 +80,7 @@ interface SelectedContent {
     icon_key: string;
 }
 
-const cardVariants = {
+const cardVariants: Variants = {
     hidden: { opacity: 0, y: 40, scale: 0.95 },
     visible: (i: number) => ({
         opacity: 1,
@@ -89,7 +89,7 @@ const cardVariants = {
         transition: {
             duration: 0.7,
             delay: i * 0.12,
-            ease: [0.22, 1, 0.36, 1],
+            ease: [0.22, 1, 0.36, 1] as const,
         },
     }),
 };

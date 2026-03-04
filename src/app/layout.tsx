@@ -86,6 +86,13 @@ const alluraFont = Allura({
     variable: '--font-allura',
 });
 
+const CRITICAL_ABOVE_FOLD_CSS = `
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-size-adjust:100%}
+body{margin:0;min-height:100vh;background:transparent;color:hsl(var(--foreground));font-family:var(--font-body,sans-serif);font-weight:var(--font-body-weight,400)}
+#start{position:relative;min-height:100vh}
+img{max-width:100%;height:auto}
+`;
+
 export const metadata: Metadata = {
     metadataBase: new URL(SEO_CONFIG.siteUrl),
     icons: {
@@ -151,7 +158,13 @@ export default async function RootLayout({
 
     return (
         <html lang={lang} data-scroll-behavior="smooth" suppressHydrationWarning>
-            <head />
+            <head>
+                <style dangerouslySetInnerHTML={{ __html: CRITICAL_ABOVE_FOLD_CSS }} />
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link rel="dns-prefetch" href="//fonts.googleapis.com" />
+                <link rel="dns-prefetch" href="//fonts.gstatic.com" />
+            </head>
             <body
                 className={`
                     ${headingFont.variable} ${bodyFont.variable} ${accentFont.variable}

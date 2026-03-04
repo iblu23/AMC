@@ -128,11 +128,11 @@ const FeaturedGallery = () => {
                                         )}
                                         alt={images[current].alt}
                                         className="absolute inset-0 w-full h-full object-cover"
-                                        loading={current === 0 ? 'eager' : 'lazy'}
+                                        loading="lazy"
                                         decoding="async"
                                         width={images[current].width}
                                         height={images[current].height}
-                                        fetchPriority={current === 0 ? 'high' : 'auto'}
+                                        fetchPriority="auto"
                                     />
                                 </picture>
                             </motion.div>

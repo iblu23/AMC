@@ -2,6 +2,7 @@
 import type { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 import Hero from '@/components/Hero';
+import DeferredHomeSections from '@/components/DeferredHomeSections';
 import {
     buildMedicalClinicSchema,
     buildWebSiteSchema,
@@ -11,10 +12,7 @@ import {
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
 
 const AboutSection = dynamic(() => import('@/components/AboutSection'));
-const FeaturedProcedures = dynamic(() => import('@/components/FeaturedProcedures'));
 const FeaturedGallery = dynamic(() => import('@/components/FeaturedGallery'));
-const News = dynamic(() => import('@/components/News'));
-const Testimonials = dynamic(() => import('@/components/Testimonials'));
 
 export async function generateMetadata({
     params,
@@ -78,23 +76,7 @@ export default function HomePage() {
                 </div>
             </section>
 
-            <div
-                data-bp="featured-procedures"
-                className="content-defer"
-                style={{ paddingBottom: 'var(--section-gap-procedures-news, 0)' }}
-            >
-                <FeaturedProcedures />
-            </div>
-            <div
-                data-bp="news"
-                className="content-defer"
-                style={{ paddingBottom: 'var(--section-gap-news-partners, 4rem)' }}
-            >
-                <News />
-            </div>
-            <div className="content-defer">
-                <Testimonials />
-            </div>
+            <DeferredHomeSections />
         </div>
     );
 }

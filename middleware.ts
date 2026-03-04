@@ -1,6 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest, NextResponse } from 'next/server';
 import { log } from './lib/logger';
+import { applyCacheControl, CACHE_CONTROL } from './src/lib/cache/policies';
 import { routing } from './src/app/i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
@@ -58,10 +59,61 @@ function appendRequestOverrideHeaders(response: NextResponse, requestId: string)
 const ADMIN_PAGE_PATTERN = /^\/(pl|en|de)?\/?admin(\/.*)?$/;
 const ADMIN_LOGIN_PATTERN = /^\/(pl|en|de)?\/?admin\/login$/;
 const PROTECTED_API_PREFIXES = ['/api/auth/me', '/api/auth/password', '/api/dashboard'];
+const PERSONALIZED_API_PREFIXES = [
+    '/api/auth/me',
+    '/api/dashboard',
+    '/api/patients',
+    '/api/bookings',
+    '/api/payments',
+];
+const SEMI_DYNAMIC_API_PREFIXES = [
+    '/api/news',
+    '/api/procedures',
+    '/api/services',
+    '/api/specialties',
+    '/api/sitemap',
+    '/api/data',
+];
+const HASHED_ASSET_PATTERN = /(?:^|[._-])[a-f0-9]{8,}(?:[._-]|\.)/i;
 
 function isProtectedApiPath(pathname: string): boolean {
     return PROTECTED_API_PREFIXES.some(
         (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
+}
+
+function matchesPrefix(pathname: string, prefixes: string[]): boolean {
+    return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+function isVersionedStaticAsset(pathname: string): boolean {
+    if (pathname.startsWith('/_next/static/')) {
+        return true;
+    }
+
+    return HASHED_ASSET_PATTERN.test(pathname);
+}
+
+function isPublicAssetPath(pathname: string): boolean {
+    return (
+        pathname.startsWith('/Gallery/') ||
+        pathname.startsWith('/icons/') ||
+        pathname.startsWith('/uploads/') ||
+        pathname.startsWith('/images/') ||
+        pathname.startsWith('/media/')
+    );
+}
+
+function isPublicSemiDynamicPath(pathname: string): boolean {
+    return (
+        pathname === '/sitemap.xml' ||
+        pathname === '/sitemap-en.xml' ||
+        pathname === '/sitemap-pl.xml' ||
+        pathname === '/sitemap-de.xml' ||
+        pathname === '/robots.txt' ||
+        pathname === '/manifest.json' ||
+        pathname === '/sw.js' ||
+        pathname.startsWith('/workbox-')
     );
 }
 
@@ -226,6 +278,19 @@ export default async function middleware(request: NextRequest): Promise<NextResp
                 headers: requestHeaders,
             },
         });
+
+        if (isVersionedStaticAsset(pathname)) {
+            applyCacheControl(
+                passthrough.headers,
+                CACHE_CONTROL.IMMUTABLE_VERSIONED_ASSET,
+                'Accept'
+            );
+        } else if (isPublicAssetPath(pathname)) {
+            applyCacheControl(passthrough.headers, CACHE_CONTROL.PUBLIC_ASSET_SWR_LONG, 'Accept');
+        } else if (isPublicSemiDynamicPath(pathname)) {
+            applyCacheControl(passthrough.headers, CACHE_CONTROL.SEMI_DYNAMIC_SWR);
+        }
+
         return finalizeResponse(passthrough, request, requestId, startedAt);
     }
 
@@ -264,6 +329,25 @@ export default async function middleware(request: NextRequest): Promise<NextResp
                 headers: requestHeaders,
             },
         });
+
+        if (request.method !== 'GET' && request.method !== 'HEAD') {
+            applyCacheControl(apiResponse.headers, CACHE_CONTROL.NO_STORE);
+        } else if (matchesPrefix(pathname, PERSONALIZED_API_PREFIXES)) {
+            applyCacheControl(
+                apiResponse.headers,
+                CACHE_CONTROL.PRIVATE_SHORT_LIVED,
+                'Authorization, Cookie, x-request-id'
+            );
+        } else if (matchesPrefix(pathname, SEMI_DYNAMIC_API_PREFIXES)) {
+            applyCacheControl(
+                apiResponse.headers,
+                CACHE_CONTROL.SEMI_DYNAMIC_SWR,
+                'Accept-Encoding'
+            );
+        } else {
+            applyCacheControl(apiResponse.headers, CACHE_CONTROL.NO_STORE);
+        }
+
         return finalizeResponse(apiResponse, request, requestId, startedAt);
     }
 

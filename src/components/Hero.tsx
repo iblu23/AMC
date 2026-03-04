@@ -5,16 +5,21 @@ import { memo, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { usePerformanceMode } from '../hooks/useReducedMotion';
 import { useSectionPhotos } from '../hooks/useGallerySections';
-import PhotoGridCarousel from './PhotoGridCarousel';
 import FacialSilhouette from './FacialSilhouette';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
+
+const PhotoGridCarousel = dynamic(() => import('./PhotoGridCarousel'), {
+    ssr: false,
+    loading: () => null,
+});
 
 const TeamPhotosCarousel = memo(() => {
     const { t } = useTranslation();
@@ -29,7 +34,6 @@ const TeamPhotosCarousel = memo(() => {
         setCurrentIndex((prev) => (prev - 1 + photos.length) % photos.length);
     }, [photos.length]);
 
-    // Auto-advance
     useEffect(() => {
         if (photos.length <= 1) return;
         const interval = setInterval(showNext, 5000);
@@ -91,9 +95,9 @@ const TeamPhotosCarousel = memo(() => {
                                 src={buildOptimizedImageUrl(activeSource, 1280, 'jpeg', 88)}
                                 alt={activeAlt}
                                 className="w-full h-full object-cover absolute inset-0"
-                                loading="eager"
-                                fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
-                                decoding={currentIndex === 0 ? 'sync' : 'async'}
+                                loading="lazy"
+                                fetchPriority="auto"
+                                decoding="async"
                                 width={activeWidth}
                                 height={activeHeight}
                             />
@@ -101,16 +105,13 @@ const TeamPhotosCarousel = memo(() => {
                     </motion.div>
                 </AnimatePresence>
 
-                {/* Gradient overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none" />
 
-                {/* Conic border */}
                 <div
                     className="absolute -inset-[1px] rounded-2xl bg-gradient-to-r from-primary/30 via-accent/20 to-warm/30 pointer-events-none"
                     style={{ zIndex: -1 }}
                 />
 
-                {/* Navigation */}
                 {photos.length > 1 && (
                     <div className="absolute inset-x-0 bottom-3 flex justify-center gap-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <button
@@ -130,7 +131,6 @@ const TeamPhotosCarousel = memo(() => {
                     </div>
                 )}
 
-                {/* Dots */}
                 {photos.length > 1 && photos.length <= 10 && (
                     <div className="absolute bottom-3 right-3 flex gap-1.5 z-20">
                         {photos.map((_, i) => (
@@ -160,6 +160,29 @@ const Hero = memo(() => {
     const { t } = useTranslation();
     const headlineLine2 = t('hero.headline.line2', '').trim();
     const { isMobile } = usePerformanceMode();
+    const [showPhotoGrid, setShowPhotoGrid] = useState(false);
+
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+
+        const onIdle = () => setShowPhotoGrid(true);
+
+        if ('requestIdleCallback' in window) {
+            const idleWindow = window as Window & {
+                requestIdleCallback: (
+                    callback: () => void,
+                    options?: { timeout: number }
+                ) => number;
+                cancelIdleCallback?: (id: number) => void;
+            };
+
+            const idleId = idleWindow.requestIdleCallback(onIdle, { timeout: 1800 });
+            return () => idleWindow.cancelIdleCallback?.(idleId);
+        }
+
+        const timeoutId = globalThis.setTimeout(onIdle, 1200);
+        return () => globalThis.clearTimeout(timeoutId);
+    }, []);
 
     return (
         <section
@@ -181,7 +204,7 @@ const Hero = memo(() => {
 
                 {/* 2. Photo Grid - Lower opacity for subtle texture */}
                 <div className="absolute inset-0 opacity-[0.40] mix-blend-overlay">
-                    <PhotoGridCarousel />
+                    {showPhotoGrid ? <PhotoGridCarousel /> : null}
                 </div>
 
                 {/* 3. Facial Silhouette Overlay */}
