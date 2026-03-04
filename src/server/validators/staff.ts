@@ -32,6 +32,18 @@ export const staffPayloadSchema = z.object({
     order_index: z.coerce.number().int().optional().default(0),
     is_active: z.union([z.boolean(), z.number(), z.string()]).optional(),
     consultation_status: z.enum(['available', 'unavailable']).optional(),
+    slug: nullableString,
+    seo_title: nullableString,
+    seo_description: nullableString,
+    seo_keywords: nullableString,
+    canonical_url: nullableString,
+    og_title: nullableString,
+    og_description: nullableString,
+    og_image_url: nullableString,
+    og_image_alt: nullableString,
+    image_alt: nullableString,
+    seo_score: z.coerce.number().int().min(0).max(100).optional().nullable(),
+    seo_data: z.any().optional().nullable(),
 });
 
 export const reorderStaffSchema = z.object({

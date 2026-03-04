@@ -52,12 +52,25 @@ export const staff = pgTable(
         consultationStatus: text('consultation_status').default('available'),
         consultationDurationMinutes: integer('consultation_duration_minutes').default(30),
         orderIndex: integer('order_index').default(0).notNull(),
+        slug: text('slug'),
+        seoTitle: text('seo_title'),
+        seoDescription: text('seo_description'),
+        seoKeywords: text('seo_keywords'),
+        canonicalUrl: text('canonical_url'),
+        ogTitle: text('og_title'),
+        ogDescription: text('og_description'),
+        ogImageUrl: text('og_image_url'),
+        ogImageAlt: text('og_image_alt'),
+        imageAlt: text('image_alt'),
+        seoScore: integer('seo_score').default(0),
+        seoData: json('seo_data'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
         orderIdx: index('staff_order_idx').on(table.orderIndex),
         activeIdx: index('staff_active_idx').on(table.isActive),
+        slugIdx: uniqueIndex('staff_slug_idx').on(table.slug),
     })
 );
 

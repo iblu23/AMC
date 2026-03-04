@@ -95,6 +95,17 @@ export async function createStaff(request: Request) {
                 email: String(form.get('email') ?? '') || null,
                 phone: String(form.get('phone') ?? '') || null,
                 order_index: String(form.get('order_index') ?? '0'),
+                slug: String(form.get('slug') ?? '') || null,
+                seo_title: String(form.get('seo_title') ?? '') || null,
+                seo_description: String(form.get('seo_description') ?? '') || null,
+                seo_keywords: String(form.get('seo_keywords') ?? '') || null,
+                canonical_url: String(form.get('canonical_url') ?? '') || null,
+                og_title: String(form.get('og_title') ?? '') || null,
+                og_description: String(form.get('og_description') ?? '') || null,
+                og_image_url: String(form.get('og_image_url') ?? '') || null,
+                og_image_alt: String(form.get('og_image_alt') ?? '') || null,
+                image_alt: String(form.get('image_alt') ?? '') || null,
+                seo_score: String(form.get('seo_score') ?? '') || null,
             });
 
             const result = await createStaffInService(payload);
@@ -155,6 +166,17 @@ export async function updateStaff(request: Request, staffId: number) {
                 order_index: form.get('order_index') ?? undefined,
                 is_active: form.get('is_active') ?? undefined,
                 consultation_status: form.get('consultation_status') ?? undefined,
+                slug: optionalValue('slug'),
+                seo_title: optionalValue('seo_title'),
+                seo_description: optionalValue('seo_description'),
+                seo_keywords: optionalValue('seo_keywords'),
+                canonical_url: optionalValue('canonical_url'),
+                og_title: optionalValue('og_title'),
+                og_description: optionalValue('og_description'),
+                og_image_url: optionalValue('og_image_url'),
+                og_image_alt: optionalValue('og_image_alt'),
+                image_alt: optionalValue('image_alt'),
+                seo_score: optionalValue('seo_score'),
             });
 
             const result = await updateStaffInService(staffId, payload);

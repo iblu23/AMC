@@ -97,6 +97,18 @@ export async function createStaffInService(payload: {
     email?: string | null;
     phone?: string | null;
     order_index?: number;
+    slug?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
+    seo_keywords?: string | null;
+    canonical_url?: string | null;
+    og_title?: string | null;
+    og_description?: string | null;
+    og_image_url?: string | null;
+    og_image_alt?: string | null;
+    image_alt?: string | null;
+    seo_score?: number | null;
+    seo_data?: unknown;
 }) {
     return createStaff({
         name: payload.name,
@@ -115,6 +127,18 @@ export async function createStaffInService(payload: {
         email: payload.email ?? null,
         phone: payload.phone ?? null,
         order_index: payload.order_index ?? 0,
+        slug: payload.slug ?? null,
+        seo_title: payload.seo_title ?? null,
+        seo_description: payload.seo_description ?? null,
+        seo_keywords: payload.seo_keywords ?? null,
+        canonical_url: payload.canonical_url ?? null,
+        og_title: payload.og_title ?? null,
+        og_description: payload.og_description ?? null,
+        og_image_url: payload.og_image_url ?? null,
+        og_image_alt: payload.og_image_alt ?? null,
+        image_alt: payload.image_alt ?? null,
+        seo_score: payload.seo_score ?? null,
+        seo_data: payload.seo_data ?? null,
     });
 }
 
@@ -161,6 +185,18 @@ export async function updateStaffInService(
         order_index?: number;
         is_active?: unknown;
         consultation_status?: string;
+        slug?: string | null;
+        seo_title?: string | null;
+        seo_description?: string | null;
+        seo_keywords?: string | null;
+        canonical_url?: string | null;
+        og_title?: string | null;
+        og_description?: string | null;
+        og_image_url?: string | null;
+        og_image_alt?: string | null;
+        image_alt?: string | null;
+        seo_score?: number | null;
+        seo_data?: unknown;
     }
 ) {
     const existing = (await findStaffById(staffId)) as Record<string, unknown> | null;
@@ -168,38 +204,22 @@ export async function updateStaffInService(
         throw new StaffDomainError('Staff member not found', 404);
     }
 
+    const resolveStr = (key: string) =>
+        payload[key as keyof typeof payload] !== undefined
+            ? (payload[key as keyof typeof payload] as string | null)
+            : ((existing[key] as string | null | undefined) ?? null);
+
     await updateStaff({
         staffId,
         name: payload.name ?? String(existing.name ?? ''),
         title: payload.title ?? String(existing.title ?? ''),
-        specialization:
-            payload.specialization !== undefined
-                ? payload.specialization
-                : ((existing.specialization as string | null | undefined) ?? null),
-        specialties:
-            payload.specialties !== undefined
-                ? payload.specialties
-                : ((existing.specialties as string | null | undefined) ?? null),
-        top_skills:
-            payload.top_skills !== undefined
-                ? payload.top_skills
-                : ((existing.top_skills as string | null | undefined) ?? null),
-        achievements:
-            payload.achievements !== undefined
-                ? payload.achievements
-                : ((existing.achievements as string | null | undefined) ?? null),
-        patient_style:
-            payload.patient_style !== undefined
-                ? payload.patient_style
-                : ((existing.patient_style as string | null | undefined) ?? null),
-        groups_clubs:
-            payload.groups_clubs !== undefined
-                ? payload.groups_clubs
-                : ((existing.groups_clubs as string | null | undefined) ?? null),
-        best_procedures:
-            payload.best_procedures !== undefined
-                ? payload.best_procedures
-                : ((existing.best_procedures as string | null | undefined) ?? null),
+        specialization: resolveStr('specialization'),
+        specialties: resolveStr('specialties'),
+        top_skills: resolveStr('top_skills'),
+        achievements: resolveStr('achievements'),
+        patient_style: resolveStr('patient_style'),
+        groups_clubs: resolveStr('groups_clubs'),
+        best_procedures: resolveStr('best_procedures'),
         total_surgeries:
             payload.total_surgeries !== undefined
                 ? payload.total_surgeries
@@ -208,22 +228,10 @@ export async function updateStaffInService(
             payload.happy_patients_percent !== undefined
                 ? payload.happy_patients_percent
                 : ((existing.happy_patients_percent as number | null | undefined) ?? null),
-        bio:
-            payload.bio !== undefined
-                ? payload.bio
-                : ((existing.bio as string | null | undefined) ?? null),
-        image_url:
-            payload.image_url !== undefined
-                ? payload.image_url
-                : ((existing.image_url as string | null | undefined) ?? null),
-        email:
-            payload.email !== undefined
-                ? payload.email
-                : ((existing.email as string | null | undefined) ?? null),
-        phone:
-            payload.phone !== undefined
-                ? payload.phone
-                : ((existing.phone as string | null | undefined) ?? null),
+        bio: resolveStr('bio'),
+        image_url: resolveStr('image_url'),
+        email: resolveStr('email'),
+        phone: resolveStr('phone'),
         order_index:
             payload.order_index !== undefined
                 ? payload.order_index
@@ -238,6 +246,21 @@ export async function updateStaffInService(
             payload.consultation_status !== undefined
                 ? payload.consultation_status
                 : String(existing.consultation_status ?? 'available'),
+        slug: resolveStr('slug'),
+        seo_title: resolveStr('seo_title'),
+        seo_description: resolveStr('seo_description'),
+        seo_keywords: resolveStr('seo_keywords'),
+        canonical_url: resolveStr('canonical_url'),
+        og_title: resolveStr('og_title'),
+        og_description: resolveStr('og_description'),
+        og_image_url: resolveStr('og_image_url'),
+        og_image_alt: resolveStr('og_image_alt'),
+        image_alt: resolveStr('image_alt'),
+        seo_score:
+            payload.seo_score !== undefined
+                ? payload.seo_score
+                : ((existing.seo_score as number | null | undefined) ?? null),
+        seo_data: payload.seo_data !== undefined ? payload.seo_data : (existing.seo_data ?? null),
     });
 
     return findStaffById(staffId);

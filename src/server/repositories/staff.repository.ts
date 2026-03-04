@@ -21,6 +21,18 @@ const STAFF_OPTIONAL_COLUMN_DEFINITIONS: Record<string, string> = {
     consultation_status: "TEXT DEFAULT 'available'",
     order_index: 'INTEGER DEFAULT 0 NOT NULL',
     updated_at: 'TIMESTAMP DEFAULT NOW() NOT NULL',
+    slug: 'TEXT',
+    seo_title: 'TEXT',
+    seo_description: 'TEXT',
+    seo_keywords: 'TEXT',
+    canonical_url: 'TEXT',
+    og_title: 'TEXT',
+    og_description: 'TEXT',
+    og_image_url: 'TEXT',
+    og_image_alt: 'TEXT',
+    image_alt: 'TEXT',
+    seo_score: 'INTEGER DEFAULT 0',
+    seo_data: 'JSONB',
 };
 
 async function getStaffColumns(forceRefresh = false): Promise<Set<string>> {
@@ -111,11 +123,23 @@ export async function createStaff(input: {
     email: string | null;
     phone: string | null;
     order_index: number;
+    slug?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
+    seo_keywords?: string | null;
+    canonical_url?: string | null;
+    og_title?: string | null;
+    og_description?: string | null;
+    og_image_url?: string | null;
+    og_image_alt?: string | null;
+    image_alt?: string | null;
+    seo_score?: number | null;
+    seo_data?: unknown;
 }) {
     const { rows } = await query(
         `INSERT INTO staff
-            (name, title, specialization, specialties, top_skills, achievements, patient_style, groups_clubs, best_procedures, total_surgeries, happy_patients_percent, bio, image_url, email, phone, order_index)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+            (name, title, specialization, specialties, top_skills, achievements, patient_style, groups_clubs, best_procedures, total_surgeries, happy_patients_percent, bio, image_url, email, phone, order_index, slug, seo_title, seo_description, seo_keywords, canonical_url, og_title, og_description, og_image_url, og_image_alt, image_alt, seo_score, seo_data)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28)
          RETURNING *`,
         [
             input.name,
@@ -134,6 +158,18 @@ export async function createStaff(input: {
             input.email,
             input.phone,
             input.order_index,
+            input.slug ?? null,
+            input.seo_title ?? null,
+            input.seo_description ?? null,
+            input.seo_keywords ?? null,
+            input.canonical_url ?? null,
+            input.og_title ?? null,
+            input.og_description ?? null,
+            input.og_image_url ?? null,
+            input.og_image_alt ?? null,
+            input.image_alt ?? null,
+            input.seo_score ?? 0,
+            input.seo_data ? JSON.stringify(input.seo_data) : null,
         ]
     );
     return rows[0] ?? null;
@@ -159,6 +195,18 @@ export async function updateStaff(input: {
     order_index: number;
     is_active: number;
     consultation_status: string;
+    slug?: string | null;
+    seo_title?: string | null;
+    seo_description?: string | null;
+    seo_keywords?: string | null;
+    canonical_url?: string | null;
+    og_title?: string | null;
+    og_description?: string | null;
+    og_image_url?: string | null;
+    og_image_alt?: string | null;
+    image_alt?: string | null;
+    seo_score?: number | null;
+    seo_data?: unknown;
 }) {
     let staffColumns = await getStaffColumns();
 
@@ -181,6 +229,18 @@ export async function updateStaff(input: {
         { column: 'order_index', value: input.order_index },
         { column: 'is_active', value: input.is_active },
         { column: 'consultation_status', value: input.consultation_status },
+        { column: 'slug', value: input.slug },
+        { column: 'seo_title', value: input.seo_title },
+        { column: 'seo_description', value: input.seo_description },
+        { column: 'seo_keywords', value: input.seo_keywords },
+        { column: 'canonical_url', value: input.canonical_url },
+        { column: 'og_title', value: input.og_title },
+        { column: 'og_description', value: input.og_description },
+        { column: 'og_image_url', value: input.og_image_url },
+        { column: 'og_image_alt', value: input.og_image_alt },
+        { column: 'image_alt', value: input.image_alt },
+        { column: 'seo_score', value: input.seo_score },
+        { column: 'seo_data', value: input.seo_data ? JSON.stringify(input.seo_data) : null },
     ];
 
     const hasMeaningfulValue = (value: unknown) => {

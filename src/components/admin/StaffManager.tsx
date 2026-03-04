@@ -8,6 +8,8 @@ import TranslationTabs from '../../components/admin/TranslationTabs';
 import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import ProfilesMediaUploader from '../../components/admin/ProfilesMediaUploader';
 import { StaffCertificationsManager } from '../../components/admin/StaffCertificationsManager';
+import StaffSeoFields, { type StaffSeoFormData } from '../../components/admin/StaffSeoFields';
+import { analyzeStaffSeo } from '../../lib/staffSeo';
 import {
     DndContext,
     closestCenter,
@@ -55,6 +57,17 @@ export default function StaffManager() {
     const [hasChanges, setHasChanges] = useState(false);
     const [originalStaff, setOriginalStaff] = useState<Staff[]>([]);
     const [calendarStaff, setCalendarStaff] = useState<Staff | null>(null);
+    const [seoData, setSeoData] = useState<StaffSeoFormData>({
+        seo_title: '',
+        seo_description: '',
+        seo_keywords: '',
+        canonical_url: '',
+        og_title: '',
+        og_description: '',
+        og_image_alt: '',
+        image_alt: '',
+    });
+    const [staffSlug, setStaffSlug] = useState('');
 
     const buildStaffAutoFillText = () => {
         const values = [
@@ -145,6 +158,17 @@ export default function StaffManager() {
             consultation_status: member.consultation_status || 'available',
         });
         setImagePreview(member.image_url || null);
+        setSeoData({
+            seo_title: member.seo_title || '',
+            seo_description: member.seo_description || '',
+            seo_keywords: member.seo_keywords || '',
+            canonical_url: member.canonical_url || '',
+            og_title: member.og_title || '',
+            og_description: member.og_description || '',
+            og_image_alt: member.og_image_alt || '',
+            image_alt: member.image_alt || '',
+        });
+        setStaffSlug(member.slug || '');
         setShowForm(true);
     };
 
@@ -223,6 +247,17 @@ export default function StaffManager() {
         });
         setImageFile(null);
         setImagePreview(null);
+        setSeoData({
+            seo_title: '',
+            seo_description: '',
+            seo_keywords: '',
+            canonical_url: '',
+            og_title: '',
+            og_description: '',
+            og_image_alt: '',
+            image_alt: '',
+        });
+        setStaffSlug('');
         setShowForm(true);
     };
 
@@ -251,6 +286,33 @@ export default function StaffManager() {
                 }
                 data.append('image_url', uploadResult.data.url);
             }
+
+            if (staffSlug) data.append('slug', staffSlug);
+            if (seoData.seo_title) data.append('seo_title', seoData.seo_title);
+            if (seoData.seo_description) data.append('seo_description', seoData.seo_description);
+            if (seoData.seo_keywords) data.append('seo_keywords', seoData.seo_keywords);
+            if (seoData.canonical_url) data.append('canonical_url', seoData.canonical_url);
+            if (seoData.og_title) data.append('og_title', seoData.og_title);
+            if (seoData.og_description) data.append('og_description', seoData.og_description);
+            if (seoData.og_image_alt) data.append('og_image_alt', seoData.og_image_alt);
+            if (seoData.image_alt) data.append('image_alt', seoData.image_alt);
+
+            const seoAnalysis = analyzeStaffSeo({
+                name: formData.name,
+                title: formData.title,
+                specialization: formData.specialization,
+                slug: staffSlug,
+                bio: formData.bio,
+                seoTitle: seoData.seo_title,
+                seoDescription: seoData.seo_description,
+                seoKeywords: seoData.seo_keywords,
+                canonicalUrl: seoData.canonical_url,
+                imageAlt: seoData.image_alt,
+                hasImage: !!(imageFile || imagePreview),
+                ogTitle: seoData.og_title,
+                ogDescription: seoData.og_description,
+            });
+            data.append('seo_score', String(seoAnalysis.overall.score));
 
             if (editingStaff) {
                 await adminApi.updateStaff(editingStaff.id, data);
@@ -781,6 +843,23 @@ export default function StaffManager() {
                                     />
                                 </div>
                             )}
+
+                            {/* SEO Fields */}
+                            <div className="border-t pt-6">
+                                <StaffSeoFields
+                                    name={formData.name}
+                                    title={formData.title}
+                                    specialization={formData.specialization}
+                                    slug={staffSlug}
+                                    bio={formData.bio}
+                                    hasImage={!!(imageFile || imagePreview)}
+                                    imageUrl={imagePreview || undefined}
+                                    seoData={seoData}
+                                    onSeoChange={setSeoData}
+                                    onSlugChange={setStaffSlug}
+                                    existingId={editingStaff?.id}
+                                />
+                            </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-[#5A6A7E] mb-2">

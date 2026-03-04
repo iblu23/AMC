@@ -28,8 +28,30 @@ export interface Staff {
     is_active: boolean;
     consultation_status: 'available' | 'unavailable';
     consultation_duration_minutes?: number;
+    slug?: string;
+    seo_title?: string;
+    seo_description?: string;
+    seo_keywords?: string;
+    canonical_url?: string;
+    og_title?: string;
+    og_description?: string;
+    og_image_url?: string;
+    og_image_alt?: string;
+    image_alt?: string;
+    seo_score?: number;
+    seo_data?: StaffSeoData;
     created_at: string;
     updated_at: string;
+}
+
+export interface StaffSeoData {
+    keyword_density?: Record<string, number>;
+    readability_score?: number;
+    title_length?: number;
+    description_length?: number;
+    has_image_alt?: boolean;
+    has_canonical?: boolean;
+    has_og_tags?: boolean;
 }
 
 export interface CalendarSlot {
@@ -934,6 +956,14 @@ class AdminApiService {
         const params = new URLSearchParams({ active_only: activeOnly.toString() });
         if (lang && lang !== 'pl') params.append('lang', lang);
         return this.request<Staff[]>(`/staff?${params}`);
+    }
+
+    async checkSlugAvailability(slug: string, type: string, excludeId?: number) {
+        const params = new URLSearchParams({ slug, type });
+        if (excludeId) params.set('exclude_id', String(excludeId));
+        return this.request<{ available: boolean; slug: string; type: string }>(
+            `/admin/check-slug?${params}`
+        );
     }
 
     async getStaffMember(id: number, lang?: string) {
