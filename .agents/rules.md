@@ -89,6 +89,29 @@ This is a production luxury medical platform. Every change must be: secure, fast
 
 ---
 
+## FILE CONVENTIONS
+
+Components → PascalCase
+Hooks → `use*`
+API routes → `src/app/api/**/route.ts`
+Providers → `src/app/providers/index.tsx`
+Domains → `src/domains/{domain}/{types,validation,services}/`
+
+### Domain-Driven Structure
+
+New domain modules follow this pattern (see `src/domains/medical-travel/`):
+
+```
+src/domains/{domain}/
+├── types/           # Domain types and interfaces
+├── validation/      # Input validation logic
+├── services/        # Business logic and API clients
+│   └── __tests__/   # Vitest test files
+└── index.ts         # Public exports
+```
+
+---
+
 ## AI OPTIMIZATION & WORKFLOW
 
 - **Read Order**: ALWAYS read `ai-docs/*` files first (architecture, file-map, api-map, etc.).

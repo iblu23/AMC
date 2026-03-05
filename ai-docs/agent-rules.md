@@ -206,6 +206,28 @@ Only re-scan code when:
 | API routes | `route.ts`                        | `src/app/api/contact/route.ts` |
 | Server     | controllers/services/repositories | `src/server/controllers/*`     |
 | Providers  | `index.tsx`                       | `src/app/providers/index.tsx`  |
+| Domains    | `src/domains/{domain}/**`         | `src/domains/medical-travel/`  |
+
+### Domain-Driven Structure
+
+New domain modules follow this pattern (see `src/domains/medical-travel/`):
+
+```
+src/domains/{domain}/
+├── types/           # Domain types and interfaces
+├── validation/      # Input validation logic
+├── services/        # Business logic and API clients
+│   └── __tests__/   # Vitest test files
+└── index.ts         # Public exports
+```
+
+### Domain High-Value Files
+
+When working with domain modules:
+
+- `src/domains/{domain}/types/index.ts` — Domain type definitions
+- `src/domains/{domain}/validation/index.ts` — Input validation logic
+- `src/domains/{domain}/services/index.ts` — Business logic entry point
 
 ---
 

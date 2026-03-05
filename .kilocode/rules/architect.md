@@ -64,3 +64,11 @@ Architecture proposals must include:
 - `next.config.ts`
 - `src/db/drizzle.ts`
 - `src/db/schema.ts`
+
+### Domain High-Value Files
+
+When working with domain modules (e.g., `src/domains/medical-travel/`):
+
+- `src/domains/{domain}/types/index.ts` — Domain type definitions
+- `src/domains/{domain}/validation/index.ts` — Input validation logic
+- `src/domains/{domain}/services/index.ts` — Business logic entry point

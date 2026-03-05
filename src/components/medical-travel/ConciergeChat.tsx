@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useDragControls, useMotionValue } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { MessageCircle, X, Send, Shield, Bot, User, Headphones, Minimize2 } from 'lucide-react';
 import { MOTION_EASING } from '@/motion/tokens';
@@ -44,6 +44,11 @@ export function ConciergeChat() {
     );
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const dragControls = useDragControls();
+    const dragX = useMotionValue(0);
+    const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
 
     const aiEnabled = status?.enabled ?? false;
 
@@ -105,6 +110,40 @@ export function ConciergeChat() {
     useEffect(() => {
         if (isOpen) scrollToBottom();
     }, [messages, isOpen, scrollToBottom]);
+
+    useEffect(() => {
+        const updateDragConstraints = () => {
+            if (typeof window === 'undefined') return;
+
+            const activeWidth = isOpen
+                ? (panelRef.current?.offsetWidth ?? 380)
+                : (triggerRef.current?.offsetWidth ?? 56);
+
+            const maxTravelLeft = Math.max(0, window.innerWidth - activeWidth - 48);
+            const nextConstraints = { left: -maxTravelLeft, right: 0 };
+
+            setDragConstraints(nextConstraints);
+
+            const currentX = dragX.get();
+            if (currentX < nextConstraints.left) {
+                dragX.set(nextConstraints.left);
+            } else if (currentX > nextConstraints.right) {
+                dragX.set(nextConstraints.right);
+            }
+        };
+
+        updateDragConstraints();
+        window.addEventListener('resize', updateDragConstraints);
+
+        return () => window.removeEventListener('resize', updateDragConstraints);
+    }, [dragX, isOpen]);
+
+    const handleDragStart = useCallback(
+        (event: React.PointerEvent<HTMLElement>) => {
+            dragControls.start(event);
+        },
+        [dragControls]
+    );
 
     const sendMessage = useCallback(async () => {
         if (!input.trim()) return;
@@ -224,12 +263,21 @@ export function ConciergeChat() {
             <AnimatePresence>
                 {!isOpen && (
                     <motion.button
+                        ref={triggerRef}
                         initial={{ scale: 0, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         exit={{ scale: 0, opacity: 0 }}
                         transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+                        drag="x"
+                        dragControls={dragControls}
+                        dragListener={false}
+                        dragConstraints={dragConstraints}
+                        dragElastic={0}
+                        dragMomentum={false}
+                        onPointerDown={handleDragStart}
                         onClick={() => setIsOpen(true)}
-                        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[var(--beige-richest-hex,#cea277)] to-[#b8925e] text-white shadow-2xl shadow-[var(--beige-richest-hex,#cea277)]/20 flex items-center justify-center hover:scale-105 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)] focus-visible:ring-offset-2"
+                        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-gradient-to-br from-[var(--beige-richest-hex,#cea277)] to-[#b8925e] text-white shadow-2xl shadow-[var(--beige-richest-hex,#cea277)]/20 flex cursor-grab items-center justify-center hover:scale-105 transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--beige-richest-hex,#cea277)] focus-visible:ring-offset-2 active:cursor-grabbing"
+                        style={{ x: dragX }}
                         aria-label={t('medicalTravel.chat.openChat')}
                     >
                         <MessageCircle className="w-6 h-6" />
@@ -245,6 +293,7 @@ export function ConciergeChat() {
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
+                        ref={panelRef}
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={
                             isMinimized
@@ -253,8 +302,15 @@ export function ConciergeChat() {
                         }
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
                         transition={{ duration: 0.3, ease: MOTION_EASING.standard }}
+                        drag="x"
+                        dragControls={dragControls}
+                        dragListener={false}
+                        dragConstraints={dragConstraints}
+                        dragElastic={0}
+                        dragMomentum={false}
                         className="fixed bottom-6 right-6 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-2xl overflow-hidden shadow-2xl border border-foreground/10"
                         style={{
+                            x: dragX,
                             boxShadow:
                                 '0 25px 60px -12px rgba(0,0,0,0.15), 0 12px 28px -8px rgba(0,0,0,0.08)',
                         }}
@@ -262,7 +318,10 @@ export function ConciergeChat() {
                         aria-label={t('medicalTravel.chat.title')}
                     >
                         {/* Header */}
-                        <div className="bg-gradient-to-r from-[var(--beige-richest-hex,#cea277)] to-[#b8925e] px-4 py-3 flex items-center justify-between">
+                        <div
+                            onPointerDown={handleDragStart}
+                            className="bg-gradient-to-r from-[var(--beige-richest-hex,#cea277)] to-[#b8925e] px-4 py-3 flex cursor-grab items-center justify-between active:cursor-grabbing"
+                        >
                             <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
                                     <Headphones className="w-4 h-4 text-white" />
@@ -280,6 +339,7 @@ export function ConciergeChat() {
                             <div className="flex items-center gap-1">
                                 <button
                                     onClick={() => setIsMinimized(!isMinimized)}
+                                    onPointerDown={(event) => event.stopPropagation()}
                                     className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
                                     aria-label={isMinimized ? 'Expand' : 'Minimize'}
                                 >
@@ -287,6 +347,7 @@ export function ConciergeChat() {
                                 </button>
                                 <button
                                     onClick={() => setIsOpen(false)}
+                                    onPointerDown={(event) => event.stopPropagation()}
                                     className="p-1.5 rounded-lg hover:bg-white/10 transition-colors"
                                     aria-label={t('medicalTravel.chat.close')}
                                 >

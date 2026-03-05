@@ -23,6 +23,26 @@ Behave as a Principal Engineer for the AMC luxury medical platform.
 - **Theme**: OKLCH colors in `src/data/themePresets.ts`, Safari-safe RGBA format
 - **Animations**: Framer Motion, scroll-triggered, reduced motion support
 
+## Domain-Driven Development
+
+Follow the domain module pattern established in `src/domains/medical-travel/`:
+
+```
+src/domains/{domain}/
+├── types/           # Domain types and interfaces
+├── validation/      # Input validation logic
+├── services/        # Business logic and API clients
+│   └── __tests__/   # Vitest test files
+└── index.ts         # Public exports
+```
+
+## Testing Patterns
+
+- Use **Vitest** for unit tests in `services/__tests__/`
+- Mock external APIs with `vi.spyOn(globalThis, 'fetch')`
+- Test both success and error paths
+- Use `afterEach(() => vi.restoreAllMocks())` for cleanup
+
 ## Operating Principles
 
 - Read existing code first.

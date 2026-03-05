@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useDragControls, useMotionValue } from 'framer-motion';
 import { X, Phone, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -52,6 +52,11 @@ export default function ChatWidget() {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
     const focusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const triggerRef = useRef<HTMLButtonElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+    const dragControls = useDragControls();
+    const dragX = useMotionValue(0);
+    const [dragConstraints, setDragConstraints] = useState({ left: -320, right: 0 });
 
     const aiEnabled = status?.enabled ?? false;
     const defaultWelcome = t('chatbot.welcome', DEFAULT_WELCOME);
@@ -95,6 +100,40 @@ export default function ChatWidget() {
             }
         };
     }, [isOpen]);
+
+    useEffect(() => {
+        const updateDragConstraints = () => {
+            if (typeof window === 'undefined') return;
+
+            const activeWidth = isOpen
+                ? (panelRef.current?.offsetWidth ?? 420)
+                : (triggerRef.current?.offsetWidth ?? 220);
+
+            const maxTravelLeft = Math.max(0, window.innerWidth - activeWidth - 48);
+            const nextConstraints = { left: -maxTravelLeft, right: 0 };
+
+            setDragConstraints(nextConstraints);
+
+            const currentX = dragX.get();
+            if (currentX < nextConstraints.left) {
+                dragX.set(nextConstraints.left);
+            } else if (currentX > nextConstraints.right) {
+                dragX.set(nextConstraints.right);
+            }
+        };
+
+        updateDragConstraints();
+        window.addEventListener('resize', updateDragConstraints);
+
+        return () => window.removeEventListener('resize', updateDragConstraints);
+    }, [dragX, isOpen]);
+
+    const handleDragStart = useCallback(
+        (event: React.PointerEvent<HTMLElement>) => {
+            dragControls.start(event);
+        },
+        [dragControls]
+    );
 
     const handleQuickAction = useCallback(
         (prompt: string) => {
@@ -269,13 +308,22 @@ export default function ChatWidget() {
             <AnimatePresence>
                 {!isOpen && (
                     <motion.button
+                        ref={triggerRef}
                         initial={{ opacity: 0, scale: 0.8 }}
                         animate={{ opacity: 1, scale: 1 }}
                         exit={{ opacity: 0, scale: 0.8 }}
+                        drag="x"
+                        dragControls={dragControls}
+                        dragListener={false}
+                        dragConstraints={dragConstraints}
+                        dragElastic={0}
+                        dragMomentum={false}
                         type="button"
+                        onPointerDown={handleDragStart}
                         onClick={handleOpen}
-                        className="fixed bottom-6 right-6 z-[9999] flex items-center gap-3 rounded-full px-6 py-4 shadow-2xl transition-all duration-300 hover:scale-105"
+                        className="fixed bottom-6 right-6 z-[9999] flex cursor-grab items-center gap-3 rounded-full px-6 py-4 shadow-2xl transition-all duration-300 hover:scale-105 active:cursor-grabbing"
                         style={{
+                            x: dragX,
                             background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                             color: '#fff',
                             boxShadow: '0 8px 30px rgba(45, 32, 44, 0.4)',
@@ -293,12 +341,20 @@ export default function ChatWidget() {
             <AnimatePresence>
                 {isOpen && (
                     <motion.div
+                        ref={panelRef}
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 20, scale: 0.95 }}
                         transition={{ duration: 0.3 }}
+                        drag="x"
+                        dragControls={dragControls}
+                        dragListener={false}
+                        dragConstraints={dragConstraints}
+                        dragElastic={0}
+                        dragMomentum={false}
                         className="fixed bottom-6 right-6 z-[9999] flex flex-col w-[420px] max-w-[calc(100vw-2rem)] h-[600px] max-h-[calc(100vh-4rem)] rounded-2xl shadow-2xl overflow-hidden"
                         style={{
+                            x: dragX,
                             background: 'linear-gradient(180deg, #faf6f0 0%, #f5efe6 100%)',
                             border: '1px solid rgba(206, 162, 119, 0.2)',
                             boxShadow:
@@ -306,7 +362,8 @@ export default function ChatWidget() {
                         }}
                     >
                         <div
-                            className="flex items-center justify-between px-6 py-4 flex-shrink-0"
+                            onPointerDown={handleDragStart}
+                            className="flex cursor-grab items-center justify-between px-6 py-4 flex-shrink-0 active:cursor-grabbing"
                             style={{
                                 background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
                                 borderBottom: '1px solid rgba(206, 162, 119, 0.3)',
@@ -326,6 +383,7 @@ export default function ChatWidget() {
                             <button
                                 type="button"
                                 onClick={() => setIsOpen(false)}
+                                onPointerDown={(event) => event.stopPropagation()}
                                 className="text-white/60 hover:text-white transition-colors text-lg"
                                 aria-label={t('chatbot.actions.close', 'Zamknij czat')}
                             >

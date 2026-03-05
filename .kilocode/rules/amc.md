@@ -274,6 +274,20 @@ Hooks → use\*
 API routes → src/app/api/\*\*/route.ts
 Express → server/routes + controllers
 Providers → src/app/providers/index.tsx
+Domains → src/domains/{domain}/{types,validation,services}/
+
+## Domain-Driven Structure
+
+New domain modules follow this pattern (see `src/domains/medical-travel/`):
+
+```
+src/domains/{domain}/
+├── types/           # Domain types and interfaces
+├── validation/      # Input validation logic
+├── services/        # Business logic and API clients
+│   └── __tests__/   # Vitest test files
+└── index.ts         # Public exports
+```
 
 Follow existing structure exactly.
 
@@ -317,6 +331,14 @@ lib/logger.ts
 lib/withErrorHandling.ts
 src/db/drizzle.ts
 src/db/schema.ts
+
+## Domain High-Value Files
+
+When working with domain modules (e.g., `src/domains/medical-travel/`):
+
+- `src/domains/{domain}/types/index.ts` — Domain type definitions
+- `src/domains/{domain}/validation/index.ts` — Input validation logic
+- `src/domains/{domain}/services/index.ts` — Business logic entry point
 
 ---
 

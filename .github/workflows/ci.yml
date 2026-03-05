@@ -16,7 +16,30 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    checks:
+    smoke:
+        name: Medical travel smoke (PR)
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        env:
+            CI: true
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Setup Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: Medical travel smoke test
+              run: npx vitest run src/domains/medical-travel/services/__tests__/googleMaps.test.ts
+
+    full-checks:
         name: Lint, Typecheck, Test, Build
         runs-on: ubuntu-latest
         timeout-minutes: 45
@@ -35,10 +58,6 @@ jobs:
 
             - name: Install dependencies
               run: npm ci
-
-            - name: Medical travel smoke test (PR)
-              if: github.event_name == 'pull_request'
-              run: npx vitest run src/domains/medical-travel/services/__tests__/googleMaps.test.ts
 
             - name: Lint
               run: npm run lint

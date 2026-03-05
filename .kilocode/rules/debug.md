@@ -43,6 +43,7 @@ No refactors, no feature additions, no style changes.
 | i18n issues        | `src/app/i18n/request.ts`, locale routing       |
 | Theme glitches     | `src/data/themePresets.ts`, CSS variable format |
 | Build failures     | `next.config.ts`, `tsconfig.json`, imports      |
+| Domain errors      | `src/domains/{domain}/validation/index.ts`      |
 
 ---
 
