@@ -1368,7 +1368,12 @@ class AdminApiService {
     }
 
     async getTwoFactorStatus() {
-        return this.request<{ enabled: boolean; setupPending: boolean }>('/auth/2fa/status');
+        return this.request<{
+            enabled: boolean;
+            setupPending: boolean;
+            webauthnEnabled: boolean;
+            hardwareKeys: number;
+        }>('/auth/2fa/status');
     }
 
     async regenerateTwoFactorRecoveryCodes(payload: { code?: string; backupCode?: string }) {
@@ -1380,6 +1385,79 @@ class AdminApiService {
 
     async disableTwoFactor(payload: { code?: string; backupCode?: string }) {
         return this.request<{ disabled: true }>('/auth/2fa/disable', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    }
+
+    async beginWebauthnRegistration(payload?: { nickname?: string }) {
+        return this.request<{ challengeId: number; options: Record<string, unknown> }>(
+            '/auth/webauthn/register/options',
+            {
+                method: 'POST',
+                body: JSON.stringify(payload ?? {}),
+            }
+        );
+    }
+
+    async finishWebauthnRegistration(payload: { challengeId: number; credential: unknown }) {
+        return this.request<{
+            credentialId: string;
+            aaguid: string | null;
+            attestationFormat: string;
+            deviceType: string;
+            transports: string[];
+        }>('/auth/webauthn/register/verify', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    }
+
+    async beginWebauthnAuthentication(operation: string) {
+        return this.request<{ challengeId: number; options: Record<string, unknown> }>(
+            '/auth/webauthn/authenticate/options',
+            {
+                method: 'POST',
+                body: JSON.stringify({ operation }),
+            }
+        );
+    }
+
+    async finishWebauthnAuthentication(payload: { challengeId: number; credential: unknown }) {
+        return this.request<{
+            privilegedMfaToken: string;
+            expiresIn: number;
+            operation: string | null;
+        }>('/auth/webauthn/authenticate/verify', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    }
+
+    async listWebauthnCredentials() {
+        return this.request<
+            Array<{
+                id: number;
+                credentialId: string;
+                nickname: string | null;
+                aaguid: string | null;
+                attestationFormat: string;
+                deviceType: string;
+                backedUp: boolean;
+                transports: string[];
+                createdAt: string;
+                lastUsedAt: string | null;
+            }>
+        >('/auth/webauthn/credentials');
+    }
+
+    async revokeWebauthnCredential(payload: {
+        credentialId: number;
+        privilegedMfaToken: string;
+        replacementCode?: string;
+        replacementBackupCode?: string;
+    }) {
+        return this.request<{ revoked: true }>('/auth/webauthn/credentials/revoke', {
             method: 'POST',
             body: JSON.stringify(payload),
         });

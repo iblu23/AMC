@@ -120,6 +120,18 @@ const nextConfig: NextConfig = {
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },
             {
+                source: '/api/auth/webauthn/:path*',
+                headers: [
+                    { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+                    { key: 'Cross-Origin-Embedder-Policy', value: 'require-corp' },
+                    { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+                    {
+                        key: 'Permissions-Policy',
+                        value: 'publickey-credentials-get=(self), publickey-credentials-create=(self)',
+                    },
+                ],
+            },
+            {
                 source: '/_next/static/(.*)',
                 headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
             },

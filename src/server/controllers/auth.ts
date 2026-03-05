@@ -3,23 +3,34 @@ import { ZodError } from 'zod';
 import { log } from '@/lib/logger';
 import {
     AuthDomainError,
+    beginWebauthnAuthenticationInService,
+    beginWebauthnRegistrationInService,
     changePasswordInService,
     disableTwoFactorInService,
+    finishWebauthnAuthenticationInService,
+    finishWebauthnRegistrationInService,
     getTwoFactorStatusInService,
     getCurrentUserInService,
     getJwtSecret,
     initializeTwoFactorSetupInService,
+    listWebauthnCredentialsInService,
     loginInService,
     logoutSessionInService,
     regenerateTwoFactorRecoveryCodesInService,
+    revokeWebauthnCredentialInService,
     refreshSessionInService,
     registerInService,
     verifyTwoFactorSetupInService,
 } from '@/server/services/authService';
 import {
+    beginWebauthnAuthenticationInputSchema,
+    beginWebauthnRegistrationInputSchema,
     changePasswordInputSchema,
+    finishWebauthnAuthenticationInputSchema,
+    finishWebauthnRegistrationInputSchema,
     loginInputSchema,
     registerInputSchema,
+    revokeWebauthnCredentialInputSchema,
     twoFactorActionInputSchema,
     verifyTwoFactorInputSchema,
 } from '@/server/validators/auth';
@@ -146,7 +157,18 @@ function getAuthContext(request: Request) {
         userAgent: request.headers.get('user-agent') ?? 'unknown',
         acceptLanguage: request.headers.get('accept-language') ?? 'unknown',
         requestId: request.headers.get('x-request-id') ?? 'unknown',
+        geoCountry:
+            request.headers.get('cf-ipcountry') ??
+            request.headers.get('x-vercel-ip-country') ??
+            undefined,
+        geoCity: request.headers.get('x-vercel-ip-city') ?? undefined,
+        geoRegion: request.headers.get('x-vercel-ip-country-region') ?? undefined,
     };
+}
+
+function getPrivilegedMfaToken(request: Request): string | undefined {
+    const token = request.headers.get('x-admin-mfa-token')?.trim();
+    return token && token.length > 0 ? token : undefined;
 }
 
 function handleControllerError(
@@ -229,7 +251,8 @@ export async function register(request: Request): Promise<Response> {
             payload,
             jwtSecret,
             getAuthToken(request) ?? undefined,
-            getAuthContext(request)
+            getAuthContext(request),
+            getPrivilegedMfaToken(request)
         );
         const response = NextResponse.json({ success: true, data: result });
         return withAuthCookies(response, result.accessToken, result.refreshToken);
@@ -400,7 +423,14 @@ export async function regenerateRecoveryCodes(request: Request): Promise<Respons
     try {
         const body = await request.json();
         const payload = twoFactorActionInputSchema.parse(body);
-        const result = await regenerateTwoFactorRecoveryCodesInService(token, payload, jwtSecret);
+        const result = await regenerateTwoFactorRecoveryCodesInService(
+            token,
+            {
+                ...payload,
+                privilegedMfaToken: payload.privilegedMfaToken ?? getPrivilegedMfaToken(request),
+            },
+            jwtSecret
+        );
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleControllerError(
@@ -428,7 +458,14 @@ export async function disableTwoFactor(request: Request): Promise<Response> {
     try {
         const body = await request.json();
         const payload = twoFactorActionInputSchema.parse(body);
-        const result = await disableTwoFactorInService(token, payload, jwtSecret);
+        const result = await disableTwoFactorInService(
+            token,
+            {
+                ...payload,
+                privilegedMfaToken: payload.privilegedMfaToken ?? getPrivilegedMfaToken(request),
+            },
+            jwtSecret
+        );
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleControllerError(
@@ -458,5 +495,201 @@ export async function twoFactorStatus(request: Request): Promise<Response> {
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleControllerError(error, '/api/auth/2fa/status', 'Failed to fetch 2FA status');
+    }
+}
+
+export async function beginWebauthnRegistration(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = beginWebauthnRegistrationInputSchema.parse(body ?? {});
+        const result = await beginWebauthnRegistrationInService(
+            token,
+            payload,
+            jwtSecret,
+            getAuthContext(request)
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/webauthn/register/options',
+            'Failed to begin hardware key registration'
+        );
+    }
+}
+
+export async function finishWebauthnRegistration(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = finishWebauthnRegistrationInputSchema.parse(body);
+        const result = await finishWebauthnRegistrationInService(
+            token,
+            payload,
+            jwtSecret,
+            getAuthContext(request)
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/webauthn/register/verify',
+            'Failed to complete hardware key registration'
+        );
+    }
+}
+
+export async function beginWebauthnAuthentication(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = beginWebauthnAuthenticationInputSchema.parse(body);
+        const result = await beginWebauthnAuthenticationInService(
+            token,
+            payload,
+            jwtSecret,
+            getAuthContext(request)
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/webauthn/authenticate/options',
+            'Failed to begin hardware key authentication'
+        );
+    }
+}
+
+export async function finishWebauthnAuthentication(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = finishWebauthnAuthenticationInputSchema.parse(body);
+        const result = await finishWebauthnAuthenticationInService(
+            token,
+            payload,
+            jwtSecret,
+            getAuthContext(request)
+        );
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/webauthn/authenticate/verify',
+            'Failed to complete hardware key authentication'
+        );
+    }
+}
+
+export async function listWebauthnCredentials(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const result = await listWebauthnCredentialsInService(token, jwtSecret);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/webauthn/credentials',
+            'Failed to list hardware keys'
+        );
+    }
+}
+
+export async function revokeWebauthnCredential(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = revokeWebauthnCredentialInputSchema.parse({
+            ...body,
+            privilegedMfaToken: body?.privilegedMfaToken ?? getPrivilegedMfaToken(request),
+        });
+
+        const result = await revokeWebauthnCredentialInService(
+            token,
+            payload,
+            jwtSecret,
+            getAuthContext(request)
+        );
+
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/webauthn/credentials/revoke',
+            'Failed to revoke hardware key'
+        );
     }
 }

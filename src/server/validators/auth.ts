@@ -49,6 +49,42 @@ export type VerifyTwoFactorInput = z.infer<typeof verifyTwoFactorInputSchema>;
 export const twoFactorActionInputSchema = z.object({
     code: z.string().trim().min(6).max(12).optional(),
     backupCode: z.string().trim().min(5).max(32).optional(),
+    privilegedMfaToken: z.string().trim().min(16).optional(),
 });
 
 export type TwoFactorActionInput = z.infer<typeof twoFactorActionInputSchema>;
+
+export const beginWebauthnRegistrationInputSchema = z.object({
+    nickname: z.string().trim().min(1).max(64).optional(),
+});
+
+export const finishWebauthnRegistrationInputSchema = z.object({
+    challengeId: z.number().int().positive(),
+    credential: z.unknown(),
+});
+
+export const beginWebauthnAuthenticationInputSchema = z.object({
+    operation: z.string().trim().min(3).max(64),
+});
+
+export const finishWebauthnAuthenticationInputSchema = z.object({
+    challengeId: z.number().int().positive(),
+    credential: z.unknown(),
+});
+
+export const revokeWebauthnCredentialInputSchema = z.object({
+    credentialId: z.number().int().positive(),
+    replacementCode: z.string().trim().min(6).max(12).optional(),
+    replacementBackupCode: z.string().trim().min(5).max(32).optional(),
+    privilegedMfaToken: z.string().trim().min(16),
+});
+
+export type BeginWebauthnRegistrationInput = z.infer<typeof beginWebauthnRegistrationInputSchema>;
+export type FinishWebauthnRegistrationInput = z.infer<typeof finishWebauthnRegistrationInputSchema>;
+export type BeginWebauthnAuthenticationInput = z.infer<
+    typeof beginWebauthnAuthenticationInputSchema
+>;
+export type FinishWebauthnAuthenticationInput = z.infer<
+    typeof finishWebauthnAuthenticationInputSchema
+>;
+export type RevokeWebauthnCredentialInput = z.infer<typeof revokeWebauthnCredentialInputSchema>;

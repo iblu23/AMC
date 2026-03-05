@@ -527,6 +527,59 @@ export const authAuditLog = pgTable(
     })
 );
 
+export const adminWebauthnCredentials = pgTable(
+    'admin_webauthn_credentials',
+    {
+        id: serial('id').primaryKey(),
+        adminUserId: integer('admin_user_id')
+            .references(() => adminUsers.id, { onDelete: 'cascade' })
+            .notNull(),
+        credentialId: text('credential_id').notNull(),
+        credentialPublicKeyEncrypted: text('credential_public_key_encrypted').notNull(),
+        counter: integer('counter').default(0).notNull(),
+        transports: text('transports'),
+        aaguid: text('aaguid'),
+        attestationFormat: text('attestation_format').notNull(),
+        deviceType: text('device_type').notNull(),
+        backedUp: integer('backed_up').default(0).notNull(),
+        nickname: text('nickname'),
+        lastUsedAt: timestamp('last_used_at'),
+        revokedAt: timestamp('revoked_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        credentialIdIdx: uniqueIndex('admin_webauthn_credentials_credential_id_idx').on(
+            table.credentialId
+        ),
+        userIdx: index('admin_webauthn_credentials_user_idx').on(table.adminUserId),
+        revokedIdx: index('admin_webauthn_credentials_revoked_idx').on(table.revokedAt),
+    })
+);
+
+export const adminWebauthnChallenges = pgTable(
+    'admin_webauthn_challenges',
+    {
+        id: serial('id').primaryKey(),
+        adminUserId: integer('admin_user_id')
+            .references(() => adminUsers.id, { onDelete: 'cascade' })
+            .notNull(),
+        challengeType: text('challenge_type').notNull(),
+        operation: text('operation'),
+        challenge: text('challenge').notNull(),
+        expiresAt: timestamp('expires_at').notNull(),
+        consumedAt: timestamp('consumed_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        userTypeIdx: index('admin_webauthn_challenges_user_type_idx').on(
+            table.adminUserId,
+            table.challengeType
+        ),
+        expiresIdx: index('admin_webauthn_challenges_expires_idx').on(table.expiresAt),
+    })
+);
+
 // Site Visits Table
 export const siteVisits = pgTable(
     'site_visits',

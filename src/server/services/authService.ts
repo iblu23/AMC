@@ -2,6 +2,12 @@ import { createHash, randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { NextRequest } from 'next/server';
 import {
+    generateAuthenticationOptions,
+    generateRegistrationOptions,
+    verifyAuthenticationResponse,
+    verifyRegistrationResponse,
+} from '@simplewebauthn/server';
+import {
     countAdminUsers,
     findActiveAdminUserByEmailWithPassword,
     findAdminUserByEmail,
@@ -26,6 +32,16 @@ import {
     updateBackupCodesForUser,
     registerFailedLoginAttemptForUser,
 } from '@/server/repositories/authSecurity.repository';
+import {
+    consumeWebauthnChallenge,
+    createWebauthnChallenge,
+    getActiveWebauthnCredentialByCredentialId,
+    insertWebauthnCredential,
+    listActiveWebauthnCredentialsByUser,
+    pruneExpiredWebauthnChallenges,
+    revokeWebauthnCredentialById,
+    updateWebauthnCredentialCounter,
+} from '@/server/repositories/authWebauthn.repository';
 import { decryptSensitiveValue, encryptSensitiveValue } from '@/server/security/encryption';
 import { validateAdminEmailAddress } from '@/server/security/emailValidation';
 import { hashAdminPassword, verifyAdminPassword } from '@/server/security/passwordHasher';
@@ -38,6 +54,7 @@ import {
     sanitizeRecoveryCode,
     verifyTotpCode,
 } from '@/server/security/totp';
+import { checkProgressiveRateLimit } from '@/server/utils/rateLimit';
 import type { ChangePasswordInput, LoginInput, RegisterInput } from '@/server/validators/auth';
 
 export type JwtPayload = {
@@ -55,7 +72,19 @@ export type LoginContext = {
     userAgent: string;
     acceptLanguage: string;
     requestId: string;
+    geoCountry?: string;
+    geoCity?: string;
+    geoRegion?: string;
     clientFingerprint?: string;
+};
+
+type StepUpTokenPayload = {
+    tokenType: 'mfa_stepup';
+    operation: string;
+    adminUserId: number;
+    authMethod: 'webauthn';
+    iat?: number;
+    exp?: number;
 };
 
 export class AuthDomainError extends Error {
@@ -75,6 +104,98 @@ const REFRESH_TOKEN_TTL_SECONDS = Number.parseInt(
     process.env.AUTH_REFRESH_TOKEN_TTL ?? `${60 * 60 * 24 * 7}`,
     10
 );
+const WEBAUTHN_CHALLENGE_TTL_SECONDS = Number.parseInt(
+    process.env.AUTH_WEBAUTHN_CHALLENGE_TTL ?? '300',
+    10
+);
+const STEP_UP_TOKEN_TTL_SECONDS = Number.parseInt(process.env.AUTH_MFA_STEP_UP_TTL ?? '300', 10);
+
+function toBase64Url(bytes: Uint8Array): string {
+    return Buffer.from(bytes).toString('base64url');
+}
+
+function fromBase64Url(value: string): ReturnType<Uint8Array['slice']> {
+    return new Uint8Array(Buffer.from(value, 'base64url')).slice();
+}
+
+function parseRpIdFromOrigin(origin: string): string {
+    try {
+        const url = new URL(origin);
+        return url.hostname;
+    } catch {
+        return 'localhost';
+    }
+}
+
+function getWebauthnOrigins(): string[] {
+    const configured = process.env.AUTH_WEBAUTHN_ORIGIN?.trim();
+    if (configured) {
+        return configured
+            .split(',')
+            .map((entry) => entry.trim())
+            .filter((entry) => entry.length > 0);
+    }
+
+    return [
+        process.env.NEXT_PUBLIC_SITE_URL?.trim(),
+        process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+        'http://localhost:3000',
+    ].filter((entry): entry is string => Boolean(entry));
+}
+
+function getWebauthnRpId(): string {
+    const configured = process.env.AUTH_WEBAUTHN_RP_ID?.trim();
+    if (configured) {
+        return configured;
+    }
+
+    const origins = getWebauthnOrigins();
+    if (origins.length > 0) {
+        return parseRpIdFromOrigin(origins[0]);
+    }
+
+    return 'localhost';
+}
+
+function getWebauthnRpName(): string {
+    return process.env.AUTH_WEBAUTHN_RP_NAME?.trim() || 'AMC Admin';
+}
+
+function createStepUpToken(input: {
+    adminUserId: number;
+    operation: string;
+    jwtSecret: string;
+}): string {
+    const payload: StepUpTokenPayload = {
+        tokenType: 'mfa_stepup',
+        operation: input.operation,
+        adminUserId: input.adminUserId,
+        authMethod: 'webauthn',
+    };
+
+    return jwt.sign(payload, input.jwtSecret, { expiresIn: STEP_UP_TOKEN_TTL_SECONDS });
+}
+
+function verifyStepUpToken(input: {
+    token: string;
+    expectedOperation: string;
+    adminUserId: number;
+    jwtSecret: string;
+}): void {
+    try {
+        const payload = jwt.verify(input.token, input.jwtSecret) as StepUpTokenPayload;
+        if (
+            payload.tokenType !== 'mfa_stepup' ||
+            payload.operation !== input.expectedOperation ||
+            payload.adminUserId !== input.adminUserId ||
+            payload.authMethod !== 'webauthn'
+        ) {
+            throw new Error('invalid-step-up');
+        }
+    } catch {
+        throw new AuthDomainError('Hardware key re-verification required', 401, 'STEP_UP_REQUIRED');
+    }
+}
 
 function parseDateValue(value: string | null): Date | null {
     if (!value) {
@@ -123,6 +244,15 @@ async function emitAuditEvent(input: {
     } catch {
         // audit logging must never block authentication flow
     }
+}
+
+function buildContextDetail(context: LoginContext): Record<string, unknown> {
+    return {
+        acceptLanguage: context.acceptLanguage,
+        geoCountry: context.geoCountry ?? 'unknown',
+        geoCity: context.geoCity ?? 'unknown',
+        geoRegion: context.geoRegion ?? 'unknown',
+    };
 }
 
 async function triggerSecurityNotification(input: {
@@ -236,7 +366,25 @@ async function validateSecondFactorForUser(input: {
     backupCodesEncrypted: string | null;
     totpCode?: string;
     backupCode?: string;
+    context?: LoginContext;
 }): Promise<{ usedBackupCode: boolean }> {
+    if (input.totpCode) {
+        const limiter = checkProgressiveRateLimit({
+            key: `mfa-totp:${input.userId}:${input.context?.clientIp ?? 'unknown'}`,
+            limit: 5,
+            windowMs: 60_000,
+            maxBackoffMs: 15 * 60 * 1000,
+        });
+
+        if (!limiter.allowed) {
+            throw new AuthDomainError(
+                'Too many TOTP validation attempts. Please retry later.',
+                429,
+                'MFA_TOTP_RATE_LIMIT'
+            );
+        }
+    }
+
     const secret = decryptSensitiveValue(input.secretEncrypted);
 
     if (input.totpCode && verifyTotpCode(secret, input.totpCode)) {
@@ -258,6 +406,38 @@ async function validateSecondFactorForUser(input: {
     }
 
     throw new AuthDomainError('Invalid two-factor authentication code', 401, 'MFA_INVALID');
+}
+
+async function hasHardwareKeyMfa(userId: number): Promise<boolean> {
+    const credentials = await listActiveWebauthnCredentialsByUser(userId);
+    return credentials.length > 0;
+}
+
+async function ensurePrivilegedOperationAuthorized(input: {
+    userId: number;
+    privilegedMfaToken?: string;
+    operation: string;
+    jwtSecret: string;
+}): Promise<void> {
+    const hasHardwareKey = await hasHardwareKeyMfa(input.userId);
+    if (!hasHardwareKey) {
+        return;
+    }
+
+    if (!input.privilegedMfaToken) {
+        throw new AuthDomainError(
+            'Hardware key verification is required for this operation',
+            401,
+            'STEP_UP_REQUIRED'
+        );
+    }
+
+    verifyStepUpToken({
+        token: input.privilegedMfaToken,
+        expectedOperation: input.operation,
+        adminUserId: input.userId,
+        jwtSecret: input.jwtSecret,
+    });
 }
 
 function getNormalizedIp(ipAddress: string): string {
@@ -415,6 +595,7 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
             backupCodesEncrypted: user.backup_codes_encrypted,
             totpCode: input.totpCode,
             backupCode: input.backupCode,
+            context,
         });
 
         await emitAuditEvent({
@@ -460,6 +641,7 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
         detail: {
             suspiciousLogin: tokens.suspiciousLogin,
             knownDeviceFingerprint: knownFingerprint,
+            ...buildContextDetail(context),
         },
     });
 
@@ -494,7 +676,8 @@ export async function registerInService(
     input: RegisterInput,
     jwtSecret: string,
     authToken?: string,
-    context?: LoginContext
+    context?: LoginContext,
+    privilegedMfaToken?: string
 ) {
     const emailValidation = await validateAdminEmailAddress(input.email);
     if (!emailValidation.valid) {
@@ -523,6 +706,13 @@ export async function registerInService(
         if (decoded.role !== 'admin' && decoded.role !== 'superadmin') {
             throw new AuthDomainError('Only admins can register new users', 403);
         }
+
+        await ensurePrivilegedOperationAuthorized({
+            userId: decoded.id,
+            privilegedMfaToken,
+            operation: 'admin.user.register',
+            jwtSecret,
+        });
     }
 
     const existingUser = await findAdminUserByEmail(emailValidation.normalizedEmail);
@@ -774,7 +964,7 @@ export async function verifyTwoFactorSetupInService(
 
 export async function regenerateTwoFactorRecoveryCodesInService(
     token: string,
-    input: { code?: string; backupCode?: string },
+    input: { code?: string; backupCode?: string; privilegedMfaToken?: string },
     jwtSecret: string
 ): Promise<{ backupCodes: string[] }> {
     const decoded = verifyAuthToken(token, jwtSecret);
@@ -782,6 +972,13 @@ export async function regenerateTwoFactorRecoveryCodesInService(
     if (!user || !user.totp_secret_encrypted || !user.totp_enabled) {
         throw new AuthDomainError('Two-factor authentication is not enabled', 400);
     }
+
+    await ensurePrivilegedOperationAuthorized({
+        userId: user.id,
+        privilegedMfaToken: input.privilegedMfaToken,
+        operation: 'admin.mfa.recovery_codes.regenerate',
+        jwtSecret,
+    });
 
     await validateSecondFactorForUser({
         userId: user.id,
@@ -809,7 +1006,7 @@ export async function regenerateTwoFactorRecoveryCodesInService(
 
 export async function disableTwoFactorInService(
     token: string,
-    input: { code?: string; backupCode?: string },
+    input: { code?: string; backupCode?: string; privilegedMfaToken?: string },
     jwtSecret: string
 ): Promise<{ disabled: true }> {
     const decoded = verifyAuthToken(token, jwtSecret);
@@ -817,6 +1014,13 @@ export async function disableTwoFactorInService(
     if (!user || !user.totp_secret_encrypted || !user.totp_enabled) {
         throw new AuthDomainError('Two-factor authentication is not enabled', 400);
     }
+
+    await ensurePrivilegedOperationAuthorized({
+        userId: user.id,
+        privilegedMfaToken: input.privilegedMfaToken,
+        operation: 'admin.mfa.disable',
+        jwtSecret,
+    });
 
     await validateSecondFactorForUser({
         userId: user.id,
@@ -841,10 +1045,444 @@ export async function disableTwoFactorInService(
     return { disabled: true };
 }
 
+export async function beginWebauthnRegistrationInService(
+    token: string,
+    input: { nickname?: string },
+    jwtSecret: string,
+    context: LoginContext
+) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findAdminUserById(decoded.id);
+    if (!user) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    await pruneExpiredWebauthnChallenges();
+    const existingCredentials = await listActiveWebauthnCredentialsByUser(user.id);
+    const rpID = getWebauthnRpId();
+    const options = await generateRegistrationOptions({
+        rpID,
+        rpName: getWebauthnRpName(),
+        userID: new Uint8Array(Buffer.from(`admin:${user.id}`, 'utf8')),
+        userName: user.email,
+        userDisplayName: user.name,
+        timeout: WEBAUTHN_CHALLENGE_TTL_SECONDS * 1000,
+        attestationType: 'direct',
+        supportedAlgorithmIDs: [-7, -257],
+        authenticatorSelection: {
+            authenticatorAttachment: 'cross-platform',
+            residentKey: 'preferred',
+            userVerification: 'required',
+        },
+        excludeCredentials: existingCredentials.map((credential) => ({
+            id: credential.credential_id,
+            transports: credential.transports
+                ? (credential.transports
+                      .split(',')
+                      .map((entry) => entry.trim())
+                      .filter(Boolean) as Array<
+                      'ble' | 'cable' | 'hybrid' | 'internal' | 'nfc' | 'smart-card' | 'usb'
+                  >)
+                : undefined,
+        })),
+    });
+
+    const challengeId = await createWebauthnChallenge({
+        adminUserId: user.id,
+        challengeType: 'registration',
+        operation: input.nickname?.trim() || null,
+        challenge: options.challenge,
+        expiresAt: new Date(Date.now() + WEBAUTHN_CHALLENGE_TTL_SECONDS * 1000),
+    });
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.webauthn.registration.challenge.created',
+        status: 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            credentialsOnFile: existingCredentials.length,
+            ...buildContextDetail(context),
+        },
+    });
+
+    return { challengeId, options };
+}
+
+export async function finishWebauthnRegistrationInService(
+    token: string,
+    input: { challengeId: number; credential: unknown },
+    jwtSecret: string,
+    context: LoginContext
+) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findAdminUserById(decoded.id);
+    if (!user) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    const challengeRecord = await consumeWebauthnChallenge({
+        challengeId: input.challengeId,
+        adminUserId: user.id,
+        challengeType: 'registration',
+    });
+
+    if (!challengeRecord) {
+        throw new AuthDomainError('Registration challenge not found or already used', 400);
+    }
+
+    const expiresAt = parseDateValue(challengeRecord.expires_at);
+    if (!expiresAt || expiresAt.getTime() <= Date.now()) {
+        throw new AuthDomainError('Registration challenge expired', 400);
+    }
+
+    const verification = await verifyRegistrationResponse({
+        response: input.credential as Parameters<typeof verifyRegistrationResponse>[0]['response'],
+        expectedChallenge: challengeRecord.challenge,
+        expectedOrigin: getWebauthnOrigins(),
+        expectedRPID: getWebauthnRpId(),
+        requireUserVerification: true,
+    });
+
+    if (!verification.verified || !verification.registrationInfo) {
+        throw new AuthDomainError('Hardware key attestation verification failed', 400);
+    }
+
+    const registrationInfo = verification.registrationInfo;
+    if (registrationInfo.fmt === 'none') {
+        throw new AuthDomainError(
+            'Attestation is mandatory for hardware key registration',
+            400,
+            'WEBAUTHN_ATTESTATION_REQUIRED'
+        );
+    }
+
+    if (registrationInfo.credentialDeviceType !== 'singleDevice') {
+        throw new AuthDomainError(
+            'Device-bound credentials are required for administrative hardware keys',
+            400,
+            'WEBAUTHN_DEVICE_BOUND_REQUIRED'
+        );
+    }
+
+    const transports =
+        input.credential && typeof input.credential === 'object' && 'response' in input.credential
+            ? ((input.credential as { response?: { transports?: string[] } }).response
+                  ?.transports ?? [])
+            : [];
+
+    const credentialId = registrationInfo.credential.id;
+    await insertWebauthnCredential({
+        adminUserId: user.id,
+        credentialId,
+        credentialPublicKeyEncrypted: encryptSensitiveValue(
+            toBase64Url(registrationInfo.credential.publicKey)
+        ),
+        counter: registrationInfo.credential.counter,
+        transports: transports.length > 0 ? transports.join(',') : null,
+        aaguid: registrationInfo.aaguid || null,
+        attestationFormat: registrationInfo.fmt,
+        deviceType: registrationInfo.credentialDeviceType,
+        backedUp: registrationInfo.credentialBackedUp,
+        nickname: challengeRecord.operation,
+    });
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.webauthn.registration.completed',
+        status: 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            credentialId,
+            aaguid: registrationInfo.aaguid,
+            attestationFormat: registrationInfo.fmt,
+            deviceType: registrationInfo.credentialDeviceType,
+            transports,
+            ...buildContextDetail(context),
+        },
+    });
+
+    return {
+        credentialId,
+        aaguid: registrationInfo.aaguid,
+        attestationFormat: registrationInfo.fmt,
+        deviceType: registrationInfo.credentialDeviceType,
+        transports,
+    };
+}
+
+export async function beginWebauthnAuthenticationInService(
+    token: string,
+    input: { operation: string },
+    jwtSecret: string,
+    context: LoginContext
+) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findAdminUserById(decoded.id);
+    if (!user) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    await pruneExpiredWebauthnChallenges();
+    const credentials = await listActiveWebauthnCredentialsByUser(user.id);
+    if (credentials.length === 0) {
+        throw new AuthDomainError('No registered hardware keys found', 400);
+    }
+
+    const options = await generateAuthenticationOptions({
+        rpID: getWebauthnRpId(),
+        timeout: WEBAUTHN_CHALLENGE_TTL_SECONDS * 1000,
+        userVerification: 'required',
+        allowCredentials: credentials.map((credential) => ({
+            id: credential.credential_id,
+            transports: credential.transports
+                ? (credential.transports
+                      .split(',')
+                      .map((entry) => entry.trim())
+                      .filter(Boolean) as Array<
+                      'ble' | 'cable' | 'hybrid' | 'internal' | 'nfc' | 'smart-card' | 'usb'
+                  >)
+                : undefined,
+        })),
+    });
+
+    const challengeId = await createWebauthnChallenge({
+        adminUserId: user.id,
+        challengeType: 'authentication',
+        operation: input.operation,
+        challenge: options.challenge,
+        expiresAt: new Date(Date.now() + WEBAUTHN_CHALLENGE_TTL_SECONDS * 1000),
+    });
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.webauthn.authentication.challenge.created',
+        status: 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            operation: input.operation,
+            ...buildContextDetail(context),
+        },
+    });
+
+    return { challengeId, options };
+}
+
+export async function finishWebauthnAuthenticationInService(
+    token: string,
+    input: { challengeId: number; credential: unknown },
+    jwtSecret: string,
+    context: LoginContext
+) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findAdminUserById(decoded.id);
+    if (!user) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    const challengeRecord = await consumeWebauthnChallenge({
+        challengeId: input.challengeId,
+        adminUserId: user.id,
+        challengeType: 'authentication',
+    });
+
+    if (!challengeRecord) {
+        throw new AuthDomainError('Authentication challenge not found or already used', 400);
+    }
+
+    const expiresAt = parseDateValue(challengeRecord.expires_at);
+    if (!expiresAt || expiresAt.getTime() <= Date.now()) {
+        throw new AuthDomainError('Authentication challenge expired', 400);
+    }
+
+    const credentialId =
+        input.credential && typeof input.credential === 'object' && 'id' in input.credential
+            ? String((input.credential as { id: unknown }).id)
+            : null;
+
+    if (!credentialId) {
+        throw new AuthDomainError('Invalid WebAuthn credential payload', 400);
+    }
+
+    const storedCredential = await getActiveWebauthnCredentialByCredentialId(credentialId);
+    if (!storedCredential || storedCredential.admin_user_id !== user.id) {
+        throw new AuthDomainError('Hardware key is not registered for this account', 401);
+    }
+
+    const verification = await verifyAuthenticationResponse({
+        response: input.credential as Parameters<
+            typeof verifyAuthenticationResponse
+        >[0]['response'],
+        expectedChallenge: challengeRecord.challenge,
+        expectedOrigin: getWebauthnOrigins(),
+        expectedRPID: getWebauthnRpId(),
+        requireUserVerification: true,
+        credential: {
+            id: storedCredential.credential_id,
+            publicKey: fromBase64Url(
+                decryptSensitiveValue(storedCredential.credential_public_key_encrypted)
+            ),
+            counter: storedCredential.counter,
+            transports: storedCredential.transports
+                ? (storedCredential.transports
+                      .split(',')
+                      .map((entry) => entry.trim())
+                      .filter(Boolean) as Array<
+                      'ble' | 'cable' | 'hybrid' | 'internal' | 'nfc' | 'smart-card' | 'usb'
+                  >)
+                : undefined,
+        },
+    });
+
+    if (!verification.verified) {
+        throw new AuthDomainError('Hardware key verification failed', 401);
+    }
+
+    await updateWebauthnCredentialCounter({
+        credentialId: storedCredential.credential_id,
+        counter: verification.authenticationInfo.newCounter,
+    });
+
+    const privilegedMfaToken = createStepUpToken({
+        adminUserId: user.id,
+        operation: challengeRecord.operation ?? 'admin.unknown',
+        jwtSecret,
+    });
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.webauthn.authentication.completed',
+        status: 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            operation: challengeRecord.operation,
+            credentialId: storedCredential.credential_id,
+            ...buildContextDetail(context),
+        },
+    });
+
+    return {
+        privilegedMfaToken,
+        expiresIn: STEP_UP_TOKEN_TTL_SECONDS,
+        operation: challengeRecord.operation,
+    };
+}
+
+export async function listWebauthnCredentialsInService(token: string, jwtSecret: string) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const credentials = await listActiveWebauthnCredentialsByUser(decoded.id);
+
+    return credentials.map((credential) => ({
+        id: credential.id,
+        credentialId: credential.credential_id,
+        nickname: credential.nickname,
+        aaguid: credential.aaguid,
+        attestationFormat: credential.attestation_format,
+        deviceType: credential.device_type,
+        backedUp: credential.backed_up === 1,
+        transports: credential.transports
+            ? credential.transports
+                  .split(',')
+                  .map((entry) => entry.trim())
+                  .filter(Boolean)
+            : [],
+        createdAt: credential.created_at,
+        lastUsedAt: credential.last_used_at,
+    }));
+}
+
+export async function revokeWebauthnCredentialInService(
+    token: string,
+    input: {
+        credentialId: number;
+        privilegedMfaToken: string;
+        replacementCode?: string;
+        replacementBackupCode?: string;
+    },
+    jwtSecret: string,
+    context: LoginContext
+) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findActiveAdminUserByEmailWithPassword(decoded.email);
+    if (!user) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    verifyStepUpToken({
+        token: input.privilegedMfaToken,
+        expectedOperation: 'admin.webauthn.credential.revoke',
+        adminUserId: user.id,
+        jwtSecret,
+    });
+
+    const credentials = await listActiveWebauthnCredentialsByUser(user.id);
+    const targetCredential = credentials.find((credential) => credential.id === input.credentialId);
+    if (!targetCredential) {
+        throw new AuthDomainError('Hardware key not found', 404);
+    }
+
+    if (credentials.length <= 1) {
+        if (!user.totp_enabled || !user.totp_secret_encrypted) {
+            throw new AuthDomainError(
+                'Cannot remove the last hardware key without active TOTP backup',
+                400,
+                'WEBAUTHN_LAST_KEY_PROTECTION'
+            );
+        }
+
+        await validateSecondFactorForUser({
+            userId: user.id,
+            secretEncrypted: user.totp_secret_encrypted,
+            backupCodesEncrypted: user.backup_codes_encrypted,
+            totpCode: input.replacementCode,
+            backupCode: input.replacementBackupCode,
+            context,
+        });
+    }
+
+    const revoked = await revokeWebauthnCredentialById({
+        credentialId: input.credentialId,
+        adminUserId: user.id,
+    });
+
+    if (!revoked) {
+        throw new AuthDomainError('Hardware key revocation failed', 400);
+    }
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.webauthn.credential.revoked',
+        status: credentials.length <= 1 ? 'warning' : 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            revokedCredentialId: targetCredential.credential_id,
+            requiredBackupIdentityProof: credentials.length <= 1,
+            ...buildContextDetail(context),
+        },
+    });
+
+    return { revoked: true };
+}
+
 export async function getTwoFactorStatusInService(
     token: string,
     jwtSecret: string
-): Promise<{ enabled: boolean; setupPending: boolean }> {
+): Promise<{
+    enabled: boolean;
+    setupPending: boolean;
+    webauthnEnabled: boolean;
+    hardwareKeys: number;
+}> {
     const decoded = verifyAuthToken(token, jwtSecret);
     const securityState = await getAdminSecurityStateById(decoded.id);
 
@@ -854,9 +1492,12 @@ export async function getTwoFactorStatusInService(
 
     const enabled = securityState.totp_enabled === 1;
     const setupPending = Boolean(securityState.totp_secret_encrypted) && !enabled;
+    const hardwareCredentials = await listActiveWebauthnCredentialsByUser(decoded.id);
 
     return {
         enabled,
         setupPending,
+        webauthnEnabled: hardwareCredentials.length > 0,
+        hardwareKeys: hardwareCredentials.length,
     };
 }

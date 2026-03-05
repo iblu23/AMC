@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
+import { requireServicesManage } from '@/app/api/services/auth';
 import {
     createServiceInService,
     deleteServiceInService,
@@ -119,6 +120,9 @@ export async function listServices(request: NextRequest) {
 }
 
 export async function createService(request: NextRequest) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         const payload = await parseCreatePayload(request);
         const result = await createServiceInService(payload);
@@ -140,6 +144,9 @@ export async function getService(request: NextRequest, slug: string) {
 }
 
 export async function updateService(request: NextRequest, slug: string) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         const payload = await parseUpdatePayload(request);
         const result = await updateServiceInService(slug, payload);
@@ -150,7 +157,10 @@ export async function updateService(request: NextRequest, slug: string) {
     }
 }
 
-export async function removeService(slug: string) {
+export async function removeService(request: NextRequest, slug: string) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         await deleteServiceInService(slug);
         return NextResponse.json({

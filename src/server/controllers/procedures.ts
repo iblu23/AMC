@@ -348,6 +348,9 @@ export async function getProcedure(request: NextRequest, slugOrId: string) {
 }
 
 export async function updateProcedure(request: NextRequest, slugOrId: string) {
+    const auth = await requireServicesManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         const user = verifyTokenFromRequest(request);
         const payload = await parseUpdatePayload(request);

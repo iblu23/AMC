@@ -28,6 +28,7 @@ For ANY task, follow this workflow:
 | 5        | `ai-docs/components.md`   | Component hierarchy                             |
 | 6        | `ai-docs/flows.md`        | Critical workflows                              |
 | 7        | `ai-docs/roadmap.md`      | Comprehensive context (READ THIS FOR NEW TASKS) |
+| 8        | `ai-docs/NEXT_STEPS.md`   | Current priorities and action items             |
 
 **Skip scanning code** unless:
 
@@ -149,6 +150,8 @@ Next APIs: `src/app/api/**/route.ts`
 ---
 
 ## Security (CRITICAL)
+
+**See also:** [Security Remediation Guide](ai-docs/SECURITY_REMEDIATION_GUIDE.md) - Current vulnerabilities and fixes
 
 Assume hostile input always.
 

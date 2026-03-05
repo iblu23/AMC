@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
+import { requireNewsManage } from '@/app/api/news/auth';
 import {
     createNewsInService,
     deleteNewsInService,
@@ -170,6 +171,9 @@ export async function listNews(request: NextRequest) {
 }
 
 export async function createNews(request: NextRequest) {
+    const auth = await requireNewsManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         const payload = await parseCreatePayload(request);
         const result = await createNewsInService(payload);
@@ -195,6 +199,9 @@ export async function getNewsBySlug(request: NextRequest, slug: string) {
 }
 
 export async function updateNews(request: NextRequest, slug: string) {
+    const auth = await requireNewsManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         const payload = await parseUpdatePayload(request);
         const result = await updateNewsInService(slug, payload);
@@ -206,7 +213,10 @@ export async function updateNews(request: NextRequest, slug: string) {
     }
 }
 
-export async function removeNews(slug: string) {
+export async function removeNews(request: NextRequest, slug: string) {
+    const auth = await requireNewsManage(request);
+    if (!auth.allowed) return auth.response;
+
     try {
         await deleteNewsInService(slug);
         invalidateNewsContent(slug);
