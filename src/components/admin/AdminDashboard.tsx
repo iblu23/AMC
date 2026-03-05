@@ -25,6 +25,7 @@ import {
     BarChart3,
     FileText,
     Globe,
+    ScrollText,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -58,6 +59,9 @@ const ChatbotManager = lazy(() => import('./ChatbotManager'));
 const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 const PatientContentManager = lazy(() => import('./PatientContentManager'));
 const LocalSeoManager = lazy(() => import('./LocalSeoManager'));
+const MedievalTravelAdminClient = lazy(
+    () => import('@/app/admin/medieval-travel/MedievalTravelAdminClient')
+);
 
 type TabType =
     | 'dashboard'
@@ -72,6 +76,7 @@ type TabType =
     | 'patients'
     | 'patient-content'
     | 'local-seo'
+    | 'medieval-travel'
     | 'fonts'
     | 'gallery-sections'
     | 'chatbot'
@@ -91,6 +96,7 @@ const VALID_TABS: readonly TabType[] = [
     'patients',
     'patient-content',
     'local-seo',
+    'medieval-travel',
     'fonts',
     'gallery-sections',
     'chatbot',
@@ -174,6 +180,12 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
         name: 'Local SEO',
         description: 'Local SEO implementation settings, schema markup and QA dashboard.',
         seoFocus: true,
+    },
+    'medieval-travel': {
+        name: 'Medieval Travel',
+        description:
+            'Medieval travel orchestration entities, dashboards, and immutable audit trail.',
+        seoFocus: false,
     },
     fonts: {
         name: 'Font Management',
@@ -494,6 +506,11 @@ export default function AdminDashboard() {
             label: t('admin.nav.localSeo', { defaultValue: 'Local SEO' }),
             icon: Globe,
         },
+        {
+            id: 'medieval-travel' as TabType,
+            label: t('admin.nav.medievalTravel', { defaultValue: 'Medieval Travel' }),
+            icon: ScrollText,
+        },
         { id: 'settings' as TabType, label: t('admin.nav.account'), icon: Lock },
     ];
 
@@ -722,6 +739,7 @@ export default function AdminDashboard() {
                         {activeTab === 'testimonials' && <TestimonialsManager />}
                         {activeTab === 'patient-content' && <PatientContentManager />}
                         {activeTab === 'local-seo' && <LocalSeoManager />}
+                        {activeTab === 'medieval-travel' && <MedievalTravelAdminClient />}
                         {activeTab === 'settings' && <AccountSettings />}
                     </Suspense>
                 </main>

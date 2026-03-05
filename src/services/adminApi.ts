@@ -540,6 +540,58 @@ export interface ApiResponse<T> {
     };
 }
 
+export type MedievalEntityType =
+    | 'merchant_caravans'
+    | 'pilgrimage_itineraries'
+    | 'feudal_waypoints'
+    | 'trade_routes'
+    | 'seasonal_hazards'
+    | 'currency_exchanges'
+    | 'supply_chains'
+    | 'permit_authorities'
+    | 'traveler_manifests';
+
+export type MedievalAuditOperation = 'create' | 'read' | 'update' | 'delete';
+
+export interface MedievalAuditDiffEntry {
+    path: string;
+    before: unknown;
+    after: unknown;
+}
+
+export interface MedievalAuditEvent {
+    id: number;
+    entityType: MedievalEntityType;
+    entityId: number;
+    operation: MedievalAuditOperation;
+    actorAdminUserId: number | null;
+    actorEmail: string | null;
+    actorRole: string | null;
+    ipAddress: string | null;
+    occurredAt: string;
+    beforeState: Record<string, unknown> | null;
+    afterState: Record<string, unknown> | null;
+    stateDiff: MedievalAuditDiffEntry[];
+    sessionMetadata: Record<string, unknown>;
+}
+
+export interface MedievalAuditFilters {
+    entityType?: MedievalEntityType;
+    operation?: MedievalAuditOperation;
+    userId?: number;
+    from?: string;
+    to?: string;
+    search?: string;
+    limit?: number;
+    offset?: number;
+}
+
+export interface MedievalAuditArchiveResult {
+    movedRows: number;
+    retentionDays: number;
+    archivedAt: string;
+}
+
 export interface SeoQaSsrCheck {
     url: string;
     statusCode: number | null;
@@ -2470,6 +2522,97 @@ class AdminApiService {
 
     async deletePatientContent(id: number) {
         return this.request<void>(`/patient-content/${id}`, { method: 'DELETE' });
+    }
+
+    async getMedievalEntityList(
+        entity: MedievalEntityType,
+        opts?: { q?: string; limit?: number; offset?: number }
+    ) {
+        const params = new URLSearchParams();
+        if (opts?.q) params.set('q', opts.q);
+        if (opts?.limit !== undefined) params.set('limit', String(opts.limit));
+        if (opts?.offset !== undefined) params.set('offset', String(opts.offset));
+        const suffix = params.toString() ? `?${params.toString()}` : '';
+        return this.request<Record<string, unknown>[]>(
+            `/medieval-travel/entities/${entity}${suffix}`
+        );
+    }
+
+    async createMedievalEntity(entity: MedievalEntityType, payload: Record<string, unknown>) {
+        return this.request<Record<string, unknown>>(`/medieval-travel/entities/${entity}`, {
+            method: 'POST',
+            body: JSON.stringify({ payload }),
+        });
+    }
+
+    async updateMedievalEntity(
+        entity: MedievalEntityType,
+        id: number,
+        payload: Record<string, unknown>
+    ) {
+        return this.request<Record<string, unknown>>(`/medieval-travel/entities/${entity}/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify({ payload }),
+        });
+    }
+
+    async deleteMedievalEntity(entity: MedievalEntityType, id: number) {
+        return this.request<{ deleted: boolean; id: number }>(
+            `/medieval-travel/entities/${entity}/${id}`,
+            {
+                method: 'DELETE',
+            }
+        );
+    }
+
+    async getMedievalAuditLogs(filters?: MedievalAuditFilters) {
+        const params = new URLSearchParams();
+        if (filters?.entityType) params.set('entityType', filters.entityType);
+        if (filters?.operation) params.set('operation', filters.operation);
+        if (filters?.userId !== undefined) params.set('userId', String(filters.userId));
+        if (filters?.from) params.set('from', filters.from);
+        if (filters?.to) params.set('to', filters.to);
+        if (filters?.search) params.set('search', filters.search);
+        if (filters?.limit !== undefined) params.set('limit', String(filters.limit));
+        if (filters?.offset !== undefined) params.set('offset', String(filters.offset));
+        return this.request<MedievalAuditEvent[]>(`/medieval-travel/audit?${params.toString()}`);
+    }
+
+    async archiveMedievalAudit(retentionDays: number) {
+        return this.request<MedievalAuditArchiveResult>('/medieval-travel/audit/archive', {
+            method: 'POST',
+            body: JSON.stringify({ retentionDays }),
+        });
+    }
+
+    async exportMedievalAudit(format: 'csv' | 'pdf', filters?: MedievalAuditFilters) {
+        const params = new URLSearchParams({ format });
+        if (filters?.entityType) params.set('entityType', filters.entityType);
+        if (filters?.operation) params.set('operation', filters.operation);
+        if (filters?.userId !== undefined) params.set('userId', String(filters.userId));
+        if (filters?.from) params.set('from', filters.from);
+        if (filters?.to) params.set('to', filters.to);
+        if (filters?.search) params.set('search', filters.search);
+
+        const headers = buildRequestHeaders({}, this.token);
+        const response = await fetch(
+            `${API_BASE_URL}/medieval-travel/audit/export?${params.toString()}`,
+            {
+                method: 'GET',
+                headers,
+            }
+        );
+
+        if (!response.ok) {
+            const body = await response.text();
+            throw new Error(`Export failed: ${body || response.statusText}`);
+        }
+
+        const blob = await response.blob();
+        return {
+            success: true,
+            data: blob,
+        } as ApiResponse<Blob>;
     }
 }
 

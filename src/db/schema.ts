@@ -49,6 +49,18 @@ export const aiContentStatusEnum = pgEnum('ai_content_status', [
     'published',
     'rejected',
 ]);
+export const medievalEntityTypeEnum = pgEnum('medieval_entity_type', [
+    'merchant_caravans',
+    'pilgrimage_itineraries',
+    'feudal_waypoints',
+    'trade_routes',
+    'seasonal_hazards',
+    'currency_exchanges',
+    'supply_chains',
+    'permit_authorities',
+    'traveler_manifests',
+]);
+export const auditOperationEnum = pgEnum('audit_operation', ['create', 'read', 'update', 'delete']);
 
 // Staff Table
 export const staff = pgTable(
@@ -1161,6 +1173,309 @@ export const duplicateContentGroups = pgTable(
             table.canonicalEntityId
         ),
         resolvedIdx: index('duplicate_content_resolved_idx').on(table.resolvedAt),
+    })
+);
+
+export const permitAuthorities = pgTable(
+    'permit_authorities',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        jurisdiction: text('jurisdiction').notNull(),
+        authorityCode: text('authority_code').notNull(),
+        permitType: text('permit_type').notNull(),
+        contactEmail: text('contact_email'),
+        contactPhone: text('contact_phone'),
+        officeLocation: text('office_location'),
+        isActive: integer('is_active').default(1).notNull(),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        authorityCodeIdx: uniqueIndex('permit_authorities_code_idx').on(table.authorityCode),
+        jurisdictionIdx: index('permit_authorities_jurisdiction_idx').on(table.jurisdiction),
+        permitTypeIdx: index('permit_authorities_type_idx').on(table.permitType),
+    })
+);
+
+export const feudalWaypoints = pgTable(
+    'feudal_waypoints',
+    {
+        id: serial('id').primaryKey(),
+        waypointCode: text('waypoint_code').notNull(),
+        name: text('name').notNull(),
+        territory: text('territory').notNull(),
+        waypointType: text('waypoint_type').notNull(),
+        latitude: decimal('latitude', { precision: 10, scale: 6 }),
+        longitude: decimal('longitude', { precision: 10, scale: 6 }),
+        tollCurrency: text('toll_currency'),
+        tollAmount: decimal('toll_amount', { precision: 12, scale: 2 }),
+        permitAuthorityId: integer('permit_authority_id').references(() => permitAuthorities.id, {
+            onDelete: 'set null',
+        }),
+        riskLevel: text('risk_level').default('low').notNull(),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        waypointCodeIdx: uniqueIndex('feudal_waypoints_code_idx').on(table.waypointCode),
+        territoryIdx: index('feudal_waypoints_territory_idx').on(table.territory),
+        authorityIdx: index('feudal_waypoints_authority_idx').on(table.permitAuthorityId),
+    })
+);
+
+export const tradeRoutes = pgTable(
+    'trade_routes',
+    {
+        id: serial('id').primaryKey(),
+        routeCode: text('route_code').notNull(),
+        name: text('name').notNull(),
+        originWaypointId: integer('origin_waypoint_id')
+            .references(() => feudalWaypoints.id, { onDelete: 'restrict' })
+            .notNull(),
+        destinationWaypointId: integer('destination_waypoint_id')
+            .references(() => feudalWaypoints.id, { onDelete: 'restrict' })
+            .notNull(),
+        expectedDurationDays: integer('expected_duration_days').notNull(),
+        seasonalWindow: text('seasonal_window'),
+        checkpointCount: integer('checkpoint_count').default(0).notNull(),
+        activeFlag: integer('active_flag').default(1).notNull(),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        routeCodeIdx: uniqueIndex('trade_routes_code_idx').on(table.routeCode),
+        originIdx: index('trade_routes_origin_idx').on(table.originWaypointId),
+        destinationIdx: index('trade_routes_destination_idx').on(table.destinationWaypointId),
+        activeIdx: index('trade_routes_active_idx').on(table.activeFlag),
+    })
+);
+
+export const merchantCaravans = pgTable(
+    'merchant_caravans',
+    {
+        id: serial('id').primaryKey(),
+        caravanCode: text('caravan_code').notNull(),
+        merchantGuild: text('merchant_guild').notNull(),
+        primaryCommodity: text('primary_commodity').notNull(),
+        caravanMaster: text('caravan_master').notNull(),
+        routeId: integer('route_id').references(() => tradeRoutes.id, { onDelete: 'set null' }),
+        currentWaypointId: integer('current_waypoint_id').references(() => feudalWaypoints.id, {
+            onDelete: 'set null',
+        }),
+        totalWagons: integer('total_wagons').default(1).notNull(),
+        guardCount: integer('guard_count').default(0).notNull(),
+        status: text('status').default('assembled').notNull(),
+        departedAt: timestamp('departed_at'),
+        expectedArrivalAt: timestamp('expected_arrival_at'),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        caravanCodeIdx: uniqueIndex('merchant_caravans_code_idx').on(table.caravanCode),
+        routeIdx: index('merchant_caravans_route_idx').on(table.routeId),
+        waypointIdx: index('merchant_caravans_waypoint_idx').on(table.currentWaypointId),
+        statusIdx: index('merchant_caravans_status_idx').on(table.status),
+    })
+);
+
+export const pilgrimageItineraries = pgTable(
+    'pilgrimage_itineraries',
+    {
+        id: serial('id').primaryKey(),
+        itineraryCode: text('itinerary_code').notNull(),
+        caravanId: integer('caravan_id')
+            .references(() => merchantCaravans.id, { onDelete: 'cascade' })
+            .notNull(),
+        patronSaint: text('patron_saint'),
+        destinationShrine: text('destination_shrine').notNull(),
+        departureDate: timestamp('departure_date').notNull(),
+        returnDate: timestamp('return_date'),
+        routeNotes: text('route_notes'),
+        status: text('status').default('draft').notNull(),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        itineraryCodeIdx: uniqueIndex('pilgrimage_itineraries_code_idx').on(table.itineraryCode),
+        caravanIdx: index('pilgrimage_itineraries_caravan_idx').on(table.caravanId),
+        departureIdx: index('pilgrimage_itineraries_departure_idx').on(table.departureDate),
+    })
+);
+
+export const seasonalHazards = pgTable(
+    'seasonal_hazards',
+    {
+        id: serial('id').primaryKey(),
+        routeId: integer('route_id')
+            .references(() => tradeRoutes.id, { onDelete: 'cascade' })
+            .notNull(),
+        hazardType: text('hazard_type').notNull(),
+        severity: integer('severity').default(1).notNull(),
+        startsOn: timestamp('starts_on').notNull(),
+        endsOn: timestamp('ends_on').notNull(),
+        mitigationProtocol: text('mitigation_protocol'),
+        isActive: integer('is_active').default(1).notNull(),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        routeIdx: index('seasonal_hazards_route_idx').on(table.routeId),
+        periodIdx: index('seasonal_hazards_period_idx').on(table.startsOn, table.endsOn),
+        activeIdx: index('seasonal_hazards_active_idx').on(table.isActive),
+    })
+);
+
+export const currencyExchanges = pgTable(
+    'currency_exchanges',
+    {
+        id: serial('id').primaryKey(),
+        waypointId: integer('waypoint_id')
+            .references(() => feudalWaypoints.id, { onDelete: 'cascade' })
+            .notNull(),
+        baseCurrency: varchar('base_currency', { length: 3 }).notNull(),
+        quoteCurrency: varchar('quote_currency', { length: 3 }).notNull(),
+        rateValue: decimal('rate_value', { precision: 14, scale: 6 }).notNull(),
+        spreadBps: integer('spread_bps').default(0).notNull(),
+        validFrom: timestamp('valid_from').defaultNow().notNull(),
+        validTo: timestamp('valid_to'),
+        sourceLedger: text('source_ledger'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        waypointIdx: index('currency_exchanges_waypoint_idx').on(table.waypointId),
+        pairIdx: index('currency_exchanges_pair_idx').on(table.baseCurrency, table.quoteCurrency),
+        validFromIdx: index('currency_exchanges_valid_from_idx').on(table.validFrom),
+    })
+);
+
+export const supplyChains = pgTable(
+    'supply_chains',
+    {
+        id: serial('id').primaryKey(),
+        chainCode: text('chain_code').notNull(),
+        caravanId: integer('caravan_id')
+            .references(() => merchantCaravans.id, { onDelete: 'cascade' })
+            .notNull(),
+        routeId: integer('route_id').references(() => tradeRoutes.id, { onDelete: 'set null' }),
+        supplierName: text('supplier_name').notNull(),
+        supplyCategory: text('supply_category').notNull(),
+        quantityUnits: integer('quantity_units').default(0).notNull(),
+        unitCostAmount: decimal('unit_cost_amount', { precision: 12, scale: 2 }),
+        currencyCode: varchar('currency_code', { length: 3 }).default('DEN').notNull(),
+        lastReplenishedAt: timestamp('last_replenished_at'),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        chainCodeIdx: uniqueIndex('supply_chains_code_idx').on(table.chainCode),
+        caravanIdx: index('supply_chains_caravan_idx').on(table.caravanId),
+        routeIdx: index('supply_chains_route_idx').on(table.routeId),
+    })
+);
+
+export const travelerManifests = pgTable(
+    'traveler_manifests',
+    {
+        id: serial('id').primaryKey(),
+        manifestCode: text('manifest_code').notNull(),
+        caravanId: integer('caravan_id')
+            .references(() => merchantCaravans.id, { onDelete: 'cascade' })
+            .notNull(),
+        itineraryId: integer('itinerary_id').references(() => pilgrimageItineraries.id, {
+            onDelete: 'set null',
+        }),
+        travelerName: text('traveler_name').notNull(),
+        travelerRole: text('traveler_role').notNull(),
+        homeFief: text('home_fief'),
+        permitAuthorityId: integer('permit_authority_id').references(() => permitAuthorities.id, {
+            onDelete: 'set null',
+        }),
+        permitNumber: text('permit_number'),
+        permitIssuedAt: timestamp('permit_issued_at'),
+        permitExpiresAt: timestamp('permit_expires_at'),
+        medicalNotes: text('medical_notes'),
+        status: text('status').default('active').notNull(),
+        metadata: json('metadata'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        manifestCodeIdx: uniqueIndex('traveler_manifests_code_idx').on(table.manifestCode),
+        caravanIdx: index('traveler_manifests_caravan_idx').on(table.caravanId),
+        itineraryIdx: index('traveler_manifests_itinerary_idx').on(table.itineraryId),
+        permitAuthorityIdx: index('traveler_manifests_authority_idx').on(table.permitAuthorityId),
+        permitNumberIdx: index('traveler_manifests_permit_number_idx').on(table.permitNumber),
+    })
+);
+
+export const medievalTravelAuditLog = pgTable(
+    'medieval_travel_audit_log',
+    {
+        id: serial('id').primaryKey(),
+        entityType: medievalEntityTypeEnum('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        operation: auditOperationEnum('operation').notNull(),
+        actorAdminUserId: integer('actor_admin_user_id').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        actorEmail: text('actor_email'),
+        actorRole: text('actor_role'),
+        ipAddress: text('ip_address'),
+        beforeState: json('before_state'),
+        afterState: json('after_state'),
+        stateDiff: json('state_diff'),
+        sessionMetadata: json('session_metadata'),
+        occurredAt: timestamp('occurred_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        entityIdx: index('medieval_travel_audit_entity_idx').on(table.entityType, table.entityId),
+        operationIdx: index('medieval_travel_audit_operation_idx').on(table.operation),
+        actorIdx: index('medieval_travel_audit_actor_idx').on(table.actorAdminUserId),
+        occurredAtIdx: index('medieval_travel_audit_occurred_idx').on(table.occurredAt),
+    })
+);
+
+export const medievalTravelAuditArchive = pgTable(
+    'medieval_travel_audit_archive',
+    {
+        id: serial('id').primaryKey(),
+        sourceAuditId: integer('source_audit_id').notNull(),
+        entityType: medievalEntityTypeEnum('entity_type').notNull(),
+        entityId: integer('entity_id').notNull(),
+        operation: auditOperationEnum('operation').notNull(),
+        actorAdminUserId: integer('actor_admin_user_id').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        actorEmail: text('actor_email'),
+        actorRole: text('actor_role'),
+        ipAddress: text('ip_address'),
+        beforeState: json('before_state'),
+        afterState: json('after_state'),
+        stateDiff: json('state_diff'),
+        sessionMetadata: json('session_metadata'),
+        occurredAt: timestamp('occurred_at').notNull(),
+        archivedAt: timestamp('archived_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        sourceAuditIdIdx: uniqueIndex('medieval_travel_audit_archive_source_idx').on(
+            table.sourceAuditId
+        ),
+        entityIdx: index('medieval_travel_audit_archive_entity_idx').on(
+            table.entityType,
+            table.entityId
+        ),
+        occurredIdx: index('medieval_travel_audit_archive_occurred_idx').on(table.occurredAt),
+        archivedIdx: index('medieval_travel_audit_archive_archived_idx').on(table.archivedAt),
     })
 );
 
