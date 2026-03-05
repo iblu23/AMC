@@ -22,6 +22,16 @@ export type AdminUser = {
     role: string;
 };
 
+export type AdminUserListItem = {
+    id: number;
+    email: string;
+    name: string;
+    role: string;
+    is_active: number;
+    last_login: string | null;
+    created_at: string;
+};
+
 export type AdminUserMe = {
     id: number;
     email: string;
@@ -112,4 +122,14 @@ export async function insertAdminUser(input: {
 
 export async function updateAdminUserPassword(userId: number, passwordHash: string): Promise<void> {
     await query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [passwordHash, userId]);
+}
+
+export async function listAdminUsers(): Promise<AdminUserListItem[]> {
+    const { rows } = await query<AdminUserListItem>(
+        `SELECT id, email, name, role, is_active, last_login, created_at
+         FROM admin_users
+         ORDER BY created_at DESC`
+    );
+
+    return rows;
 }

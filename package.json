@@ -66,6 +66,7 @@
         "@opentelemetry/winston-transport": "^0.22.0",
         "@react-three/drei": "^10.7.7",
         "@react-three/fiber": "10.0.0-alpha.2",
+        "@simplewebauthn/browser": "^13.2.2",
         "@simplewebauthn/server": "^13.2.3",
         "@stripe/react-stripe-js": "^2.8.0",
         "@stripe/stripe-js": "^4.5.0",

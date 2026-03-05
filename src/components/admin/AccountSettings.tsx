@@ -2,6 +2,14 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { adminApi } from '../../services/adminApi';
 import { Lock, Check, AlertCircle, Shield, KeyRound } from 'lucide-react';
+import {
+    runWebauthnAuthenticationCeremony,
+    runWebauthnRegistrationCeremony,
+} from '../../lib/webauthnClient';
+import type {
+    PublicKeyCredentialCreationOptionsJSON,
+    PublicKeyCredentialRequestOptionsJSON,
+} from '@simplewebauthn/browser';
 
 export default function AccountSettings() {
     const [currentPassword, setCurrentPassword] = useState('');
@@ -26,7 +34,25 @@ export default function AccountSettings() {
     const [twoFactorStatus, setTwoFactorStatus] = useState<{
         enabled: boolean;
         setupPending: boolean;
+        webauthnEnabled: boolean;
+        hardwareKeys: number;
     } | null>(null);
+    const [webauthnLoading, setWebauthnLoading] = useState(false);
+    const [webauthnNickname, setWebauthnNickname] = useState('');
+    const [webauthnCredentials, setWebauthnCredentials] = useState<
+        Array<{
+            id: number;
+            credentialId: string;
+            nickname: string | null;
+            aaguid: string | null;
+            attestationFormat: string;
+            deviceType: string;
+            backedUp: boolean;
+            transports: string[];
+            createdAt: string;
+            lastUsedAt: string | null;
+        }>
+    >([]);
 
     const refreshTwoFactorStatus = async () => {
         try {
@@ -39,9 +65,118 @@ export default function AccountSettings() {
         }
     };
 
+    const refreshWebauthnCredentials = async () => {
+        try {
+            const response = await adminApi.listWebauthnCredentials();
+            setWebauthnCredentials(response.data ?? []);
+        } catch {
+            setWebauthnCredentials([]);
+        }
+    };
+
+    const refreshSecurityState = async () => {
+        await Promise.all([refreshTwoFactorStatus(), refreshWebauthnCredentials()]);
+    };
+
     useEffect(() => {
-        void refreshTwoFactorStatus();
+        void refreshSecurityState();
     }, []);
+
+    const getPrivilegedMfaToken = async (operation: string): Promise<string | undefined> => {
+        if (!twoFactorStatus?.webauthnEnabled) {
+            return undefined;
+        }
+
+        const optionsResponse = await adminApi.beginWebauthnAuthentication(operation);
+        if (!optionsResponse.data) {
+            throw new Error('Nie udało się rozpocząć weryfikacji kluczem sprzętowym');
+        }
+
+        const assertion = await runWebauthnAuthenticationCeremony(
+            optionsResponse.data.options as unknown as PublicKeyCredentialRequestOptionsJSON
+        );
+
+        const verificationResponse = await adminApi.finishWebauthnAuthentication({
+            challengeId: optionsResponse.data.challengeId,
+            credential: assertion,
+        });
+
+        const token = verificationResponse.data?.privilegedMfaToken;
+        if (!token) {
+            throw new Error('Nie udało się uzyskać tokenu weryfikacji klucza sprzętowego');
+        }
+
+        return token;
+    };
+
+    const registerHardwareKey = async () => {
+        setTwoFactorError('');
+        setTwoFactorSuccess('');
+        setWebauthnLoading(true);
+
+        try {
+            const optionsResponse = await adminApi.beginWebauthnRegistration({
+                nickname: webauthnNickname.trim() || undefined,
+            });
+
+            if (!optionsResponse.data) {
+                throw new Error('Nie udało się rozpocząć rejestracji klucza sprzętowego');
+            }
+
+            const attestation = await runWebauthnRegistrationCeremony(
+                optionsResponse.data.options as unknown as PublicKeyCredentialCreationOptionsJSON
+            );
+
+            await adminApi.finishWebauthnRegistration({
+                challengeId: optionsResponse.data.challengeId,
+                credential: attestation,
+            });
+
+            setWebauthnNickname('');
+            setTwoFactorSuccess('Klucz sprzętowy został zarejestrowany');
+            await refreshSecurityState();
+        } catch (err) {
+            setTwoFactorError(
+                err instanceof Error
+                    ? err.message
+                    : 'Rejestracja klucza sprzętowego nie powiodła się'
+            );
+        } finally {
+            setWebauthnLoading(false);
+        }
+    };
+
+    const revokeHardwareKey = async (credentialId: number) => {
+        setTwoFactorError('');
+        setTwoFactorSuccess('');
+        setWebauthnLoading(true);
+
+        try {
+            const privilegedMfaToken = await getPrivilegedMfaToken(
+                'admin.webauthn.credential.revoke'
+            );
+
+            if (!privilegedMfaToken) {
+                throw new Error('Weryfikacja kluczem sprzętowym jest wymagana');
+            }
+
+            await adminApi.revokeWebauthnCredential({
+                credentialId,
+                privilegedMfaToken,
+                replacementCode: !useBackupForAction ? mfaActionCode.trim() : undefined,
+                replacementBackupCode: useBackupForAction ? mfaActionBackupCode.trim() : undefined,
+            });
+
+            setTwoFactorSuccess('Klucz sprzętowy został unieważniony');
+            await refreshSecurityState();
+        } catch (err) {
+            setTwoFactorError(
+                err instanceof Error ? err.message : 'Nie udało się unieważnić klucza sprzętowego'
+            );
+        } finally {
+            setWebauthnLoading(false);
+        }
+    };
 
     const validate = (): string | null => {
         if (!currentPassword) return 'Podaj aktualne hasło';
@@ -92,7 +227,7 @@ export default function AccountSettings() {
             setTwoFactorSuccess('Uwierzytelnianie dwuskładnikowe zostało włączone');
             setVerificationCode('');
             setTwoFactorSetup(null);
-            await refreshTwoFactorStatus();
+            await refreshSecurityState();
         } catch (err) {
             setTwoFactorError(
                 err instanceof Error ? err.message : 'Weryfikacja kodu 2FA nie powiodła się'
@@ -138,7 +273,14 @@ export default function AccountSettings() {
 
         setTwoFactorLoading(true);
         try {
-            const response = await adminApi.regenerateTwoFactorRecoveryCodes(getMfaActionPayload());
+            const privilegedMfaToken = await getPrivilegedMfaToken(
+                'admin.mfa.recovery_codes.regenerate'
+            );
+
+            const response = await adminApi.regenerateTwoFactorRecoveryCodes({
+                ...getMfaActionPayload(),
+                privilegedMfaToken,
+            });
             if (!response.data?.backupCodes?.length) {
                 throw new Error('Nie udało się wygenerować nowych kodów zapasowych');
             }
@@ -147,7 +289,7 @@ export default function AccountSettings() {
             setMfaActionCode('');
             setMfaActionBackupCode('');
             setTwoFactorSuccess('Wygenerowano nowe kody zapasowe');
-            await refreshTwoFactorStatus();
+            await refreshSecurityState();
         } catch (err) {
             setTwoFactorError(
                 err instanceof Error ? err.message : 'Nie udało się wygenerować kodów zapasowych'
@@ -169,13 +311,18 @@ export default function AccountSettings() {
 
         setTwoFactorLoading(true);
         try {
-            await adminApi.disableTwoFactor(getMfaActionPayload());
+            const privilegedMfaToken = await getPrivilegedMfaToken('admin.mfa.disable');
+
+            await adminApi.disableTwoFactor({
+                ...getMfaActionPayload(),
+                privilegedMfaToken,
+            });
             setTwoFactorSetup(null);
             setRecoveryCodes(null);
             setMfaActionCode('');
             setMfaActionBackupCode('');
             setTwoFactorSuccess('Uwierzytelnianie dwuskładnikowe zostało wyłączone');
-            await refreshTwoFactorStatus();
+            await refreshSecurityState();
         } catch (err) {
             setTwoFactorError(
                 err instanceof Error ? err.message : 'Nie udało się wyłączyć uwierzytelniania 2FA'
@@ -509,6 +656,84 @@ export default function AccountSettings() {
                         )}
                     </div>
                 )}
+            </div>
+
+            <div className="mt-6 bg-white border border-[#E8ECF0] rounded-xl shadow-[0_1px_4px_rgba(45,65,90,0.08)] border border-[#DDE2E8] p-6">
+                <div className="flex items-center gap-3 mb-2">
+                    <div className="w-10 h-10 rounded-lg bg-[#EAF1FB] flex items-center justify-center">
+                        <KeyRound size={20} className="text-[#1D5394]" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-[#1A2332]">Klucze sprzętowe FIDO2</h3>
+                    <span className="ml-auto inline-flex items-center rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                        {twoFactorStatus?.hardwareKeys ?? 0} aktywnych
+                    </span>
+                </div>
+
+                <p className="text-sm text-[#5A6A7E] mb-5">
+                    Rejestruj i zarządzaj kluczami sprzętowymi WebAuthn (np. YubiKey, Titan, FIDO2).
+                </p>
+
+                <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                    <div>
+                        <label className="block text-sm font-medium text-[#5A6A7E] mb-2">
+                            Nazwa klucza (opcjonalnie)
+                        </label>
+                        <input
+                            type="text"
+                            value={webauthnNickname}
+                            onChange={(e) => setWebauthnNickname(e.target.value)}
+                            className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394] focus:border-transparent transition-all"
+                            placeholder="np. YubiKey USB-C"
+                        />
+                    </div>
+                    <button
+                        type="button"
+                        onClick={registerHardwareKey}
+                        disabled={webauthnLoading}
+                        className="px-4 py-2.5 bg-[#1D5394] text-white font-medium rounded-lg hover:bg-[#174680] disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        {webauthnLoading ? 'Rejestrowanie...' : 'Dodaj klucz sprzętowy'}
+                    </button>
+                </div>
+
+                <div className="mt-5 space-y-3">
+                    {webauthnCredentials.length === 0 ? (
+                        <p className="text-sm text-[#5A6A7E]">
+                            Brak zarejestrowanych kluczy sprzętowych.
+                        </p>
+                    ) : (
+                        webauthnCredentials.map((credential) => (
+                            <div
+                                key={credential.id}
+                                className="rounded-lg border border-[#E8ECF0] p-4 flex flex-wrap items-center gap-3"
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm font-semibold text-[#1A2332]">
+                                        {credential.nickname || 'Klucz sprzętowy'}
+                                    </p>
+                                    <p className="text-xs text-[#5A6A7E] mt-1 truncate">
+                                        ID: {credential.credentialId}
+                                    </p>
+                                    <p className="text-xs text-[#8FA0B4] mt-1">
+                                        Utworzono: {new Date(credential.createdAt).toLocaleString()}
+                                        {credential.lastUsedAt
+                                            ? ` • Ostatnie użycie: ${new Date(credential.lastUsedAt).toLocaleString()}`
+                                            : ''}
+                                    </p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() => revokeHardwareKey(credential.id)}
+                                    disabled={webauthnLoading}
+                                    className="px-3 py-2 border border-red-300 text-red-700 text-sm font-medium rounded-lg hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    Unieważnij
+                                </button>
+                            </div>
+                        ))
+                    )}
+                </div>
             </div>
         </div>
     );

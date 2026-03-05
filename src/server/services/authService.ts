@@ -14,6 +14,7 @@ import {
     findAdminUserById,
     findAdminUserPasswordById,
     insertAdminUser,
+    listAdminUsers,
     updateAdminUserPassword,
 } from '@/server/repositories/user.repository';
 import {
@@ -775,6 +776,26 @@ export async function getCurrentUserInService(token: string, jwtSecret: string) 
         throw new AuthDomainError('User not found', 404);
     }
     return user;
+}
+
+export async function listAdminUsersInService(token: string, jwtSecret: string) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+
+    if (decoded.role !== 'admin' && decoded.role !== 'superadmin') {
+        throw new AuthDomainError('Only admins can view user accounts', 403);
+    }
+
+    const users = await listAdminUsers();
+
+    return users.map((user) => ({
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        isActive: user.is_active === 1,
+        lastLogin: user.last_login,
+        createdAt: user.created_at,
+    }));
 }
 
 export async function changePasswordInService(

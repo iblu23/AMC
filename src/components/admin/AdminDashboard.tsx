@@ -26,6 +26,7 @@ import {
     FileText,
     Globe,
     ScrollText,
+    Shield,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -55,6 +56,7 @@ const PatientsManager = dynamic(() => import('./PatientsManager'), {
 const FontManager = lazy(() => import('./FontManager'));
 const GallerySectionsManager = lazy(() => import('./GallerySectionsManager'));
 const AccountSettings = lazy(() => import('./AccountSettings'));
+const AdminUsersManager = lazy(() => import('./AdminUsersManager'));
 const ChatbotManager = lazy(() => import('./ChatbotManager'));
 const TestimonialsManager = lazy(() => import('./TestimonialsManager'));
 const PatientContentManager = lazy(() => import('./PatientContentManager'));
@@ -79,6 +81,7 @@ type TabType =
     | 'medieval-travel'
     | 'fonts'
     | 'gallery-sections'
+    | 'admin-users'
     | 'chatbot'
     | 'testimonials'
     | 'settings';
@@ -99,6 +102,7 @@ const VALID_TABS: readonly TabType[] = [
     'medieval-travel',
     'fonts',
     'gallery-sections',
+    'admin-users',
     'chatbot',
     'testimonials',
     'settings',
@@ -195,6 +199,11 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
     'gallery-sections': {
         name: 'Gallery Sections',
         description: 'Gallery section structure and ordering management module.',
+        seoFocus: false,
+    },
+    'admin-users': {
+        name: 'Admin Users',
+        description: 'Administrative user account management with elevated MFA enforcement.',
         seoFocus: false,
     },
     chatbot: {
@@ -498,6 +507,11 @@ export default function AdminDashboard() {
             label: t('admin.nav.gallerySections'),
             icon: Image,
         },
+        {
+            id: 'admin-users' as TabType,
+            label: t('admin.nav.adminUsers', { defaultValue: 'Użytkownicy admin' }),
+            icon: Shield,
+        },
         { id: 'fonts' as TabType, label: t('admin.nav.fonts'), icon: Type },
         { id: 'chatbot' as TabType, label: t('admin.nav.chatbot'), icon: Bot },
         { id: 'testimonials' as TabType, label: t('admin.nav.testimonials'), icon: Star },
@@ -740,6 +754,7 @@ export default function AdminDashboard() {
                         {activeTab === 'patients' && <PatientsManager />}
                         {activeTab === 'fonts' && <FontManager />}
                         {activeTab === 'gallery-sections' && <GallerySectionsManager />}
+                        {activeTab === 'admin-users' && <AdminUsersManager />}
                         {activeTab === 'chatbot' && <ChatbotManager />}
                         {activeTab === 'testimonials' && <TestimonialsManager />}
                         {activeTab === 'patient-content' && <PatientContentManager />}

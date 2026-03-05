@@ -14,6 +14,7 @@ import {
     getJwtSecret,
     initializeTwoFactorSetupInService,
     listWebauthnCredentialsInService,
+    listAdminUsersInService,
     loginInService,
     logoutSessionInService,
     regenerateTwoFactorRecoveryCodesInService,
@@ -280,6 +281,28 @@ export async function me(request: Request): Promise<Response> {
         return NextResponse.json({ success: true, data: user });
     } catch (error) {
         return handleControllerError(error, '/api/auth/me', 'Failed to fetch user');
+    }
+}
+
+export async function listAdminUsers(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const users = await listAdminUsersInService(token, jwtSecret);
+        return NextResponse.json({ success: true, data: users });
+    } catch (error) {
+        return handleControllerError(error, '/api/auth/users', 'Failed to fetch users');
     }
 }
 

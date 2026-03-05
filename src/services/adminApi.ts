@@ -1313,18 +1313,50 @@ class AdminApiService {
         return response;
     }
 
-    async register(email: string, password: string, name: string) {
+    async register(
+        email: string,
+        password: string,
+        name: string,
+        options?: { privilegedMfaToken?: string }
+    ) {
         const response = await this.request<{
             token: string;
             user: { id: number; email: string; name: string; role: string };
         }>('/auth/register', {
             method: 'POST',
+            headers: options?.privilegedMfaToken
+                ? { 'x-admin-mfa-token': options.privilegedMfaToken }
+                : undefined,
             body: JSON.stringify({ email, password, name }),
         });
         if (response.data?.token) {
             this.setToken(response.data.token);
         }
         return response;
+    }
+
+    async createAdminUser(input: {
+        email: string;
+        password: string;
+        name: string;
+        role: 'admin' | 'staff';
+        privilegedMfaToken?: string;
+    }) {
+        return this.request<{
+            token: string;
+            user: { id: number; email: string; name: string; role: string };
+        }>('/auth/register', {
+            method: 'POST',
+            headers: input.privilegedMfaToken
+                ? { 'x-admin-mfa-token': input.privilegedMfaToken }
+                : undefined,
+            body: JSON.stringify({
+                email: input.email,
+                password: input.password,
+                name: input.name,
+                role: input.role,
+            }),
+        });
     }
 
     async getCurrentUser() {
@@ -1334,6 +1366,20 @@ class AdminApiService {
             {},
             { ttlMs: 60_000, swrMs: 240_000 }
         );
+    }
+
+    async getAdminUsers() {
+        return this.request<
+            Array<{
+                id: number;
+                email: string;
+                name: string;
+                role: string;
+                isActive: boolean;
+                lastLogin: string | null;
+                createdAt: string;
+            }>
+        >('/auth/users');
     }
 
     async changePassword(currentPassword: string, newPassword: string) {
@@ -1376,14 +1422,22 @@ class AdminApiService {
         }>('/auth/2fa/status');
     }
 
-    async regenerateTwoFactorRecoveryCodes(payload: { code?: string; backupCode?: string }) {
+    async regenerateTwoFactorRecoveryCodes(payload: {
+        code?: string;
+        backupCode?: string;
+        privilegedMfaToken?: string;
+    }) {
         return this.request<{ backupCodes: string[] }>('/auth/2fa/recovery-codes', {
             method: 'POST',
             body: JSON.stringify(payload),
         });
     }
 
-    async disableTwoFactor(payload: { code?: string; backupCode?: string }) {
+    async disableTwoFactor(payload: {
+        code?: string;
+        backupCode?: string;
+        privilegedMfaToken?: string;
+    }) {
         return this.request<{ disabled: true }>('/auth/2fa/disable', {
             method: 'POST',
             body: JSON.stringify(payload),

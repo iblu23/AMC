@@ -3,6 +3,8 @@ import { adminApi, AdminApiError } from '../../services/adminApi';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { useTranslation } from 'react-i18next';
+import { runWebauthnAuthenticationCeremony } from '../../lib/webauthnClient';
+import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
 
 export default function AdminLogin() {
     const { t } = useTranslation();
@@ -60,7 +62,52 @@ export default function AdminLogin() {
         try {
             let response;
             if (isRegister) {
-                response = await adminApi.register(email, password, name);
+                try {
+                    response = await adminApi.register(email, password, name);
+                } catch (registerError) {
+                    if (
+                        registerError instanceof AdminApiError &&
+                        registerError.code === 'STEP_UP_REQUIRED'
+                    ) {
+                        const optionsResponse =
+                            await adminApi.beginWebauthnAuthentication('admin.user.register');
+
+                        if (!optionsResponse.data) {
+                            throw new Error(
+                                t(
+                                    'admin.login.webauthnStepUpUnavailable',
+                                    'Hardware key verification could not be started'
+                                )
+                            );
+                        }
+
+                        const assertion = await runWebauthnAuthenticationCeremony(
+                            optionsResponse.data
+                                .options as unknown as PublicKeyCredentialRequestOptionsJSON
+                        );
+
+                        const verificationResponse = await adminApi.finishWebauthnAuthentication({
+                            challengeId: optionsResponse.data.challengeId,
+                            credential: assertion,
+                        });
+
+                        const privilegedMfaToken = verificationResponse.data?.privilegedMfaToken;
+                        if (!privilegedMfaToken) {
+                            throw new Error(
+                                t(
+                                    'admin.login.webauthnStepUpFailed',
+                                    'Hardware key verification failed'
+                                )
+                            );
+                        }
+
+                        response = await adminApi.register(email, password, name, {
+                            privilegedMfaToken,
+                        });
+                    } else {
+                        throw registerError;
+                    }
+                }
             } else {
                 response = await adminApi.login(email, password, {
                     totpCode: requiresMfa && !useBackupCode ? totpCode : undefined,
