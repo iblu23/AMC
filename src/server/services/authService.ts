@@ -13,6 +13,8 @@ import {
 import {
     clearFailedLoginAttemptsForUser,
     createAuthSession,
+    disableTwoFactorForUser,
+    getAdminSecurityStateById,
     getAuthSessionByRefreshHash,
     hasKnownDeviceFingerprint,
     insertAuthAuditEvent,
@@ -768,4 +770,93 @@ export async function verifyTwoFactorSetupInService(
     });
 
     return { enabled: true };
+}
+
+export async function regenerateTwoFactorRecoveryCodesInService(
+    token: string,
+    input: { code?: string; backupCode?: string },
+    jwtSecret: string
+): Promise<{ backupCodes: string[] }> {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findActiveAdminUserByEmailWithPassword(decoded.email);
+    if (!user || !user.totp_secret_encrypted || !user.totp_enabled) {
+        throw new AuthDomainError('Two-factor authentication is not enabled', 400);
+    }
+
+    await validateSecondFactorForUser({
+        userId: user.id,
+        secretEncrypted: user.totp_secret_encrypted,
+        backupCodesEncrypted: user.backup_codes_encrypted,
+        totpCode: input.code,
+        backupCode: input.backupCode,
+    });
+
+    const backupCodes = generateBackupRecoveryCodes();
+    await updateBackupCodesForUser(user.id, encryptSensitiveValue(JSON.stringify(backupCodes)));
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.recovery_codes.regenerated',
+        status: 'success',
+        requestId: 'unknown',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        detail: {},
+    });
+
+    return { backupCodes };
+}
+
+export async function disableTwoFactorInService(
+    token: string,
+    input: { code?: string; backupCode?: string },
+    jwtSecret: string
+): Promise<{ disabled: true }> {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findActiveAdminUserByEmailWithPassword(decoded.email);
+    if (!user || !user.totp_secret_encrypted || !user.totp_enabled) {
+        throw new AuthDomainError('Two-factor authentication is not enabled', 400);
+    }
+
+    await validateSecondFactorForUser({
+        userId: user.id,
+        secretEncrypted: user.totp_secret_encrypted,
+        backupCodesEncrypted: user.backup_codes_encrypted,
+        totpCode: input.code,
+        backupCode: input.backupCode,
+    });
+
+    await disableTwoFactorForUser(user.id);
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.disabled',
+        status: 'warning',
+        requestId: 'unknown',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        detail: {},
+    });
+
+    return { disabled: true };
+}
+
+export async function getTwoFactorStatusInService(
+    token: string,
+    jwtSecret: string
+): Promise<{ enabled: boolean; setupPending: boolean }> {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const securityState = await getAdminSecurityStateById(decoded.id);
+
+    if (!securityState) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    const enabled = securityState.totp_enabled === 1;
+    const setupPending = Boolean(securityState.totp_secret_encrypted) && !enabled;
+
+    return {
+        enabled,
+        setupPending,
+    };
 }

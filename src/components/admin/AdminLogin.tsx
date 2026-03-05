@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { adminApi } from '../../services/adminApi';
+import { adminApi, AdminApiError } from '../../services/adminApi';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
 import AdminLayout from '../../components/AdminLayout';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +13,27 @@ export default function AdminLogin() {
     const [loading, setLoading] = useState(false);
     const [isRegister, setIsRegister] = useState(false);
     const [name, setName] = useState('');
+    const [requiresMfa, setRequiresMfa] = useState(false);
+    const [useBackupCode, setUseBackupCode] = useState(false);
+    const [totpCode, setTotpCode] = useState('');
+    const [backupCode, setBackupCode] = useState('');
+
+    const getDeviceFingerprint = () => {
+        if (typeof window === 'undefined') {
+            return undefined;
+        }
+
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? 'unknown';
+        const screenResolution = `${window.screen.width}x${window.screen.height}`;
+
+        return [
+            navigator.userAgent,
+            navigator.language,
+            navigator.platform,
+            timezone,
+            screenResolution,
+        ].join('|');
+    };
 
     useEffect(() => {
         // Check if already authenticated
@@ -41,13 +62,24 @@ export default function AdminLogin() {
             if (isRegister) {
                 response = await adminApi.register(email, password, name);
             } else {
-                response = await adminApi.login(email, password);
+                response = await adminApi.login(email, password, {
+                    totpCode: requiresMfa && !useBackupCode ? totpCode : undefined,
+                    backupCode: requiresMfa && useBackupCode ? backupCode : undefined,
+                    deviceFingerprint: getDeviceFingerprint(),
+                });
             }
             void response;
             window.location.href = '/admin';
         } catch (err) {
-            console.error('Login error:', err);
-            setError(err instanceof Error ? err.message : t('admin.login.loginFailed'));
+            if (err instanceof AdminApiError && err.code === 'MFA_REQUIRED') {
+                setRequiresMfa(true);
+                setError(
+                    t('admin.login.mfaRequiredPrompt', 'Enter your authenticator code to continue')
+                );
+            } else {
+                console.error('Login error:', err);
+                setError(err instanceof Error ? err.message : t('admin.login.loginFailed'));
+            }
         } finally {
             setLoading(false);
         }
@@ -58,18 +90,32 @@ export default function AdminLogin() {
             <div className="min-h-screen flex items-center justify-center bg-[#F4F6F8] p-4">
                 <div className="w-full max-w-md">
                     <div className="bg-white border border-[#E8ECF0] rounded-2xl shadow-[0_2px_16px_rgba(45,65,90,0.10)] p-8">
-
                         {/* Minimal AMC badge */}
                         <div className="flex justify-center mb-7">
                             <div className="flex items-center gap-2.5">
                                 <div className="w-8 h-8 rounded-md bg-[#1D5394] flex items-center justify-center">
-                                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                        <path d="M7 1v12M1 7h12" stroke="white" strokeWidth="2" strokeLinecap="round"/>
+                                    <svg
+                                        width="14"
+                                        height="14"
+                                        viewBox="0 0 14 14"
+                                        fill="none"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            d="M7 1v12M1 7h12"
+                                            stroke="white"
+                                            strokeWidth="2"
+                                            strokeLinecap="round"
+                                        />
                                     </svg>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold text-[#1A2332] tracking-widest uppercase leading-none">AMC</p>
-                                    <p className="text-[10px] text-[#8FA0B4] tracking-wide leading-tight mt-0.5">Art Medical Center</p>
+                                    <p className="text-xs font-semibold text-[#1A2332] tracking-widest uppercase leading-none">
+                                        AMC
+                                    </p>
+                                    <p className="text-[10px] text-[#8FA0B4] tracking-wide leading-tight mt-0.5">
+                                        Art Medical Center
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -145,6 +191,69 @@ export default function AdminLogin() {
                                 </div>
                             </div>
 
+                            {!isRegister && requiresMfa && (
+                                <div className="space-y-3 rounded-lg border border-[#DDE2E8] bg-[#F8FAFC] p-4">
+                                    <div className="flex items-center justify-between">
+                                        <label className="block text-xs font-semibold text-[#5A6A7E] uppercase tracking-wide">
+                                            {useBackupCode
+                                                ? t('admin.login.backupCode', 'Backup code')
+                                                : t(
+                                                      'admin.login.authenticatorCode',
+                                                      'Authenticator code'
+                                                  )}
+                                        </label>
+                                        <button
+                                            type="button"
+                                            className="text-xs font-medium text-[#1D5394] hover:text-[#174680]"
+                                            onClick={() => {
+                                                setUseBackupCode((prev) => !prev);
+                                                setTotpCode('');
+                                                setBackupCode('');
+                                            }}
+                                        >
+                                            {useBackupCode
+                                                ? t(
+                                                      'admin.login.useAuthenticator',
+                                                      'Use authenticator app'
+                                                  )
+                                                : t('admin.login.useBackup', 'Use backup code')}
+                                        </button>
+                                    </div>
+
+                                    {!useBackupCode ? (
+                                        <input
+                                            type="text"
+                                            inputMode="numeric"
+                                            autoComplete="one-time-code"
+                                            value={totpCode}
+                                            onChange={(e) =>
+                                                setTotpCode(e.target.value.replace(/\s+/g, ''))
+                                            }
+                                            required={requiresMfa && !useBackupCode}
+                                            className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
+                                            placeholder={t(
+                                                'admin.login.authenticatorPlaceholder',
+                                                '123456'
+                                            )}
+                                        />
+                                    ) : (
+                                        <input
+                                            type="text"
+                                            value={backupCode}
+                                            onChange={(e) =>
+                                                setBackupCode(e.target.value.toUpperCase())
+                                            }
+                                            required={requiresMfa && useBackupCode}
+                                            className="w-full px-4 py-3 border border-[#DDE2E8] rounded-lg focus:ring-2 focus:ring-[#1D5394]/20 focus:border-[#1D5394] outline-none text-[#1A2332] placeholder-[#8FA0B4] text-sm"
+                                            placeholder={t(
+                                                'admin.login.backupPlaceholder',
+                                                'ABCDE-12345'
+                                            )}
+                                        />
+                                    )}
+                                </div>
+                            )}
+
                             <button
                                 type="submit"
                                 disabled={loading}
@@ -165,7 +274,14 @@ export default function AdminLogin() {
 
                         <div className="mt-6 text-center">
                             <button
-                                onClick={() => setIsRegister(!isRegister)}
+                                onClick={() => {
+                                    setIsRegister(!isRegister);
+                                    setRequiresMfa(false);
+                                    setUseBackupCode(false);
+                                    setTotpCode('');
+                                    setBackupCode('');
+                                    setError('');
+                                }}
                                 className="text-[#1D5394] hover:text-[#174680] text-sm font-medium"
                             >
                                 {isRegister

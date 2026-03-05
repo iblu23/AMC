@@ -121,6 +121,18 @@ export async function updateBackupCodesForUser(
     );
 }
 
+export async function disableTwoFactorForUser(userId: number): Promise<void> {
+    await query(
+        `UPDATE admin_users
+         SET totp_enabled = 0,
+             totp_secret_encrypted = NULL,
+             backup_codes_encrypted = NULL,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId]
+    );
+}
+
 export async function createAuthSession(input: {
     userId: number;
     refreshTokenHash: string;

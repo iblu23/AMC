@@ -45,3 +45,10 @@ export const verifyTwoFactorInputSchema = z.object({
 });
 
 export type VerifyTwoFactorInput = z.infer<typeof verifyTwoFactorInputSchema>;
+
+export const twoFactorActionInputSchema = z.object({
+    code: z.string().trim().min(6).max(12).optional(),
+    backupCode: z.string().trim().min(5).max(32).optional(),
+});
+
+export type TwoFactorActionInput = z.infer<typeof twoFactorActionInputSchema>;

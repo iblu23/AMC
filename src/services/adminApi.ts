@@ -1133,9 +1133,17 @@ class AdminApiService {
                 }
 
                 this.clearToken();
-                throw new Error(`401 Unauthorized: ${data.error || 'Authentication required'}`);
+                throw new AdminApiError(
+                    `401 Unauthorized: ${data.error || 'Authentication required'}`,
+                    401,
+                    data.code
+                );
             }
-            throw new Error(`${response.status} ${data.error || 'Request failed'}`);
+            throw new AdminApiError(
+                `${response.status} ${data.error || 'Request failed'}`,
+                response.status,
+                data.code
+            );
         }
 
         return data;
@@ -1281,13 +1289,23 @@ class AdminApiService {
     }
 
     // Auth
-    async login(email: string, password: string) {
+    async login(
+        email: string,
+        password: string,
+        options?: { totpCode?: string; backupCode?: string; deviceFingerprint?: string }
+    ) {
         const response = await this.request<{
             token: string;
             user: { id: number; email: string; name: string; role: string };
         }>('/auth/login', {
             method: 'POST',
-            body: JSON.stringify({ email, password }),
+            body: JSON.stringify({
+                email,
+                password,
+                totpCode: options?.totpCode,
+                backupCode: options?.backupCode,
+                deviceFingerprint: options?.deviceFingerprint,
+            }),
         });
         if (response.data?.token) {
             this.setToken(response.data.token);
@@ -1346,6 +1364,24 @@ class AdminApiService {
         return this.request<{ enabled: true }>('/auth/2fa/verify', {
             method: 'POST',
             body: JSON.stringify({ code }),
+        });
+    }
+
+    async getTwoFactorStatus() {
+        return this.request<{ enabled: boolean; setupPending: boolean }>('/auth/2fa/status');
+    }
+
+    async regenerateTwoFactorRecoveryCodes(payload: { code?: string; backupCode?: string }) {
+        return this.request<{ backupCodes: string[] }>('/auth/2fa/recovery-codes', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    }
+
+    async disableTwoFactor(payload: { code?: string; backupCode?: string }) {
+        return this.request<{ disabled: true }>('/auth/2fa/disable', {
+            method: 'POST',
+            body: JSON.stringify(payload),
         });
     }
 
@@ -2783,3 +2819,14 @@ class AdminApiService {
 }
 
 export const adminApi = new AdminApiService();
+
+export class AdminApiError extends Error {
+    constructor(
+        message: string,
+        public readonly status: number,
+        public readonly code?: string
+    ) {
+        super(message);
+        this.name = 'AdminApiError';
+    }
+}

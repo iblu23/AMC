@@ -444,8 +444,13 @@ export default function AdminDashboard() {
         }
     };
 
-    const handleLogout = () => {
-        adminApi.clearToken();
+    const handleLogout = async () => {
+        try {
+            await adminApi.logout();
+        } catch {
+            adminApi.clearToken();
+        }
+
         // Clear the session auth cache so the next login performs a full auth check
         if (typeof window !== 'undefined') {
             sessionStorage.removeItem('amc_sc_auth:verified');

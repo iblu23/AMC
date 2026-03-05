@@ -4,11 +4,14 @@ import { log } from '@/lib/logger';
 import {
     AuthDomainError,
     changePasswordInService,
+    disableTwoFactorInService,
+    getTwoFactorStatusInService,
     getCurrentUserInService,
     getJwtSecret,
     initializeTwoFactorSetupInService,
     loginInService,
     logoutSessionInService,
+    regenerateTwoFactorRecoveryCodesInService,
     refreshSessionInService,
     registerInService,
     verifyTwoFactorSetupInService,
@@ -17,6 +20,7 @@ import {
     changePasswordInputSchema,
     loginInputSchema,
     registerInputSchema,
+    twoFactorActionInputSchema,
     verifyTwoFactorInputSchema,
 } from '@/server/validators/auth';
 import { clearFailedAttemptsByIp, getClientIp } from '@/server/utils/rateLimit';
@@ -376,5 +380,83 @@ export async function verifyTwoFactor(request: Request): Promise<Response> {
             '/api/auth/2fa/verify',
             'Failed to verify two-factor auth'
         );
+    }
+}
+
+export async function regenerateRecoveryCodes(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = twoFactorActionInputSchema.parse(body);
+        const result = await regenerateTwoFactorRecoveryCodesInService(token, payload, jwtSecret);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/2fa/recovery-codes',
+            'Failed to regenerate recovery codes'
+        );
+    }
+}
+
+export async function disableTwoFactor(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = twoFactorActionInputSchema.parse(body);
+        const result = await disableTwoFactorInService(token, payload, jwtSecret);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/2fa/disable',
+            'Failed to disable two-factor'
+        );
+    }
+}
+
+export async function twoFactorStatus(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const result = await getTwoFactorStatusInService(token, jwtSecret);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(error, '/api/auth/2fa/status', 'Failed to fetch 2FA status');
     }
 }
