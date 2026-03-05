@@ -10,6 +10,13 @@ interface CountryHubAuthorityPageProps {
 export function CountryHubAuthorityPage({ country }: CountryHubAuthorityPageProps) {
     const hub = COUNTRY_HUBS[country];
 
+    const headingByCountry: Record<CountrySlug, string> = {
+        germany: 'Plastic Surgery in Poland for Germans',
+        uk: 'Plastic Surgery Abroad from UK',
+        usa: 'US Plastic Surgery Cost vs Europe',
+        poland: 'Luxury Plastic Surgery Poland',
+    };
+
     const breadcrumb = buildBreadcrumbSchema([
         { name: 'International', url: 'https://artmedicalcenter.com/international' },
         { name: hub.countryName, url: `https://artmedicalcenter.com/${hub.slug}` },
@@ -43,7 +50,7 @@ export function CountryHubAuthorityPage({ country }: CountryHubAuthorityPageProp
                 }}
             />
 
-            <h1 className="text-4xl font-semibold tracking-tight">{hub.countryName} Hub</h1>
+            <h1 className="text-4xl font-semibold tracking-tight">{headingByCountry[country]}</h1>
             <p className="mt-4 text-base leading-7 text-muted-foreground">{hub.introduction}</p>
 
             <section className="mt-10 rounded-2xl border border-border/50 bg-background/60 p-6">

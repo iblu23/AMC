@@ -80,7 +80,7 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
             'cost of plastic surgery germany vs poland',
         ],
         introduction:
-            'Germany hub for cross-border plastic surgery planning in Poland, focused on transparent pathways for German-speaking patients evaluating quality, safety, and price-value.',
+            'Plastic surgery in Poland for Germans: this Germany hub helps German patients compare cost, safety, and treatment pathways when choosing surgery abroad.',
         cityMentions: ['Berlin', 'Hamburg', 'Munich'],
         cityLinks: [
             { slug: 'berlin', name: 'Berlin' },
@@ -122,7 +122,7 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
             'uk vs poland plastic surgery cost',
         ],
         introduction:
-            'UK hub for patients comparing private surgery costs, recovery logistics, and treatment standards between the United Kingdom and Poland.',
+            'Plastic surgery abroad from UK: this hub compares private UK pricing versus Poland pathways, including logistics, downtime planning, and safety checkpoints.',
         cityMentions: ['London', 'Manchester'],
         cityLinks: [
             { slug: 'london', name: 'London' },
@@ -160,7 +160,7 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
             'affordable surgery abroad usa',
         ],
         introduction:
-            'USA hub designed for long-haul medical tourism planning, centered on cost comparisons, continuity-of-care planning, and travel-safe recovery timelines.',
+            'Medical tourism Europe hub for US patients comparing plastic surgery cost versus Europe, with long-haul recovery and continuity-of-care planning.',
         cityMentions: ['New York City', 'Los Angeles'],
         cityLinks: [
             { slug: 'new-york', name: 'New York City' },
@@ -194,7 +194,7 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
         languageTag: 'pl-PL',
         targetKeywords: ['plastic surgery szczecin', 'luxury plastic surgery poland'],
         introduction:
-            'Poland domestic authority hub with Szczecin as the primary treatment location and Warsaw/Poznań as patient-origin support nodes.',
+            'Luxury plastic surgery Poland hub centered on Szczecin, with domestic travel pathways from Warsaw and Poznań for procedure planning and follow-up.',
         cityMentions: ['Warsaw', 'Poznań'],
         cityLinks: [
             { slug: 'warsaw', name: 'Warsaw' },
@@ -789,9 +789,24 @@ export function buildCountryHubMetadata(country: CountrySlug): Metadata {
     const hub = COUNTRY_HUBS[country];
     const canonical = `${SITE_URL}/${hub.slug}`;
 
+    const titleByCountry: Record<CountrySlug, string> = {
+        germany: `Plastic Surgery in Poland for Germans | ${SEO_CONFIG.siteName}`,
+        uk: `Plastic Surgery Abroad from UK | ${SEO_CONFIG.siteName}`,
+        usa: `US Plastic Surgery Cost vs Europe | ${SEO_CONFIG.siteName}`,
+        poland: `Luxury Plastic Surgery Poland | ${SEO_CONFIG.siteName}`,
+    };
+
+    const descriptionByCountry: Record<CountrySlug, string> = {
+        germany:
+            'Germany hub for German patients comparing plastic surgery in Poland, including cost differences, travel planning, and safety standards.',
+        uk: 'UK hub for patients evaluating plastic surgery abroad with UK vs Poland cost context, recovery planning, and booking pathways.',
+        usa: 'USA hub for long-haul medical tourism Europe decisions, focused on US plastic surgery cost vs Europe and continuity planning.',
+        poland: 'Poland hub for domestic authority on plastic surgery Szczecin and luxury plastic surgery pathways with Warsaw and Poznań support routes.',
+    };
+
     return {
-        title: `${hub.countryName} Plastic Surgery Hub | ${SEO_CONFIG.siteName}`,
-        description: hub.introduction,
+        title: titleByCountry[country],
+        description: descriptionByCountry[country],
         keywords: hub.targetKeywords.join(', '),
         alternates: {
             canonical,
@@ -806,8 +821,8 @@ export function buildCountryHubMetadata(country: CountrySlug): Metadata {
         openGraph: {
             type: 'website',
             url: canonical,
-            title: `${hub.countryName} Plastic Surgery Hub | ${SEO_CONFIG.siteName}`,
-            description: hub.introduction,
+            title: titleByCountry[country],
+            description: descriptionByCountry[country],
             locale: hub.languageTag.replace('-', '_'),
             siteName: SEO_CONFIG.siteName,
         },

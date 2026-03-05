@@ -37,12 +37,13 @@ export function generateMetadata({ params }: { params: { locale: string } }): Me
     return generatePageMetadata({
         title: 'Plastic Surgery Poland | Luxury Plastic Surgery Europe | Szczecin',
         description:
-            'Luxury plastic surgery in Poland at Art Medical Center in Szczecin. Trusted by international patients seeking breast augmentation, facelift, rhinoplasty, and body contouring in Europe.',
+            'Plastic surgery Poland authority page for international and domestic patients. Luxury plastic surgery Europe pathways in Szczecin with breast augmentation, facelift, rhinoplasty, and body contouring planning.',
         canonical: '/',
         keywords: [
             'plastic surgery poland',
             'luxury plastic surgery europe',
-            'plastic surgery Szczecin',
+            'plastic surgery szczecin',
+            'luxury plastic surgery poland',
             'aesthetic medicine',
             'rhinoplasty Europe',
             'breast augmentation Poland',
