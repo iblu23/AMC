@@ -63,6 +63,13 @@ type EndpointRateRule = {
     windowMs: number;
 };
 
+type HttpFloodRule = {
+    id: string;
+    keyPrefix: string;
+    limit: number;
+    windowMs: number;
+};
+
 const globalWafStore = globalThis as unknown as {
     __amcWafSlidingWindows?: Map<string, number[]>;
     __amcSessionFingerprint?: Map<string, SessionFingerprint>;
@@ -113,6 +120,27 @@ const ENDPOINT_RATE_RULES: EndpointRateRule[] = [
     { id: 'ehr-bookings', prefix: '/api/bookings', limit: 80, windowMs: 60_000 },
     { id: 'ehr-payments', prefix: '/api/payments', limit: 25, windowMs: 60_000 },
     { id: 'ehr-dossier', prefix: '/api/medical-travel/dossier', limit: 20, windowMs: 60_000 },
+];
+
+const HTTP_FLOOD_RULES: HttpFloodRule[] = [
+    {
+        id: 'ddos-http-flood-api-burst',
+        keyPrefix: 'http-flood:api:burst',
+        limit: 120,
+        windowMs: 10_000,
+    },
+    {
+        id: 'ddos-http-flood-api-sustained',
+        keyPrefix: 'http-flood:api:sustained',
+        limit: 600,
+        windowMs: 60_000,
+    },
+    {
+        id: 'ddos-http-flood-path-burst',
+        keyPrefix: 'http-flood:path:burst',
+        limit: 80,
+        windowMs: 10_000,
+    },
 ];
 
 const OWASP_RULES: WafRule[] = [
@@ -200,6 +228,9 @@ const CLOUDFLARE_SQLI_RULES: WafRule[] = [
 
 const BOT_USER_AGENT_PATTERN =
     /(?:bot|spider|crawler|scrapy|python-requests|curl\/[\d.]+|wget|headless|selenium|playwright|puppeteer|httpclient)/i;
+
+const SLOWLORIS_USER_AGENT_PATTERN =
+    /(?:slowloris|slowhttptest|r-u-dead-yet|rudy|goldeneye|torshammer|hulk)/i;
 
 const JS_CHALLENGE_BYPASS_HEADER = 'x-amc-bot-proof';
 const CAPTCHA_HEADER = 'x-hcaptcha-token';
@@ -565,6 +596,131 @@ function evaluateEndpointRateLimit(pathname: string, clientIp: string): SlidingW
     return checkSlidingWindow(`${matched.id}:${clientIp}`, limit, windowMs);
 }
 
+function evaluateHttpFlood(
+    pathname: string,
+    clientIp: string
+): {
+    matches: WafRuleMatch[];
+    retryAfterSeconds?: number;
+} {
+    if (!pathname.startsWith('/api')) {
+        return { matches: [] };
+    }
+
+    const ruleConfigs = [
+        {
+            rule: HTTP_FLOOD_RULES[0],
+            limit: parseInteger(
+                process.env.WAF_HTTP_FLOOD_API_BURST_LIMIT,
+                HTTP_FLOOD_RULES[0].limit
+            ),
+            windowMs: parseInteger(
+                process.env.WAF_HTTP_FLOOD_API_BURST_WINDOW_MS,
+                HTTP_FLOOD_RULES[0].windowMs
+            ),
+            key: `${HTTP_FLOOD_RULES[0].keyPrefix}:${clientIp}`,
+            value: `${pathname}:api-burst`,
+        },
+        {
+            rule: HTTP_FLOOD_RULES[1],
+            limit: parseInteger(
+                process.env.WAF_HTTP_FLOOD_API_SUSTAINED_LIMIT,
+                HTTP_FLOOD_RULES[1].limit
+            ),
+            windowMs: parseInteger(
+                process.env.WAF_HTTP_FLOOD_API_SUSTAINED_WINDOW_MS,
+                HTTP_FLOOD_RULES[1].windowMs
+            ),
+            key: `${HTTP_FLOOD_RULES[1].keyPrefix}:${clientIp}`,
+            value: `${pathname}:api-sustained`,
+        },
+        {
+            rule: HTTP_FLOOD_RULES[2],
+            limit: parseInteger(
+                process.env.WAF_HTTP_FLOOD_PATH_BURST_LIMIT,
+                HTTP_FLOOD_RULES[2].limit
+            ),
+            windowMs: parseInteger(
+                process.env.WAF_HTTP_FLOOD_PATH_BURST_WINDOW_MS,
+                HTTP_FLOOD_RULES[2].windowMs
+            ),
+            key: `${HTTP_FLOOD_RULES[2].keyPrefix}:${clientIp}:${pathname}`,
+            value: pathname,
+        },
+    ];
+
+    const matches: WafRuleMatch[] = [];
+    let retryAfterSeconds: number | undefined;
+
+    ruleConfigs.forEach((config) => {
+        const result = checkSlidingWindow(config.key, config.limit, config.windowMs);
+        if (!result.allowed) {
+            matches.push({
+                ruleId: config.rule.id,
+                category: 'ddos-rate-limit',
+                score: 45,
+                value: config.value,
+            });
+            retryAfterSeconds = Math.max(retryAfterSeconds ?? 0, result.retryAfterSeconds);
+        }
+    });
+
+    return { matches, retryAfterSeconds };
+}
+
+function evaluateSlowlorisSignals(request: NextRequest, clientIp: string): WafRuleMatch[] {
+    if (!request.nextUrl.pathname.startsWith('/api')) {
+        return [];
+    }
+
+    const userAgent = request.headers.get('user-agent') ?? '';
+    const connection = (request.headers.get('connection') ?? '').toLowerCase();
+    const keepAlive = request.headers.get('keep-alive') ?? '';
+    const contentLengthRaw = request.headers.get('content-length') ?? '';
+    const contentType = request.headers.get('content-type') ?? '';
+    const transferEncoding = (request.headers.get('transfer-encoding') ?? '').toLowerCase();
+    const method = request.method.toUpperCase();
+
+    const toolDetected = SLOWLORIS_USER_AGENT_PATTERN.test(userAgent);
+    const keepAliveTimeoutMatch = keepAlive.match(/(?:^|[,;\s])timeout=(\d+)/i);
+    const keepAliveMaxMatch = keepAlive.match(/(?:^|[,;\s])max=(\d+)/i);
+    const keepAliveTimeout = Number.parseInt(keepAliveTimeoutMatch?.[1] ?? '', 10);
+    const keepAliveMax = Number.parseInt(keepAliveMaxMatch?.[1] ?? '', 10);
+    const suspiciousKeepAlive =
+        connection.includes('keep-alive') &&
+        ((Number.isFinite(keepAliveTimeout) && keepAliveTimeout >= 120) ||
+            (Number.isFinite(keepAliveMax) && keepAliveMax >= 1_000));
+
+    const hasBody = ['POST', 'PUT', 'PATCH'].includes(method);
+    const contentLength = Number.parseInt(contentLengthRaw, 10);
+    const suspiciousBodyFraming =
+        hasBody &&
+        !contentType &&
+        (transferEncoding.includes('chunked') ||
+            (Number.isFinite(contentLength) && contentLength > 10_000_000));
+
+    if (!toolDetected && !suspiciousKeepAlive && !suspiciousBodyFraming) {
+        return [];
+    }
+
+    const burstLimit = parseInteger(process.env.WAF_SLOWLORIS_BURST_LIMIT, 8);
+    const windowMs = parseInteger(process.env.WAF_SLOWLORIS_WINDOW_MS, 30_000);
+    const windowResult = checkSlidingWindow(`ddos-slowloris:${clientIp}`, burstLimit, windowMs);
+
+    if (windowResult.allowed) {
+        return [];
+    }
+
+    return [
+        {
+            ruleId: 'ddos-slowloris-001',
+            category: 'ddos-rate-limit',
+            score: 70,
+            value: 'slow-header-drip-pattern',
+        },
+    ];
+}
+
 export function evaluateWafRequest(
     request: NextRequest,
     context: { requestId: string; geoCountry: string }
@@ -598,6 +754,9 @@ export function evaluateWafRequest(
     // Cloudflare WAF: API rate limiting check
     const cfRateLimitResult = evaluateCloudflareApiRateLimit(pathname, clientIp);
     const cfRateLimited = Boolean(cfRateLimitResult && !cfRateLimitResult.allowed);
+    const httpFloodResult = evaluateHttpFlood(pathname, clientIp);
+    const httpFloodRateLimited = httpFloodResult.matches.length > 0;
+    const slowlorisMatches = evaluateSlowlorisSignals(request, clientIp);
 
     const matches: WafRuleMatch[] = [
         ...runRegexRules(inspectionInput, OWASP_RULES),
@@ -613,6 +772,8 @@ export function evaluateWafRequest(
         // Cloudflare WAF: Blocked IPs and high-risk countries
         ...evaluateBlockedIps(clientIp),
         ...evaluateHighRiskCountries(context.geoCountry),
+        ...httpFloodResult.matches,
+        ...slowlorisMatches,
     ];
 
     const anomalyScore = matches.reduce((sum, match) => sum + match.score, 0);
@@ -621,9 +782,13 @@ export function evaluateWafRequest(
     const rateLimitResult = evaluateEndpointRateLimit(pathname, clientIp);
     const rateLimited = Boolean(rateLimitResult && !rateLimitResult.allowed);
 
-    // Cloudflare WAF: Use Cloudflare rate limit result if endpoint-specific rule didn't trigger
-    const effectiveRateLimitResult = rateLimitResult ?? cfRateLimitResult;
-    const effectiveRateLimited = rateLimited || cfRateLimited;
+    // Cloudflare WAF: Include endpoint, provider, and flood windows
+    const effectiveRateLimited = rateLimited || cfRateLimited || httpFloodRateLimited;
+    const retryAfterSeconds = Math.max(
+        rateLimitResult?.retryAfterSeconds ?? 0,
+        cfRateLimitResult?.retryAfterSeconds ?? 0,
+        httpFloodResult.retryAfterSeconds ?? 0
+    );
 
     const challengeTriggered = matches.some((match) => match.category === 'bot-management');
     const criticalTriggered = matches.some(
@@ -648,7 +813,7 @@ export function evaluateWafRequest(
                   ? 'monitor-challenge'
                   : 'monitor-block',
             matches,
-            retryAfterSeconds: effectiveRateLimitResult?.retryAfterSeconds,
+            retryAfterSeconds: retryAfterSeconds > 0 ? retryAfterSeconds : undefined,
         };
     }
 
@@ -659,9 +824,13 @@ export function evaluateWafRequest(
             statusCode: 429,
             anomalyScore,
             wouldBlock: true,
-            reason: cfRateLimited ? 'cf-rate-limit' : 'rate-limit',
+            reason: httpFloodRateLimited
+                ? 'http-flood-rate-limit'
+                : cfRateLimited
+                  ? 'cf-rate-limit'
+                  : 'rate-limit',
             matches,
-            retryAfterSeconds: effectiveRateLimitResult?.retryAfterSeconds,
+            retryAfterSeconds: retryAfterSeconds > 0 ? retryAfterSeconds : undefined,
         };
     }
 
@@ -686,7 +855,7 @@ export function evaluateWafRequest(
             wouldBlock: true,
             reason: 'anomaly-threshold-exceeded',
             matches,
-            retryAfterSeconds: rateLimitResult?.retryAfterSeconds,
+            retryAfterSeconds: retryAfterSeconds > 0 ? retryAfterSeconds : undefined,
         };
     }
 

@@ -23,6 +23,8 @@ Close the application-layer security gap by combining cloud-native managed WAF w
 - Sliding-window endpoint limits for EHR-adjacent APIs (`/api/patients`, `/api/bookings`, `/api/payments`, dossier routes).
 - Geo-blocking for non-essential regions with explicit allow-list (`WAF_ALLOWED_COUNTRIES`).
 - Virtual patching support via emergency regex injection (`WAF_VIRTUAL_PATCH_REGEX`).
+- **Slowloris attack detection**: Identifies malicious clients by analyzing incomplete HTTP headers and connection delays.
+- **HTTP flood protection**: Implements burst and sustained rate-limiting rules for API and path-level traffic.
 - Security audit logging (request + response headers) tied to `x-request-id` for SIEM ingestion.
 - Upload hardening against LFI/RFI filename abuse in `src/server/services/imageUploadProcessing.ts`.
 
