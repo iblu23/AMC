@@ -1079,8 +1079,6 @@
             }
         },
         "fields": {
-            "icd10Code": "ICD-10-Code",
-            "icd10Help": "Internationale Klassifikation der Krankheiten",
             "procedureName": "Eingriffname",
             "procedureNamePlaceholder": "z.B. Rhinoplastik, Brustvergrößerung",
             "category": "Kategorie",
@@ -1149,7 +1147,6 @@
                 "packing": "Packempfehlungen"
             },
             "procedure": "Eingriff",
-            "icd10": "ICD-10-Code",
             "complexity": "Komplexität",
             "urgency": "Dringlichkeit",
             "clinic": "Klinik",

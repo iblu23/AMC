@@ -73,10 +73,6 @@ export function TravelDossier() {
                 <div className="space-y-3">
                     <InfoRow label={t('medicalTravel.dossier.procedure')} value={procedureName} />
                     <InfoRow
-                        label={t('medicalTravel.dossier.icd10')}
-                        value={state.medicalAssessment.primaryProcedure?.icd10Code ?? '—'}
-                    />
-                    <InfoRow
                         label={t('medicalTravel.dossier.complexity')}
                         value={state.medicalAssessment.primaryProcedure?.complexityLevel ?? '—'}
                     />

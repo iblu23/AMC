@@ -14,7 +14,6 @@ export interface ValidationResult {
     errors: Record<string, string>;
 }
 
-const ICD10_PATTERN = /^[A-Z]\d{2}(\.\d{1,4})?$/;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[\d\s-]{7,20}$/;
 
@@ -68,13 +67,6 @@ export function validateMedicalAssessment(data: Partial<MedicalAssessmentData>):
     if (!data.primaryProcedure) {
         errors.primaryProcedure = 'validation.required';
     } else {
-        if (
-            data.primaryProcedure.icd10Code &&
-            !ICD10_PATTERN.test(data.primaryProcedure.icd10Code)
-        ) {
-            errors['primaryProcedure.icd10Code'] = 'validation.invalidICD10';
-        }
-
         if (!data.primaryProcedure.name?.trim()) {
             errors['primaryProcedure.name'] = 'validation.required';
         }
@@ -87,8 +79,8 @@ export function validateMedicalAssessment(data: Partial<MedicalAssessmentData>):
     if (data.additionalProcedures) {
         for (let i = 0; i < data.additionalProcedures.length; i++) {
             const proc = data.additionalProcedures[i];
-            if (proc.icd10Code && !ICD10_PATTERN.test(proc.icd10Code)) {
-                errors[`additionalProcedures[${i}].icd10Code`] = 'validation.invalidICD10';
+            if (!proc.name?.trim()) {
+                errors[`additionalProcedures[${i}].name`] = 'validation.required';
             }
         }
     }

@@ -1079,8 +1079,6 @@
             }
         },
         "fields": {
-            "icd10Code": "ICD-10 Code",
-            "icd10Help": "International Classification of Diseases code",
             "procedureName": "Procedure Name",
             "procedureNamePlaceholder": "e.g., Rhinoplasty, Breast Augmentation",
             "category": "Category",
@@ -1149,7 +1147,6 @@
                 "packing": "Packing Recommendations"
             },
             "procedure": "Procedure",
-            "icd10": "ICD-10 Code",
             "complexity": "Complexity",
             "urgency": "Urgency",
             "clinic": "Clinic",

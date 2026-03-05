@@ -1079,8 +1079,6 @@
             }
         },
         "fields": {
-            "icd10Code": "Kod ICD-10",
-            "icd10Help": "Międzynarodowa Klasyfikacja Chorób",
             "procedureName": "Nazwa Zabiegu",
             "procedureNamePlaceholder": "np. Plastyka nosa, Powiększanie piersi",
             "category": "Kategoria",
@@ -1149,7 +1147,6 @@
                 "packing": "Zalecenia Pakowania"
             },
             "procedure": "Zabieg",
-            "icd10": "Kod ICD-10",
             "complexity": "Złożoność",
             "urgency": "Pilność",
             "clinic": "Klinika",

@@ -137,7 +137,6 @@ export interface MedicalAssessmentData {
 }
 
 export interface ProcedureTaxonomy {
-    icd10Code: string;
     name: string;
     category: string;
     subcategory?: string;
@@ -599,6 +598,53 @@ export interface AccessibilityRequirements {
     specialBedding: boolean;
     nursingStation: boolean;
     airFiltration: boolean;
+}
+
+// ── Financial Snapshot (Cost Comparison Engine) ──
+
+export interface CostLineItem {
+    label: string;
+    amount: number;
+    category: 'procedure' | 'travel' | 'accommodation' | 'service' | 'hidden' | 'contingency';
+}
+
+export interface CostStack {
+    label: string;
+    currency: string;
+    items: CostLineItem[];
+    total: number;
+}
+
+export interface FinancialSavings {
+    absolute: number;
+    percentage: number;
+    currency: string;
+}
+
+export interface FinancialSnapshot {
+    homeCountry: string;
+    procedureType: string;
+    estimatedHomeCost: number;
+    estimatedDestinationCost: number;
+    currency: string;
+    exchangeRate: number;
+    exchangeRateTimestamp: string;
+    pppMultiplier: number;
+    savings: FinancialSavings;
+    homeStack: CostStack;
+    destinationStack: CostStack;
+    contingencyRate: number;
+    dataSource: 'live' | 'cached' | 'manual';
+    calculatedAt: string;
+}
+
+export type FinancialLoadingState = 'idle' | 'loading' | 'success' | 'error';
+
+export interface FinancialStoreState {
+    snapshot: FinancialSnapshot | null;
+    loadingState: FinancialLoadingState;
+    error: string | null;
+    lastFetchedAt: string | null;
 }
 
 // ── API Response Wrapper ──

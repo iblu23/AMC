@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { MOTION_EASING } from '@/motion/tokens';
 import { useMedicalTravelWizard } from '@/stores/medicalTravelWizardStore';
 import { WizardPhaseIndicator } from './WizardPhaseIndicator';
+import { CostComparisonWidget } from './CostComparisonWidget';
 import { MedicalAssessmentPhase } from './phases/MedicalAssessmentPhase';
 import { DestinationSelectionPhase } from './phases/DestinationSelectionPhase';
 import { TemporalPlanningPhase } from './phases/TemporalPlanningPhase';
@@ -46,6 +47,11 @@ export function WizardShell() {
                         <ActivePhase />
                     </motion.div>
                 </AnimatePresence>
+
+                {/* Cost Comparison Widget — renders after medical-assessment phase is complete */}
+                <div className="mt-6">
+                    <CostComparisonWidget />
+                </div>
 
                 {/* Submitting Overlay */}
                 <AnimatePresence>

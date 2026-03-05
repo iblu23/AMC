@@ -7,14 +7,23 @@ import { MessageCircle, X, Send, Shield, Bot, User, Headphones, Minimize2 } from
 import { MOTION_EASING } from '@/motion/tokens';
 import type { ChatMessage } from '@/domains/medical-travel/types';
 
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
+
+type ChatbotStatus = {
+    enabled: boolean;
+    welcomeMessage: string | null;
+};
+
+const DEFAULT_WELCOME_MESSAGE =
+    'Welcome to your personal medical travel concierge. I can assist with procedure inquiries, travel logistics, accommodation arrangements, and post-operative care coordination. How may I help you today?';
+
 const INITIAL_MESSAGES: ChatMessage[] = [
     {
         id: 'welcome',
         threadId: 'main',
         senderId: 'ai-concierge',
         senderType: 'ai',
-        content:
-            'Welcome to your personal medical travel concierge. I can assist with procedure inquiries, travel logistics, accommodation arrangements, and post-operative care coordination. How may I help you today?',
+        content: DEFAULT_WELCOME_MESSAGE,
         contentType: 'text',
         timestamp: new Date().toISOString(),
         encrypted: true,
@@ -29,8 +38,65 @@ export function ConciergeChat() {
     const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
     const [input, setInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
+    const [status, setStatus] = useState<ChatbotStatus | null>(null);
+    const [sessionId] = useState(
+        () => `medical_travel_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`
+    );
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+
+    const aiEnabled = status?.enabled ?? false;
+
+    useEffect(() => {
+        const checkStatus = async () => {
+            try {
+                const response = await fetch(`${API_BASE_URL}/chatbot/status`, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                });
+                if (!response.ok) return;
+
+                const payload = (await response.json()) as {
+                    success?: boolean;
+                    data?: ChatbotStatus;
+                };
+                if (payload.success && payload.data) {
+                    setStatus(payload.data);
+                }
+            } catch {
+                setStatus({ enabled: false, welcomeMessage: null });
+            }
+        };
+
+        checkStatus();
+    }, []);
+
+    useEffect(() => {
+        const welcomeMessage = status?.welcomeMessage?.trim() || DEFAULT_WELCOME_MESSAGE;
+        setMessages((prev) => {
+            if (prev.length === 0) {
+                return [
+                    {
+                        id: 'welcome',
+                        threadId: 'main',
+                        senderId: 'ai-concierge',
+                        senderType: 'ai',
+                        content: welcomeMessage,
+                        contentType: 'text',
+                        timestamp: new Date().toISOString(),
+                        encrypted: true,
+                        read: true,
+                    },
+                ];
+            }
+
+            if (prev[0]?.id !== 'welcome') return prev;
+
+            const first = prev[0];
+            if (first.content === welcomeMessage) return prev;
+
+            return [{ ...first, content: welcomeMessage }, ...prev.slice(1)];
+        });
+    }, [status?.welcomeMessage]);
 
     const scrollToBottom = useCallback(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -40,45 +106,107 @@ export function ConciergeChat() {
         if (isOpen) scrollToBottom();
     }, [messages, isOpen, scrollToBottom]);
 
-    const sendMessage = useCallback(() => {
+    const sendMessage = useCallback(async () => {
         if (!input.trim()) return;
+
+        const messageText = input.trim();
 
         const userMessage: ChatMessage = {
             id: `user-${Date.now()}`,
             threadId: 'main',
             senderId: 'patient',
             senderType: 'patient',
-            content: input.trim(),
+            content: messageText,
             contentType: 'text',
             timestamp: new Date().toISOString(),
             encrypted: true,
             read: true,
         };
 
-        setMessages((prev) => [...prev, userMessage]);
+        const updatedMessages = [...messages, userMessage];
+        setMessages(updatedMessages);
         setInput('');
         setIsTyping(true);
 
-        // Simulated AI response
-        setTimeout(
-            () => {
-                const aiResponse: ChatMessage = {
-                    id: `ai-${Date.now()}`,
-                    threadId: 'main',
-                    senderId: 'ai-concierge',
-                    senderType: 'ai',
-                    content: getAIResponse(input.trim()),
-                    contentType: 'text',
-                    timestamp: new Date().toISOString(),
-                    encrypted: true,
-                    read: false,
-                };
-                setMessages((prev) => [...prev, aiResponse]);
-                setIsTyping(false);
-            },
-            1500 + Math.random() * 1000
-        );
-    }, [input]);
+        if (!aiEnabled) {
+            const fallbackMessage: ChatMessage = {
+                id: `ai-${Date.now()}`,
+                threadId: 'main',
+                senderId: 'ai-concierge',
+                senderType: 'ai',
+                content:
+                    'Our AI Travel Assistant is temporarily unavailable. Please continue with your medical travel form and our coordinator team will follow up with priority support.',
+                contentType: 'text',
+                timestamp: new Date().toISOString(),
+                encrypted: true,
+                read: false,
+            };
+            setMessages((prev) => [...prev, fallbackMessage]);
+            setIsTyping(false);
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_BASE_URL}/chatbot/message`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify({
+                    message: messageText,
+                    sessionId,
+                    source: 'frontend_chatbot',
+                    mode: 'chat',
+                    conversationHistory: updatedMessages.map((msg) => ({
+                        role: msg.senderType === 'patient' ? 'user' : 'assistant',
+                        content: msg.content,
+                    })),
+                }),
+            });
+
+            const payload = (await response.json()) as {
+                success?: boolean;
+                data?: { reply?: string };
+                error?: string;
+            };
+
+            const aiText =
+                payload.success && payload.data?.reply
+                    ? payload.data.reply
+                    : payload.error ||
+                      'I apologize, but I could not process that request right now. Please try again in a moment.';
+
+            const aiResponse: ChatMessage = {
+                id: `ai-${Date.now()}`,
+                threadId: 'main',
+                senderId: 'ai-concierge',
+                senderType: 'ai',
+                content: aiText,
+                contentType: 'text',
+                timestamp: new Date().toISOString(),
+                encrypted: true,
+                read: false,
+            };
+            setMessages((prev) => [...prev, aiResponse]);
+        } catch {
+            const errorResponse: ChatMessage = {
+                id: `ai-${Date.now()}`,
+                threadId: 'main',
+                senderId: 'ai-concierge',
+                senderType: 'ai',
+                content:
+                    'The AI Travel Assistant is currently unreachable. Please try again shortly, or continue your request and our team will assist directly.',
+                contentType: 'text',
+                timestamp: new Date().toISOString(),
+                encrypted: true,
+                read: false,
+            };
+            setMessages((prev) => [...prev, errorResponse]);
+        } finally {
+            setIsTyping(false);
+        }
+    }, [aiEnabled, input, messages, sessionId]);
 
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
@@ -267,27 +395,4 @@ export function ConciergeChat() {
             </AnimatePresence>
         </>
     );
-}
-
-// AI response simulation based on keywords
-function getAIResponse(input: string): string {
-    const lower = input.toLowerCase();
-
-    if (lower.includes('rhinoplasty') || lower.includes('nose')) {
-        return 'Rhinoplasty is one of our most sought-after procedures. Our board-certified surgeons specialize in both functional and aesthetic rhinoplasty. The typical stay is 7-10 days post-surgery. Would you like me to outline the complete treatment timeline?';
-    }
-    if (lower.includes('cost') || lower.includes('price') || lower.includes('how much')) {
-        return 'Treatment costs vary based on procedure complexity and your personalized care plan. Our medical travel packages include surgical fees, accommodation, ground transport, and concierge services. I can prepare a detailed cost estimate once we complete the medical assessment phase.';
-    }
-    if (lower.includes('flight') || lower.includes('travel') || lower.includes('transport')) {
-        return 'We coordinate premium travel arrangements including business/first-class flights, VIP ground transport, and luxury accommodation within 15 minutes of your clinic. All transfers include a dedicated driver and medical contingency buffer time.';
-    }
-    if (lower.includes('recovery') || lower.includes('after') || lower.includes('post')) {
-        return 'Our post-operative care includes 24/7 nursing access, daily physician check-ups, and a dedicated recovery concierge. Your accommodation is equipped with hospital-grade amenities. I can share a detailed recovery timeline for your specific procedure.';
-    }
-    if (lower.includes('human') || lower.includes('coordinator') || lower.includes('speak')) {
-        return "I'll connect you with a dedicated medical travel coordinator right away. Our team is available 24/7 across all time zones. You'll receive a direct encrypted communication line within the next 60 seconds.";
-    }
-
-    return "Thank you for your inquiry. I can assist with procedure information, travel logistics, accommodation arrangements, visa requirements, and post-operative care planning. Could you tell me more about what specific aspect of your medical travel you'd like to explore?";
 }
