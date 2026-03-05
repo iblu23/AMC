@@ -68,9 +68,10 @@ export function validateMedicalAssessment(data: Partial<MedicalAssessmentData>):
     if (!data.primaryProcedure) {
         errors.primaryProcedure = 'validation.required';
     } else {
-        if (!data.primaryProcedure.icd10Code) {
-            errors['primaryProcedure.icd10Code'] = 'validation.required';
-        } else if (!ICD10_PATTERN.test(data.primaryProcedure.icd10Code)) {
+        if (
+            data.primaryProcedure.icd10Code &&
+            !ICD10_PATTERN.test(data.primaryProcedure.icd10Code)
+        ) {
             errors['primaryProcedure.icd10Code'] = 'validation.invalidICD10';
         }
 

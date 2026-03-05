@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Stethoscope, FileText, AlertCircle } from 'lucide-react';
+import { adminApi, type Procedure, type ProcedureCategory } from '@/services/adminApi';
 import { useMedicalTravelWizard } from '@/stores/medicalTravelWizardStore';
 import { PhaseLayout } from '../shared/PhaseLayout';
 import { GlassInput, GlassSelect, GlassTextarea, GlassCard } from '../shared/GlassFormElements';
@@ -34,11 +35,72 @@ const PROCEDURE_CATEGORIES = [
 ];
 
 export function MedicalAssessmentPhase() {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { medicalAssessment, updatePhaseData, errors } = useMedicalTravelWizard();
+    const [categoryOptions, setCategoryOptions] = useState(PROCEDURE_CATEGORIES);
+    const [procedures, setProcedures] = useState<Procedure[]>([]);
 
     const data = medicalAssessment as Partial<MedicalAssessmentData>;
     const procedure = data.primaryProcedure ?? ({} as Partial<ProcedureTaxonomy>);
+
+    const currentLang = useMemo(() => {
+        const normalized = i18n.language?.toLowerCase().slice(0, 2) ?? 'en';
+        return ['pl', 'en', 'de'].includes(normalized) ? normalized : 'en';
+    }, [i18n.language]);
+
+    useEffect(() => {
+        let mounted = true;
+
+        const loadProcedures = async () => {
+            try {
+                const [proceduresRes, categoriesRes] = await Promise.all([
+                    adminApi.getProcedures({ activeOnly: true, lang: currentLang }),
+                    adminApi.getProcedureCategories(true),
+                ]);
+
+                if (!mounted) return;
+
+                const fetchedProcedures = proceduresRes.data ?? [];
+                const fetchedCategories = categoriesRes.data ?? [];
+
+                setProcedures(fetchedProcedures);
+
+                const categoryMap = new Map<string, { value: string; label: string }>();
+
+                for (const category of fetchedCategories as ProcedureCategory[]) {
+                    if (!category.name?.trim()) continue;
+                    categoryMap.set(category.name, {
+                        value: category.name,
+                        label: category.name,
+                    });
+                }
+
+                for (const item of fetchedProcedures) {
+                    if (!item.category?.trim()) continue;
+                    if (!categoryMap.has(item.category)) {
+                        categoryMap.set(item.category, {
+                            value: item.category,
+                            label: item.category,
+                        });
+                    }
+                }
+
+                if (categoryMap.size > 0) {
+                    setCategoryOptions(Array.from(categoryMap.values()));
+                }
+            } catch {
+                if (!mounted) return;
+                setCategoryOptions(PROCEDURE_CATEGORIES);
+                setProcedures([]);
+            }
+        };
+
+        loadProcedures();
+
+        return () => {
+            mounted = false;
+        };
+    }, [currentLang]);
 
     const update = useCallback(
         (field: string, value: unknown) => {
@@ -56,8 +118,42 @@ export function MedicalAssessmentPhase() {
         [updatePhaseData, procedure]
     );
 
+    const procedureOptions = useMemo(() => {
+        const filtered = procedures.filter((item) => {
+            if (!procedure.category) return true;
+            return item.category === procedure.category;
+        });
+
+        const uniqueNames = new Set<string>();
+        const options: Array<{ value: string; label: string }> = [];
+
+        for (const item of filtered) {
+            if (!item.name?.trim() || uniqueNames.has(item.name)) continue;
+            uniqueNames.add(item.name);
+            options.push({
+                value: item.name,
+                label: item.name,
+            });
+        }
+
+        return options;
+    }, [procedures, procedure.category]);
+
+    const handleCategoryChange = useCallback(
+        (value: string) => {
+            updatePhaseData('medical-assessment', {
+                primaryProcedure: {
+                    ...procedure,
+                    category: value,
+                    name: '',
+                },
+            });
+        },
+        [updatePhaseData, procedure]
+    );
+
     const isValid = useMemo(() => {
-        return !!(procedure.icd10Code && procedure.name && procedure.category && data.urgencyLevel);
+        return !!(procedure.name && procedure.category && data.urgencyLevel);
     }, [procedure, data.urgencyLevel]);
 
     return (
@@ -79,34 +175,37 @@ export function MedicalAssessmentPhase() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <GlassInput
-                            label={t('medicalTravel.fields.icd10Code')}
-                            id="icd10-code"
-                            value={procedure.icd10Code ?? ''}
-                            onChange={(v) => updateProcedure('icd10Code', v)}
-                            placeholder="e.g., L60.0"
-                            required
-                            error={errors['primaryProcedure.icd10Code']}
-                            helpText={t('medicalTravel.fields.icd10Help')}
-                        />
-                        <GlassInput
-                            label={t('medicalTravel.fields.procedureName')}
-                            id="procedure-name"
-                            value={procedure.name ?? ''}
-                            onChange={(v) => updateProcedure('name', v)}
-                            placeholder={t('medicalTravel.fields.procedureNamePlaceholder')}
-                            required
-                            error={errors['primaryProcedure.name']}
-                        />
                         <GlassSelect
                             label={t('medicalTravel.fields.category')}
                             id="procedure-category"
                             value={procedure.category ?? ''}
-                            onChange={(v) => updateProcedure('category', v)}
-                            options={PROCEDURE_CATEGORIES}
+                            onChange={handleCategoryChange}
+                            options={categoryOptions}
                             required
                             placeholder={t('medicalTravel.fields.selectCategory')}
                         />
+                        {procedureOptions.length > 0 ? (
+                            <GlassSelect
+                                label={t('medicalTravel.fields.procedureName')}
+                                id="procedure-name-select"
+                                value={procedure.name ?? ''}
+                                onChange={(v) => updateProcedure('name', v)}
+                                options={procedureOptions}
+                                required
+                                placeholder={t('medicalTravel.fields.procedureNamePlaceholder')}
+                                error={errors['primaryProcedure.name']}
+                            />
+                        ) : (
+                            <GlassInput
+                                label={t('medicalTravel.fields.procedureName')}
+                                id="procedure-name"
+                                value={procedure.name ?? ''}
+                                onChange={(v) => updateProcedure('name', v)}
+                                placeholder={t('medicalTravel.fields.procedureNamePlaceholder')}
+                                required
+                                error={errors['primaryProcedure.name']}
+                            />
+                        )}
                         <GlassSelect
                             label={t('medicalTravel.fields.complexity')}
                             id="complexity-level"
