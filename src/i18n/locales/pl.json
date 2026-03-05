@@ -1019,5 +1019,167 @@
             "title": "Kontakt",
             "content": "Jeśli masz pytania dotyczące naszego stosowania plików cookie, skontaktuj się z Art Medical Center pod adresem kontakt@artmedicalcenter.pl."
         }
+    },
+    "medicalTravel": {
+        "hero": {
+            "tag": "Międzynarodowa Opieka Pacjentów",
+            "title": "Koordynacja Podróży Medycznej",
+            "subtitle": "Zaawansowana koordynacja opieki zdrowotnej oparta na sztucznej inteligencji dla wymagających pacjentów międzynarodowych. Od oceny medycznej po rekonwalescencję — każdy szczegół dopracowany z precyzją."
+        },
+        "wizard": {
+            "phaseNavigation": "Etapy planowania podróży",
+            "completed": "ukończone",
+            "current": "aktualny krok",
+            "upcoming": "nadchodzące",
+            "processing": "Przetwarzanie",
+            "back": "Wstecz",
+            "continue": "Kontynuuj",
+            "generateDossier": "Generuj Plan Podróży"
+        },
+        "phases": {
+            "medical-assessment": {
+                "title": "Ocena Medyczna",
+                "short": "Ocena",
+                "subtitle": "Określ wymagania dotyczące zabiegu i historię medyczną",
+                "primaryProcedure": "Główny Zabieg",
+                "medicalHistory": "Historia Medyczna"
+            },
+            "destination-selection": {
+                "title": "Wybór Placówki",
+                "short": "Placówka",
+                "subtitle": "Wybierz akredytowaną placówkę medyczną i lekarza",
+                "noResults": "Brak klinik spełniających kryteria wyszukiwania"
+            },
+            "temporal-planning": {
+                "title": "Planowanie Terminów",
+                "short": "Terminy",
+                "subtitle": "Zaplanuj harmonogram leczenia i wizyty kontrolne",
+                "preferredDates": "Preferowane Daty Podróży",
+                "stayDuration": "Pobyt Przed i Po Zabiegu",
+                "followUpSchedule": "Zalecany Harmonogram Wizyt Kontrolnych",
+                "schedulingNote": "Ostateczne terminy potwierdzane są po uzyskaniu zgody medycznej i sprawdzeniu dostępności lekarza."
+            },
+            "mobility-mapping": {
+                "title": "Mobilność i Transport",
+                "short": "Transport",
+                "subtitle": "Skonfiguruj premium transport, zakwaterowanie i potrzeby dostępności",
+                "flightClass": "Klasa Lotu",
+                "groundTransport": "Preferowany Transport Naziemny",
+                "accessibilityNeeds": "Wymagania Dotyczące Zakwaterowania i Dostępności",
+                "clearanceNote": "Zgoda medyczna na podróż lotniczą zostanie oceniona po zabiegu. Planowanie lotu powrotnego uwzględnia czas buforowy zgodnie z zaleceniami lekarza."
+            },
+            "recovery-timeline": {
+                "title": "Harmonogram Rekonwalescencji",
+                "short": "Rekonwalescencja",
+                "subtitle": "Przejrzyj plan rekonwalescencji pooperacyjnej i protokoły awaryjne",
+                "recoveryPhases": "Fazy Rekonwalescencji",
+                "emergencyContacts": "Kontakty Alarmowe",
+                "dossierReady": "Gotowe do wygenerowania planu podróży",
+                "dossierDescription": "Kompleksowy plan podróży medycznej obejmie trasy lotów, szczegóły zakwaterowania, harmonogram leczenia, protokoły rekonwalescencji, zestawienie kosztów i zalecenia dotyczące pakowania."
+            }
+        },
+        "fields": {
+            "icd10Code": "Kod ICD-10",
+            "icd10Help": "Międzynarodowa Klasyfikacja Chorób",
+            "procedureName": "Nazwa Zabiegu",
+            "procedureNamePlaceholder": "np. Plastyka nosa, Powiększanie piersi",
+            "category": "Kategoria",
+            "selectCategory": "Wybierz kategorię zabiegu",
+            "complexity": "Poziom Złożoności",
+            "selectComplexity": "Wybierz złożoność",
+            "urgencyLevel": "Poziom Pilności",
+            "medicalHistorySummary": "Podsumowanie Historii Medycznej",
+            "medicalHistoryPlaceholder": "Istotna historia medyczna, wcześniejsze schorzenia, alergie...",
+            "currentSymptoms": "Aktualne Objawy / Problemy",
+            "currentSymptomsPlaceholder": "Opisz aktualne objawy lub problemy estetyczne...",
+            "searchClinics": "Szukaj Klinik",
+            "searchClinicsPlaceholder": "Szukaj po nazwie, mieście, kraju lub specjalizacji...",
+            "arrivalDate": "Preferowany Przylot",
+            "departureDate": "Preferowany Odlot",
+            "preOpDays": "Dni Przed Zabiegiem",
+            "preOpDaysHelp": "Dni przed operacją na badania",
+            "postOpDays": "Dni Po Zabiegu",
+            "postOpDaysHelp": "Dni rekonwalescencji przed zgodą na podróż",
+            "totalDays": "Łącznie Dni",
+            "localEmergencyNumber": "Lokalny Numer Alarmowy",
+            "clinicEmergencyLine": "Telefon Alarmowy Kliniki",
+            "coordinatorPhone": "Koordynator Podróży",
+            "insuranceEmergencyLine": "Telefon Alarmowy Ubezpieczenia"
+        },
+        "labels": {
+            "elite": "Elitarny",
+            "partner": "Partner",
+            "verified": "Zweryfikowany",
+            "reviews": "opinii",
+            "min": "min",
+            "day": "Dzień",
+            "activities": "Aktywności",
+            "warningSignals": "Sygnały Ostrzegawcze"
+        },
+        "privacy": {
+            "encryptionNotice": "Wszystkie informacje medyczne są szyfrowane standardem AES-256 i przechowywane zgodnie z HIPAA i RODO. Twoje dane nigdy nie są udostępniane bez wyraźnej zgody."
+        },
+        "chat": {
+            "title": "Concierge Podróży Medycznej",
+            "encrypted": "Szyfrowanie end-to-end",
+            "openChat": "Otwórz czat concierge podróży medycznej",
+            "close": "Zamknij czat",
+            "placeholder": "Pytaj o zabiegi, podróże, rekonwalescencję...",
+            "inputLabel": "Wpisz wiadomość",
+            "send": "Wyślij wiadomość"
+        },
+        "dossier": {
+            "title": "Twój Plan Podróży",
+            "subtitle": "Kompleksowy plan podróży medycznej dostosowany do Twoich potrzeb",
+            "generated": "Plan Wygenerowany",
+            "procedurePending": "Oczekiwanie na wybór",
+            "clinicPending": "Oczekiwanie na wybór",
+            "downloadPdf": "Pobierz PDF",
+            "emailDossier": "Wyślij Emailem",
+            "shareableLink": "Link do Udostępnienia",
+            "sections": {
+                "medical": "Podsumowanie Medyczne",
+                "destination": "Placówka",
+                "schedule": "Harmonogram",
+                "flights": "Plan Lotów",
+                "accommodation": "Zakwaterowanie",
+                "transport": "Transport Naziemny",
+                "carbon": "Wpływ na Środowisko",
+                "budget": "Przegląd Budżetu",
+                "packing": "Zalecenia Pakowania"
+            },
+            "procedure": "Zabieg",
+            "icd10": "Kod ICD-10",
+            "complexity": "Złożoność",
+            "urgency": "Pilność",
+            "clinic": "Klinika",
+            "location": "Lokalizacja",
+            "accreditation": "Akredytacja",
+            "arrival": "Przylot",
+            "departure": "Odlot",
+            "preOpDays": "Dni Przed Zabiegiem",
+            "postOpDays": "Dni Po Zabiegu",
+            "cabinClass": "Klasa Kabiny",
+            "cost": "Szacowany Koszt",
+            "property": "Typ Obiektu",
+            "luxuryRecovery": "5-gwiazdkowy apartament rekonwalescencyjny (do 15 min od kliniki)",
+            "vehicleType": "Typ Pojazdu",
+            "totalEmissions": "Całkowite CO₂e",
+            "offsetCost": "Koszt Kompensacji",
+            "offsetProvider": "Dostawca Kompensacji",
+            "costLabels": {
+                "medical": "Medyczne i Chirurgiczne",
+                "flights": "Loty",
+                "accommodation": "Zakwaterowanie",
+                "transport": "Transport Naziemny",
+                "concierge": "Usługi Concierge",
+                "insurance": "Ubezpieczenie Podróżne",
+                "carbonOffset": "Kompensacja Emisji",
+                "subtotal": "Suma Częściowa",
+                "taxes": "Podatki i Opłaty",
+                "total": "Suma",
+                "localCurrency": "Równowartość (Lokalna)"
+            }
+        }
     }
 }
