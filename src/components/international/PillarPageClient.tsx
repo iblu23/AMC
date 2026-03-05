@@ -1,14 +1,11 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import InternationalHero from './InternationalHero';
 import WhyPolandSection from './WhyPolandSection';
 import PatientJourneySection from './PatientJourneySection';
 import AccommodationRecoverySection from './AccommodationRecoverySection';
 import InternationalFAQSection from './InternationalFAQSection';
 import { PILLAR_FAQS, CLINIC_INFO } from './internationalData';
-
-const AIConcierge = dynamic(() => import('./AIConcierge'), { ssr: false });
 
 export default function PillarPageClient() {
     return (
@@ -27,8 +24,6 @@ export default function PillarPageClient() {
             <AccommodationRecoverySection />
 
             <InternationalFAQSection faqs={PILLAR_FAQS} />
-
-            <AIConcierge />
         </>
     );
 }

@@ -26,7 +26,22 @@
 ### Core Utilities
 
 - `src/lib/procedureSeo.ts`: SEO utilities for procedures with Polish transliteration and scoring.
+    - Real-time SEO scoring with 9 metrics
+    - Polish character transliteration (ą→a, ć→c, ę→e, ł→l, ń→n, ó→o, ś→s, ź→z, ż→z)
+    - Auto-generation of SEO fields from procedure content
+    - Character limits: title (30-60), description (120-160), slug (max 75)
+    - Keyword density analysis and readability scoring
 - `src/lib/staffSeo.ts`: SEO utilities for staff profiles with Schema.org Physician support.
+    - Mirrored procedure SEO for staff profiles
+    - Schema.org Physician structured data generation
+    - Slug availability checking
+- `src/lib/seoSentinel.ts`: SEO Sentinel validation engine with profile-based scoring.
+    - Profile definitions for procedures, staff, news, local-seo, patient-content
+    - Weighted scoring system with publish gating
+- `src/lib/seoQuality.ts`: SEO quality assurance utilities.
+    - SimHash duplicate content detection
+    - Canonical tag management
+    - Indexation monitoring
 - `src/lib/generatePageMetadata.ts`: Page metadata generation with OpenGraph.
 - `src/lib/seoConfig.ts`: SEO configuration and site URL helpers.
 - `src/lib/medicalSchema.ts`: Schema.org structured data builders (MedicalClinic, Physician, MedicalProcedure, FAQPage, Location-aware schemas).
@@ -197,6 +212,38 @@ export default async function MarketingLayout({
     - AI-generated location-specific content
     - Voice search optimized
 
+### International Patient Pages (Medical Tourism)
+
+**Satellite Pages (Country-Specific Landing Pages):**
+
+| Route                                   | File                                                                         | Target Market         |
+| --------------------------------------- | ---------------------------------------------------------------------------- | --------------------- |
+| `/plastic-surgery-usa-patients`         | `src/app/[locale]/(marketing)/plastic-surgery-usa-patients/page.tsx`         | American patients     |
+| `/plastic-surgery-uk-patients`          | `src/app/[locale]/(marketing)/plastic-surgery-uk-patients/page.tsx`          | British patients      |
+| `/plastic-surgery-germany-patients`     | `src/app/[locale]/(marketing)/plastic-surgery-germany-patients/page.tsx`     | German patients       |
+| `/international-plastic-surgery-poland` | `src/app/[locale]/(marketing)/international-plastic-surgery-poland/page.tsx` | General international |
+
+**Components (`src/components/international/`):**
+
+| Component                      | File                               | Purpose                                 |
+| ------------------------------ | ---------------------------------- | --------------------------------------- |
+| `SatellitePageClient`          | `SatellitePageClient.tsx`          | Main client wrapper for satellite pages |
+| `InternationalHero`            | `InternationalHero.tsx`            | Hero section with country targeting     |
+| `WhyPolandSection`             | `WhyPolandSection.tsx`             | Value proposition for medical tourism   |
+| `PricingComparison`            | `PricingComparison.tsx`            | Price comparison by country             |
+| `PatientJourneySection`        | `PatientJourneySection.tsx`        | Step-by-step patient journey            |
+| `AccommodationRecoverySection` | `AccommodationRecoverySection.tsx` | Stay and recovery information           |
+| `InternationalFAQSection`      | `InternationalFAQSection.tsx`      | Country-specific FAQs                   |
+| `PillarPageClient`             | `PillarPageClient.tsx`             | Wrapper for pillar content pages        |
+
+**Data (`src/components/international/internationalData.ts`):**
+
+- `CLINIC_INFO` - Clinic metadata (address, airports, languages, certifications)
+- `PROCEDURES` - Procedure pricing and recovery info by currency (PLN, EUR, GBP, USD)
+- `COUNTRY_CONFIG` - Country-specific configuration (US, UK, DE)
+- `USA_FAQS`, `UK_FAQS`, `GERMANY_FAQS` - Country-specific FAQ content
+- `RECOVERY_TIMELINE` - Standard recovery phases
+
 ## API Routes (`src/app/api/`)
 
 ### Location-Based SEO APIs
@@ -225,12 +272,50 @@ export default async function MarketingLayout({
 - `content_entity_type_enum` - procedure, staff, news, patient_content, service
 - `ai_content_status_enum` - pending, generating, review_required, approved, published, rejected
 
+### Patient Content Tables
+
+- `patient_content` - Patient-facing content (guides, preparation, FAQ, resources)
+    - Fields: `content_type` (guide, preparation, faq, resource), `category`, `icon_name`, `file_url`, `download_count`, `seo_score`, `is_published`, `published_at`, `order_index`
+    - Supports multi-language translations via `content_translations` table
+- `content_translations` - Multi-language content storage
+
+### SEO-Enhanced Tables
+
+- `procedures` - Extended with 11 SEO columns:
+    - `meta_title`, `meta_description`, `og_title`, `og_description`, `canonical_url`
+    - `focus_keywords`, `schema_markup`, `image_alt`, `slug`
+    - `seo_score`, `last_seo_check`
+- `staff` - Extended with 12 SEO columns (includes slug field for physician profiles)
+
 ## Admin Routes (`src/app/[locale]/(admin)/`)
 
 - Login and Dashboard.
 - News Editor with Block Editor (`admin/news/create/`).
-- Patient Content Manager (`admin/dashboard/`).
+    - Block-based editor with drag-and-drop (@dnd-kit)
+    - 12 block types: paragraph, heading, image, quote, list, orderedList, table, divider, callout, code, html, poll
+    - Undo/redo, inline formatting, HTML conversion
+- Patient Content Manager (`admin/dashboard/patient-content`).
+    - List view with search and filter
+    - Drag-and-drop reordering
+    - Translation management via TranslationTabs
+    - AI form filling support
 - SEO Configuration for Procedures and Staff.
+    - ProcedureSeoFields component with real-time scoring
+    - StaffSeoFields component with Schema.org Physician support
+    - Slug availability checking
+    - Visual score meter with color-coded metrics
+
+### Admin Components (`src/components/admin/`)
+
+**New/Enhanced Components:**
+
+| Component                   | Purpose                                                   |
+| --------------------------- | --------------------------------------------------------- |
+| `ProcedureSeoFields.tsx`    | SEO management for procedures with Polish transliteration |
+| `StaffSeoFields.tsx`        | SEO management for staff with Physician schema            |
+| `PatientContentManager.tsx` | Content management for patient guides and resources       |
+| `NewsBlockEditor/`          | Block-based news editor directory                         |
+| `AIFormFillButton.tsx`      | AI-powered form auto-fill                                 |
 
 ## Unit/Integration Tests
 

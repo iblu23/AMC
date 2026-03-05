@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import InternationalHero from './InternationalHero';
 import WhyPolandSection from './WhyPolandSection';
 import PricingComparison from './PricingComparison';
@@ -8,8 +7,6 @@ import PatientJourneySection from './PatientJourneySection';
 import AccommodationRecoverySection from './AccommodationRecoverySection';
 import InternationalFAQSection from './InternationalFAQSection';
 import { COUNTRY_CONFIG, CLINIC_INFO, type CountryCode } from './internationalData';
-
-const AIConcierge = dynamic(() => import('./AIConcierge'), { ssr: false });
 
 interface SatellitePageClientProps {
     country: CountryCode;
@@ -49,8 +46,6 @@ export default function SatellitePageClient({
             <AccommodationRecoverySection />
 
             <InternationalFAQSection faqs={config.faqs} />
-
-            <AIConcierge />
         </>
     );
 }

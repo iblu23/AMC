@@ -23,7 +23,7 @@ export default function InternationalHero({
     description,
     primaryCtaLabel = 'Book Online Consultation',
     primaryCtaHref = '/konsultacja',
-    secondaryCtaLabel = 'Speak to AI Travel Assistant',
+    secondaryCtaLabel = 'Speak to AMC Assistant',
     onSecondaryCta,
     badges,
     countryFlag,

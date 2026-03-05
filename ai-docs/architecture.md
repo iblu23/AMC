@@ -182,6 +182,118 @@ Cache policies defined in `src/lib/cache/policies.ts`.
 - **JSON-LD structured data**: Schema.org Physician markup for staff profiles.
 - **Canonical URLs**: Locale-aware canonical link generation.
 
+## SEO Management System
+
+### Overview
+
+Comprehensive SEO management with real-time scoring, validation, and quality assurance.
+
+### Procedure SEO (`src/lib/procedureSeo.ts`)
+
+**Features:**
+
+- Real-time SEO scoring with 9 weighted metrics (title, description, slug, keywords, imageAlt, ogTags, canonical, readability, keywordDensity)
+- Polish character transliteration (ą→a, ć→c, ę→e, ł→l, ń→n, ó→o, ś→s, ź→z, ż→z)
+- AI-powered auto-generation of SEO fields from procedure content
+- Visual score meters with color coding (red/yellow/green)
+- Character limits: title (30-60), description (120-160), slug (max 75)
+
+**SEO Score Thresholds:**
+
+```typescript
+SEO_LIMITS = {
+    title: { min: 30, optimal: 50, max: 60 },
+    description: { min: 120, optimal: 150, max: 160 },
+    slug: { max: 75 },
+    keywords: { min: 3, max: 10 },
+};
+```
+
+### Staff SEO (`src/lib/staffSeo.ts`)
+
+- Mirrored functionality for staff/doctor profiles
+- Schema.org Physician structured data generation
+- Real-time slug availability checking
+- Bio content analysis for keyword density
+
+### SEO Sentinel (`src/lib/seoSentinel.ts`)
+
+Profile-based validation engine with publish gating.
+
+**Profiles:**
+
+| Profile           | Use Case           | Key Metrics                               |
+| ----------------- | ------------------ | ----------------------------------------- |
+| `procedure`       | Medical procedures | Title, description, keywords, readability |
+| `staff`           | Doctor profiles    | Bio, specialties, certifications          |
+| `news`            | News articles      | Headline, excerpt, content quality        |
+| `local-seo`       | Location pages     | Geo-targeting, local keywords             |
+| `patient-content` | Patient guides     | Educational value, accessibility          |
+
+### SEO Quality Assurance (`src/lib/seoQuality.ts`)
+
+- **Duplicate Detection**: SimHash-based fingerprinting (64-bit hashes)
+- **Content Fingerprinting**: N-gram analysis for similarity detection
+- **Indexation Monitoring**: Google index status tracking
+- **Canonical Management**: Automatic canonical URL generation
+
+## Patient Content Management System
+
+### Overview
+
+Structured content management for patient-facing educational materials, guides, and resources.
+
+### Content Types
+
+| Type          | Description                            | Example                   |
+| ------------- | -------------------------------------- | ------------------------- |
+| `guide`       | Medical guides and educational content | Post-operative care guide |
+| `preparation` | Pre-visit preparation instructions     | Before surgery checklist  |
+| `faq`         | Frequently asked questions             | Recovery timeline FAQ     |
+| `resource`    | Downloadable resources and documents   | Consent forms, brochures  |
+
+### Content Categories
+
+- `before-visit` - Pre-appointment preparation
+- `post-op` - Post-operative care instructions
+- `stay` - Clinic stay information
+- `finance` - Payment and financing information
+- `general` - General information
+
+### Architecture
+
+```
+Database Layer:
+├── patient_content table (main content entity)
+├── content_translations table (multi-language support)
+└── file attachments with download tracking
+
+API Layer:
+├── GET /api/patient-content (list with filters)
+├── POST /api/patient-content (create - admin only)
+├── GET /api/patient-content/[id] (single item)
+├── PUT /api/patient-content/[id] (update - admin only)
+└── DELETE /api/patient-content/[id] (delete - admin only)
+
+UI Layer:
+├── PatientContentManager (admin interface)
+│   ├── List view with search/filter
+│   ├── Drag-and-drop reordering
+│   ├── TranslationTabs integration
+│   └── AIFormFillButton support
+└── Patient content display components (marketing pages)
+```
+
+### Features
+
+- Multi-language support via `content_translations` table
+- Icon selection using Lucide icons
+- File attachments with download count tracking
+- SEO metadata per content item
+- Publish/draft workflow with scheduling
+- Order index for manual sorting
+- Admin-only write operations with RBAC
+
 ## Constraints
 
 - App Router only (no `/pages`).

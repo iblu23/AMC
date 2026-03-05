@@ -398,6 +398,195 @@ SEO quality assurance library with duplicate detection.
 - Google indexation status tracking
 - Content quality scoring (readability, keyword density)
 
+---
+
+## International Patient Components (Medical Tourism)
+
+Components for targeting international patients seeking plastic surgery in Poland.
+
+### SatellitePageClient (`src/components/international/SatellitePageClient.tsx`)
+
+Main client-side wrapper for country-specific landing pages.
+
+**Props:**
+
+```typescript
+interface SatellitePageClientProps {
+    country: 'us' | 'uk' | 'de';
+    title: string;
+    subtitle: string;
+    description: string;
+}
+```
+
+**Features:**
+
+- Country-specific configuration via `COUNTRY_CONFIG`
+- Dynamic badge generation (savings range, languages)
+- Composes all international sections
+- Uses global LLM chatbot (`src/components/ChatWidget.tsx`) mounted by marketing shell
+
+### InternationalHero (`src/components/international/InternationalHero.tsx`)
+
+Hero section optimized for international patient conversion.
+
+**Features:**
+
+- Country flag emoji display
+- Multi-language badge support
+- Trust indicators (EU standards, board certifications)
+- Animated entrance with Framer Motion
+- Glassmorphism styling
+
+### WhyPolandSection (`src/components/international/WhyPolandSection.tsx`)
+
+Value proposition section explaining benefits of choosing Poland.
+
+**Features:**
+
+- Cost savings comparison (50-75% vs home country)
+- EU medical standards highlighting
+- Geographic proximity (for German patients)
+- English-speaking team emphasis
+- Glassmorphism card layout
+
+### PricingComparison (`src/components/international/PricingComparison.tsx`)
+
+Interactive price comparison table by procedure and currency.
+
+**Features:**
+
+- Multi-currency display (PLN, EUR, GBP, USD)
+- Procedure filtering by category
+- Savings percentage calculation
+- Mobile-responsive accordion layout
+- Currency conversion based on country
+
+### PatientJourneySection (`src/components/international/PatientJourneySection.tsx`)
+
+Step-by-step visualization of the medical tourism journey.
+
+**Features:**
+
+- 5-step journey: Inquiry → Consultation → Travel → Procedure → Recovery
+- Airport transfer information (SZZ and BER)
+- Timeline visualization
+- Glassmorphism step cards
+- Animated transitions
+
+### AccommodationRecoverySection (`src/components/international/AccommodationRecoverySection.tsx`)
+
+Information about stay options and recovery support.
+
+**Features:**
+
+- Recommended stay duration by procedure
+- Recovery timeline phases
+- Accommodation recommendations
+- Post-operative care details
+- Language support information
+
+### InternationalFAQSection (`src/components/international/InternationalFAQSection.tsx`)
+
+Country-specific FAQ accordion with localized content.
+
+**Features:**
+
+- Country-specific FAQ data (USA_FAQS, UK_FAQS, GERMANY_FAQS)
+- Expandable accordion interface
+- Categorized questions
+- Glassmorphism styling
+- Animated open/close transitions
+
+### Data Layer (`src/components/international/internationalData.ts`)
+
+Centralized data source for all international patient components.
+
+**Exports:**
+
+```typescript
+// Clinic Information
+CLINIC_INFO: {
+    name: string;
+    address: string;
+    airport: string;
+    alternateAirport: string;
+    languages: string[];
+    certifications: string[];
+}
+
+// Procedures with Pricing
+PROCEDURES: ProcedureRecoveryInfo[]
+// Includes: Rhinoplasty, Breast Augmentation, Facelift, Liposuction, etc.
+
+// Country Configurations
+COUNTRY_CONFIG: {
+    us: { name, flagEmoji, currency, savingsRange, faqs }
+    uk: { name, flagEmoji, currency, savingsRange, faqs }
+    de: { name, flagEmoji, currency, savingsRange, faqs }
+}
+
+// FAQ Collections
+USA_FAQS, UK_FAQS, GERMANY_FAQS: FAQItem[]
+```
+
+---
+
+## News Block Editor Components
+
+Block-based content editor for news articles with drag-and-drop support.
+
+### BlockEditor (`src/components/admin/news-editor/block-editor/BlockEditor.tsx`)
+
+Main container for the block-based editing experience.
+
+**Features:**
+
+- Drag-and-drop block reordering (@dnd-kit/sortable)
+- Full undo/redo history stack
+- Keyboard shortcuts (Ctrl+Z, Ctrl+Y)
+- Block add/remove/move operations
+
+### Block Types
+
+| Component        | Type          | Description                                |
+| ---------------- | ------------- | ------------------------------------------ |
+| ParagraphBlock   | `paragraph`   | Rich text paragraph with inline formatting |
+| HeadingBlock     | `heading`     | H2, H3, H4 headings                        |
+| ImageBlock       | `image`       | Image with caption and alignment options   |
+| QuoteBlock       | `quote`       | Blockquote with attribution                |
+| ListBlock        | `list`        | Bulleted/unordered lists                   |
+| OrderedListBlock | `orderedList` | Numbered lists                             |
+| TableBlock       | `table`       | Data tables with cells                     |
+| DividerBlock     | `divider`     | Horizontal rule separator                  |
+| CalloutBlock     | `callout`     | Highlighted info/warning boxes             |
+| CodeBlock        | `code`        | Syntax-highlighted code                    |
+| HtmlBlock        | `html`        | Raw HTML embed                             |
+| PollBlock        | `poll`        | Interactive voting widget                  |
+
+### Supporting Components
+
+- **BlockWrapper** - Sortable wrapper with drag handle
+- **BlockRenderer** - Type-based block component router
+- **InlineToolbar** - Floating formatting toolbar for text selection
+- **EditableContent** - Content-editable wrapper with cursor preservation
+
+### Utilities
+
+- `block-factory.ts` - Block creation helpers
+- `html-parser.ts` - HTML to blocks conversion
+- `html-serializer.ts` - Blocks to HTML export
+- `selection.ts` - Text selection and range utilities
+
+### Features
+
+- Smart paste from Word/Google Docs
+- ARIA labels and keyboard navigation
+- Focus management and focus trap
+- Reduced motion support
+- Body scroll lock for modals
+- Paste handling with format stripping
+
 ### SEO Sentinel (`src/components/admin/SeoSentinel.tsx`, `src/lib/seoSentinel.ts`)
 
 Centralized SEO validation system with configurable profiles for different content types.

@@ -85,3 +85,122 @@ Under `src/server/`:
 - `repositories/` - data access (booking, news, patient, procedures, services, staff, user)
 - `validators/` - input validation (auth, booking, news, patient, procedures, services, staff)
 - `utils/` - utilities (rateLimit, withLogging)
+
+## International Patient (Medical Tourism) Flow
+
+### Landing Page Flow
+
+1. User from target country (US/UK/DE) arrives at satellite page.
+2. Server Component renders with country-specific metadata (SEO-optimized titles, descriptions, keywords).
+3. Schema.org JSON-LD injected for MedicalClinic and FAQPage structured data.
+4. `SatellitePageClient` hydrates with country-specific configuration from `COUNTRY_CONFIG`.
+5. Sections render in sequence: Hero → WhyPoland → Pricing → Journey → Accommodation → FAQ.
+6. Global LLM chatbot widget (`ChatWidget`) is available via marketing shell.
+
+### LLM Chatbot Flow
+
+1. `ChatWidget` checks `/api/chatbot/status`.
+2. User sends a message through `/api/chatbot/message`.
+3. Backend applies configured system prompts and clinic context.
+4. Hugging Face model returns assistant response.
+5. Widget renders reply (or fallback contact guidance if AI is disabled).
+
+### Patient Journey Steps
+
+```
+1. Inquiry Phase
+   ├── Website chatbot widget or contact form
+   ├── Initial procedure questions
+   └── Cost estimate provision
+
+2. Consultation Phase
+   ├── Virtual consultation scheduling
+   ├── Medical history review
+   └── Procedure recommendation
+
+3. Travel Planning
+   ├── Airport guidance (SZZ or BER)
+   ├── Accommodation recommendations
+   └── Transfer arrangements
+
+4. Procedure Phase
+   ├── Pre-op preparation
+   ├── Surgery day
+   └── Immediate post-op care
+
+5. Recovery Phase
+   ├── Clinic stay or nearby accommodation
+   ├── Follow-up appointments
+   └── Travel clearance for return
+```
+
+## SEO Management Flow
+
+### Procedure/Staff SEO Update Flow
+
+1. Admin opens Procedure or Staff editor.
+2. `ProcedureSeoFields` or `StaffSeoFields` component mounts.
+3. Real-time SEO analysis runs on current field values.
+4. Visual score meters update with color coding.
+5. Admin can:
+    - Manually edit fields with character counters
+    - Click "AI Generate" to auto-populate from content
+    - Check slug availability (debounced API call)
+6. On save, SEO score stored in database (`seo_score` column).
+7. `last_seo_check` timestamp updated.
+
+### Content Publishing with SEO Sentinel
+
+1. Admin attempts to publish content.
+2. `seoSentinel.ts` validates against profile thresholds.
+3. If score below minimum:
+    - Publish blocked
+    - Specific improvement recommendations shown
+4. If score acceptable:
+    - Content published
+    - Sitemap regeneration triggered
+    - Indexation status queued for monitoring
+
+## Patient Content Management Flow
+
+### Content Creation Flow
+
+1. Admin opens Patient Content Manager.
+2. Clicks "Add Content" → type selection (guide/preparation/faq/resource).
+3. Category assigned (before-visit/post-op/stay/finance/general).
+4. Content entered with TranslationTabs for multi-language support.
+5. Icon selected from Lucide icon set.
+6. Optional file attachment uploaded.
+7. SEO metadata configured via embedded SEO fields.
+8. Publish scheduled or immediate.
+9. `order_index` automatically assigned for sorting.
+
+### Content Display Flow
+
+1. Patient visits `/dla-pacjentow` page.
+2. Server fetches published content filtered by locale.
+3. Content grouped by category.
+4. Cards render with icon, title, excerpt.
+5. Click navigates to detail page with full content.
+6. Downloadable resources tracked via `download_count`.
+
+## News Block Editor Flow
+
+### Content Creation Flow
+
+1. Admin opens News Editor (`/admin/news/create`).
+2. BlockEditor initializes with empty paragraph block.
+3. Admin adds blocks via toolbar or slash commands.
+4. Each block wrapped in `BlockWrapper` (sortable DnD).
+5. Content editable via `EditableContent` with cursor preservation.
+6. Inline formatting toolbar appears on text selection.
+7. Changes pushed to undo/redo history stack.
+8. HTML serialization for database storage on save.
+
+### Paste Handling Flow
+
+1. User pastes from Word/Google Docs.
+2. `html-parser.ts` sanitizes and converts to blocks.
+3. Block structure preserved (headings, lists, paragraphs).
+4. Styling stripped to maintain design system consistency.
+5. Converted blocks inserted at cursor position.

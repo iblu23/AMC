@@ -403,49 +403,113 @@ Additional content-location management endpoints:
 - `admin/check-slug` - Validate slug uniqueness across entity types.
     - Query: `?slug={slug}&type={procedure|staff|service|news}&exclude_id={id}`
     - Returns: `{ available: boolean, slug: string, type: string }`
+    - Supports exclusion of current entity for edit operations
 
-### Testimonials (`testimonials/*`)
+### Patient Content (`patient-content/*`)
 
-- `testimonials/` - CRUD operations.
-- `testimonials/[id]` - single testimonial operations.
-- `testimonials/[id]/translate` - translation operations.
-- `testimonials/[id]/visibility` - visibility toggle.
-- `testimonials/sync` - sync operations.
+- `patient-content/` - List content with filtering (type, category, published status).
+    - Query params: `type`, `category`, `published`, `lang`
+    - Returns: Paginated list of patient content items
+- `patient-content/[id]` - Single content operations.
+    - GET: Retrieve single content item with translations
+    - PUT: Update content (admin only)
+    - DELETE: Delete content (admin only)
 
-### Services (`services/*`)
+**Content Types:**
 
-- `services/` - CRUD operations.
-- `services/[slug]` - single service operations.
-- `services/categories` - service categories.
+- `guide` - Medical guides and educational content
+- `preparation` - Pre-visit preparation instructions
+- `faq` - Frequently asked questions
+- `resource` - Downloadable resources and documents
 
-### Specialties (`specialties/*`)
+**Categories:**
 
-- `specialties/` - CRUD operations.
-- `specialties/[id]` - single specialty operations.
-- `specialties/reorder` - specialty ordering.
+- `before-visit`, `post-op`, `stay`, `finance`, `general`
 
-### Images (`images/*`)
+### Location-Based SEO (`locations/*`, `content-locations/*`)
 
-- `images/` - CRUD operations.
-- `images/[id]` - single image operations.
-- `images/categories` - image categories.
+- `locations/` - Location CRUD operations
+- `locations/[slug]` - Single location operations
+- `content-locations/` - Content-location junction mappings
 
-### Gallery Sections (`gallery-sections/*`)
+### AI Content Generation (`ai/*`)
 
-- `gallery-sections/` - CRUD operations.
-- `gallery-sections/[sectionKey]` - single section operations.
-- `gallery-sections/[sectionKey]/photos` - photos management.
-- `gallery-sections/photos/all` - all photos.
-- `gallery-sections/photos/reorder` - photo ordering.
+- `ai/generate-location-content/` - AI content generation for location pages.
+    - Content types: `full_page`, `summary`, `faq`, `meta`, `testimonial_prompt`
+    - E-E-A-T compliant with medical disclaimers
+- `ai/fill-form/` - AI form field auto-population
+- `ai/fill-form-multilingual/` - Multilingual form filling
+- `ai/form-schemas/` - Form schema definitions
+- `ai/analytics-report/` - AI-powered analytics insights
 
-### Section Backgrounds (`section-backgrounds/*`)
+### Chatbot (`chatbot/*`)
 
-- `section-backgrounds/` - CRUD operations.
-- `section-backgrounds/[pageKey]` - single background operations.
+- `chatbot/status/` - Chatbot status and welcome message
+- `chatbot/config/` - Chatbot configuration (GET/PUT)
+- `chatbot/message/` - Send message (POST)
+    - Modes: `chat`, `news_draft`, `article_enhance`
+    - Supports HuggingFace inference API with key pooling
+    - Default model: `Qwen/Qwen2.5-72B-Instruct`
+- `chatbot/conversations/` - Conversation management
 
-### Profiles Media (`profiles-media/*`)
+### SEO & Sitemap (`sitemap/*`, `seo-qa/*`)
 
-- `profiles-media/[entityType]/[entityId]` - media links by entity.
+- `sitemap/index/` - Sitemap index (XML)
+- `sitemap/procedures/` - Procedures sitemap with location URLs
+- `sitemap/staff/` - Staff profiles sitemap
+- `sitemap/news/` - News articles sitemap
+- `sitemap/patients/` - Patient content sitemap
+- `dashboard/seo-qa/` - SEO quality assurance dashboard
+
+### Image Optimization (`optimize-image/*`)
+
+- `optimize-image/` - Image optimization with Sharp.
+    - Query params: `src` (required), `width` (16-3840), `quality` (30-95), `format` (webp/avif/jpeg)
+    - Returns: Optimized image stream with cache headers
+    - Rate limited per client IP
+
+### Contact & Data
+
+- `contact/` - Contact form submission with hCaptcha validation
+- `data/` - Utility data endpoint for application configuration
+
+---
+
+## API Response Format
+
+All API endpoints return a standardized response envelope:
+
+```typescript
+// Success response
+{
+    success: true,
+    data: T,           // Response data (type varies by endpoint)
+    meta?: {           // Optional pagination/metadata
+        total: number,
+        page: number,
+        perPage: number
+    }
+}
+
+// Error response
+{
+    success: false,
+    error: {
+        code: string,      // Error code (e.g., 'VALIDATION_ERROR')
+        message: string,   // Human-readable error message
+        details?: object   // Additional error context
+    }
+}
+```
+
+---
+
+## Authentication & Authorization
+
+- Admin endpoints require valid session cookie
+- `middleware.ts` handles session validation
+- Role-based access control (RBAC) for write operations
+- `x-request-id` header propagated for tracing
 
 ### Translations (`translations/*`)
 
