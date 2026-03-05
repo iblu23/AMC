@@ -717,6 +717,16 @@ export async function initializeTwoFactorSetupInService(
     const otpAuthUrl = buildOtpAuthUrl(user.email, secret);
     const qrCodeDataUrl = await generateOtpQrCodeDataUrl(otpAuthUrl);
 
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.setup.initialized',
+        status: 'success',
+        requestId: 'unknown',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        detail: {},
+    });
+
     return {
         otpAuthUrl,
         qrCodeDataUrl,
@@ -745,6 +755,16 @@ export async function verifyTwoFactorSetupInService(
         totpSecretEncrypted: user.totp_secret_encrypted,
         backupCodesEncrypted: user.backup_codes_encrypted ?? encryptSensitiveValue('[]'),
         enableTotp: true,
+    });
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.mfa.enabled',
+        status: 'success',
+        requestId: 'unknown',
+        ipAddress: 'unknown',
+        userAgent: 'unknown',
+        detail: {},
     });
 
     return { enabled: true };

@@ -462,12 +462,68 @@ export const adminUsers = pgTable(
         passwordHash: text('password_hash').notNull(),
         role: text('role').default('admin').notNull(),
         isActive: integer('is_active').default(1).notNull(),
+        failedLoginAttempts: integer('failed_login_attempts').default(0).notNull(),
+        lastFailedLoginAt: timestamp('last_failed_login_at'),
+        lockedUntil: timestamp('locked_until'),
+        totpEnabled: integer('totp_enabled').default(0).notNull(),
+        totpSecretEncrypted: text('totp_secret_encrypted'),
+        backupCodesEncrypted: text('backup_codes_encrypted'),
+        lastLoginIp: text('last_login_ip'),
+        lastLoginFingerprint: text('last_login_fingerprint'),
         lastLogin: timestamp('last_login'),
         createdAt: timestamp('created_at').defaultNow().notNull(),
         updatedAt: timestamp('updated_at').defaultNow().notNull(),
     },
     (table) => ({
         emailIdx: uniqueIndex('admin_users_email_idx').on(table.email),
+        lockoutIdx: index('admin_users_lockout_idx').on(table.lockedUntil),
+    })
+);
+
+export const authSessions = pgTable(
+    'auth_sessions',
+    {
+        id: serial('id').primaryKey(),
+        adminUserId: integer('admin_user_id')
+            .references(() => adminUsers.id, { onDelete: 'cascade' })
+            .notNull(),
+        refreshTokenHash: text('refresh_token_hash').notNull(),
+        ipAddress: text('ip_address'),
+        userAgent: text('user_agent'),
+        deviceFingerprint: text('device_fingerprint'),
+        expiresAt: timestamp('expires_at').notNull(),
+        revokedAt: timestamp('revoked_at'),
+        lastRotatedAt: timestamp('last_rotated_at').defaultNow().notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        refreshHashIdx: uniqueIndex('auth_sessions_refresh_hash_idx').on(table.refreshTokenHash),
+        userSessionIdx: index('auth_sessions_user_idx').on(table.adminUserId),
+        expiryIdx: index('auth_sessions_expiry_idx').on(table.expiresAt),
+    })
+);
+
+export const authAuditLog = pgTable(
+    'auth_audit_log',
+    {
+        id: serial('id').primaryKey(),
+        adminUserId: integer('admin_user_id').references(() => adminUsers.id, {
+            onDelete: 'set null',
+        }),
+        eventType: text('event_type').notNull(),
+        status: text('status').notNull(),
+        requestId: text('request_id'),
+        ipAddress: text('ip_address'),
+        userAgent: text('user_agent'),
+        detailJson: jsonb('detail_json').$type<Record<string, unknown>>().notNull().default({}),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        eventTypeIdx: index('auth_audit_event_type_idx').on(table.eventType),
+        statusIdx: index('auth_audit_status_idx').on(table.status),
+        actorIdx: index('auth_audit_actor_idx').on(table.adminUserId),
+        createdIdx: index('auth_audit_created_idx').on(table.createdAt),
     })
 );
 

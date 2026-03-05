@@ -1076,7 +1076,10 @@ class AdminApiService {
                 return false;
             }
 
-            const data = (await response.json()) as ApiResponse<{ token?: string; accessToken?: string }>;
+            const data = (await response.json()) as ApiResponse<{
+                token?: string;
+                accessToken?: string;
+            }>;
             const nextToken = data.data?.accessToken ?? data.data?.token;
             if (nextToken) {
                 this.setToken(nextToken);

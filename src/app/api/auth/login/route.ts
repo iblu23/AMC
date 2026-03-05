@@ -54,7 +54,12 @@ const postHandler = withLogging(
             );
         }
 
-        return login(request);
+        const response = await login(request);
+        if (response.status === 401 || response.status === 423) {
+            recordFailedAttemptByIp(clientIp);
+        }
+
+        return response;
     },
     { route: '/api/auth/login' }
 );
