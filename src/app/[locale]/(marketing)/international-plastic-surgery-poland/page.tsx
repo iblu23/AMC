@@ -6,8 +6,12 @@ import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
 import PillarPageClient from '@/components/international/PillarPageClient';
 import { PILLAR_FAQS } from '@/components/international/internationalData';
 
-export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
-    const { locale } = params;
+export async function generateMetadata({
+    params,
+}: {
+    params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+    const { locale } = await params;
     return generatePageMetadata({
         title: 'International Plastic Surgery Poland — Medical Tourism Szczecin',
         description:

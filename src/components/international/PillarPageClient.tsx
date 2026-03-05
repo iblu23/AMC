@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import InternationalHero from './InternationalHero';
 import InternationalGalleryGridCarousel from './InternationalGalleryGridCarousel';
 import WhyPolandSection from './WhyPolandSection';

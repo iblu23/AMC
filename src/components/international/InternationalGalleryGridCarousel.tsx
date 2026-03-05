@@ -6,16 +6,38 @@ import Image from 'next/image';
 import { adminApi } from '@/services/adminApi';
 import { useSectionPhotos } from '@/hooks/useGallerySections';
 import { useSectionBackground } from '@/hooks/useSectionBackground';
+import { COUNTRY_CONFIG, type CountryCode } from './internationalData';
 import {
     buildOptimizedImageUrl,
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '@/utils/responsiveImageUrl';
 
-const SECTION_KEY = 'international_plastic_surgery_poland';
-const IMAGES_CATEGORY = 'international_plastic_surgery_poland';
-const BACKGROUND_PAGE_KEY = 'international-plastic-surgery-poland';
+const DEFAULT_SECTION_KEY = 'international_plastic_surgery_poland';
+const DEFAULT_IMAGES_CATEGORY = 'international_plastic_surgery_poland';
+const DEFAULT_BACKGROUND_PAGE_KEY = 'international-plastic-surgery-poland';
 const AUTOPLAY_MS = 5200;
+
+const COUNTRY_GALLERY_MAP: Record<
+    CountryCode,
+    { sectionKey: string; imagesCategory: string; pageKey: string }
+> = {
+    de: {
+        sectionKey: 'international_plastic_surgery_germany',
+        imagesCategory: 'plastic-surgery-germany-patients',
+        pageKey: 'plastic-surgery-germany-patients',
+    },
+    gb: {
+        sectionKey: 'international_plastic_surgery_uk',
+        imagesCategory: 'plastic-surgery-uk-patients',
+        pageKey: 'plastic-surgery-uk-patients',
+    },
+    us: {
+        sectionKey: 'international_plastic_surgery_usa',
+        imagesCategory: 'plastic-surgery-usa-patients',
+        pageKey: 'plastic-surgery-usa-patients',
+    },
+};
 
 type GalleryItem = {
     id: number;
@@ -25,9 +47,23 @@ type GalleryItem = {
     height: number;
 };
 
-export default function InternationalGalleryGridCarousel() {
-    const { photos, loading: sectionLoading } = useSectionPhotos(SECTION_KEY);
-    const { backgroundUrl } = useSectionBackground(BACKGROUND_PAGE_KEY);
+interface InternationalGalleryGridCarouselProps {
+    country?: CountryCode;
+}
+
+export default function InternationalGalleryGridCarousel({
+    country,
+}: InternationalGalleryGridCarouselProps) {
+    const galleryConfig = country
+        ? COUNTRY_GALLERY_MAP[country]
+        : {
+              sectionKey: DEFAULT_SECTION_KEY,
+              imagesCategory: DEFAULT_IMAGES_CATEGORY,
+              pageKey: DEFAULT_BACKGROUND_PAGE_KEY,
+          };
+
+    const { photos, loading: sectionLoading } = useSectionPhotos(galleryConfig.sectionKey);
+    const { backgroundUrl } = useSectionBackground(galleryConfig.pageKey);
     const [fallbackImages, setFallbackImages] = useState<GalleryItem[]>([]);
     const [fallbackLoading, setFallbackLoading] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
@@ -40,9 +76,27 @@ export default function InternationalGalleryGridCarousel() {
         const loadFallbackImages = async () => {
             setFallbackLoading(true);
             try {
-                const allImages = await adminApi.fetchAllPages((page) =>
-                    adminApi.getImages(IMAGES_CATEGORY, page, 30)
-                );
+                const categoryCandidates = [
+                    galleryConfig.imagesCategory,
+                    DEFAULT_IMAGES_CATEGORY,
+                ].filter((value, index, self) => value && self.indexOf(value) === index);
+
+                let allImages: Array<{
+                    id: number;
+                    url: string;
+                    alt_text?: string;
+                    original_name: string;
+                    width?: number;
+                    height?: number;
+                }> = [];
+                for (const category of categoryCandidates) {
+                    allImages = await adminApi.fetchAllPages((page) =>
+                        adminApi.getImages(category, page, 30)
+                    );
+                    if (allImages.length > 0) {
+                        break;
+                    }
+                }
 
                 if (cancelled) return;
 
@@ -77,7 +131,7 @@ export default function InternationalGalleryGridCarousel() {
         return () => {
             cancelled = true;
         };
-    }, [photos, sectionLoading]);
+    }, [galleryConfig.imagesCategory, photos, sectionLoading]);
 
     const sectionItems = useMemo(
         () =>
@@ -155,7 +209,9 @@ export default function InternationalGalleryGridCarousel() {
                         className="font-serif text-3xl md:text-4xl font-light mb-4"
                         style={{ color: '#2d202c' }}
                     >
-                        Clinic Results & Recovery Experience
+                        {country
+                            ? `${COUNTRY_CONFIG[country].name} Patient Results & Recovery Experience`
+                            : 'Clinic Results & Recovery Experience'}
                     </motion.h2>
                 </div>
 

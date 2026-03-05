@@ -6,6 +6,7 @@ import PricingComparison from './PricingComparison';
 import PatientJourneySection from './PatientJourneySection';
 import AccommodationRecoverySection from './AccommodationRecoverySection';
 import InternationalFAQSection from './InternationalFAQSection';
+import InternationalGalleryGridCarousel from './InternationalGalleryGridCarousel';
 import { COUNTRY_CONFIG, CLINIC_INFO, type CountryCode } from './internationalData';
 
 interface SatellitePageClientProps {
@@ -36,6 +37,8 @@ export default function SatellitePageClient({
                 ]}
                 countryFlag={config.flagEmoji}
             />
+
+            <InternationalGalleryGridCarousel country={country} />
 
             <WhyPolandSection targetCountry={config.name} savingsRange={config.savingsRange} />
 

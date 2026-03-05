@@ -29,6 +29,21 @@ const PAGE_KEYS = [
         label: 'International Plastic Surgery Poland',
         description: 'Tło sekcji galerii na stronie international-plastic-surgery-poland',
     },
+    {
+        key: 'plastic-surgery-germany-patients',
+        label: 'Plastic Surgery Germany Patients',
+        description: 'Tło sekcji galerii na stronie plastic-surgery-germany-patients',
+    },
+    {
+        key: 'plastic-surgery-uk-patients',
+        label: 'Plastic Surgery UK Patients',
+        description: 'Tło sekcji galerii na stronie plastic-surgery-uk-patients',
+    },
+    {
+        key: 'plastic-surgery-usa-patients',
+        label: 'Plastic Surgery USA Patients',
+        description: 'Tło sekcji galerii na stronie plastic-surgery-usa-patients',
+    },
     { key: 'price-list', label: 'Cennik', description: 'Tło sekcji intro na stronie cennika' },
     { key: 'procedures', label: 'Zabiegi', description: 'Tło sekcji intro na stronie zabiegów' },
     { key: 'staff', label: 'Zespół', description: 'Tło sekcji intro na stronie zespołu' },
