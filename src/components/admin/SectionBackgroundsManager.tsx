@@ -24,6 +24,11 @@ const PAGE_KEYS = [
         label: 'Nasze Centrum',
         description: 'Tło sekcji intro na stronie naszego centrum',
     },
+    {
+        key: 'international-plastic-surgery-poland',
+        label: 'International Plastic Surgery Poland',
+        description: 'Tło sekcji galerii na stronie international-plastic-surgery-poland',
+    },
     { key: 'price-list', label: 'Cennik', description: 'Tło sekcji intro na stronie cennika' },
     { key: 'procedures', label: 'Zabiegi', description: 'Tło sekcji intro na stronie zabiegów' },
     { key: 'staff', label: 'Zespół', description: 'Tło sekcji intro na stronie zespołu' },

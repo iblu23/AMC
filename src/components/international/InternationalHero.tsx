@@ -60,168 +60,191 @@ export default function InternationalHero({
             </div>
 
             <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
-                <div className="text-center max-w-3xl mx-auto">
-                    {/* Trust badges */}
-                    {badges && badges.length > 0 && (
+                <div
+                    className="relative max-w-4xl mx-auto rounded-[2.5rem] p-6 sm:p-8 md:p-10"
+                    style={{
+                        background:
+                            'linear-gradient(135deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.5) 50%, rgba(250,236,216,0.35) 100%)',
+                        border: '1px solid rgba(206, 162, 119, 0.2)',
+                        backdropFilter: 'blur(16px)',
+                    }}
+                >
+                    <div
+                        className="absolute inset-0 rounded-[2.5rem] pointer-events-none"
+                        style={{
+                            background:
+                                'linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.08) 45%, rgba(206, 162, 119, 0.08) 100%)',
+                        }}
+                    />
+
+                    <div className="relative z-10 text-center max-w-3xl mx-auto">
+                        {/* Trust badges */}
+                        {badges && badges.length > 0 && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.6 }}
+                                className="flex flex-wrap justify-center gap-3 mb-8"
+                            >
+                                {badges.map((badge, i) => (
+                                    <span
+                                        key={i}
+                                        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium tracking-wide uppercase border"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.52) 100%)',
+                                            borderColor: 'rgba(206, 162, 119, 0.2)',
+                                            color: '#2d202c',
+                                            backdropFilter: 'blur(16px)',
+                                        }}
+                                    >
+                                        <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
+                                        {badge}
+                                    </span>
+                                ))}
+                            </motion.div>
+                        )}
+
+                        {/* Country flag */}
+                        {countryFlag && (
+                            <motion.p
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ duration: 0.5 }}
+                                className="text-3xl mb-4"
+                            >
+                                {countryFlag}
+                            </motion.p>
+                        )}
+
+                        {/* Subtitle / tag */}
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.1 }}
+                            className="text-xs uppercase tracking-[0.25em] font-medium mb-6"
+                            style={{ color: 'rgba(206, 162, 119, 1)' }}
+                        >
+                            {subtitle}
+                        </motion.p>
+
+                        {/* Logo */}
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 0.8, delay: 0.15 }}
+                            className="flex justify-center mb-6"
+                        >
+                            <Image
+                                src="/icons/logo.png"
+                                alt="Art Medical Center"
+                                width={48}
+                                height={48}
+                                className="opacity-70"
+                            />
+                        </motion.div>
+
+                        {/* Main heading */}
+                        <motion.h1
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.8, delay: 0.2 }}
+                            className="font-serif text-4xl md:text-5xl lg:text-6xl font-light leading-tight mb-6"
+                            style={{ color: '#2d202c' }}
+                        >
+                            {title}
+                        </motion.h1>
+
+                        {/* Decorative divider */}
+                        <motion.div
+                            initial={{ scaleX: 0 }}
+                            animate={{ scaleX: 1 }}
+                            transition={{ duration: 0.8, delay: 0.4 }}
+                            className="flex items-center justify-center gap-3 mb-8"
+                        >
+                            <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#cea277]/50" />
+                            <div
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ background: '#cea277' }}
+                            />
+                            <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#cea277]/50" />
+                        </motion.div>
+
+                        {/* Description */}
+                        <motion.p
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.7, delay: 0.35 }}
+                            className="text-base md:text-lg leading-relaxed max-w-2xl mx-auto mb-10"
+                            style={{ color: 'rgba(45, 32, 44, 0.75)' }}
+                        >
+                            {description}
+                        </motion.p>
+
+                        {/* CTAs */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6 }}
-                            className="flex flex-wrap justify-center gap-3 mb-8"
+                            transition={{ duration: 0.6, delay: 0.5 }}
+                            className="flex flex-col sm:flex-row items-center justify-center gap-4"
                         >
-                            {badges.map((badge, i) => (
-                                <span
-                                    key={i}
-                                    className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-medium tracking-wide uppercase border"
-                                    style={{
-                                        background: 'rgba(255, 255, 255, 0.65)',
-                                        borderColor: 'rgba(206, 162, 119, 0.3)',
-                                        color: '#2d202c',
-                                        backdropFilter: 'blur(12px)',
-                                    }}
-                                >
-                                    <span className="w-1.5 h-1.5 rounded-full bg-green-500" />
-                                    {badge}
-                                </span>
-                            ))}
-                        </motion.div>
-                    )}
-
-                    {/* Country flag */}
-                    {countryFlag && (
-                        <motion.p
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            transition={{ duration: 0.5 }}
-                            className="text-3xl mb-4"
-                        >
-                            {countryFlag}
-                        </motion.p>
-                    )}
-
-                    {/* Subtitle / tag */}
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.1 }}
-                        className="text-xs uppercase tracking-[0.25em] font-medium mb-6"
-                        style={{ color: 'rgba(206, 162, 119, 1)' }}
-                    >
-                        {subtitle}
-                    </motion.p>
-
-                    {/* Logo */}
-                    <motion.div
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.8, delay: 0.15 }}
-                        className="flex justify-center mb-6"
-                    >
-                        <Image
-                            src="/icons/logo.png"
-                            alt="Art Medical Center"
-                            width={48}
-                            height={48}
-                            className="opacity-70"
-                        />
-                    </motion.div>
-
-                    {/* Main heading */}
-                    <motion.h1
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
-                        className="font-serif text-4xl md:text-5xl lg:text-6xl font-light leading-tight mb-6"
-                        style={{ color: '#2d202c' }}
-                    >
-                        {title}
-                    </motion.h1>
-
-                    {/* Decorative divider */}
-                    <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: 1 }}
-                        transition={{ duration: 0.8, delay: 0.4 }}
-                        className="flex items-center justify-center gap-3 mb-8"
-                    >
-                        <div className="h-px w-16 bg-gradient-to-r from-transparent to-[#cea277]/50" />
-                        <div
-                            className="w-1.5 h-1.5 rounded-full"
-                            style={{ background: '#cea277' }}
-                        />
-                        <div className="h-px w-16 bg-gradient-to-l from-transparent to-[#cea277]/50" />
-                    </motion.div>
-
-                    {/* Description */}
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.7, delay: 0.35 }}
-                        className="text-base md:text-lg leading-relaxed max-w-2xl mx-auto mb-10"
-                        style={{ color: 'rgba(45, 32, 44, 0.75)' }}
-                    >
-                        {description}
-                    </motion.p>
-
-                    {/* CTAs */}
-                    <motion.div
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.5 }}
-                        className="flex flex-col sm:flex-row items-center justify-center gap-4"
-                    >
-                        <Link
-                            href={primaryCtaHref}
-                            className="group relative inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 overflow-hidden"
-                            style={{
-                                background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
-                                color: '#fff',
-                                boxShadow: '0 4px 20px rgba(45, 32, 44, 0.3)',
-                            }}
-                        >
-                            <span className="relative z-10">{primaryCtaLabel}</span>
-                            <div
-                                className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                            <Link
+                                href={primaryCtaHref}
+                                className="group relative inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 overflow-hidden"
                                 style={{
-                                    background: 'linear-gradient(135deg, #cea277 0%, #b88a5e 100%)',
-                                }}
-                            />
-                        </Link>
-
-                        {onSecondaryCta && (
-                            <button
-                                onClick={onSecondaryCta}
-                                type="button"
-                                className="group inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 border"
-                                style={{
-                                    background: 'rgba(255, 255, 255, 0.6)',
-                                    borderColor: 'rgba(206, 162, 119, 0.4)',
-                                    color: '#2d202c',
-                                    backdropFilter: 'blur(12px)',
+                                    background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
+                                    color: '#fff',
+                                    boxShadow: '0 4px 20px rgba(45, 32, 44, 0.3)',
                                 }}
                             >
-                                <span className="mr-2">✦</span>
-                                {secondaryCtaLabel}
-                            </button>
-                        )}
-                    </motion.div>
+                                <span className="relative z-10">{primaryCtaLabel}</span>
+                                <div
+                                    className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, #cea277 0%, #b88a5e 100%)',
+                                    }}
+                                />
+                            </Link>
 
-                    {/* Surgeon credential bar */}
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ duration: 0.6, delay: 0.7 }}
-                        className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs"
-                        style={{ color: 'rgba(45, 32, 44, 0.6)' }}
-                    >
-                        <span className="flex items-center gap-2">
-                            <span className="font-medium">{CLINIC_INFO.founder}</span>
-                            <span>·</span>
-                            <span>{CLINIC_INFO.founderTitle}</span>
-                        </span>
-                        <span className="hidden sm:inline">·</span>
-                        <span>{CLINIC_INFO.founderExperience}+ years of surgical excellence</span>
-                    </motion.div>
+                            {onSecondaryCta && (
+                                <button
+                                    onClick={onSecondaryCta}
+                                    type="button"
+                                    className="group inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 border"
+                                    style={{
+                                        background:
+                                            'linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(250,236,216,0.38) 100%)',
+                                        borderColor: 'rgba(206, 162, 119, 0.2)',
+                                        color: '#2d202c',
+                                        backdropFilter: 'blur(16px)',
+                                    }}
+                                >
+                                    <span className="mr-2">✦</span>
+                                    {secondaryCtaLabel}
+                                </button>
+                            )}
+                        </motion.div>
+
+                        {/* Surgeon credential bar */}
+                        <motion.div
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.6, delay: 0.7 }}
+                            className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs"
+                            style={{ color: 'rgba(45, 32, 44, 0.6)' }}
+                        >
+                            <span className="flex items-center gap-2">
+                                <span className="font-medium">{CLINIC_INFO.founder}</span>
+                                <span>·</span>
+                                <span>{CLINIC_INFO.founderTitle}</span>
+                            </span>
+                            <span className="hidden sm:inline">·</span>
+                            <span>
+                                {CLINIC_INFO.founderExperience}+ years of surgical excellence
+                            </span>
+                        </motion.div>
+                    </div>
                 </div>
             </div>
         </section>
