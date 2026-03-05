@@ -6,6 +6,9 @@ type JwtPayload = { id: number; email: string; role: Role; exp?: number };
 
 const JWT_SECRET = process.env.JWT_SECRET;
 const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+if (IS_PRODUCTION && !JWT_SECRET) {
+    throw new Error('JWT_SECRET environment variable is required in production');
+}
 const EFFECTIVE_JWT_SECRET =
     JWT_SECRET || (IS_PRODUCTION ? null : 'dev-only-insecure-fallback-do-not-use-in-production');
 
