@@ -63,6 +63,9 @@ temp/
 # Next.js
 .next/
 
+# TypeScript incremental build cache
+*.tsbuildinfo
+
 # Vite
 .vite/
 
