@@ -6,14 +6,29 @@ import {
     changePasswordInService,
     getCurrentUserInService,
     getJwtSecret,
+    initializeTwoFactorSetupInService,
     loginInService,
+    logoutSessionInService,
+    refreshSessionInService,
     registerInService,
+    verifyTwoFactorSetupInService,
 } from '@/server/services/authService';
 import {
     changePasswordInputSchema,
     loginInputSchema,
     registerInputSchema,
+    verifyTwoFactorInputSchema,
 } from '@/server/validators/auth';
+import { clearFailedAttemptsByIp, getClientIp } from '@/server/utils/rateLimit';
+
+const ACCESS_COOKIE_NAME = 'admin_access_token';
+const LEGACY_COOKIE_NAME = 'admin_token';
+const REFRESH_COOKIE_NAME = 'admin_refresh_token';
+const ACCESS_COOKIE_MAX_AGE = Number.parseInt(process.env.AUTH_ACCESS_TOKEN_TTL ?? '900', 10);
+const REFRESH_COOKIE_MAX_AGE = Number.parseInt(
+    process.env.AUTH_REFRESH_TOKEN_TTL ?? `${60 * 60 * 24 * 7}`,
+    10
+);
 
 function getBearerToken(request: Request): string | null {
     const auth = request.headers.get('authorization');
@@ -32,7 +47,7 @@ function getCookieToken(request: Request): string | null {
 
     for (const cookie of cookies) {
         const [name, ...valueParts] = cookie.split('=');
-        if (name === 'admin_token') {
+        if (name === ACCESS_COOKIE_NAME || name === LEGACY_COOKIE_NAME) {
             return decodeURIComponent(valueParts.join('='));
         }
     }
@@ -44,15 +59,90 @@ function getAuthToken(request: Request): string | null {
     return getBearerToken(request) ?? getCookieToken(request);
 }
 
-function withAuthCookie(response: NextResponse, token: string): NextResponse {
-    response.cookies.set('admin_token', token, {
+function getRefreshTokenFromCookie(request: Request): string | null {
+    const cookieHeader = request.headers.get('cookie') ?? '';
+    const cookies = cookieHeader
+        .split(';')
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+    for (const cookie of cookies) {
+        const [name, ...valueParts] = cookie.split('=');
+        if (name === REFRESH_COOKIE_NAME) {
+            return decodeURIComponent(valueParts.join('='));
+        }
+    }
+
+    return null;
+}
+
+function withAuthCookies(
+    response: NextResponse,
+    accessToken: string,
+    refreshToken: string
+): NextResponse {
+    response.cookies.set(ACCESS_COOKIE_NAME, accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        sameSite: 'strict',
         path: '/',
-        maxAge: 60 * 60 * 24,
+        maxAge: ACCESS_COOKIE_MAX_AGE,
     });
+
+    response.cookies.set(LEGACY_COOKIE_NAME, accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+        maxAge: ACCESS_COOKIE_MAX_AGE,
+    });
+
+    response.cookies.set(REFRESH_COOKIE_NAME, refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/api/auth',
+        maxAge: REFRESH_COOKIE_MAX_AGE,
+    });
+
     return response;
+}
+
+function clearAuthCookies(response: NextResponse): NextResponse {
+    response.cookies.set(ACCESS_COOKIE_NAME, '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 0,
+    });
+
+    response.cookies.set(LEGACY_COOKIE_NAME, '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/',
+        maxAge: 0,
+    });
+
+    response.cookies.set(REFRESH_COOKIE_NAME, '', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/api/auth',
+        maxAge: 0,
+    });
+
+    return response;
+}
+
+function getAuthContext(request: Request) {
+    return {
+        clientIp: getClientIp(request),
+        userAgent: request.headers.get('user-agent') ?? 'unknown',
+        acceptLanguage: request.headers.get('accept-language') ?? 'unknown',
+        requestId: request.headers.get('x-request-id') ?? 'unknown',
+    };
 }
 
 function handleControllerError(
@@ -75,6 +165,7 @@ function handleControllerError(
             {
                 success: false,
                 error: error.message,
+                code: error.code,
             },
             { status: error.statusCode }
         );
@@ -106,9 +197,13 @@ export async function login(request: Request): Promise<Response> {
     try {
         const body = await request.json();
         const payload = loginInputSchema.parse(body);
-        const result = await loginInService(payload, jwtSecret);
+        const result = await loginInService(payload, jwtSecret, {
+            ...getAuthContext(request),
+            clientFingerprint: payload.deviceFingerprint,
+        });
+        clearFailedAttemptsByIp(getClientIp(request));
         const response = NextResponse.json({ success: true, data: result });
-        return withAuthCookie(response, result.token);
+        return withAuthCookies(response, result.accessToken, result.refreshToken);
     } catch (error) {
         return handleControllerError(error, '/api/auth/login', 'Login failed');
     }
@@ -129,10 +224,11 @@ export async function register(request: Request): Promise<Response> {
         const result = await registerInService(
             payload,
             jwtSecret,
-            getAuthToken(request) ?? undefined
+            getAuthToken(request) ?? undefined,
+            getAuthContext(request)
         );
         const response = NextResponse.json({ success: true, data: result });
-        return withAuthCookie(response, result.token);
+        return withAuthCookies(response, result.accessToken, result.refreshToken);
     } catch (error) {
         return handleControllerError(error, '/api/auth/register', 'Registration failed');
     }
@@ -181,5 +277,104 @@ export async function changePassword(request: Request): Promise<Response> {
         return NextResponse.json({ success: true, data: result });
     } catch (error) {
         return handleControllerError(error, '/api/auth/password', 'Failed to change password');
+    }
+}
+
+export async function refreshSession(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const refreshToken = getRefreshTokenFromCookie(request);
+    if (!refreshToken) {
+        return NextResponse.json(
+            { success: false, error: 'No refresh token provided' },
+            { status: 401 }
+        );
+    }
+
+    try {
+        const result = await refreshSessionInService(
+            refreshToken,
+            jwtSecret,
+            getAuthContext(request)
+        );
+        const response = NextResponse.json({ success: true, data: result });
+        return withAuthCookies(response, result.accessToken, result.refreshToken);
+    } catch (error) {
+        return handleControllerError(error, '/api/auth/refresh', 'Token refresh failed');
+    }
+}
+
+export async function logout(request: Request): Promise<Response> {
+    const refreshToken = getRefreshTokenFromCookie(request);
+
+    if (refreshToken) {
+        try {
+            await logoutSessionInService(refreshToken);
+        } catch {
+            // continue with cookie invalidation even if revoke fails
+        }
+    }
+
+    const response = NextResponse.json({ success: true });
+    return clearAuthCookies(response);
+}
+
+export async function setupTwoFactor(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const result = await initializeTwoFactorSetupInService(token, jwtSecret);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/2fa/setup',
+            'Failed to setup two-factor auth'
+        );
+    }
+}
+
+export async function verifyTwoFactor(request: Request): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        const body = await request.json();
+        const payload = verifyTwoFactorInputSchema.parse(body);
+        const result = await verifyTwoFactorSetupInService(token, payload.code, jwtSecret);
+        return NextResponse.json({ success: true, data: result });
+    } catch (error) {
+        return handleControllerError(
+            error,
+            '/api/auth/2fa/verify',
+            'Failed to verify two-factor auth'
+        );
     }
 }

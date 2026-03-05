@@ -1,12 +1,24 @@
 import { z } from 'zod';
+import { isRfc5322Email } from '@/server/security/emailValidation';
 
 export const loginInputSchema = z.object({
-    email: z.string().trim().email(),
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .refine((value) => isRfc5322Email(value), 'Invalid email format'),
     password: z.string().min(1),
+    totpCode: z.string().trim().optional(),
+    backupCode: z.string().trim().optional(),
+    deviceFingerprint: z.string().trim().optional(),
 });
 
 export const registerInputSchema = z.object({
-    email: z.string().trim().email(),
+    email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .refine((value) => isRfc5322Email(value), 'Invalid email format'),
     password: z.string().min(1),
     name: z.string().trim().min(1),
     role: z.enum(['admin', 'staff']).optional(),
@@ -27,3 +39,9 @@ export const changePasswordInputSchema = z
 export type LoginInput = z.infer<typeof loginInputSchema>;
 export type RegisterInput = z.infer<typeof registerInputSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordInputSchema>;
+
+export const verifyTwoFactorInputSchema = z.object({
+    code: z.string().trim().min(6).max(12),
+});
+
+export type VerifyTwoFactorInput = z.infer<typeof verifyTwoFactorInputSchema>;

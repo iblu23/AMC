@@ -9,6 +9,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { requireAdmin } from '@/app/api/patient-content/auth';
 import { withErrorHandling } from '../../../../lib/withErrorHandling';
 import { log as logger } from '../../../../lib/logger';
 import { revalidatePath } from 'next/cache';
@@ -61,6 +62,11 @@ interface CreateContentLocationBody {
 // GET /api/content-locations - List content-location mappings
 export const GET = withErrorHandling(
     async (request: NextRequest) => {
+        const auth = await requireAdmin(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
+
         const { searchParams } = new URL(request.url);
         const entityType = searchParams.get('entityType');
         const entityId = searchParams.get('entityId');

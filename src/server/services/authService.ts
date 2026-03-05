@@ -1,4 +1,4 @@
-import bcrypt from 'bcryptjs';
+import { createHash, randomBytes } from 'node:crypto';
 import jwt from 'jsonwebtoken';
 import type { NextRequest } from 'next/server';
 import {
@@ -8,26 +8,150 @@ import {
     findAdminUserById,
     findAdminUserPasswordById,
     insertAdminUser,
-    updateAdminLastLogin,
     updateAdminUserPassword,
 } from '@/server/repositories/user.repository';
+import {
+    clearFailedLoginAttemptsForUser,
+    createAuthSession,
+    getAuthSessionByRefreshHash,
+    hasKnownDeviceFingerprint,
+    insertAuthAuditEvent,
+    revokeAllSessionsForUser,
+    revokeAuthSessionByRefreshHash,
+    rotateAuthSessionRefreshToken,
+    updateAdminLoginContext,
+    upsertAdminTwoFactorSecrets,
+    updateBackupCodesForUser,
+    registerFailedLoginAttemptForUser,
+} from '@/server/repositories/authSecurity.repository';
+import { decryptSensitiveValue, encryptSensitiveValue } from '@/server/security/encryption';
+import { validateAdminEmailAddress } from '@/server/security/emailValidation';
+import { hashAdminPassword, verifyAdminPassword } from '@/server/security/passwordHasher';
+import {
+    buildOtpAuthUrl,
+    deriveDeviceFingerprint,
+    generateBackupRecoveryCodes,
+    generateOtpQrCodeDataUrl,
+    generateTotpSecret,
+    sanitizeRecoveryCode,
+    verifyTotpCode,
+} from '@/server/security/totp';
 import type { ChangePasswordInput, LoginInput, RegisterInput } from '@/server/validators/auth';
 
 export type JwtPayload = {
     id: number;
     email: string;
     role: string;
+    tokenType?: 'access';
+    sessionVersion?: string;
     iat?: number;
     exp?: number;
 };
 
+export type LoginContext = {
+    clientIp: string;
+    userAgent: string;
+    acceptLanguage: string;
+    requestId: string;
+    clientFingerprint?: string;
+};
+
 export class AuthDomainError extends Error {
     statusCode: number;
+    code?: string;
 
-    constructor(message: string, statusCode: number) {
+    constructor(message: string, statusCode: number, code?: string) {
         super(message);
         this.name = 'AuthDomainError';
         this.statusCode = statusCode;
+        this.code = code;
+    }
+}
+
+const ACCESS_TOKEN_TTL_SECONDS = Number.parseInt(process.env.AUTH_ACCESS_TOKEN_TTL ?? '900', 10);
+const REFRESH_TOKEN_TTL_SECONDS = Number.parseInt(
+    process.env.AUTH_REFRESH_TOKEN_TTL ?? `${60 * 60 * 24 * 7}`,
+    10
+);
+
+function parseDateValue(value: string | null): Date | null {
+    if (!value) {
+        return null;
+    }
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+        return null;
+    }
+    return parsed;
+}
+
+function hashRefreshToken(refreshToken: string): string {
+    return createHash('sha256').update(refreshToken).digest('hex');
+}
+
+function generateRefreshToken(): string {
+    return randomBytes(48).toString('base64url');
+}
+
+function getRefreshSessionExpiry(): Date {
+    return new Date(Date.now() + REFRESH_TOKEN_TTL_SECONDS * 1000);
+}
+
+function getLockUntilForFailedAttempts(failedAttempts: number): Date | null {
+    if (failedAttempts < 5) {
+        return null;
+    }
+
+    const exponent = Math.min(6, failedAttempts - 4);
+    const minutes = 2 ** exponent;
+    return new Date(Date.now() + minutes * 60 * 1000);
+}
+
+async function emitAuditEvent(input: {
+    adminUserId: number | null;
+    eventType: string;
+    status: 'success' | 'failure' | 'warning';
+    requestId: string;
+    ipAddress: string;
+    userAgent: string;
+    detail: Record<string, unknown>;
+}): Promise<void> {
+    try {
+        await insertAuthAuditEvent(input);
+    } catch {
+        // audit logging must never block authentication flow
+    }
+}
+
+async function triggerSecurityNotification(input: {
+    eventType: string;
+    requestId: string;
+    ipAddress: string;
+    adminUserId: number | null;
+    detail: Record<string, unknown>;
+}): Promise<void> {
+    const webhookUrl = process.env.SECURITY_ALERT_WEBHOOK_URL;
+    if (!webhookUrl) {
+        return;
+    }
+
+    try {
+        await fetch(webhookUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                eventType: input.eventType,
+                requestId: input.requestId,
+                ipAddress: input.ipAddress,
+                adminUserId: input.adminUserId,
+                detail: input.detail,
+                occurredAt: new Date().toISOString(),
+            }),
+        });
+    } catch {
+        // notification failure is non-critical
     }
 }
 
@@ -42,7 +166,11 @@ export function getJwtSecret(): string | null {
 
 export function verifyAuthToken(token: string, jwtSecret: string): JwtPayload {
     try {
-        return jwt.verify(token, jwtSecret) as JwtPayload;
+        const decoded = jwt.verify(token, jwtSecret) as JwtPayload;
+        if (decoded.tokenType && decoded.tokenType !== 'access') {
+            throw new Error('Invalid token type');
+        }
+        return decoded;
     } catch {
         throw new AuthDomainError('Invalid or expired token', 401);
     }
@@ -67,7 +195,15 @@ export function signAuthToken(
     payload: { id: number; email: string; role: string },
     jwtSecret: string
 ) {
-    return jwt.sign(payload, jwtSecret, { expiresIn: '24h' });
+    return jwt.sign(
+        {
+            ...payload,
+            tokenType: 'access',
+            sessionVersion: 'v2',
+        },
+        jwtSecret,
+        { expiresIn: ACCESS_TOKEN_TTL_SECONDS }
+    );
 }
 
 export function validatePasswordStrength(password: string): string | null {
@@ -78,27 +214,271 @@ export function validatePasswordStrength(password: string): string | null {
     return null;
 }
 
-export async function loginInService(input: LoginInput, jwtSecret: string) {
-    const user = await findActiveAdminUserByEmailWithPassword(input.email);
-    if (!user) {
-        throw new AuthDomainError('Invalid credentials', 401);
-    }
-
-    const isValidPassword = await bcrypt.compare(input.password, user.password_hash);
-    if (!isValidPassword) {
-        throw new AuthDomainError('Invalid credentials', 401);
+function getBackupCodesFromEncrypted(value: string | null): string[] {
+    if (!value) {
+        return [];
     }
 
     try {
-        await updateAdminLastLogin(user.id);
+        const decoded = decryptSensitiveValue(value);
+        const parsed = JSON.parse(decoded) as string[];
+        return Array.isArray(parsed) ? parsed : [];
     } catch {
-        // non-critical
+        return [];
+    }
+}
+
+async function validateSecondFactorForUser(input: {
+    userId: number;
+    secretEncrypted: string;
+    backupCodesEncrypted: string | null;
+    totpCode?: string;
+    backupCode?: string;
+}): Promise<{ usedBackupCode: boolean }> {
+    const secret = decryptSensitiveValue(input.secretEncrypted);
+
+    if (input.totpCode && verifyTotpCode(secret, input.totpCode)) {
+        return { usedBackupCode: false };
     }
 
-    const token = signAuthToken({ id: user.id, email: user.email, role: user.role }, jwtSecret);
+    if (input.backupCode) {
+        const suppliedCode = sanitizeRecoveryCode(input.backupCode);
+        const backupCodes = getBackupCodesFromEncrypted(input.backupCodesEncrypted);
+        const index = backupCodes.findIndex((code) => sanitizeRecoveryCode(code) === suppliedCode);
+        if (index >= 0) {
+            backupCodes.splice(index, 1);
+            await updateBackupCodesForUser(
+                input.userId,
+                encryptSensitiveValue(JSON.stringify(backupCodes))
+            );
+            return { usedBackupCode: true };
+        }
+    }
+
+    throw new AuthDomainError('Invalid two-factor authentication code', 401, 'MFA_INVALID');
+}
+
+function getNormalizedIp(ipAddress: string): string {
+    if (!ipAddress || ipAddress === 'unknown') {
+        return 'unknown';
+    }
+
+    if (ipAddress.includes(':')) {
+        return ipAddress;
+    }
+
+    const octets = ipAddress.split('.');
+    if (octets.length !== 4) {
+        return ipAddress;
+    }
+
+    return `${octets[0]}.${octets[1]}.${octets[2]}.0/24`;
+}
+
+async function issueAuthArtifacts(input: {
+    userId: number;
+    email: string;
+    role: string;
+    jwtSecret: string;
+    context: LoginContext;
+    knownFingerprint: boolean;
+    previousIp: string | null;
+}): Promise<{ accessToken: string; refreshToken: string; suspiciousLogin: boolean }> {
+    const accessToken = signAuthToken(
+        { id: input.userId, email: input.email, role: input.role },
+        input.jwtSecret
+    );
+    const refreshToken = generateRefreshToken();
+    const refreshTokenHash = hashRefreshToken(refreshToken);
+
+    const deviceFingerprint = deriveDeviceFingerprint({
+        clientIp: input.context.clientIp,
+        userAgent: input.context.userAgent,
+        acceptLanguage: input.context.acceptLanguage,
+        clientFingerprint: input.context.clientFingerprint,
+    });
+
+    await createAuthSession({
+        userId: input.userId,
+        refreshTokenHash,
+        sessionExpiresAt: getRefreshSessionExpiry(),
+        ipAddress: input.context.clientIp,
+        userAgent: input.context.userAgent,
+        deviceFingerprint,
+    });
+
+    await updateAdminLoginContext({
+        userId: input.userId,
+        ipAddress: input.context.clientIp,
+        deviceFingerprint,
+    });
+
+    const suspiciousLogin =
+        !input.knownFingerprint ||
+        (input.previousIp !== null &&
+            getNormalizedIp(input.previousIp) !== getNormalizedIp(input.context.clientIp));
 
     return {
-        token,
+        accessToken,
+        refreshToken,
+        suspiciousLogin,
+    };
+}
+
+export async function loginInService(input: LoginInput, jwtSecret: string, context: LoginContext) {
+    const user = await findActiveAdminUserByEmailWithPassword(input.email);
+    if (!user) {
+        await emitAuditEvent({
+            adminUserId: null,
+            eventType: 'auth.login.failed.user_not_found',
+            status: 'failure',
+            requestId: context.requestId,
+            ipAddress: context.clientIp,
+            userAgent: context.userAgent,
+            detail: {
+                email: input.email,
+            },
+        });
+        throw new AuthDomainError('Invalid credentials', 401);
+    }
+
+    const lockUntilDate = parseDateValue(user.locked_until);
+    if (lockUntilDate && lockUntilDate.getTime() > Date.now()) {
+        await emitAuditEvent({
+            adminUserId: user.id,
+            eventType: 'auth.login.blocked.locked',
+            status: 'warning',
+            requestId: context.requestId,
+            ipAddress: context.clientIp,
+            userAgent: context.userAgent,
+            detail: {
+                lockedUntil: lockUntilDate.toISOString(),
+            },
+        });
+        throw new AuthDomainError('Account temporarily locked due to failed login attempts', 423);
+    }
+
+    const passwordCheck = await verifyAdminPassword(input.password, user.password_hash);
+    if (!passwordCheck.valid) {
+        const failedAttempts = (user.failed_login_attempts ?? 0) + 1;
+        const lockUntil = getLockUntilForFailedAttempts(failedAttempts);
+        await registerFailedLoginAttemptForUser(user.id, lockUntil);
+
+        await emitAuditEvent({
+            adminUserId: user.id,
+            eventType: 'auth.login.failed.invalid_password',
+            status: 'failure',
+            requestId: context.requestId,
+            ipAddress: context.clientIp,
+            userAgent: context.userAgent,
+            detail: {
+                failedAttempts,
+                lockUntil: lockUntil?.toISOString() ?? null,
+            },
+        });
+
+        if (failedAttempts >= 8) {
+            await triggerSecurityNotification({
+                eventType: 'auth.bruteforce.threshold_reached',
+                requestId: context.requestId,
+                ipAddress: context.clientIp,
+                adminUserId: user.id,
+                detail: {
+                    failedAttempts,
+                    email: user.email,
+                },
+            });
+        }
+
+        throw new AuthDomainError('Invalid credentials', 401);
+    }
+
+    if (passwordCheck.requiresRehash) {
+        const migratedHash = await hashAdminPassword(input.password);
+        await updateAdminUserPassword(user.id, migratedHash);
+    }
+
+    if (user.totp_enabled && user.totp_secret_encrypted) {
+        if (!input.totpCode && !input.backupCode) {
+            throw new AuthDomainError(
+                'Two-factor authentication code required',
+                401,
+                'MFA_REQUIRED'
+            );
+        }
+
+        const mfaResult = await validateSecondFactorForUser({
+            userId: user.id,
+            secretEncrypted: user.totp_secret_encrypted,
+            backupCodesEncrypted: user.backup_codes_encrypted,
+            totpCode: input.totpCode,
+            backupCode: input.backupCode,
+        });
+
+        await emitAuditEvent({
+            adminUserId: user.id,
+            eventType: mfaResult.usedBackupCode
+                ? 'auth.mfa.backup_code.used'
+                : 'auth.mfa.totp.validated',
+            status: 'success',
+            requestId: context.requestId,
+            ipAddress: context.clientIp,
+            userAgent: context.userAgent,
+            detail: {},
+        });
+    }
+
+    const deviceFingerprint = deriveDeviceFingerprint({
+        clientIp: context.clientIp,
+        userAgent: context.userAgent,
+        acceptLanguage: context.acceptLanguage,
+        clientFingerprint: context.clientFingerprint,
+    });
+    const knownFingerprint = await hasKnownDeviceFingerprint(user.id, deviceFingerprint);
+
+    const tokens = await issueAuthArtifacts({
+        userId: user.id,
+        email: user.email,
+        role: user.role,
+        jwtSecret,
+        context,
+        knownFingerprint,
+        previousIp: user.last_login_ip,
+    });
+
+    await clearFailedLoginAttemptsForUser(user.id);
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.login.success',
+        status: tokens.suspiciousLogin ? 'warning' : 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            suspiciousLogin: tokens.suspiciousLogin,
+            knownDeviceFingerprint: knownFingerprint,
+        },
+    });
+
+    if (tokens.suspiciousLogin) {
+        await triggerSecurityNotification({
+            eventType: 'auth.login.suspicious',
+            requestId: context.requestId,
+            ipAddress: context.clientIp,
+            adminUserId: user.id,
+            detail: {
+                email: user.email,
+            },
+        });
+    }
+
+    return {
+        token: tokens.accessToken,
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        suspiciousLogin: tokens.suspiciousLogin,
         user: {
             id: user.id,
             email: user.email,
@@ -111,8 +491,20 @@ export async function loginInService(input: LoginInput, jwtSecret: string) {
 export async function registerInService(
     input: RegisterInput,
     jwtSecret: string,
-    authToken?: string
+    authToken?: string,
+    context?: LoginContext
 ) {
+    const emailValidation = await validateAdminEmailAddress(input.email);
+    if (!emailValidation.valid) {
+        if (emailValidation.reason === 'disposable_domain') {
+            throw new AuthDomainError('Disposable email addresses are not allowed', 400);
+        }
+        if (emailValidation.reason === 'missing_mx') {
+            throw new AuthDomainError('Email domain does not accept mail', 400);
+        }
+        throw new AuthDomainError('Email format is invalid', 400);
+    }
+
     const passwordError = validatePasswordStrength(input.password);
     if (passwordError) {
         throw new AuthDomainError(passwordError, 400);
@@ -131,26 +523,55 @@ export async function registerInService(
         }
     }
 
-    const existingUser = await findAdminUserByEmail(input.email);
+    const existingUser = await findAdminUserByEmail(emailValidation.normalizedEmail);
     if (existingUser) {
         throw new AuthDomainError('Email already registered', 400);
     }
 
-    const passwordHash = await bcrypt.hash(input.password, 12);
+    const passwordHash = await hashAdminPassword(input.password);
     const newUser = await insertAdminUser({
-        email: input.email,
+        email: emailValidation.normalizedEmail,
         passwordHash,
         name: input.name,
         role: safeRole,
     });
 
-    const token = signAuthToken(
-        { id: newUser.id, email: newUser.email, role: newUser.role },
-        jwtSecret
-    );
+    const registrationContext: LoginContext =
+        context ??
+        ({
+            clientIp: 'unknown',
+            userAgent: 'unknown',
+            acceptLanguage: 'unknown',
+            requestId: 'unknown',
+        } as LoginContext);
+
+    const tokens = await issueAuthArtifacts({
+        userId: newUser.id,
+        email: newUser.email,
+        role: newUser.role,
+        jwtSecret,
+        context: registrationContext,
+        knownFingerprint: true,
+        previousIp: null,
+    });
+
+    await emitAuditEvent({
+        adminUserId: newUser.id,
+        eventType: 'auth.register.success',
+        status: 'success',
+        requestId: registrationContext.requestId,
+        ipAddress: registrationContext.clientIp,
+        userAgent: registrationContext.userAgent,
+        detail: {
+            role: newUser.role,
+        },
+    });
 
     return {
-        token,
+        token: tokens.accessToken,
+        accessToken: tokens.accessToken,
+        refreshToken: tokens.refreshToken,
+        accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
         user: newUser,
     };
 }
@@ -185,13 +606,146 @@ export async function changePasswordInService(
         throw new AuthDomainError('User not found', 404);
     }
 
-    const isValidCurrentPassword = await bcrypt.compare(input.currentPassword, user.password_hash);
-    if (!isValidCurrentPassword) {
+    const passwordCheck = await verifyAdminPassword(input.currentPassword, user.password_hash);
+    if (!passwordCheck.valid) {
         throw new AuthDomainError('Current password is incorrect', 401);
     }
 
-    const newHash = await bcrypt.hash(input.newPassword, 12);
+    const newHash = await hashAdminPassword(input.newPassword);
     await updateAdminUserPassword(user.id, newHash);
+    await revokeAllSessionsForUser(user.id);
 
     return { message: 'Password updated successfully' };
+}
+
+export async function refreshSessionInService(
+    refreshToken: string,
+    jwtSecret: string,
+    context: LoginContext
+) {
+    const refreshTokenHash = hashRefreshToken(refreshToken);
+    const session = await getAuthSessionByRefreshHash(refreshTokenHash);
+
+    if (!session) {
+        throw new AuthDomainError('Invalid refresh token', 401);
+    }
+
+    if (session.revoked_at) {
+        throw new AuthDomainError('Refresh token revoked', 401);
+    }
+
+    const expiresAt = parseDateValue(session.expires_at);
+    if (!expiresAt || expiresAt.getTime() <= Date.now()) {
+        await revokeAuthSessionByRefreshHash(refreshTokenHash);
+        throw new AuthDomainError('Refresh token expired', 401);
+    }
+
+    const user = await findAdminUserById(session.admin_user_id);
+    if (!user) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    const newRefreshToken = generateRefreshToken();
+    const newRefreshTokenHash = hashRefreshToken(newRefreshToken);
+
+    const nextFingerprint = deriveDeviceFingerprint({
+        clientIp: context.clientIp,
+        userAgent: context.userAgent,
+        acceptLanguage: context.acceptLanguage,
+        clientFingerprint: context.clientFingerprint,
+    });
+
+    await rotateAuthSessionRefreshToken({
+        sessionId: session.id,
+        refreshTokenHash: newRefreshTokenHash,
+        sessionExpiresAt: getRefreshSessionExpiry(),
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        deviceFingerprint: nextFingerprint,
+    });
+
+    const accessToken = signAuthToken(
+        { id: user.id, email: user.email, role: user.role },
+        jwtSecret
+    );
+
+    await emitAuditEvent({
+        adminUserId: user.id,
+        eventType: 'auth.session.refresh',
+        status: 'success',
+        requestId: context.requestId,
+        ipAddress: context.clientIp,
+        userAgent: context.userAgent,
+        detail: {
+            sessionId: session.id,
+        },
+    });
+
+    return {
+        token: accessToken,
+        accessToken,
+        refreshToken: newRefreshToken,
+        accessTokenExpiresIn: ACCESS_TOKEN_TTL_SECONDS,
+        user,
+    };
+}
+
+export async function logoutSessionInService(refreshToken: string): Promise<void> {
+    await revokeAuthSessionByRefreshHash(hashRefreshToken(refreshToken));
+}
+
+export async function initializeTwoFactorSetupInService(
+    token: string,
+    jwtSecret: string
+): Promise<{ otpAuthUrl: string; qrCodeDataUrl: string; backupCodes: string[] }> {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findAdminUserById(decoded.id);
+    if (!user) {
+        throw new AuthDomainError('User not found', 404);
+    }
+
+    const secret = generateTotpSecret();
+    const backupCodes = generateBackupRecoveryCodes();
+
+    await upsertAdminTwoFactorSecrets({
+        userId: user.id,
+        totpSecretEncrypted: encryptSensitiveValue(secret),
+        backupCodesEncrypted: encryptSensitiveValue(JSON.stringify(backupCodes)),
+        enableTotp: false,
+    });
+
+    const otpAuthUrl = buildOtpAuthUrl(user.email, secret);
+    const qrCodeDataUrl = await generateOtpQrCodeDataUrl(otpAuthUrl);
+
+    return {
+        otpAuthUrl,
+        qrCodeDataUrl,
+        backupCodes,
+    };
+}
+
+export async function verifyTwoFactorSetupInService(
+    token: string,
+    code: string,
+    jwtSecret: string
+): Promise<{ enabled: true }> {
+    const decoded = verifyAuthToken(token, jwtSecret);
+    const user = await findActiveAdminUserByEmailWithPassword(decoded.email);
+    if (!user || !user.totp_secret_encrypted) {
+        throw new AuthDomainError('Two-factor setup not initialized', 400);
+    }
+
+    const secret = decryptSensitiveValue(user.totp_secret_encrypted);
+    if (!verifyTotpCode(secret, code)) {
+        throw new AuthDomainError('Invalid two-factor authentication code', 400);
+    }
+
+    await upsertAdminTwoFactorSecrets({
+        userId: user.id,
+        totpSecretEncrypted: user.totp_secret_encrypted,
+        backupCodesEncrypted: user.backup_codes_encrypted ?? encryptSensitiveValue('[]'),
+        enableTotp: true,
+    });
+
+    return { enabled: true };
 }

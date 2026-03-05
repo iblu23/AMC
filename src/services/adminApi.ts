@@ -1065,12 +1065,39 @@ class AdminApiService {
         return [...firstPageData, ...remainingResponses.flatMap((r) => r.data || [])];
     }
 
-    private async request<T>(endpoint: string, options: RequestInit = {}): Promise<ApiResponse<T>> {
+    private async refreshAccessToken(): Promise<boolean> {
+        try {
+            const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+                method: 'POST',
+                credentials: 'include',
+            });
+
+            if (!response.ok) {
+                return false;
+            }
+
+            const data = (await response.json()) as ApiResponse<{ token?: string; accessToken?: string }>;
+            const nextToken = data.data?.accessToken ?? data.data?.token;
+            if (nextToken) {
+                this.setToken(nextToken);
+            }
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    private async request<T>(
+        endpoint: string,
+        options: RequestInit = {},
+        allowRetry = true
+    ): Promise<ApiResponse<T>> {
         const headers = buildRequestHeaders(options, this.token);
 
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             ...options,
             headers,
+            credentials: 'include',
         });
 
         let data;
@@ -1088,6 +1115,20 @@ class AdminApiService {
 
         if (!response.ok) {
             if (response.status === 401) {
+                const canRefresh =
+                    allowRetry &&
+                    !endpoint.startsWith('/auth/login') &&
+                    !endpoint.startsWith('/auth/register') &&
+                    !endpoint.startsWith('/auth/refresh') &&
+                    !endpoint.startsWith('/auth/logout');
+
+                if (canRefresh) {
+                    const refreshed = await this.refreshAccessToken();
+                    if (refreshed) {
+                        return this.request<T>(endpoint, options, false);
+                    }
+                }
+
                 this.clearToken();
                 throw new Error(`401 Unauthorized: ${data.error || 'Authentication required'}`);
             }
@@ -1278,6 +1319,30 @@ class AdminApiService {
         return this.request<void>('/auth/password', {
             method: 'PUT',
             body: JSON.stringify({ currentPassword, newPassword }),
+        });
+    }
+
+    async logout() {
+        this.clearToken();
+        return this.request<void>('/auth/logout', {
+            method: 'POST',
+        });
+    }
+
+    async setupTwoFactor() {
+        return this.request<{
+            otpAuthUrl: string;
+            qrCodeDataUrl: string;
+            backupCodes: string[];
+        }>('/auth/2fa/setup', {
+            method: 'POST',
+        });
+    }
+
+    async verifyTwoFactor(code: string) {
+        return this.request<{ enabled: true }>('/auth/2fa/verify', {
+            method: 'POST',
+            body: JSON.stringify({ code }),
         });
     }
 

@@ -148,18 +148,10 @@ export function validateMobilityMapping(data: Partial<MobilityMappingData>): Val
         }
     }
 
-    if (!data.accommodation) {
-        errors.accommodation = 'validation.required';
-    } else {
-        if (!data.accommodation.property?.id) {
-            errors['accommodation.property'] = 'validation.required';
-        }
-        if (
-            data.accommodation.property?.distanceToClinic &&
-            !data.accommodation.property.distanceToClinic.withinThreshold
-        ) {
-            errors['accommodation.distance'] = 'validation.distanceExceedsThreshold';
-        }
+    // Accommodation is optional for now - the UI doesn't have accommodation selection yet
+    // but if provided, validate the property ID
+    if (data.accommodation && !data.accommodation.property?.id) {
+        errors['accommodation.property'] = 'validation.required';
     }
 
     return createResult(errors);

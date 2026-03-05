@@ -1,0 +1,261 @@
+import { query } from '@/db/drizzle';
+
+export type AuthSessionRecord = {
+    id: number;
+    admin_user_id: number;
+    refresh_token_hash: string;
+    device_fingerprint: string | null;
+    ip_address: string | null;
+    user_agent: string | null;
+    expires_at: string;
+    revoked_at: string | null;
+};
+
+export type AdminSecurityState = {
+    id: number;
+    failed_login_attempts: number;
+    locked_until: string | null;
+    totp_enabled: number;
+    totp_secret_encrypted: string | null;
+    backup_codes_encrypted: string | null;
+    last_login_ip: string | null;
+    last_login_fingerprint: string | null;
+};
+
+export async function getAdminSecurityStateById(
+    userId: number
+): Promise<AdminSecurityState | null> {
+    const { rows } = await query<AdminSecurityState>(
+        `SELECT
+            id,
+            COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
+            locked_until,
+            COALESCE(totp_enabled, 0) AS totp_enabled,
+            totp_secret_encrypted,
+            backup_codes_encrypted,
+            last_login_ip,
+            last_login_fingerprint
+        FROM admin_users
+        WHERE id = $1`,
+        [userId]
+    );
+
+    return rows[0] ?? null;
+}
+
+export async function registerFailedLoginAttemptForUser(
+    userId: number,
+    lockUntil: Date | null
+): Promise<void> {
+    await query(
+        `UPDATE admin_users
+         SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
+             last_failed_login_at = CURRENT_TIMESTAMP,
+             locked_until = COALESCE($2, locked_until),
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId, lockUntil]
+    );
+}
+
+export async function clearFailedLoginAttemptsForUser(userId: number): Promise<void> {
+    await query(
+        `UPDATE admin_users
+         SET failed_login_attempts = 0,
+             last_failed_login_at = NULL,
+             locked_until = NULL,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId]
+    );
+}
+
+export async function updateAdminLoginContext(input: {
+    userId: number;
+    ipAddress: string;
+    deviceFingerprint: string;
+}): Promise<void> {
+    await query(
+        `UPDATE admin_users
+         SET last_login = CURRENT_TIMESTAMP,
+             last_login_ip = $2,
+             last_login_fingerprint = $3,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [input.userId, input.ipAddress, input.deviceFingerprint]
+    );
+}
+
+export async function upsertAdminTwoFactorSecrets(input: {
+    userId: number;
+    totpSecretEncrypted: string;
+    backupCodesEncrypted: string;
+    enableTotp: boolean;
+}): Promise<void> {
+    await query(
+        `UPDATE admin_users
+         SET totp_secret_encrypted = $2,
+             backup_codes_encrypted = $3,
+             totp_enabled = $4,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [
+            input.userId,
+            input.totpSecretEncrypted,
+            input.backupCodesEncrypted,
+            input.enableTotp ? 1 : 0,
+        ]
+    );
+}
+
+export async function updateBackupCodesForUser(
+    userId: number,
+    backupCodesEncrypted: string
+): Promise<void> {
+    await query(
+        `UPDATE admin_users
+         SET backup_codes_encrypted = $2,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [userId, backupCodesEncrypted]
+    );
+}
+
+export async function createAuthSession(input: {
+    userId: number;
+    refreshTokenHash: string;
+    sessionExpiresAt: Date;
+    ipAddress: string;
+    userAgent: string;
+    deviceFingerprint: string;
+}): Promise<void> {
+    await query(
+        `INSERT INTO auth_sessions
+            (admin_user_id, refresh_token_hash, ip_address, user_agent, device_fingerprint, expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [
+            input.userId,
+            input.refreshTokenHash,
+            input.ipAddress,
+            input.userAgent,
+            input.deviceFingerprint,
+            input.sessionExpiresAt,
+        ]
+    );
+}
+
+export async function getAuthSessionByRefreshHash(
+    refreshTokenHash: string
+): Promise<AuthSessionRecord | null> {
+    const { rows } = await query<AuthSessionRecord>(
+        `SELECT id, admin_user_id, refresh_token_hash, device_fingerprint, ip_address, user_agent, expires_at, revoked_at
+         FROM auth_sessions
+         WHERE refresh_token_hash = $1
+         LIMIT 1`,
+        [refreshTokenHash]
+    );
+
+    return rows[0] ?? null;
+}
+
+export async function rotateAuthSessionRefreshToken(input: {
+    sessionId: number;
+    refreshTokenHash: string;
+    sessionExpiresAt: Date;
+    ipAddress: string;
+    userAgent: string;
+    deviceFingerprint: string;
+}): Promise<void> {
+    await query(
+        `UPDATE auth_sessions
+         SET refresh_token_hash = $2,
+             expires_at = $3,
+             ip_address = $4,
+             user_agent = $5,
+             device_fingerprint = $6,
+             last_rotated_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [
+            input.sessionId,
+            input.refreshTokenHash,
+            input.sessionExpiresAt,
+            input.ipAddress,
+            input.userAgent,
+            input.deviceFingerprint,
+        ]
+    );
+}
+
+export async function revokeAuthSessionById(sessionId: number): Promise<void> {
+    await query(
+        `UPDATE auth_sessions
+         SET revoked_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1`,
+        [sessionId]
+    );
+}
+
+export async function revokeAuthSessionByRefreshHash(refreshTokenHash: string): Promise<void> {
+    await query(
+        `UPDATE auth_sessions
+         SET revoked_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE refresh_token_hash = $1`,
+        [refreshTokenHash]
+    );
+}
+
+export async function revokeAllSessionsForUser(userId: number): Promise<void> {
+    await query(
+        `UPDATE auth_sessions
+         SET revoked_at = CURRENT_TIMESTAMP,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE admin_user_id = $1 AND revoked_at IS NULL`,
+        [userId]
+    );
+}
+
+export async function hasKnownDeviceFingerprint(
+    userId: number,
+    deviceFingerprint: string
+): Promise<boolean> {
+    const { rows } = await query<{ found: number }>(
+        `SELECT 1 as found
+         FROM auth_sessions
+         WHERE admin_user_id = $1
+           AND device_fingerprint = $2
+           AND revoked_at IS NULL
+           AND expires_at > CURRENT_TIMESTAMP
+         LIMIT 1`,
+        [userId, deviceFingerprint]
+    );
+
+    return rows.length > 0;
+}
+
+export async function insertAuthAuditEvent(input: {
+    adminUserId: number | null;
+    eventType: string;
+    status: 'success' | 'failure' | 'warning';
+    requestId: string;
+    ipAddress: string;
+    userAgent: string;
+    detail: Record<string, unknown>;
+}): Promise<void> {
+    await query(
+        `INSERT INTO auth_audit_log
+            (admin_user_id, event_type, status, request_id, ip_address, user_agent, detail_json)
+         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)`,
+        [
+            input.adminUserId,
+            input.eventType,
+            input.status,
+            input.requestId,
+            input.ipAddress,
+            input.userAgent,
+            JSON.stringify(input.detail),
+        ]
+    );
+}

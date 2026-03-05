@@ -6,6 +6,13 @@ export type AdminUserWithPassword = {
     password_hash: string;
     name: string;
     role: string;
+    failed_login_attempts: number;
+    locked_until: string | null;
+    totp_enabled: number;
+    totp_secret_encrypted: string | null;
+    backup_codes_encrypted: string | null;
+    last_login_ip: string | null;
+    last_login_fingerprint: string | null;
 };
 
 export type AdminUser = {
@@ -32,7 +39,21 @@ export async function findActiveAdminUserByEmailWithPassword(
     email: string
 ): Promise<AdminUserWithPassword | null> {
     const { rows } = await query<AdminUserWithPassword>(
-        'SELECT id, email, password_hash, name, role FROM admin_users WHERE email = $1 AND is_active = 1',
+        `SELECT
+            id,
+            email,
+            password_hash,
+            name,
+            role,
+            COALESCE(failed_login_attempts, 0) as failed_login_attempts,
+            locked_until,
+            COALESCE(totp_enabled, 0) as totp_enabled,
+            totp_secret_encrypted,
+            backup_codes_encrypted,
+            last_login_ip,
+            last_login_fingerprint
+        FROM admin_users
+        WHERE email = $1 AND is_active = 1`,
         [email]
     );
 

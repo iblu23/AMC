@@ -1,7 +1,12 @@
 import { NextRequest } from 'next/server';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 import { login } from '@/server/controllers/auth';
-import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
+import {
+    checkProgressiveRateLimit,
+    getClientIp,
+    isIpLockedOut,
+    recordFailedAttemptByIp,
+} from '@/server/utils/rateLimit';
 import { withLogging } from '@/server/utils/withLogging';
 export const runtime = 'nodejs';
 
@@ -10,13 +15,31 @@ export const dynamic = 'force-dynamic';
 const postHandler = withLogging(
     async (request: Request) => {
         const clientIp = getClientIp(request);
-        const rateLimit = checkRateLimit({
+        const ipLockout = isIpLockedOut(clientIp);
+        if (ipLockout.locked) {
+            return Response.json(
+                {
+                    success: false,
+                    error: 'IP temporarily locked due to suspicious authentication activity.',
+                },
+                {
+                    status: 429,
+                    headers: {
+                        'Retry-After': String(ipLockout.retryAfterSeconds),
+                    },
+                }
+            );
+        }
+
+        const rateLimit = checkProgressiveRateLimit({
             key: `auth-login:${clientIp}`,
-            limit: 10,
+            limit: 8,
             windowMs: 60_000,
+            maxBackoffMs: 10 * 60 * 1000,
         });
 
         if (!rateLimit.allowed) {
+            recordFailedAttemptByIp(clientIp);
             return Response.json(
                 {
                     success: false,

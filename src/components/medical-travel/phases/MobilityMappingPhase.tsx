@@ -330,11 +330,60 @@ export function MobilityMappingPhase() {
                 currency: offer.price.currency,
             };
 
+            // Map Amadeus segments to FlightSegment format for validation
+            const mapSegment = (
+                seg: typeof firstSegment
+            ): import('@/domains/medical-travel/types').FlightSegment => ({
+                airline: seg?.carrierCode ?? 'Unknown',
+                flightNumber: `${seg?.carrierCode ?? 'XX'}${seg?.number ?? '000'}`,
+                departure: {
+                    code: seg?.departure?.iataCode ?? '',
+                    name: `${seg?.departure?.iataCode ?? ''} Airport`,
+                    city: seg?.departure?.iataCode ?? '',
+                    terminal: '',
+                    coordinates: { latitude: 0, longitude: 0 },
+                },
+                arrival: {
+                    code: seg?.arrival?.iataCode ?? '',
+                    name: `${seg?.arrival?.iataCode ?? ''} Airport`,
+                    city: seg?.arrival?.iataCode ?? '',
+                    terminal: '',
+                    coordinates: { latitude: 0, longitude: 0 },
+                },
+                departureTime: seg?.departure?.at ?? '',
+                arrivalTime: seg?.arrival?.at ?? '',
+                duration: seg?.duration
+                    ? parseInt(seg.duration.replace(/[^0-9]/g, ''), 10) || 0
+                    : 0,
+                cabinClass: selectedCabin ?? 'business',
+                aircraft: 'Unknown',
+            });
+
+            // Build outbound itinerary from first itinerary
+            const outboundSegments = offer.itineraries[0]?.segments?.map(mapSegment) ?? [];
+            const outboundItinerary = {
+                segments: outboundSegments,
+                totalDuration: outboundSegments.reduce((sum, seg) => sum + seg.duration, 0),
+                layovers: Math.max(0, outboundSegments.length - 1),
+                directRouteAvailable: outboundSegments.length === 1,
+            };
+
+            // Build return itinerary from second itinerary (if exists)
+            const returnSegments = offer.itineraries[1]?.segments?.map(mapSegment) ?? [];
+            const returnItinerary = {
+                segments: returnSegments,
+                totalDuration: returnSegments.reduce((sum, seg) => sum + seg.duration, 0),
+                layovers: Math.max(0, returnSegments.length - 1),
+                directRouteAvailable: returnSegments.length === 1,
+            };
+
             updatePhaseData('mobility-mapping', {
                 selectedFlightOffer: selectedOffer,
                 flightPlan: {
                     ...data.flightPlan,
                     cabinClass: selectedCabin,
+                    outbound: outboundItinerary,
+                    return: returnItinerary,
                 },
             });
         },
