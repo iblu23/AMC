@@ -9,6 +9,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { requireAdmin } from '@/app/api/patient-content/auth';
+import { generateSeoSlug } from '@/lib/procedureSeo';
 import { withErrorHandling } from '../../../../lib/withErrorHandling';
 import { log as logger } from '../../../../lib/logger';
 
@@ -47,7 +49,7 @@ interface LocationRow {
 
 interface CreateLocationBody {
     name: string;
-    slug: string;
+    slug?: string;
     type?: string;
     country: string;
     countryCode: string;
@@ -71,9 +73,32 @@ interface CreateLocationBody {
     nearbyLandmarks?: string[];
 }
 
+async function resolveUniqueLocationSlug(baseInput: string): Promise<string> {
+    const baseSlug = generateSeoSlug(baseInput) || `location-${Date.now()}`;
+    let candidate = baseSlug;
+    let suffix = 1;
+
+    while (true) {
+        const existing = await query<{ id: number }>('SELECT id FROM locations WHERE slug = $1', [
+            candidate,
+        ]);
+        if (existing.rows.length === 0) {
+            return candidate;
+        }
+
+        suffix += 1;
+        candidate = `${baseSlug}-${suffix}`;
+    }
+}
+
 // GET /api/locations - List all locations
 export const GET = withErrorHandling(
     async (request: NextRequest) => {
+        const auth = await requireAdmin(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
+
         const { searchParams } = new URL(request.url);
         const country = searchParams.get('country');
         const type = searchParams.get('type');
@@ -153,30 +178,26 @@ export const GET = withErrorHandling(
 // POST /api/locations - Create new location
 export const POST = withErrorHandling(
     async (request: NextRequest) => {
+        const auth = await requireAdmin(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
+
         const body: CreateLocationBody = await request.json();
 
         // Validate required fields
-        if (!body.name || !body.slug || !body.country || !body.countryCode) {
+        if (!body.name || !body.country || !body.countryCode) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Missing required fields: name, slug, country, countryCode',
+                    error: 'Missing required fields: name, country, countryCode',
                 },
                 { status: 400 }
             );
         }
 
-        // Check for duplicate slug
-        const existing = await query<LocationRow>('SELECT id FROM locations WHERE slug = $1', [
-            body.slug,
-        ]);
-
-        if (existing.rows.length > 0) {
-            return NextResponse.json(
-                { success: false, error: 'Location with this slug already exists' },
-                { status: 409 }
-            );
-        }
+        const requestedSlug = body.slug?.trim();
+        const finalSlug = await resolveUniqueLocationSlug(requestedSlug || body.name);
 
         const { rows } = await query<LocationRow>(
             `INSERT INTO locations (
@@ -189,7 +210,7 @@ export const POST = withErrorHandling(
                 RETURNING *`,
             [
                 body.name,
-                body.slug,
+                finalSlug,
                 body.type ?? 'city',
                 body.country,
                 body.countryCode,

@@ -8,6 +8,8 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
+import { requireAdmin } from '@/app/api/patient-content/auth';
+import { generateSeoSlug } from '@/lib/procedureSeo';
 import { withErrorHandling } from '../../../../../lib/withErrorHandling';
 import { log as logger } from '../../../../../lib/logger';
 
@@ -69,9 +71,33 @@ interface UpdateLocationBody {
     nearbyLandmarks?: string[];
 }
 
+async function resolveUniqueLocationSlug(baseInput: string, currentSlug: string): Promise<string> {
+    const baseSlug = generateSeoSlug(baseInput) || `location-${Date.now()}`;
+    let candidate = baseSlug;
+    let suffix = 1;
+
+    while (true) {
+        const existing = await query<{ id: number }>(
+            'SELECT id FROM locations WHERE slug = $1 AND slug != $2',
+            [candidate, currentSlug]
+        );
+        if (existing.rows.length === 0) {
+            return candidate;
+        }
+
+        suffix += 1;
+        candidate = `${baseSlug}-${suffix}`;
+    }
+}
+
 // GET /api/locations/[slug] - Get a specific location
 export const GET = withErrorHandling(
     async (request: NextRequest, { params }: { params: Promise<{ slug: string }> }) => {
+        const auth = await requireAdmin(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
+
         const { slug } = await params;
         const { rows } = await query<LocationRow>('SELECT * FROM locations WHERE slug = $1', [
             slug,
@@ -123,6 +149,11 @@ export const GET = withErrorHandling(
 // PUT /api/locations/[slug] - Update a location
 export const PUT = withErrorHandling(
     async (request: NextRequest, { params }: { params: Promise<{ slug: string }> }) => {
+        const auth = await requireAdmin(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
+
         const { slug } = await params;
         const body: UpdateLocationBody = await request.json();
 
@@ -138,20 +169,10 @@ export const PUT = withErrorHandling(
             );
         }
 
-        // Check for slug collision if changing slug
-        if (body.slug && body.slug !== slug) {
-            const duplicate = await query<LocationRow>(
-                'SELECT id FROM locations WHERE slug = $1 AND slug != $2',
-                [body.slug, slug]
-            );
-
-            if (duplicate.rows.length > 0) {
-                return NextResponse.json(
-                    { success: false, error: 'Location with this slug already exists' },
-                    { status: 409 }
-                );
-            }
-        }
+        const shouldRegenerateSlug = body.slug !== undefined || body.name !== undefined;
+        const resolvedSlug = shouldRegenerateSlug
+            ? await resolveUniqueLocationSlug(body.slug?.trim() || body.name?.trim() || slug, slug)
+            : null;
 
         const { rows } = await query<LocationRow>(
             `UPDATE locations SET
@@ -183,7 +204,7 @@ export const PUT = withErrorHandling(
                 RETURNING *`,
             [
                 body.name ?? null,
-                body.slug ?? null,
+                resolvedSlug,
                 body.type ?? null,
                 body.country ?? null,
                 body.countryCode ?? null,
@@ -231,6 +252,11 @@ export const PUT = withErrorHandling(
 // DELETE /api/locations/[slug] - Delete a location
 export const DELETE = withErrorHandling(
     async (request: NextRequest, { params }: { params: Promise<{ slug: string }> }) => {
+        const auth = await requireAdmin(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
+
         const { slug } = await params;
         // Check if location exists
         const existing = await query<LocationRow>(

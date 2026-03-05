@@ -742,13 +742,28 @@ async function ensureTargetLocations(): Promise<LocationRow[]> {
         const { rows } = await query<LocationRow>(
             `SELECT id, name, slug, country
              FROM locations
-             WHERE slug = ANY($1)
-               AND is_active = 1
-             ORDER BY order_index ASC, name ASC`,
+                         WHERE is_active = 1
+                             AND type IN ('city', 'region')
+                             AND slug IS NOT NULL
+                             AND slug <> ''
+                         ORDER BY is_primary DESC, order_index ASC, name ASC`,
+            []
+        );
+
+        if (rows.length > 0) {
+            return rows;
+        }
+
+        const { rows: seededRows } = await query<LocationRow>(
+            `SELECT id, name, slug, country
+                         FROM locations
+                         WHERE slug = ANY($1)
+                             AND is_active = 1
+                         ORDER BY order_index ASC, name ASC`,
             [TARGET_LOCATION_SEEDS.map((seed) => seed.slug)]
         );
 
-        return rows;
+        return seededRows;
     } catch (selectError) {
         if (!isSchemaCompatibilityError(selectError)) {
             throw selectError;
@@ -763,9 +778,11 @@ async function ensureTargetLocations(): Promise<LocationRow[]> {
         const { rows } = await query<LocationRow>(
             `SELECT id, name, slug, country
              FROM locations
-             WHERE slug = ANY($1)
+             WHERE is_active = 1
+               AND slug IS NOT NULL
+               AND slug <> ''
              ORDER BY name ASC`,
-            [TARGET_LOCATION_SEEDS.map((seed) => seed.slug)]
+            []
         );
 
         return rows;

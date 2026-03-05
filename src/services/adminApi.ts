@@ -711,6 +711,63 @@ export interface ContentLocationItem {
     updatedAt: string;
 }
 
+export type LocationEntityType = 'city' | 'region' | 'country' | 'metro_area' | 'district';
+
+export interface LocationAdminItem {
+    id: number;
+    name: string;
+    slug: string;
+    type: LocationEntityType;
+    country: string;
+    countryCode: string;
+    region?: string | null;
+    regionCode?: string | null;
+    postalCode?: string | null;
+    latitude?: number | null;
+    longitude?: number | null;
+    population?: number | null;
+    distanceFromClinicKm?: number | null;
+    isActive: boolean;
+    isPrimary: boolean;
+    orderIndex: number;
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    seoKeywords?: string | null;
+    parkingInfo?: string | null;
+    publicTransportInfo?: string | null;
+    accommodationInfo?: string | null;
+    localInsurancePartners?: Array<{ name: string; url?: string; description?: string }> | null;
+    nearbyLandmarks?: string[] | null;
+    createdAt: string;
+    updatedAt: string;
+}
+
+export interface LocationAdminPayload {
+    name: string;
+    slug?: string;
+    type: LocationEntityType;
+    country: string;
+    countryCode: string;
+    region?: string;
+    regionCode?: string;
+    postalCode?: string;
+    latitude?: number;
+    longitude?: number;
+    population?: number;
+    distanceFromClinicKm?: number;
+    isActive?: boolean;
+    isPrimary?: boolean;
+    orderIndex?: number;
+    metaTitle?: string;
+    metaDescription?: string;
+    seoKeywords?: string;
+    parkingInfo?: string;
+    publicTransportInfo?: string;
+    accommodationInfo?: string;
+    localInsurancePartners?: Array<{ name: string; url?: string; description?: string }>;
+    nearbyLandmarks?: string[];
+}
+
 export interface ContentLocationUpdatePayload {
     titleVariant?: string;
     descriptionVariant?: string;
@@ -2080,6 +2137,47 @@ class AdminApiService {
         return this.request<LocalSeoGenerationReport>('/content-locations/generate-all', {
             method: 'POST',
         });
+    }
+
+    async getLocations(opts?: {
+        country?: string;
+        type?: LocationEntityType;
+        isPrimary?: boolean;
+        isActive?: boolean;
+        limit?: number;
+        offset?: number;
+    }) {
+        const params = new URLSearchParams();
+        if (opts?.country) params.set('country', opts.country);
+        if (opts?.type) params.set('type', opts.type);
+        if (opts?.isPrimary !== undefined) params.set('isPrimary', opts.isPrimary ? '1' : '0');
+        if (opts?.isActive !== undefined) params.set('isActive', opts.isActive ? '1' : '0');
+        if (opts?.limit) params.set('limit', String(opts.limit));
+        if (opts?.offset) params.set('offset', String(opts.offset));
+        return this.request<LocationAdminItem[]>(`/locations?${params}`);
+    }
+
+    async createLocation(data: LocationAdminPayload) {
+        return this.request<LocationAdminItem>('/locations', {
+            method: 'POST',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async updateLocation(slug: string, data: Partial<LocationAdminPayload>) {
+        return this.request<LocationAdminItem>(`/locations/${encodeURIComponent(slug)}`, {
+            method: 'PUT',
+            body: JSON.stringify(data),
+        });
+    }
+
+    async deleteLocation(slug: string) {
+        return this.request<{ deleted: boolean; id: number; name: string }>(
+            `/locations/${encodeURIComponent(slug)}`,
+            {
+                method: 'DELETE',
+            }
+        );
     }
 
     // Content Location Admin Management

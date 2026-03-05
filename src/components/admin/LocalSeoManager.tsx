@@ -4,6 +4,9 @@ import {
     type ContentLocationItem,
     type ContentLocationRevision,
     type ContentLocationUpdatePayload,
+    type LocationAdminItem,
+    type LocationAdminPayload,
+    type LocationEntityType,
     type LocalSeoAiAssistPayload,
     type LocalSeoAiInsights,
     type LocalSeoGenerationReport,
@@ -66,6 +69,38 @@ const AI_STATUSES = [
 ];
 
 const ITEMS_PER_PAGE = 50;
+
+const LOCATION_TYPES: Array<{ value: LocationEntityType; label: string }> = [
+    { value: 'city', label: 'City' },
+    { value: 'region', label: 'Region' },
+    { value: 'country', label: 'Country' },
+    { value: 'metro_area', label: 'Metro Area' },
+    { value: 'district', label: 'District' },
+];
+
+const INITIAL_LOCATION_FORM: LocationAdminPayload = {
+    name: '',
+    slug: '',
+    type: 'city',
+    country: '',
+    countryCode: 'PL',
+    region: '',
+    regionCode: '',
+    postalCode: '',
+    latitude: undefined,
+    longitude: undefined,
+    population: undefined,
+    distanceFromClinicKm: undefined,
+    isActive: true,
+    isPrimary: false,
+    orderIndex: 0,
+    metaTitle: '',
+    metaDescription: '',
+    seoKeywords: '',
+    parkingInfo: '',
+    publicTransportInfo: '',
+    accommodationInfo: '',
+};
 
 function statusColor(status: string): string {
     switch (status) {
@@ -171,6 +206,12 @@ export default function LocalSeoManager() {
     const [seoSentinelReport, setSeoSentinelReport] = useState<SeoSentinelReport | null>(null);
     const [hreflangInjected, setHreflangInjected] = useState(false);
     const [schemaInjected, setSchemaInjected] = useState(false);
+    const [locations, setLocations] = useState<LocationAdminItem[]>([]);
+    const [locationsLoading, setLocationsLoading] = useState(false);
+    const [locationSaving, setLocationSaving] = useState(false);
+    const [locationDeletingSlug, setLocationDeletingSlug] = useState<string | null>(null);
+    const [editingLocationSlug, setEditingLocationSlug] = useState<string | null>(null);
+    const [locationForm, setLocationForm] = useState<LocationAdminPayload>(INITIAL_LOCATION_FORM);
 
     const liveSchemaQa = useMemo(
         () => validateSchemaIdentityGeo(editForm.schemaMarkup),
@@ -202,9 +243,148 @@ export default function LocalSeoManager() {
         }
     }, [filterEntityType, filterAiStatus, searchQuery, viewMode, filterPublished, page]);
 
+    const loadLocations = useCallback(async () => {
+        try {
+            setLocationsLoading(true);
+            const response = await adminApi.getLocations({ limit: 250, offset: 0 });
+            if (response.data) {
+                setLocations(response.data);
+            }
+        } catch {
+            setSaveStatus({ type: 'error', message: 'Failed to load locations' });
+        } finally {
+            setLocationsLoading(false);
+        }
+    }, []);
+
     useEffect(() => {
         void loadItems();
     }, [loadItems]);
+
+    useEffect(() => {
+        void loadLocations();
+    }, [loadLocations]);
+
+    const resetLocationForm = () => {
+        setLocationForm(INITIAL_LOCATION_FORM);
+        setEditingLocationSlug(null);
+    };
+
+    const openEditLocation = (location: LocationAdminItem) => {
+        setEditingLocationSlug(location.slug);
+        setLocationForm({
+            name: location.name,
+            slug: location.slug,
+            type: location.type,
+            country: location.country,
+            countryCode: location.countryCode,
+            region: location.region || '',
+            regionCode: location.regionCode || '',
+            postalCode: location.postalCode || '',
+            latitude: location.latitude ?? undefined,
+            longitude: location.longitude ?? undefined,
+            population: location.population ?? undefined,
+            distanceFromClinicKm: location.distanceFromClinicKm ?? undefined,
+            isActive: location.isActive,
+            isPrimary: location.isPrimary,
+            orderIndex: location.orderIndex,
+            metaTitle: location.metaTitle || '',
+            metaDescription: location.metaDescription || '',
+            seoKeywords: location.seoKeywords || '',
+            parkingInfo: location.parkingInfo || '',
+            publicTransportInfo: location.publicTransportInfo || '',
+            accommodationInfo: location.accommodationInfo || '',
+        });
+    };
+
+    const toOptionalNumber = (value: number | undefined): number | undefined => {
+        if (value === undefined || Number.isNaN(value)) {
+            return undefined;
+        }
+        return value;
+    };
+
+    const handleSaveLocation = async () => {
+        const name = locationForm.name.trim();
+        const country = locationForm.country.trim();
+        const countryCode = locationForm.countryCode.trim().toUpperCase();
+
+        if (!name || !country || !countryCode) {
+            setSaveStatus({
+                type: 'error',
+                message: 'Location requires name, country and country code',
+            });
+            return;
+        }
+
+        const payload: LocationAdminPayload = {
+            name,
+            slug: locationForm.slug?.trim() || undefined,
+            type: locationForm.type,
+            country,
+            countryCode,
+            region: locationForm.region?.trim() || undefined,
+            regionCode: locationForm.regionCode?.trim() || undefined,
+            postalCode: locationForm.postalCode?.trim() || undefined,
+            latitude: toOptionalNumber(locationForm.latitude),
+            longitude: toOptionalNumber(locationForm.longitude),
+            population: toOptionalNumber(locationForm.population),
+            distanceFromClinicKm: toOptionalNumber(locationForm.distanceFromClinicKm),
+            isActive: locationForm.isActive,
+            isPrimary: locationForm.isPrimary,
+            orderIndex: locationForm.orderIndex,
+            metaTitle: locationForm.metaTitle?.trim() || undefined,
+            metaDescription: locationForm.metaDescription?.trim() || undefined,
+            seoKeywords: locationForm.seoKeywords?.trim() || undefined,
+            parkingInfo: locationForm.parkingInfo?.trim() || undefined,
+            publicTransportInfo: locationForm.publicTransportInfo?.trim() || undefined,
+            accommodationInfo: locationForm.accommodationInfo?.trim() || undefined,
+        };
+
+        try {
+            setLocationSaving(true);
+            if (editingLocationSlug) {
+                await adminApi.updateLocation(editingLocationSlug, payload);
+                setSaveStatus({ type: 'success', message: 'Location updated successfully' });
+            } else {
+                await adminApi.createLocation(payload);
+                setSaveStatus({ type: 'success', message: 'Location created successfully' });
+            }
+
+            resetLocationForm();
+            await loadLocations();
+        } catch (error) {
+            setSaveStatus({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'Failed to save location',
+            });
+        } finally {
+            setLocationSaving(false);
+        }
+    };
+
+    const handleDeleteLocation = async (slug: string) => {
+        if (!confirm('Delete this location and its linked local SEO pages?')) {
+            return;
+        }
+
+        try {
+            setLocationDeletingSlug(slug);
+            await adminApi.deleteLocation(slug);
+            setSaveStatus({ type: 'success', message: 'Location deleted successfully' });
+            await Promise.all([loadLocations(), loadItems()]);
+            if (editingLocationSlug === slug) {
+                resetLocationForm();
+            }
+        } catch (error) {
+            setSaveStatus({
+                type: 'error',
+                message: error instanceof Error ? error.message : 'Failed to delete location',
+            });
+        } finally {
+            setLocationDeletingSlug(null);
+        }
+    };
 
     const loadSeoQa = async (isBackgroundRefresh = false) => {
         try {
@@ -1048,6 +1228,356 @@ export default function LocalSeoManager() {
                     ) : null}
                 </div>
             ) : null}
+
+            <div className="rounded-2xl border border-[#E8E3E1]/60 bg-white p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)] space-y-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h3 className="text-sm font-semibold text-[#2D202C] tracking-wide">
+                            Geographic Targeting (Cities & Regions)
+                        </h3>
+                        <p className="text-xs text-[#8FA0B4] mt-1">
+                            Manage location pages, slug routing, metadata, and geotargeting
+                            parameters used to generate local landing pages.
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => void loadLocations()}
+                        disabled={locationsLoading}
+                        className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#F0E8EF]/40 transition-colors"
+                    >
+                        <RefreshCw
+                            className={`w-4 h-4 ${locationsLoading ? 'animate-spin' : ''}`}
+                        />
+                        Refresh Locations
+                    </button>
+                </div>
+
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <div className="rounded-xl border border-[#E8E3E1] bg-[#FAFBFD] p-4 space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Location Name
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.name}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            name: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="Berlin"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    URL Slug (optional)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.slug || ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            slug: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="auto-generated"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Type
+                                </label>
+                                <select
+                                    value={locationForm.type}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            type: event.target.value as LocationEntityType,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                >
+                                    {LOCATION_TYPES.map((item) => (
+                                        <option key={item.value} value={item.value}>
+                                            {item.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Country
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.country}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            country: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="Germany"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Country Code
+                                </label>
+                                <input
+                                    type="text"
+                                    maxLength={2}
+                                    value={locationForm.countryCode}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            countryCode: event.target.value.toUpperCase(),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm uppercase focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="DE"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Region
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.region || ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            region: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Region Code
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.regionCode || ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            regionCode: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Distance (km)
+                                </label>
+                                <input
+                                    type="number"
+                                    value={locationForm.distanceFromClinicKm ?? ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            distanceFromClinicKm:
+                                                event.target.value === ''
+                                                    ? undefined
+                                                    : Number(event.target.value),
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                />
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    Meta Title
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.metaTitle || ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            metaTitle: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                    SEO Keywords
+                                </label>
+                                <input
+                                    type="text"
+                                    value={locationForm.seoKeywords || ''}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            seoKeywords: event.target.value,
+                                        }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                                    placeholder="medical travel, berlin, plastic surgery"
+                                />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label className="block text-xs font-medium text-[#8FA0B4] mb-1">
+                                Meta Description
+                            </label>
+                            <textarea
+                                rows={3}
+                                value={locationForm.metaDescription || ''}
+                                onChange={(event) =>
+                                    setLocationForm((prev) => ({
+                                        ...prev,
+                                        metaDescription: event.target.value,
+                                    }))
+                                }
+                                className="w-full px-3 py-2 rounded-lg border border-[#E8E3E1] text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[#CEA277]/30"
+                            />
+                        </div>
+
+                        <div className="flex items-center gap-4 text-sm text-[#5A6A7E]">
+                            <label className="inline-flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(locationForm.isActive)}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            isActive: event.target.checked,
+                                        }))
+                                    }
+                                />
+                                Active
+                            </label>
+                            <label className="inline-flex items-center gap-2">
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(locationForm.isPrimary)}
+                                    onChange={(event) =>
+                                        setLocationForm((prev) => ({
+                                            ...prev,
+                                            isPrimary: event.target.checked,
+                                        }))
+                                    }
+                                />
+                                Primary target
+                            </label>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <button
+                                onClick={() => void handleSaveLocation()}
+                                disabled={locationSaving}
+                                className="px-3.5 py-2 rounded-full border border-[#1D5394]/20 bg-[#1D5394]/5 text-sm text-[#1D5394] inline-flex items-center gap-2 disabled:opacity-60 hover:bg-[#1D5394]/10 transition-colors"
+                            >
+                                {locationSaving
+                                    ? 'Saving…'
+                                    : editingLocationSlug
+                                      ? 'Update Location'
+                                      : 'Create Location'}
+                            </button>
+                            {editingLocationSlug ? (
+                                <button
+                                    onClick={resetLocationForm}
+                                    className="px-3.5 py-2 rounded-full border border-[#E8E3E1] bg-white text-sm text-[#5A6A7E] inline-flex items-center gap-2 hover:bg-[#F0E8EF]/40 transition-colors"
+                                >
+                                    Cancel Edit
+                                </button>
+                            ) : null}
+                        </div>
+                    </div>
+
+                    <div className="rounded-xl border border-[#E8E3E1] bg-white overflow-hidden">
+                        <div className="max-h-[560px] overflow-auto">
+                            <table className="w-full text-sm">
+                                <thead className="sticky top-0 bg-[#FAFBFD] border-b border-[#E8ECF0] text-left text-[#5A6A7E]">
+                                    <tr>
+                                        <th className="py-2.5 px-3 font-medium">Location</th>
+                                        <th className="py-2.5 px-3 font-medium">Type</th>
+                                        <th className="py-2.5 px-3 font-medium">Country</th>
+                                        <th className="py-2.5 px-3 font-medium text-right">
+                                            Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {locations.map((location) => (
+                                        <tr
+                                            key={location.id}
+                                            className="border-b border-[#F0F3F6] hover:bg-[#F7F5F4]/50"
+                                        >
+                                            <td className="py-2.5 px-3">
+                                                <div className="font-medium text-[#2D202C]">
+                                                    {location.name}
+                                                </div>
+                                                <div className="text-xs text-[#8FA0B4]">
+                                                    /{location.slug}
+                                                </div>
+                                            </td>
+                                            <td className="py-2.5 px-3 text-[#5A6A7E] capitalize">
+                                                {location.type.replace('_', ' ')}
+                                            </td>
+                                            <td className="py-2.5 px-3 text-[#5A6A7E]">
+                                                {location.country} ({location.countryCode})
+                                            </td>
+                                            <td className="py-2.5 px-3">
+                                                <div className="flex items-center justify-end gap-1">
+                                                    <button
+                                                        onClick={() => openEditLocation(location)}
+                                                        className="p-1.5 rounded-lg text-[#5A6A7E] hover:bg-[#F0E8EF]/60 transition-colors"
+                                                        title="Edit location"
+                                                    >
+                                                        <Edit3 className="w-4 h-4" />
+                                                    </button>
+                                                    <button
+                                                        onClick={() =>
+                                                            void handleDeleteLocation(location.slug)
+                                                        }
+                                                        disabled={
+                                                            locationDeletingSlug === location.slug
+                                                        }
+                                                        className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors disabled:opacity-40"
+                                                        title="Delete location"
+                                                    >
+                                                        <Trash2 className="w-4 h-4" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                        {locations.length === 0 && !locationsLoading ? (
+                            <div className="px-4 py-6 text-sm text-[#8FA0B4] text-center">
+                                No locations configured yet.
+                            </div>
+                        ) : null}
+                    </div>
+                </div>
+            </div>
 
             <div className="rounded-2xl border border-[#E8E3E1]/60 bg-gradient-to-br from-white via-white to-[#FAFBFD] p-5 shadow-[0_2px_12px_rgba(45,32,44,0.06)]">
                 <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
