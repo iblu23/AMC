@@ -370,6 +370,9 @@ export function formatCurrency(amount: MonetaryAmount): string {
     }).format(amount.amount);
 }
 
+export * from './amadeus';
+export * from './googleMaps';
+
 export function formatDuration(minutes: number): string {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;

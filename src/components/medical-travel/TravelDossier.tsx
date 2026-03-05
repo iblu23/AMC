@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
@@ -26,7 +26,7 @@ import {
     formatCurrency,
     calculateCostBreakdown,
 } from '@/domains/medical-travel/services';
-import type { MonetaryAmount } from '@/domains/medical-travel/types';
+import type { CostBreakdown, MonetaryAmount } from '@/domains/medical-travel/types';
 
 interface DossierSection {
     id: string;
@@ -35,9 +35,52 @@ interface DossierSection {
     content: React.ReactNode;
 }
 
+interface DossierExportPayload {
+    generatedAt: string;
+    medical: {
+        procedure: string;
+        complexity: string;
+        urgency: string;
+    };
+    destination: {
+        clinic: string;
+        city: string;
+        country: string;
+    };
+    schedule: {
+        arrival: string;
+        departure: string;
+        preOpDays: number;
+        postOpDays: number;
+    };
+    mobility: {
+        cabinClass: string;
+        originLocationCode: string;
+        destinationLocationCode: string;
+        routeEstimate: {
+            distanceText: string;
+            durationText: string;
+        } | null;
+        selectedFlightOffer: {
+            id: string;
+            airlineCodes: string[];
+            route: string;
+            duration: string;
+            price: {
+                total: string;
+                currency: string;
+            };
+        } | null;
+    };
+    costBreakdown: CostBreakdown;
+}
+
 export function TravelDossier() {
     const { t } = useTranslation();
     const state = useMedicalTravelWizard();
+    const [emailSending, setEmailSending] = useState(false);
+    const [emailStatus, setEmailStatus] = useState<'idle' | 'success' | 'error'>('idle');
+    const [emailMessage, setEmailMessage] = useState('');
 
     const costBreakdown = useMemo(
         () =>
@@ -63,6 +106,171 @@ export function TravelDossier() {
         t('medicalTravel.dossier.procedurePending');
     const clinicName =
         state.destination.selectedClinic?.name ?? t('medicalTravel.dossier.clinicPending');
+
+    const selectedFlightOffer = state.mobilityPlan.selectedFlightOffer;
+    const selectedFlightPrice = useMemo<MonetaryAmount | null>(() => {
+        if (!selectedFlightOffer) {
+            return null;
+        }
+
+        const amount = Number.parseFloat(selectedFlightOffer.totalPrice);
+        if (!Number.isFinite(amount)) {
+            return null;
+        }
+
+        return {
+            amount,
+            currency: selectedFlightOffer.currency,
+        };
+    }, [selectedFlightOffer]);
+
+    const dossierExportPayload = useMemo<DossierExportPayload>(
+        () => ({
+            generatedAt: new Date().toISOString(),
+            medical: {
+                procedure: procedureName,
+                complexity: state.medicalAssessment.primaryProcedure?.complexityLevel ?? '—',
+                urgency: state.medicalAssessment.urgencyLevel ?? '—',
+            },
+            destination: {
+                clinic: clinicName,
+                city: state.destination.selectedClinic?.city ?? '—',
+                country: state.destination.selectedClinic?.country ?? '—',
+            },
+            schedule: {
+                arrival: state.temporalPlan.preferredDateRange?.start ?? '—',
+                departure: state.temporalPlan.preferredDateRange?.end ?? '—',
+                preOpDays: state.temporalPlan.preOpDays ?? 1,
+                postOpDays: state.temporalPlan.postOpDays ?? 7,
+            },
+            mobility: {
+                cabinClass: state.mobilityPlan.flightPlan?.cabinClass ?? '—',
+                originLocationCode: state.mobilityPlan.originLocationCode ?? '—',
+                destinationLocationCode: state.mobilityPlan.destinationLocationCode ?? '—',
+                routeEstimate: state.mobilityPlan.routeEstimate
+                    ? {
+                          distanceText: state.mobilityPlan.routeEstimate.distanceText,
+                          durationText: state.mobilityPlan.routeEstimate.durationText,
+                      }
+                    : null,
+                selectedFlightOffer: selectedFlightOffer
+                    ? {
+                          id: selectedFlightOffer.id,
+                          airlineCodes: selectedFlightOffer.airlineCodes,
+                          route: `${selectedFlightOffer.originIata} → ${selectedFlightOffer.destinationIata}`,
+                          duration: selectedFlightOffer.duration,
+                          price: {
+                              total: selectedFlightOffer.totalPrice,
+                              currency: selectedFlightOffer.currency,
+                          },
+                      }
+                    : null,
+            },
+            costBreakdown,
+        }),
+        [
+            clinicName,
+            costBreakdown,
+            procedureName,
+            selectedFlightOffer,
+            state.destination.selectedClinic?.city,
+            state.destination.selectedClinic?.country,
+            state.medicalAssessment.primaryProcedure?.complexityLevel,
+            state.medicalAssessment.urgencyLevel,
+            state.mobilityPlan.destinationLocationCode,
+            state.mobilityPlan.flightPlan?.cabinClass,
+            state.mobilityPlan.originLocationCode,
+            state.mobilityPlan.routeEstimate,
+            state.temporalPlan.postOpDays,
+            state.temporalPlan.preOpDays,
+            state.temporalPlan.preferredDateRange?.end,
+            state.temporalPlan.preferredDateRange?.start,
+        ]
+    );
+
+    const handleDownloadJson = useCallback(() => {
+        const blob = new Blob([JSON.stringify(dossierExportPayload, null, 2)], {
+            type: 'application/json',
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `amc-travel-dossier-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+    }, [dossierExportPayload]);
+
+    const handleDownloadPdf = useCallback(() => {
+        const printablePayload = JSON.stringify(dossierExportPayload, null, 2)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;');
+
+        const printWindow = window.open('', '_blank', 'noopener,noreferrer,width=960,height=720');
+        if (!printWindow) {
+            return;
+        }
+
+        printWindow.document.write(`
+            <html>
+                <head>
+                    <title>AMC Travel Dossier</title>
+                    <style>
+                        body { font-family: Inter, Arial, sans-serif; padding: 24px; color: #222; }
+                        h1 { font-size: 20px; margin-bottom: 8px; }
+                        p { font-size: 12px; color: #666; margin-bottom: 16px; }
+                        pre { font-size: 11px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; border: 1px solid #ddd; border-radius: 8px; padding: 12px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>AMC Medical Travel Dossier</h1>
+                    <p>Generated ${new Date().toISOString()}</p>
+                    <pre>${printablePayload}</pre>
+                </body>
+            </html>
+        `);
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+    }, [dossierExportPayload]);
+
+    const handleEmailDossier = useCallback(async () => {
+        setEmailSending(true);
+        setEmailStatus('idle');
+        setEmailMessage('');
+
+        try {
+            const response = await fetch('/api/medical-travel/dossier/email', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ dossier: dossierExportPayload }),
+            });
+
+            const payload = (await response.json().catch(() => null)) as {
+                success?: boolean;
+                error?: string;
+            } | null;
+
+            if (!response.ok || !payload?.success) {
+                setEmailStatus('error');
+                setEmailMessage(
+                    payload?.error ??
+                        t('medicalTravel.dossier.emailFailed', 'Unable to email dossier')
+                );
+                return;
+            }
+
+            setEmailStatus('success');
+            setEmailMessage(t('medicalTravel.dossier.emailSent', 'Dossier email sent'));
+        } catch {
+            setEmailStatus('error');
+            setEmailMessage(t('medicalTravel.dossier.emailFailed', 'Unable to email dossier'));
+        } finally {
+            setEmailSending(false);
+        }
+    }, [dossierExportPayload, t]);
 
     const sections: DossierSection[] = [
         {
@@ -146,8 +354,28 @@ export function TravelDossier() {
                         value={state.mobilityPlan.flightPlan?.cabinClass ?? '—'}
                     />
                     <InfoRow
+                        label={t('medicalTravel.dossier.route', 'Route')}
+                        value={
+                            selectedFlightOffer
+                                ? `${selectedFlightOffer.originIata} → ${selectedFlightOffer.destinationIata}`
+                                : '—'
+                        }
+                    />
+                    <InfoRow
+                        label={t('medicalTravel.dossier.airline', 'Airline')}
+                        value={selectedFlightOffer?.airlineCodes.join(', ') ?? '—'}
+                    />
+                    <InfoRow
+                        label={t('medicalTravel.dossier.duration', 'Duration')}
+                        value={selectedFlightOffer?.duration ?? '—'}
+                    />
+                    <InfoRow
                         label={t('medicalTravel.dossier.cost')}
-                        value={formatCurrency(costBreakdown.flights)}
+                        value={
+                            selectedFlightPrice
+                                ? formatCurrency(selectedFlightPrice)
+                                : formatCurrency(costBreakdown.flights)
+                        }
                     />
                 </div>
             ),
@@ -184,6 +412,14 @@ export function TravelDossier() {
                     <InfoRow
                         label={t('medicalTravel.dossier.cost')}
                         value={formatCurrency(costBreakdown.groundTransport)}
+                    />
+                    <InfoRow
+                        label={t('medicalTravel.dossier.transferEstimate', 'Transfer estimate')}
+                        value={
+                            state.mobilityPlan.routeEstimate
+                                ? `${state.mobilityPlan.routeEstimate.distanceText} • ${state.mobilityPlan.routeEstimate.durationText}`
+                                : '—'
+                        }
                     />
                 </div>
             ),
@@ -362,19 +598,39 @@ export function TravelDossier() {
                 transition={{ delay: 0.8, duration: 0.4 }}
                 className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4"
             >
-                <button className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium tracking-wider uppercase bg-gradient-to-r from-[var(--beige-richest-hex,#cea277)] to-[#b8925e] text-white shadow-lg hover:shadow-xl transition-shadow">
+                <button
+                    onClick={handleDownloadPdf}
+                    className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium tracking-wider uppercase bg-gradient-to-r from-[var(--beige-richest-hex,#cea277)] to-[#b8925e] text-white shadow-lg hover:shadow-xl transition-shadow"
+                >
                     <Download className="w-4 h-4" />
                     {t('medicalTravel.dossier.downloadPdf')}
                 </button>
-                <button className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium tracking-wider uppercase border border-foreground/15 text-foreground/70 hover:text-foreground hover:border-foreground/25 transition-colors">
+                <button
+                    onClick={() => void handleEmailDossier()}
+                    disabled={emailSending}
+                    className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium tracking-wider uppercase border border-foreground/15 text-foreground/70 hover:text-foreground hover:border-foreground/25 transition-colors disabled:opacity-60"
+                >
                     <Mail className="w-4 h-4" />
-                    {t('medicalTravel.dossier.emailDossier')}
+                    {emailSending
+                        ? t('medicalTravel.dossier.sendingEmail', 'Sending...')
+                        : t('medicalTravel.dossier.emailDossier')}
                 </button>
-                <button className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium tracking-wider uppercase border border-foreground/15 text-foreground/70 hover:text-foreground hover:border-foreground/25 transition-colors">
+                <button
+                    onClick={handleDownloadJson}
+                    className="flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium tracking-wider uppercase border border-foreground/15 text-foreground/70 hover:text-foreground hover:border-foreground/25 transition-colors"
+                >
                     <ExternalLink className="w-4 h-4" />
                     {t('medicalTravel.dossier.shareableLink')}
                 </button>
             </motion.div>
+
+            {emailStatus !== 'idle' && (
+                <p
+                    className={`text-center text-xs ${emailStatus === 'success' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}
+                >
+                    {emailMessage}
+                </p>
+            )}
         </div>
     );
 }

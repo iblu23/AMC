@@ -245,6 +245,29 @@ export interface MobilityMappingData {
     accommodation: AccommodationPlan;
     groundTransport: GroundTransportPlan;
     accessibilityRequirements: AccessibilityRequirements;
+    originLocationCode?: string;
+    destinationLocationCode?: string;
+    selectedFlightOffer?: SelectedFlightOffer;
+    routeEstimate?: RouteEstimate;
+}
+
+export interface RouteEstimate {
+    originAddress: string;
+    destinationAddress: string;
+    distanceMeters: number;
+    distanceText: string;
+    durationSeconds: number;
+    durationText: string;
+}
+
+export interface SelectedFlightOffer {
+    id: string;
+    airlineCodes: string[];
+    originIata: string;
+    destinationIata: string;
+    duration: string;
+    totalPrice: string;
+    currency: string;
 }
 
 export interface FlightPlan {

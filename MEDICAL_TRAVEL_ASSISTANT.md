@@ -192,6 +192,36 @@ interface SecureDocument {
 
 ## Services & Utilities
 
+### Amadeus Sandbox Flight Integration
+
+- **Server integration**: `src/server/integrations/amadeus/sandboxClient.ts`
+- **API route**: `GET /api/medical-travel/flight-offers`
+- **Dossier email route**: `POST /api/medical-travel/dossier/email`
+- **Client service**: `fetchMedicalTravelFlightOffers` in `src/domains/medical-travel/services/amadeus.ts`
+- **Required env vars**: `AMADEUS_CLIENT_ID`, `AMADEUS_CLIENT_SECRET`
+- **Optional env vars**: `AMADEUS_AUTH_BASE_URL`, `AMADEUS_API_BASE_URL`
+- **Sandbox docs**: https://developers.amadeus.com/self-service/category/flights/api-doc/flight-offers-search
+
+#### Example request
+
+```http
+GET /api/medical-travel/flight-offers?originLocationCode=LHR&destinationLocationCode=WAW&departureDate=2026-04-12&adults=1&travelClass=BUSINESS&max=5
+```
+
+### Google Maps Route Estimate Integration
+
+- **Server integration**: `src/server/integrations/google-maps/client.ts`
+- **API route**: `GET /api/medical-travel/maps/route-estimate`
+- **Client service**: `fetchMedicalTravelRouteEstimate` in `src/domains/medical-travel/services/googleMaps.ts`
+- **Required env var**: `GOOGLE_MAPS_API_KEY`
+- **UI integration**: live transfer map iframe + persisted route estimate in `MobilityMappingPhase`
+
+#### Example request
+
+```http
+GET /api/medical-travel/maps/route-estimate?origin=SZZ%20airport&destination=Szczecin%2C%20Poland
+```
+
 ### Cost Calculation
 
 ```typescript
@@ -359,7 +389,7 @@ Namespace: `medicalTravel`
 
 Potential areas for expansion:
 
-- Real-time flight/hotel API integration
+- Real-time hotel API integration
 - Live physician calendar availability
 - AI-powered procedure recommendations
 - Document upload to secure vault

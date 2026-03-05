@@ -1,17 +1,33 @@
 'use client';
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plane, Car, Accessibility, ShieldCheck } from 'lucide-react';
+import {
+    Plane,
+    Car,
+    Accessibility,
+    ShieldCheck,
+    Loader2,
+    AlertTriangle,
+    ExternalLink,
+} from 'lucide-react';
 import { useMedicalTravelWizard } from '@/stores/medicalTravelWizardStore';
 import { PhaseLayout } from '../shared/PhaseLayout';
-import { GlassCard } from '../shared/GlassFormElements';
+import { GlassCard, GlassInput } from '../shared/GlassFormElements';
 import type {
     MobilityMappingData,
     CabinClass,
     TransportType,
     AccessibilityRequirements,
+    SelectedFlightOffer,
+    RouteEstimate,
 } from '@/domains/medical-travel/types';
+import {
+    fetchMedicalTravelFlightOffers,
+    type MedicalTravelFlightOffersRequest,
+} from '@/domains/medical-travel/services/amadeus';
+import { fetchMedicalTravelRouteEstimate } from '@/domains/medical-travel/services/googleMaps';
+import type { AmadeusFlightOfferSummary } from '@/server/integrations/amadeus/sandboxClient';
 
 const CABIN_OPTIONS: Array<{ value: CabinClass; label: string; description: string }> = [
     {
@@ -54,13 +70,84 @@ const ACCESSIBILITY_FEATURES: Array<{
     { key: 'specialBedding', label: 'Recovery-Grade Bedding', icon: '🛏️' },
 ];
 
+const CLINIC_CITY_TO_AIRPORT: Record<string, string> = {
+    szczecin: 'SZZ',
+    berlin: 'BER',
+    vienna: 'VIE',
+};
+
 export function MobilityMappingPhase() {
     const { t } = useTranslation();
-    const { mobilityPlan, updatePhaseData } = useMedicalTravelWizard();
+    const { mobilityPlan, temporalPlan, destination, updatePhaseData } = useMedicalTravelWizard();
+
+    const [flightOffers, setFlightOffers] = useState<AmadeusFlightOfferSummary[]>([]);
+    const [offersLoading, setOffersLoading] = useState(false);
+    const [offersError, setOffersError] = useState<string | null>(null);
+    const [routeEstimate, setRouteEstimate] = useState<{
+        distanceText: string;
+        durationText: string;
+    } | null>(null);
+    const [routeLoading, setRouteLoading] = useState(false);
+    const [routeError, setRouteError] = useState<string | null>(null);
 
     const data = mobilityPlan as Partial<MobilityMappingData>;
     const accessibility =
         data.accessibilityRequirements ?? ({} as Partial<AccessibilityRequirements>);
+
+    const departureDate = temporalPlan.preferredDateRange?.start;
+    const returnDate = temporalPlan.preferredDateRange?.end;
+
+    const inferredDestinationCode = useMemo(() => {
+        const city = destination.selectedClinic?.city?.trim().toLowerCase() ?? '';
+        return CLINIC_CITY_TO_AIRPORT[city];
+    }, [destination.selectedClinic?.city]);
+
+    const clinicDestinationText = useMemo(() => {
+        if (!destination.selectedClinic?.city || !destination.selectedClinic?.country) {
+            return '';
+        }
+
+        return `${destination.selectedClinic.city}, ${destination.selectedClinic.country}`;
+    }, [destination.selectedClinic?.city, destination.selectedClinic?.country]);
+
+    const mapEmbedUrl = useMemo(() => {
+        const destinationCode = data.destinationLocationCode?.trim();
+        if (!destinationCode || !clinicDestinationText) {
+            return null;
+        }
+
+        const params = new URLSearchParams({
+            saddr: `${destinationCode} airport`,
+            daddr: clinicDestinationText,
+            output: 'embed',
+        });
+
+        return `https://www.google.com/maps?${params.toString()}`;
+    }, [clinicDestinationText, data.destinationLocationCode]);
+
+    const mapDirectionsUrl = useMemo(() => {
+        const destinationCode = data.destinationLocationCode?.trim();
+        if (!destinationCode || !clinicDestinationText) {
+            return null;
+        }
+
+        const params = new URLSearchParams({
+            api: '1',
+            origin: `${destinationCode} airport`,
+            destination: clinicDestinationText,
+            travelmode: 'driving',
+        });
+
+        return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }, [clinicDestinationText, data.destinationLocationCode]);
+
+    useEffect(() => {
+        if (inferredDestinationCode && !data.destinationLocationCode) {
+            updatePhaseData('mobility-mapping', {
+                destinationLocationCode: inferredDestinationCode,
+            });
+        }
+    }, [data.destinationLocationCode, inferredDestinationCode, updatePhaseData]);
 
     const updateFlight = useCallback(
         (field: string, value: unknown) => {
@@ -86,6 +173,191 @@ export function MobilityMappingPhase() {
     const selectedCabin = data.flightPlan?.cabinClass;
 
     const isValid = useMemo(() => !!selectedCabin, [selectedCabin]);
+
+    const canFetchOffers = useMemo(
+        () => !!(data.originLocationCode && data.destinationLocationCode && departureDate),
+        [data.originLocationCode, data.destinationLocationCode, departureDate]
+    );
+
+    const fetchOffers = useCallback(async () => {
+        if (
+            !canFetchOffers ||
+            !data.originLocationCode ||
+            !data.destinationLocationCode ||
+            !departureDate
+        ) {
+            return;
+        }
+
+        setOffersLoading(true);
+        setOffersError(null);
+
+        try {
+            const request: MedicalTravelFlightOffersRequest = {
+                originLocationCode: data.originLocationCode.toUpperCase(),
+                destinationLocationCode: data.destinationLocationCode.toUpperCase(),
+                departureDate,
+                returnDate,
+                adults: 1,
+                travelClass:
+                    selectedCabin === 'business'
+                        ? 'BUSINESS'
+                        : selectedCabin === 'first'
+                          ? 'FIRST'
+                          : 'PREMIUM_ECONOMY',
+                max: 4,
+            };
+
+            const offers = await fetchMedicalTravelFlightOffers(request);
+            setFlightOffers(offers);
+
+            if (
+                data.selectedFlightOffer &&
+                !offers.some((offer) => offer.id === data.selectedFlightOffer?.id)
+            ) {
+                updatePhaseData('mobility-mapping', {
+                    selectedFlightOffer: undefined,
+                });
+            }
+        } catch (error) {
+            setFlightOffers([]);
+            setOffersError(
+                error instanceof Error
+                    ? error.message
+                    : t(
+                          'medicalTravel.phases.mobility-mapping.offersError',
+                          'Unable to load flight offers'
+                      )
+            );
+        } finally {
+            setOffersLoading(false);
+        }
+    }, [
+        canFetchOffers,
+        data.destinationLocationCode,
+        data.originLocationCode,
+        departureDate,
+        returnDate,
+        selectedCabin,
+        t,
+        data.selectedFlightOffer,
+        updatePhaseData,
+    ]);
+
+    const selectOffer = useCallback(
+        (offer: AmadeusFlightOfferSummary) => {
+            const firstSegment = offer.itineraries[0]?.segments[0];
+            const lastItinerary = offer.itineraries[offer.itineraries.length - 1];
+            const lastSegment = lastItinerary?.segments[lastItinerary.segments.length - 1];
+
+            const selectedOffer: SelectedFlightOffer = {
+                id: offer.id,
+                airlineCodes: offer.validatingAirlineCodes,
+                originIata: firstSegment?.departure?.iataCode ?? data.originLocationCode ?? '—',
+                destinationIata:
+                    lastSegment?.arrival?.iataCode ?? data.destinationLocationCode ?? '—',
+                duration: offer.itineraries[0]?.duration ?? '—',
+                totalPrice: offer.price.total,
+                currency: offer.price.currency,
+            };
+
+            updatePhaseData('mobility-mapping', {
+                selectedFlightOffer: selectedOffer,
+                flightPlan: {
+                    ...data.flightPlan,
+                    cabinClass: selectedCabin,
+                },
+            });
+        },
+        [
+            data.destinationLocationCode,
+            data.flightPlan,
+            data.originLocationCode,
+            selectedCabin,
+            updatePhaseData,
+        ]
+    );
+
+    useEffect(() => {
+        if (!canFetchOffers || !selectedCabin) {
+            setFlightOffers([]);
+            return;
+        }
+
+        void fetchOffers();
+    }, [canFetchOffers, fetchOffers, selectedCabin]);
+
+    useEffect(() => {
+        const destinationCode = data.destinationLocationCode?.trim();
+        if (!destinationCode || !clinicDestinationText) {
+            setRouteEstimate(null);
+            setRouteError(null);
+            return;
+        }
+
+        let canceled = false;
+
+        const run = async () => {
+            setRouteLoading(true);
+            setRouteError(null);
+
+            try {
+                const estimate = await fetchMedicalTravelRouteEstimate(
+                    `${destinationCode} airport`,
+                    clinicDestinationText
+                );
+
+                if (canceled) {
+                    return;
+                }
+
+                setRouteEstimate({
+                    distanceText: estimate.distanceText,
+                    durationText: estimate.durationText,
+                });
+
+                const persistedEstimate: RouteEstimate = {
+                    originAddress: estimate.originAddress,
+                    destinationAddress: estimate.destinationAddress,
+                    distanceMeters: estimate.distanceMeters,
+                    distanceText: estimate.distanceText,
+                    durationSeconds: estimate.durationSeconds,
+                    durationText: estimate.durationText,
+                };
+
+                updatePhaseData('mobility-mapping', {
+                    routeEstimate: persistedEstimate,
+                });
+            } catch (error) {
+                if (canceled) {
+                    return;
+                }
+
+                setRouteEstimate(null);
+                updatePhaseData('mobility-mapping', {
+                    routeEstimate: undefined,
+                });
+                setRouteError(
+                    error instanceof Error
+                        ? error.message
+                        : t(
+                              'medicalTravel.phases.mobility-mapping.routeError',
+                              'Unable to load transfer route estimate'
+                          )
+                );
+            } finally {
+                if (!canceled) {
+                    setRouteLoading(false);
+                }
+            }
+        };
+
+        void run();
+
+        return () => {
+            canceled = true;
+        };
+    }, [clinicDestinationText, data.destinationLocationCode, t, updatePhaseData]);
 
     return (
         <PhaseLayout
@@ -123,6 +395,112 @@ export function MobilityMappingPhase() {
                     </div>
                 </section>
 
+                <section>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <GlassInput
+                            label={t(
+                                'medicalTravel.phases.mobility-mapping.originAirport',
+                                'Departure airport (IATA)'
+                            )}
+                            id="origin-airport"
+                            value={data.originLocationCode ?? ''}
+                            onChange={(value) =>
+                                updatePhaseData('mobility-mapping', {
+                                    originLocationCode: value.toUpperCase().slice(0, 3),
+                                })
+                            }
+                            placeholder="LHR"
+                            required
+                        />
+                        <GlassInput
+                            label={t(
+                                'medicalTravel.phases.mobility-mapping.destinationAirport',
+                                'Destination airport (IATA)'
+                            )}
+                            id="destination-airport"
+                            value={data.destinationLocationCode ?? inferredDestinationCode ?? ''}
+                            onChange={(value) =>
+                                updatePhaseData('mobility-mapping', {
+                                    destinationLocationCode: value.toUpperCase().slice(0, 3),
+                                })
+                            }
+                            placeholder={inferredDestinationCode ?? 'SZZ'}
+                            required
+                        />
+                    </div>
+
+                    <div className="mt-3 text-[10px] text-foreground/50">
+                        {t(
+                            'medicalTravel.phases.mobility-mapping.offersHint',
+                            'Flight offers are fetched from Amadeus Sandbox using selected dates and destination.'
+                        )}
+                    </div>
+
+                    <div className="mt-4 space-y-3">
+                        {offersLoading && (
+                            <div className="flex items-center gap-2 text-xs text-foreground/60">
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                <span>
+                                    {t(
+                                        'medicalTravel.phases.mobility-mapping.loadingOffers',
+                                        'Loading flight offers...'
+                                    )}
+                                </span>
+                            </div>
+                        )}
+
+                        {offersError && (
+                            <div className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-xs text-red-600 dark:text-red-300">
+                                <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                                <span>{offersError}</span>
+                            </div>
+                        )}
+
+                        {!offersLoading && !offersError && flightOffers.length > 0 && (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {flightOffers.map((offer) => (
+                                    <GlassCard
+                                        key={offer.id}
+                                        selected={data.selectedFlightOffer?.id === offer.id}
+                                        onClick={() => selectOffer(offer)}
+                                    >
+                                        <div className="space-y-1.5">
+                                            <p className="text-xs uppercase tracking-widest text-foreground/50">
+                                                {offer.validatingAirlineCodes.join(', ') || 'N/A'}
+                                            </p>
+                                            <p className="text-sm font-semibold text-foreground">
+                                                {offer.price.total} {offer.price.currency}
+                                            </p>
+                                            <p className="text-[11px] text-foreground/60">
+                                                {
+                                                    offer.itineraries[0]?.segments[0]?.departure
+                                                        ?.iataCode
+                                                }{' '}
+                                                →{' '}
+                                                {
+                                                    offer.itineraries[offer.itineraries.length - 1]
+                                                        ?.segments[
+                                                        offer.itineraries[
+                                                            offer.itineraries.length - 1
+                                                        ]?.segments.length - 1
+                                                    ]?.arrival?.iataCode
+                                                }
+                                            </p>
+                                            <p className="text-[10px] text-foreground/45">
+                                                {t(
+                                                    'medicalTravel.phases.mobility-mapping.duration',
+                                                    'Duration'
+                                                )}
+                                                : {offer.itineraries[0]?.duration ?? '—'}
+                                            </p>
+                                        </div>
+                                    </GlassCard>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </section>
+
                 {/* Ground Transport */}
                 <section>
                     <div className="flex items-center gap-2 mb-4">
@@ -131,6 +509,64 @@ export function MobilityMappingPhase() {
                             {t('medicalTravel.phases.mobility-mapping.groundTransport')}
                         </h3>
                     </div>
+
+                    <div className="mb-4 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
+                        {routeLoading && (
+                            <p className="text-xs text-foreground/60">
+                                {t(
+                                    'medicalTravel.phases.mobility-mapping.loadingRoute',
+                                    'Loading transfer route estimate...'
+                                )}
+                            </p>
+                        )}
+
+                        {!routeLoading && routeEstimate && (
+                            <p className="text-xs text-foreground/70">
+                                {t(
+                                    'medicalTravel.phases.mobility-mapping.transferEstimate',
+                                    'Airport to clinic estimate'
+                                )}
+                                : {routeEstimate.distanceText} • {routeEstimate.durationText}
+                            </p>
+                        )}
+
+                        {!routeLoading && routeError && (
+                            <p className="text-xs text-red-600 dark:text-red-300">{routeError}</p>
+                        )}
+                    </div>
+
+                    {mapEmbedUrl && (
+                        <div className="mb-4 space-y-2">
+                            <div className="overflow-hidden rounded-xl border border-foreground/10">
+                                <iframe
+                                    title={t(
+                                        'medicalTravel.phases.mobility-mapping.liveMap',
+                                        'Live transfer map view'
+                                    )}
+                                    src={mapEmbedUrl}
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    className="h-56 w-full"
+                                />
+                            </div>
+
+                            {mapDirectionsUrl && (
+                                <a
+                                    href={mapDirectionsUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/70 hover:text-foreground hover:border-foreground/25 transition-colors"
+                                >
+                                    <ExternalLink className="h-3.5 w-3.5" />
+                                    {t(
+                                        'medicalTravel.phases.mobility-mapping.openInGoogleMaps',
+                                        'Open in Google Maps'
+                                    )}
+                                </a>
+                            )}
+                        </div>
+                    )}
+
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                         {TRANSPORT_OPTIONS.map((opt) => {
                             const isSelected = data.groundTransport?.transfers?.some(
