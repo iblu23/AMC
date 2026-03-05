@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { withErrorHandling } from '../../../../../lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { auditFilterSchema, mapAuditRow } from '@/domains/medical-travel';
+import { auditFilterSchema, mapAuditRow } from '@/domains/medieval-travel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';

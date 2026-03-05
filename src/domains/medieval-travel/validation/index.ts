@@ -29,7 +29,22 @@ export const archiveRequestSchema = z.object({
     retentionDays: z.coerce.number().int().min(30).max(3650).default(180),
 });
 
+/**
+ * Unified schema for medieval entity requests.
+ *
+ * - For list endpoints, callers provide: entity, query, limit, offset
+ * - For detail endpoints, callers provide: entity, id
+ */
+export const entityRequestSchema = z.object({
+    entity: medievalEntityTypeSchema,
+    id: z.coerce.number().int().positive().optional(),
+    query: z.string().trim().max(120).optional(),
+    limit: z.coerce.number().int().min(1).max(200).default(50),
+    offset: z.coerce.number().int().min(0).default(0),
+});
+
 export type AuditFilterInput = z.infer<typeof auditFilterSchema>;
 export type ListEntityQueryInput = z.infer<typeof listEntityQuerySchema>;
 export type EntityPayloadInput = z.infer<typeof entityPayloadSchema>;
 export type ArchiveRequestInput = z.infer<typeof archiveRequestSchema>;
+export type EntityRequestInput = z.infer<typeof entityRequestSchema>;

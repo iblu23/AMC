@@ -4,6 +4,7 @@ import type {
     AuditOperation,
     AuditSessionMetadata,
     AuditTrailEvent,
+    MedievalEntityRecord,
     MedievalEntityType,
 } from '../types';
 
@@ -122,5 +123,13 @@ export function mapArchiveResult(
         movedRows: Number(row.moved_rows ?? 0),
         retentionDays,
         archivedAt: new Date().toISOString(),
+    };
+}
+
+export function mapEntityRow(row: Record<string, unknown>): MedievalEntityRecord {
+    const { id, ...rest } = row;
+    return {
+        id: Number(id),
+        ...rest,
     };
 }

@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { mapAuditRow } from '@/domains/medical-travel';
+import { mapAuditRow } from '@/domains/medieval-travel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
