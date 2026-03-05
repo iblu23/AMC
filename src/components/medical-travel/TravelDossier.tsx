@@ -59,7 +59,10 @@ interface DossierExportPayload {
         destinationLocationCode: string;
         routeEstimate: {
             distanceText: string;
-            durationText: string;
+            baseDurationText: string;
+            bufferedDurationText: string;
+            safetyBufferMinutes: number;
+            directionsUrl: string | null;
         } | null;
         selectedFlightOffer: {
             id: string;
@@ -150,7 +153,12 @@ export function TravelDossier() {
                 routeEstimate: state.mobilityPlan.routeEstimate
                     ? {
                           distanceText: state.mobilityPlan.routeEstimate.distanceText,
-                          durationText: state.mobilityPlan.routeEstimate.durationText,
+                          baseDurationText: state.mobilityPlan.routeEstimate.baseDurationText,
+                          bufferedDurationText:
+                              state.mobilityPlan.routeEstimate.bufferedDurationText,
+                          safetyBufferMinutes: state.mobilityPlan.routeEstimate.safetyBufferMinutes,
+                          directionsUrl:
+                              state.mobilityPlan.routeEstimate.directions?.mapsUrl ?? null,
                       }
                     : null,
                 selectedFlightOffer: selectedFlightOffer
@@ -417,7 +425,7 @@ export function TravelDossier() {
                         label={t('medicalTravel.dossier.transferEstimate', 'Transfer estimate')}
                         value={
                             state.mobilityPlan.routeEstimate
-                                ? `${state.mobilityPlan.routeEstimate.distanceText} • ${state.mobilityPlan.routeEstimate.durationText}`
+                                ? `${state.mobilityPlan.routeEstimate.distanceText} • ${state.mobilityPlan.routeEstimate.bufferedDurationText}`
                                 : '—'
                         }
                     />

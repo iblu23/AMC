@@ -212,14 +212,22 @@ GET /api/medical-travel/flight-offers?originLocationCode=LHR&destinationLocation
 
 - **Server integration**: `src/server/integrations/google-maps/client.ts`
 - **API route**: `GET /api/medical-travel/maps/route-estimate`
+- **Street View route**: `GET /api/medical-travel/maps/street-view`
 - **Client service**: `fetchMedicalTravelRouteEstimate` in `src/domains/medical-travel/services/googleMaps.ts`
 - **Required env var**: `GOOGLE_MAPS_API_KEY`
 - **UI integration**: live transfer map iframe + persisted route estimate in `MobilityMappingPhase`
+- **Safety buffering**: adds mobility-based buffer (`standard`, `limited-mobility`, `wheelchair-required`, `medical-assisted`)
+- **Route visualization**: Directions API steps + Google Maps directions handoff URL
+- **Destination airport handling**: auto-selected from clinic city profile (simplified, read-only in UI)
 
 #### Example request
 
 ```http
 GET /api/medical-travel/maps/route-estimate?origin=SZZ%20airport&destination=Szczecin%2C%20Poland
+```
+
+```http
+GET /api/medical-travel/maps/street-view?location=Szczecin%2C%20Poland
 ```
 
 ### Cost Calculation

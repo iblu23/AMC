@@ -3,8 +3,22 @@ export interface MedicalTravelRouteEstimate {
     destinationAddress: string;
     distanceMeters: number;
     distanceText: string;
-    durationSeconds: number;
-    durationText: string;
+    baseDurationSeconds: number;
+    baseDurationText: string;
+    bufferedDurationSeconds: number;
+    bufferedDurationText: string;
+    safetyBufferMinutes: number;
+    mobilityProfile: 'standard' | 'limited-mobility' | 'wheelchair-required' | 'medical-assisted';
+    directions: {
+        summary: string;
+        polyline: string;
+        mapsUrl: string;
+        steps: Array<{
+            instruction: string;
+            distanceText: string;
+            durationText: string;
+        }>;
+    } | null;
 }
 
 type RouteEstimateResponse = {
@@ -16,9 +30,14 @@ type RouteEstimateResponse = {
 export async function fetchMedicalTravelRouteEstimate(
     origin: string,
     destination: string,
+    mobility:
+        | 'standard'
+        | 'limited-mobility'
+        | 'wheelchair-required'
+        | 'medical-assisted' = 'standard',
     init?: RequestInit
 ): Promise<MedicalTravelRouteEstimate> {
-    const params = new URLSearchParams({ origin, destination });
+    const params = new URLSearchParams({ origin, destination, mobility });
 
     const response = await fetch(`/api/medical-travel/maps/route-estimate?${params.toString()}`, {
         method: 'GET',
@@ -40,4 +59,9 @@ export async function fetchMedicalTravelRouteEstimate(
     }
 
     return payload.data;
+}
+
+export function getStreetViewImageUrl(location: string): string {
+    const params = new URLSearchParams({ location });
+    return `/api/medical-travel/maps/street-view?${params.toString()}`;
 }

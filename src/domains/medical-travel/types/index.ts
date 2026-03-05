@@ -256,8 +256,22 @@ export interface RouteEstimate {
     destinationAddress: string;
     distanceMeters: number;
     distanceText: string;
-    durationSeconds: number;
-    durationText: string;
+    baseDurationSeconds: number;
+    baseDurationText: string;
+    bufferedDurationSeconds: number;
+    bufferedDurationText: string;
+    safetyBufferMinutes: number;
+    mobilityProfile: 'standard' | 'limited-mobility' | 'wheelchair-required' | 'medical-assisted';
+    directions: {
+        summary: string;
+        polyline: string;
+        mapsUrl: string;
+        steps: Array<{
+            instruction: string;
+            distanceText: string;
+            durationText: string;
+        }>;
+    } | null;
 }
 
 export interface SelectedFlightOffer {

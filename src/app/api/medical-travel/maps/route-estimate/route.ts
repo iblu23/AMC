@@ -5,6 +5,7 @@ import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import {
     fetchGoogleMapsRouteEstimate,
     isGoogleMapsConfigured,
+    type MobilityProfile,
 } from '@/server/integrations/google-maps/client';
 
 export const runtime = 'nodejs';
@@ -13,6 +14,9 @@ export const dynamic = 'force-dynamic';
 const querySchema = z.object({
     origin: z.string().trim().min(2).max(200),
     destination: z.string().trim().min(2).max(200),
+    mobility: z
+        .enum(['standard', 'limited-mobility', 'wheelchair-required', 'medical-assisted'])
+        .default('standard'),
 });
 
 export const GET = withErrorHandling(
@@ -35,6 +39,7 @@ export const GET = withErrorHandling(
         const parsed = querySchema.safeParse({
             origin: request.nextUrl.searchParams.get('origin') ?? '',
             destination: request.nextUrl.searchParams.get('destination') ?? '',
+            mobility: request.nextUrl.searchParams.get('mobility') ?? 'standard',
         });
 
         if (!parsed.success) {
@@ -53,6 +58,7 @@ export const GET = withErrorHandling(
         const estimate = await fetchGoogleMapsRouteEstimate(
             parsed.data.origin,
             parsed.data.destination,
+            parsed.data.mobility as MobilityProfile,
             requestId
         );
 
