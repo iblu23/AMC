@@ -103,7 +103,37 @@ export function CountryHubAuthorityPage({ country }: CountryHubAuthorityPageProp
                 </div>
             </section>
 
+            {hub.trustSignals?.length ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">Trust & Safety Signals</h2>
+                    <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                        {hub.trustSignals.map((signal) => (
+                            <li key={signal}>{signal}</li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
+
+            {hub.conversionSteps?.length ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">Patient Pathway</h2>
+                    <ol className="mt-4 space-y-2 text-sm text-muted-foreground">
+                        {hub.conversionSteps.map((step) => (
+                            <li key={step}>{step}</li>
+                        ))}
+                    </ol>
+                </section>
+            ) : null}
+
             <nav className="mt-8 flex flex-wrap gap-3 text-sm" aria-label="Country navigation">
+                {hub.cityLinks.length ? (
+                    <Link
+                        href={`/${hub.slug}/${hub.cityLinks[0].slug}`}
+                        className="rounded-full border border-border/40 px-4 py-2"
+                    >
+                        Start with {hub.cityLinks[0].name}
+                    </Link>
+                ) : null}
                 <Link
                     href="/international"
                     className="rounded-full border border-border/40 px-4 py-2"

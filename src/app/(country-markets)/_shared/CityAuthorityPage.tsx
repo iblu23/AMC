@@ -124,6 +124,19 @@ export function CityAuthorityPage({ country, city }: CityAuthorityPageProps) {
                 </div>
             </section>
 
+            {cityConfig.bookingPathway?.length ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">
+                        Booking pathway from {cityConfig.cityName}
+                    </h2>
+                    <ol className="mt-4 space-y-2 text-sm text-muted-foreground">
+                        {cityConfig.bookingPathway.map((step) => (
+                            <li key={step}>{step}</li>
+                        ))}
+                    </ol>
+                </section>
+            ) : null}
+
             <nav className="mt-8 flex flex-wrap gap-3 text-sm" aria-label="City linking cluster">
                 <Link
                     href={`/${hub.slug}`}

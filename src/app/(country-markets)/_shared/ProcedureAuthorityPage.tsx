@@ -2,7 +2,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { StructuredData } from '@/components/StructuredData';
 import { buildFAQSchema } from '@/lib/medicalSchema';
-import { COUNTRY_HUBS, PROCEDURE_AUTHORITY_PAGES, type ProcedureSlug } from '@/lib/geoAuthority';
+import {
+    COMPARISON_PAGES,
+    COUNTRY_HUBS,
+    PROCEDURE_AUTHORITY_PAGES,
+    type ProcedureSlug,
+} from '@/lib/geoAuthority';
 
 interface ProcedureAuthorityPageProps {
     slug: ProcedureSlug;
@@ -60,6 +65,46 @@ export function ProcedureAuthorityPage({ slug }: ProcedureAuthorityPageProps) {
                     </li>
                 </ul>
             </section>
+
+            {page.decisionChecklist?.length ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">Decision checklist</h2>
+                    <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                        {page.decisionChecklist.map((item) => (
+                            <li key={item}>{item}</li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
+
+            {page.recoveryMilestones?.length ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">Recovery milestones</h2>
+                    <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                        {page.recoveryMilestones.map((milestone) => (
+                            <li key={milestone}>{milestone}</li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
+
+            {page.primaryComparisonSlug ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">Cost comparison next step</h2>
+                    <p className="mt-3 text-sm text-muted-foreground">
+                        Review the dedicated comparison before booking to validate full pathway
+                        economics and travel-safe planning.
+                    </p>
+                    <div className="mt-4">
+                        <Link
+                            href={`/${page.primaryComparisonSlug}`}
+                            className="rounded-full border border-border/40 px-4 py-2 text-sm"
+                        >
+                            {COMPARISON_PAGES[page.primaryComparisonSlug].title}
+                        </Link>
+                    </div>
+                </section>
+            ) : null}
 
             <nav className="mt-8 flex flex-wrap gap-3 text-sm" aria-label="Procedure cluster links">
                 {page.linkedHubs.map((hubSlug) => {

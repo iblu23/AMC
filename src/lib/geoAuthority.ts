@@ -13,6 +13,8 @@ export interface CountryHubConfig {
     cityLinks: Array<{ slug: string; name: string }>;
     procedureLinks: Array<{ slug: ProcedureSlug; name: string }>;
     comparisonLinks: Array<{ slug: ComparisonSlug; name: string }>;
+    trustSignals?: string[];
+    conversionSteps?: string[];
 }
 
 export interface CityPageConfig {
@@ -25,6 +27,7 @@ export interface CityPageConfig {
     costComparison: string[];
     geoTestimonials: string[];
     faq: Array<{ question: string; answer: string }>;
+    bookingPathway?: string[];
 }
 
 export type ProcedureSlug =
@@ -42,6 +45,9 @@ export interface ProcedureAuthorityConfig {
     keywords: string[];
     summary: string;
     linkedHubs: CountrySlug[];
+    decisionChecklist?: string[];
+    recoveryMilestones?: string[];
+    primaryComparisonSlug?: ComparisonSlug;
 }
 
 export type ComparisonSlug =
@@ -57,6 +63,8 @@ export interface ComparisonPageConfig {
     keywords: string[];
     summary: string;
     linkedHubs: CountrySlug[];
+    keyFactors?: string[];
+    actionPlan?: string[];
 }
 
 const SITE_URL = getSiteUrlForLocale('en');
@@ -93,6 +101,16 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
                 name: 'Is Plastic Surgery in Poland Safe?',
             },
         ],
+        trustSignals: [
+            'No fake local branch addresses outside Szczecin; treatment location remains transparent.',
+            'Structured informed-consent flow with pre-travel qualification and post-op checkpoints.',
+            'Cross-border planning support focused on realistic downtime and return travel readiness.',
+        ],
+        conversionSteps: [
+            'Submit consultation request with target procedure and timeframe.',
+            'Complete remote medical qualification and receive travel-safe planning window.',
+            'Confirm in-clinic assessment, procedure date, and staged follow-up timeline.',
+        ],
     },
     uk: {
         slug: 'uk',
@@ -120,6 +138,16 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
                 slug: 'is-plastic-surgery-in-poland-safe',
                 name: 'Is Plastic Surgery in Poland Safe?',
             },
+        ],
+        trustSignals: [
+            'No UK satellite clinic claims; procedures are performed at the real Szczecin location.',
+            'Clear private-care risk disclosure and informed-consent pathway for UK patients.',
+            'Structured pre-travel and post-op checkpoints designed for cross-border continuity.',
+        ],
+        conversionSteps: [
+            'Book virtual consultation and submit medical history for initial qualification.',
+            'Review provisional treatment pathway, cost scope, and expected downtime window.',
+            'Confirm travel dates, in-clinic assessment, and staged follow-up plan.',
         ],
     },
     usa: {
@@ -149,6 +177,16 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
                 name: 'Is Plastic Surgery in Poland Safe?',
             },
         ],
+        trustSignals: [
+            'No US local office claims; surgical care is provided at the verified Szczecin clinic address.',
+            'Long-haul patient planning includes explicit consent, recovery, and return-flight risk framing.',
+            'Cross-border continuity guidance is documented for post-op coordination after returning to the US.',
+        ],
+        conversionSteps: [
+            'Start with virtual consultation and medical eligibility screening.',
+            'Receive procedure pathway with travel-safe recovery timeline and cost scope.',
+            'Confirm treatment dates, in-clinic assessment, and staged follow-up checkpoints.',
+        ],
     },
     poland: {
         slug: 'poland',
@@ -175,6 +213,16 @@ export const COUNTRY_HUBS: Record<CountrySlug, CountryHubConfig> = {
                 slug: 'germany-vs-poland-plastic-surgery-cost',
                 name: 'Germany vs Poland Plastic Surgery Cost',
             },
+        ],
+        trustSignals: [
+            'Only real clinic location details are published for Szczecin; no virtual city branches.',
+            'Domestic patient pathways prioritize transparent candidacy and informed-consent standards.',
+            'Follow-up planning is structured around clear post-op checkpoints and recovery milestones.',
+        ],
+        conversionSteps: [
+            'Book consultation and submit key medical background details.',
+            'Review procedure options, qualification criteria, and expected recovery timeline.',
+            'Confirm surgery date in Szczecin and planned post-op follow-up schedule.',
         ],
     },
 };
@@ -211,6 +259,11 @@ export const CITY_PAGES: Record<string, CityPageConfig> = {
                 question: 'Can pre-op documents be reviewed in German before travel?',
                 answer: 'Yes. Remote pre-screening and consent preparation are handled before arrival whenever possible.',
             },
+        ],
+        bookingPathway: [
+            'Remote consultation and candidacy review (Berlin-based patient profile).',
+            'Travel window planning from BER with pre-op and post-op buffer days.',
+            'Surgery, monitored recovery, and structured return readiness assessment.',
         ],
     },
     'germany/hamburg': {
@@ -311,6 +364,11 @@ export const CITY_PAGES: Record<string, CityPageConfig> = {
                 answer: 'Yes, discharge and follow-up summaries are prepared to support continuity discussions at home.',
             },
         ],
+        bookingPathway: [
+            'Virtual eligibility call and procedure-priority planning for London-based timelines.',
+            'Flight and stay scheduling aligned with pre-op assessment and immediate recovery period.',
+            'Surgery in Szczecin with monitored recovery and return-to-UK readiness review.',
+        ],
     },
     'uk/manchester': {
         countrySlug: 'uk',
@@ -377,6 +435,11 @@ export const CITY_PAGES: Record<string, CityPageConfig> = {
                 answer: 'For many procedures, yes. Companion travel support improves comfort and logistics safety.',
             },
         ],
+        bookingPathway: [
+            'Remote consultation and candidacy review with long-haul travel constraints in mind.',
+            'Transatlantic itinerary planning with protected recovery window before return.',
+            'In-clinic treatment and staged follow-up milestones before US return travel.',
+        ],
     },
     'usa/los-angeles': {
         countrySlug: 'usa',
@@ -409,6 +472,11 @@ export const CITY_PAGES: Record<string, CityPageConfig> = {
                 question: 'What is the biggest planning factor for LA medical travel?',
                 answer: 'Recovery-safe flight timing is the key factor, especially for major body or facial surgery.',
             },
+        ],
+        bookingPathway: [
+            'Virtual pre-assessment and procedure pathway fit for long-distance travel.',
+            'Travel and accommodation scheduling around surgeon-advised recovery requirements.',
+            'Treatment in Szczecin followed by readiness-to-fly review for transatlantic return.',
         ],
     },
     'poland/warsaw': {
@@ -443,6 +511,11 @@ export const CITY_PAGES: Record<string, CityPageConfig> = {
                 answer: 'Return timing depends on procedure type and surgeon-approved recovery milestones.',
             },
         ],
+        bookingPathway: [
+            'Consultation and candidacy confirmation for Warsaw-to-Szczecin care pathway.',
+            'Domestic travel timing aligned with pre-op preparation and early recovery needs.',
+            'Procedure in Szczecin with planned check-ins before safe return to Warsaw.',
+        ],
     },
     'poland/poznan': {
         countrySlug: 'poland',
@@ -476,6 +549,11 @@ export const CITY_PAGES: Record<string, CityPageConfig> = {
                 answer: `The physical clinic address is in ${SEO_CONFIG.clinic.address.addressLocality}, ${SEO_CONFIG.clinic.address.streetAddress}.`,
             },
         ],
+        bookingPathway: [
+            'Initial consultation and treatment candidacy planning for Poznań patients.',
+            'Travel plan synchronized with surgery date and post-op observation period.',
+            'Szczecin-based procedure and follow-up schedule before return to Poznań.',
+        ],
     },
 };
 
@@ -494,6 +572,17 @@ export const PROCEDURE_AUTHORITY_PAGES: Record<ProcedureSlug, ProcedureAuthority
         summary:
             'This page targets high-intent breast augmentation queries with safety-first planning, expected recovery timelines, and cross-border patient guidance.',
         linkedHubs: ['germany', 'uk'],
+        decisionChecklist: [
+            'Implant profile and sizing strategy based on anatomy, skin quality, and goal alignment.',
+            'Scar placement options and expected visibility trade-offs over time.',
+            'Full pathway budgeting including surgery, recovery stay, and follow-up planning.',
+        ],
+        recoveryMilestones: [
+            'Early recovery and mobility phase in the first post-op days.',
+            'Progressive activity return with surgeon-guided checks.',
+            'Longer-term shape stabilization and scar maturation period.',
+        ],
+        primaryComparisonSlug: 'germany-vs-poland-plastic-surgery-cost',
     },
     'tummy-tuck': {
         slug: 'tummy-tuck',
@@ -505,6 +594,17 @@ export const PROCEDURE_AUTHORITY_PAGES: Record<ProcedureSlug, ProcedureAuthority
         summary:
             'This page explains candidacy, recovery stages, and how to compare tummy tuck pathways between Poland and higher-cost markets.',
         linkedHubs: ['uk', 'poland'],
+        decisionChecklist: [
+            'Assess skin excess, muscle separation, and realistic contour goals for candidacy fit.',
+            'Compare expected scar placement, compression protocol, and support requirements.',
+            'Model total pathway cost including surgery, accommodation, and follow-up checkpoints.',
+        ],
+        recoveryMilestones: [
+            'Early mobility and swelling control phase with close monitoring.',
+            'Progressive activity return based on surgeon-led healing checkpoints.',
+            'Longer-term contour stabilization and scar maturation follow-up.',
+        ],
+        primaryComparisonSlug: 'uk-vs-poland-breast-augmentation',
     },
     facelift: {
         slug: 'facelift',
@@ -516,6 +616,17 @@ export const PROCEDURE_AUTHORITY_PAGES: Record<ProcedureSlug, ProcedureAuthority
         summary:
             'This page supports high-volume facelift intent with detailed planning cues and links to comparative country-hub content.',
         linkedHubs: ['germany', 'usa'],
+        decisionChecklist: [
+            'Technique selection based on facial aging pattern, skin quality, and neck involvement.',
+            'Expected downtime and social recovery horizon before work/travel commitments.',
+            'Total pathway economics including anesthesia, recovery, and review schedule.',
+        ],
+        recoveryMilestones: [
+            'Immediate swelling and bruising management in the first phase.',
+            'Follow-up checkpoints for healing progress and scar care guidance.',
+            'Return to normal routines based on individualized recovery trajectory.',
+        ],
+        primaryComparisonSlug: 'germany-vs-poland-plastic-surgery-cost',
     },
     rhinoplasty: {
         slug: 'rhinoplasty',
@@ -527,6 +638,17 @@ export const PROCEDURE_AUTHORITY_PAGES: Record<ProcedureSlug, ProcedureAuthority
         summary:
             'This page targets commercial rhinoplasty intent and routes users toward relevant country and city hub pathways.',
         linkedHubs: ['usa', 'poland'],
+        decisionChecklist: [
+            'Define aesthetic and functional priorities with realistic structural constraints.',
+            'Compare open versus closed approach implications for recovery and visibility.',
+            'Evaluate total pathway support including travel, swelling timeline, and check-ins.',
+        ],
+        recoveryMilestones: [
+            'Immediate edema and airway comfort monitoring after surgery.',
+            'Short-term healing checks with progressive swelling reduction.',
+            'Longer-term shape refinement period with staged review expectations.',
+        ],
+        primaryComparisonSlug: 'is-plastic-surgery-in-poland-safe',
     },
     liposuction: {
         slug: 'liposuction',
@@ -542,6 +664,17 @@ export const PROCEDURE_AUTHORITY_PAGES: Record<ProcedureSlug, ProcedureAuthority
         summary:
             'This page focuses on high-intent liposuction searches with practical planning for domestic and cross-border treatment.',
         linkedHubs: ['uk', 'poland'],
+        decisionChecklist: [
+            'Confirm candidate suitability by fat distribution pattern and skin elasticity.',
+            'Assess area selection strategy and realistic contour expectations.',
+            'Compare full treatment economics including compression and recovery support.',
+        ],
+        recoveryMilestones: [
+            'Early compression and fluid-shift management phase.',
+            'Mobility progression and contour stabilization checkpoints.',
+            'Longer-term refinement period with adherence to recovery protocol.',
+        ],
+        primaryComparisonSlug: 'is-plastic-surgery-in-poland-safe',
     },
 };
 
@@ -559,6 +692,16 @@ export const COMPARISON_PAGES: Record<ComparisonSlug, ComparisonPageConfig> = {
         summary:
             'Comparison page for price structures, travel burden, and continuity planning between Germany and Poland.',
         linkedHubs: ['germany', 'poland'],
+        keyFactors: [
+            'How complete package scope differs from headline procedure-only pricing.',
+            'How recovery stay length changes total cost and return-to-work timing.',
+            'How follow-up structure affects continuity and risk management after return home.',
+        ],
+        actionPlan: [
+            'Compare two like-for-like treatment plans with explicit inclusion lists.',
+            'Validate downtime assumptions against your professional and travel constraints.',
+            'Choose the pathway with clearer safety governance and post-op accountability.',
+        ],
     },
     'uk-vs-poland-breast-augmentation': {
         slug: 'uk-vs-poland-breast-augmentation',
@@ -573,6 +716,16 @@ export const COMPARISON_PAGES: Record<ComparisonSlug, ComparisonPageConfig> = {
         summary:
             'Buyer-intent comparison for UK self-funded patients balancing surgery standards, budgets, and travel recovery.',
         linkedHubs: ['uk', 'poland'],
+        keyFactors: [
+            'Difference between quote-only pricing and full pathway inclusions for UK travelers.',
+            'How recovery-stay assumptions impact true out-of-pocket cost and time away from work.',
+            'How follow-up governance supports safer continuity after returning to the UK.',
+        ],
+        actionPlan: [
+            'Request like-for-like treatment plans with explicit inclusions and exclusions.',
+            'Validate downtime and return-flight timing against your personal obligations.',
+            'Choose the pathway with clearer consent, safety checkpoints, and accountability.',
+        ],
     },
     'usa-vs-europe-facelift-cost': {
         slug: 'usa-vs-europe-facelift-cost',
@@ -587,6 +740,16 @@ export const COMPARISON_PAGES: Record<ComparisonSlug, ComparisonPageConfig> = {
         summary:
             'Decision-stage content for long-haul patients comparing cost, logistics, and recovery constraints.',
         linkedHubs: ['usa', 'germany', 'poland'],
+        keyFactors: [
+            'How US pricing structures differ from Europe when full pathway costs are included.',
+            'How long-haul travel and recovery duration influence real total expenditure.',
+            'How post-op continuity planning impacts safety and outcome confidence after return.',
+        ],
+        actionPlan: [
+            'Request equivalent procedure plans with inclusion-level detail across markets.',
+            'Stress-test recovery assumptions against transatlantic travel and work obligations.',
+            'Prioritize pathways with clear consent, follow-up governance, and escalation routes.',
+        ],
     },
     'is-plastic-surgery-in-poland-safe': {
         slug: 'is-plastic-surgery-in-poland-safe',
@@ -601,6 +764,16 @@ export const COMPARISON_PAGES: Record<ComparisonSlug, ComparisonPageConfig> = {
         summary:
             'Trust-building page addressing regulatory context, informed consent, and practical patient safety checks.',
         linkedHubs: ['germany', 'uk', 'usa', 'poland'],
+        keyFactors: [
+            'Surgeon qualifications, facility governance, and transparent candidacy criteria.',
+            'Pre-op risk communication and documented informed-consent standards.',
+            'Post-op monitoring plan, emergency pathways, and follow-up accountability.',
+        ],
+        actionPlan: [
+            'Verify credentials and request procedure-specific risk briefing before booking.',
+            'Confirm where surgery is performed and how immediate post-op care is managed.',
+            'Choose providers with explicit follow-up timelines and clear escalation protocols.',
+        ],
     },
 };
 

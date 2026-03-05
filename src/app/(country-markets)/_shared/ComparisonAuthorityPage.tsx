@@ -59,6 +59,30 @@ export function ComparisonAuthorityPage({ slug }: ComparisonAuthorityPageProps) 
                 </ul>
             </section>
 
+            {page.keyFactors?.length ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">
+                        Key factors for decision-stage patients
+                    </h2>
+                    <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+                        {page.keyFactors.map((factor) => (
+                            <li key={factor}>{factor}</li>
+                        ))}
+                    </ul>
+                </section>
+            ) : null}
+
+            {page.actionPlan?.length ? (
+                <section className="mt-8 rounded-2xl border border-border/50 bg-background/60 p-6">
+                    <h2 className="text-2xl font-semibold">Action plan before booking</h2>
+                    <ol className="mt-4 space-y-2 text-sm text-muted-foreground">
+                        {page.actionPlan.map((step) => (
+                            <li key={step}>{step}</li>
+                        ))}
+                    </ol>
+                </section>
+            ) : null}
+
             <nav
                 className="mt-8 flex flex-wrap gap-3 text-sm"
                 aria-label="Comparison cluster links"
