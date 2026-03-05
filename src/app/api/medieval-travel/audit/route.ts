@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { withErrorHandling } from '../../../../../lib/withErrorHandling';
+import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { auditFilterSchema, mapAuditRow } from '@/domains/medieval-travel';
+import { auditFilterSchema, mapAuditRow } from '@/domains/medical-travel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -19,8 +19,8 @@ export const GET = withErrorHandling(
             from: request.nextUrl.searchParams.get('from') ?? undefined,
             to: request.nextUrl.searchParams.get('to') ?? undefined,
             search: request.nextUrl.searchParams.get('search') ?? undefined,
-            limit: request.nextUrl.searchParams.get('limit') ?? undefined,
-            offset: request.nextUrl.searchParams.get('offset') ?? undefined,
+            limit: Number(request.nextUrl.searchParams.get('limit') ?? 100),
+            offset: Number(request.nextUrl.searchParams.get('offset') ?? 0),
         });
 
         const where: string[] = [];
@@ -64,12 +64,12 @@ export const GET = withErrorHandling(
 
         const listSql = `
             SELECT *
-            FROM medieval_travel_audit_log
+            FROM medical_travel_audit_log
             ${whereClause}
             ORDER BY occurred_at DESC, id DESC
             LIMIT $${placeholder} OFFSET $${placeholder + 1}
         `;
-        const countSql = `SELECT COUNT(*)::int AS total FROM medieval_travel_audit_log ${whereClause}`;
+        const countSql = `SELECT COUNT(*)::int AS total FROM medical_travel_audit_log ${whereClause}`;
 
         const listParams = [...values, parsed.limit, parsed.offset];
 
@@ -80,13 +80,11 @@ export const GET = withErrorHandling(
 
         return NextResponse.json({
             success: true,
-            data: rowsResult.rows.map((row) => mapAuditRow(row)),
-            meta: {
+            data: {
+                rows: rowsResult.rows.map((row) => mapAuditRow(row)),
                 total: countResult.rows[0]?.total ?? 0,
-                limit: parsed.limit,
-                offset: parsed.offset,
             },
         });
     },
-    { route: '/api/medieval-travel/audit' }
+    { route: '/api/medical-travel/audit' }
 );

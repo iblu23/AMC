@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { archiveRequestSchema, mapArchiveResult } from '@/domains/medieval-travel';
+import { archiveRequestSchema, mapArchiveResult } from '@/domains/medical-travel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,17 +16,14 @@ export const POST = withErrorHandling(
         const parsed = archiveRequestSchema.parse(body);
 
         const result = await query<{ moved_rows: number }>(
-            `SELECT archive_medieval_travel_audit($1)::int AS moved_rows`,
+            `SELECT archive_medical_travel_audit($1)::int AS moved_rows`,
             [parsed.retentionDays]
         );
 
         return NextResponse.json({
             success: true,
-            data: mapArchiveResult(
-                (result.rows[0] as Record<string, unknown>) ?? {},
-                parsed.retentionDays
-            ),
+            data: mapArchiveResult(result.rows[0]),
         });
     },
-    { route: '/api/medieval-travel/audit/archive' }
+    { route: '/api/medical-travel/audit/archive' }
 );

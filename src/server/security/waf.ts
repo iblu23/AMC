@@ -503,10 +503,20 @@ function evaluateBotSignals(
 }
 
 function evaluateBlockedIps(clientIp: string): WafRuleMatch[] {
-    if (BLOCKED_IPS.size === 0) {
-        return [];
-    }
+    // Check static blocked IPs (loaded at module initialization)
     if (BLOCKED_IPS.has(clientIp)) {
+        return [
+            {
+                ruleId: 'cf-blocked-ip-001',
+                category: 'geo-block',
+                score: 100,
+                value: 'blocked-ip-list',
+            },
+        ];
+    }
+    // Check dynamic blocked IPs from environment (for testability)
+    const dynamicBlocked = parseBlockedIps();
+    if (dynamicBlocked.has(clientIp)) {
         return [
             {
                 ruleId: 'cf-blocked-ip-001',

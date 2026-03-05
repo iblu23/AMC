@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
-import { withErrorHandling } from '../../../../../../../lib/withErrorHandling';
-import {
-    medievalEntityTypeSchema,
-    entityPayloadSchema,
-    toAuditInsertRecord,
-} from '@/domains/medieval-travel';
+import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { ENTITY_CONFIG } from '../../../_lib/config';
+import { entityRequestSchema, mapEntityRow } from '@/domains/medical-travel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -71,47 +66,26 @@ async function writeAuditEvent(params: {
 }
 
 export const GET = withErrorHandling(
-    async (
-        request: NextRequest,
-        { params }: { params: Promise<{ entity: string; id: string }> }
-    ) => {
+    async (request: NextRequest, { params }: { params: { entity: string; id: string } }) => {
         const auth = await requireAdmin(request);
         if (!auth.allowed) return auth.response;
 
-        const { entity: entityParam, id } = await params;
-        const entityType = medievalEntityTypeSchema.parse(entityParam);
-        const entity = ENTITY_CONFIG[entityType];
-        const numericId = Number(id);
-
-        if (!Number.isInteger(numericId) || numericId <= 0) {
-            return NextResponse.json({ success: false, error: 'Invalid id' }, { status: 400 });
-        }
-
-        const result = await query<Record<string, unknown>>(
-            `SELECT * FROM ${entity.tableName} WHERE id = $1 LIMIT 1`,
-            [numericId]
-        );
-
-        if (result.rows.length === 0) {
-            return NextResponse.json(
-                { success: false, error: 'Record not found' },
-                { status: 404 }
-            );
-        }
-
-        await writeAuditEvent({
-            entityType,
-            entityId: numericId,
-            operation: 'read',
-            admin: auth.user,
-            request,
-            beforeState: null,
-            afterState: result.rows[0],
+        const parsed = entityRequestSchema.parse({
+            entity: params.entity,
+            id: Number(params.id),
         });
 
-        return NextResponse.json({ success: true, data: result.rows[0] });
+        const rows = await query<Record<string, unknown>>(
+            `SELECT * FROM medical_travel_entities WHERE entity_type = $1 AND id = $2`,
+            [parsed.entity, parsed.id]
+        );
+
+        return NextResponse.json({
+            success: true,
+            data: rows.rows.map((row) => mapEntityRow(row)),
+        });
     },
-    { route: '/api/medieval-travel/entities/[entity]/[id]' }
+    { route: '/api/medical-travel/entities/[entity]/[id]' }
 );
 
 export const PUT = withErrorHandling(

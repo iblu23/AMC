@@ -3,21 +3,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     adminApi,
-    type MedievalAuditEvent,
-    type MedievalAuditFilters,
-    type MedievalEntityType,
+    type MedicalAuditEvent,
+    type MedicalAuditFilters,
+    type MedicalEntityType,
 } from '@/services/adminApi';
 
-const ENTITY_OPTIONS: Array<{ value: MedievalEntityType; label: string }> = [
-    { value: 'merchant_caravans', label: 'Merchant Caravans' },
-    { value: 'pilgrimage_itineraries', label: 'Pilgrimage Itineraries' },
-    { value: 'feudal_waypoints', label: 'Feudal Waypoints' },
-    { value: 'trade_routes', label: 'Trade Routes' },
-    { value: 'seasonal_hazards', label: 'Seasonal Hazards' },
-    { value: 'currency_exchanges', label: 'Currency Exchanges' },
-    { value: 'supply_chains', label: 'Supply Chains' },
-    { value: 'permit_authorities', label: 'Permit Authorities' },
-    { value: 'traveler_manifests', label: 'Traveler Manifests' },
+const ENTITY_OPTIONS: Array<{ value: MedicalEntityType; label: string }> = [
+    { value: 'patient_profiles', label: 'Patient Profiles' },
+    { value: 'clinic_directories', label: 'Clinic Directories' },
+    { value: 'travel_itineraries', label: 'Travel Itineraries' },
+    { value: 'recovery_plans', label: 'Recovery Plans' },
+    { value: 'insurance_details', label: 'Insurance Details' },
+    { value: 'mobility_mappings', label: 'Mobility Mappings' },
 ];
 
 const OP_OPTIONS: Array<{ value: '' | 'create' | 'read' | 'update' | 'delete'; label: string }> = [
@@ -37,8 +34,8 @@ function formatDate(value: string | null | undefined): string {
     return new Date(value).toLocaleString('pl-PL');
 }
 
-export default function MedievalTravelAdminClient() {
-    const [entity, setEntity] = useState<MedievalEntityType>('merchant_caravans');
+export default function MedicalTravelAdminClient() {
+    const [entity, setEntity] = useState<MedicalEntityType>('patient_profiles');
     const [rows, setRows] = useState<Record<string, unknown>[]>([]);
     const [entityLoading, setEntityLoading] = useState(false);
     const [entityQuery, setEntityQuery] = useState('');
@@ -46,9 +43,9 @@ export default function MedievalTravelAdminClient() {
     const [editJson, setEditJson] = useState('');
     const [createJson, setCreateJson] = useState('{}');
 
-    const [auditEvents, setAuditEvents] = useState<MedievalAuditEvent[]>([]);
+    const [auditEvents, setAuditEvents] = useState<MedicalAuditEvent[]>([]);
     const [auditLoading, setAuditLoading] = useState(false);
-    const [auditFilters, setAuditFilters] = useState<MedievalAuditFilters>({
+    const [auditFilters, setAuditFilters] = useState<MedicalAuditFilters>({
         limit: 100,
         offset: 0,
     });
@@ -62,7 +59,7 @@ export default function MedievalTravelAdminClient() {
     const loadEntityRows = useCallback(async () => {
         setEntityLoading(true);
         try {
-            const response = await adminApi.getMedievalEntityList(entity, {
+            const response = await adminApi.getMedicalEntityList(entity, {
                 q: entityQuery || undefined,
                 limit: 100,
                 offset: 0,
@@ -76,7 +73,7 @@ export default function MedievalTravelAdminClient() {
     const loadAudit = useCallback(async () => {
         setAuditLoading(true);
         try {
-            const response = await adminApi.getMedievalAuditLogs({
+            const response = await adminApi.getMedicalAuditLogs({
                 ...auditFilters,
                 limit: auditFilters.limit ?? 100,
                 offset: auditFilters.offset ?? 0,
@@ -103,82 +100,19 @@ export default function MedievalTravelAdminClient() {
         setEditJson(prettyJson(selectedRow));
     }, [selectedRow]);
 
-    useEffect(() => {
-        const token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
-        if (!token) return;
-
-        const controller = new AbortController();
-
-        const run = async () => {
-            try {
-                const response = await fetch('/api/medieval-travel/audit/feed', {
-                    method: 'GET',
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                    },
-                    signal: controller.signal,
-                });
-
-                if (!response.ok || !response.body) return;
-
-                const reader = response.body.getReader();
-                const decoder = new TextDecoder();
-                let buffer = '';
-
-                while (true) {
-                    const { done, value } = await reader.read();
-                    if (done) break;
-                    buffer += decoder.decode(value, { stream: true });
-
-                    const chunks = buffer.split('\n\n');
-                    buffer = chunks.pop() ?? '';
-
-                    for (const chunk of chunks) {
-                        const eventLine = chunk
-                            .split('\n')
-                            .find((line) => line.startsWith('event:'));
-                        const dataLine = chunk
-                            .split('\n')
-                            .find((line) => line.startsWith('data:'));
-                        if (!eventLine || !dataLine) continue;
-
-                        const eventName = eventLine.replace('event:', '').trim();
-                        if (eventName !== 'audit') continue;
-
-                        try {
-                            const parsed = JSON.parse(dataLine.replace('data:', '').trim()) as {
-                                events?: MedievalAuditEvent[];
-                            };
-                            if (parsed.events?.length) {
-                                setAuditEvents((prev) => [...parsed.events!, ...prev].slice(0, 300));
-                            }
-                        } catch {
-                            continue;
-                        }
-                    }
-                }
-            } catch {
-                return;
-            }
-        };
-
-        void run();
-        return () => controller.abort();
-    }, []);
-
     const saveInlineEdit = async () => {
         if (!selectedId) return;
         const parsed = JSON.parse(editJson) as Record<string, unknown>;
         delete parsed.id;
         delete parsed.created_at;
-        await adminApi.updateMedievalEntity(entity, selectedId, parsed);
+        await adminApi.updateMedicalEntity(entity, selectedId, parsed);
         await loadEntityRows();
         await loadAudit();
     };
 
     const createRecord = async () => {
         const parsed = JSON.parse(createJson) as Record<string, unknown>;
-        await adminApi.createMedievalEntity(entity, parsed);
+        await adminApi.createMedicalEntity(entity, parsed);
         setCreateJson('{}');
         await loadEntityRows();
         await loadAudit();
@@ -186,7 +120,7 @@ export default function MedievalTravelAdminClient() {
 
     const deleteSelected = async () => {
         if (!selectedId) return;
-        await adminApi.deleteMedievalEntity(entity, selectedId);
+        await adminApi.deleteMedicalEntity(entity, selectedId);
         setSelectedId(null);
         await loadEntityRows();
         await loadAudit();
@@ -204,7 +138,8 @@ export default function MedievalTravelAdminClient() {
         const url = window.URL.createObjectURL(response.data);
         const link = document.createElement('a');
         link.href = url;
-        link.download = format === 'pdf' ? 'medieval-travel-audit.pdf' : 'medieval-travel-audit.csv';
+        link.download =
+            format === 'pdf' ? 'medieval-travel-audit.pdf' : 'medieval-travel-audit.csv';
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -217,21 +152,32 @@ export default function MedievalTravelAdminClient() {
     return (
         <div className="mx-auto w-full max-w-[1400px] p-6 space-y-6">
             <header className="rounded-2xl border border-[#DDE2E8] bg-white p-5">
-                <h1 className="text-2xl font-semibold text-[#2d202c]">Medieval Travel Orchestration Admin</h1>
+                <h1 className="text-2xl font-semibold text-[#2d202c]">
+                    Medieval Travel Orchestration Admin
+                </h1>
                 <p className="mt-1 text-sm text-slate-600">
-                    Operational dashboards for caravans, routes, permits, manifests, and immutable audit governance.
+                    Operational dashboards for caravans, routes, permits, manifests, and immutable
+                    audit governance.
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                     <div className="rounded-xl border border-primary/15 p-3">
-                        <div className="text-xs uppercase tracking-wider text-slate-500">Active entity rows</div>
+                        <div className="text-xs uppercase tracking-wider text-slate-500">
+                            Active entity rows
+                        </div>
                         <div className="text-2xl font-semibold text-primary">{entityCount}</div>
                     </div>
                     <div className="rounded-xl border border-primary/15 p-3">
-                        <div className="text-xs uppercase tracking-wider text-slate-500">Audit events loaded</div>
-                        <div className="text-2xl font-semibold text-primary">{auditEvents.length}</div>
+                        <div className="text-xs uppercase tracking-wider text-slate-500">
+                            Audit events loaded
+                        </div>
+                        <div className="text-2xl font-semibold text-primary">
+                            {auditEvents.length}
+                        </div>
                     </div>
                     <div className="rounded-xl border border-primary/15 p-3">
-                        <div className="text-xs uppercase tracking-wider text-slate-500">Diff entries</div>
+                        <div className="text-xs uppercase tracking-wider text-slate-500">
+                            Diff entries
+                        </div>
                         <div className="text-2xl font-semibold text-primary">{diffCount}</div>
                     </div>
                 </div>
@@ -239,7 +185,9 @@ export default function MedievalTravelAdminClient() {
 
             <section className="grid gap-6 lg:grid-cols-2">
                 <div className="rounded-2xl border border-[#DDE2E8] bg-white p-5 space-y-4">
-                    <h2 className="text-lg font-semibold text-[#2d202c]">Domain management dashboard</h2>
+                    <h2 className="text-lg font-semibold text-[#2d202c]">
+                        Domain management dashboard
+                    </h2>
                     <div className="flex flex-wrap gap-2">
                         {ENTITY_OPTIONS.map((option) => (
                             <button
@@ -350,7 +298,9 @@ export default function MedievalTravelAdminClient() {
                 </div>
 
                 <div className="rounded-2xl border border-[#DDE2E8] bg-white p-5 space-y-4">
-                    <h2 className="text-lg font-semibold text-[#2d202c]">Immutable audit log viewer</h2>
+                    <h2 className="text-lg font-semibold text-[#2d202c]">
+                        Immutable audit log viewer
+                    </h2>
 
                     <div className="grid gap-2 sm:grid-cols-2">
                         <select
@@ -359,7 +309,9 @@ export default function MedievalTravelAdminClient() {
                             onChange={(e) =>
                                 setAuditFilters((prev) => ({
                                     ...prev,
-                                    entityType: (e.target.value || undefined) as MedievalEntityType | undefined,
+                                    entityType: (e.target.value || undefined) as
+                                        | MedicalEntityType
+                                        | undefined,
                                 }))
                             }
                         >
@@ -377,7 +329,7 @@ export default function MedievalTravelAdminClient() {
                                 setAuditFilters((prev) => ({
                                     ...prev,
                                     operation: (e.target.value || undefined) as
-                                        | MedievalAuditFilters['operation']
+                                        | MedicalAuditFilters['operation']
                                         | undefined,
                                 }))
                             }
@@ -470,30 +422,52 @@ export default function MedievalTravelAdminClient() {
                     </div>
 
                     <div className="max-h-[640px] space-y-3 overflow-auto rounded-lg border border-slate-200 p-3">
-                        {auditLoading && <div className="text-sm text-slate-500">Loading audit log…</div>}
+                        {auditLoading && (
+                            <div className="text-sm text-slate-500">Loading audit log…</div>
+                        )}
                         {!auditLoading && !auditEvents.length && (
                             <div className="text-sm text-slate-500">No audit records found.</div>
                         )}
 
                         {auditEvents.map((event) => (
-                            <article key={event.id} className="rounded-lg border border-slate-200 p-3">
+                            <article
+                                key={event.id}
+                                className="rounded-lg border border-slate-200 p-3"
+                            >
                                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                                    <span className="rounded-full bg-slate-100 px-2 py-1">#{event.id}</span>
+                                    <span className="rounded-full bg-slate-100 px-2 py-1">
+                                        #{event.id}
+                                    </span>
                                     <span className="rounded-full bg-primary/10 px-2 py-1 text-primary">
                                         {event.entityType}
                                     </span>
-                                    <span className="rounded-full bg-slate-100 px-2 py-1">{event.operation}</span>
-                                    <span className="text-slate-500">Entity ID: {event.entityId}</span>
-                                    <span className="text-slate-500">{formatDate(event.occurredAt)}</span>
-                                    <span className="text-slate-500">User: {event.actorEmail ?? 'n/a'}</span>
+                                    <span className="rounded-full bg-slate-100 px-2 py-1">
+                                        {event.operation}
+                                    </span>
+                                    <span className="text-slate-500">
+                                        Entity ID: {event.entityId}
+                                    </span>
+                                    <span className="text-slate-500">
+                                        {formatDate(event.occurredAt)}
+                                    </span>
+                                    <span className="text-slate-500">
+                                        User: {event.actorEmail ?? 'n/a'}
+                                    </span>
                                 </div>
 
                                 <div className="mt-2 text-xs text-slate-700">
                                     <div className="font-medium">Human-readable diff</div>
-                                    {!event.stateDiff.length && <div className="text-slate-500">No field delta</div>}
+                                    {!event.stateDiff.length && (
+                                        <div className="text-slate-500">No field delta</div>
+                                    )}
                                     {event.stateDiff.slice(0, 30).map((diff) => (
-                                        <div key={`${event.id}:${diff.path}`} className="mt-1 grid grid-cols-[1fr_1fr_1fr] gap-2">
-                                            <div className="font-mono text-[11px] text-slate-600">{diff.path}</div>
+                                        <div
+                                            key={`${event.id}:${diff.path}`}
+                                            className="mt-1 grid grid-cols-[1fr_1fr_1fr] gap-2"
+                                        >
+                                            <div className="font-mono text-[11px] text-slate-600">
+                                                {diff.path}
+                                            </div>
                                             <div className="rounded bg-red-50 px-2 py-1 font-mono text-[11px] text-red-700">
                                                 {String(diff.before ?? '∅')}
                                             </div>

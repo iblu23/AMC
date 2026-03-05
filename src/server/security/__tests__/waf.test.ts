@@ -237,10 +237,14 @@ describe('evaluateWafRequest', () => {
             process.env.WAF_MODE = 'enforce';
             process.env.WAF_BLOCKED_IPS = '192.0.2.100,198.51.100.50';
 
-            const request = createRequest('https://example.com/api/patients', {
+            // Use a non-bot-protected endpoint and include browser signals
+            const request = createRequest('https://example.com/api/sitemap', {
                 headers: {
                     'user-agent': 'Mozilla/5.0',
                     'x-forwarded-for': '192.0.2.100',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
                 },
             });
 
@@ -256,10 +260,14 @@ describe('evaluateWafRequest', () => {
         it('blocks requests from high-risk countries (CN, RU, KP)', () => {
             process.env.WAF_MODE = 'enforce';
 
-            const request = createRequest('https://example.com/api/patients', {
+            // Use a non-bot-protected endpoint and include browser signals
+            const request = createRequest('https://example.com/api/sitemap', {
                 headers: {
                     'user-agent': 'Mozilla/5.0',
                     'x-forwarded-for': '192.0.2.10',
+                    'accept-language': 'en-US,en;q=0.9',
+                    'sec-fetch-site': 'same-origin',
+                    'sec-fetch-mode': 'cors',
                 },
             });
 

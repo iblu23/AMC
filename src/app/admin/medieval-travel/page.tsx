@@ -1,5 +1,5 @@
-import MedievalTravelAdminClient from './MedievalTravelAdminClient';
+import MedicalTravelAdminClient from './MedievalTravelAdminClient';
 
-export default function MedievalTravelAdminPage() {
-    return <MedievalTravelAdminClient />;
+export default function MedicalTravelAdminPage() {
+    return <MedicalTravelAdminClient />;
 }

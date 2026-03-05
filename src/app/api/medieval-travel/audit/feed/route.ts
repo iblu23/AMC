@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { mapAuditRow } from '@/domains/medieval-travel';
+import { mapAuditRow } from '@/domains/medical-travel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
             const timer = setInterval(async () => {
                 try {
                     const latest = await query<Record<string, unknown>>(
-                        `SELECT * FROM medieval_travel_audit_log WHERE id > $1 ORDER BY id ASC LIMIT 100`,
+                        `SELECT * FROM medical_travel_audit_log WHERE id > $1 ORDER BY id ASC LIMIT 100`,
                         [lastId]
                     );
 
@@ -39,24 +39,20 @@ export async function GET(request: NextRequest) {
                         send('heartbeat', { cursor: lastId, at: new Date().toISOString() });
                     }
                 } catch (error) {
-                    send('error', {
-                        message: error instanceof Error ? error.message : 'stream_error',
-                    });
+                    send('error', { message: error.message });
                 }
-            }, 3000);
+            }, 5000);
 
-            request.signal.addEventListener('abort', () => {
-                clearInterval(timer);
-                controller.close();
-            });
+            controller.enqueue(encoder.encode('event: open\n\n'));
+
+            return () => clearInterval(timer);
         },
     });
 
     return new Response(stream, {
-        status: 200,
         headers: {
-            'Content-Type': 'text/event-stream; charset=utf-8',
-            'Cache-Control': 'no-cache, no-transform',
+            'Content-Type': 'text/event-stream',
+            'Cache-Control': 'no-cache',
             Connection: 'keep-alive',
         },
     });

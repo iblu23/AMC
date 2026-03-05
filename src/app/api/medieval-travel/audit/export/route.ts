@@ -3,7 +3,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { query } from '@/db/drizzle';
 import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { auditFilterSchema, mapAuditRow } from '@/domains/medieval-travel';
+import { auditFilterSchema, mapAuditRow } from '@/domains/medical-travel';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -100,7 +100,7 @@ export const GET = withErrorHandling(
         const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';
 
         const rows = await query<Record<string, unknown>>(
-            `SELECT * FROM medieval_travel_audit_log ${whereClause} ORDER BY occurred_at DESC, id DESC LIMIT 1000`,
+            `SELECT * FROM medical_travel_audit_log ${whereClause} ORDER BY occurred_at DESC, id DESC LIMIT 1000`,
             values
         );
 
@@ -131,7 +131,7 @@ export const GET = withErrorHandling(
                 status: 200,
                 headers: {
                     'Content-Type': 'application/pdf',
-                    'Content-Disposition': 'attachment; filename="medieval-travel-audit.pdf"',
+                    'Content-Disposition': 'attachment; filename="medical-travel-audit.pdf"',
                 },
             });
         }
@@ -140,9 +140,9 @@ export const GET = withErrorHandling(
             status: 200,
             headers: {
                 'Content-Type': 'text/csv; charset=utf-8',
-                'Content-Disposition': 'attachment; filename="medieval-travel-audit.csv"',
+                'Content-Disposition': 'attachment; filename="medical-travel-audit.csv"',
             },
         });
     },
-    { route: '/api/medieval-travel/audit/export' }
+    { route: '/api/medical-travel/audit/export' }
 );

@@ -49,16 +49,13 @@ export const aiContentStatusEnum = pgEnum('ai_content_status', [
     'published',
     'rejected',
 ]);
-export const medievalEntityTypeEnum = pgEnum('medieval_entity_type', [
-    'merchant_caravans',
-    'pilgrimage_itineraries',
-    'feudal_waypoints',
-    'trade_routes',
-    'seasonal_hazards',
-    'currency_exchanges',
-    'supply_chains',
-    'permit_authorities',
-    'traveler_manifests',
+export const medicalEntityTypeEnum = pgEnum('medical_entity_type', [
+    'patient_profiles',
+    'clinic_directories',
+    'travel_itineraries',
+    'recovery_plans',
+    'insurance_details',
+    'mobility_mappings',
 ]);
 export const auditOperationEnum = pgEnum('audit_operation', ['create', 'read', 'update', 'delete']);
 
@@ -1421,7 +1418,7 @@ export const medievalTravelAuditLog = pgTable(
     'medieval_travel_audit_log',
     {
         id: serial('id').primaryKey(),
-        entityType: medievalEntityTypeEnum('entity_type').notNull(),
+        entityType: medicalEntityTypeEnum('entity_type').notNull(),
         entityId: integer('entity_id').notNull(),
         operation: auditOperationEnum('operation').notNull(),
         actorAdminUserId: integer('actor_admin_user_id').references(() => adminUsers.id, {
@@ -1450,7 +1447,7 @@ export const medievalTravelAuditArchive = pgTable(
     {
         id: serial('id').primaryKey(),
         sourceAuditId: integer('source_audit_id').notNull(),
-        entityType: medievalEntityTypeEnum('entity_type').notNull(),
+        entityType: medicalEntityTypeEnum('entity_type').notNull(),
         entityId: integer('entity_id').notNull(),
         operation: auditOperationEnum('operation').notNull(),
         actorAdminUserId: integer('actor_admin_user_id').references(() => adminUsers.id, {
