@@ -168,7 +168,21 @@ export async function insertAdminUser(input: {
 }
 
 export async function updateAdminUserPassword(userId: number, passwordHash: string): Promise<void> {
-    await query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [passwordHash, userId]);
+    try {
+        await query('UPDATE admin_users SET password_hash = $1 WHERE id = $2', [
+            passwordHash,
+            userId,
+        ]);
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        await query('UPDATE admin_users SET "passwordHash" = $1 WHERE id = $2', [
+            passwordHash,
+            userId,
+        ]);
+    }
 }
 
 export async function listAdminUsers(): Promise<AdminUserListItem[]> {
