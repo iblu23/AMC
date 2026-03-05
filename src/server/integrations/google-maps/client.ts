@@ -288,6 +288,66 @@ function formatDurationText(totalSeconds: number): string {
     return `${hours} hr ${minutes} mins`;
 }
 
+export interface GoogleMapsStaticRouteImage {
+    contentType: string;
+    bytes: Buffer;
+}
+
+export async function fetchGoogleMapsStaticRouteImage(
+    origin: string,
+    destination: string,
+    encodedPolyline?: string,
+    requestId?: string
+): Promise<GoogleMapsStaticRouteImage> {
+    const apiKey = process.env.GOOGLE_MAPS_API_KEY?.trim();
+
+    if (!apiKey) {
+        throw new Error('Google Maps API key is not configured');
+    }
+
+    const params = new URLSearchParams({
+        size: '960x400',
+        maptype: 'roadmap',
+        scale: '2',
+        style: 'feature:all|saturation:-20',
+        key: apiKey,
+    });
+
+    params.append('markers', `color:0xcea277|label:A|${origin}`);
+    params.append('markers', `color:0x8b5cf6|label:B|${destination}`);
+
+    if (encodedPolyline) {
+        params.append('path', `enc:${encodedPolyline}`);
+    } else {
+        params.append('path', `color:0xcea277ff|weight:4|${origin}|${destination}`);
+    }
+
+    const url = `https://maps.googleapis.com/maps/api/staticmap?${params.toString()}`;
+
+    const response = await fetch(url, {
+        method: 'GET',
+        headers: { Accept: 'image/png,image/*;q=0.8' },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(10_000),
+    });
+
+    if (!response.ok) {
+        const body = await response.text().catch(() => '');
+        log.warn('Google Maps static map request failed', {
+            route: '/server/integrations/google-maps/client',
+            requestId,
+            status: response.status,
+            upstream: body.slice(0, 500),
+        });
+        throw new Error('Failed to fetch static route map from Google Maps');
+    }
+
+    const contentType = response.headers.get('content-type') ?? 'image/png';
+    const bytes = Buffer.from(await response.arrayBuffer());
+
+    return { contentType, bytes };
+}
+
 function buildMapsDirectionsUrl(origin: string, destination: string): string {
     const params = new URLSearchParams({
         api: '1',

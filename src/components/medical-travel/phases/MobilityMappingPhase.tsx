@@ -30,6 +30,7 @@ import {
 import {
     fetchMedicalTravelRouteEstimate,
     getStreetViewImageUrl,
+    getStaticRouteImageUrl,
     type MedicalTravelRouteEstimate,
 } from '@/domains/medical-travel/services/googleMaps';
 import type { AmadeusFlightOfferSummary } from '@/server/integrations/amadeus/sandboxClient';
@@ -149,79 +150,41 @@ export function MobilityMappingPhase() {
     const departureDate = temporalPlan.preferredDateRange?.start;
     const returnDate = temporalPlan.preferredDateRange?.end;
 
-    const inferredDestinationAirport = useMemo(() => {
+    const dest = useMemo(() => {
         const city = destination.selectedClinic?.city?.trim().toLowerCase() ?? '';
         const country = destination.selectedClinic?.country?.trim().toLowerCase() ?? '';
-
-        return (
+        const airport =
             CLINIC_CITY_TO_AIRPORT[city] ??
             COUNTRY_TO_FALLBACK_AIRPORT[country] ??
-            DEFAULT_AIRPORT_FALLBACK
-        );
-    }, [destination.selectedClinic?.city, destination.selectedClinic?.country]);
+            DEFAULT_AIRPORT_FALLBACK;
 
-    const clinicDestinationText = useMemo(() => {
-        if (!destination.selectedClinic?.city || !destination.selectedClinic?.country) {
-            return '';
-        }
+        const clinicText =
+            destination.selectedClinic?.city && destination.selectedClinic?.country
+                ? `${destination.selectedClinic.city}, ${destination.selectedClinic.country}`
+                : '';
 
-        return `${destination.selectedClinic.city}, ${destination.selectedClinic.country}`;
-    }, [destination.selectedClinic?.city, destination.selectedClinic?.country]);
+        const code = airport.code ?? data.destinationLocationCode?.trim() ?? '';
+        const label = airport.label ?? (code ? `${code} — Selected Airport` : '');
+        const query = airport.query ?? (code ? `${code} airport` : '');
 
-    const destinationAirportCode = useMemo(
-        () => inferredDestinationAirport?.code ?? data.destinationLocationCode?.trim() ?? '',
-        [inferredDestinationAirport?.code, data.destinationLocationCode]
-    );
+        const hasRoute = !!(query && clinicText);
 
-    const destinationAirportLabel = useMemo(
-        () =>
-            inferredDestinationAirport?.label ??
-            (destinationAirportCode ? `${destinationAirportCode} — Selected Airport` : ''),
-        [inferredDestinationAirport?.label, destinationAirportCode]
-    );
-
-    const destinationAirportQuery = useMemo(
-        () =>
-            inferredDestinationAirport?.query ??
-            (destinationAirportCode ? `${destinationAirportCode} airport` : ''),
-        [inferredDestinationAirport?.query, destinationAirportCode]
-    );
-
-    const mapEmbedUrl = useMemo(() => {
-        if (!destinationAirportQuery || !clinicDestinationText) {
-            return null;
-        }
-
-        const params = new URLSearchParams({
-            q: `${destinationAirportQuery} to ${clinicDestinationText}`,
-            output: 'embed',
-        });
-
-        return `https://maps.google.com/maps?${params.toString()}`;
-    }, [clinicDestinationText, destinationAirportQuery]);
-
-    const mapDirectionsUrl = useMemo(() => {
-        if (!destinationAirportQuery || !clinicDestinationText) {
-            return null;
-        }
-
-        const params = new URLSearchParams({
-            api: '1',
-            origin: destinationAirportQuery,
-            destination: clinicDestinationText,
-            travelmode: 'driving',
-        });
-
-        return `https://www.google.com/maps/dir/?${params.toString()}`;
-    }, [clinicDestinationText, destinationAirportQuery]);
-
-    const streetViewImageUrl = useMemo(() => {
-        if (!clinicDestinationText) {
-            return null;
-        }
-
-        return getStreetViewImageUrl(clinicDestinationText);
-    }, [clinicDestinationText]);
+        return {
+            airportCode: code,
+            airportLabel: label,
+            airportQuery: query,
+            clinicText,
+            directionsUrl: hasRoute
+                ? `https://www.google.com/maps/dir/?${new URLSearchParams({ api: '1', origin: query, destination: clinicText, travelmode: 'driving' })}`
+                : null,
+            staticRouteImageUrl: hasRoute ? getStaticRouteImageUrl(query, clinicText) : null,
+            streetViewImageUrl: clinicText ? getStreetViewImageUrl(clinicText) : null,
+        };
+    }, [
+        destination.selectedClinic?.city,
+        destination.selectedClinic?.country,
+        data.destinationLocationCode,
+    ]);
 
     const mobilityProfile = useMemo<
         'standard' | 'limited-mobility' | 'wheelchair-required' | 'medical-assisted'
@@ -254,15 +217,12 @@ export function MobilityMappingPhase() {
     }, [accessibility, data.groundTransport?.transfers]);
 
     useEffect(() => {
-        if (
-            inferredDestinationAirport?.code &&
-            inferredDestinationAirport.code !== data.destinationLocationCode
-        ) {
+        if (dest.airportCode && dest.airportCode !== data.destinationLocationCode) {
             updatePhaseData('mobility-mapping', {
-                destinationLocationCode: inferredDestinationAirport.code,
+                destinationLocationCode: dest.airportCode,
             });
         }
-    }, [data.destinationLocationCode, inferredDestinationAirport?.code, updatePhaseData]);
+    }, [data.destinationLocationCode, dest.airportCode, updatePhaseData]);
 
     const updateFlight = useCallback(
         (field: string, value: unknown) => {
@@ -290,17 +250,12 @@ export function MobilityMappingPhase() {
     const isValid = useMemo(() => !!selectedCabin, [selectedCabin]);
 
     const canFetchOffers = useMemo(
-        () => !!(data.originLocationCode && destinationAirportCode && departureDate),
-        [data.originLocationCode, destinationAirportCode, departureDate]
+        () => !!(data.originLocationCode && dest.airportCode && departureDate),
+        [data.originLocationCode, dest.airportCode, departureDate]
     );
 
     const fetchOffers = useCallback(async () => {
-        if (
-            !canFetchOffers ||
-            !data.originLocationCode ||
-            !destinationAirportCode ||
-            !departureDate
-        ) {
+        if (!canFetchOffers || !data.originLocationCode || !dest.airportCode || !departureDate) {
             return;
         }
 
@@ -310,7 +265,7 @@ export function MobilityMappingPhase() {
         try {
             const request: MedicalTravelFlightOffersRequest = {
                 originLocationCode: data.originLocationCode.toUpperCase(),
-                destinationLocationCode: destinationAirportCode.toUpperCase(),
+                destinationLocationCode: dest.airportCode.toUpperCase(),
                 departureDate,
                 returnDate,
                 adults: 1,
@@ -349,7 +304,7 @@ export function MobilityMappingPhase() {
         }
     }, [
         canFetchOffers,
-        destinationAirportCode,
+        dest.airportCode,
         data.originLocationCode,
         departureDate,
         returnDate,
@@ -369,7 +324,7 @@ export function MobilityMappingPhase() {
                 id: offer.id,
                 airlineCodes: offer.validatingAirlineCodes,
                 originIata: firstSegment?.departure?.iataCode ?? data.originLocationCode ?? '—',
-                destinationIata: lastSegment?.arrival?.iataCode ?? destinationAirportCode ?? '—',
+                destinationIata: lastSegment?.arrival?.iataCode ?? dest.airportCode ?? '—',
                 duration: offer.itineraries[0]?.duration ?? '—',
                 totalPrice: offer.price.total,
                 currency: offer.price.currency,
@@ -383,13 +338,7 @@ export function MobilityMappingPhase() {
                 },
             });
         },
-        [
-            destinationAirportCode,
-            data.flightPlan,
-            data.originLocationCode,
-            selectedCabin,
-            updatePhaseData,
-        ]
+        [dest.airportCode, data.flightPlan, data.originLocationCode, selectedCabin, updatePhaseData]
     );
 
     useEffect(() => {
@@ -402,7 +351,7 @@ export function MobilityMappingPhase() {
     }, [canFetchOffers, fetchOffers, selectedCabin]);
 
     useEffect(() => {
-        if (!destinationAirportQuery || !clinicDestinationText) {
+        if (!dest.airportQuery || !dest.clinicText) {
             setRouteEstimate(null);
             setRouteError(null);
             return;
@@ -416,8 +365,8 @@ export function MobilityMappingPhase() {
 
             try {
                 const estimate = await fetchMedicalTravelRouteEstimate(
-                    destinationAirportQuery,
-                    clinicDestinationText,
+                    dest.airportQuery,
+                    dest.clinicText,
                     mobilityProfile
                 );
 
@@ -480,7 +429,7 @@ export function MobilityMappingPhase() {
         return () => {
             canceled = true;
         };
-    }, [clinicDestinationText, destinationAirportQuery, mobilityProfile, t, updatePhaseData]);
+    }, [dest.clinicText, dest.airportQuery, mobilityProfile, t, updatePhaseData]);
 
     return (
         <PhaseLayout
@@ -541,7 +490,7 @@ export function MobilityMappingPhase() {
                                 'Destination airport (IATA)'
                             )}
                             id="destination-airport"
-                            value={destinationAirportLabel}
+                            value={dest.airportLabel}
                             onChange={() => {
                                 return;
                             }}
@@ -675,24 +624,25 @@ export function MobilityMappingPhase() {
                         )}
                     </div>
 
-                    {mapEmbedUrl && (
+                    {dest.staticRouteImageUrl && (
                         <div className="mb-4 space-y-2">
                             <div className="overflow-hidden rounded-xl border border-foreground/10">
-                                <iframe
-                                    title={t(
+                                <Image
+                                    src={dest.staticRouteImageUrl}
+                                    alt={t(
                                         'medicalTravel.phases.mobility-mapping.liveMap',
-                                        'Live transfer map view'
+                                        'Transfer route map'
                                     )}
-                                    src={mapEmbedUrl}
-                                    loading="lazy"
-                                    referrerPolicy="no-referrer-when-downgrade"
-                                    className="h-56 w-full"
+                                    width={960}
+                                    height={400}
+                                    className="h-56 w-full object-cover"
+                                    unoptimized
                                 />
                             </div>
 
-                            {mapDirectionsUrl && (
+                            {dest.directionsUrl && (
                                 <a
-                                    href={mapDirectionsUrl}
+                                    href={dest.directionsUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1.5 rounded-full border border-foreground/15 px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/70 hover:text-foreground hover:border-foreground/25 transition-colors"
@@ -726,10 +676,10 @@ export function MobilityMappingPhase() {
                                 </div>
                             ) : null}
 
-                            {streetViewImageUrl ? (
+                            {dest.streetViewImageUrl ? (
                                 <div className="overflow-hidden rounded-xl border border-foreground/10">
                                     <Image
-                                        src={streetViewImageUrl}
+                                        src={dest.streetViewImageUrl}
                                         alt={t(
                                             'medicalTravel.phases.mobility-mapping.streetViewAlt',
                                             'Street View of the clinic drop-off area'

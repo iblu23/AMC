@@ -65,3 +65,15 @@ export function getStreetViewImageUrl(location: string): string {
     const params = new URLSearchParams({ location });
     return `/api/medical-travel/maps/street-view?${params.toString()}`;
 }
+
+export function getStaticRouteImageUrl(
+    origin: string,
+    destination: string,
+    polyline?: string
+): string {
+    const params = new URLSearchParams({ origin, destination });
+    if (polyline) {
+        params.set('polyline', polyline);
+    }
+    return `/api/medical-travel/maps/static-route?${params.toString()}`;
+}
