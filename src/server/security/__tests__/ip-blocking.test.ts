@@ -25,9 +25,9 @@ function createRequest(
 }
 
 describe('WAF IP Blocking', () => {
-    it('blocks the specific IP 77.236.0.60', () => {
+    it('does not block the specific IP 77.236.0.60', () => {
         process.env.WAF_MODE = 'enforce';
-        
+
         const request = createRequest('https://example.com/api/test', {
             headers: {
                 'x-forwarded-for': '77.236.0.60',
@@ -36,19 +36,19 @@ describe('WAF IP Blocking', () => {
         });
 
         const result = evaluateWafRequest(request, {
-            requestId: 'test-block-ip',
+            requestId: 'test-allow-ip',
             geoCountry: 'PL',
         });
 
-        expect(result.action).toBe('block');
-        expect(result.statusCode).toBe(403);
-        expect(result.matches.some(m => m.category === 'geo-block')).toBe(true);
-        expect(result.matches.some(m => m.value === 'blocked-ip-list')).toBe(true);
+        expect(result.action).toBe('allow');
+        expect(result.statusCode).toBe(200);
+        expect(result.matches.some((m) => m.category === 'geo-block')).toBe(false);
+        expect(result.matches.some((m) => m.value === 'blocked-ip-list')).toBe(false);
     });
 
     it('allows other IPs by default', () => {
         process.env.WAF_MODE = 'enforce';
-        
+
         const request = createRequest('https://example.com/api/test', {
             headers: {
                 'x-forwarded-for': '1.1.1.1',
@@ -62,7 +62,7 @@ describe('WAF IP Blocking', () => {
         });
 
         // It might be blocked for other reasons (geo-blocking), but not due to blocked-ip-list
-        const ipBlockMatch = result.matches.find(m => m.value === 'blocked-ip-list');
+        const ipBlockMatch = result.matches.find((m) => m.value === 'blocked-ip-list');
         expect(ipBlockMatch).toBeUndefined();
     });
 });

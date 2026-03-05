@@ -94,6 +94,7 @@
         "phone2": "+48 797 702 401",
         "email": "amc@artmedicalcenter.eu",
         "privacyPolicy": "Privacy Policy",
+        "cookiePolicy": "Cookie Policy",
         "terms": "Terms of Use",
         "copyright": "© {year} Art Medical Center. Crafted with Precision."
     },
@@ -1018,6 +1019,124 @@
         "contact": {
             "title": "Contact",
             "content": "If you have any questions about our use of cookies, please contact Art Medical Center at kontakt@artmedicalcenter.pl."
+        }
+    },
+    "privacyPolicy": {
+        "title": "Privacy Policy (GDPR / RODO)",
+        "lastUpdated": "Last updated: March 2026",
+        "intro": "Art Medical Center processes personal data in line with GDPR (EU 2016/679), including health data as a special category under Article 9. We apply organizational and technical safeguards to ensure confidentiality, integrity, and availability.",
+        "lawfulBasis": {
+            "title": "Lawful bases for processing",
+            "content": "For each processing activity we define a lawful basis and purpose. For health data, we apply additional Article 9 GDPR conditions.",
+            "items": {
+                "consent": "Explicit consent from the data subject",
+                "contract": "Performance of a contract or pre-contractual steps",
+                "legalObligation": "Compliance with a legal obligation",
+                "legitimateInterests": "Legitimate interests of the controller (where applicable)"
+            }
+        },
+        "specialCategory": {
+            "title": "Special category data (health)",
+            "content": "Medical data is processed only when Article 9 GDPR conditions are met, including explicit consent or necessity for healthcare provision."
+        },
+        "dpo": {
+            "title": "Data Protection Officer (DPO)",
+            "content": "We assess whether DPO appointment is mandatory based on the scope and nature of sensitive-data processing. DPO contact details are published once formally designated."
+        },
+        "dpia": {
+            "title": "Data Protection Impact Assessment (DPIA)",
+            "content": "For high-risk operations, especially those involving health data, we conduct and maintain DPIAs before launching new processes or systems."
+        },
+        "dpa": {
+            "title": "Data Processing Agreements (DPA) with processors",
+            "content": "Any vendor processing data on our behalf (for example cloud infrastructure providers) operates under a signed DPA defining scope, purpose, safeguards, and obligations."
+        },
+        "security": {
+            "title": "Technical and organizational measures",
+            "items": {
+                "encryption": "Encryption in transit and at rest according to security policy",
+                "accessControl": "Access control and least-privilege enforcement",
+                "logging": "Security logging and incident monitoring",
+                "backups": "Secure backups and recovery procedures"
+            }
+        },
+        "retention": {
+            "title": "Retention periods",
+            "content": "Data is retained only for as long as necessary for the processing purpose or as required by law."
+        },
+        "polishHealthcareLaw": {
+            "title": "Polish law: Patient Rights and Medical Records",
+            "content": "We comply with national requirements for creating, storing, and protecting medical records, including security and interoperability obligations.",
+            "items": {
+                "patientRightsAct": "Processing of medical records in line with the Polish Law on Patients’ Rights and the Patient Ombudsman",
+                "ehrSecurity": "Electronic medical records protected through organizational and technical safeguards",
+                "ehrInteroperability": "Support for interoperability standards including HL7 CDA/FHIR"
+            }
+        },
+        "medicalRetention": {
+            "title": "Medical records retention",
+            "content": "For medical documentation, we apply extended statutory retention windows.",
+            "items": {
+                "standardWindow": "Typical retention period for medical records is 20–30 years (depending on record type and legal trigger)",
+                "legalExceptions": "Special retention cases are handled under sector-specific legal requirements"
+            }
+        },
+        "leastPrivilege": {
+            "title": "Least-privilege access control",
+            "content": "Access to medical data is granted on a least-privilege basis and limited to personnel who need the data to perform authorized duties."
+        },
+        "healthcareInfoSystemLaw": {
+            "title": "Healthcare Information System Law (Poland)",
+            "content": "Where applicable, we align processing operations with Polish e-health standards and required security protocols for entities handling healthcare system data."
+        },
+        "codeOfConduct": {
+            "title": "Healthcare GDPR Code of Conduct",
+            "content": "We treat the national healthcare GDPR Code of Conduct as a voluntary benchmark that supports demonstrable accountability and compliance."
+        },
+        "rights": {
+            "title": "Data subject rights",
+            "items": {
+                "access": "Right of access",
+                "rectification": "Right to rectification",
+                "erasure": "Right to erasure",
+                "restriction": "Right to restriction of processing",
+                "portability": "Right to data portability",
+                "objection": "Right to object"
+            }
+        },
+        "requestForm": {
+            "title": "Submit a data rights request",
+            "description": "Use this form to submit a request regarding your personal data. We respond without undue delay and generally within 30 days.",
+            "localeCode": "en",
+            "fields": {
+                "requestType": "Request type",
+                "fullName": "Full name",
+                "email": "Email address",
+                "phone": "Phone (optional)",
+                "country": "Country (optional)",
+                "details": "Request details (optional)",
+                "identityConsent": "I consent to identity verification for handling this request."
+            },
+            "requestTypes": {
+                "access": "Access",
+                "rectification": "Rectification",
+                "erasure": "Erasure",
+                "restriction": "Restriction",
+                "portability": "Portability",
+                "objection": "Objection",
+                "withdraw_consent": "Withdraw consent"
+            },
+            "submit": "Submit request",
+            "submitting": "Submitting...",
+            "success": "Your request was received. Reference number: {reference}",
+            "errors": {
+                "submitFailed": "Unable to submit your request. Please try again."
+            }
+        },
+        "contact": {
+            "title": "Privacy contact",
+            "content": "For privacy-related matters contact us at: kontakt@artmedicalcenter.pl",
+            "cookiePolicyLink": "See also our Cookie Policy"
         }
     },
     "medicalTravel": {

@@ -91,6 +91,7 @@
         "phone2": "+48 797 702 401",
         "email": "amc@artmedicalcenter.eu",
         "privacyPolicy": "Datenschutz",
+        "cookiePolicy": "Cookie-Richtlinie",
         "terms": "Nutzungsbedingungen",
         "copyright": "© {year} Art Medical Center. Mit Präzision gefertigt."
     },
@@ -1018,6 +1019,124 @@
         "contact": {
             "title": "Kontakt",
             "content": "Wenn Sie Fragen zu unserer Verwendung von Cookies haben, kontaktieren Sie bitte Art Medical Center unter kontakt@artmedicalcenter.pl."
+        }
+    },
+    "privacyPolicy": {
+        "title": "Datenschutzerklärung (DSGVO / GDPR)",
+        "lastUpdated": "Zuletzt aktualisiert: März 2026",
+        "intro": "Art Medical Center verarbeitet personenbezogene Daten gemäß DSGVO (EU 2016/679), einschließlich Gesundheitsdaten als besondere Kategorie nach Art. 9. Wir setzen technische und organisatorische Maßnahmen für Vertraulichkeit, Integrität und Verfügbarkeit um.",
+        "lawfulBasis": {
+            "title": "Rechtsgrundlagen der Verarbeitung",
+            "content": "Für jede Verarbeitungstätigkeit definieren wir Zweck und Rechtsgrundlage. Für Gesundheitsdaten gelten zusätzliche Voraussetzungen nach Art. 9 DSGVO.",
+            "items": {
+                "consent": "Ausdrückliche Einwilligung der betroffenen Person",
+                "contract": "Erfüllung eines Vertrags oder vorvertraglicher Maßnahmen",
+                "legalObligation": "Erfüllung einer rechtlichen Verpflichtung",
+                "legitimateInterests": "Berechtigte Interessen des Verantwortlichen (soweit zulässig)"
+            }
+        },
+        "specialCategory": {
+            "title": "Besondere Kategorien von Daten (Gesundheit)",
+            "content": "Medizinische Daten werden nur verarbeitet, wenn die Voraussetzungen des Art. 9 DSGVO erfüllt sind, insbesondere auf Basis ausdrücklicher Einwilligung oder zur Gesundheitsversorgung."
+        },
+        "dpo": {
+            "title": "Datenschutzbeauftragter (DSB/DPO)",
+            "content": "Wir prüfen die Pflicht zur Benennung eines DSB anhand Umfang und Art der Verarbeitung sensibler Daten. Kontaktdaten werden nach formeller Benennung veröffentlicht."
+        },
+        "dpia": {
+            "title": "Datenschutz-Folgenabschätzung (DPIA)",
+            "content": "Für Hochrisiko-Verarbeitungen, insbesondere mit Gesundheitsdaten, führen und aktualisieren wir DPIAs vor Einführung neuer Prozesse oder Systeme."
+        },
+        "dpa": {
+            "title": "Auftragsverarbeitungsverträge (DPA)",
+            "content": "Jeder Dienstleister, der Daten in unserem Auftrag verarbeitet (z. B. Cloud-Anbieter), arbeitet auf Basis eines DPA mit klaren Vorgaben zu Zweck, Umfang, Schutzmaßnahmen und Pflichten."
+        },
+        "security": {
+            "title": "Technische und organisatorische Maßnahmen",
+            "items": {
+                "encryption": "Verschlüsselung bei Übertragung und Speicherung gemäß Sicherheitsrichtlinien",
+                "accessControl": "Zugriffskontrolle und Least-Privilege-Prinzip",
+                "logging": "Protokollierung sicherheitsrelevanter Vorgänge und Monitoring",
+                "backups": "Sichere Backups und Wiederherstellungsverfahren"
+            }
+        },
+        "retention": {
+            "title": "Aufbewahrungsfristen",
+            "content": "Daten werden nur so lange gespeichert, wie es für den Verarbeitungszweck erforderlich oder gesetzlich vorgeschrieben ist."
+        },
+        "polishHealthcareLaw": {
+            "title": "Polnisches Recht: Patientenrechte und medizinische Dokumentation",
+            "content": "Wir erfüllen nationale Anforderungen an Erstellung, Aufbewahrung und Schutz medizinischer Dokumentation, einschließlich Sicherheits- und Interoperabilitätsvorgaben.",
+            "items": {
+                "patientRightsAct": "Verarbeitung medizinischer Unterlagen gemäß polnischem Patientenrechtegesetz und Patientenombudsstelle",
+                "ehrSecurity": "Elektronische Patientenakten mit technischen und organisatorischen Schutzmaßnahmen",
+                "ehrInteroperability": "Unterstützung von Interoperabilitätsstandards wie HL7 CDA/FHIR"
+            }
+        },
+        "medicalRetention": {
+            "title": "Aufbewahrung medizinischer Unterlagen",
+            "content": "Für medizinische Dokumentation gelten verlängerte gesetzliche Aufbewahrungsfristen.",
+            "items": {
+                "standardWindow": "Die typische Aufbewahrungsdauer für medizinische Unterlagen beträgt 20–30 Jahre (abhängig von Dokumenttyp und Rechtsgrundlage)",
+                "legalExceptions": "Sonderfälle werden gemäß sektorspezifischen gesetzlichen Vorgaben behandelt"
+            }
+        },
+        "leastPrivilege": {
+            "title": "Least-Privilege-Zugriffskontrolle",
+            "content": "Der Zugriff auf medizinische Daten erfolgt nach dem Need-to-know-Prinzip und wird auf berechtigte Rollen mit minimal erforderlichen Rechten begrenzt."
+        },
+        "healthcareInfoSystemLaw": {
+            "title": "Gesetz über das Gesundheitsinformationssystem (Polen)",
+            "content": "Soweit anwendbar, richten wir die Datenverarbeitung an polnischen E-Health-Standards und erforderlichen Sicherheitsprotokollen für Gesundheitsdaten aus."
+        },
+        "codeOfConduct": {
+            "title": "GDPR-Verhaltenskodex im Gesundheitswesen",
+            "content": "Den nationalen DSGVO-Verhaltenskodex für das Gesundheitswesen betrachten wir als freiwilligen Nachweisrahmen für verantwortliche Compliance."
+        },
+        "rights": {
+            "title": "Rechte betroffener Personen",
+            "items": {
+                "access": "Recht auf Auskunft",
+                "rectification": "Recht auf Berichtigung",
+                "erasure": "Recht auf Löschung",
+                "restriction": "Recht auf Einschränkung der Verarbeitung",
+                "portability": "Recht auf Datenübertragbarkeit",
+                "objection": "Widerspruchsrecht"
+            }
+        },
+        "requestForm": {
+            "title": "Anfrage zu Betroffenenrechten",
+            "description": "Nutzen Sie dieses Formular, um eine Anfrage zu Ihren personenbezogenen Daten einzureichen. Wir antworten unverzüglich, in der Regel innerhalb von 30 Tagen.",
+            "localeCode": "de",
+            "fields": {
+                "requestType": "Anfragetyp",
+                "fullName": "Vollständiger Name",
+                "email": "E-Mail-Adresse",
+                "phone": "Telefon (optional)",
+                "country": "Land (optional)",
+                "details": "Anfragedetails (optional)",
+                "identityConsent": "Ich stimme der Identitätsprüfung zur Bearbeitung dieser Anfrage zu."
+            },
+            "requestTypes": {
+                "access": "Auskunft",
+                "rectification": "Berichtigung",
+                "erasure": "Löschung",
+                "restriction": "Einschränkung",
+                "portability": "Datenübertragbarkeit",
+                "objection": "Widerspruch",
+                "withdraw_consent": "Einwilligung widerrufen"
+            },
+            "submit": "Anfrage senden",
+            "submitting": "Wird gesendet...",
+            "success": "Ihre Anfrage wurde erfasst. Referenznummer: {reference}",
+            "errors": {
+                "submitFailed": "Ihre Anfrage konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
+            }
+        },
+        "contact": {
+            "title": "Datenschutz-Kontakt",
+            "content": "Für Datenschutzanfragen kontaktieren Sie uns unter: kontakt@artmedicalcenter.pl",
+            "cookiePolicyLink": "Siehe auch unsere Cookie-Richtlinie"
         }
     },
     "medicalTravel": {

@@ -55,7 +55,7 @@ export function CookieBanner() {
                         <p className="mt-3 text-xs text-[var(--dark-plum,#2d202c)]/50">
                             {t('banner.policyLink')}{' '}
                             <Link
-                                href="/pl/polityka-cookies"
+                                href="/polityka-cookies"
                                 className="underline hover:text-[var(--beige-richest-hex,#cea277)]"
                             >
                                 {t('banner.policyLinkText')}

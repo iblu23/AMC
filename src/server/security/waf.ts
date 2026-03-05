@@ -255,7 +255,7 @@ function parseBlockedIps(): Set<string> {
 }
 
 const BLOCKED_IPS = new Set([
-    '77.236.0.60', // Blocked by Junie (2026-03-05) - Requested by User
+    // '77.236.0.60', // Blocked by Junie (2026-03-05) - Requested by User
     ...Array.from(parseBlockedIps()),
 ]);
 

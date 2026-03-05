@@ -58,6 +58,38 @@ export const medicalEntityTypeEnum = pgEnum('medical_entity_type', [
     'mobility_mappings',
 ]);
 export const auditOperationEnum = pgEnum('audit_operation', ['create', 'read', 'update', 'delete']);
+export const gdprLawfulBasisEnum = pgEnum('gdpr_lawful_basis', [
+    'consent',
+    'contract',
+    'legal_obligation',
+    'vital_interests',
+    'public_task',
+    'legitimate_interests',
+]);
+export const gdprSpecialCategoryBasisEnum = pgEnum('gdpr_special_category_basis', [
+    'explicit_consent',
+    'healthcare_treatment',
+    'public_health',
+    'legal_claims',
+    'not_applicable',
+]);
+export const gdprDataRequestTypeEnum = pgEnum('gdpr_data_request_type', [
+    'access',
+    'rectification',
+    'erasure',
+    'restriction',
+    'portability',
+    'objection',
+    'withdraw_consent',
+]);
+export const gdprDataRequestStatusEnum = pgEnum('gdpr_data_request_status', [
+    'received',
+    'in_review',
+    'identity_verification_required',
+    'in_progress',
+    'completed',
+    'rejected',
+]);
 
 // Staff Table
 export const staff = pgTable(
@@ -1473,6 +1505,77 @@ export const medievalTravelAuditArchive = pgTable(
         ),
         occurredIdx: index('medieval_travel_audit_archive_occurred_idx').on(table.occurredAt),
         archivedIdx: index('medieval_travel_audit_archive_archived_idx').on(table.archivedAt),
+    })
+);
+
+export const gdprProcessingActivities = pgTable(
+    'gdpr_processing_activities',
+    {
+        id: serial('id').primaryKey(),
+        activityName: text('activity_name').notNull(),
+        purpose: text('purpose').notNull(),
+        dataCategories: json('data_categories').notNull(),
+        lawfulBasis: gdprLawfulBasisEnum('lawful_basis').notNull(),
+        specialCategoryBasis: gdprSpecialCategoryBasisEnum('special_category_basis')
+            .default('not_applicable')
+            .notNull(),
+        retentionPeriod: text('retention_period').notNull(),
+        processorName: text('processor_name'),
+        transferSafeguards: text('transfer_safeguards'),
+        securityMeasures: json('security_measures').notNull(),
+        dpiaRequired: integer('dpia_required').default(0).notNull(),
+        dpiaCompletedAt: timestamp('dpia_completed_at'),
+        dpoReviewedAt: timestamp('dpo_reviewed_at'),
+        lastReviewedAt: timestamp('last_reviewed_at'),
+        isActive: integer('is_active').default(1).notNull(),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        activityNameIdx: uniqueIndex('gdpr_processing_activities_name_idx').on(table.activityName),
+        lawfulBasisIdx: index('gdpr_processing_activities_lawful_basis_idx').on(table.lawfulBasis),
+        specialBasisIdx: index('gdpr_processing_activities_special_basis_idx').on(
+            table.specialCategoryBasis
+        ),
+        activeIdx: index('gdpr_processing_activities_active_idx').on(table.isActive),
+    })
+);
+
+export const gdprDataRequests = pgTable(
+    'gdpr_data_requests',
+    {
+        id: serial('id').primaryKey(),
+        requestReference: text('request_reference').notNull(),
+        requestType: gdprDataRequestTypeEnum('request_type').notNull(),
+        requestStatus: gdprDataRequestStatusEnum('request_status').default('received').notNull(),
+        requesterFullName: text('requester_full_name').notNull(),
+        requesterEmail: text('requester_email').notNull(),
+        requesterPhone: text('requester_phone'),
+        requesterCountry: text('requester_country'),
+        preferredLocale: varchar('preferred_locale', { length: 8 }),
+        requestDetails: text('request_details'),
+        legalNotes: text('legal_notes'),
+        verificationToken: text('verification_token'),
+        verificationCompletedAt: timestamp('verification_completed_at'),
+        resolvedAt: timestamp('resolved_at'),
+        dueAt: timestamp('due_at'),
+        assignedToAdminUserId: integer('assigned_to_admin_user_id').references(
+            () => adminUsers.id,
+            {
+                onDelete: 'set null',
+            }
+        ),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        requestReferenceIdx: uniqueIndex('gdpr_data_requests_reference_idx').on(
+            table.requestReference
+        ),
+        requesterEmailIdx: index('gdpr_data_requests_requester_email_idx').on(table.requesterEmail),
+        requestTypeIdx: index('gdpr_data_requests_request_type_idx').on(table.requestType),
+        requestStatusIdx: index('gdpr_data_requests_request_status_idx').on(table.requestStatus),
+        dueAtIdx: index('gdpr_data_requests_due_at_idx').on(table.dueAt),
     })
 );
 

@@ -153,18 +153,18 @@ const Footer = memo(({ year }: FooterProps) => {
                         {t('footer.copyright', { year: currentYear })}
                     </p>
                     <div className="flex gap-8">
-                        <a
-                            href="#"
+                        <TransitionLink
+                            to="/polityka-prywatnosci"
                             className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
                         >
                             {t('footer.privacyPolicy')}
-                        </a>
-                        <a
-                            href="#"
+                        </TransitionLink>
+                        <TransitionLink
+                            to="/polityka-cookies"
                             className="text-slate-500 hover:text-primary text-xs font-medium uppercase tracking-widest transition-colors"
                         >
-                            {t('footer.terms')}
-                        </a>
+                            {t('footer.cookiePolicy')}
+                        </TransitionLink>
                     </div>
                 </div>
             </div>

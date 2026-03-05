@@ -91,6 +91,7 @@
         "phone2": "+48 797 702 401",
         "email": "amc@artmedicalcenter.eu",
         "privacyPolicy": "Polityka Prywatności",
+        "cookiePolicy": "Polityka Cookies",
         "terms": "Warunki Korzystania",
         "copyright": "© {year} Art Medical Center. Stworzone z precyzją."
     },
@@ -1018,6 +1019,124 @@
         "contact": {
             "title": "Kontakt",
             "content": "Jeśli masz pytania dotyczące naszego stosowania plików cookie, skontaktuj się z Art Medical Center pod adresem kontakt@artmedicalcenter.pl."
+        }
+    },
+    "privacyPolicy": {
+        "title": "Polityka prywatności (RODO / GDPR)",
+        "lastUpdated": "Ostatnia aktualizacja: marzec 2026",
+        "intro": "Art Medical Center przetwarza dane osobowe zgodnie z RODO (UE 2016/679), w tym dane dotyczące zdrowia jako szczególnej kategorii danych (art. 9). Wdrożyliśmy środki organizacyjne i techniczne zapewniające poufność, integralność i dostępność danych.",
+        "lawfulBasis": {
+            "title": "Podstawy prawne przetwarzania",
+            "content": "Dla każdego procesu przetwarzania określamy podstawę prawną i cel. W przypadku danych zdrowotnych stosujemy dodatkowe przesłanki z art. 9 RODO.",
+            "items": {
+                "consent": "Wyraźna zgoda osoby, której dane dotyczą",
+                "contract": "Wykonanie umowy lub działania przedumowne",
+                "legalObligation": "Wypełnienie obowiązku prawnego",
+                "legitimateInterests": "Prawnie uzasadniony interes administratora (jeśli dopuszczalny)"
+            }
+        },
+        "specialCategory": {
+            "title": "Dane szczególnej kategorii (zdrowotne)",
+            "content": "Dane medyczne przetwarzamy wyłącznie przy spełnieniu warunków art. 9 RODO, m.in. na podstawie wyraźnej zgody lub gdy przetwarzanie jest niezbędne do świadczenia opieki zdrowotnej."
+        },
+        "dpo": {
+            "title": "Inspektor Ochrony Danych (IOD/DPO)",
+            "content": "Oceniamy obowiązek wyznaczenia IOD w zależności od skali i charakteru przetwarzania danych wrażliwych. Kontakt do IOD jest publikowany po formalnym ustanowieniu funkcji."
+        },
+        "dpia": {
+            "title": "Ocena skutków dla ochrony danych (DPIA)",
+            "content": "Dla operacji wysokiego ryzyka — w szczególności związanych z danymi zdrowotnymi — prowadzimy i aktualizujemy DPIA przed uruchomieniem nowych procesów lub systemów."
+        },
+        "dpa": {
+            "title": "Umowy powierzenia (DPA) z podmiotami przetwarzającymi",
+            "content": "Każdy dostawca przetwarzający dane w naszym imieniu (np. infrastruktura chmurowa) podlega umowie powierzenia określającej zakres, cel, środki bezpieczeństwa i obowiązki stron."
+        },
+        "security": {
+            "title": "Środki techniczne i organizacyjne",
+            "items": {
+                "encryption": "Szyfrowanie transmisji i danych zgodnie z politykami bezpieczeństwa",
+                "accessControl": "Kontrola dostępu i zasada najmniejszych uprawnień",
+                "logging": "Rejestrowanie operacji i monitorowanie incydentów",
+                "backups": "Bezpieczne kopie zapasowe i procedury odtwarzania"
+            }
+        },
+        "retention": {
+            "title": "Okresy retencji",
+            "content": "Dane przechowujemy wyłącznie przez okres niezbędny do realizacji celu przetwarzania lub przez czas wymagany przepisami prawa."
+        },
+        "polishHealthcareLaw": {
+            "title": "Polskie przepisy: prawa pacjenta i dokumentacja medyczna",
+            "content": "Przestrzegamy krajowych wymogów dotyczących prowadzenia i ochrony dokumentacji medycznej, w tym zasad bezpieczeństwa i interoperacyjności systemów.",
+            "items": {
+                "patientRightsAct": "Przetwarzanie dokumentacji zgodnie z ustawą o prawach pacjenta i Rzeczniku Praw Pacjenta",
+                "ehrSecurity": "Elektroniczna dokumentacja medyczna zabezpieczona organizacyjnie i technicznie",
+                "ehrInteroperability": "Wspieranie standardów interoperacyjności, m.in. HL7 CDA/FHIR"
+            }
+        },
+        "medicalRetention": {
+            "title": "Retencja dokumentacji medycznej",
+            "content": "Dla dokumentacji medycznej stosujemy rozszerzone okresy przechowywania wymagane prawem.",
+            "items": {
+                "standardWindow": "Typowy okres retencji dokumentacji medycznej wynosi 20–30 lat (zależnie od kategorii danych i zdarzeń)",
+                "legalExceptions": "Szczególne przypadki retencji są realizowane zgodnie z przepisami sektorowymi"
+            }
+        },
+        "leastPrivilege": {
+            "title": "Minimalne uprawnienia dostępu",
+            "content": "Dostęp do danych medycznych jest nadawany zgodnie z zasadą najmniejszych uprawnień i ograniczony do osób, które muszą je przetwarzać w ramach swoich obowiązków."
+        },
+        "healthcareInfoSystemLaw": {
+            "title": "Ustawa o systemie informacji w ochronie zdrowia",
+            "content": "W obszarach objętych ustawą stosujemy właściwe standardy e-zdrowia i wymagane protokoły bezpieczeństwa dla podmiotów przetwarzających dane medyczne."
+        },
+        "codeOfConduct": {
+            "title": "Kodeks postępowania dla ochrony zdrowia",
+            "content": "Uwzględniamy krajowy kodeks postępowania RODO dla sektora zdrowia jako dobrowolny standard wspierający wykazanie zgodności."
+        },
+        "rights": {
+            "title": "Prawa osób, których dane dotyczą",
+            "items": {
+                "access": "Prawo dostępu do danych",
+                "rectification": "Prawo do sprostowania danych",
+                "erasure": "Prawo do usunięcia danych",
+                "restriction": "Prawo do ograniczenia przetwarzania",
+                "portability": "Prawo do przenoszenia danych",
+                "objection": "Prawo sprzeciwu wobec przetwarzania"
+            }
+        },
+        "requestForm": {
+            "title": "Wniosek o realizację praw (RODO)",
+            "description": "Skorzystaj z formularza, aby złożyć wniosek dotyczący Twoich danych osobowych. Odpowiadamy bez zbędnej zwłoki, co do zasady w terminie 30 dni.",
+            "localeCode": "pl",
+            "fields": {
+                "requestType": "Rodzaj wniosku",
+                "fullName": "Imię i nazwisko",
+                "email": "Adres e-mail",
+                "phone": "Telefon (opcjonalnie)",
+                "country": "Kraj (opcjonalnie)",
+                "details": "Szczegóły wniosku (opcjonalnie)",
+                "identityConsent": "Potwierdzam zgodę na weryfikację tożsamości w celu realizacji wniosku."
+            },
+            "requestTypes": {
+                "access": "Dostęp do danych",
+                "rectification": "Sprostowanie danych",
+                "erasure": "Usunięcie danych",
+                "restriction": "Ograniczenie przetwarzania",
+                "portability": "Przenoszenie danych",
+                "objection": "Sprzeciw",
+                "withdraw_consent": "Wycofanie zgody"
+            },
+            "submit": "Wyślij wniosek",
+            "submitting": "Wysyłanie...",
+            "success": "Wniosek został przyjęty. Numer referencyjny: {reference}",
+            "errors": {
+                "submitFailed": "Nie udało się wysłać wniosku. Spróbuj ponownie."
+            }
+        },
+        "contact": {
+            "title": "Kontakt w sprawach prywatności",
+            "content": "W sprawach ochrony danych napisz do nas: kontakt@artmedicalcenter.pl",
+            "cookiePolicyLink": "Zobacz również politykę cookies"
         }
     },
     "medicalTravel": {
