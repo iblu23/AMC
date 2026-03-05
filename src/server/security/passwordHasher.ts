@@ -35,7 +35,6 @@ export async function hashAdminPassword(plainTextPassword: string): Promise<stri
         memoryCost: getArgon2MemoryCost(),
         timeCost: getArgon2TimeCost(),
         parallelism: getArgon2Parallelism(),
-        hashLength: 32,
     });
 }
 

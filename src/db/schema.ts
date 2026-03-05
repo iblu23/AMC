@@ -516,7 +516,7 @@ export const authAuditLog = pgTable(
         requestId: text('request_id'),
         ipAddress: text('ip_address'),
         userAgent: text('user_agent'),
-        detailJson: jsonb('detail_json').$type<Record<string, unknown>>().notNull().default({}),
+        detailJson: json('detail_json').$type<Record<string, unknown>>().notNull().default({}),
         createdAt: timestamp('created_at').defaultNow().notNull(),
     },
     (table) => ({
