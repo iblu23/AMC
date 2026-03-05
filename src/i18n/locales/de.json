@@ -1093,6 +1093,27 @@
             "title": "GDPR-Verhaltenskodex im Gesundheitswesen",
             "content": "Den nationalen DSGVO-Verhaltenskodex für das Gesundheitswesen betrachten wir als freiwilligen Nachweisrahmen für verantwortliche Compliance."
         },
+        "standards": {
+            "title": "4. Anwendbare Standards und Zertifizierungen",
+            "content": "Die folgenden Standards sind nicht immer ausdrücklich gesetzlich vorgeschrieben, werden jedoch von Enterprise-Kunden in Polen häufig verlangt.",
+            "items": {
+                "iso27001": "ISO/IEC 27001 — Informationssicherheitsmanagement (de-facto-Standard für SaaS)",
+                "iso27701": "ISO/IEC 27701 — Privacy Information Management (DSGVO-Ausrichtung)",
+                "iso9001": "ISO 9001 — Qualitätsmanagement",
+                "industryCodes": "Branchenspezifische Verhaltenskodizes oder Zertifizierungen mit Relevanz für die Sicherheit von Gesundheitsdaten"
+            },
+            "status": {
+                "label": "Status",
+                "values": {
+                    "certified": "zertifiziert",
+                    "notCertified": "nicht zertifiziert",
+                    "inProgress": "in Bearbeitung",
+                    "planned": "geplant",
+                    "underReview": "in Prüfung",
+                    "unknown": "unbekannt"
+                }
+            }
+        },
         "rights": {
             "title": "Rechte betroffener Personen",
             "items": {

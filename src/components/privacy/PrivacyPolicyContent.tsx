@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 
@@ -23,6 +23,37 @@ interface FormState {
     consentToIdentityVerification: boolean;
 }
 
+interface ComplianceStandard {
+    code: string;
+    status?: string;
+}
+
+interface ComplianceIndustryCodes {
+    participationStatus?: string;
+}
+
+interface ApplicableStandards {
+    standards: ComplianceStandard[];
+    industryCodesOfConduct?: ComplianceIndustryCodes;
+}
+
+function toStatusTranslationKey(status?: string): string {
+    switch (status) {
+        case 'certified':
+            return 'certified';
+        case 'not_certified':
+            return 'notCertified';
+        case 'in_progress':
+            return 'inProgress';
+        case 'planned':
+            return 'planned';
+        case 'under_review':
+            return 'underReview';
+        default:
+            return 'unknown';
+    }
+}
+
 const initialState: FormState = {
     requestType: 'access',
     fullName: '',
@@ -39,6 +70,9 @@ export function PrivacyPolicyContent() {
     const [submitting, setSubmitting] = useState(false);
     const [successReference, setSuccessReference] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const [applicableStandards, setApplicableStandards] = useState<ApplicableStandards | null>(
+        null
+    );
 
     const requestTypeOptions = useMemo(
         () =>
@@ -55,6 +89,61 @@ export function PrivacyPolicyContent() {
             ).map((value) => ({ value, label: t(`requestForm.requestTypes.${value}`) })),
         [t]
     );
+
+    const standardStatusByCode = useMemo(() => {
+        const statusByCode = new Map<string, string>();
+
+        for (const standard of applicableStandards?.standards ?? []) {
+            if (standard.code && standard.status) {
+                statusByCode.set(standard.code, standard.status);
+            }
+        }
+
+        return statusByCode;
+    }, [applicableStandards]);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        async function loadComplianceMetadata() {
+            try {
+                const response = await fetch('/api/privacy/requests', {
+                    method: 'GET',
+                    headers: {
+                        Accept: 'application/json',
+                    },
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const payload = (await response.json()) as {
+                    success?: boolean;
+                    data?: {
+                        polishHealthcareCompliance?: {
+                            applicableStandardsAndCertifications?: ApplicableStandards;
+                        };
+                    };
+                };
+
+                const standards =
+                    payload.data?.polishHealthcareCompliance?.applicableStandardsAndCertifications;
+
+                if (!cancelled && payload.success && standards) {
+                    setApplicableStandards(standards);
+                }
+            } catch {
+                return;
+            }
+        }
+
+        void loadComplianceMetadata();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     async function onSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -232,6 +321,69 @@ export function PrivacyPolicyContent() {
                 <p className="text-sm leading-relaxed text-[var(--dark-plum,#2d202c)]/80">
                     {t('codeOfConduct.content')}
                 </p>
+            </section>
+
+            <section className="mb-8">
+                <h2 className="mb-3 text-xl font-semibold text-[var(--dark-plum,#2d202c)] font-[family-name:var(--font-heading)]">
+                    {t('standards.title')}
+                </h2>
+                <p className="mb-3 text-sm leading-relaxed text-[var(--dark-plum,#2d202c)]/80">
+                    {t('standards.content')}
+                </p>
+                <ul className="list-disc pl-5 text-sm text-[var(--dark-plum,#2d202c)]/70 space-y-1">
+                    <li>
+                        {t('standards.items.iso27001')}
+                        {applicableStandards && (
+                            <span className="text-[var(--dark-plum,#2d202c)]/60">
+                                {' '}
+                                ({t('standards.status.label')}:{' '}
+                                {t(
+                                    `standards.status.values.${toStatusTranslationKey(standardStatusByCode.get('ISO/IEC 27001'))}`
+                                )}
+                                )
+                            </span>
+                        )}
+                    </li>
+                    <li>
+                        {t('standards.items.iso27701')}
+                        {applicableStandards && (
+                            <span className="text-[var(--dark-plum,#2d202c)]/60">
+                                {' '}
+                                ({t('standards.status.label')}:{' '}
+                                {t(
+                                    `standards.status.values.${toStatusTranslationKey(standardStatusByCode.get('ISO/IEC 27701'))}`
+                                )}
+                                )
+                            </span>
+                        )}
+                    </li>
+                    <li>
+                        {t('standards.items.iso9001')}
+                        {applicableStandards && (
+                            <span className="text-[var(--dark-plum,#2d202c)]/60">
+                                {' '}
+                                ({t('standards.status.label')}:{' '}
+                                {t(
+                                    `standards.status.values.${toStatusTranslationKey(standardStatusByCode.get('ISO 9001'))}`
+                                )}
+                                )
+                            </span>
+                        )}
+                    </li>
+                    <li>
+                        {t('standards.items.industryCodes')}
+                        {applicableStandards && (
+                            <span className="text-[var(--dark-plum,#2d202c)]/60">
+                                {' '}
+                                ({t('standards.status.label')}:{' '}
+                                {t(
+                                    `standards.status.values.${toStatusTranslationKey(applicableStandards.industryCodesOfConduct?.participationStatus)}`
+                                )}
+                                )
+                            </span>
+                        )}
+                    </li>
+                </ul>
             </section>
 
             <section className="mb-10">

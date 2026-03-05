@@ -1093,6 +1093,27 @@
             "title": "Kodeks postępowania dla ochrony zdrowia",
             "content": "Uwzględniamy krajowy kodeks postępowania RODO dla sektora zdrowia jako dobrowolny standard wspierający wykazanie zgodności."
         },
+        "standards": {
+            "title": "4. Stosowane standardy i certyfikacje",
+            "content": "Poniższe standardy, choć nie zawsze są bezpośrednio wymagane przepisami, są często wymagane przez klientów enterprise w Polsce.",
+            "items": {
+                "iso27001": "ISO/IEC 27001 — System Zarządzania Bezpieczeństwem Informacji (de facto standard dla SaaS)",
+                "iso27701": "ISO/IEC 27701 — System Zarządzania Informacją o Prywatności (zgodność z GDPR/RODO)",
+                "iso9001": "ISO 9001 — System Zarządzania Jakością",
+                "industryCodes": "Branżowe kodeksy postępowania lub certyfikacje istotne dla bezpieczeństwa danych zdrowotnych"
+            },
+            "status": {
+                "label": "status",
+                "values": {
+                    "certified": "certyfikowany",
+                    "notCertified": "brak certyfikacji",
+                    "inProgress": "w trakcie",
+                    "planned": "planowany",
+                    "underReview": "w przeglądzie",
+                    "unknown": "nieznany"
+                }
+            }
+        },
         "rights": {
             "title": "Prawa osób, których dane dotyczą",
             "items": {

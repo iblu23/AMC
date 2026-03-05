@@ -1093,6 +1093,27 @@
             "title": "Healthcare GDPR Code of Conduct",
             "content": "We treat the national healthcare GDPR Code of Conduct as a voluntary benchmark that supports demonstrable accountability and compliance."
         },
+        "standards": {
+            "title": "4. Applicable Standards & Certifications",
+            "content": "The following standards are not always explicitly required by law, but are often required by enterprise clients in Poland.",
+            "items": {
+                "iso27001": "ISO/IEC 27001 — Information Security Management (de facto standard for SaaS)",
+                "iso27701": "ISO/IEC 27701 — Privacy Information Management (GDPR alignment)",
+                "iso9001": "ISO 9001 — Quality Management",
+                "industryCodes": "Industry codes of conduct or certifications relevant to health data security"
+            },
+            "status": {
+                "label": "status",
+                "values": {
+                    "certified": "certified",
+                    "notCertified": "not certified",
+                    "inProgress": "in progress",
+                    "planned": "planned",
+                    "underReview": "under review",
+                    "unknown": "unknown"
+                }
+            }
+        },
         "rights": {
             "title": "Data subject rights",
             "items": {
