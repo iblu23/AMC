@@ -9,9 +9,12 @@ import {
     buildWebSiteSchema,
     buildOrganizationSchema,
     buildLocalBusinessSchema,
+    buildPhysicianSchema,
+    buildLocationAggregateRatingSchema,
 } from '@/lib/medicalSchema';
 import { serializeJsonLd } from '@/lib/jsonLd';
 import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { DOCTORS, SEO_CONFIG } from '@/lib/seoConfig';
 
 const AboutSection = dynamic(() => import('@/components/AboutSection'), {
     loading: () => (
@@ -32,11 +35,13 @@ const Partners = dynamic(() => import('@/components/Partners'), {
 export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
     const { locale } = params;
     return generatePageMetadata({
-        title: 'Plastic Surgery & Aesthetic Medicine Clinic Szczecin',
+        title: 'Plastic Surgery Poland | Luxury Plastic Surgery Europe | Szczecin',
         description:
-            'Board-certified plastic surgery and aesthetic medicine at Art Medical Center AMC in Szczecin, Poland. Rhinoplasty, breast augmentation, facelift, and more.',
+            'Luxury plastic surgery in Poland at Art Medical Center in Szczecin. Trusted by international patients seeking breast augmentation, facelift, rhinoplasty, and body contouring in Europe.',
         canonical: '/',
         keywords: [
+            'plastic surgery poland',
+            'luxury plastic surgery europe',
             'plastic surgery Szczecin',
             'aesthetic medicine',
             'rhinoplasty Europe',
@@ -53,6 +58,22 @@ const schemas = [
     buildWebSiteSchema(),
     buildOrganizationSchema(),
     buildLocalBusinessSchema(),
+    {
+        '@context': 'https://schema.org',
+        '@type': 'MedicalBusiness',
+        '@id': `${SEO_CONFIG.siteUrl}/#medical-business`,
+        name: SEO_CONFIG.clinic.name,
+        url: SEO_CONFIG.siteUrl,
+        areaServed: [
+            { '@type': 'Country', name: 'Poland' },
+            { '@type': 'Country', name: 'Germany' },
+            { '@type': 'Country', name: 'United Kingdom' },
+            { '@type': 'Country', name: 'United States' },
+        ],
+        medicalSpecialty: ['Plastic Surgery', 'Aesthetic Medicine'],
+    },
+    buildPhysicianSchema(DOCTORS[0]),
+    buildLocationAggregateRatingSchema(4.9, 248),
 ];
 
 export default function HomePage() {

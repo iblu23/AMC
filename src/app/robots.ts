@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
                 allow: [
                     '/',
                     '/sitemap.xml',
+                    '/sitemap-international.xml',
                     '/sitemap-en.xml',
                     '/sitemap-pl.xml',
                     '/sitemap-de.xml',
@@ -23,6 +24,7 @@ export default function robots(): MetadataRoute.Robots {
                 allow: [
                     '/',
                     '/sitemap.xml',
+                    '/sitemap-international.xml',
                     '/sitemap-en.xml',
                     '/sitemap-pl.xml',
                     '/sitemap-de.xml',
@@ -34,6 +36,7 @@ export default function robots(): MetadataRoute.Robots {
                 allow: [
                     '/',
                     '/sitemap.xml',
+                    '/sitemap-international.xml',
                     '/sitemap-en.xml',
                     '/sitemap-pl.xml',
                     '/sitemap-de.xml',
@@ -47,6 +50,7 @@ export default function robots(): MetadataRoute.Robots {
         ],
         sitemap: [
             `${primarySiteUrl}/sitemap.xml`,
+            `${primarySiteUrl}/sitemap-international.xml`,
             `${primarySiteUrl}/sitemap-en.xml`,
             `${primarySiteUrl}/sitemap-pl.xml`,
             `${germanSiteUrl}/sitemap-de.xml`,

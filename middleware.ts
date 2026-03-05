@@ -4,6 +4,7 @@ import { log } from './lib/logger';
 import { applyCacheControl, CACHE_CONTROL } from './src/lib/cache/policies';
 import { routing } from './src/app/i18n/routing';
 import { evaluateWafRequest } from './src/server/security/waf';
+import { getMarketFromGeoCountry, isCountryMarketPath } from './src/lib/internationalMarkets';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -26,7 +27,7 @@ function detectLocale(request: NextRequest): 'pl' | 'en' | 'de' {
 
 const STATIC_FILE_PATTERN =
     /\.(?:png|jpg|jpeg|gif|webp|avif|svg|ico|woff|woff2|ttf|otf|mp4|mp3|pdf)$/i;
-const SITEMAP_FILE_PATTERN = /^\/sitemap(?:-[a-z]{2})?\.xml$/i;
+const SITEMAP_FILE_PATTERN = /^\/sitemap(?:-[a-z]{2}|-international)?\.xml$/i;
 const LEGACY_SECTION_REDIRECTS: Array<[string, string]> = [
     ['/aktualnosci', '/news'],
     ['/zabiegi', '/procedures'],
@@ -122,6 +123,7 @@ function isPublicSemiDynamicPath(pathname: string): boolean {
         pathname === '/sitemap-en.xml' ||
         pathname === '/sitemap-pl.xml' ||
         pathname === '/sitemap-de.xml' ||
+        pathname === '/sitemap-international.xml' ||
         pathname === '/robots.txt' ||
         pathname === '/manifest.json' ||
         pathname === '/sw.js' ||
@@ -448,6 +450,29 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         const redirectResponse = NextResponse.redirect(redirectUrl, 308);
         appendRequestOverrideHeaders(redirectResponse, requestId);
         return finalizeResponse(redirectResponse, request, requestId, startedAt);
+    }
+
+    if (pathname === '/international') {
+        const forceCountrySelection = request.nextUrl.searchParams.get('select') === '1';
+        const marketSlug = getMarketFromGeoCountry(geoCountry);
+
+        if (!forceCountrySelection && marketSlug) {
+            const redirectUrl = request.nextUrl.clone();
+            redirectUrl.pathname = `/${marketSlug}`;
+            const redirectResponse = NextResponse.redirect(redirectUrl, 307);
+            appendRequestOverrideHeaders(redirectResponse, requestId);
+            return finalizeResponse(redirectResponse, request, requestId, startedAt);
+        }
+    }
+
+    if (isCountryMarketPath(pathname)) {
+        const marketResponse = NextResponse.next({
+            request: {
+                headers: requestHeaders,
+            },
+        });
+
+        return finalizeResponse(marketResponse, request, requestId, startedAt);
     }
 
     const hasLocalePrefix = routing.locales.some(
