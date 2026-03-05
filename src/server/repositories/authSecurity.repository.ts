@@ -8,6 +8,18 @@ function isUndefinedColumnError(error: unknown): boolean {
     return 'code' in error && (error as { code?: string }).code === '42703';
 }
 
+function isMissingRelationError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    return 'code' in error && (error as { code?: string }).code === '42P01';
+}
+
+function isMissingAuthSessionsSchemaError(error: unknown): boolean {
+    return isUndefinedColumnError(error) || isMissingRelationError(error);
+}
+
 export type AuthSessionRecord = {
     id: number;
     admin_user_id: number;
@@ -220,33 +232,47 @@ export async function createAuthSession(input: {
     userAgent: string;
     deviceFingerprint: string;
 }): Promise<void> {
-    await query(
-        `INSERT INTO auth_sessions
-            (admin_user_id, refresh_token_hash, ip_address, user_agent, device_fingerprint, expires_at)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [
-            input.userId,
-            input.refreshTokenHash,
-            input.ipAddress,
-            input.userAgent,
-            input.deviceFingerprint,
-            input.sessionExpiresAt,
-        ]
-    );
+    try {
+        await query(
+            `INSERT INTO auth_sessions
+                (admin_user_id, refresh_token_hash, ip_address, user_agent, device_fingerprint, expires_at)
+             VALUES ($1, $2, $3, $4, $5, $6)`,
+            [
+                input.userId,
+                input.refreshTokenHash,
+                input.ipAddress,
+                input.userAgent,
+                input.deviceFingerprint,
+                input.sessionExpiresAt,
+            ]
+        );
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+    }
 }
 
 export async function getAuthSessionByRefreshHash(
     refreshTokenHash: string
 ): Promise<AuthSessionRecord | null> {
-    const { rows } = await query<AuthSessionRecord>(
-        `SELECT id, admin_user_id, refresh_token_hash, device_fingerprint, ip_address, user_agent, expires_at, revoked_at
-         FROM auth_sessions
-         WHERE refresh_token_hash = $1
-         LIMIT 1`,
-        [refreshTokenHash]
-    );
+    try {
+        const { rows } = await query<AuthSessionRecord>(
+            `SELECT id, admin_user_id, refresh_token_hash, device_fingerprint, ip_address, user_agent, expires_at, revoked_at
+             FROM auth_sessions
+             WHERE refresh_token_hash = $1
+             LIMIT 1`,
+            [refreshTokenHash]
+        );
 
-    return rows[0] ?? null;
+        return rows[0] ?? null;
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+
+        return null;
+    }
 }
 
 export async function rotateAuthSessionRefreshToken(input: {
@@ -257,73 +283,105 @@ export async function rotateAuthSessionRefreshToken(input: {
     userAgent: string;
     deviceFingerprint: string;
 }): Promise<void> {
-    await query(
-        `UPDATE auth_sessions
-         SET refresh_token_hash = $2,
-             expires_at = $3,
-             ip_address = $4,
-             user_agent = $5,
-             device_fingerprint = $6,
-             last_rotated_at = CURRENT_TIMESTAMP,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [
-            input.sessionId,
-            input.refreshTokenHash,
-            input.sessionExpiresAt,
-            input.ipAddress,
-            input.userAgent,
-            input.deviceFingerprint,
-        ]
-    );
+    try {
+        await query(
+            `UPDATE auth_sessions
+             SET refresh_token_hash = $2,
+                 expires_at = $3,
+                 ip_address = $4,
+                 user_agent = $5,
+                 device_fingerprint = $6,
+                 last_rotated_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [
+                input.sessionId,
+                input.refreshTokenHash,
+                input.sessionExpiresAt,
+                input.ipAddress,
+                input.userAgent,
+                input.deviceFingerprint,
+            ]
+        );
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+    }
 }
 
 export async function revokeAuthSessionById(sessionId: number): Promise<void> {
-    await query(
-        `UPDATE auth_sessions
-         SET revoked_at = CURRENT_TIMESTAMP,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [sessionId]
-    );
+    try {
+        await query(
+            `UPDATE auth_sessions
+             SET revoked_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [sessionId]
+        );
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+    }
 }
 
 export async function revokeAuthSessionByRefreshHash(refreshTokenHash: string): Promise<void> {
-    await query(
-        `UPDATE auth_sessions
-         SET revoked_at = CURRENT_TIMESTAMP,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE refresh_token_hash = $1`,
-        [refreshTokenHash]
-    );
+    try {
+        await query(
+            `UPDATE auth_sessions
+             SET revoked_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE refresh_token_hash = $1`,
+            [refreshTokenHash]
+        );
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+    }
 }
 
 export async function revokeAllSessionsForUser(userId: number): Promise<void> {
-    await query(
-        `UPDATE auth_sessions
-         SET revoked_at = CURRENT_TIMESTAMP,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE admin_user_id = $1 AND revoked_at IS NULL`,
-        [userId]
-    );
+    try {
+        await query(
+            `UPDATE auth_sessions
+             SET revoked_at = CURRENT_TIMESTAMP,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE admin_user_id = $1 AND revoked_at IS NULL`,
+            [userId]
+        );
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+    }
 }
 
 export async function hasKnownDeviceFingerprint(
     userId: number,
     deviceFingerprint: string
 ): Promise<boolean> {
-    const { rows } = await query<{ found: number }>(
-        `SELECT 1 as found
-         FROM auth_sessions
-         WHERE admin_user_id = $1
-           AND device_fingerprint = $2
-           AND revoked_at IS NULL
-           AND expires_at > CURRENT_TIMESTAMP
-         LIMIT 1`,
-        [userId, deviceFingerprint]
-    );
+    try {
+        const { rows } = await query<{ found: number }>(
+            `SELECT 1 as found
+             FROM auth_sessions
+             WHERE admin_user_id = $1
+               AND device_fingerprint = $2
+               AND revoked_at IS NULL
+               AND expires_at > CURRENT_TIMESTAMP
+             LIMIT 1`,
+            [userId, deviceFingerprint]
+        );
 
-    return rows.length > 0;
+        return rows.length > 0;
+    } catch (error) {
+        if (!isMissingAuthSessionsSchemaError(error)) {
+            throw error;
+        }
+
+        return false;
+    }
 }
 
 export async function insertAuthAuditEvent(input: {
