@@ -65,6 +65,7 @@ const LandingHeader = memo(() => {
         { labelKey: 'nav.pricing', href: '/cennik' },
         { labelKey: 'nav.news', href: '/aktualnosci' },
         { labelKey: 'nav.gallery', href: '/galeria' },
+        { labelKey: 'nav.international', href: '/international-plastic-surgery-poland' },
         { labelKey: 'nav.contact', href: '/kontakt' },
     ];
 

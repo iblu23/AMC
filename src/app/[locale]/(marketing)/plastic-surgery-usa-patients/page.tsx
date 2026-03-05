@@ -1,0 +1,54 @@
+/* eslint-disable react-refresh/only-export-components */
+import type { Metadata } from 'next';
+import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { serializeJsonLd } from '@/lib/jsonLd';
+import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
+import SatellitePageClient from '@/components/international/SatellitePageClient';
+import { USA_FAQS } from '@/components/international/internationalData';
+
+export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+    const { locale } = params;
+    return generatePageMetadata({
+        title: 'Plastic Surgery in Poland for American Patients — Art Medical Center',
+        description:
+            'Premium plastic surgery in Szczecin, Poland for US patients. Save 60–75% on rhinoplasty, breast augmentation, facelift & more. English-speaking team. EU medical standards.',
+        canonical: '/plastic-surgery-usa-patients',
+        keywords: [
+            'plastic surgery Poland USA patients',
+            'cosmetic surgery abroad from US',
+            'rhinoplasty Poland American patients',
+            'breast augmentation Europe',
+            'facelift Poland USA',
+            'affordable plastic surgery Europe',
+            'medical tourism Poland USA',
+            'Szczecin plastic surgery English',
+            'plastic surgery Poland cost comparison US',
+            'board certified plastic surgeon Poland',
+        ],
+        locale,
+    });
+}
+
+const clinicSchema = buildMedicalClinicSchema();
+const faqSchema = buildFAQSchema(USA_FAQS);
+
+export default function PlasticSurgeryUSAPatientsPage() {
+    return (
+        <div className="pt-0">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(clinicSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
+            />
+            <SatellitePageClient
+                country="us"
+                title="Plastic Surgery in Poland for American Patients"
+                subtitle="Art Medical Center · Szczecin — Via Berlin (BER) Gateway"
+                description="Discover premium plastic surgery at Art Medical Center in Szczecin, Poland. Our English-speaking team delivers EU-certified care at 60–75% less than US prices. Fly via Berlin for convenient access."
+            />
+        </div>
+    );
+}

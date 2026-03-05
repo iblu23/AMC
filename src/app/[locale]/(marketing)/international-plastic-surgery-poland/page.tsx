@@ -1,0 +1,52 @@
+/* eslint-disable react-refresh/only-export-components */
+import type { Metadata } from 'next';
+import { generatePageMetadata } from '@/lib/generatePageMetadata';
+import { serializeJsonLd } from '@/lib/jsonLd';
+import { buildMedicalClinicSchema, buildFAQSchema } from '@/lib/medicalSchema';
+import PillarPageClient from '@/components/international/PillarPageClient';
+import { PILLAR_FAQS } from '@/components/international/internationalData';
+
+export function generateMetadata({ params }: { params: { locale: string } }): Metadata {
+    const { locale } = params;
+    return generatePageMetadata({
+        title: 'International Plastic Surgery Poland — Medical Tourism Szczecin',
+        description:
+            'World-class plastic surgery in Szczecin, Poland. Save 50–70% on rhinoplasty, breast augmentation, facelift & more. EU-certified, multilingual team. Book your online consultation today.',
+        canonical: '/international-plastic-surgery-poland',
+        keywords: [
+            'plastic surgery Poland',
+            'medical tourism Poland',
+            'cosmetic surgery abroad',
+            'Szczecin plastic surgery',
+            'rhinoplasty Poland',
+            'breast augmentation Poland',
+            'facelift Poland',
+            'plastic surgery Europe',
+            'affordable plastic surgery EU',
+            'international patient plastic surgery',
+            'plastic surgery near Berlin',
+            'chirurgia plastyczna Szczecin',
+            'Schönheitschirurgie Polen',
+        ],
+        locale,
+    });
+}
+
+const clinicSchema = buildMedicalClinicSchema();
+const faqSchema = buildFAQSchema(PILLAR_FAQS);
+
+export default function InternationalPlasticSurgeryPolandPage() {
+    return (
+        <div className="pt-0">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(clinicSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqSchema) }}
+            />
+            <PillarPageClient />
+        </div>
+    );
+}
