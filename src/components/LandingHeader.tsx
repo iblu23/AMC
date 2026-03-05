@@ -18,6 +18,17 @@ const underlineVariants = {
     active: { scaleX: 1 },
 };
 
+type NavSubItem = {
+    label: string;
+    href: string;
+};
+
+type NavItem = {
+    labelKey: string;
+    href: string;
+    subItems?: NavSubItem[];
+};
+
 const LandingHeader = memo(() => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const scrolled = useOptimizedScroll(20);
@@ -25,6 +36,8 @@ const LandingHeader = memo(() => {
     const router = useRouter();
     const { t, i18n } = useTranslation();
     const [langOpen, setLangOpen] = useState(false);
+    const [internationalMenuOpen, setInternationalMenuOpen] = useState(false);
+    const [mobileInternationalOpen, setMobileInternationalOpen] = useState(false);
 
     const prefetchRoute = useCallback(
         (href: string) => {
@@ -43,6 +56,8 @@ const LandingHeader = memo(() => {
     useEffect(() => {
         setIsMenuOpen(false);
         setLangOpen(false);
+        setInternationalMenuOpen(false);
+        setMobileInternationalOpen(false);
     }, [pathname]);
 
     const navBarRef = useRef<HTMLDivElement>(null);
@@ -57,7 +72,7 @@ const LandingHeader = memo(() => {
     const currentLangObj =
         availableLanguages.find((l) => l.code === currentLanguage) || availableLanguages[0];
 
-    const navItems = [
+    const navItems: NavItem[] = [
         { labelKey: 'nav.about', href: '/nasze-centrum' },
         { labelKey: 'nav.team', href: '/zespol' },
         { labelKey: 'nav.procedures', href: '/zabiegi' },
@@ -65,9 +80,41 @@ const LandingHeader = memo(() => {
         { labelKey: 'nav.pricing', href: '/cennik' },
         { labelKey: 'nav.news', href: '/aktualnosci' },
         { labelKey: 'nav.gallery', href: '/galeria' },
-        { labelKey: 'nav.international', href: '/international-plastic-surgery-poland' },
+        {
+            labelKey: 'nav.international',
+            href: '/international-plastic-surgery-poland',
+            subItems: [
+                { label: 'Poland', href: '/international-plastic-surgery-poland' },
+                { label: 'UK', href: '/plastic-surgery-uk-patients' },
+                { label: 'Germany', href: '/plastic-surgery-germany-patients' },
+                { label: 'USA', href: '/plastic-surgery-usa-patients' },
+            ],
+        },
         { labelKey: 'nav.contact', href: '/kontakt' },
     ];
+
+    const normalizedPathname = pathname || '/';
+    const pathSegments = normalizedPathname.split('/').filter(Boolean);
+    const localePrefix = ['pl', 'en', 'de'].includes(pathSegments[0] || '')
+        ? `/${pathSegments[0]}`
+        : '';
+    const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
+
+    const internationalMenuRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+        const onOutsideClick = (event: MouseEvent) => {
+            if (
+                internationalMenuRef.current &&
+                !internationalMenuRef.current.contains(event.target as Node)
+            ) {
+                setInternationalMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', onOutsideClick);
+        return () => document.removeEventListener('mousedown', onOutsideClick);
+    }, []);
 
     const handleLanguageChange = async (language: string) => {
         setLangOpen(false);
@@ -157,7 +204,7 @@ const LandingHeader = memo(() => {
                                 className="flex items-center gap-0.5 xl:gap-1"
                             >
                                 {navItems.map((item) => {
-                                    const isActive = pathname === item.href;
+                                    const isActive = normalizedPathname === localizeHref(item.href);
                                     return (
                                         <motion.div
                                             key={item.href}
@@ -165,31 +212,135 @@ const LandingHeader = memo(() => {
                                             whileHover="hover"
                                             animate={isActive ? 'active' : 'rest'}
                                             className="relative"
+                                            onMouseEnter={() => {
+                                                if (item.subItems) setInternationalMenuOpen(true);
+                                            }}
+                                            onMouseLeave={() => {
+                                                if (item.subItems) setInternationalMenuOpen(false);
+                                            }}
                                         >
-                                            <TransitionLink
-                                                to={item.href}
-                                                onMouseEnter={() => prefetchRoute(item.href)}
-                                                className="relative block px-3 xl:px-4 py-2.5"
-                                            >
-                                                <span
-                                                    className={`relative text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
-                                                        isActive
-                                                            ? 'text-foreground font-normal'
-                                                            : 'text-foreground/60 font-light hover:text-foreground/90'
-                                                    }`}
+                                            {item.subItems ? (
+                                                <div
+                                                    className="relative"
+                                                    ref={internationalMenuRef}
                                                 >
-                                                    {t(item.labelKey)}
-                                                </span>
-                                                <motion.span
-                                                    className="absolute bottom-1 left-[20%] right-[20%] h-px bg-gradient-to-r from-beige-richest/0 via-beige-richest/70 to-beige-richest/0"
-                                                    style={{ originX: 0.5 }}
-                                                    variants={underlineVariants}
-                                                    transition={{
-                                                        duration: 0.35,
-                                                        ease: [0.22, 1, 0.36, 1],
-                                                    }}
-                                                />
-                                            </TransitionLink>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setInternationalMenuOpen(
+                                                                (current) => !current
+                                                            )
+                                                        }
+                                                        className="relative flex items-center gap-1 px-3 xl:px-4 py-2.5"
+                                                    >
+                                                        <span
+                                                            className={`relative text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
+                                                                isActive
+                                                                    ? 'text-foreground font-normal'
+                                                                    : 'text-foreground/60 font-light hover:text-foreground/90'
+                                                            }`}
+                                                        >
+                                                            {t(item.labelKey)}
+                                                        </span>
+                                                        <ChevronDown
+                                                            size={12}
+                                                            strokeWidth={1.4}
+                                                            className={`transition-transform duration-300 text-beige-richest/70 ${
+                                                                internationalMenuOpen
+                                                                    ? 'rotate-180'
+                                                                    : ''
+                                                            }`}
+                                                        />
+                                                        <motion.span
+                                                            className="absolute bottom-1 left-[20%] right-[20%] h-px bg-gradient-to-r from-beige-richest/0 via-beige-richest/70 to-beige-richest/0"
+                                                            style={{ originX: 0.5 }}
+                                                            variants={underlineVariants}
+                                                            transition={{
+                                                                duration: 0.35,
+                                                                ease: [0.22, 1, 0.36, 1],
+                                                            }}
+                                                        />
+                                                    </button>
+
+                                                    <AnimatePresence>
+                                                        {internationalMenuOpen && (
+                                                            <motion.div
+                                                                initial={{
+                                                                    opacity: 0,
+                                                                    y: 8,
+                                                                    scale: 0.98,
+                                                                }}
+                                                                animate={{
+                                                                    opacity: 1,
+                                                                    y: 0,
+                                                                    scale: 1,
+                                                                }}
+                                                                exit={{
+                                                                    opacity: 0,
+                                                                    y: 8,
+                                                                    scale: 0.98,
+                                                                }}
+                                                                transition={{ duration: 0.24 }}
+                                                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 min-w-[230px] rounded-2xl border p-2 shadow-xl"
+                                                                style={{
+                                                                    background:
+                                                                        'linear-gradient(135deg, rgba(250,245,240,0.97) 0%, rgba(240,232,239,0.95) 55%, rgba(237,232,245,0.95) 100%)',
+                                                                    borderColor:
+                                                                        'rgba(206, 162, 119, 0.28)',
+                                                                    backdropFilter: 'blur(14px)',
+                                                                }}
+                                                            >
+                                                                {item.subItems.map((subItem) => {
+                                                                    const localizedHref =
+                                                                        localizeHref(subItem.href);
+                                                                    const isSubItemActive =
+                                                                        normalizedPathname ===
+                                                                        localizedHref;
+
+                                                                    return (
+                                                                        <TransitionLink
+                                                                            key={subItem.href}
+                                                                            to={localizedHref}
+                                                                            className={`block rounded-full px-4 py-2.5 text-center text-[0.66rem] tracking-[0.18em] uppercase transition-colors ${
+                                                                                isSubItemActive
+                                                                                    ? 'text-foreground bg-beige-richest/20'
+                                                                                    : 'text-foreground/75 hover:text-foreground hover:bg-white/60'
+                                                                            }`}
+                                                                        >
+                                                                            {subItem.label}
+                                                                        </TransitionLink>
+                                                                    );
+                                                                })}
+                                                            </motion.div>
+                                                        )}
+                                                    </AnimatePresence>
+                                                </div>
+                                            ) : (
+                                                <TransitionLink
+                                                    to={item.href}
+                                                    onMouseEnter={() => prefetchRoute(item.href)}
+                                                    className="relative block px-3 xl:px-4 py-2.5"
+                                                >
+                                                    <span
+                                                        className={`relative text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
+                                                            isActive
+                                                                ? 'text-foreground font-normal'
+                                                                : 'text-foreground/60 font-light hover:text-foreground/90'
+                                                        }`}
+                                                    >
+                                                        {t(item.labelKey)}
+                                                    </span>
+                                                    <motion.span
+                                                        className="absolute bottom-1 left-[20%] right-[20%] h-px bg-gradient-to-r from-beige-richest/0 via-beige-richest/70 to-beige-richest/0"
+                                                        style={{ originX: 0.5 }}
+                                                        variants={underlineVariants}
+                                                        transition={{
+                                                            duration: 0.35,
+                                                            ease: [0.22, 1, 0.36, 1],
+                                                        }}
+                                                    />
+                                                </TransitionLink>
+                                            )}
                                         </motion.div>
                                     );
                                 })}
@@ -322,7 +473,8 @@ const LandingHeader = memo(() => {
                                 <div className="h-px bg-gradient-to-r from-transparent via-beige-richest/25 to-transparent" />
                                 <nav className="flex flex-col py-6 px-2">
                                     {navItems.map((item, i) => {
-                                        const isActive = pathname === item.href;
+                                        const isActive =
+                                            normalizedPathname === localizeHref(item.href);
                                         return (
                                             <motion.div
                                                 key={item.href}
@@ -357,6 +509,78 @@ const LandingHeader = memo(() => {
                                                         {t(item.labelKey)}
                                                     </span>
                                                 </TransitionLink>
+
+                                                {item.subItems && (
+                                                    <div className="px-6 pb-2">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setMobileInternationalOpen(
+                                                                    (current) => !current
+                                                                )
+                                                            }
+                                                            className="mt-1 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[0.58rem] uppercase tracking-[0.18em] text-foreground/70"
+                                                            style={{
+                                                                borderColor:
+                                                                    'rgba(206, 162, 119, 0.28)',
+                                                                background:
+                                                                    'linear-gradient(135deg, rgba(250,245,240,0.9) 0%, rgba(240,232,239,0.7) 100%)',
+                                                            }}
+                                                        >
+                                                            Destinations
+                                                            <ChevronDown
+                                                                size={10}
+                                                                className={`transition-transform duration-300 ${
+                                                                    mobileInternationalOpen
+                                                                        ? 'rotate-180'
+                                                                        : ''
+                                                                }`}
+                                                            />
+                                                        </button>
+
+                                                        <AnimatePresence>
+                                                            {mobileInternationalOpen && (
+                                                                <motion.div
+                                                                    initial={{ opacity: 0, y: -4 }}
+                                                                    animate={{ opacity: 1, y: 0 }}
+                                                                    exit={{ opacity: 0, y: -4 }}
+                                                                    transition={{ duration: 0.2 }}
+                                                                    className="mt-2 flex flex-col gap-2"
+                                                                >
+                                                                    {item.subItems.map(
+                                                                        (subItem) => {
+                                                                            const localizedHref =
+                                                                                localizeHref(
+                                                                                    subItem.href
+                                                                                );
+                                                                            const isSubItemActive =
+                                                                                normalizedPathname ===
+                                                                                localizedHref;
+
+                                                                            return (
+                                                                                <TransitionLink
+                                                                                    key={
+                                                                                        subItem.href
+                                                                                    }
+                                                                                    to={
+                                                                                        localizedHref
+                                                                                    }
+                                                                                    className={`rounded-full px-4 py-2 text-[0.62rem] tracking-[0.18em] uppercase text-center ${
+                                                                                        isSubItemActive
+                                                                                            ? 'bg-beige-richest/20 text-foreground'
+                                                                                            : 'bg-white/60 text-foreground/75 hover:text-foreground'
+                                                                                    }`}
+                                                                                >
+                                                                                    {subItem.label}
+                                                                                </TransitionLink>
+                                                                            );
+                                                                        }
+                                                                    )}
+                                                                </motion.div>
+                                                            )}
+                                                        </AnimatePresence>
+                                                    </div>
+                                                )}
                                             </motion.div>
                                         );
                                     })}

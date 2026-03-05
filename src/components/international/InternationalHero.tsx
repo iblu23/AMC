@@ -4,6 +4,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { CLINIC_INFO } from './internationalData';
 
 interface InternationalHeroProps {
@@ -29,6 +30,18 @@ export default function InternationalHero({
     badges,
     countryFlag,
 }: InternationalHeroProps) {
+    const pathname = usePathname();
+    const locale = pathname?.split('/')[1] || 'en';
+    const supportedLocales = new Set(['pl', 'en', 'de']);
+    const activeLocale = supportedLocales.has(locale) ? locale : 'en';
+
+    const internationalSubPages = [
+        { label: 'Poland', href: '/international-plastic-surgery-poland' },
+        { label: 'UK', href: '/plastic-surgery-uk-patients' },
+        { label: 'Germany', href: '/plastic-surgery-germany-patients' },
+        { label: 'USA', href: '/plastic-surgery-usa-patients' },
+    ];
+
     return (
         <section className="relative min-h-[70vh] flex items-center overflow-hidden bg-transparent">
             {/* Ambient background layers */}
@@ -193,9 +206,9 @@ export default function InternationalHero({
                                 href={primaryCtaHref}
                                 className="group relative inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 overflow-hidden"
                                 style={{
-                                    background: 'linear-gradient(135deg, #2d202c 0%, #3d2d3c 100%)',
-                                    color: '#fff',
-                                    boxShadow: '0 4px 20px rgba(45, 32, 44, 0.3)',
+                                    background: 'linear-gradient(135deg, #cea277 0%, #bb9067 100%)',
+                                    color: '#2d202c',
+                                    boxShadow: '0 8px 24px rgba(206, 162, 119, 0.24)',
                                 }}
                             >
                                 <span className="relative z-10">{primaryCtaLabel}</span>
@@ -203,7 +216,7 @@ export default function InternationalHero({
                                     className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                                     style={{
                                         background:
-                                            'linear-gradient(135deg, #cea277 0%, #b88a5e 100%)',
+                                            'linear-gradient(135deg, #f0e8ef 0%, #ede8f5 100%)',
                                     }}
                                 />
                             </Link>
@@ -215,8 +228,8 @@ export default function InternationalHero({
                                     className="group inline-flex items-center justify-center rounded-full px-8 py-4 text-sm font-medium tracking-widest uppercase transition-all duration-300 border"
                                     style={{
                                         background:
-                                            'linear-gradient(135deg, rgba(255,255,255,0.72) 0%, rgba(250,236,216,0.38) 100%)',
-                                        borderColor: 'rgba(206, 162, 119, 0.2)',
+                                            'linear-gradient(135deg, rgba(240,232,239,0.78) 0%, rgba(237,232,245,0.62) 100%)',
+                                        borderColor: 'rgba(206, 162, 119, 0.34)',
                                         color: '#2d202c',
                                         backdropFilter: 'blur(16px)',
                                     }}
@@ -225,6 +238,38 @@ export default function InternationalHero({
                                     {secondaryCtaLabel}
                                 </button>
                             )}
+                        </motion.div>
+
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.6, delay: 0.58 }}
+                            className="mt-5 flex flex-wrap items-center justify-center gap-2.5"
+                        >
+                            {internationalSubPages.map((subPage) => {
+                                const localizedHref = `/${activeLocale}${subPage.href}`;
+                                const isActive = pathname === localizedHref;
+
+                                return (
+                                    <Link
+                                        key={subPage.href}
+                                        href={localizedHref}
+                                        aria-current={isActive ? 'page' : undefined}
+                                        className="inline-flex items-center justify-center rounded-full px-5 py-2 text-[0.65rem] font-medium tracking-[0.2em] uppercase transition-all duration-300 border"
+                                        style={{
+                                            background: isActive
+                                                ? 'linear-gradient(135deg, rgba(206,162,119,0.26) 0%, rgba(240,232,239,0.7) 100%)'
+                                                : 'linear-gradient(135deg, rgba(250,245,240,0.9) 0%, rgba(240,232,239,0.72) 100%)',
+                                            borderColor: isActive
+                                                ? 'rgba(206, 162, 119, 0.55)'
+                                                : 'rgba(206, 162, 119, 0.28)',
+                                            color: '#2d202c',
+                                        }}
+                                    >
+                                        {subPage.label}
+                                    </Link>
+                                );
+                            })}
                         </motion.div>
 
                         {/* Surgeon credential bar */}
