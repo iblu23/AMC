@@ -1,5 +1,13 @@
 import { query } from '@/db/drizzle';
 
+function isUndefinedColumnError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    return 'code' in error && (error as { code?: string }).code === '42703';
+}
+
 export type AdminUserWithPassword = {
     id: number;
     email: string;
@@ -48,30 +56,69 @@ export type AdminUserPassword = {
 export async function findActiveAdminUserByEmailWithPassword(
     email: string
 ): Promise<AdminUserWithPassword | null> {
-    const { rows } = await query<AdminUserWithPassword>(
-        `SELECT
-            id,
-            email,
-            password_hash,
-            name,
-            role,
-            COALESCE(failed_login_attempts, 0) as failed_login_attempts,
-            locked_until,
-            COALESCE(totp_enabled, 0) as totp_enabled,
-            totp_secret_encrypted,
-            backup_codes_encrypted,
-            last_login_ip,
-            last_login_fingerprint
-        FROM admin_users
-        WHERE email = $1 AND is_active = 1`,
-        [email]
-    );
+    try {
+        const { rows } = await query<AdminUserWithPassword>(
+            `SELECT
+                id,
+                email,
+                password_hash,
+                name,
+                role,
+                COALESCE(failed_login_attempts, 0) as failed_login_attempts,
+                locked_until,
+                COALESCE(totp_enabled, 0) as totp_enabled,
+                totp_secret_encrypted,
+                backup_codes_encrypted,
+                last_login_ip,
+                last_login_fingerprint
+            FROM admin_users
+            WHERE email = $1 AND is_active = 1`,
+            [email]
+        );
 
-    return rows[0] ?? null;
+        return rows[0] ?? null;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        const { rows } = await query<AdminUserWithPassword>(
+            `SELECT
+                id,
+                email,
+                "passwordHash" AS password_hash,
+                name,
+                role,
+                COALESCE("failedLoginAttempts", 0) AS failed_login_attempts,
+                "lockedUntil" AS locked_until,
+                COALESCE("totpEnabled", 0) AS totp_enabled,
+                "totpSecretEncrypted" AS totp_secret_encrypted,
+                "backupCodesEncrypted" AS backup_codes_encrypted,
+                "lastLoginIp" AS last_login_ip,
+                "lastLoginFingerprint" AS last_login_fingerprint
+            FROM admin_users
+            WHERE email = $1 AND "isActive" = 1`,
+            [email]
+        );
+
+        return rows[0] ?? null;
+    }
 }
 
 export async function updateAdminLastLogin(userId: number): Promise<void> {
-    await query('UPDATE admin_users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [userId]);
+    try {
+        await query('UPDATE admin_users SET last_login = CURRENT_TIMESTAMP WHERE id = $1', [
+            userId,
+        ]);
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        await query('UPDATE admin_users SET "lastLogin" = CURRENT_TIMESTAMP WHERE id = $1', [
+            userId,
+        ]);
+    }
 }
 
 export async function findAdminUserById(userId: number): Promise<AdminUserMe | null> {

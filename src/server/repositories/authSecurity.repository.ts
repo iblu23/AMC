@@ -1,5 +1,13 @@
 import { query } from '@/db/drizzle';
 
+function isUndefinedColumnError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    return 'code' in error && (error as { code?: string }).code === '42703';
+}
+
 export type AuthSessionRecord = {
     id: number;
     admin_user_id: number;
@@ -25,49 +33,104 @@ export type AdminSecurityState = {
 export async function getAdminSecurityStateById(
     userId: number
 ): Promise<AdminSecurityState | null> {
-    const { rows } = await query<AdminSecurityState>(
-        `SELECT
-            id,
-            COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
-            locked_until,
-            COALESCE(totp_enabled, 0) AS totp_enabled,
-            totp_secret_encrypted,
-            backup_codes_encrypted,
-            last_login_ip,
-            last_login_fingerprint
-        FROM admin_users
-        WHERE id = $1`,
-        [userId]
-    );
+    try {
+        const { rows } = await query<AdminSecurityState>(
+            `SELECT
+                id,
+                COALESCE(failed_login_attempts, 0) AS failed_login_attempts,
+                locked_until,
+                COALESCE(totp_enabled, 0) AS totp_enabled,
+                totp_secret_encrypted,
+                backup_codes_encrypted,
+                last_login_ip,
+                last_login_fingerprint
+            FROM admin_users
+            WHERE id = $1`,
+            [userId]
+        );
 
-    return rows[0] ?? null;
+        return rows[0] ?? null;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        const { rows } = await query<AdminSecurityState>(
+            `SELECT
+                id,
+                COALESCE("failedLoginAttempts", 0) AS failed_login_attempts,
+                "lockedUntil" AS locked_until,
+                COALESCE("totpEnabled", 0) AS totp_enabled,
+                "totpSecretEncrypted" AS totp_secret_encrypted,
+                "backupCodesEncrypted" AS backup_codes_encrypted,
+                "lastLoginIp" AS last_login_ip,
+                "lastLoginFingerprint" AS last_login_fingerprint
+            FROM admin_users
+            WHERE id = $1`,
+            [userId]
+        );
+
+        return rows[0] ?? null;
+    }
 }
 
 export async function registerFailedLoginAttemptForUser(
     userId: number,
     lockUntil: Date | null
 ): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
-             last_failed_login_at = CURRENT_TIMESTAMP,
-             locked_until = COALESCE($2, locked_until),
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId, lockUntil]
-    );
+    try {
+        await query(
+            `UPDATE admin_users
+             SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
+                 last_failed_login_at = CURRENT_TIMESTAMP,
+                 locked_until = COALESCE($2, locked_until),
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [userId, lockUntil]
+        );
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE admin_users
+             SET "failedLoginAttempts" = COALESCE("failedLoginAttempts", 0) + 1,
+                 "lastFailedLoginAt" = CURRENT_TIMESTAMP,
+                 "lockedUntil" = COALESCE($2, "lockedUntil"),
+                 "updatedAt" = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [userId, lockUntil]
+        );
+    }
 }
 
 export async function clearFailedLoginAttemptsForUser(userId: number): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET failed_login_attempts = 0,
-             last_failed_login_at = NULL,
-             locked_until = NULL,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId]
-    );
+    try {
+        await query(
+            `UPDATE admin_users
+             SET failed_login_attempts = 0,
+                 last_failed_login_at = NULL,
+                 locked_until = NULL,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [userId]
+        );
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE admin_users
+             SET "failedLoginAttempts" = 0,
+                 "lastFailedLoginAt" = NULL,
+                 "lockedUntil" = NULL,
+                 "updatedAt" = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [userId]
+        );
+    }
 }
 
 export async function updateAdminLoginContext(input: {
@@ -75,15 +138,31 @@ export async function updateAdminLoginContext(input: {
     ipAddress: string;
     deviceFingerprint: string;
 }): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET last_login = CURRENT_TIMESTAMP,
-             last_login_ip = $2,
-             last_login_fingerprint = $3,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [input.userId, input.ipAddress, input.deviceFingerprint]
-    );
+    try {
+        await query(
+            `UPDATE admin_users
+             SET last_login = CURRENT_TIMESTAMP,
+                 last_login_ip = $2,
+                 last_login_fingerprint = $3,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [input.userId, input.ipAddress, input.deviceFingerprint]
+        );
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE admin_users
+             SET "lastLogin" = CURRENT_TIMESTAMP,
+                 "lastLoginIp" = $2,
+                 "lastLoginFingerprint" = $3,
+                 "updatedAt" = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [input.userId, input.ipAddress, input.deviceFingerprint]
+        );
+    }
 }
 
 export async function upsertAdminTwoFactorSecrets(input: {
