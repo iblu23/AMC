@@ -1,0 +1,702 @@
+import type { NextRequest } from 'next/server';
+import { getClientIp } from '@/server/utils/rateLimit';
+
+export type WafMode = 'off' | 'monitor' | 'enforce';
+
+type WafAction = 'allow' | 'monitor' | 'challenge' | 'block' | 'rate_limited';
+
+type WafCategory =
+    | 'owasp-sqli'
+    | 'owasp-xss'
+    | 'owasp-lfi-rfi'
+    | 'owasp-csrf-bypass'
+    | 'phi-protection'
+    | 'hl7-fhir-abuse'
+    | 'bot-management'
+    | 'session-hijack'
+    | 'geo-block'
+    | 'ddos-rate-limit'
+    | 'virtual-patch';
+
+export interface WafRuleMatch {
+    ruleId: string;
+    category: WafCategory;
+    score: number;
+    value: string;
+}
+
+export interface WafDecision {
+    mode: WafMode;
+    action: WafAction;
+    statusCode: number;
+    anomalyScore: number;
+    wouldBlock: boolean;
+    reason: string;
+    matches: WafRuleMatch[];
+    retryAfterSeconds?: number;
+}
+
+type WafRule = {
+    ruleId: string;
+    category: WafCategory;
+    score: number;
+    regex: RegExp;
+    value: string;
+};
+
+type SlidingWindowResult = {
+    allowed: boolean;
+    retryAfterSeconds: number;
+    remaining: number;
+};
+
+type SessionFingerprint = {
+    userAgent: string;
+    ipAddress: string;
+    seenAt: number;
+};
+
+type EndpointRateRule = {
+    id: string;
+    prefix: string;
+    limit: number;
+    windowMs: number;
+};
+
+const globalWafStore = globalThis as unknown as {
+    __amcWafSlidingWindows?: Map<string, number[]>;
+    __amcSessionFingerprint?: Map<string, SessionFingerprint>;
+};
+
+const slidingWindowStore = globalWafStore.__amcWafSlidingWindows ?? new Map<string, number[]>();
+globalWafStore.__amcWafSlidingWindows = slidingWindowStore;
+
+const sessionFingerprintStore =
+    globalWafStore.__amcSessionFingerprint ?? new Map<string, SessionFingerprint>();
+globalWafStore.__amcSessionFingerprint = sessionFingerprintStore;
+
+const DEFAULT_ALLOWED_COUNTRIES = [
+    'PL',
+    'DE',
+    'GB',
+    'US',
+    'IE',
+    'NL',
+    'SE',
+    'NO',
+    'DK',
+    'FR',
+    'CH',
+    'AT',
+    'CZ',
+    'SK',
+    'LT',
+    'LV',
+    'EE',
+];
+
+// Cloudflare WAF: High-risk countries to block
+const HIGH_RISK_COUNTRIES = new Set(['CN', 'RU', 'KP']);
+
+const BOT_PROTECTED_PREFIXES = [
+    '/api/patients',
+    '/api/bookings',
+    '/api/payments',
+    '/api/medical-travel/dossier',
+    '/api/medieval-travel',
+];
+
+const GEO_BLOCK_EXEMPT_PREFIXES = ['/api/chatbot/status', '/api/sitemap', '/api/consent'];
+
+const ENDPOINT_RATE_RULES: EndpointRateRule[] = [
+    { id: 'ehr-patients', prefix: '/api/patients', limit: 45, windowMs: 60_000 },
+    { id: 'ehr-bookings', prefix: '/api/bookings', limit: 80, windowMs: 60_000 },
+    { id: 'ehr-payments', prefix: '/api/payments', limit: 25, windowMs: 60_000 },
+    { id: 'ehr-dossier', prefix: '/api/medical-travel/dossier', limit: 20, windowMs: 60_000 },
+];
+
+const OWASP_RULES: WafRule[] = [
+    {
+        ruleId: 'owasp-sqli-001',
+        category: 'owasp-sqli',
+        score: 40,
+        regex: /(?:\bunion\b\s+\bselect\b|\bselect\b\s+.+\bfrom\b|\bdrop\b\s+\btable\b|\binsert\b\s+\binto\b|\bupdate\b\s+.+\bset\b|\bor\b\s+1=1|--|\/\*|\*\/|\bbenchmark\s*\(|\bsleep\s*\()/i,
+        value: 'query+headers',
+    },
+    {
+        ruleId: 'owasp-xss-001',
+        category: 'owasp-xss',
+        score: 35,
+        regex: /(?:<\s*script\b|javascript:|on\w+\s*=|<\s*img\b[^>]+onerror=|<\s*svg\b[^>]*onload=|document\.(?:cookie|location)|window\.(?:location|open))/i,
+        value: 'query+headers',
+    },
+    {
+        ruleId: 'owasp-lfi-rfi-001',
+        category: 'owasp-lfi-rfi',
+        score: 45,
+        regex: /(?:\.\.\/|\.\.\\|%2e%2e%2f|%2e%2e\\|\b(?:file|php|data|zip|phar):\/\/|\/etc\/passwd|\/proc\/self\/environ)/i,
+        value: 'query+headers',
+    },
+];
+
+const PHI_AND_FHIR_RULES: WafRule[] = [
+    {
+        ruleId: 'phi-mrn-001',
+        category: 'phi-protection',
+        score: 20,
+        regex: /\b(?:mrn|medical\s*record\s*number)\s*[:#-]?\s*[0-9]{6,12}\b/i,
+        value: 'query+headers',
+    },
+    {
+        ruleId: 'phi-icd10-001',
+        category: 'phi-protection',
+        score: 15,
+        regex: /\b[A-TV-Z][0-9][0-9AB](?:\.[0-9A-TV-Z]{1,4})?\b/i,
+        value: 'query+headers',
+    },
+    {
+        ruleId: 'fhir-abuse-001',
+        category: 'hl7-fhir-abuse',
+        score: 35,
+        regex: /(?:\/$everything\b|[?&]_include=\*|[?&]_revinclude=\*|[?&]_elements=\*|[?&]_count=(?:[5-9][0-9]{2,}|\d{4,})|\/$export\b)/i,
+        value: 'path+query',
+    },
+];
+
+const DDOS_SIGNATURE_RULES: WafRule[] = [
+    {
+        ruleId: 'ddos-http-flood-001',
+        category: 'ddos-rate-limit',
+        score: 30,
+        regex: /(?:masscan|nmap|sqlmap|nikto|acunetix|dirbuster|gobuster|wpscan|zgrab)/i,
+        value: 'user-agent',
+    },
+];
+
+// Cloudflare WAF: SQLi blocking rules
+const CLOUDFLARE_SQLI_RULES: WafRule[] = [
+    {
+        ruleId: 'cf-sqli-001',
+        category: 'owasp-sqli',
+        score: 50,
+        regex: /union\s+select/i,
+        value: 'query',
+    },
+    {
+        ruleId: 'cf-sqli-002',
+        category: 'owasp-sqli',
+        score: 45,
+        regex: /1\s*=\s*1|1=1/i,
+        value: 'query',
+    },
+    {
+        ruleId: 'cf-xss-001',
+        category: 'owasp-xss',
+        score: 40,
+        regex: /<script\b[^>]*>/i,
+        value: 'body',
+    },
+];
+
+const BOT_USER_AGENT_PATTERN =
+    /(?:bot|spider|crawler|scrapy|python-requests|curl\/[\d.]+|wget|headless|selenium|playwright|puppeteer|httpclient)/i;
+
+const JS_CHALLENGE_BYPASS_HEADER = 'x-amc-bot-proof';
+const CAPTCHA_HEADER = 'x-hcaptcha-token';
+const CSRF_HEADER = 'x-csrf-token';
+const SESSION_TTL_MS = 30 * 60_000;
+
+// Cloudflare WAF: API rate limiting configuration
+const CF_API_RATE_LIMIT = 100;
+const CF_API_RATE_WINDOW_MS = 60_000;
+
+function parseBlockedIps(): Set<string> {
+    const configured = process.env.WAF_BLOCKED_IPS?.trim();
+    if (!configured) {
+        return new Set();
+    }
+    return new Set(
+        configured
+            .split(',')
+            .map((ip) => ip.trim())
+            .filter((ip) => ip.length > 0)
+    );
+}
+
+const BLOCKED_IPS = new Set([
+    '77.236.0.60', // Blocked by Junie (2026-03-05) - Requested by User
+    ...Array.from(parseBlockedIps()),
+]);
+
+function now(): number {
+    return Date.now();
+}
+
+function parseWafMode(): WafMode {
+    const configured = (process.env.WAF_MODE ?? 'monitor').trim().toLowerCase();
+    if (configured === 'off' || configured === 'monitor' || configured === 'enforce') {
+        return configured;
+    }
+    return 'monitor';
+}
+
+function parseInteger(value: string | undefined, fallback: number): number {
+    const parsed = Number.parseInt(value ?? '', 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+}
+
+function parseList(value: string | undefined, fallback: string[]): string[] {
+    const raw = value?.trim();
+    if (!raw) {
+        return fallback;
+    }
+
+    return raw
+        .split(',')
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0);
+}
+
+function parseVirtualPatchRules(): WafRule[] {
+    const configured = process.env.WAF_VIRTUAL_PATCH_REGEX?.trim();
+    if (!configured) {
+        return [];
+    }
+
+    const parsedRules: WafRule[] = [];
+
+    configured.split(';;').forEach((segment, index) => {
+        const pattern = segment.trim();
+        if (!pattern) {
+            return;
+        }
+
+        try {
+            parsedRules.push({
+                ruleId: `virtual-patch-${index + 1}`,
+                category: 'virtual-patch',
+                score: 90,
+                regex: new RegExp(pattern, 'i'),
+                value: 'custom',
+            });
+        } catch {
+            return;
+        }
+    });
+
+    return parsedRules;
+}
+
+const VIRTUAL_PATCH_RULES = parseVirtualPatchRules();
+
+function readCookie(cookieHeader: string, key: string): string | null {
+    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const pattern = new RegExp(`(?:^|;\\s*)${escaped}=([^;]+)`);
+    const match = cookieHeader.match(pattern);
+    return match?.[1] ?? null;
+}
+
+function formatInspectionSource(request: NextRequest, requestId: string): string {
+    const host = request.headers.get('host') ?? 'localhost';
+    const origin = `${request.nextUrl.protocol}//${host}`;
+    const query = request.nextUrl.search ? `?${request.nextUrl.searchParams.toString()}` : '';
+    const decodedQuery = Array.from(request.nextUrl.searchParams.entries())
+        .map(([key, value]) => `${key}=${value}`)
+        .join('&');
+
+    return [
+        `request-id:${requestId}`,
+        `${request.method} ${origin}${request.nextUrl.pathname}${query}`,
+        `decoded-query:${decodedQuery}`,
+        `ua:${request.headers.get('user-agent') ?? ''}`,
+        `origin:${request.headers.get('origin') ?? ''}`,
+        `referer:${request.headers.get('referer') ?? ''}`,
+        `content-type:${request.headers.get('content-type') ?? ''}`,
+        `sec-fetch-site:${request.headers.get('sec-fetch-site') ?? ''}`,
+        `x-forwarded-host:${request.headers.get('x-forwarded-host') ?? ''}`,
+    ].join('\n');
+}
+
+function createRuleMatch(rule: WafRule): WafRuleMatch {
+    return {
+        ruleId: rule.ruleId,
+        category: rule.category,
+        score: rule.score,
+        value: rule.value,
+    };
+}
+
+function runRegexRules(input: string, rules: WafRule[]): WafRuleMatch[] {
+    return rules.filter((rule) => rule.regex.test(input)).map((rule) => createRuleMatch(rule));
+}
+
+function isPathCovered(pathname: string, prefixes: string[]): boolean {
+    return prefixes.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+}
+
+function checkSlidingWindow(key: string, limit: number, windowMs: number): SlidingWindowResult {
+    const current = now();
+    const existing = slidingWindowStore.get(key) ?? [];
+    const unexpired = existing.filter((timestamp) => current - timestamp < windowMs);
+
+    if (unexpired.length >= limit) {
+        const oldest = unexpired[0] ?? current;
+        const retryAfterMs = Math.max(1_000, oldest + windowMs - current);
+        slidingWindowStore.set(key, unexpired);
+
+        return {
+            allowed: false,
+            retryAfterSeconds: Math.ceil(retryAfterMs / 1000),
+            remaining: 0,
+        };
+    }
+
+    unexpired.push(current);
+    slidingWindowStore.set(key, unexpired);
+
+    return {
+        allowed: true,
+        retryAfterSeconds: Math.ceil(windowMs / 1000),
+        remaining: Math.max(0, limit - unexpired.length),
+    };
+}
+
+function evaluateCsrfBypass(request: NextRequest, authCookie: string | null): WafRuleMatch[] {
+    const unsafeMethod = !['GET', 'HEAD', 'OPTIONS'].includes(request.method.toUpperCase());
+    if (!unsafeMethod || !request.nextUrl.pathname.startsWith('/api')) {
+        return [];
+    }
+
+    const host = request.headers.get('host') ?? '';
+    const origin = request.headers.get('origin') ?? '';
+    const referer = request.headers.get('referer') ?? '';
+    const secFetchSite = request.headers.get('sec-fetch-site') ?? '';
+    const csrfToken = request.headers.get(CSRF_HEADER) ?? '';
+
+    const isCrossSite = secFetchSite === 'cross-site';
+    const originMismatch = Boolean(origin) && !origin.includes(host);
+    const refererMismatch = Boolean(referer) && !referer.includes(host);
+    const missingProof = !origin && !referer && !!authCookie && csrfToken.length === 0;
+
+    if (isCrossSite || originMismatch || refererMismatch || missingProof) {
+        return [
+            {
+                ruleId: 'owasp-csrf-001',
+                category: 'owasp-csrf-bypass',
+                score: 45,
+                value: 'origin+referer+csrf-token',
+            },
+        ];
+    }
+
+    return [];
+}
+
+function evaluateSessionHijack(
+    userAgent: string,
+    ipAddress: string,
+    authCookie: string | null
+): WafRuleMatch[] {
+    if (!authCookie) {
+        return [];
+    }
+
+    const key = authCookie.slice(0, 16);
+    const current = now();
+
+    for (const [storedKey, fingerprint] of sessionFingerprintStore.entries()) {
+        if (current - fingerprint.seenAt > SESSION_TTL_MS) {
+            sessionFingerprintStore.delete(storedKey);
+        }
+    }
+
+    const existing = sessionFingerprintStore.get(key);
+    if (!existing) {
+        sessionFingerprintStore.set(key, {
+            userAgent,
+            ipAddress,
+            seenAt: current,
+        });
+        return [];
+    }
+
+    const sameFingerprint = existing.userAgent === userAgent && existing.ipAddress === ipAddress;
+    sessionFingerprintStore.set(key, {
+        userAgent,
+        ipAddress,
+        seenAt: current,
+    });
+
+    if (!sameFingerprint) {
+        return [
+            {
+                ruleId: 'session-hijack-001',
+                category: 'session-hijack',
+                score: 50,
+                value: 'token-fingerprint-drift',
+            },
+        ];
+    }
+
+    return [];
+}
+
+function evaluateBotSignals(
+    request: NextRequest,
+    userAgent: string,
+    hasChallengeBypass: boolean
+): WafRuleMatch[] {
+    const pathname = request.nextUrl.pathname;
+    if (!isPathCovered(pathname, BOT_PROTECTED_PREFIXES)) {
+        return [];
+    }
+
+    const likelyBot = BOT_USER_AGENT_PATTERN.test(userAgent);
+    const missingBrowserSignals =
+        !request.headers.get('accept-language') ||
+        !request.headers.get('sec-fetch-site') ||
+        !request.headers.get('sec-fetch-mode');
+
+    if ((likelyBot || missingBrowserSignals) && !hasChallengeBypass) {
+        return [
+            {
+                ruleId: 'bot-mgmt-001',
+                category: 'bot-management',
+                score: 30,
+                value: 'js-challenge-or-captcha-required',
+            },
+        ];
+    }
+
+    return [];
+}
+
+function evaluateBlockedIps(clientIp: string): WafRuleMatch[] {
+    if (BLOCKED_IPS.size === 0) {
+        return [];
+    }
+    if (BLOCKED_IPS.has(clientIp)) {
+        return [
+            {
+                ruleId: 'cf-blocked-ip-001',
+                category: 'geo-block',
+                score: 100,
+                value: 'blocked-ip-list',
+            },
+        ];
+    }
+    return [];
+}
+
+function evaluateHighRiskCountries(geoCountry: string): WafRuleMatch[] {
+    const normalizedCountry = geoCountry.trim().toUpperCase();
+    if (!normalizedCountry) {
+        return [];
+    }
+    if (HIGH_RISK_COUNTRIES.has(normalizedCountry)) {
+        return [
+            {
+                ruleId: 'cf-high-risk-country-001',
+                category: 'geo-block',
+                score: 75,
+                value: normalizedCountry,
+            },
+        ];
+    }
+    return [];
+}
+
+function evaluateGeoBlocking(pathname: string, geoCountry: string): WafRuleMatch[] {
+    if (!pathname.startsWith('/api')) {
+        return [];
+    }
+
+    if (isPathCovered(pathname, GEO_BLOCK_EXEMPT_PREFIXES)) {
+        return [];
+    }
+
+    const normalizedCountry = geoCountry.trim().toUpperCase();
+    if (!normalizedCountry) {
+        return [];
+    }
+
+    const allowedCountries = new Set(
+        parseList(process.env.WAF_ALLOWED_COUNTRIES, DEFAULT_ALLOWED_COUNTRIES).map((country) =>
+            country.toUpperCase()
+        )
+    );
+
+    if (!allowedCountries.has(normalizedCountry)) {
+        return [
+            {
+                ruleId: 'geo-block-001',
+                category: 'geo-block',
+                score: 35,
+                value: normalizedCountry,
+            },
+        ];
+    }
+
+    return [];
+}
+
+// Cloudflare WAF: API rate limiting (100 requests per minute)
+function evaluateCloudflareApiRateLimit(
+    pathname: string,
+    clientIp: string
+): SlidingWindowResult | null {
+    if (!pathname.startsWith('/api/')) {
+        return null;
+    }
+    return checkSlidingWindow(`cf-api:${clientIp}`, CF_API_RATE_LIMIT, CF_API_RATE_WINDOW_MS);
+}
+
+function evaluateEndpointRateLimit(pathname: string, clientIp: string): SlidingWindowResult | null {
+    const matched = ENDPOINT_RATE_RULES.find(
+        (rule) => pathname === rule.prefix || pathname.startsWith(`${rule.prefix}/`)
+    );
+
+    if (!matched) {
+        return null;
+    }
+
+    const limit = parseInteger(process.env.WAF_EHR_RATE_LIMIT, matched.limit);
+    const windowMs = parseInteger(process.env.WAF_EHR_RATE_WINDOW_MS, matched.windowMs);
+    return checkSlidingWindow(`${matched.id}:${clientIp}`, limit, windowMs);
+}
+
+export function evaluateWafRequest(
+    request: NextRequest,
+    context: { requestId: string; geoCountry: string }
+): WafDecision {
+    const mode = parseWafMode();
+    if (mode === 'off') {
+        return {
+            mode,
+            action: 'allow',
+            statusCode: 200,
+            anomalyScore: 0,
+            wouldBlock: false,
+            reason: 'waf-off',
+            matches: [],
+        };
+    }
+
+    const pathname = request.nextUrl.pathname;
+    const userAgent = request.headers.get('user-agent') ?? '';
+    const cookieHeader = request.headers.get('cookie') ?? '';
+    const authCookie = readCookie(cookieHeader, 'admin_token');
+    const hasChallengeBypass =
+        Boolean(request.headers.get(JS_CHALLENGE_BYPASS_HEADER)) ||
+        Boolean(request.headers.get(CAPTCHA_HEADER)) ||
+        readCookie(cookieHeader, 'amc_bot_challenge') === 'passed';
+
+    const inspectionInput = formatInspectionSource(request, context.requestId);
+
+    const clientIp = getClientIp(request);
+
+    // Cloudflare WAF: API rate limiting check
+    const cfRateLimitResult = evaluateCloudflareApiRateLimit(pathname, clientIp);
+    const cfRateLimited = Boolean(cfRateLimitResult && !cfRateLimitResult.allowed);
+
+    const matches: WafRuleMatch[] = [
+        ...runRegexRules(inspectionInput, OWASP_RULES),
+        ...runRegexRules(inspectionInput, PHI_AND_FHIR_RULES),
+        ...runRegexRules(inspectionInput, DDOS_SIGNATURE_RULES),
+        ...runRegexRules(inspectionInput, VIRTUAL_PATCH_RULES),
+        // Cloudflare WAF: SQLi/XSS rules
+        ...runRegexRules(inspectionInput, CLOUDFLARE_SQLI_RULES),
+        ...evaluateCsrfBypass(request, authCookie),
+        ...evaluateBotSignals(request, userAgent, hasChallengeBypass),
+        ...evaluateSessionHijack(userAgent, clientIp, authCookie),
+        ...evaluateGeoBlocking(pathname, context.geoCountry),
+        // Cloudflare WAF: Blocked IPs and high-risk countries
+        ...evaluateBlockedIps(clientIp),
+        ...evaluateHighRiskCountries(context.geoCountry),
+    ];
+
+    const anomalyScore = matches.reduce((sum, match) => sum + match.score, 0);
+    const threshold = parseInteger(process.env.WAF_ANOMALY_THRESHOLD, 60);
+
+    const rateLimitResult = evaluateEndpointRateLimit(pathname, clientIp);
+    const rateLimited = Boolean(rateLimitResult && !rateLimitResult.allowed);
+
+    // Cloudflare WAF: Use Cloudflare rate limit result if endpoint-specific rule didn't trigger
+    const effectiveRateLimitResult = rateLimitResult ?? cfRateLimitResult;
+    const effectiveRateLimited = rateLimited || cfRateLimited;
+
+    const challengeTriggered = matches.some((match) => match.category === 'bot-management');
+    const criticalTriggered = matches.some(
+        (match) =>
+            match.category === 'virtual-patch' ||
+            match.category === 'session-hijack' ||
+            match.category === 'owasp-lfi-rfi'
+    );
+
+    const shouldBlock = effectiveRateLimited || criticalTriggered || anomalyScore >= threshold;
+
+    if (mode === 'monitor' && shouldBlock) {
+        return {
+            mode,
+            action: 'monitor',
+            statusCode: 200,
+            anomalyScore,
+            wouldBlock: true,
+            reason: effectiveRateLimited
+                ? 'monitor-rate-limit'
+                : challengeTriggered
+                  ? 'monitor-challenge'
+                  : 'monitor-block',
+            matches,
+            retryAfterSeconds: effectiveRateLimitResult?.retryAfterSeconds,
+        };
+    }
+
+    if (mode === 'enforce' && effectiveRateLimited) {
+        return {
+            mode,
+            action: 'rate_limited',
+            statusCode: 429,
+            anomalyScore,
+            wouldBlock: true,
+            reason: cfRateLimited ? 'cf-rate-limit' : 'rate-limit',
+            matches,
+            retryAfterSeconds: effectiveRateLimitResult?.retryAfterSeconds,
+        };
+    }
+
+    if (mode === 'enforce' && challengeTriggered) {
+        return {
+            mode,
+            action: 'challenge',
+            statusCode: 403,
+            anomalyScore,
+            wouldBlock: true,
+            reason: 'bot-challenge-required',
+            matches,
+        };
+    }
+
+    if (mode === 'enforce' && shouldBlock) {
+        return {
+            mode,
+            action: 'block',
+            statusCode: 403,
+            anomalyScore,
+            wouldBlock: true,
+            reason: 'anomaly-threshold-exceeded',
+            matches,
+            retryAfterSeconds: rateLimitResult?.retryAfterSeconds,
+        };
+    }
+
+    return {
+        mode,
+        action: 'allow',
+        statusCode: 200,
+        anomalyScore,
+        wouldBlock: false,
+        reason: 'allow',
+        matches,
+    };
+}

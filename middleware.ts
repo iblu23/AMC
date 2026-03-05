@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { log } from './lib/logger';
 import { applyCacheControl, CACHE_CONTROL } from './src/lib/cache/policies';
 import { routing } from './src/app/i18n/routing';
+import { evaluateWafRequest } from './src/server/security/waf';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -75,6 +76,17 @@ const SEMI_DYNAMIC_API_PREFIXES = [
     '/api/data',
 ];
 const HASHED_ASSET_PATTERN = /(?:^|[._-])[a-f0-9]{8,}(?:[._-]|\.)/i;
+const WAF_AUDIT_LOG_HEADERS = process.env.WAF_AUDIT_LOG_HEADERS !== 'false';
+
+function headersToAuditObject(headers: Headers): Record<string, string> {
+    const result: Record<string, string> = {};
+
+    headers.forEach((value, key) => {
+        result[key] = value.length > 1024 ? `${value.slice(0, 1024)}...[truncated]` : value;
+    });
+
+    return result;
+}
 
 function isProtectedApiPath(pathname: string): boolean {
     return PROTECTED_API_PREFIXES.some(
@@ -209,6 +221,18 @@ function finalizeResponse(
     startedAt: number
 ): NextResponse {
     response.headers.set('x-request-id', requestId);
+
+    if (WAF_AUDIT_LOG_HEADERS && request.nextUrl.pathname.startsWith('/api')) {
+        log.info('Security audit trail', {
+            route: request.nextUrl.pathname,
+            requestId,
+            method: request.method,
+            status: response.status,
+            requestHeaders: headersToAuditObject(request.headers),
+            responseHeaders: headersToAuditObject(response.headers),
+        });
+    }
+
     log.info('Request completed', {
         route: request.nextUrl.pathname,
         requestId,
@@ -292,6 +316,72 @@ export default async function middleware(request: NextRequest): Promise<NextResp
         }
 
         return finalizeResponse(passthrough, request, requestId, startedAt);
+    }
+
+    const wafDecision = evaluateWafRequest(request, { requestId, geoCountry });
+    requestHeaders.set('x-waf-mode', wafDecision.mode);
+    requestHeaders.set('x-waf-action', wafDecision.action);
+    requestHeaders.set('x-waf-score', String(wafDecision.anomalyScore));
+
+    if (wafDecision.matches.length > 0) {
+        log.warn('WAF evaluation result', {
+            route: pathname,
+            requestId,
+            method: request.method,
+            wafMode: wafDecision.mode,
+            wafAction: wafDecision.action,
+            wafScore: wafDecision.anomalyScore,
+            wafWouldBlock: wafDecision.wouldBlock,
+            wafReason: wafDecision.reason,
+            wafMatches: wafDecision.matches,
+            geoCountry,
+        });
+    }
+
+    if (wafDecision.mode === 'enforce' && wafDecision.action !== 'allow') {
+        const headers = new Headers({
+            'x-request-id': requestId,
+            'x-waf-action': wafDecision.action,
+            'x-waf-score': String(wafDecision.anomalyScore),
+        });
+
+        if (wafDecision.retryAfterSeconds) {
+            headers.set('Retry-After', String(wafDecision.retryAfterSeconds));
+        }
+
+        if (wafDecision.action === 'challenge') {
+            headers.set('x-amc-bot-challenge', 'required');
+            const challengeResponse = NextResponse.json(
+                {
+                    success: false,
+                    error: 'Bot challenge required',
+                    requestId,
+                    challenge:
+                        'Provide hCaptcha token header x-hcaptcha-token or valid JS challenge proof.',
+                },
+                {
+                    status: wafDecision.statusCode,
+                    headers,
+                }
+            );
+
+            return finalizeResponse(challengeResponse, request, requestId, startedAt);
+        }
+
+        const blockedResponse = NextResponse.json(
+            {
+                success: false,
+                error: 'Request blocked by WAF policy',
+                requestId,
+                reason: wafDecision.reason,
+            },
+            {
+                status: wafDecision.statusCode,
+                headers,
+            }
+        );
+
+        return finalizeResponse(blockedResponse, request, requestId, startedAt);
     }
 
     if (isAdminPage(pathname) || isProtectedApiPath(pathname)) {

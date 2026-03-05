@@ -16,6 +16,15 @@ const DEFAULT_MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const MAX_DIMENSION = 2560;
 const THUMBNAIL_WIDTH = 320;
 const THUMBNAIL_QUALITY = 60;
+const DANGEROUS_FILENAME_PATTERN = /(?:\.\.|[\\/]|%2f|%5c|(?:file|php|data|zip|phar|https?):\/\/)/i;
+
+const ALLOWED_EXTENSIONS_BY_MIME: Record<string, Set<string>> = {
+    'image/jpeg': new Set(['jpg', 'jpeg']),
+    'image/png': new Set(['png']),
+    'image/webp': new Set(['webp']),
+    'image/avif': new Set(['avif']),
+    'image/tiff': new Set(['tif', 'tiff']),
+};
 
 type R2Config = {
     accountId: string;
@@ -115,6 +124,43 @@ function sanitizeBaseName(name: string): string {
     return normalized || 'image';
 }
 
+function extFromFileName(fileName: string): string {
+    const lowered = fileName.trim().toLowerCase();
+    const lastDot = lowered.lastIndexOf('.');
+    if (lastDot === -1 || lastDot === lowered.length - 1) {
+        return '';
+    }
+
+    return lowered.slice(lastDot + 1);
+}
+
+function validateIncomingFileName(file: File): void {
+    const fileName = String(file.name ?? '').trim();
+    if (!fileName) {
+        throw new ImageUploadValidationError('Missing upload filename.');
+    }
+
+    if (DANGEROUS_FILENAME_PATTERN.test(fileName)) {
+        throw new ImageUploadValidationError('Invalid upload filename.');
+    }
+
+    if (fileName.includes('\u0000')) {
+        throw new ImageUploadValidationError('Invalid upload filename.');
+    }
+
+    const extension = extFromFileName(fileName);
+    if (!extension) {
+        throw new ImageUploadValidationError('Upload filename must include an image extension.');
+    }
+
+    const allowedExtensions = ALLOWED_EXTENSIONS_BY_MIME[file.type];
+    if (allowedExtensions && !allowedExtensions.has(extension)) {
+        throw new ImageUploadValidationError(
+            'Filename extension does not match declared image type.'
+        );
+    }
+}
+
 export class UnsupportedImageFormatError extends Error {
     constructor(message: string) {
         super(message);
@@ -143,6 +189,8 @@ export type ProcessedImageFiles = {
 };
 
 export async function processUploadedImage(file: File): Promise<ProcessedImageFiles> {
+    validateIncomingFileName(file);
+
     if (!SUPPORTED_MIME_TYPES.has(file.type)) {
         throw new UnsupportedImageFormatError(
             `Unsupported format: ${file.type || 'unknown'}. Allowed formats: JPEG, PNG, WebP, AVIF, TIFF.`
