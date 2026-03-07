@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { MonitorPlay, ShieldCheck, Thermometer, Wifi, Building2 } from 'lucide-react';
+import { ShieldCheck, Thermometer, Wifi, Building2 } from 'lucide-react';
+import Image from 'next/image';
 
 interface TechFeature {
     key: string;
@@ -18,7 +19,18 @@ const TechnologyFeatures = () => {
         () => [
             {
                 key: 'integra',
-                icon: <MonitorPlay className="text-primary" size={32} />,
+                icon: (
+                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                        <Image
+                            src="/tv_2502208.svg"
+                            alt="Integra TV"
+                            width={32}
+                            height={32}
+                            className="w-8 h-8 object-contain"
+                            unoptimized
+                        />
+                    </span>
+                ),
             },
             {
                 key: 'biocare',
