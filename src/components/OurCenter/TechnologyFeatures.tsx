@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { ShieldCheck, Thermometer, Wifi, Building2 } from 'lucide-react';
+import { Wifi } from 'lucide-react';
 import Image from 'next/image';
 
 interface TechFeature {
@@ -34,11 +34,33 @@ const TechnologyFeatures = () => {
             },
             {
                 key: 'biocare',
-                icon: <ShieldCheck className="text-emerald-500" size={32} />,
+                icon: (
+                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                        <Image
+                            src="/leaf_5077664.svg"
+                            alt="Biocare leaf"
+                            width={32}
+                            height={32}
+                            className="w-8 h-8 object-contain"
+                            unoptimized
+                        />
+                    </span>
+                ),
             },
             {
                 key: 'hvac',
-                icon: <Thermometer className="text-rose-500" size={32} />,
+                icon: (
+                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                        <Image
+                            src="/thermometer_176003.svg"
+                            alt="HVAC thermometer"
+                            width={32}
+                            height={32}
+                            className="w-8 h-8 object-contain"
+                            unoptimized
+                        />
+                    </span>
+                ),
             },
             {
                 key: 'transmission',
@@ -46,7 +68,18 @@ const TechnologyFeatures = () => {
             },
             {
                 key: 'apartment',
-                icon: <Building2 className="text-amber-500" size={32} />,
+                icon: (
+                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                        <Image
+                            src="/bedroom_12325581.svg"
+                            alt="Apartment bedroom"
+                            width={32}
+                            height={32}
+                            className="w-8 h-8 object-contain"
+                            unoptimized
+                        />
+                    </span>
+                ),
             },
         ],
         []

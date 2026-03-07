@@ -1,7 +1,8 @@
 import { useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { UserCheck, BedDouble, Stethoscope, Droplets, Microscope } from 'lucide-react';
+import { Stethoscope, Microscope } from 'lucide-react';
+import Image from 'next/image';
 
 interface SafetyPillar {
     icon: React.JSX.Element;
@@ -16,9 +17,45 @@ const SafetyPillars = () => {
     // Top 5 Safety Pillars from the website
     const safetyPillars = useMemo<SafetyPillar[]>(
         () => [
-            { icon: <Droplets className="text-emerald-500" size={32} />, key: 'sanitary' },
-            { icon: <UserCheck className="text-primary" size={32} />, key: 'verification' },
-            { icon: <BedDouble className="text-rose-500" size={32} />, key: 'isolation' },
+            {
+                icon: (
+                    <Image
+                        src="/immunity_10835630.svg"
+                        alt="Strict sanitary rigor"
+                        width={32}
+                        height={32}
+                        className="w-8 h-8 object-contain"
+                        unoptimized
+                    />
+                ),
+                key: 'sanitary',
+            },
+            {
+                icon: (
+                    <Image
+                        src="/diagnostic_17808354.svg"
+                        alt="Patient verification"
+                        width={32}
+                        height={32}
+                        className="w-8 h-8 object-contain"
+                        unoptimized
+                    />
+                ),
+                key: 'verification',
+            },
+            {
+                icon: (
+                    <Image
+                        src="/work_14309135.svg"
+                        alt="Isolation and comfort"
+                        width={32}
+                        height={32}
+                        className="w-8 h-8 object-contain"
+                        unoptimized
+                    />
+                ),
+                key: 'isolation',
+            },
             { icon: <Stethoscope className="text-primary" size={32} />, key: 'staff' },
             { icon: <Microscope className="text-amber-500" size={32} />, key: 'diagnostics' },
         ],
