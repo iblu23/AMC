@@ -9,7 +9,6 @@ import FacilityStats from './OurCenter/FacilityStats';
 import SafetyPillars from './OurCenter/SafetyPillars';
 import TechnologyFeatures from './OurCenter/TechnologyFeatures';
 import CenterGallery from './OurCenter/CenterGallery';
-import SectionHeader from './shared/SectionHeader';
 import SectionIntroBackground from './SectionIntroBackground';
 
 const OurCenterContent = () => {
@@ -250,13 +249,39 @@ const OurCenterContent = () => {
                                     <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-20 pointer-events-none" />
 
                                     {/* Header content */}
-                                    <div className="relative z-10 px-6 py-8">
-                                        <SectionHeader
-                                            title="RIGOROUS PROCEDURES THAT PROTECT YOUR HEALTH"
-                                            enableHover={true}
-                                            showTopLine={true}
-                                            showBottomLine={true}
-                                        />
+                                    <div className="relative z-10 px-6 py-8 space-y-3">
+                                        <motion.div
+                                            initial={{ opacity: 0, y: 10 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true, amount: 0.2 }}
+                                            transition={{ duration: 0.6, delay: 0.15 }}
+                                            className="flex items-center justify-center gap-3"
+                                        >
+                                            <div className="h-px w-8 bg-gradient-to-r from-transparent to-primary/20" />
+                                            <span className="text-xs uppercase tracking-[0.2em] text-foreground/40 font-medium text-center">
+                                                {t('ourCenter.safety.subtitle')}
+                                            </span>
+                                            <div className="h-px w-8 bg-gradient-to-l from-transparent to-primary/20" />
+                                        </motion.div>
+
+                                        <motion.h3
+                                            initial={{ opacity: 0, y: 15 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: true, amount: 0.2 }}
+                                            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                                            className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight"
+                                        >
+                                            <span className="bg-gradient-to-r from-foreground via-foreground/80 to-foreground bg-clip-text text-transparent">
+                                                {t('ourCenter.safety.title')
+                                                    .split('\n')
+                                                    .map((line, index, array) => (
+                                                        <span key={line + index}>
+                                                            {line}
+                                                            {index < array.length - 1 && <br />}
+                                                        </span>
+                                                    ))}
+                                            </span>
+                                        </motion.h3>
                                     </div>
                                 </div>
                             </motion.div>
