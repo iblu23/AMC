@@ -1,0 +1,5 @@
+CREATE DATABASE openemr CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE USER 'openemr'@'localhost' IDENTIFIED BY 'StrongPassHere!';
+GRANT ALL PRIVILEGES ON openemr.* TO 'openemr'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;

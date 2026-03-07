@@ -490,11 +490,15 @@ async function issueAuthArtifacts(input: {
         deviceFingerprint,
     });
 
-    await updateAdminLoginContext({
-        userId: input.userId,
-        ipAddress: input.context.clientIp,
-        deviceFingerprint,
-    });
+    try {
+        await updateAdminLoginContext({
+            userId: input.userId,
+            ipAddress: input.context.clientIp,
+            deviceFingerprint,
+        });
+    } catch {
+        // best-effort in legacy schemas
+    }
 
     const suspiciousLogin =
         !input.knownFingerprint ||
@@ -545,7 +549,11 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
     if (!passwordCheck.valid) {
         const failedAttempts = (user.failed_login_attempts ?? 0) + 1;
         const lockUntil = getLockUntilForFailedAttempts(failedAttempts);
-        await registerFailedLoginAttemptForUser(user.id, lockUntil);
+        try {
+            await registerFailedLoginAttemptForUser(user.id, lockUntil);
+        } catch {
+            // best-effort in legacy schemas
+        }
 
         await emitAuditEvent({
             adminUserId: user.id,
@@ -578,7 +586,11 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
 
     if (passwordCheck.requiresRehash) {
         const migratedHash = await hashAdminPassword(input.password);
-        await updateAdminUserPassword(user.id, migratedHash);
+        try {
+            await updateAdminUserPassword(user.id, migratedHash);
+        } catch {
+            // best-effort migration
+        }
     }
 
     if (user.totp_enabled && user.totp_secret_encrypted) {
@@ -630,7 +642,11 @@ export async function loginInService(input: LoginInput, jwtSecret: string, conte
         previousIp: user.last_login_ip,
     });
 
-    await clearFailedLoginAttemptsForUser(user.id);
+    try {
+        await clearFailedLoginAttemptsForUser(user.id);
+    } catch {
+        // best-effort in legacy schemas
+    }
 
     await emitAuditEvent({
         adminUserId: user.id,

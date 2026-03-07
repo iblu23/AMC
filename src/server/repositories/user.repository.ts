@@ -82,26 +82,53 @@ export async function findActiveAdminUserByEmailWithPassword(
             throw error;
         }
 
-        const { rows } = await query<AdminUserWithPassword>(
-            `SELECT
-                id,
-                email,
-                "passwordHash" AS password_hash,
-                name,
-                role,
-                COALESCE("failedLoginAttempts", 0) AS failed_login_attempts,
-                "lockedUntil" AS locked_until,
-                COALESCE("totpEnabled", 0) AS totp_enabled,
-                "totpSecretEncrypted" AS totp_secret_encrypted,
-                "backupCodesEncrypted" AS backup_codes_encrypted,
-                "lastLoginIp" AS last_login_ip,
-                "lastLoginFingerprint" AS last_login_fingerprint
-            FROM admin_users
-            WHERE email = $1 AND "isActive" = 1`,
-            [email]
-        );
+        try {
+            const { rows } = await query<AdminUserWithPassword>(
+                `SELECT
+                    id,
+                    email,
+                    "passwordHash" AS password_hash,
+                    name,
+                    role,
+                    COALESCE("failedLoginAttempts", 0) AS failed_login_attempts,
+                    "lockedUntil" AS locked_until,
+                    COALESCE("totpEnabled", 0) AS totp_enabled,
+                    "totpSecretEncrypted" AS totp_secret_encrypted,
+                    "backupCodesEncrypted" AS backup_codes_encrypted,
+                    "lastLoginIp" AS last_login_ip,
+                    "lastLoginFingerprint" AS last_login_fingerprint
+                FROM admin_users
+                WHERE email = $1 AND "isActive" = 1`,
+                [email]
+            );
 
-        return rows[0] ?? null;
+            return rows[0] ?? null;
+        } catch (legacyError) {
+            if (!isUndefinedColumnError(legacyError)) {
+                throw legacyError;
+            }
+
+            const { rows } = await query<AdminUserWithPassword>(
+                `SELECT
+                    id,
+                    email,
+                    COALESCE(password_hash, "passwordHash") AS password_hash,
+                    name,
+                    role,
+                    0 AS failed_login_attempts,
+                    NULL::timestamp AS locked_until,
+                    0 AS totp_enabled,
+                    NULL::text AS totp_secret_encrypted,
+                    NULL::text AS backup_codes_encrypted,
+                    NULL::text AS last_login_ip,
+                    NULL::text AS last_login_fingerprint
+                FROM admin_users
+                WHERE email = $1`,
+                [email]
+            );
+
+            return rows[0] ?? null;
+        }
     }
 }
 
@@ -122,21 +149,47 @@ export async function updateAdminLastLogin(userId: number): Promise<void> {
 }
 
 export async function findAdminUserById(userId: number): Promise<AdminUserMe | null> {
-    const { rows } = await query<AdminUserMe>(
-        'SELECT id, email, name, role, last_login FROM admin_users WHERE id = $1',
-        [userId]
-    );
+    try {
+        const { rows } = await query<AdminUserMe>(
+            'SELECT id, email, name, role, last_login FROM admin_users WHERE id = $1',
+            [userId]
+        );
 
-    return rows[0] ?? null;
+        return rows[0] ?? null;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        const { rows } = await query<AdminUserMe>(
+            'SELECT id, email, name, role, "lastLogin" AS last_login FROM admin_users WHERE id = $1',
+            [userId]
+        );
+
+        return rows[0] ?? null;
+    }
 }
 
 export async function findAdminUserPasswordById(userId: number): Promise<AdminUserPassword | null> {
-    const { rows } = await query<AdminUserPassword>(
-        'SELECT id, password_hash FROM admin_users WHERE id = $1',
-        [userId]
-    );
+    try {
+        const { rows } = await query<AdminUserPassword>(
+            'SELECT id, password_hash FROM admin_users WHERE id = $1',
+            [userId]
+        );
 
-    return rows[0] ?? null;
+        return rows[0] ?? null;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        const { rows } = await query<AdminUserPassword>(
+            'SELECT id, "passwordHash" AS password_hash FROM admin_users WHERE id = $1',
+            [userId]
+        );
+
+        return rows[0] ?? null;
+    }
 }
 
 export async function countAdminUsers(): Promise<number> {

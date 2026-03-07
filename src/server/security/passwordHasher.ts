@@ -42,18 +42,25 @@ export async function verifyAdminPassword(
     plainTextPassword: string,
     storedHash: string
 ): Promise<{ valid: boolean; requiresRehash: boolean }> {
-    if (isArgon2Hash(storedHash)) {
-        const valid = await argon2Verify(storedHash, plainTextPassword);
+    try {
+        if (isArgon2Hash(storedHash)) {
+            const valid = await argon2Verify(storedHash, plainTextPassword);
+            return {
+                valid,
+                requiresRehash: false,
+            };
+        }
+
+        const valid = await bcrypt.compare(plainTextPassword, storedHash);
+
         return {
             valid,
+            requiresRehash: valid,
+        };
+    } catch {
+        return {
+            valid: false,
             requiresRehash: false,
         };
     }
-
-    const valid = await bcrypt.compare(plainTextPassword, storedHash);
-
-    return {
-        valid,
-        requiresRehash: valid,
-    };
 }
