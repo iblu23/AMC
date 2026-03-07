@@ -152,12 +152,27 @@ src/
 
 ### Security & Compliance
 
-- JWT-based authentication
-- hCaptcha integration
-- Security headers via middleware
-- PII redaction in logs
-- GDPR/CCPA compliant cookie consent
-- Encrypted payment processing (Stripe)
+- **JWT-based authentication** with secure cookie storage
+- **hCaptcha integration** for bot protection
+- **Security headers** via middleware (CSP, X-Frame-Options, etc.)
+- **PII redaction** in logs using sensitive key patterns
+- **GDPR/CCPA compliant** cookie consent management
+- **Encrypted payment processing** (Stripe)
+- **WAF (Web Application Firewall)** with three modes:
+    - `off` - Disabled
+    - `monitor` - Log-only, non-blocking
+    - `enforce` - Active blocking
+- **SQL injection & XSS protection** via WAF signatures
+- **Healthcare-aware signatures** (MRN, ICD-10, HL7 FHIR)
+- **2FA/TOTP support** for admin accounts
+- **Rate limiting** on EHR-adjacent APIs
+- **Bot management** with hCaptcha challenges
+- **Geo-blocking** for non-essential regions
+- **Slowloris & HTTP flood protection**
+
+**Security Audit (2026-03-05):** 7 Critical, 5 High, 8 Medium, 4 Low vulnerabilities identified and remediated.
+
+See: `SECURITY_AUDIT_REPORT_2026-03-05.md`, `ai-docs/SECURITY_REMEDIATION_GUIDE.md`, `ai-docs/waf-roadmap.md`
 
 ### Performance
 

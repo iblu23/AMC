@@ -69,17 +69,29 @@ For ANY task, follow this workflow:
 
 Read these BEFORE editing related areas:
 
-| File                          | Purpose           |
-| ----------------------------- | ----------------- |
-| `src/app/layout.tsx`          | Root layout       |
-| `src/app/[locale]/layout.tsx` | Locale layout     |
-| `src/app/providers/index.tsx` | Providers         |
-| `middleware.ts`               | Locale + trace-id |
-| `next.config.ts`              | Build + security  |
-| `lib/logger.ts`               | Logging           |
-| `lib/withErrorHandling.ts`    | Error handling    |
-| `src/db/drizzle.ts`           | DB connection     |
-| `src/db/schema.ts`            | DB schema         |
+| File                          | Purpose                        |
+| ----------------------------- | ------------------------------ |
+| `src/app/layout.tsx`          | Root layout                    |
+| `src/app/[locale]/layout.tsx` | Locale layout                  |
+| `src/app/providers/index.tsx` | Providers                      |
+| `middleware.ts`               | Locale + trace-id + auth + WAF |
+| `next.config.ts`              | Build + security               |
+| `lib/logger.ts`               | Logging + PII redaction        |
+| `lib/withErrorHandling.ts`    | Error handling                 |
+| `src/db/drizzle.ts`           | DB connection                  |
+| `src/db/schema.ts`            | DB schema                      |
+
+### Security High-Value Files
+
+| File                                    | Purpose             |
+| --------------------------------------- | ------------------- |
+| `src/server/security/waf.ts`            | WAF implementation  |
+| `src/server/security/totp.ts`           | 2FA authentication  |
+| `src/server/security/passwordHasher.ts` | Password security   |
+| `src/server/security/encryption.ts`     | Data encryption     |
+| `SECURITY_AUDIT_REPORT_2026-03-05.md`   | Security audit      |
+| `ai-docs/SECURITY_REMEDIATION_GUIDE.md` | Remediation fixes   |
+| `ai-docs/waf-roadmap.md`                | WAF deployment plan |
 
 ---
 
@@ -91,6 +103,7 @@ Read these BEFORE editing related areas:
 | Architect    | `.kilocode/rules/architect.md` | Planning, design, architecture proposals |
 | Debug        | `.kilocode/rules/debug.md`     | Bug investigation and fixing             |
 | Review       | `.kilocode/rules/review.md`    | Code review, analysis                    |
+| Security     | `.kilocode/rules/security.md`  | Security hardening, vulnerability fixes  |
 | Ask          | —                              | Explanations, questions                  |
 | Orchestrator | —                              | Complex multi-step tasks                 |
 | DevOps       | —                              | Build/deploy, CI/CD                      |
@@ -151,9 +164,11 @@ Next APIs: `src/app/api/**/route.ts`
 
 ## Security (CRITICAL)
 
-**See also:** [Security Remediation Guide](ai-docs/SECURITY_REMEDIATION_GUIDE.md) - Current vulnerabilities and fixes
+**See also:** [Security Remediation Guide](SECURITY_REMEDIATION_GUIDE.md) - Current vulnerabilities and fixes
 
 Assume hostile input always.
+
+### Core Requirements
 
 - Validate all inputs
 - Sanitize all outputs
@@ -162,6 +177,32 @@ Assume hostile input always.
 - Enforce least privilege
 - Follow GDPR/PII rules
 - Never expose secrets
+
+### Security Architecture
+
+| Component         | Location                                  | Purpose                                  |
+| ----------------- | ----------------------------------------- | ---------------------------------------- |
+| WAF               | `src/server/security/waf.ts`              | SQLi/XSS/LFI protection, anomaly scoring |
+| Authentication    | `middleware.ts`, `src/app/api/**/auth.ts` | JWT-based auth, RBAC                     |
+| 2FA               | `src/server/security/totp.ts`             | Two-factor authentication                |
+| Password Security | `src/server/security/passwordHasher.ts`   | Bcrypt hashing                           |
+| Encryption        | `src/server/security/encryption.ts`       | Data encryption                          |
+| PII Redaction     | `lib/logger.ts`                           | Log sanitization                         |
+
+### Security Audit (2026-03-05)
+
+- 7 Critical vulnerabilities fixed
+- 5 High severity issues addressed
+- Full remediation guide available
+
+### Security Mode
+
+For dedicated security tasks, use **Security mode** (`.kilocode/rules/security.md`):
+
+- Vulnerability assessment
+- Security hardening
+- Compliance verification
+- Penetration testing support
 
 ---
 

@@ -1014,6 +1014,19 @@ class AdminApiService {
         this.token = typeof window !== 'undefined' ? localStorage.getItem('admin_token') : null;
     }
 
+    private getStoredToken(): string | null {
+        if (typeof window === 'undefined') {
+            return this.token;
+        }
+
+        const storedToken = localStorage.getItem('admin_token');
+        if (storedToken !== this.token) {
+            this.token = storedToken;
+        }
+
+        return this.token;
+    }
+
     setToken(token: string) {
         this.token = token;
         if (typeof window !== 'undefined') {
@@ -1095,7 +1108,7 @@ class AdminApiService {
         options: RequestInit = {},
         allowRetry = true
     ): Promise<ApiResponse<T>> {
-        const headers = buildRequestHeaders(options, this.token);
+        const headers = buildRequestHeaders(options, this.getStoredToken());
 
         const response = await fetch(`${API_BASE_URL}${endpoint}`, {
             ...options,
@@ -1212,8 +1225,12 @@ class AdminApiService {
         return await new Promise<ApiResponse<T>>((resolve, reject) => {
             const xhr = new XMLHttpRequest();
             xhr.open('POST', `${API_BASE_URL}${endpoint}`);
+            xhr.withCredentials = true;
 
-            const headers = buildRequestHeaders({ method: 'POST', body: formData }, this.token);
+            const headers = buildRequestHeaders(
+                { method: 'POST', body: formData },
+                this.getStoredToken()
+            );
             Object.entries(headers).forEach(([key, value]) => {
                 xhr.setRequestHeader(key, value);
             });

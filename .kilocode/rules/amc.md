@@ -129,6 +129,8 @@ Return:
 
 Assume hostile input.
 
+## Core Security Principles
+
 ALWAYS:
 
 - validate inputs
@@ -140,6 +142,85 @@ ALWAYS:
 - avoid leaking secrets
 - follow GDPR/PII rules
 
+## Security Architecture
+
+### WAF (Web Application Firewall)
+
+**Location**: `src/server/security/waf.ts`
+
+**Modes**:
+
+- `off` - Disabled
+- `monitor` - Log-only, non-blocking
+- `enforce` - Active blocking
+
+**Features**:
+
+- SQL injection pattern matching
+- XSS payload detection
+- LFI/RFI and traversal probe blocking
+- Healthcare-aware signatures (MRN, ICD-10, HL7 FHIR)
+- Anomaly scoring with configurable thresholds
+- Bot management with hCaptcha challenges
+- Geo-blocking for non-essential regions
+- Slowloris attack detection
+- HTTP flood protection
+
+### Authentication & Authorization
+
+- JWT-based authentication via cookies
+- Permission-based authorization (RBAC)
+- 2FA/TOTP support (`src/server/security/totp.ts`)
+- Password hashing with bcrypt (`src/server/security/passwordHasher.ts`)
+- Session management with secure cookies
+
+### Protected Endpoints
+
+- `/api/auth/me` - Current user
+- `/api/auth/password` - Password management
+- `/api/dashboard/**` - Admin dashboard
+- `/api/patients/**` - Patient data
+- `/api/bookings/**` - Appointments
+- `/api/payments/**` - Payment data
+
+### Logging & PII Redaction
+
+**Location**: `lib/logger.ts`
+
+- PII redaction for sensitive keys
+- Structured JSON logging
+- Request ID propagation
+- Security audit trail logging
+- SIEM-ready format
+
+**Redacted Patterns**:
+
+```typescript
+const SENSITIVE_KEY_PATTERN = /(password|pass|token|secret|authorization|cookie|api[_-]?key)/i;
+```
+
+### Security Headers
+
+**Location**: `middleware.ts`, `next.config.ts`, `public/_headers`
+
+Implemented headers:
+
+- `x-request-id` - Request tracing
+- `x-waf-mode` - WAF decision mode
+- `x-waf-action` - WAF action taken
+- `x-waf-score` - Anomaly score
+- `x-geo-country` - Geographic context
+
+## Recent Security Audit (2026-03-05)
+
+**7 Critical, 5 High, 8 Medium, 4 Low** vulnerabilities identified and addressed.
+
+See: `SECURITY_AUDIT_REPORT_2026-03-05.md` and `ai-docs/SECURITY_REMEDIATION_GUIDE.md`
+
+## Security Mode
+
+For dedicated security tasks, use **Security mode** - see `.kilocode/rules/security.md`
+
 NEVER:
 
 - log sensitive data
@@ -150,6 +231,14 @@ Files:
 middleware.ts
 next.config.ts
 lib/logger.ts
+lib/withErrorHandling.ts
+src/server/security/waf.ts
+src/server/security/totp.ts
+src/server/security/passwordHasher.ts
+src/server/security/encryption.ts
+SECURITY_AUDIT_REPORT_2026-03-05.md
+ai-docs/SECURITY_REMEDIATION_GUIDE.md
+ai-docs/waf-roadmap.md
 
 Must remain intact.
 

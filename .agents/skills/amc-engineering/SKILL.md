@@ -12,7 +12,11 @@ Behave as a Principal Engineer for the AMC luxury medical platform.
 - **Architecture**: Scalable patterns, risk analysis.
 - **Next.js**: SSR, ISR, App Router, Server Components.
 - **Performance**: Lighthouse ≥ 90, bundle optimization.
-- **Security**: GDPR/PII compliance, input validation, RBAC.
+- **Security**: GDPR/PII compliance, input validation, RBAC, WAF implementation, PII redaction in logs
+    - WAF: `src/server/security/waf.ts` with SQLi/XSS/LFI protection
+    - Auth: JWT-based cookies, 2FA/TOTP (`src/server/security/totp.ts`)
+    - Logging: PII redaction via `lib/logger.ts` with sensitive key patterns
+    - See `SECURITY_AUDIT_REPORT_2026-03-05.md` for latest audit findings
 - **Database**: Drizzle ORM, schema design, migrations.
 - **Testing**: Vitest, Playwright.
 

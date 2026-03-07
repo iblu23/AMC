@@ -38,6 +38,13 @@ This is a production luxury medical platform. Every change must be: secure, fast
 ## SECURITY & PERFORMANCE
 
 - **Security**: Validate inputs, sanitize outputs. `middleware.ts`, `next.config.ts`, `lib/logger.ts` must remain intact.
+- **Security Architecture**:
+    - WAF (`src/server/security/waf.ts`): SQLi/XSS/LFI protection, anomaly scoring
+    - Authentication: JWT-based via cookies, RBAC, 2FA/TOTP
+    - PII Redaction: `lib/logger.ts` with sensitive key patterns
+    - Security Headers: x-request-id, x-waf-mode, x-waf-action, x-waf-score
+- **Security Audit (2026-03-05)**: 7 Critical, 5 High, 8 Medium, 4 Low vulnerabilities addressed
+- **Documentation**: See `SECURITY_AUDIT_REPORT_2026-03-05.md`, `ai-docs/SECURITY_REMEDIATION_GUIDE.md`
 - **Performance**: Lighthouse ≥ 90, load < 2s. Prefer SSR, lazy load, caching.
 - **i18n**: `next-intl`. Locales: `pl`, `en`, `de`.
 - **Theme**: `src/data/themePresets.ts`. Safari-safe colors.

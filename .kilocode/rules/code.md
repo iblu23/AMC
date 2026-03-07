@@ -88,6 +88,13 @@ Assume hostile input always.
 - Enforce least privilege
 - Follow GDPR/PII rules
 
+**For dedicated security tasks**, use Security mode (`.kilocode/rules/security.md`):
+
+- Vulnerability assessment
+- Security hardening
+- Compliance verification
+- Penetration testing support
+
 ---
 
 ## Performance
