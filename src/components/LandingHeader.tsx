@@ -9,8 +9,7 @@ import { useOptimizedScroll } from '../hooks/useOptimizedScroll';
 import { useNavigationScroll } from '../hooks/useNavigationScroll';
 import { TransitionLink } from './TransitionLink';
 import { SharedElement } from './motion/SharedElement';
-import _logo from '../../icons/logo.png';
-const logo = typeof _logo === 'string' ? _logo : (_logo as { src: string }).src;
+const logo = '/Napis.svg';
 
 const underlineVariants = {
     rest: { scaleX: 0 },
@@ -186,8 +185,6 @@ const LandingHeader = memo(() => {
                                         src={logo}
                                         alt="Art Medical Center"
                                         className={`w-auto transition-all duration-700 ${scrolled ? 'h-9 sm:h-10' : 'h-11 sm:h-14'}`}
-                                        width={180}
-                                        height={45}
                                         whileHover={{ scale: 1.03 }}
                                         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                                     />
