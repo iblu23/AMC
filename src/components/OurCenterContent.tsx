@@ -3,6 +3,7 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
+import Script from 'next/script';
 
 // Import split components
 import FacilityStats from './OurCenter/FacilityStats';
@@ -346,14 +347,20 @@ const OurCenterContent = () => {
                                         />
 
                                         {/* Video container */}
-                                        <div className="relative w-full h-full aspect-video">
-                                            <iframe
-                                                className="absolute inset-0 h-full w-full"
-                                                src="https://www.youtube.com/embed/XbMxDeFye3Y?rel=0"
-                                                title={t('ourCenter.video.title')}
-                                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                                allowFullScreen
-                                            />
+                                        <div className="relative w-full h-full aspect-video overflow-hidden rounded-[2rem]">
+                                            <div className="h-full w-full overflow-y-auto">
+                                                <div
+                                                    className="embedsocial-hashtag"
+                                                    data-ref="8f77b6938ab3af33baf6e87e397c2dede283b513"
+                                                    data-lazyload="yes"
+                                                />
+                                            </div>
+                                            <Script
+                                                id="EmbedSocialHashtagScript"
+                                                strategy="lazyOnload"
+                                            >
+                                                {`(function(d, s, id) { var js; if (d.getElementById(id)) {return;} js = d.createElement(s); js.id = id; js.src = 'https://embedsocial.com/cdn/ht.js'; d.getElementsByTagName('head')[0].appendChild(js); }(document, 'script', 'EmbedSocialHashtagScript'));`}
+                                            </Script>
                                         </div>
                                     </div>
                                 </div>
