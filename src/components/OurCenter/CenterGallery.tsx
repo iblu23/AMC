@@ -1,6 +1,9 @@
+'use client';
+
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useSectionPhotos } from '../../hooks/useGallerySections';
+import { normalizeImageSource } from '../../utils/responsiveImageUrl';
 
 const ROTATE_MS = 5000;
 const SLOT_COUNT = 4;
@@ -13,7 +16,7 @@ const CenterGallery = () => {
     const images = useMemo(
         () =>
             photos.map((p) => ({
-                url: p.url.startsWith('/') || p.url.startsWith('http') ? p.url : `/${p.url}`,
+                url: normalizeImageSource(p.url),
                 alt: p.alt_text || 'Art Medical Center',
             })),
         [photos]
@@ -36,18 +39,14 @@ const CenterGallery = () => {
         return () => clearInterval(id);
     }, [count]);
 
-    if (loading) {
-        return (
-            <div
-                ref={sectionRef}
-                className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 min-h-[600px] flex items-center justify-center"
-            >
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
-            </div>
-        );
-    }
+    useEffect(() => {
+        if (count === 0) {
+            setOffset(0);
+            return;
+        }
 
-    if (count === 0) return null;
+        setOffset((currentOffset) => currentOffset % count);
+    }, [count]);
 
     const slotConfig: Array<{
         colSpan: string;
@@ -95,7 +94,7 @@ const CenterGallery = () => {
         <motion.div
             ref={sectionRef}
             data-bp="center-gallery"
-            className="relative group w-full"
+            className="relative group w-full min-h-[600px]"
             initial={{ opacity: 0, y: 40 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -118,65 +117,75 @@ const CenterGallery = () => {
             </div>
 
             {/* Layer 3: Main glass panel */}
-            <div className="relative overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 p-4 md:p-6">
+            <div className="relative min-h-[600px] overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500 p-4 md:p-6">
                 {/* Inner shimmer */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-15 pointer-events-none" />
 
-                <div className="relative z-10 grid grid-cols-2 gap-4 md:gap-6">
-                    {slots.map((imgIdx, slotIdx) => {
-                        const cfg = slotConfig[slotIdx];
-                        const img = images[imgIdx];
-                        if (!cfg || !img) return null;
+                {loading ? (
+                    <div className="relative z-10 flex min-h-[552px] items-center justify-center">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+                    </div>
+                ) : count === 0 ? (
+                    <div className="relative z-10 flex min-h-[552px] items-center justify-center">
+                        <p className="text-sm text-foreground/60">Gallery unavailable</p>
+                    </div>
+                ) : (
+                    <div className="relative z-10 grid grid-cols-2 gap-4 md:gap-6">
+                        {slots.map((imgIdx, slotIdx) => {
+                            const cfg = slotConfig[slotIdx];
+                            const img = images[imgIdx];
+                            if (!cfg || !img) return null;
 
-                        return (
-                            <motion.div
-                                key={slotIdx}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={isInView ? { opacity: 1, y: 0 } : {}}
-                                transition={{
-                                    duration: 0.5,
-                                    delay: slotIdx * 0.1,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                                className={`${cfg.colSpan} overflow-hidden ${cfg.radius} ${cfg.height} relative group/img`}
-                            >
-                                <AnimatePresence mode="wait">
-                                    <motion.img
-                                        key={imgIdx}
-                                        src={img.url}
-                                        alt={img.alt || cfg.alt}
-                                        className="absolute inset-0 w-full h-full object-cover"
-                                        width={cfg.w}
-                                        height={cfg.h}
-                                        loading={slotIdx === 0 ? 'eager' : 'lazy'}
-                                        decoding="async"
-                                        initial={{ opacity: 0, scale: 0.98 }}
-                                        animate={{ opacity: 1, scale: 1 }}
-                                        exit={{ opacity: 0, scale: 0.97 }}
-                                        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                                    />
-                                </AnimatePresence>
-
-                                {/* Image hover zoom */}
-                                <div className="absolute inset-0 transition-transform duration-500 group-hover/img:scale-105" />
-
-                                {/* Warm cinematic vignette - premium */}
-                                <div
-                                    className="absolute inset-0 pointer-events-none"
-                                    style={{
-                                        background:
-                                            'radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.2) 100%), linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 30%)',
+                            return (
+                                <motion.div
+                                    key={slotIdx}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    animate={isInView ? { opacity: 1, y: 0 } : {}}
+                                    transition={{
+                                        duration: 0.5,
+                                        delay: slotIdx * 0.1,
+                                        ease: [0.22, 1, 0.36, 1],
                                     }}
-                                />
+                                    className={`${cfg.colSpan} overflow-hidden ${cfg.radius} ${cfg.height} relative group/img`}
+                                >
+                                    <AnimatePresence mode="wait">
+                                        <motion.img
+                                            key={imgIdx}
+                                            src={img.url}
+                                            alt={img.alt || cfg.alt}
+                                            className="absolute inset-0 w-full h-full object-cover"
+                                            width={cfg.w}
+                                            height={cfg.h}
+                                            loading={slotIdx === 0 ? 'eager' : 'lazy'}
+                                            decoding="async"
+                                            initial={{ opacity: 0, scale: 0.98 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.97 }}
+                                            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                                        />
+                                    </AnimatePresence>
 
-                                {/* Corner accent */}
-                                <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden pointer-events-none">
-                                    <div className="absolute top-1 right-1 w-8 h-8 rotate-45 translate-x-5 -translate-y-5 bg-gradient-to-br from-primary/15 to-transparent" />
-                                </div>
-                            </motion.div>
-                        );
-                    })}
-                </div>
+                                    {/* Image hover zoom */}
+                                    <div className="absolute inset-0 transition-transform duration-500 group-hover/img:scale-105" />
+
+                                    {/* Warm cinematic vignette - premium */}
+                                    <div
+                                        className="absolute inset-0 pointer-events-none"
+                                        style={{
+                                            background:
+                                                'radial-gradient(ellipse at center, transparent 35%, rgba(0,0,0,0.2) 100%), linear-gradient(to top, rgba(0,0,0,0.25) 0%, transparent 30%)',
+                                        }}
+                                    />
+
+                                    {/* Corner accent */}
+                                    <div className="absolute top-0 right-0 w-16 h-16 overflow-hidden pointer-events-none">
+                                        <div className="absolute top-1 right-1 w-8 h-8 rotate-45 translate-x-5 -translate-y-5 bg-gradient-to-br from-primary/15 to-transparent" />
+                                    </div>
+                                </motion.div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </motion.div>
     );
