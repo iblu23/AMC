@@ -202,6 +202,20 @@ interface SecureDocument {
 - **Optional env vars**: `AMADEUS_AUTH_BASE_URL`, `AMADEUS_API_BASE_URL`
 - **Sandbox docs**: https://developers.amadeus.com/self-service/category/flights/api-doc/flight-offers-search
 
+#### Required setup checklist
+
+1. Create an Amadeus Self-Service sandbox application and copy the sandbox `Client ID` and `Client Secret`.
+2. Add the credentials to server-side environment variables in local development (`.env.local`) and in hosting provider project settings.
+3. Keep `AMADEUS_AUTH_BASE_URL` and `AMADEUS_API_BASE_URL` pointed at `https://test.api.amadeus.com` unless a different sandbox endpoint is explicitly required.
+4. Restart the Next.js server after updating environment variables.
+5. Verify the route returns `200` with live sandbox data:
+
+```http
+GET /api/medical-travel/flight-offers?originLocationCode=LHR&destinationLocationCode=WAW&departureDate=2026-04-12&adults=1&travelClass=BUSINESS&max=5
+```
+
+If credentials are missing, the route returns `503` with a `missingEnvironmentVariables` array so the UI and operators can identify the incomplete setup quickly.
+
 #### Example request
 
 ```http

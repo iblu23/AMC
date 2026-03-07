@@ -1382,6 +1382,13 @@ class AdminApiService {
         >('/auth/users');
     }
 
+    async deleteAdminUser(id: number, privilegedMfaToken?: string) {
+        return this.request<void>('/auth/users/' + id, {
+            method: 'DELETE',
+            headers: privilegedMfaToken ? { 'x-admin-mfa-token': privilegedMfaToken } : undefined,
+        });
+    }
+
     async changePassword(currentPassword: string, newPassword: string) {
         return this.request<void>('/auth/password', {
             method: 'PUT',

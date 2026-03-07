@@ -247,3 +247,7 @@ export async function listAdminUsers(): Promise<AdminUserListItem[]> {
 
     return rows;
 }
+
+export async function deleteAdminUser(userId: number): Promise<void> {
+    await query('DELETE FROM admin_users WHERE id = $1', [userId]);
+}

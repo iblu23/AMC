@@ -7,6 +7,7 @@ import {
     isGoogleMapsConfigured,
     type MobilityProfile,
 } from '@/server/integrations/google-maps/client';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,6 +23,28 @@ const querySchema = z.object({
 export const GET = withErrorHandling(
     async (request: NextRequest) => {
         const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `medical-travel:route-estimate:${clientIp}`,
+            limit: 60,
+            windowMs: 60_000,
+        });
+
+        if (!rateLimit.allowed) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Too many requests. Please try again later.',
+                },
+                {
+                    status: 429,
+                    headers: {
+                        'x-request-id': requestId,
+                        'Retry-After': String(rateLimit.retryAfterSeconds),
+                    },
+                }
+            );
+        }
 
         if (!isGoogleMapsConfigured()) {
             return NextResponse.json(

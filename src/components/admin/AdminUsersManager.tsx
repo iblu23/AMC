@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AdminApiError, adminApi } from '../../services/adminApi';
 import { runWebauthnAuthenticationCeremony } from '../../lib/webauthnClient';
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
-import { AlertCircle, Check, Shield } from 'lucide-react';
+import { AlertCircle, Check, Shield, Trash2 } from 'lucide-react';
 
 type AdminUserRecord = {
     id: number;
@@ -105,6 +105,33 @@ export default function AdminUsersManager() {
                 setError('Ta operacja wymaga weryfikacji kluczem sprzętowym (FIDO2/WebAuthn).');
             } else {
                 setError(err instanceof Error ? err.message : 'Nie udało się utworzyć użytkownika');
+            }
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    const handleDeleteUser = async (userId: number, userName: string) => {
+        if (!confirm(`Czy na pewno chcesz usunąć użytkownika "${userName}"?`)) {
+            return;
+        }
+
+        setSubmitting(true);
+        setError('');
+        setSuccess('');
+
+        try {
+            const privilegedMfaToken = await getStepUpToken();
+
+            await adminApi.deleteAdminUser(userId, privilegedMfaToken);
+
+            setSuccess('Użytkownik został usunięty');
+            await loadUsers();
+        } catch (err) {
+            if (err instanceof AdminApiError && err.code === 'STEP_UP_REQUIRED') {
+                setError('Ta operacja wymaga weryfikacji kluczem sprzętowym (FIDO2/WebAuthn).');
+            } else {
+                setError(err instanceof Error ? err.message : 'Nie udało się usunąć użytkownika');
             }
         } finally {
             setSubmitting(false);
@@ -216,6 +243,7 @@ export default function AdminUsersManager() {
                                     <th className="py-2 pr-3">Rola</th>
                                     <th className="py-2 pr-3">Status</th>
                                     <th className="py-2 pr-3">Ostatnie logowanie</th>
+                                    <th className="py-2 pr-3">Akcje</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -234,6 +262,17 @@ export default function AdminUsersManager() {
                                             {user.lastLogin
                                                 ? new Date(user.lastLogin).toLocaleString()
                                                 : 'Brak'}
+                                        </td>
+                                        <td className="py-2 pr-3">
+                                            <button
+                                                type="button"
+                                                onClick={() => handleDeleteUser(user.id, user.name)}
+                                                disabled={submitting}
+                                                className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Usuń użytkownika"
+                                            >
+                                                <Trash2 size={18} />
+                                            </button>
                                         </td>
                                     </tr>
                                 ))}

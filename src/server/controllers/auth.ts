@@ -6,6 +6,7 @@ import {
     beginWebauthnAuthenticationInService,
     beginWebauthnRegistrationInService,
     changePasswordInService,
+    deleteAdminUserInService,
     disableTwoFactorInService,
     finishWebauthnAuthenticationInService,
     finishWebauthnRegistrationInService,
@@ -303,6 +304,28 @@ export async function listAdminUsers(request: Request): Promise<Response> {
         return NextResponse.json({ success: true, data: users });
     } catch (error) {
         return handleControllerError(error, '/api/auth/users', 'Failed to fetch users');
+    }
+}
+
+export async function deleteAdminUser(request: Request, userId: number): Promise<Response> {
+    const jwtSecret = getJwtSecret();
+    if (!jwtSecret) {
+        return NextResponse.json(
+            { success: false, error: 'Server configuration error: JWT_SECRET not set' },
+            { status: 500 }
+        );
+    }
+
+    const token = getAuthToken(request);
+    if (!token) {
+        return NextResponse.json({ success: false, error: 'No token provided' }, { status: 401 });
+    }
+
+    try {
+        await deleteAdminUserInService(token, userId, jwtSecret);
+        return NextResponse.json({ success: true });
+    } catch (error) {
+        return handleControllerError(error, '/api/auth/users/:id', 'Failed to delete user');
     }
 }
 

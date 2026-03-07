@@ -3,6 +3,8 @@ import { log } from '@/lib/logger';
 const DEFAULT_AUTH_BASE_URL = 'https://test.api.amadeus.com';
 const DEFAULT_API_BASE_URL = 'https://test.api.amadeus.com';
 
+const REQUIRED_AMADEUS_ENV_VARS = ['AMADEUS_CLIENT_ID', 'AMADEUS_CLIENT_SECRET'] as const;
+
 type TokenResponse = {
     access_token: string;
     token_type: string;
@@ -13,6 +15,13 @@ type TokenCache = {
     value: string;
     expiresAt: number;
 };
+
+export interface AmadeusConfigurationStatus {
+    configured: boolean;
+    missingEnvironmentVariables: string[];
+    authBaseUrl: string;
+    apiBaseUrl: string;
+}
 
 export interface AmadeusFlightOffersQuery {
     originLocationCode: string;
@@ -63,23 +72,43 @@ const tokenCache: TokenCache = {
     expiresAt: 0,
 };
 
+function normalizeBaseUrl(value: string | undefined, fallback: string): string {
+    const normalized = value?.trim() || fallback;
+    return normalized.replace(/\/+$/, '');
+}
+
 function getAmadeusConfig() {
     const clientId = process.env.AMADEUS_CLIENT_ID?.trim();
     const clientSecret = process.env.AMADEUS_CLIENT_SECRET?.trim();
-    const authBaseUrl = process.env.AMADEUS_AUTH_BASE_URL?.trim() || DEFAULT_AUTH_BASE_URL;
-    const apiBaseUrl = process.env.AMADEUS_API_BASE_URL?.trim() || DEFAULT_API_BASE_URL;
+    const authBaseUrl = normalizeBaseUrl(process.env.AMADEUS_AUTH_BASE_URL, DEFAULT_AUTH_BASE_URL);
+    const apiBaseUrl = normalizeBaseUrl(process.env.AMADEUS_API_BASE_URL, DEFAULT_API_BASE_URL);
+
+    const missingEnvironmentVariables = REQUIRED_AMADEUS_ENV_VARS.filter((key) => {
+        return !process.env[key]?.trim();
+    });
 
     return {
         clientId,
         clientSecret,
         authBaseUrl,
         apiBaseUrl,
+        missingEnvironmentVariables,
+    };
+}
+
+export function getAmadeusConfigurationStatus(): AmadeusConfigurationStatus {
+    const config = getAmadeusConfig();
+
+    return {
+        configured: config.missingEnvironmentVariables.length === 0,
+        missingEnvironmentVariables: [...config.missingEnvironmentVariables],
+        authBaseUrl: config.authBaseUrl,
+        apiBaseUrl: config.apiBaseUrl,
     };
 }
 
 export function isAmadeusConfigured(): boolean {
-    const config = getAmadeusConfig();
-    return Boolean(config.clientId && config.clientSecret);
+    return getAmadeusConfigurationStatus().configured;
 }
 
 async function getAccessToken(requestId?: string): Promise<string> {
@@ -88,10 +117,12 @@ async function getAccessToken(requestId?: string): Promise<string> {
         return tokenCache.value;
     }
 
-    const { clientId, clientSecret, authBaseUrl } = getAmadeusConfig();
+    const { clientId, clientSecret, authBaseUrl, missingEnvironmentVariables } = getAmadeusConfig();
 
     if (!clientId || !clientSecret) {
-        throw new Error('Amadeus credentials are not configured');
+        throw new Error(
+            `Amadeus credentials are not configured. Missing: ${missingEnvironmentVariables.join(', ')}`
+        );
     }
 
     const response = await fetch(`${authBaseUrl}/v1/security/oauth2/token`, {
@@ -120,7 +151,15 @@ async function getAccessToken(requestId?: string): Promise<string> {
         throw new Error('Failed to authenticate with Amadeus sandbox');
     }
 
-    const tokenPayload = (await response.json()) as TokenResponse;
+    const tokenPayload = (await response.json()) as Partial<TokenResponse>;
+
+    if (!tokenPayload.access_token || typeof tokenPayload.expires_in !== 'number') {
+        log.warn('Amadeus token response was malformed', {
+            route: '/server/integrations/amadeus/sandboxClient',
+            requestId,
+        });
+        throw new Error('Failed to parse Amadeus sandbox authentication response');
+    }
 
     const expiresInMs = Math.max(30, tokenPayload.expires_in - 30) * 1000;
     tokenCache.value = tokenPayload.access_token;

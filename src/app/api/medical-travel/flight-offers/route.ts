@@ -4,9 +4,10 @@ import { withErrorHandling } from '../../../../../lib/withErrorHandling';
 import { log } from '@/lib/logger';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
 import {
-    isAmadeusConfigured,
+    getAmadeusConfigurationStatus,
     searchAmadeusFlightOffers,
 } from '@/server/integrations/amadeus/sandboxClient';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,12 +32,37 @@ const querySchema = z.object({
 export const GET = withErrorHandling(
     async (request: NextRequest) => {
         const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `medical-travel:flight-offers:${clientIp}`,
+            limit: 30,
+            windowMs: 60_000,
+        });
 
-        if (!isAmadeusConfigured()) {
+        if (!rateLimit.allowed) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Amadeus sandbox is not configured',
+                    error: 'Too many requests. Please try again later.',
+                },
+                {
+                    status: 429,
+                    headers: {
+                        'x-request-id': requestId,
+                        'Retry-After': String(rateLimit.retryAfterSeconds),
+                    },
+                }
+            );
+        }
+
+        const amadeusConfiguration = getAmadeusConfigurationStatus();
+
+        if (!amadeusConfiguration.configured) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Amadeus sandbox is not configured. Set the required server environment variables and restart the app.',
+                    missingEnvironmentVariables: amadeusConfiguration.missingEnvironmentVariables,
                 },
                 {
                     status: 503,

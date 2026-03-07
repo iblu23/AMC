@@ -9,6 +9,7 @@ import {
 } from '@simplewebauthn/server';
 import {
     countAdminUsers,
+    deleteAdminUser,
     findActiveAdminUserByEmailWithPassword,
     findAdminUserByEmail,
     findAdminUserById,
@@ -812,6 +813,25 @@ export async function listAdminUsersInService(token: string, jwtSecret: string) 
         lastLogin: user.last_login,
         createdAt: user.created_at,
     }));
+}
+
+export async function deleteAdminUserInService(
+    token: string,
+    userIdToDelete: number,
+    jwtSecret: string
+) {
+    const decoded = verifyAuthToken(token, jwtSecret);
+
+    if (decoded.role !== 'admin' && decoded.role !== 'superadmin') {
+        throw new AuthDomainError('Only admins can delete user accounts', 403);
+    }
+
+    // Prevent deleting yourself
+    if (decoded.id === userIdToDelete) {
+        throw new AuthDomainError('Cannot delete your own account', 400);
+    }
+
+    await deleteAdminUser(userIdToDelete);
 }
 
 export async function changePasswordInService(
