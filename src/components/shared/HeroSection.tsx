@@ -124,7 +124,7 @@ export const HeroSection = ({
                                     >
                                         <div className={`relative ${logoSizes[logoSize]}`}>
                                             <Image
-                                                src="/listlogo.png"
+                                                src="/kwiatek.png"
                                                 alt="Art Medical Center"
                                                 fill
                                                 className="object-contain p-0.5"

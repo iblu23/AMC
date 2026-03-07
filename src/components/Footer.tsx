@@ -34,7 +34,7 @@ const Footer = memo(({ year }: FooterProps) => {
                         <TransitionLink to="/" className="flex items-center">
                             <SharedElement layoutId="brand-mark">
                                 <Image
-                                    src="/listlogo.png"
+                                    src="/kwiatek.png"
                                     alt="Art Medical Center"
                                     width={160}
                                     height={48}

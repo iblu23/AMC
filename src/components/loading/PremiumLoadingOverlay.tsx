@@ -662,7 +662,7 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                                     ) : (
                                         <div className="relative w-20 h-20 md:w-24 md:h-24">
                                             <Image
-                                                src="/listlogo.png"
+                                                src="/kwiatek.png"
                                                 alt="Art Medical Center"
                                                 fill
                                                 className="object-contain"

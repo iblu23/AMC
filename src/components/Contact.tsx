@@ -78,7 +78,7 @@ const Contact = () => {
                                             >
                                                 <div className="relative w-10 h-10 md:w-12 md:h-12">
                                                     <Image
-                                                        src="/listlogo.png"
+                                                        src="/kwiatek.png"
                                                         alt="Art Medical Center"
                                                         fill
                                                         className="object-contain p-1"

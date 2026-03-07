@@ -472,7 +472,7 @@ const Gallery = memo(() => {
                                         >
                                             <div className="relative w-9 h-9 md:w-11 md:h-11">
                                                 <Image
-                                                    src="/listlogo.png"
+                                                    src="/kwiatek.png"
                                                     alt="Art Medical Center"
                                                     fill
                                                     className="object-contain p-0.5"

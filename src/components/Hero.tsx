@@ -376,7 +376,7 @@ const Hero = memo(() => {
                                             {/* Logo container with glass effect */}
                                             <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-white/60 dark:bg-white/10 backdrop-blur-md border border-white/30 dark:border-white/20 shadow-lg flex items-center justify-center overflow-hidden">
                                                 <Image
-                                                    src="/listlogo.png"
+                                                    src="/kwiatek.png"
                                                     alt="Art Medical Center"
                                                     width={56}
                                                     height={56}
