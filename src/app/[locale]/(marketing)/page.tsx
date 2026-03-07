@@ -110,9 +110,7 @@ export default function HomePage() {
                 >
                     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
                         <div className="grid grid-cols-1 lg:grid-cols-[35%_65%] gap-6">
-                            <div className="h-full">
-                                <FeaturedGallery />
-                            </div>
+                            <FeaturedGallery />
                             <div className="h-full">
                                 <AboutSection />
                             </div>
