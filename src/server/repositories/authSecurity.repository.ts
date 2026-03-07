@@ -20,6 +20,14 @@ function isMissingAuthSessionsSchemaError(error: unknown): boolean {
     return isUndefinedColumnError(error) || isMissingRelationError(error);
 }
 
+function isMissingTimestampColumnError(error: unknown): boolean {
+    if (!error || typeof error !== 'object') {
+        return false;
+    }
+
+    return 'code' in error && (error as { code?: string }).code === '42703';
+}
+
 export type AuthSessionRecord = {
     id: number;
     admin_user_id: number;
@@ -105,15 +113,30 @@ export async function registerFailedLoginAttemptForUser(
             throw error;
         }
 
-        await query(
-            `UPDATE admin_users
-             SET "failedLoginAttempts" = COALESCE("failedLoginAttempts", 0) + 1,
-                 "lastFailedLoginAt" = CURRENT_TIMESTAMP,
-                 "lockedUntil" = COALESCE($2, "lockedUntil"),
-                 "updatedAt" = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [userId, lockUntil]
-        );
+        try {
+            await query(
+                `UPDATE admin_users
+                 SET "failedLoginAttempts" = COALESCE("failedLoginAttempts", 0) + 1,
+                     "lastFailedLoginAt" = CURRENT_TIMESTAMP,
+                     "lockedUntil" = COALESCE($2, "lockedUntil"),
+                     "updatedAt" = CURRENT_TIMESTAMP
+                 WHERE id = $1`,
+                [userId, lockUntil]
+            );
+        } catch (fallbackError) {
+            if (!isMissingTimestampColumnError(fallbackError)) {
+                throw fallbackError;
+            }
+
+            await query(
+                `UPDATE admin_users
+                 SET failed_login_attempts = COALESCE(failed_login_attempts, 0) + 1,
+                     last_failed_login_at = CURRENT_TIMESTAMP,
+                     locked_until = COALESCE($2, locked_until)
+                 WHERE id = $1`,
+                [userId, lockUntil]
+            );
+        }
     }
 }
 
@@ -133,15 +156,30 @@ export async function clearFailedLoginAttemptsForUser(userId: number): Promise<v
             throw error;
         }
 
-        await query(
-            `UPDATE admin_users
-             SET "failedLoginAttempts" = 0,
-                 "lastFailedLoginAt" = NULL,
-                 "lockedUntil" = NULL,
-                 "updatedAt" = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [userId]
-        );
+        try {
+            await query(
+                `UPDATE admin_users
+                 SET "failedLoginAttempts" = 0,
+                     "lastFailedLoginAt" = NULL,
+                     "lockedUntil" = NULL,
+                     "updatedAt" = CURRENT_TIMESTAMP
+                 WHERE id = $1`,
+                [userId]
+            );
+        } catch (fallbackError) {
+            if (!isMissingTimestampColumnError(fallbackError)) {
+                throw fallbackError;
+            }
+
+            await query(
+                `UPDATE admin_users
+                 SET failed_login_attempts = 0,
+                     last_failed_login_at = NULL,
+                     locked_until = NULL
+                 WHERE id = $1`,
+                [userId]
+            );
+        }
     }
 }
 
@@ -165,15 +203,30 @@ export async function updateAdminLoginContext(input: {
             throw error;
         }
 
-        await query(
-            `UPDATE admin_users
-             SET "lastLogin" = CURRENT_TIMESTAMP,
-                 "lastLoginIp" = $2,
-                 "lastLoginFingerprint" = $3,
-                 "updatedAt" = CURRENT_TIMESTAMP
-             WHERE id = $1`,
-            [input.userId, input.ipAddress, input.deviceFingerprint]
-        );
+        try {
+            await query(
+                `UPDATE admin_users
+                 SET "lastLogin" = CURRENT_TIMESTAMP,
+                     "lastLoginIp" = $2,
+                     "lastLoginFingerprint" = $3,
+                     "updatedAt" = CURRENT_TIMESTAMP
+                 WHERE id = $1`,
+                [input.userId, input.ipAddress, input.deviceFingerprint]
+            );
+        } catch (fallbackError) {
+            if (!isMissingTimestampColumnError(fallbackError)) {
+                throw fallbackError;
+            }
+
+            await query(
+                `UPDATE admin_users
+                 SET last_login = CURRENT_TIMESTAMP,
+                     last_login_ip = $2,
+                     last_login_fingerprint = $3
+                 WHERE id = $1`,
+                [input.userId, input.ipAddress, input.deviceFingerprint]
+            );
+        }
     }
 }
 
@@ -183,45 +236,93 @@ export async function upsertAdminTwoFactorSecrets(input: {
     backupCodesEncrypted: string;
     enableTotp: boolean;
 }): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET totp_secret_encrypted = $2,
-             backup_codes_encrypted = $3,
-             totp_enabled = $4,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [
-            input.userId,
-            input.totpSecretEncrypted,
-            input.backupCodesEncrypted,
-            input.enableTotp ? 1 : 0,
-        ]
-    );
+    try {
+        await query(
+            `UPDATE admin_users
+             SET totp_secret_encrypted = $2,
+                 backup_codes_encrypted = $3,
+                 totp_enabled = $4,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [
+                input.userId,
+                input.totpSecretEncrypted,
+                input.backupCodesEncrypted,
+                input.enableTotp ? 1 : 0,
+            ]
+        );
+    } catch (error) {
+        if (!isMissingTimestampColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE admin_users
+             SET totp_secret_encrypted = $2,
+                 backup_codes_encrypted = $3,
+                 totp_enabled = $4
+             WHERE id = $1`,
+            [
+                input.userId,
+                input.totpSecretEncrypted,
+                input.backupCodesEncrypted,
+                input.enableTotp ? 1 : 0,
+            ]
+        );
+    }
 }
 
 export async function updateBackupCodesForUser(
     userId: number,
     backupCodesEncrypted: string
 ): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET backup_codes_encrypted = $2,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId, backupCodesEncrypted]
-    );
+    try {
+        await query(
+            `UPDATE admin_users
+             SET backup_codes_encrypted = $2,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [userId, backupCodesEncrypted]
+        );
+    } catch (error) {
+        if (!isMissingTimestampColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE admin_users
+             SET backup_codes_encrypted = $2
+             WHERE id = $1`,
+            [userId, backupCodesEncrypted]
+        );
+    }
 }
 
 export async function disableTwoFactorForUser(userId: number): Promise<void> {
-    await query(
-        `UPDATE admin_users
-         SET totp_enabled = 0,
-             totp_secret_encrypted = NULL,
-             backup_codes_encrypted = NULL,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $1`,
-        [userId]
-    );
+    try {
+        await query(
+            `UPDATE admin_users
+             SET totp_enabled = 0,
+                 totp_secret_encrypted = NULL,
+                 backup_codes_encrypted = NULL,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [userId]
+        );
+    } catch (error) {
+        if (!isMissingTimestampColumnError(error)) {
+            throw error;
+        }
+
+        await query(
+            `UPDATE admin_users
+             SET totp_enabled = 0,
+                 totp_secret_encrypted = NULL,
+                 backup_codes_encrypted = NULL
+             WHERE id = $1`,
+            [userId]
+        );
+    }
 }
 
 export async function createAuthSession(input: {
