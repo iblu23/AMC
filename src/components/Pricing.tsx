@@ -90,7 +90,7 @@ const Pricing = () => {
                                             >
                                                 <div className="relative w-12 h-12 md:w-14 md:h-14">
                                                     <Image
-                                                        src="/kwiatek.png"
+                                                        src="/Kwiatek.png"
                                                         alt="Art Medical Center"
                                                         fill
                                                         className="object-contain p-1"
