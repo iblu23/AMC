@@ -268,7 +268,11 @@ const OurCenterContent = () => {
                                             initial={{ opacity: 0, y: 15 }}
                                             whileInView={{ opacity: 1, y: 0 }}
                                             viewport={{ once: true, amount: 0.2 }}
-                                            transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                                            transition={{
+                                                duration: 0.6,
+                                                delay: 0.25,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
                                             className="font-script text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-center leading-tight"
                                         >
                                             <span className="bg-gradient-to-r from-foreground via-foreground/80 to-foreground bg-clip-text text-transparent">
