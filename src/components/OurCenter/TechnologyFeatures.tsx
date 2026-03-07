@@ -9,6 +9,12 @@ interface TechFeature {
     icon: React.JSX.Element;
 }
 
+const featureCardClassName =
+    'relative overflow-hidden rounded-[1.5rem] border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-gradient-to-r from-[color:var(--beige-pearl-hex,#fbf7f1)] via-[color:var(--beige-lightest-hex,#f6ede3)] to-[color:var(--beige-light-hex,#e8d9ca)] shadow-[0_14px_30px_rgba(135,99,72,0.12)] hover:shadow-[0_20px_38px_rgba(135,99,72,0.17)] hover:border-[color:var(--beige-rich-hex,#d6b79a)] transition-all duration-500 min-h-[108px] sm:min-h-[116px] p-4 sm:p-5 flex items-center gap-4 sm:gap-5';
+
+const iconShellClassName =
+    'flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-[color:var(--beige-medium-hex,#ddcab7)]/60 bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md shadow-[0_8px_20px_rgba(123,90,65,0.18)] transition-all duration-300 group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)]';
+
 const TechnologyFeatures = () => {
     const { t } = useTranslation();
     const sectionRef = useRef<HTMLDivElement>(null);
@@ -20,7 +26,7 @@ const TechnologyFeatures = () => {
             {
                 key: 'integra',
                 icon: (
-                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                    <span className={iconShellClassName}>
                         <Image
                             src="/tv_2502208.svg"
                             alt="Integra TV"
@@ -35,7 +41,7 @@ const TechnologyFeatures = () => {
             {
                 key: 'biocare',
                 icon: (
-                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                    <span className={iconShellClassName}>
                         <Image
                             src="/leaf_5077664.svg"
                             alt="Biocare leaf"
@@ -50,7 +56,7 @@ const TechnologyFeatures = () => {
             {
                 key: 'hvac',
                 icon: (
-                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                    <span className={iconShellClassName}>
                         <Image
                             src="/thermometer_176003.svg"
                             alt="HVAC thermometer"
@@ -64,12 +70,16 @@ const TechnologyFeatures = () => {
             },
             {
                 key: 'transmission',
-                icon: <Wifi className="text-primary" size={32} />,
+                icon: (
+                    <span className={iconShellClassName}>
+                        <Wifi className="text-[color:var(--beige-richest-hex,#cea277)]" size={28} />
+                    </span>
+                ),
             },
             {
                 key: 'apartment',
                 icon: (
-                    <span className="p-2 rounded-xl bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md group-hover/tech:bg-[color:var(--beige-lightest-hex,#f6ede3)] transition-all duration-300 shadow-[0_8px_20px_rgba(123,90,65,0.18)] border border-[color:var(--beige-medium-hex,#ddcab7)]/60 flex items-center justify-center">
+                    <span className={iconShellClassName}>
                         <Image
                             src="/bedroom_12325581.svg"
                             alt="Apartment bedroom"
@@ -168,57 +178,41 @@ const TechnologyFeatures = () => {
                         whileHover={{ scale: 1.02, y: -2 }}
                         className="group/tech relative"
                     >
-                        {/* Card glow */}
-                        <div
-                            className="absolute -inset-2 rounded-[1.5rem] blur-xl group-hover/tech:blur-2xl transition-all duration-500 -z-10"
-                            style={{
-                                background:
-                                    'linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, rgba(206, 162, 119, 0.04) 50%, rgba(255, 255, 255, 0.03) 100%)',
-                                opacity: '0.15',
-                            }}
-                        />
+                        <div className={featureCardClassName}>
+                            <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--beige-pearl-hex,#fbf7f1)]/75 via-[color:var(--beige-lightest-hex,#f6ede3)]/45 to-transparent pointer-events-none" />
 
-                        {/* Card border */}
-                        <div className="absolute inset-0 rounded-[1.5rem] -z-10">
-                            <div className="w-full h-full rounded-[1.5rem] p-px">
-                                <div className="w-full h-full rounded-[1.5rem] bg-gradient-to-br from-white/25 via-white/08 to-white/15 dark:from-white/1 dark:via-white/05 dark:to-white/08" />
-                            </div>
-                        </div>
+                            <motion.div
+                                animate={{ y: [0, -3, 0] }}
+                                whileHover={{ rotate: 10, scale: 1.08 }}
+                                transition={{
+                                    y: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
+                                }}
+                                className="relative z-10"
+                            >
+                                {tech.icon}
+                            </motion.div>
 
-                        {/* Main card */}
-                        <div className="relative overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-white/35 via-white/20 to-white/30 dark:from-white/06 dark:via-white/03 dark:to-white/05 backdrop-blur-[16px] shadow-lg border border-white/12 dark:border-white/04 group-hover/tech:shadow-xl transition-all duration-500 p-5 flex items-center gap-5">
-                            {/* Inner shimmer */}
-                            <div className="absolute inset-0 bg-gradient-to-br from-white/15 via-transparent to-transparent opacity-15 pointer-events-none" />
-
-                            {/* Icon container */}
-                            <div className="relative flex-shrink-0 w-12 h-12 bg-gradient-to-br from-white/40 to-white/10 dark:from-white/10 dark:to-white/05 rounded-xl flex items-center justify-center ring-1 ring-white/20 group-hover/tech:ring-primary/30 transition-all duration-500">
-                                <div className="absolute inset-0 bg-primary/10 blur-lg opacity-0 group-hover/tech:opacity-100 transition-opacity duration-500 rounded-xl" />
-                                <motion.div
-                                    animate={{ y: [0, -3, 0] }}
-                                    whileHover={{ rotate: 10, scale: 1.1 }}
-                                    transition={{
-                                        y: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
-                                    }}
-                                    className="relative z-10"
-                                >
-                                    {tech.icon}
-                                </motion.div>
-                            </div>
-
-                            {/* Content */}
-                            <div className="flex-grow">
-                                <h4 className="font-medium text-foreground group-hover/tech:text-primary transition-colors duration-300">
+                            <div className="relative z-10 min-w-0 flex-1">
+                                <h4 className="text-sm font-semibold tracking-tight text-[color:var(--beige-ebony-hex,#3e2f25)] sm:text-base">
                                     {t(`ourCenter.innovation.items.${tech.key}.title`)}
                                 </h4>
-                                <p className="text-sm text-foreground/60 mt-1">
+                                <p className="mt-1 text-xs leading-relaxed text-[color:var(--beige-dark-hex,#6f5542)]/90 sm:text-sm line-clamp-2">
                                     {t(`ourCenter.innovation.items.${tech.key}.desc`)}
                                 </p>
                             </div>
 
-                            {/* Corner accent */}
-                            <div className="absolute top-0 right-0 w-12 h-12 overflow-hidden pointer-events-none">
-                                <div className="absolute top-1 right-1 w-6 h-6 rotate-45 translate-x-4 -translate-y-4 bg-gradient-to-br from-primary/10 to-transparent" />
-                            </div>
+                            <motion.div
+                                className="absolute inset-0 pointer-events-none"
+                                style={{
+                                    background:
+                                        'linear-gradient(105deg, transparent 40%, rgba(255, 245, 234, 0.65) 50%, transparent 60%)',
+                                }}
+                                initial={{ x: '-100%' }}
+                                whileHover={{ x: '200%' }}
+                                transition={{ duration: 1.5, ease: 'easeInOut' }}
+                            />
+
+                            <div className="absolute top-3 right-3 h-2 w-2 rounded-full bg-[color:var(--beige-richest-hex,#cea277)]/75 shadow-lg shadow-[rgba(206,162,119,0.35)] opacity-0 transition-opacity duration-500 group-hover/tech:opacity-100" />
                         </div>
                     </motion.div>
                 ))}

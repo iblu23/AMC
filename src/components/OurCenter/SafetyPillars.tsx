@@ -1,13 +1,18 @@
 import { useMemo, useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import { Stethoscope, Microscope } from 'lucide-react';
 import Image from 'next/image';
 
 interface SafetyPillar {
     icon: React.JSX.Element;
     key: string;
 }
+
+const itemCardClassName =
+    'relative overflow-hidden rounded-[1.5rem] border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-gradient-to-r from-[color:var(--beige-pearl-hex,#fbf7f1)] via-[color:var(--beige-lightest-hex,#f6ede3)] to-[color:var(--beige-light-hex,#e8d9ca)] shadow-[0_14px_30px_rgba(135,99,72,0.12)] hover:shadow-[0_20px_38px_rgba(135,99,72,0.17)] hover:border-[color:var(--beige-rich-hex,#d6b79a)] transition-all duration-500 min-h-[108px] sm:min-h-[116px] p-4 sm:p-5 flex items-center gap-4 sm:gap-5 cursor-pointer';
+
+const iconShellClassName =
+    'relative flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl border border-[color:var(--beige-medium-hex,#ddcab7)]/60 bg-[color:var(--beige-pearl-hex,#fbf7f1)]/80 backdrop-blur-md shadow-[0_8px_20px_rgba(123,90,65,0.18)] transition-all duration-300 group-hover/pillar:bg-[color:var(--beige-lightest-hex,#f6ede3)]';
 
 const SafetyPillars = () => {
     const { t } = useTranslation();
@@ -20,7 +25,7 @@ const SafetyPillars = () => {
             {
                 icon: (
                     <Image
-                        src="/immunity_10835630.svg"
+                        src="/rygor.png"
                         alt="Strict sanitary rigor"
                         width={32}
                         height={32}
@@ -33,7 +38,7 @@ const SafetyPillars = () => {
             {
                 icon: (
                     <Image
-                        src="/diagnostic_17808354.svg"
+                        src="/weryfik.png"
                         alt="Patient verification"
                         width={32}
                         height={32}
@@ -46,7 +51,7 @@ const SafetyPillars = () => {
             {
                 icon: (
                     <Image
-                        src="/work_14309135.svg"
+                        src="/jednooosobowe.png"
                         alt="Isolation and comfort"
                         width={32}
                         height={32}
@@ -56,8 +61,32 @@ const SafetyPillars = () => {
                 ),
                 key: 'isolation',
             },
-            { icon: <Stethoscope className="text-primary" size={32} />, key: 'staff' },
-            { icon: <Microscope className="text-amber-500" size={32} />, key: 'diagnostics' },
+            {
+                icon: (
+                    <Image
+                        src="/dedykowany.png"
+                        alt="Dedicated staff"
+                        width={32}
+                        height={32}
+                        className="w-8 h-8 object-contain"
+                        unoptimized
+                    />
+                ),
+                key: 'staff',
+            },
+            {
+                icon: (
+                    <Image
+                        src="/rrygor%20scisly.png"
+                        alt="Extended diagnostics"
+                        width={32}
+                        height={32}
+                        className="w-8 h-8 object-contain"
+                        unoptimized
+                    />
+                ),
+                key: 'diagnostics',
+            },
         ],
         []
     );
@@ -89,7 +118,7 @@ const SafetyPillars = () => {
                 {/* Inner shimmer */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-transparent opacity-15 pointer-events-none" />
 
-                <div className="relative z-10 flex flex-col justify-between h-full space-y-3">
+                <div className="relative z-10 flex flex-col justify-between h-full space-y-4">
                     {safetyPillars.map((pillar, idx) => (
                         <motion.div
                             key={idx}
@@ -103,57 +132,43 @@ const SafetyPillars = () => {
                             whileHover={{ scale: 1.02, y: -2 }}
                             className="group/pillar relative"
                         >
-                            {/* Card glow */}
-                            <div
-                                className="absolute -inset-2 rounded-[1.25rem] blur-xl group-hover/pillar:blur-2xl transition-all duration-500 -z-10"
-                                style={{
-                                    background:
-                                        'linear-gradient(135deg, rgba(139, 92, 246, 0.05) 0%, rgba(206, 162, 119, 0.03) 50%, rgba(255, 255, 255, 0.02) 100%)',
-                                    opacity: '0.1',
-                                }}
-                            />
+                            <div className={itemCardClassName}>
+                                <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--beige-pearl-hex,#fbf7f1)]/75 via-[color:var(--beige-lightest-hex,#f6ede3)]/45 to-transparent pointer-events-none" />
 
-                            {/* Card border */}
-                            <div className="absolute inset-0 rounded-[1.25rem] -z-10">
-                                <div className="w-full h-full rounded-[1.25rem] p-px">
-                                    <div className="w-full h-full rounded-[1.25rem] bg-gradient-to-br from-white/20 via-white/06 to-white/12 dark:from-white/08 dark:via-white/03 dark:to-white/05" />
-                                </div>
-                            </div>
-
-                            {/* Main card */}
-                            <div className="relative overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-white/30 via-white/15 to-white/25 dark:from-white/05 dark:via-white/02 dark:to-white/03 backdrop-blur-[12px] shadow-md border border-white/10 dark:border-white/03 group-hover/pillar:shadow-lg transition-all duration-300 p-4 flex items-center gap-4 cursor-pointer">
-                                {/* Inner shimmer */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-white/12 via-transparent to-transparent opacity-10 pointer-events-none" />
-
-                                {/* Icon container */}
-                                <div className="relative flex-shrink-0 w-11 h-11 bg-gradient-to-br from-white/35 to-white/15 dark:from-white/08 dark:to-white/03 rounded-xl flex items-center justify-center ring-1 ring-white/15 group-hover/pillar:ring-primary/25 transition-all duration-500">
-                                    <div className="absolute inset-0 bg-primary/8 blur-md opacity-0 group-hover/pillar:opacity-100 transition-opacity duration-500 rounded-xl" />
+                                <div className={iconShellClassName}>
                                     <motion.div
                                         animate={{ y: [0, -3, 0] }}
-                                        whileHover={{ rotate: 10, scale: 1.1 }}
+                                        whileHover={{ rotate: 10, scale: 1.08 }}
                                         transition={{
                                             y: { duration: 3, repeat: Infinity, ease: 'easeInOut' },
                                         }}
-                                        className="relative z-10"
+                                        className="relative z-10 flex items-center justify-center"
                                     >
                                         {pillar.icon}
                                     </motion.div>
                                 </div>
 
-                                {/* Content */}
-                                <div className="flex-grow min-w-0">
-                                    <h4 className="font-medium text-foreground text-sm group-hover/pillar:text-primary transition-colors duration-300 truncate">
+                                <div className="relative z-10 min-w-0 flex-1">
+                                    <h4 className="truncate text-sm font-semibold tracking-tight text-[color:var(--beige-ebony-hex,#3e2f25)] sm:text-base">
                                         {t(`ourCenter.safety.pillars.${pillar.key}.title`)}
                                     </h4>
-                                    <p className="text-xs text-foreground/60 leading-tight mt-0.5 line-clamp-2">
+                                    <p className="mt-1 text-xs leading-relaxed text-[color:var(--beige-dark-hex,#6f5542)]/90 sm:text-sm line-clamp-2">
                                         {t(`ourCenter.safety.pillars.${pillar.key}.desc`)}
                                     </p>
                                 </div>
 
-                                {/* Corner accent */}
-                                <div className="absolute top-0 right-0 w-10 h-10 overflow-hidden pointer-events-none">
-                                    <div className="absolute top-1 right-1 w-5 h-5 rotate-45 translate-x-3 -translate-y-3 bg-gradient-to-br from-primary/10 to-transparent" />
-                                </div>
+                                <motion.div
+                                    className="absolute inset-0 pointer-events-none"
+                                    style={{
+                                        background:
+                                            'linear-gradient(105deg, transparent 40%, rgba(255, 245, 234, 0.65) 50%, transparent 60%)',
+                                    }}
+                                    initial={{ x: '-100%' }}
+                                    whileHover={{ x: '200%' }}
+                                    transition={{ duration: 1.5, ease: 'easeInOut' }}
+                                />
+
+                                <div className="absolute top-3 right-3 h-2 w-2 rounded-full bg-[color:var(--beige-richest-hex,#cea277)]/75 shadow-lg shadow-[rgba(206,162,119,0.35)] opacity-0 transition-opacity duration-500 group-hover/pillar:opacity-100" />
                             </div>
                         </motion.div>
                     ))}
