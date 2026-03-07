@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { memo, useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -197,6 +198,9 @@ TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 
 const Hero = memo(() => {
     const { t } = useTranslation();
+    const pathname = usePathname() ?? '/';
+    const locale = pathname.split('/')[1] || 'pl';
+    const localizeHref = useCallback((href: string) => `/${locale}${href}`, [locale]);
     const headlineLine2 = t('hero.headline.line2', '').trim();
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
     const [showPhotoGrid, setShowPhotoGrid] = useState(false);
@@ -449,7 +453,7 @@ const Hero = memo(() => {
                                             className="pt-6 relative flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center"
                                         >
                                             <Link
-                                                href="/kontakt"
+                                                href={localizeHref('/kontakt')}
                                                 className="group relative px-10 py-4 rounded-full bg-gradient-to-r from-primary/10 via-primary/5 to-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/30 hover:border-primary/50 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.15)]"
                                             >
                                                 <span className="relative z-10 flex items-center gap-2">
@@ -463,7 +467,7 @@ const Hero = memo(() => {
                                             </Link>
 
                                             <Link
-                                                href="/nasze-centrum"
+                                                href={localizeHref('/nasze-centrum')}
                                                 className="group relative px-10 py-4 rounded-full bg-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
                                             >
                                                 <span className="relative z-10">

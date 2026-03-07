@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 import { z } from 'zod';
 import { methodNotAllowed } from '@/app/api/_lib/methodNotAllowed';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { log } from '@/lib/logger';
+import { escapeHtml } from '@/lib/security/html';
+import { checkRateLimit, getClientIp } from '@/server/utils/rateLimit';
 import { withErrorHandling } from '../../../../../../lib/withErrorHandling';
 import { query } from '@/db/drizzle';
 
@@ -69,6 +72,19 @@ const requestSchema = z.object({
     dossier: dossierSchema,
 });
 
+function stripControlCharacters(value: string): string {
+    return Array.from(value)
+        .filter((character) => {
+            const code = character.charCodeAt(0);
+            return code >= 32 && code !== 127;
+        })
+        .join('');
+}
+
+function sanitizeEmailText(value: string): string {
+    return stripControlCharacters(value).replace(/\s+/g, ' ').trim();
+}
+
 let auditTableReady = false;
 
 async function ensureAuditTable(): Promise<void> {
@@ -122,6 +138,33 @@ async function writeAuditLog(requestId: string, status: 'sent' | 'send_failed'):
 export const POST = withErrorHandling(
     async (request: NextRequest) => {
         const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
+        const auth = await requireAdminRole(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
+
+        const clientIp = getClientIp(request);
+        const rateLimit = checkRateLimit({
+            key: `medical-travel:dossier-email:${auth.user.id}:${clientIp}`,
+            limit: 5,
+            windowMs: 60_000,
+        });
+
+        if (!rateLimit.allowed) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    error: 'Too many requests. Please try again later.',
+                },
+                {
+                    status: 429,
+                    headers: {
+                        'x-request-id': requestId,
+                        'Retry-After': String(rateLimit.retryAfterSeconds),
+                    },
+                }
+            );
+        }
 
         const smtpHost = process.env.SMTP_HOST?.trim();
         const smtpPortRaw = process.env.SMTP_PORT?.trim();
@@ -176,6 +219,13 @@ export const POST = withErrorHandling(
         }
 
         const { dossier } = parsed.data;
+        const procedureLabel = sanitizeEmailText(dossier.medical.procedure);
+        const clinicLabel = sanitizeEmailText(dossier.destination.clinic);
+        const cityLabel = sanitizeEmailText(dossier.destination.city);
+        const countryLabel = sanitizeEmailText(dossier.destination.country);
+        const arrivalLabel = sanitizeEmailText(dossier.schedule.arrival);
+        const departureLabel = sanitizeEmailText(dossier.schedule.departure);
+        const generatedAtLabel = sanitizeEmailText(dossier.generatedAt);
         const transport = nodemailer.createTransport({
             host: smtpHost,
             port: smtpPort,
@@ -187,10 +237,17 @@ export const POST = withErrorHandling(
         });
 
         const flightLine = dossier.mobility.selectedFlightOffer
-            ? `${dossier.mobility.selectedFlightOffer.route} (${dossier.mobility.selectedFlightOffer.price.total} ${dossier.mobility.selectedFlightOffer.price.currency})`
+            ? sanitizeEmailText(
+                  `${dossier.mobility.selectedFlightOffer.route} (${dossier.mobility.selectedFlightOffer.price.total} ${dossier.mobility.selectedFlightOffer.price.currency})`
+              )
             : 'Not selected';
 
-        const subject = `Medical Travel Dossier • ${dossier.medical.procedure} • ${dossier.destination.clinic}`;
+        const totalLabel = sanitizeEmailText(
+            `${dossier.costBreakdown.total.amount} ${dossier.costBreakdown.total.currency}`
+        );
+        const subject = sanitizeEmailText(
+            `Medical Travel Dossier • ${procedureLabel} • ${clinicLabel}`
+        ).slice(0, 255);
 
         try {
             await transport.sendMail({
@@ -199,21 +256,21 @@ export const POST = withErrorHandling(
                 subject,
                 text: [
                     'New medical travel dossier generated.',
-                    `Procedure: ${dossier.medical.procedure}`,
-                    `Clinic: ${dossier.destination.clinic} (${dossier.destination.city}, ${dossier.destination.country})`,
-                    `Dates: ${dossier.schedule.arrival} → ${dossier.schedule.departure}`,
+                    `Procedure: ${procedureLabel}`,
+                    `Clinic: ${clinicLabel} (${cityLabel}, ${countryLabel})`,
+                    `Dates: ${arrivalLabel} → ${departureLabel}`,
                     `Selected flight: ${flightLine}`,
-                    `Total: ${dossier.costBreakdown.total.amount} ${dossier.costBreakdown.total.currency}`,
-                    `Generated at: ${dossier.generatedAt}`,
+                    `Total: ${totalLabel}`,
+                    `Generated at: ${generatedAtLabel}`,
                 ].join('\n'),
                 html: `
                     <h2>Medical Travel Dossier</h2>
-                    <p><strong>Procedure:</strong> ${dossier.medical.procedure}</p>
-                    <p><strong>Clinic:</strong> ${dossier.destination.clinic} (${dossier.destination.city}, ${dossier.destination.country})</p>
-                    <p><strong>Dates:</strong> ${dossier.schedule.arrival} → ${dossier.schedule.departure}</p>
-                    <p><strong>Selected flight:</strong> ${flightLine}</p>
-                    <p><strong>Total:</strong> ${dossier.costBreakdown.total.amount} ${dossier.costBreakdown.total.currency}</p>
-                    <p><strong>Generated at:</strong> ${dossier.generatedAt}</p>
+                    <p><strong>Procedure:</strong> ${escapeHtml(procedureLabel)}</p>
+                    <p><strong>Clinic:</strong> ${escapeHtml(clinicLabel)} (${escapeHtml(cityLabel)}, ${escapeHtml(countryLabel)})</p>
+                    <p><strong>Dates:</strong> ${escapeHtml(arrivalLabel)} → ${escapeHtml(departureLabel)}</p>
+                    <p><strong>Selected flight:</strong> ${escapeHtml(flightLine)}</p>
+                    <p><strong>Total:</strong> ${escapeHtml(totalLabel)}</p>
+                    <p><strong>Generated at:</strong> ${escapeHtml(generatedAtLabel)}</p>
                 `,
                 attachments: [
                     {

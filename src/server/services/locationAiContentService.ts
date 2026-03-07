@@ -68,7 +68,7 @@ export function generateStaffLocationFallback(input: {
     return [
         `${input.staffName} przyjmuje pacjentów z ${input.locationName} (${input.country}) w Art Medical Center w Szczecinie.`,
         `Konsultacje prowadzone są przez doświadczonego ${role} z naciskiem na bezpieczeństwo i indywidualny plan leczenia.`,
-        `Każdy plan zabiegowy opiera się na aktualnych standardach medycznych oraz transparentnym omówieniu ryzyka i rekonwalescencji.`,
+        'Każdy plan zabiegowy opiera się na aktualnych standardach medycznych oraz transparentnym omówieniu ryzyka i rekonwalescencji.',
     ].join(' ');
 }
 
@@ -80,6 +80,6 @@ export function generateNewsLocationFallback(input: {
     return [
         `Ten materiał medyczny został przygotowany z myślą o pacjentach z ${input.locationName} (${input.country}).`,
         `Artykuł „${input.articleTitle}” omawia zagadnienia kliniczne w oparciu o praktykę zespołu Art Medical Center.`,
-        `W celu kwalifikacji do leczenia niezbędna jest konsultacja lekarska i ocena indywidualnych wskazań.`,
+        'W celu kwalifikacji do leczenia niezbędna jest konsultacja lekarska i ocena indywidualnych wskazań.',
     ].join(' ');
 }

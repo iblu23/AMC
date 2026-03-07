@@ -1,21 +1,13 @@
 import { NextRequest } from 'next/server';
-import jwt from 'jsonwebtoken';
 import { query, error } from '@/db/drizzle';
 import { getSiteUrlForLocale } from '@/lib/seoConfig';
 import { detectDuplicateContent, updateIndexationStatus } from '@/lib/seoQuality';
 import { log } from '@/lib/logger';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-type JwtPayload = {
-    id: number;
-    email: string;
-    role: string;
-    iat?: number;
-    exp?: number;
-};
 
 type ContentLocationRow = {
     id: number;
@@ -124,44 +116,6 @@ async function queryOptionalRows<T extends Record<string, unknown>>(
 
         throw queryError;
     }
-}
-
-function getJwtSecret(): string | null {
-    const secret = process.env.JWT_SECRET;
-    if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production') {
-        return 'dev-only-insecure-fallback-do-not-use-in-production';
-    }
-    return null;
-}
-
-function getBearerToken(request: NextRequest): string | null {
-    const auth = request.headers.get('authorization');
-    if (!auth) return null;
-    const [scheme, token] = auth.split(' ');
-    if (scheme !== 'Bearer' || !token) return null;
-    return token;
-}
-
-function getCookieToken(request: NextRequest): string | null {
-    const cookieHeader = request.headers.get('cookie') ?? '';
-    const cookies = cookieHeader
-        .split(';')
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-    for (const cookie of cookies) {
-        const [name, ...valueParts] = cookie.split('=');
-        if (name === 'admin_token') {
-            return decodeURIComponent(valueParts.join('='));
-        }
-    }
-
-    return null;
-}
-
-function getAuthToken(request: NextRequest): string | null {
-    return getBearerToken(request) ?? getCookieToken(request);
 }
 
 function parseNumber(value: string | number | null | undefined): number {
@@ -662,16 +616,12 @@ async function buildSeoQaPayload(limit: number, includeSsrChecks: boolean, reque
 export async function GET(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
+    const auth = await requireAdminRole(request);
+    if (!auth.allowed) {
+        return auth.response;
+    }
+
     try {
-        const token = getAuthToken(request);
-        const secret = getJwtSecret();
-
-        if (!token || !secret) {
-            return error('Unauthorized', 401);
-        }
-
-        jwt.verify(token, secret) as JwtPayload;
-
         const limit = parseLimit(request);
         const includeSsrChecks = parseBooleanFlag(request, 'includeSsr');
 
@@ -701,16 +651,12 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
     const requestId = request.headers.get('x-request-id') ?? crypto.randomUUID();
 
+    const auth = await requireAdminRole(request);
+    if (!auth.allowed) {
+        return auth.response;
+    }
+
     try {
-        const token = getAuthToken(request);
-        const secret = getJwtSecret();
-
-        if (!token || !secret) {
-            return error('Unauthorized', 401);
-        }
-
-        jwt.verify(token, secret) as JwtPayload;
-
         const limit = parseLimit(request);
         const includeSsrChecks = parseBooleanFlag(request, 'includeSsr');
 

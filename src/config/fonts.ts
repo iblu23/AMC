@@ -141,6 +141,7 @@ export const GOOGLE_FONTS: string[] = [
     'Alegreya',
     'Alegreya SC',
     'Alegreya Sans',
+    'Poltawski Nowy',
     'Playfair Display SC',
     'Cormorant',
     'Roboto Slab',

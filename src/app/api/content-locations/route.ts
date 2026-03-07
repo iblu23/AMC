@@ -8,6 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { z } from 'zod';
 import { query } from '@/db/drizzle';
 import { requireAdmin } from '@/app/api/patient-content/auth';
 import { withErrorHandling } from '../../../../lib/withErrorHandling';
@@ -48,16 +49,31 @@ interface ContentLocationRow {
     location_country?: string;
 }
 
-interface CreateContentLocationBody {
-    entityType: string;
-    entityId: number;
-    locationId: number;
-    titleVariant?: string;
-    descriptionVariant?: string;
-    contentVariant?: string;
-    canonicalUrl?: string;
-    isCanonical?: boolean;
-}
+const CONTENT_ENTITY_TYPES = ['procedure', 'staff', 'news', 'patient_content', 'service'] as const;
+
+const createContentLocationSchema = z
+    .object({
+        entityType: z.enum(CONTENT_ENTITY_TYPES),
+        entityId: z.coerce.number().int().positive(),
+        locationId: z.coerce.number().int().positive(),
+        titleVariant: z.string().trim().max(300).optional(),
+        descriptionVariant: z.string().trim().max(500).optional(),
+        contentVariant: z.string().trim().max(20_000).optional(),
+        canonicalUrl: z
+            .string()
+            .trim()
+            .max(2_048)
+            .refine(
+                (value) =>
+                    value.startsWith('/') ||
+                    value.startsWith('http://') ||
+                    value.startsWith('https://'),
+                { message: 'canonicalUrl must be an absolute URL or root-relative path' }
+            )
+            .optional(),
+        isCanonical: z.boolean().optional(),
+    })
+    .strict();
 
 // GET /api/content-locations - List content-location mappings
 export const GET = withErrorHandling(
@@ -210,30 +226,25 @@ export const GET = withErrorHandling(
 // POST /api/content-locations - Create new content-location mapping
 export const POST = withErrorHandling(
     async (request: NextRequest) => {
-        const body: CreateContentLocationBody = await request.json();
+        const auth = await requireAdmin(request);
+        if (!auth.allowed) {
+            return auth.response;
+        }
 
-        // Validate required fields
-        if (!body.entityType || !body.entityId || !body.locationId) {
+        const json = await request.json().catch(() => null);
+        const parsed = createContentLocationSchema.safeParse(json);
+
+        if (!parsed.success) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: 'Missing required fields: entityType, entityId, locationId',
+                    error: 'Invalid content-location payload',
                 },
                 { status: 400 }
             );
         }
 
-        // Validate entity type
-        const validTypes = ['procedure', 'staff', 'news', 'patient_content', 'service'];
-        if (!validTypes.includes(body.entityType)) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    error: `Invalid entityType. Must be one of: ${validTypes.join(', ')}`,
-                },
-                { status: 400 }
-            );
-        }
+        const body = parsed.data;
 
         // Check for duplicate mapping
         const existing = await query<ContentLocationRow>(
@@ -255,6 +266,12 @@ export const POST = withErrorHandling(
         );
 
         const locationSlug = locationResult.rows[0]?.slug;
+        if (!locationSlug) {
+            return NextResponse.json(
+                { success: false, error: 'Location not found' },
+                { status: 404 }
+            );
+        }
 
         // Generate canonical URL if not provided
         let canonicalUrl = body.canonicalUrl;

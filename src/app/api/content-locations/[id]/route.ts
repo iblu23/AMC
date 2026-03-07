@@ -244,7 +244,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         sets.push(`is_published = $${paramIdx++}`);
         values.push(body.isPublished ? 1 : 0);
         if (body.isPublished) {
-            sets.push(`published_at = NOW()`);
+            sets.push('published_at = NOW()');
             sets.push(`published_by = ${auth.user.id}`);
         }
     }
@@ -312,7 +312,7 @@ export async function DELETE(
     } else {
         // Soft delete
         await query(
-            `UPDATE content_locations SET is_deleted = 1, deleted_at = NOW(), deleted_by = $1, updated_at = NOW() WHERE id = $2`,
+            'UPDATE content_locations SET is_deleted = 1, deleted_at = NOW(), deleted_by = $1, updated_at = NOW() WHERE id = $2',
             [auth.user.id, numericId]
         );
         log.info('Content location soft deleted', {

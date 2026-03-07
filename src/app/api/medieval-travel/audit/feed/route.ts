@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
             const timer = setInterval(async () => {
                 try {
                     const latest = await query<Record<string, unknown>>(
-                        `SELECT * FROM medical_travel_audit_log WHERE id > $1 ORDER BY id ASC LIMIT 100`,
+                        'SELECT * FROM medical_travel_audit_log WHERE id > $1 ORDER BY id ASC LIMIT 100',
                         [lastId]
                     );
 

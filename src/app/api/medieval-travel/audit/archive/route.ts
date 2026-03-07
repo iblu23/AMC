@@ -16,7 +16,7 @@ export const POST = withErrorHandling(
         const parsed = archiveRequestSchema.parse(body);
 
         const result = await query<{ moved_rows: number }>(
-            `SELECT archive_medical_travel_audit($1)::int AS moved_rows`,
+            'SELECT archive_medical_travel_audit($1)::int AS moved_rows',
             [parsed.retentionDays]
         );
 

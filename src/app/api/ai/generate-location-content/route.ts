@@ -113,7 +113,7 @@ ${EEAT_GUIDELINES}
 
 Generate approximately 800-1200 words. Include natural keyword variations for SEO.`,
 
-    procedure_summary: `Write a compelling 150-200 word summary for {{PROCEDURE_NAME}} targeting patients from {{LOCATION_NAME}}. Highlight convenience for {{LOCATION_NAME}} residents, travel distance ({{DISTANCE_KM}} km), and key benefits.`,
+    procedure_summary: 'Write a compelling 150-200 word summary for {{PROCEDURE_NAME}} targeting patients from {{LOCATION_NAME}}. Highlight convenience for {{LOCATION_NAME}} residents, travel distance ({{DISTANCE_KM}} km), and key benefits.',
 
     procedure_meta: `Generate SEO metadata for {{PROCEDURE_NAME}} in {{LOCATION_NAME}}:
 - Meta title (50-60 characters)
@@ -302,15 +302,15 @@ export const POST = withErrorHandling(
                     `### Dlaczego pacjenci z ${locationName} wybierają AMC?\n\n` +
                     `- Dogodna lokalizacja (${distance} km od granicy)\n` +
                     `- Konkurencyjne ceny w porównaniu do klinik w ${location.country}\n` +
-                    `- Doświadczony zespół specjalistów\n` +
-                    `- Kompleksowa opieka przed i po zabiegu\n\n` +
+                    '- Doświadczony zespół specjalistów\n' +
+                    '- Kompleksowa opieka przed i po zabiegu\n\n' +
                     `${MEDICAL_DISCLAIMER}`;
                 break;
 
             case 'summary':
                 generatedContent =
                     `Pacjenci z ${locationName} (${distance} km) mogą skorzystać z zabiegu ${entityName} ` +
-                    `w Art Medical Center. Oferujemy konkurencyjne ceny, doświadczonych lekarzy i pełną opiekę.`;
+                    'w Art Medical Center. Oferujemy konkurencyjne ceny, doświadczonych lekarzy i pełną opiekę.';
                 break;
 
             case 'meta':
@@ -335,29 +335,29 @@ export const POST = withErrorHandling(
                         answer: location.public_transport_info
                             ? `Z ${locationName} (${distance} km) można dojechać ${location.public_transport_info}. `
                             : `Z ${locationName} (${distance} km) najlepiej dojechać samochodem lub pociągiem do Szczecina. ` +
-                              `Klinika znajduje się przy ul. Langiewicza 28/U1.`,
+                              'Klinika znajduje się przy ul. Langiewicza 28/U1.',
                     },
                     {
                         question: `Gdzie mogę zaparkować przyjeżdżając z ${locationName}?`,
                         answer: location.parking_info
                             ? location.parking_info
-                            : `Przy klinice dostępny jest parking dla pacjentów. ` +
-                              `Dodatkowo w okolicy znajdują się miejsca parkingowe na ulicy.`,
+                            : 'Przy klinice dostępny jest parking dla pacjentów. ' +
+                              'Dodatkowo w okolicy znajdują się miejsca parkingowe na ulicy.',
                     },
                     {
                         question: `Czy potrzebuję noclegu po zabiegu ${entityName}?`,
                         answer:
-                            `Zalecamy pozostanie w Szczecinie przez 1-2 noce po zabiegu. ` +
+                            'Zalecamy pozostanie w Szczecinie przez 1-2 noce po zabiegu. ' +
                             location.accommodation_info
                                 ? `Polecane opcje noclegowe: ${location.accommodation_info}`
-                                : `Pomożemy znaleźć odpowiedni nocleg w pobliżu kliniki.`,
+                                : 'Pomożemy znaleźć odpowiedni nocleg w pobliżu kliniki.',
                     },
                     {
                         question: `Czy zabieg ${entityName} jest refundowany w ${location.country}?`,
                         answer:
-                            `Zabiegi estetyczne zazwyczaj nie są refundowane. ` +
-                            `Zalecamy sprawdzenie możliwości zwrotu kosztów w waszej ubezpieczalni zdrowotnej. ` +
-                            `Wystawiamy faktury VAT na życzenie.`,
+                            'Zabiegi estetyczne zazwyczaj nie są refundowane. ' +
+                            'Zalecamy sprawdzenie możliwości zwrotu kosztów w waszej ubezpieczalni zdrowotnej. ' +
+                            'Wystawiamy faktury VAT na życzenie.',
                     },
                 ];
                 break;
@@ -365,8 +365,8 @@ export const POST = withErrorHandling(
             case 'testimonial_prompt':
                 generatedContent =
                     `Napisz krótką opinię pacjenta z ${locationName}, który przeszedł zabieg ${entityName} ` +
-                    `w Art Medical Center. Podkreśl doświadczenie, profesjonalizm personelu i rezultaty. ` +
-                    `Maksymalnie 150 słów, naturalny ton.`;
+                    'w Art Medical Center. Podkreśl doświadczenie, profesjonalizm personelu i rezultaty. ' +
+                    'Maksymalnie 150 słów, naturalny ton.';
                 break;
         }
 

@@ -1,4 +1,4 @@
-# AMC-VISION - Copilot / Agent Instructions
+# AMC-VISION — Copilot / Agent Instructions
 
 Branch: main
 
@@ -58,9 +58,9 @@ Database:
 - Prefer existing data access patterns (`src/db/drizzle.ts`, `src/db/schema.ts`)
 - Schema + migrations: `src/db/schema.ts` + `drizzle.config.ts` (+ existing SQL scripts when present)
 
-NEVER use Prisma
-NEVER add a second ORM
-NEVER expand legacy Vite app (deprecated and removed)
+❌ NEVER use Prisma
+❌ NEVER add a second ORM
+❌ NEVER expand legacy Vite app (deprecated and removed)
 
 ---
 
@@ -86,7 +86,7 @@ Note: `src/pages` and `legacy/` directories no longer exist - all code is App Ro
 
 # DATABASE RULES
 
-Source of truth:
+Single source of truth:
 `src/db/schema.ts` + `drizzle.config.ts` + existing SQL migration scripts
 
 ALWAYS:
@@ -110,27 +110,26 @@ NEVER:
 Next APIs:
 src/app/api/\*\*/route.ts
 
+Express:
+server/routes + controllers only when raw SQL required
+
 ALWAYS:
 
-- use `lib/withErrorHandling.ts` where the domain already follows that pattern
-- use `lib/logger.ts` / `src/lib/logger.ts` (existing module in that area)
+- use lib/withErrorHandling.ts
+- use lib/logger.ts / `src/lib/logger.ts` (existing module in that area)
 - propagate x-request-id
 - structured JSON logs
 
 Return:
 { success, data?, error? }
 
-Rules sync:
-
-- canonical source is this file (`.github/copilot-instructions.md`)
-- run `npm run rules:sync` to mirror externally
-- run `npm run rules:check` to detect drift
-
 ---
 
 # SECURITY (CRITICAL)
 
 Assume hostile input.
+
+## Core Security Principles
 
 ALWAYS:
 
@@ -143,6 +142,85 @@ ALWAYS:
 - avoid leaking secrets
 - follow GDPR/PII rules
 
+## Security Architecture
+
+### WAF (Web Application Firewall)
+
+**Location**: `src/server/security/waf.ts`
+
+**Modes**:
+
+- `off` - Disabled
+- `monitor` - Log-only, non-blocking
+- `enforce` - Active blocking
+
+**Features**:
+
+- SQL injection pattern matching
+- XSS payload detection
+- LFI/RFI and traversal probe blocking
+- Healthcare-aware signatures (MRN, ICD-10, HL7 FHIR)
+- Anomaly scoring with configurable thresholds
+- Bot management with hCaptcha challenges
+- Geo-blocking for non-essential regions
+- Slowloris attack detection
+- HTTP flood protection
+
+### Authentication & Authorization
+
+- JWT-based authentication via cookies
+- Permission-based authorization (RBAC)
+- 2FA/TOTP support (`src/server/security/totp.ts`)
+- Password hashing with bcrypt (`src/server/security/passwordHasher.ts`)
+- Session management with secure cookies
+
+### Protected Endpoints
+
+- `/api/auth/me` - Current user
+- `/api/auth/password` - Password management
+- `/api/dashboard/**` - Admin dashboard
+- `/api/patients/**` - Patient data
+- `/api/bookings/**` - Appointments
+- `/api/payments/**` - Payment data
+
+### Logging & PII Redaction
+
+**Location**: `lib/logger.ts`
+
+- PII redaction for sensitive keys
+- Structured JSON logging
+- Request ID propagation
+- Security audit trail logging
+- SIEM-ready format
+
+**Redacted Patterns**:
+
+```typescript
+const SENSITIVE_KEY_PATTERN = /(password|pass|token|secret|authorization|cookie|api[_-]?key)/i;
+```
+
+### Security Headers
+
+**Location**: `middleware.ts`, `next.config.ts`, `public/_headers`
+
+Implemented headers:
+
+- `x-request-id` - Request tracing
+- `x-waf-mode` - WAF decision mode
+- `x-waf-action` - WAF action taken
+- `x-waf-score` - Anomaly score
+- `x-geo-country` - Geographic context
+
+## Recent Security Audit (2026-03-05)
+
+**7 Critical, 5 High, 8 Medium, 4 Low** vulnerabilities identified and addressed.
+
+See: `SECURITY_AUDIT_REPORT_2026-03-05.md` and `ai-docs/SECURITY_REMEDIATION_GUIDE.md`
+
+## Security Mode
+
+For dedicated security tasks, use **Security mode** - see `.kilocode/rules/security.md`
+
 NEVER:
 
 - log sensitive data
@@ -153,6 +231,14 @@ Files:
 middleware.ts
 next.config.ts
 lib/logger.ts
+lib/withErrorHandling.ts
+src/server/security/waf.ts
+src/server/security/totp.ts
+src/server/security/passwordHasher.ts
+src/server/security/encryption.ts
+SECURITY_AUDIT_REPORT_2026-03-05.md
+ai-docs/SECURITY_REMEDIATION_GUIDE.md
+ai-docs/waf-roadmap.md
 
 Must remain intact.
 
@@ -162,7 +248,7 @@ Must remain intact.
 
 Target:
 
-- Lighthouse >= 90
+- Lighthouse ≥ 90
 - load < 2s
 
 ALWAYS:
@@ -279,6 +365,19 @@ Server domain logic → src/server/controllers + services + repositories
 Domain modules → src/domains/{domain}/types + validation + services + api + components
 Providers → src/app/providers/index.tsx
 
+## Domain-Driven Structure
+
+New domain modules follow this pattern (see `src/domains/medical-travel/`):
+
+```
+src/domains/{domain}/
+├── types/           # Domain types and interfaces
+├── validation/      # Input validation logic
+├── services/        # Business logic and API clients
+│   └── __tests__/   # Vitest test files
+└── index.ts         # Public exports
+```
+
 Follow existing structure exactly.
 
 ---
@@ -291,7 +390,7 @@ npm run typecheck
 npm run lint
 npm run build
 
-If any fail -> fix before returning.
+If any fail → fix before returning.
 
 Scope lint/tests to changed files first.
 
@@ -321,6 +420,14 @@ lib/logger.ts
 lib/withErrorHandling.ts
 src/db/drizzle.ts
 src/db/schema.ts
+
+## Domain High-Value Files
+
+When working with domain modules (e.g., `src/domains/medical-travel/`):
+
+- `src/domains/{domain}/types/index.ts` — Domain type definitions
+- `src/domains/{domain}/validation/index.ts` — Input validation logic
+- `src/domains/{domain}/services/index.ts` — Business logic entry point
 
 ---
 

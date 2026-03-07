@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
         const params: (string | number)[] = [slug];
 
         if (excludeId) {
-            sql += ` AND id != $2`;
+            sql += ' AND id != $2';
             params.push(Number(excludeId));
         }
 

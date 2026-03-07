@@ -76,7 +76,7 @@ export const GET = withErrorHandling(
         });
 
         const rows = await query<Record<string, unknown>>(
-            `SELECT * FROM medical_travel_entities WHERE entity_type = $1 AND id = $2`,
+            'SELECT * FROM medical_travel_entities WHERE entity_type = $1 AND id = $2',
             [parsed.entity, parsed.id]
         );
 
@@ -134,7 +134,7 @@ export const PUT = withErrorHandling(
             typeof value === 'object' && value !== null ? JSON.stringify(value) : value
         );
 
-        setClauses.push(`updated_at = NOW()`);
+        setClauses.push('updated_at = NOW()');
         values.push(numericId);
 
         const updatedResult = await query<Record<string, unknown>>(

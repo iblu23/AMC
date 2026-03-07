@@ -23,6 +23,7 @@ import {
 } from '@/lib/medicalSchema';
 import { log } from '@/lib/logger';
 import { parseJsonLdSchemaMarkup } from '@/lib/schemaMarkup';
+import { sanitizeRichHtml } from '@/lib/security/html';
 import { SEO_CONFIG, getSiteUrlForLocale } from '@/lib/seoConfig';
 import { buildStaffJsonLd } from '@/lib/staffSeo';
 
@@ -283,7 +284,7 @@ export async function generateMetadata({
         contentLocation?.description_variant ??
         `Profesjonalny zabieg ${procedure.name} dla pacjentów z ${location.name}. ` +
             `Art Medical Center Szczecin - ${location.distance_from_clinic_km ?? '?'} km. ` +
-            `Bezpłatna konsultacja. Tel: +48 91 820 20 20`;
+            'Bezpłatna konsultacja. Tel: +48 91 820 20 20';
 
     const keywords = procedure.seo_keywords
         ? `${procedure.seo_keywords}, ${location.name}, ${location.country}`
@@ -689,6 +690,9 @@ export default async function ProcedureLocationPage({
     const displayDescription = contentLocation?.description_variant ?? procedure.description;
     const additionalContent =
         contentLocation?.ai_generated_content ?? contentLocation?.content_variant;
+    const sanitizedAdditionalContent = additionalContent
+        ? sanitizeRichHtml(additionalContent)
+        : null;
 
     return (
         <div className="min-h-screen bg-gradient-to-b from-slate-50 to-white">
@@ -792,14 +796,14 @@ export default async function ProcedureLocationPage({
                         </div>
 
                         {/* AI-Generated Location Content */}
-                        {additionalContent && (
+                        {sanitizedAdditionalContent && (
                             <div className="bg-blue-50 border border-transparent rounded-2xl p-8 mb-12">
                                 <h3 className="text-xl font-semibold text-blue-900 mb-4">
                                     Informacje dla pacjentów z {location.name}
                                 </h3>
                                 <div
                                     className="prose prose-blue max-w-none speakable"
-                                    dangerouslySetInnerHTML={{ __html: additionalContent }}
+                                    dangerouslySetInnerHTML={{ __html: sanitizedAdditionalContent }}
                                 />
                             </div>
                         )}
@@ -957,7 +961,7 @@ export default async function ProcedureLocationPage({
                             </p>
                             <div className="flex flex-col sm:flex-row gap-4 justify-center">
                                 <a
-                                    href={`tel:+48918202020`}
+                                    href={'tel:+48918202020'}
                                     className="inline-flex items-center justify-center px-8 py-4 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl transition-colors"
                                 >
                                     <svg

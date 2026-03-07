@@ -107,7 +107,7 @@ export const GET = withErrorHandling(
         const limit = Math.min(parseInt(searchParams.get('limit') ?? '100'), 500);
         const offset = parseInt(searchParams.get('offset') ?? '0');
 
-        let sql = `SELECT * FROM locations WHERE 1=1`;
+        let sql = 'SELECT * FROM locations WHERE 1=1';
         const params: (string | number)[] = [];
         let paramIndex = 1;
 
@@ -131,7 +131,7 @@ export const GET = withErrorHandling(
             params.push(isActive === '1' ? 1 : 0);
         }
 
-        sql += ` ORDER BY is_primary DESC, order_index ASC, name ASC`;
+        sql += ' ORDER BY is_primary DESC, order_index ASC, name ASC';
         sql += ` LIMIT $${paramIndex++} OFFSET $${paramIndex++}`;
         params.push(limit, offset);
 

@@ -20,7 +20,7 @@ export const GET = withErrorHandling(
         });
 
         const rows = await query<Record<string, unknown>>(
-            `SELECT * FROM medical_travel_entities WHERE entity_type = $1 LIMIT $2 OFFSET $3`,
+            'SELECT * FROM medical_travel_entities WHERE entity_type = $1 LIMIT $2 OFFSET $3',
             [parsed.entity, parsed.limit, parsed.offset]
         );
 

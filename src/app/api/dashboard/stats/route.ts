@@ -1,19 +1,11 @@
 import { NextRequest } from 'next/server';
-import jwt from 'jsonwebtoken';
 import { query, error } from '@/db/drizzle';
 import { log } from '@/lib/logger';
+import { requireAdminRole } from '@/app/api/_lib/adminAuth';
 import { methodNotAllowed } from '../../_lib/methodNotAllowed';
 export const runtime = 'nodejs';
 
 export const dynamic = 'force-dynamic';
-
-type JwtPayload = {
-    id: number;
-    email: string;
-    role: string;
-    iat?: number;
-    exp?: number;
-};
 
 type BookingStatsRow = {
     total_bookings: string | number | null;
@@ -106,43 +98,6 @@ function parsePositiveInt(
     return Math.max(minValue, Math.min(parsed, maxValue));
 }
 
-function getJwtSecret(): string | null {
-    const secret = process.env.JWT_SECRET;
-    if (secret) return secret;
-    if (process.env.NODE_ENV !== 'production')
-        return 'dev-only-insecure-fallback-do-not-use-in-production';
-    return null;
-}
-
-function getBearerToken(request: NextRequest): string | null {
-    const auth = request.headers.get('authorization');
-    if (!auth) return null;
-    const [scheme, token] = auth.split(' ');
-    if (scheme !== 'Bearer' || !token) return null;
-    return token;
-}
-
-function getCookieToken(request: NextRequest): string | null {
-    const cookieHeader = request.headers.get('cookie') ?? '';
-    const cookies = cookieHeader
-        .split(';')
-        .map((item) => item.trim())
-        .filter(Boolean);
-
-    for (const cookie of cookies) {
-        const [name, ...valueParts] = cookie.split('=');
-        if (name === 'admin_token') {
-            return decodeURIComponent(valueParts.join('='));
-        }
-    }
-
-    return null;
-}
-
-function getAuthToken(request: NextRequest): string | null {
-    return getBearerToken(request) ?? getCookieToken(request);
-}
-
 function parseNumber(value: string | number | null | undefined): number {
     if (typeof value === 'number') return value;
     if (typeof value === 'string') return Number.parseFloat(value) || 0;
@@ -150,16 +105,9 @@ function parseNumber(value: string | number | null | undefined): number {
 }
 
 export async function GET(request: NextRequest) {
-    const jwtSecret = getJwtSecret();
-    if (!jwtSecret) return error('Server configuration error: JWT_SECRET not set', 500);
-
-    const token = getAuthToken(request);
-    if (!token) return error('No token provided', 401);
-
-    try {
-        jwt.verify(token, jwtSecret) as JwtPayload;
-    } catch {
-        return error('Invalid or expired token', 401);
+    const auth = await requireAdminRole(request);
+    if (!auth.allowed) {
+        return auth.response;
     }
 
     try {
