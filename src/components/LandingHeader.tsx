@@ -427,20 +427,36 @@ const LandingHeader = memo(() => {
                             <div className="relative">
                                 <motion.button
                                     onClick={() => setLangOpen(!langOpen)}
-                                    className="flex items-center gap-1.5 px-3 py-2 text-foreground/50 hover:text-foreground/80 transition-colors duration-500"
+                                    className="group relative flex items-center gap-1.5 rounded-full px-4 py-2.5 overflow-hidden text-foreground/70 transition-all duration-500 hover:-translate-y-px hover:text-beige-ebony"
+                                    style={createPurpleGlassPillStyle(langOpen)}
                                     whileHover={{ scale: 1.03 }}
                                     whileTap={{ scale: 0.97 }}
                                     aria-label={t('language.switcherLabel', {
                                         language: currentLangObj.label,
                                     })}
                                 >
-                                    <span className="text-[0.68rem] font-light tracking-[0.18em] uppercase">
+                                    <motion.span
+                                        className="absolute inset-0 rounded-full"
+                                        style={purpleGlassGlowStyle}
+                                        initial={{ opacity: 0 }}
+                                        whileHover={{ opacity: 1 }}
+                                        animate={{ opacity: langOpen ? 1 : 0 }}
+                                        transition={{
+                                            duration: 0.35,
+                                            ease: [0.22, 1, 0.36, 1],
+                                        }}
+                                    />
+                                    <span
+                                        className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                                        style={purpleGlassEdgeStyle}
+                                    />
+                                    <span className="relative z-10 text-[0.68rem] font-light tracking-[0.18em] uppercase">
                                         {currentLangObj.code}
                                     </span>
                                     <ChevronDown
                                         size={10}
                                         strokeWidth={1.5}
-                                        className={`opacity-40 transition-transform duration-400 ${langOpen ? 'rotate-180' : ''}`}
+                                        className={`relative z-10 transition-all duration-400 ${langOpen ? 'rotate-180 text-beige-plum' : 'text-beige-plum/70 group-hover:text-beige-plum'}`}
                                     />
                                 </motion.button>
 
@@ -454,22 +470,26 @@ const LandingHeader = memo(() => {
                                                 duration: 0.3,
                                                 ease: [0.22, 1, 0.36, 1],
                                             }}
-                                            className="absolute top-full right-0 mt-3 w-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl rounded-xl shadow-2xl border border-beige-richest/10 overflow-hidden py-2"
+                                            className="absolute top-full right-0 mt-3 w-40 rounded-xl overflow-hidden py-2"
+                                            style={purpleDropdownStyle}
                                         >
                                             {availableLanguages.map((lang) => (
                                                 <button
                                                     key={lang.code}
                                                     onClick={() => handleLanguageChange(lang.code)}
-                                                    className={`w-full flex items-center gap-3 px-5 py-2.5 transition-all duration-300 text-left ${
+                                                    className={`mx-2 flex w-[calc(100%-1rem)] items-center gap-3 rounded-full px-4 py-2.5 text-left transition-all duration-300 hover:-translate-y-px ${
                                                         currentLanguage === lang.code
-                                                            ? 'bg-beige-richest/10 text-foreground'
-                                                            : 'text-foreground/50 hover:text-foreground hover:bg-beige-richest/5'
+                                                            ? 'text-beige-ebony font-medium'
+                                                            : 'text-foreground/70 hover:text-beige-ebony'
                                                     }`}
+                                                    style={createPurpleGlassSubtleStyle(
+                                                        currentLanguage === lang.code
+                                                    )}
                                                 >
                                                     <span className="text-base leading-none">
                                                         {lang.flag}
                                                     </span>
-                                                    <span className="text-[0.7rem] tracking-[0.1em] font-light">
+                                                    <span className="text-[0.7rem] tracking-[0.1em] font-light uppercase">
                                                         {lang.label}
                                                     </span>
                                                 </button>
