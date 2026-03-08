@@ -9,6 +9,9 @@ import { adminApi, type Procedure } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { TransitionLink } from './TransitionLink';
 
+const HERO_SECTION_DIVIDER_BACKGROUND =
+    'linear-gradient(90deg, transparent 0%, rgba(139, 92, 246, 0.4) 30%, rgba(206, 162, 119, 0.4) 70%, transparent 100%)';
+
 const getItemsPerView = (width: number) => {
     if (width >= 1536) return 4;
     if (width >= 1024) return 3;
@@ -309,48 +312,6 @@ const FeaturedProcedures = () => {
 
                         <div className="relative z-10 p-6 md:p-8 lg:p-10">
                             <div className="space-y-8">
-                                <div className="relative">
-                                    <motion.div
-                                        className="h-[2px] w-56 sm:w-64 mx-auto mb-2"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg, transparent 0%, var(--line-color-1-hex) 22%, var(--line-color-2-hex) 78%, transparent 100%)',
-                                            transformOrigin: 'center',
-                                        }}
-                                        initial={{ scaleX: 0, opacity: 0 }}
-                                        whileInView={{ scaleX: 1, opacity: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{
-                                            duration: 0.95,
-                                            delay: 0.2,
-                                            ease: [0.22, 1, 0.36, 1],
-                                        }}
-                                    />
-                                    <motion.div
-                                        className="h-px w-44 sm:w-52 mx-auto"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.7) 50%, transparent 100%)',
-                                            transformOrigin: 'center',
-                                        }}
-                                        initial={{ scaleX: 0, opacity: 0 }}
-                                        whileInView={{ scaleX: 1, opacity: 0.8 }}
-                                        viewport={{ once: true }}
-                                        transition={{
-                                            duration: 1.1,
-                                            delay: 0.28,
-                                            ease: [0.22, 1, 0.36, 1],
-                                        }}
-                                    />
-                                    <motion.div
-                                        className="absolute left-1/2 -translate-x-1/2 -bottom-1.5 h-2 w-2 rounded-full bg-primary/35 shadow-[0_0_16px_rgba(139,92,246,0.35)]"
-                                        initial={{ scale: 0, opacity: 0 }}
-                                        whileInView={{ scale: 1, opacity: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{ duration: 0.5, delay: 0.42 }}
-                                    />
-                                </div>
-
                                 <p className="font-sans text-xs font-normal text-primary uppercase tracking-[0.08em] text-center">
                                     {t('home.recommended.tag')}
                                 </p>
@@ -362,44 +323,40 @@ const FeaturedProcedures = () => {
                                     </span>
                                 </h3>
 
+                                <motion.div
+                                    className="flex justify-center"
+                                    initial={{ opacity: 0, scaleX: 0 }}
+                                    whileInView={{ opacity: 1, scaleX: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.6, delay: 0.3 }}
+                                >
+                                    <div className="h-px w-20 relative overflow-hidden">
+                                        <div
+                                            className="absolute inset-0"
+                                            style={{
+                                                background: HERO_SECTION_DIVIDER_BACKGROUND,
+                                            }}
+                                        />
+                                    </div>
+                                </motion.div>
+
                                 <p className="text-base sm:text-lg md:text-xl max-w-2xl mx-auto leading-relaxed font-light text-foreground/70 text-center">
                                     {t('home.recommended.subtitle')}
                                 </p>
 
-                                <div className="relative pt-2">
-                                    <motion.div
-                                        className="h-[2px] w-56 sm:w-64 mx-auto mb-2"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg, transparent 0%, var(--line-color-2-hex) 22%, var(--line-color-1-hex) 78%, transparent 100%)',
-                                            transformOrigin: 'center',
-                                        }}
-                                        initial={{ scaleX: 0, opacity: 0 }}
-                                        whileInView={{ scaleX: 1, opacity: 1 }}
-                                        viewport={{ once: true }}
-                                        transition={{
-                                            duration: 0.95,
-                                            delay: 0.32,
-                                            ease: [0.22, 1, 0.36, 1],
-                                        }}
-                                    />
-                                    <motion.div
-                                        className="h-px w-44 sm:w-52 mx-auto"
-                                        style={{
-                                            background:
-                                                'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 50%, transparent 100%)',
-                                            transformOrigin: 'center',
-                                        }}
-                                        initial={{ scaleX: 0, opacity: 0 }}
-                                        whileInView={{ scaleX: 1, opacity: 0.75 }}
-                                        viewport={{ once: true }}
-                                        transition={{
-                                            duration: 1.1,
-                                            delay: 0.4,
-                                            ease: [0.22, 1, 0.36, 1],
-                                        }}
-                                    />
-                                </div>
+                                <motion.div
+                                    className="flex justify-center pt-2"
+                                    initial={{ opacity: 0 }}
+                                    whileInView={{ opacity: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ duration: 0.4, delay: 0.5 }}
+                                >
+                                    <div className="flex items-center gap-2">
+                                        <div className="h-px w-5 bg-gradient-to-r from-transparent to-primary/30" />
+                                        <div className="w-1 h-1 rounded-full bg-primary/40" />
+                                        <div className="h-px w-5 bg-gradient-to-l from-transparent to-primary/30" />
+                                    </div>
+                                </motion.div>
                             </div>
                         </div>
                     </div>

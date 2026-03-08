@@ -199,8 +199,11 @@ TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 const Hero = memo(() => {
     const { t } = useTranslation();
     const pathname = usePathname() ?? '/';
-    const locale = pathname.split('/')[1] || 'pl';
-    const localizeHref = useCallback((href: string) => `/${locale}${href}`, [locale]);
+    const pathSegments = pathname.split('/').filter(Boolean);
+    const localePrefix = ['pl', 'en', 'de'].includes(pathSegments[0] || '')
+        ? `/${pathSegments[0]}`
+        : '';
+    const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
     const headlineLine2 = t('hero.headline.line2', '').trim();
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
     const [showPhotoGrid, setShowPhotoGrid] = useState(false);
