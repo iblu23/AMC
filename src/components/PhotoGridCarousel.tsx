@@ -15,7 +15,15 @@ import './PhotoGridCarousel.css';
 interface PhotoGridCarouselProps {
     className?: string;
     style?: React.CSSProperties;
+    sectionKeys?: string[];
 }
+
+// Default section keys for PhotoGridCarousel - homepage sections
+const DEFAULT_PHOTO_GRID_SECTIONS = [
+    'home_team', // Team photos
+    'home_featured', // Featured galleries on homepage
+    'our_center', // Our Center
+];
 
 type RowConfig = {
     rowIndex: number;
@@ -34,7 +42,7 @@ type PhotoGridImage = {
 const PHOTO_GRID_IMAGE_LOADING: NonNullable<React.ImgHTMLAttributes<HTMLImageElement>['loading']> =
     'eager';
 
-const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) => {
+const PhotoGridCarousel = ({ className = '', style, sectionKeys }: PhotoGridCarouselProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [dimensions, setDimensions] = useState({ w: 1200, h: 800 });
     const [images, setImages] = useState<PhotoGridImage[]>([]);
@@ -43,15 +51,22 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
     const [isVisible, setIsVisible] = useState(true);
     const { shouldReduceAnimations } = usePerformanceMode();
 
+    // Determine which sections to fetch
+    const activeSectionKeys =
+        sectionKeys && sectionKeys.length > 0 ? sectionKeys : DEFAULT_PHOTO_GRID_SECTIONS;
+
     // Fetch all gallery images in a single batched request with retry
     useEffect(() => {
         const fetchAllImages = async () => {
             try {
-                const response = await fetchWithRetry(() => adminApi.getAllGallerySectionPhotos(), {
-                    retries: 3,
-                    delay: 1000,
-                    backoff: 2,
-                });
+                const response = await fetchWithRetry(
+                    () => adminApi.getAllGallerySectionPhotos(activeSectionKeys),
+                    {
+                        retries: 3,
+                        delay: 1000,
+                        backoff: 2,
+                    }
+                );
                 const list = Array.isArray(response?.data) ? response.data : [];
                 const allImages = list
                     .map(
@@ -81,7 +96,7 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
         };
 
         fetchAllImages();
-    }, []);
+    }, [activeSectionKeys]);
 
     // Measure container
     useEffect(() => {

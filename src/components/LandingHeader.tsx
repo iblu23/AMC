@@ -26,13 +26,13 @@ const navGlassGlowVariants = {
 
 const navPillGlowBorderVariants = {
     rest: {
-        boxShadow: '0 0 0 0 rgba(180, 120, 190, 0), 0 0 0 0 rgba(140, 80, 165, 0)',
+        boxShadow: '0 0 0 0 rgba(110, 55, 100, 0), 0 0 0 0 rgba(72, 30, 68, 0)',
     },
     hover: {
-        boxShadow: '0 0 12px 2px rgba(180, 120, 190, 0.22), 0 0 24px 5px rgba(140, 80, 165, 0.10)',
+        boxShadow: '0 0 12px 2px rgba(110, 55, 100, 0.28), 0 0 24px 5px rgba(72, 30, 68, 0.14)',
     },
     active: {
-        boxShadow: '0 0 10px 1px rgba(180, 120, 190, 0.18), 0 0 18px 3px rgba(140, 80, 165, 0.07)',
+        boxShadow: '0 0 10px 1px rgba(110, 55, 100, 0.22), 0 0 18px 3px rgba(72, 30, 68, 0.10)',
     },
 };
 
@@ -257,7 +257,7 @@ const LandingHeader = memo(() => {
 
             <motion.header
                 className={`fixed top-0 left-0 right-0 z-50 transition-all duration-700 ease-out ${
-                    scrolled ? 'py-2 sm:py-3' : 'py-4 sm:py-5 lg:py-6'
+                    scrolled ? 'py-[0.6rem] sm:py-[0.9rem]' : 'py-[1.2rem] sm:py-6 lg:py-[1.8rem]'
                 }`}
                 initial={{ y: -100, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -554,7 +554,7 @@ const LandingHeader = memo(() => {
                                     whileHover={{
                                         scale: 1.03,
                                         boxShadow:
-                                            '0 0 12px 2px rgba(180, 120, 190, 0.22), 0 0 24px 5px rgba(140, 80, 165, 0.10)',
+                                            '0 0 12px 2px rgba(110, 55, 100, 0.28), 0 0 24px 5px rgba(72, 30, 68, 0.14)',
                                     }}
                                     whileTap={{ scale: 0.97 }}
                                     aria-label={t('language.switcherLabel', {

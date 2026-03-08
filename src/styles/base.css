@@ -354,10 +354,10 @@ textarea {
 .nav-glow-pill:focus-visible {
     outline: none;
     box-shadow:
-        0 0 12px 2px rgba(180, 120, 190, 0.25),
-        0 0 24px 5px rgba(140, 80, 165, 0.12),
+        0 0 12px 2px rgba(110, 55, 100, 0.3),
+        0 0 24px 5px rgba(72, 30, 68, 0.15),
         inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
-    border-color: rgba(180, 120, 190, 0.35) !important;
+    border-color: rgba(110, 55, 100, 0.4) !important;
     transition:
         box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
         border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1);

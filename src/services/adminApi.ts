@@ -2225,8 +2225,12 @@ class AdminApiService {
         return this.request<GallerySectionPhoto[]>(`/gallery-sections/${sectionKey}/photos`);
     }
 
-    async getAllGallerySectionPhotos() {
-        return this.request<GallerySectionPhoto[]>('/gallery-sections/photos/all');
+    async getAllGallerySectionPhotos(sectionKeys?: string[]) {
+        const url =
+            sectionKeys && sectionKeys.length > 0
+                ? `/gallery-sections/photos/all?sections=${sectionKeys.join(',')}`
+                : '/gallery-sections/photos/all';
+        return this.request<GallerySectionPhoto[]>(url);
     }
 
     async uploadSectionPhotos(
