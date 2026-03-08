@@ -156,6 +156,22 @@ const LandingHeader = memo(() => {
 
     const internationalMenuRef = useRef<HTMLDivElement>(null);
 
+    const isNavItemActive = useCallback(
+        (item: NavItem) => {
+            const primaryHref = localizeHref(item.href);
+            if (normalizedPathname === primaryHref) {
+                return true;
+            }
+
+            return (
+                item.subItems?.some(
+                    (subItem) => normalizedPathname === localizeHref(subItem.href)
+                ) ?? false
+            );
+        },
+        [localizeHref, normalizedPathname]
+    );
+
     useEffect(() => {
         const onOutsideClick = (event: MouseEvent) => {
             if (
@@ -307,7 +323,7 @@ const LandingHeader = memo(() => {
                                 style={{ scrollbarWidth: 'none' }}
                             >
                                 {navItems.map((item) => {
-                                    const isActive = normalizedPathname === localizeHref(item.href);
+                                    const isActive = isNavItemActive(item);
                                     return (
                                         <motion.div
                                             key={item.href}
@@ -398,33 +414,50 @@ const LandingHeader = memo(() => {
                                                                     scale: 0.98,
                                                                 }}
                                                                 transition={{ duration: 0.24 }}
-                                                                className="absolute top-full left-1/2 -translate-x-1/2 mt-2 min-w-[230px] rounded-2xl border p-2 shadow-xl"
-                                                                style={purpleDropdownStyle}
+                                                                className="absolute top-full left-1/2 z-20 min-w-[230px] -translate-x-1/2 pt-2"
                                                             >
-                                                                {item.subItems.map((subItem) => {
-                                                                    const localizedHref =
-                                                                        localizeHref(subItem.href);
-                                                                    const isSubItemActive =
-                                                                        normalizedPathname ===
-                                                                        localizedHref;
+                                                                <div
+                                                                    className="rounded-2xl border p-2 shadow-xl"
+                                                                    style={purpleDropdownStyle}
+                                                                >
+                                                                    {item.subItems.map(
+                                                                        (subItem) => {
+                                                                            const localizedHref =
+                                                                                localizeHref(
+                                                                                    subItem.href
+                                                                                );
+                                                                            const isSubItemActive =
+                                                                                normalizedPathname ===
+                                                                                localizedHref;
 
-                                                                    return (
-                                                                        <TransitionLink
-                                                                            key={subItem.href}
-                                                                            to={localizedHref}
-                                                                            className={`block rounded-full px-4 py-2.5 text-center text-[0.66rem] tracking-[0.18em] uppercase transition-all duration-400 hover:-translate-y-px ${
-                                                                                isSubItemActive
-                                                                                    ? 'text-beige-ebony font-medium'
-                                                                                    : 'text-foreground/75 hover:text-beige-ebony'
-                                                                            }`}
-                                                                            style={createPurpleGlassSubtleStyle(
-                                                                                isSubItemActive
-                                                                            )}
-                                                                        >
-                                                                            {subItem.label}
-                                                                        </TransitionLink>
-                                                                    );
-                                                                })}
+                                                                            return (
+                                                                                <TransitionLink
+                                                                                    key={
+                                                                                        subItem.href
+                                                                                    }
+                                                                                    to={
+                                                                                        localizedHref
+                                                                                    }
+                                                                                    onMouseEnter={() =>
+                                                                                        prefetchRoute(
+                                                                                            subItem.href
+                                                                                        )
+                                                                                    }
+                                                                                    className={`block rounded-full px-4 py-2.5 text-center text-[0.66rem] tracking-[0.18em] uppercase transition-all duration-400 hover:-translate-y-px ${
+                                                                                        isSubItemActive
+                                                                                            ? 'text-beige-ebony font-medium'
+                                                                                            : 'text-foreground/75 hover:text-beige-ebony'
+                                                                                    }`}
+                                                                                    style={createPurpleGlassSubtleStyle(
+                                                                                        isSubItemActive
+                                                                                    )}
+                                                                                >
+                                                                                    {subItem.label}
+                                                                                </TransitionLink>
+                                                                            );
+                                                                        }
+                                                                    )}
+                                                                </div>
                                                             </motion.div>
                                                         )}
                                                     </AnimatePresence>
@@ -607,8 +640,7 @@ const LandingHeader = memo(() => {
                                 <div className="h-px bg-gradient-to-r from-transparent via-beige-plum/35 to-transparent" />
                                 <nav className="flex flex-col py-6 px-2">
                                     {navItems.map((item, i) => {
-                                        const isActive =
-                                            normalizedPathname === localizeHref(item.href);
+                                        const isActive = isNavItemActive(item);
                                         return (
                                             <motion.div
                                                 key={item.href}
