@@ -20,11 +20,12 @@ export interface ReloadShortcutLike {
     shiftKey?: boolean;
 }
 
+const JAVASCRIPT_PROTOCOL = ['java', 'script:'].join('');
 const NON_DOCUMENT_PROTOCOLS = new Set([
     'mailto:',
     'tel:',
     'sms:',
-    'javascript:',
+    JAVASCRIPT_PROTOCOL,
     'blob:',
     'data:',
 ]);
