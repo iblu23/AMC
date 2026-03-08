@@ -17,7 +17,13 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: './src/test/setup.js',
         css: true,
-        exclude: ['node_modules/**', 'tests/**', 'test-repo/**'],
+        exclude: [
+            'node_modules/**',
+            '**/node_modules/**',
+            '**/.pnpm/**',
+            'tests/**',
+            'test-repo/**',
+        ],
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'html'],
