@@ -201,13 +201,14 @@ const FeaturedProcedures = () => {
         }
 
         setCarouselPosition(container, 0, 'auto');
-        setCarouselState({
-            activeIndex: 0,
-            itemsPerView: 1,
-            canScrollPrev: false,
-            canScrollNext: false,
+        const frame = window.requestAnimationFrame(() => {
+            syncCarouselState();
         });
-    }, [procedures]);
+
+        return () => {
+            window.cancelAnimationFrame(frame);
+        };
+    }, [procedures, syncCarouselState]);
 
     const loadFeaturedProcedures = async () => {
         setLoadError(false);

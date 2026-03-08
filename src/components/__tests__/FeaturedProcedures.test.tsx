@@ -187,7 +187,6 @@ describe('FeaturedProcedures', () => {
         });
 
         const scrollTo = setCarouselMetrics(carousel);
-        fireEvent(window, new Event('resize'));
 
         const previousButton = screen.getAllByRole('button', {
             name: 'Poprzednie polecane zabiegi',
@@ -200,6 +199,8 @@ describe('FeaturedProcedures', () => {
             expect(previousButton).toBeDisabled();
             expect(nextButton).toBeEnabled();
         });
+
+        fireEvent(window, new Event('resize'));
 
         await user.click(nextButton);
 
