@@ -1417,6 +1417,7 @@ class AdminApiService {
                 name: string;
                 role: string;
                 isActive: boolean;
+                twoFactorEnabled: boolean;
                 lastLogin: string | null;
                 createdAt: string;
             }>

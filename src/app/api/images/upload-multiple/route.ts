@@ -13,7 +13,7 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 type UploadResultRow = Record<string, unknown>;
-const MAX_UPLOAD_FILES = 10;
+const MAX_UPLOAD_FILES = 100;
 
 type PgLikeError = {
     code?: string;

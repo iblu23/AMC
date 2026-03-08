@@ -4,6 +4,8 @@ import { adminApi, type GalleryImage } from '../../services/adminApi';
 import { getImageUrl } from '../../services/galleryApi';
 import { Upload, Trash2, X, Image as ImageIcon, FolderOpen } from 'lucide-react';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
+import BatchUploadProgressPanel from './BatchUploadProgressPanel';
+import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
 
 export default function ImageManager() {
     const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
@@ -13,8 +15,7 @@ export default function ImageManager() {
     const [categories, setCategories] = useState<{ category: string; count: number }[]>([]);
     const [selectedCategory, setSelectedCategory] = useState<string | undefined>();
     const [loading, setLoading] = useState(true);
-    const [uploading, setUploading] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState(0);
+    const [retryingFailed, setRetryingFailed] = useState(false);
     const [dragActive, setDragActive] = useState(false);
     const [selectedImage, setSelectedImage] = useState<GalleryImage | null>(null);
     const [saveStatus, setSaveStatus] = useState<{
@@ -29,6 +30,29 @@ export default function ImageManager() {
         }
         return fallback;
     };
+
+    const batchUpload = useBatchUpload<GalleryImage>({
+        maxFiles: MAX_BATCH_UPLOAD_FILES,
+        validateFile: (file) =>
+            file.size > MAX_UPLOAD_BYTES
+                ? `Plik ${file.name} przekracza limit ${MAX_UPLOAD_MB}MB`
+                : null,
+        getErrorMessage: (error) => getErrorMessage(error, 'Nie udało się przesłać zdjęcia'),
+        uploadFile: async (file, onProgress) => {
+            const response = await adminApi.uploadImage(
+                file,
+                selectedCategory || 'gallery',
+                undefined,
+                onProgress
+            );
+
+            if (!response.data) {
+                throw new Error('Nie udało się zapisać przesłanego zdjęcia');
+            }
+
+            return response.data;
+        },
+    });
 
     useEffect(() => {
         loadImages();
@@ -58,15 +82,87 @@ export default function ImageManager() {
         }
     };
 
-    const handleDrag = useCallback((e: React.DragEvent) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (e.type === 'dragenter' || e.type === 'dragover') {
-            setDragActive(true);
-        } else if (e.type === 'dragleave') {
-            setDragActive(false);
+    const setBatchStatusMessage = useCallback((successful: number, failed: number) => {
+        if (failed === 0) {
+            setSaveStatus({
+                type: 'success',
+                message: successful === 1 ? 'Zdjęcie przesłane' : `Przesłano ${successful} zdjęć`,
+            });
+            return;
         }
+
+        if (successful > 0) {
+            setSaveStatus({
+                type: 'error',
+                message: `Przesłano ${successful} z ${successful + failed} zdjęć. Nieudane pliki możesz ponowić poniżej.`,
+            });
+            return;
+        }
+
+        setSaveStatus({
+            type: 'error',
+            message: 'Nie udało się przesłać wybranych zdjęć',
+        });
     }, []);
+
+    const handleBatchUpload = useCallback(
+        async (files: File[]) => {
+            try {
+                const summary = await batchUpload.startUpload(files);
+
+                if (summary.successful > 0) {
+                    await Promise.all([loadImages(), loadCategories()]);
+                }
+
+                setBatchStatusMessage(summary.successful, summary.failed);
+                setTimeout(() => setSaveStatus(null), 4000);
+            } catch (error) {
+                setSaveStatus({
+                    type: 'error',
+                    message: getErrorMessage(error, 'Nie udało się przesłać zdjęć'),
+                });
+            }
+        },
+        [batchUpload, getErrorMessage, loadCategories, loadImages, setBatchStatusMessage]
+    );
+
+    const handleRetryFailed = useCallback(async () => {
+        setRetryingFailed(true);
+
+        try {
+            const summary = await batchUpload.retryFailed();
+
+            if (summary.successful > 0) {
+                await Promise.all([loadImages(), loadCategories()]);
+            }
+
+            setBatchStatusMessage(summary.successful, summary.failed);
+            setTimeout(() => setSaveStatus(null), 4000);
+        } catch (error) {
+            setSaveStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się ponowić wysyłki'),
+            });
+        } finally {
+            setRetryingFailed(false);
+        }
+    }, [batchUpload, getErrorMessage, loadCategories, loadImages, setBatchStatusMessage]);
+
+    const handleDrag = useCallback(
+        (e: React.DragEvent) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (batchUpload.isUploading) {
+                return;
+            }
+            if (e.type === 'dragenter' || e.type === 'dragover') {
+                setDragActive(true);
+            } else if (e.type === 'dragleave') {
+                setDragActive(false);
+            }
+        },
+        [batchUpload.isUploading]
+    );
 
     const handleDrop = useCallback(
         async (e: React.DragEvent) => {
@@ -74,67 +170,26 @@ export default function ImageManager() {
             e.stopPropagation();
             setDragActive(false);
 
+            if (batchUpload.isUploading) {
+                return;
+            }
+
             const files = Array.from(e.dataTransfer.files).filter((file) =>
                 file.type.startsWith('image/')
             );
             if (files.length > 0) {
-                await uploadFiles(files);
+                await handleBatchUpload(files);
             }
         },
-        [selectedCategory]
+        [batchUpload.isUploading, handleBatchUpload]
     );
 
     const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(e.target.files || []);
         if (files.length > 0) {
-            await uploadFiles(files);
+            await handleBatchUpload(files);
         }
-    };
-
-    const uploadFiles = async (files: File[]) => {
-        const oversizedFile = files.find((file) => file.size > MAX_UPLOAD_BYTES);
-        if (oversizedFile) {
-            setSaveStatus({
-                type: 'error',
-                message: `Plik ${oversizedFile.name} przekracza limit ${MAX_UPLOAD_MB}MB`,
-            });
-            return;
-        }
-
-        setUploading(true);
-        setUploadProgress(0);
-        try {
-            if (files.length === 1) {
-                await adminApi.uploadImage(
-                    files[0],
-                    selectedCategory || 'gallery',
-                    undefined,
-                    setUploadProgress
-                );
-            } else {
-                await adminApi.uploadImages(
-                    files,
-                    selectedCategory || 'gallery',
-                    setUploadProgress
-                );
-            }
-            await Promise.all([loadImages(), loadCategories()]);
-            setSaveStatus({
-                type: 'success',
-                message:
-                    files.length === 1 ? 'Zdjęcie przesłane' : `Przesłano ${files.length} zdjęć`,
-            });
-            setTimeout(() => setSaveStatus(null), 4000);
-        } catch (error) {
-            console.error('Failed to upload images:', error);
-            setSaveStatus({
-                type: 'error',
-                message: getErrorMessage(error, 'Nie udało się przesłać zdjęć'),
-            });
-        } finally {
-            setUploading(false);
-            setUploadProgress(0);
-        }
+        e.target.value = '';
     };
 
     const handleDelete = async (id: number) => {
@@ -201,41 +256,38 @@ export default function ImageManager() {
                         : 'border-[#DDE2E8] hover:border-[#1D5394]'
                 }`}
             >
-                {uploading ? (
-                    <div className="flex flex-col items-center gap-3 w-full max-w-md mx-auto">
-                        <div className="animate-spin rounded-full h-8 w-8 border-2 border-[#E2E6EA] border-t-[#1D5394]"></div>
-                        <p className="text-[#5A6A7E]">Przesyłanie... {uploadProgress}%</p>
-                        <div className="w-full h-2 bg-[#E8ECF0] rounded-full overflow-hidden">
-                            <div
-                                className="h-full bg-[#1D5394] transition-all duration-150"
-                                style={{ width: `${uploadProgress}%` }}
-                            />
-                        </div>
-                    </div>
-                ) : (
-                    <>
-                        <Upload className="mx-auto h-12 w-12 text-[#8FA0B4] mb-4" />
-                        <p className="text-[#5A6A7E] mb-2">Przeciągnij i upuść zdjęcia tutaj</p>
-                        <p className="text-[#8FA0B4] text-sm mb-1">lub</p>
-                        <p className="text-[#8FA0B4] text-xs mb-4">
-                            JPEG/PNG/WebP/AVIF/TIFF, maks. {MAX_UPLOAD_MB}MB, rekomendowane min.
-                            1600px szerokości
-                        </p>
-                        <label className="inline-block">
-                            <span className="px-6 py-2 bg-[#1D5394] text-white rounded-lg cursor-pointer hover:bg-[#174680] transition-colors">
-                                Wybierz pliki
-                            </span>
-                            <input
-                                type="file"
-                                accept="image/*"
-                                multiple
-                                onChange={handleFileSelect}
-                                className="hidden"
-                            />
-                        </label>
-                    </>
-                )}
+                <Upload className="mx-auto h-12 w-12 text-[#8FA0B4] mb-4" />
+                <p className="text-[#5A6A7E] mb-2">Przeciągnij i upuść zdjęcia tutaj</p>
+                <p className="text-[#8FA0B4] text-sm mb-1">lub</p>
+                <p className="text-[#8FA0B4] text-xs mb-4">
+                    JPEG/PNG/WebP/AVIF/TIFF, maks. {MAX_UPLOAD_MB}MB, do {MAX_BATCH_UPLOAD_FILES}{' '}
+                    plików naraz, rekomendowane min. 1600px szerokości
+                </p>
+                <label className="inline-block">
+                    <span
+                        className={`px-6 py-2 rounded-lg transition-colors ${batchUpload.isUploading ? 'bg-[#A8B6C8] text-white cursor-not-allowed' : 'bg-[#1D5394] text-white cursor-pointer hover:bg-[#174680]'}`}
+                    >
+                        {batchUpload.isUploading ? 'Przesyłanie...' : 'Wybierz pliki'}
+                    </span>
+                    <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleFileSelect}
+                        className="hidden"
+                        disabled={batchUpload.isUploading}
+                    />
+                </label>
             </div>
+
+            <BatchUploadProgressPanel
+                items={batchUpload.items}
+                stats={batchUpload.stats}
+                isUploading={batchUpload.isUploading}
+                onRetryFailed={handleRetryFailed}
+                retrying={retryingFailed}
+                className="mb-6"
+            />
 
             {/* Image Grid */}
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
@@ -277,7 +329,7 @@ export default function ImageManager() {
 
             <SaveStatusBar
                 hasChanges={false}
-                saving={uploading}
+                saving={batchUpload.isUploading || retryingFailed}
                 onSave={() => {}}
                 successMessage={saveStatus?.type === 'success' ? saveStatus.message : undefined}
                 errorMessage={saveStatus?.type === 'error' ? saveStatus.message : undefined}

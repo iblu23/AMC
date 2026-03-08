@@ -810,6 +810,7 @@ export async function listAdminUsersInService(token: string, jwtSecret: string) 
         name: user.name,
         role: user.role,
         isActive: user.is_active === 1,
+        twoFactorEnabled: user.totp_enabled === 1,
         lastLogin: user.last_login,
         createdAt: user.created_at,
     }));

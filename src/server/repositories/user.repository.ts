@@ -36,6 +36,7 @@ export type AdminUserListItem = {
     name: string;
     role: string;
     is_active: number;
+    totp_enabled: number;
     last_login: string | null;
     created_at: string;
 };
@@ -239,13 +240,43 @@ export async function updateAdminUserPassword(userId: number, passwordHash: stri
 }
 
 export async function listAdminUsers(): Promise<AdminUserListItem[]> {
-    const { rows } = await query<AdminUserListItem>(
-        `SELECT id, email, name, role, is_active, last_login, created_at
-         FROM admin_users
-         ORDER BY created_at DESC`
-    );
+    try {
+        const { rows } = await query<AdminUserListItem>(
+            `SELECT
+                id,
+                email,
+                name,
+                role,
+                is_active,
+                COALESCE(totp_enabled, 0) AS totp_enabled,
+                last_login,
+                created_at
+             FROM admin_users
+             ORDER BY created_at DESC`
+        );
 
-    return rows;
+        return rows;
+    } catch (error) {
+        if (!isUndefinedColumnError(error)) {
+            throw error;
+        }
+
+        const { rows } = await query<AdminUserListItem>(
+            `SELECT
+                id,
+                email,
+                name,
+                role,
+                COALESCE("isActive", 1) AS is_active,
+                COALESCE("totpEnabled", 0) AS totp_enabled,
+                "lastLogin" AS last_login,
+                "createdAt" AS created_at
+             FROM admin_users
+             ORDER BY "createdAt" DESC`
+        );
+
+        return rows;
+    }
 }
 
 export async function deleteAdminUser(userId: number): Promise<void> {

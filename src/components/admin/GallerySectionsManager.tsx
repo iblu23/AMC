@@ -25,6 +25,8 @@ import {
 import SectionBackgroundsManager from './SectionBackgroundsManager';
 import SaveStatusBar from '../../components/admin/SaveStatusBar';
 import { resolveMediaUrl } from '../../utils/mediaUrl';
+import BatchUploadProgressPanel from './BatchUploadProgressPanel';
+import { MAX_BATCH_UPLOAD_FILES, useBatchUpload } from './useBatchUpload';
 
 function getPhotoUrl(url: string): string {
     return resolveMediaUrl(url);
@@ -132,8 +134,7 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
 
     const [photos, setPhotos] = useState<GallerySectionPhoto[]>([]);
     const [loading, setLoading] = useState(true);
-    const [uploading, setUploading] = useState(false);
-    const [uploadProgress, setUploadProgress] = useState(0);
+    const [retryingFailed, setRetryingFailed] = useState(false);
     const [expanded, setExpanded] = useState(false);
     const [reordering, setReordering] = useState(false);
     const [sectionStatus, setSectionStatus] = useState<{
@@ -155,6 +156,30 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         return fallback;
     };
 
+    const batchUpload = useBatchUpload<GallerySectionPhoto>({
+        maxFiles: MAX_BATCH_UPLOAD_FILES,
+        validateFile: (file) =>
+            file.size > MAX_UPLOAD_BYTES
+                ? `Plik ${file.name} przekracza limit ${MAX_UPLOAD_MB}MB`
+                : null,
+        getErrorMessage: (error) => getErrorMessage(error, 'Nie udało się przesłać zdjęcia'),
+        uploadFile: async (file, onProgress) => {
+            const response = await adminApi.uploadSectionPhotos(
+                section.section_key,
+                [file],
+                undefined,
+                onProgress
+            );
+
+            const uploadedPhoto = response.data?.[0];
+            if (!uploadedPhoto) {
+                throw new Error('Nie udało się zapisać przesłanego zdjęcia');
+            }
+
+            return uploadedPhoto;
+        },
+    });
+
     const loadPhotos = useCallback(async () => {
         try {
             setLoading(true);
@@ -175,46 +200,91 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
         }
     }, [expanded, loadPhotos]);
 
-    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const files = e.target.files;
-        if (!files || files.length === 0) return;
-
-        const oversizedFile = Array.from(files).find((file) => file.size > MAX_UPLOAD_BYTES);
-        if (oversizedFile) {
+    const setSectionUploadStatus = useCallback((successful: number, failed: number) => {
+        if (failed === 0) {
             setSectionStatus({
-                type: 'error',
-                message: `Plik ${oversizedFile.name} przekracza limit ${MAX_UPLOAD_MB}MB`,
+                type: 'success',
+                message: successful === 1 ? 'Zdjęcie przesłane' : `Przesłano ${successful} zdjęć`,
             });
             return;
         }
 
-        setUploading(true);
-        setUploadProgress(0);
+        if (successful > 0) {
+            setSectionStatus({
+                type: 'error',
+                message: `Przesłano ${successful} z ${successful + failed} zdjęć. Nieudane pliki możesz ponowić poniżej.`,
+            });
+            return;
+        }
+
+        setSectionStatus({
+            type: 'error',
+            message: 'Nie udało się przesłać wybranych zdjęć',
+        });
+    }, []);
+
+    const uploadSelectedFiles = useCallback(
+        async (files: File[]) => {
+            try {
+                const summary = await batchUpload.startUpload(files);
+
+                if (summary.successful > 0) {
+                    await loadPhotos();
+                    onRefresh();
+                }
+
+                setSectionUploadStatus(summary.successful, summary.failed);
+                setTimeout(() => setSectionStatus(null), 4000);
+            } catch (error) {
+                setSectionStatus({
+                    type: 'error',
+                    message: getErrorMessage(error, 'Nie udało się przesłać zdjęć'),
+                });
+            }
+        },
+        [batchUpload, getErrorMessage, loadPhotos, onRefresh, setSectionUploadStatus]
+    );
+
+    const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
         try {
-            await adminApi.uploadSectionPhotos(
-                section.section_key,
-                Array.from(files),
-                undefined,
-                setUploadProgress
-            );
-            await loadPhotos();
-            onRefresh();
-            setSectionStatus({ type: 'success', message: `Przesłano ${files.length} zdjęć` });
-            setTimeout(() => setSectionStatus(null), 4000);
+            await uploadSelectedFiles(Array.from(files));
         } catch (error) {
-            console.error('Upload failed:', error);
             setSectionStatus({
                 type: 'error',
                 message: getErrorMessage(error, 'Nie udało się przesłać zdjęć'),
             });
         } finally {
-            setUploading(false);
-            setUploadProgress(0);
             if (fileInputRef.current) {
                 fileInputRef.current.value = '';
             }
         }
     };
+
+    const handleRetryFailed = useCallback(async () => {
+        setRetryingFailed(true);
+
+        try {
+            const summary = await batchUpload.retryFailed();
+
+            if (summary.successful > 0) {
+                await loadPhotos();
+                onRefresh();
+            }
+
+            setSectionUploadStatus(summary.successful, summary.failed);
+            setTimeout(() => setSectionStatus(null), 4000);
+        } catch (error) {
+            setSectionStatus({
+                type: 'error',
+                message: getErrorMessage(error, 'Nie udało się ponowić wysyłki'),
+            });
+        } finally {
+            setRetryingFailed(false);
+        }
+    }, [batchUpload, getErrorMessage, loadPhotos, onRefresh, setSectionUploadStatus]);
 
     const handleDelete = async (photoId: number) => {
         if (!confirm('Czy na pewno chcesz usunąć to zdjęcie?')) return;
@@ -364,15 +434,15 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                             />
                             <button
                                 onClick={() => fileInputRef.current?.click()}
-                                disabled={uploading || selectMode || reordering}
+                                disabled={batchUpload.isUploading || selectMode || reordering}
                                 className="flex items-center gap-2 px-4 py-2.5 bg-[#1D5394] text-white rounded-lg hover:bg-[#174680] transition-colors disabled:opacity-50"
                             >
                                 <Upload size={16} />
-                                {uploading ? 'Przesyłanie...' : 'Dodaj zdjęcia'}
+                                {batchUpload.isUploading ? 'Przesyłanie...' : 'Dodaj zdjęcia'}
                             </button>
                             <span className="text-sm text-[#8FA0B4]">
-                                Max 10 plików na raz, JPEG/PNG/WebP/AVIF/TIFF, do {MAX_UPLOAD_MB}
-                                MB
+                                Max {MAX_BATCH_UPLOAD_FILES} plików na raz, JPEG/PNG/WebP/AVIF/TIFF,
+                                do {MAX_UPLOAD_MB} MB
                             </span>
                         </div>
                         {photos.length > 0 && !selectMode && (
@@ -443,20 +513,13 @@ function SectionEditor({ section, onRefresh }: SectionEditorProps) {
                         </div>
                     )}
 
-                    {uploading && (
-                        <div className="w-full max-w-md">
-                            <div className="flex items-center justify-between text-xs text-[#5A6A7E] mb-1">
-                                <span>Postęp wysyłania</span>
-                                <span>{uploadProgress}%</span>
-                            </div>
-                            <div className="h-2 bg-[#E8ECF0] rounded-full overflow-hidden">
-                                <div
-                                    className="h-full bg-[#1D5394] transition-all duration-150"
-                                    style={{ width: `${uploadProgress}%` }}
-                                />
-                            </div>
-                        </div>
-                    )}
+                    <BatchUploadProgressPanel
+                        items={batchUpload.items}
+                        stats={batchUpload.stats}
+                        isUploading={batchUpload.isUploading}
+                        onRetryFailed={handleRetryFailed}
+                        retrying={retryingFailed}
+                    />
 
                     {reordering && (
                         <div className="text-xs text-[#5A6A7E]">

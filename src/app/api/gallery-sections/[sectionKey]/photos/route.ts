@@ -19,9 +19,7 @@ function isStorageConfigError(error: unknown): error is Error {
     );
 }
 
-
-const MAX_UPLOAD_FILES = 10;
-
+const MAX_UPLOAD_FILES = 100;
 
 export async function GET(
     _request: NextRequest,

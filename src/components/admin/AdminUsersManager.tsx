@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { AdminApiError, adminApi } from '../../services/adminApi';
 import { runWebauthnAuthenticationCeremony } from '../../lib/webauthnClient';
 import type { PublicKeyCredentialRequestOptionsJSON } from '@simplewebauthn/browser';
-import { AlertCircle, Check, Shield, Trash2 } from 'lucide-react';
+import { AlertCircle, Check, Shield, ShieldCheck, ShieldOff, Trash2 } from 'lucide-react';
 
 type AdminUserRecord = {
     id: number;
@@ -10,6 +10,7 @@ type AdminUserRecord = {
     name: string;
     role: string;
     isActive: boolean;
+    twoFactorEnabled: boolean;
     lastLogin: string | null;
     createdAt: string;
 };
@@ -242,6 +243,7 @@ export default function AdminUsersManager() {
                                     <th className="py-2 pr-3">E-mail</th>
                                     <th className="py-2 pr-3">Rola</th>
                                     <th className="py-2 pr-3">Status</th>
+                                    <th className="py-2 pr-3">2FA</th>
                                     <th className="py-2 pr-3">Ostatnie logowanie</th>
                                     <th className="py-2 pr-3">Akcje</th>
                                 </tr>
@@ -257,6 +259,24 @@ export default function AdminUsersManager() {
                                         <td className="py-2 pr-3">{user.role}</td>
                                         <td className="py-2 pr-3">
                                             {user.isActive ? 'Aktywne' : 'Nieaktywne'}
+                                        </td>
+                                        <td className="py-2 pr-3">
+                                            <span
+                                                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                                                    user.twoFactorEnabled
+                                                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                                        : 'border-amber-200 bg-amber-50 text-amber-700'
+                                                }`}
+                                            >
+                                                {user.twoFactorEnabled ? (
+                                                    <ShieldCheck size={14} />
+                                                ) : (
+                                                    <ShieldOff size={14} />
+                                                )}
+                                                {user.twoFactorEnabled
+                                                    ? '2FA aktywne'
+                                                    : '2FA wyłączone'}
+                                            </span>
                                         </td>
                                         <td className="py-2 pr-3">
                                             {user.lastLogin
