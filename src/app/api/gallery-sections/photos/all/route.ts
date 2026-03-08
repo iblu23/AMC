@@ -23,7 +23,10 @@ export async function GET(request: Request) {
 
         let sectionKeys: string[] | undefined;
         if (sectionKeysParam) {
-            sectionKeys = sectionKeysParam.split(',').filter(Boolean);
+            sectionKeys = sectionKeysParam
+                .split(',')
+                .map((key) => key.trim())
+                .filter((key) => key.length > 0);
         }
 
         // Build the query based on whether section keys are provided
@@ -32,7 +35,7 @@ export async function GET(request: Request) {
 
         if (sectionKeys && sectionKeys.length > 0) {
             // Filter by specific section keys
-            const placeholders = sectionKeys.map((_, i) => `${i + 1}`).join(', ');
+            const placeholders = sectionKeys.map((_, i) => `$${i + 1}`).join(', ');
             sql = `
                 SELECT gsp.*
                 FROM gallery_section_photos gsp
