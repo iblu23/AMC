@@ -232,7 +232,7 @@ const LandingHeader = memo(() => {
 
                 <div className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
                     <div className="flex items-center justify-between">
-                        <div className="flex-shrink-0 relative z-50 lg:-ml-8 xl:-ml-10">
+                        <div className="flex-shrink-0 relative z-50 lg:mr-12 xl:mr-16">
                             <TransitionLink to="/" className="flex items-center group">
                                 <SharedElement layoutId="brand-mark">
                                     <motion.img

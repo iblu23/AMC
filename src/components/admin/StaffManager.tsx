@@ -9,6 +9,7 @@ import AIFormFillButton from '../../components/admin/AIFormFillButton';
 import ProfilesMediaUploader from '../../components/admin/ProfilesMediaUploader';
 import { StaffCertificationsManager } from '../../components/admin/StaffCertificationsManager';
 import StaffSeoFields, { type StaffSeoFormData } from '../../components/admin/StaffSeoFields';
+import { buildStaffUpdateFormData } from '../../components/admin/staffFormData';
 import { analyzeStaffSeo, generateSeoSlug } from '../../lib/staffSeo';
 import {
     DndContext,
@@ -235,12 +236,7 @@ export default function StaffManager() {
             });
 
             for (const member of updatedStaff) {
-                const data = new FormData();
-                Object.entries(member).forEach(([key, value]) => {
-                    if (key !== 'id' && key !== 'created_at' && key !== 'updated_at') {
-                        data.append(key, String(value));
-                    }
-                });
+                const data = buildStaffUpdateFormData(member);
                 await adminApi.updateStaff(member.id, data);
             }
 
