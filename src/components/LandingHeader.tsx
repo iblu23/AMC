@@ -232,8 +232,8 @@ const LandingHeader = memo(() => {
                 </motion.div>
 
                 <div className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
-                    <div className="grid grid-cols-[auto_1fr_auto] lg:grid-cols-[1fr_auto_1fr] items-center">
-                        <div className="flex-shrink-0 relative z-50">
+                    <div className="grid grid-cols-[auto_1fr_auto] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center">
+                        <div className="flex-shrink-0 relative z-50 lg:justify-self-center">
                             <TransitionLink to="/" className="flex items-center group">
                                 <SharedElement layoutId="brand-mark">
                                     <motion.span
@@ -428,7 +428,7 @@ const LandingHeader = memo(() => {
                             </nav>
                         </div>
 
-                        <div className="flex items-center gap-2 sm:gap-3 relative z-50 justify-self-end">
+                        <div className="flex items-center gap-2 sm:gap-3 relative z-50 justify-self-end lg:justify-self-center">
                             <div className="relative">
                                 <motion.button
                                     onClick={() => setLangOpen(!langOpen)}
