@@ -405,17 +405,40 @@ const LandingHeader = memo(() => {
                             <div className="hidden md:block">
                                 <TransitionLink to="/konsultacje">
                                     <motion.span
-                                        className="relative inline-flex items-center px-6 lg:px-7 py-2.5 text-[0.65rem] lg:text-[0.68rem] font-light tracking-[0.28em] uppercase text-foreground/70 hover:text-foreground border border-foreground/10 hover:border-beige-richest/35 transition-all duration-600 group overflow-hidden cursor-pointer"
-                                        whileHover={{ scale: 1.02 }}
-                                        whileTap={{ scale: 0.98 }}
+                                        className="relative inline-flex items-center justify-center px-7 lg:px-8 py-2.5 lg:py-3 rounded-full text-[0.64rem] lg:text-[0.67rem] font-medium tracking-[0.22em] uppercase cursor-pointer overflow-hidden group"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(206,162,119,0.10) 50%, rgba(255,255,255,0.12) 100%)',
+                                            backdropFilter: 'blur(16px) saturate(1.4)',
+                                            WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
+                                            border: '1px solid rgba(206,162,119,0.25)',
+                                            boxShadow:
+                                                '0 1px 3px rgba(206,162,119,0.08), 0 4px 14px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.35)',
+                                            color: 'var(--beige-ebony-hex, #3d2e2e)',
+                                        }}
+                                        whileHover={{ scale: 1.03 }}
+                                        whileTap={{ scale: 0.97 }}
                                     >
+                                        {/* Hover luminosity layer */}
                                         <motion.span
-                                            className="absolute inset-0 bg-gradient-to-r from-beige-richest/0 via-beige-richest/5 to-beige-richest/0"
+                                            className="absolute inset-0 rounded-full"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(206,162,119,0.14) 40%, rgba(255,255,255,0.22) 100%)',
+                                            }}
                                             initial={{ opacity: 0 }}
                                             whileHover={{ opacity: 1 }}
-                                            transition={{ duration: 0.5 }}
+                                            transition={{ duration: 0.4, ease: 'easeOut' }}
                                         />
-                                        <span className="relative z-10">
+                                        {/* Top edge highlight */}
+                                        <span
+                                            className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.55) 70%, transparent 100%)',
+                                            }}
+                                        />
+                                        <span className="relative z-10 transition-colors duration-400 group-hover:text-beige-ebony">
                                             {t('buttons.bookAppointment')}
                                         </span>
                                     </motion.span>
@@ -590,7 +613,17 @@ const LandingHeader = memo(() => {
                                         <div className="h-px bg-gradient-to-r from-transparent via-foreground/5 to-transparent mb-5" />
                                         <TransitionLink
                                             to="/konsultacje"
-                                            className="block w-full py-3.5 text-center text-[0.68rem] tracking-[0.28em] uppercase font-light text-foreground/70 hover:text-foreground border border-foreground/10 hover:border-beige-richest/30 transition-all duration-500"
+                                            className="block w-full py-3.5 rounded-full text-center text-[0.68rem] tracking-[0.22em] uppercase font-medium transition-all duration-500 active:scale-[0.97]"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(206,162,119,0.10) 50%, rgba(255,255,255,0.12) 100%)',
+                                                backdropFilter: 'blur(16px) saturate(1.4)',
+                                                WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
+                                                border: '1px solid rgba(206,162,119,0.25)',
+                                                boxShadow:
+                                                    '0 1px 3px rgba(206,162,119,0.08), 0 4px 14px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.35)',
+                                                color: 'var(--beige-ebony-hex, #3d2e2e)',
+                                            }}
                                         >
                                             {t('buttons.bookAppointment')}
                                         </TransitionLink>
