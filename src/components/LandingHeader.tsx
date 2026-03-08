@@ -246,10 +246,7 @@ const LandingHeader = memo(() => {
                             </TransitionLink>
                         </div>
 
-                        <div
-                            ref={navBarRef}
-                            className="hidden lg:flex items-center justify-center"
-                        >
+                        <div ref={navBarRef} className="hidden lg:flex items-center justify-center">
                             <nav
                                 ref={desktopNavScroll.navRef}
                                 className="flex items-center gap-0.5 xl:gap-1"
