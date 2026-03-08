@@ -180,7 +180,7 @@ const ContactForm = () => {
                         <span>{t('contact.form.successMessage')}</span>
                     </div>
                 )}
-                {submitStatus === 'error' && (
+                {submitStatus === 'error' && !errors.submit && (
                     <div
                         className="p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl text-red-800 dark:text-red-200 flex items-center gap-3"
                         role="alert"

@@ -16,6 +16,10 @@ export interface FormData {
     message: string;
 }
 
+export interface ContactFormSubmissionPayload extends FormData {
+    captchaToken: string;
+}
+
 export interface FormErrors {
     name?: string;
     email?: string;
@@ -63,18 +67,28 @@ export const validateFormData = (formData: FormData, t: (key: string) => string)
     return newErrors;
 };
 
-export const sanitizeFormData = async (data: FormData, captchaToken: string): Promise<FormData> => {
+export const sanitizeFormData = async (
+    data: FormData,
+    captchaToken: string
+): Promise<ContactFormSubmissionPayload> => {
     const purify = await getDOMPurify();
-    if (!purify) return data;
-    const sanitizedData = {
-        name: purify.sanitize(data.name.trim(), { ALLOWED_TAGS: [] }),
-        email: purify.sanitize(data.email.trim().toLowerCase(), {
-            ALLOWED_TAGS: [],
-        }),
-        subject: purify.sanitize(data.subject.trim(), { ALLOWED_TAGS: [] }),
-        message: purify.sanitize(data.message.trim(), { ALLOWED_TAGS: [] }),
-        captchaToken,
-    };
+    const sanitizedData = purify
+        ? {
+              name: purify.sanitize(data.name.trim(), { ALLOWED_TAGS: [] }),
+              email: purify.sanitize(data.email.trim().toLowerCase(), {
+                  ALLOWED_TAGS: [],
+              }),
+              subject: purify.sanitize(data.subject.trim(), { ALLOWED_TAGS: [] }),
+              message: purify.sanitize(data.message.trim(), { ALLOWED_TAGS: [] }),
+              captchaToken,
+          }
+        : {
+              name: data.name.trim(),
+              email: data.email.trim().toLowerCase(),
+              subject: data.subject.trim(),
+              message: data.message.trim(),
+              captchaToken,
+          };
 
     // Additional length validation
     if (

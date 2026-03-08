@@ -527,6 +527,30 @@ export interface PatientContent {
     updated_at: string;
 }
 
+export type ClientMessageStatus = 'new' | 'read' | 'archived';
+
+export interface ClientMessage {
+    id: number;
+    name: string;
+    email: string;
+    subject: string;
+    message: string;
+    status: ClientMessageStatus;
+    createdAt: string;
+    updatedAt: string;
+    readAt: string | null;
+    archivedAt: string | null;
+}
+
+export interface ClientMessagesResponse {
+    items: ClientMessage[];
+    unreadCount: number;
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+}
+
 export interface ApiResponse<T> {
     success: boolean;
     data?: T;
@@ -2291,6 +2315,84 @@ class AdminApiService {
                 swrMs: 120_000,
             }
         );
+    }
+
+    async getClientMessages(filters?: {
+        page?: number;
+        limit?: number;
+        search?: string;
+        status?: ClientMessageStatus;
+        from?: string;
+        to?: string;
+        sortBy?: 'createdAt' | 'name' | 'email' | 'subject' | 'status';
+        sortOrder?: 'asc' | 'desc';
+    }) {
+        const params = new URLSearchParams();
+        if (filters?.page) params.set('page', String(filters.page));
+        if (filters?.limit) params.set('limit', String(filters.limit));
+        if (filters?.search) params.set('search', filters.search);
+        if (filters?.status) params.set('status', filters.status);
+        if (filters?.from) params.set('from', filters.from);
+        if (filters?.to) params.set('to', filters.to);
+        if (filters?.sortBy) params.set('sortBy', filters.sortBy);
+        if (filters?.sortOrder) params.set('sortOrder', filters.sortOrder);
+
+        const query = params.toString();
+        return this.request<ClientMessagesResponse>(
+            `/dashboard/client-messages${query ? `?${query}` : ''}`
+        );
+    }
+
+    async getClientMessagesUnreadCount() {
+        return this.request<{ count: number }>('/dashboard/client-messages/unread-count');
+    }
+
+    async updateClientMessageStatus(id: number, status: ClientMessageStatus) {
+        return this.request<ClientMessage>(`/dashboard/client-messages/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status }),
+        });
+    }
+
+    async deleteClientMessage(id: number) {
+        return this.request<void>(`/dashboard/client-messages/${id}`, {
+            method: 'DELETE',
+        });
+    }
+
+    async exportClientMessages(filters?: {
+        search?: string;
+        status?: ClientMessageStatus;
+        from?: string;
+        to?: string;
+        sortBy?: 'createdAt' | 'name' | 'email' | 'subject' | 'status';
+        sortOrder?: 'asc' | 'desc';
+    }) {
+        const params = new URLSearchParams();
+        if (filters?.search) params.set('search', filters.search);
+        if (filters?.status) params.set('status', filters.status);
+        if (filters?.from) params.set('from', filters.from);
+        if (filters?.to) params.set('to', filters.to);
+        if (filters?.sortBy) params.set('sortBy', filters.sortBy);
+        if (filters?.sortOrder) params.set('sortOrder', filters.sortOrder);
+
+        const headers = buildRequestHeaders({}, this.getStoredToken());
+        const response = await fetch(
+            `${API_BASE_URL}/dashboard/client-messages/export${params.toString() ? `?${params.toString()}` : ''}`,
+            {
+                method: 'GET',
+                headers,
+                credentials: 'include',
+            }
+        );
+
+        if (!response.ok) {
+            const body = await response.text();
+            throw new Error(`Export failed: ${body || response.statusText}`);
+        }
+
+        const blob = await response.blob();
+        return { success: true, data: blob } as ApiResponse<Blob>;
     }
 
     async getRevenueReport(

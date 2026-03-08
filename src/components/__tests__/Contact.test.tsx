@@ -7,7 +7,7 @@ import ContactInfo from '../ContactInfo';
 // Mock i18next
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key: string) => {
+        t: (key: string, options?: { defaultValue?: string; count?: number }) => {
             const translations: Record<string, string> = {
                 'contact.title': "Let's be in",
                 'contact.titleHighlight': 'Touch',
@@ -39,7 +39,7 @@ vi.mock('react-i18next', () => ({
                 'footer.phone': '+48 123 456 789',
                 'footer.email': 'test@example.com',
             };
-            return translations[key] || key;
+            return translations[key] || options?.defaultValue || key;
         },
     }),
 }));
@@ -224,6 +224,7 @@ describe('Contact Component', () => {
             'fetch',
             vi.fn().mockResolvedValue({
                 ok: false,
+                json: async () => ({ success: false, error: 'Submission failed' }),
             })
         );
 
@@ -244,8 +245,39 @@ describe('Contact Component', () => {
         await user.click(submitButton);
 
         await waitFor(() => {
+            expect(screen.getByText(/Submission failed/)).toBeInTheDocument();
+        });
+    });
+
+    it('shows duplicate submission guidance from backend response code', async () => {
+        const user = userEvent.setup();
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue({
+                ok: false,
+                json: async () => ({
+                    success: false,
+                    code: 'duplicate_submission',
+                    error: 'Duplicate submission',
+                }),
+            })
+        );
+
+        renderContactForm();
+
+        await user.type(screen.getByPlaceholderText('Name and Surname'), 'John Doe');
+        await user.type(screen.getByPlaceholderText('Email'), 'john@example.com');
+        await user.type(screen.getByPlaceholderText('Subject'), 'Test Subject');
+        await user.type(
+            screen.getByPlaceholderText('Message'),
+            'This is a test message with enough characters'
+        );
+        await user.click(screen.getByTestId('hcaptcha'));
+        await user.click(screen.getByRole('button', { name: /Send Message/i }));
+
+        await waitFor(() => {
             expect(
-                screen.getByText(/Sorry, there was an error sending your message/)
+                screen.getByText(/This message was already submitted recently/i)
             ).toBeInTheDocument();
         });
     });

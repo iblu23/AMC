@@ -27,6 +27,7 @@ import {
     Globe,
     ScrollText,
     Shield,
+    Mail,
 } from 'lucide-react';
 
 // Shell always loaded
@@ -40,6 +41,7 @@ const StaffManager = lazy(() => import('./StaffManager'));
 const NewsManager = lazy(() => import('./NewsManager'));
 const ImageManager = lazy(() => import('./ImageManager'));
 const BookingManager = lazy(() => import('./BookingManager'));
+const ClientMessagesManager = lazy(() => import('./ClientMessagesManager'));
 const ServiceManager = lazy(() => import('./ServiceManager'));
 const PriceManager = lazy(() => import('./PriceManager'));
 const ProceduresManager = lazy(() => import('./ProceduresManager'));
@@ -72,6 +74,7 @@ type TabType =
     | 'news'
     | 'images'
     | 'bookings'
+    | 'client-messages'
     | 'services'
     | 'prices'
     | 'procedures'
@@ -93,6 +96,7 @@ const VALID_TABS: readonly TabType[] = [
     'news',
     'images',
     'bookings',
+    'client-messages',
     'services',
     'prices',
     'procedures',
@@ -153,6 +157,11 @@ const TAB_SEO_CONFIG: Record<TabType, { name: string; description: string; seoFo
     bookings: {
         name: 'Booking Management',
         description: 'Appointment lifecycle and schedule management module.',
+        seoFocus: false,
+    },
+    'client-messages': {
+        name: 'Client Messages',
+        description: 'Client contact submissions inbox with moderation and export controls.',
         seoFocus: false,
     },
     services: {
@@ -306,6 +315,7 @@ export default function AdminDashboard() {
     });
     const [loading, setLoading] = useState(true);
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const [clientMessagesUnreadCount, setClientMessagesUnreadCount] = useState(0);
     const [revenueReport, setRevenueReport] = useState<{
         dailyRevenue: { date: string; bookings: number; revenue: number }[];
         categoryRevenue: { category: string; bookings: number; revenue: number }[];
@@ -368,6 +378,19 @@ export default function AdminDashboard() {
         void loadRevenueReport();
     }, [activeTab, hasLoadedRevenue, isRevenueLoading, user]);
 
+    useEffect(() => {
+        if (!user) {
+            return;
+        }
+
+        void loadClientMessagesUnreadCount();
+        const intervalId = window.setInterval(() => {
+            void loadClientMessagesUnreadCount();
+        }, 60_000);
+
+        return () => window.clearInterval(intervalId);
+    }, [user]);
+
     const activeTabSeo = TAB_SEO_CONFIG[activeTab];
     const shouldIncludeSeoSettings = REQUIRED_SCHEMA_TABS.has(activeTab) || activeTabSeo.seoFocus;
 
@@ -399,6 +422,8 @@ export default function AdminDashboard() {
             if (dashboardStats.data) {
                 setStats(dashboardStats.data);
             }
+
+            await loadClientMessagesUnreadCount();
         } catch (error) {
             console.error('Failed to load dashboard:', error);
             // Fallback to default stats instead of redirecting
@@ -430,6 +455,15 @@ export default function AdminDashboard() {
             }
         } finally {
             setLoading(false);
+        }
+    };
+
+    const loadClientMessagesUnreadCount = async () => {
+        try {
+            const response = await adminApi.getClientMessagesUnreadCount();
+            setClientMessagesUnreadCount(response.data?.count ?? 0);
+        } catch {
+            // Ignore auxiliary unread count failures to keep dashboard usable.
         }
     };
 
@@ -495,6 +529,11 @@ export default function AdminDashboard() {
             icon: BarChart3,
         },
         { id: 'bookings' as TabType, label: t('admin.nav.bookings'), icon: Calendar },
+        {
+            id: 'client-messages' as TabType,
+            label: t('admin.nav.clientMessages', { defaultValue: 'Wiadomości klientów' }),
+            icon: Mail,
+        },
         { id: 'patients' as TabType, label: t('admin.nav.patients'), icon: UserCheck },
         { id: 'staff' as TabType, label: t('admin.nav.staff'), icon: Users },
         { id: 'procedures' as TabType, label: t('admin.nav.procedures'), icon: Stethoscope },
@@ -659,7 +698,14 @@ export default function AdminDashboard() {
                                 }`}
                             >
                                 <item.icon size={18} className="flex-shrink-0" />
-                                <span>{item.label}</span>
+                                <span className="truncate">{item.label}</span>
+                                {item.id === 'client-messages' && clientMessagesUnreadCount > 0 && (
+                                    <span className="ml-auto inline-flex min-w-6 justify-center rounded-full bg-[#1D5394] px-2 py-0.5 text-[11px] font-semibold text-white">
+                                        {clientMessagesUnreadCount > 99
+                                            ? '99+'
+                                            : clientMessagesUnreadCount}
+                                    </span>
+                                )}
                             </button>
                         ))}
                     </nav>
@@ -748,6 +794,11 @@ export default function AdminDashboard() {
                         {activeTab === 'news' && <NewsManager />}
                         {activeTab === 'images' && <ImageManager />}
                         {activeTab === 'bookings' && <BookingManager />}
+                        {activeTab === 'client-messages' && (
+                            <ClientMessagesManager
+                                onUnreadCountChange={setClientMessagesUnreadCount}
+                            />
+                        )}
                         {activeTab === 'services' && <ServiceManager />}
                         {activeTab === 'prices' && <PriceManager />}
                         {activeTab === 'procedures' && <ProceduresManager />}

@@ -6,6 +6,12 @@ import { trackVisitEvent } from '@/lib/visitTracking';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api';
 
+type ContactApiResponse = {
+    success: boolean;
+    error?: string;
+    code?: string;
+};
+
 export const useContactForm = () => {
     const { t } = useTranslation();
     const [formData, setFormData] = useState<FormData>({
@@ -26,6 +32,31 @@ export const useContactForm = () => {
         const newErrors = validateFormData(formData, t);
         setErrors(newErrors);
         return Object.keys(newErrors).length === 0;
+    };
+
+    const mapSubmissionError = (code?: string, fallback?: string) => {
+        switch (code) {
+            case 'rate_limited':
+                return (
+                    t('contact.form.errors.rateLimitExceeded', {
+                        defaultValue: 'Too many requests. Please wait before sending again.',
+                    }) || fallback
+                );
+            case 'duplicate_submission':
+                return t('contact.form.errors.duplicateSubmission', {
+                    defaultValue:
+                        'This message was already submitted recently. Please wait a few minutes before trying again.',
+                });
+            case 'service_unavailable':
+                return t('contact.form.errors.serviceUnavailable', {
+                    defaultValue:
+                        'The contact service is temporarily unavailable. Please try again later.',
+                });
+            case 'invalid_input':
+                return t('contact.form.errorMessage');
+            default:
+                return fallback || t('contact.form.errorMessage');
+        }
     };
 
     const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -60,6 +91,7 @@ export const useContactForm = () => {
 
         setIsSubmitting(true);
         setSubmitStatus('idle');
+        setErrors((prev) => ({ ...prev, submit: '' }));
 
         try {
             const sanitizedData = await sanitizeFormData(formData, captchaToken);
@@ -80,7 +112,19 @@ export const useContactForm = () => {
 
             clearTimeout(timeoutId);
 
-            if (!response.ok) throw new Error('Submission failed');
+            let payload: ContactApiResponse | null = null;
+            try {
+                payload = (await response.json()) as ContactApiResponse;
+            } catch {
+                payload = null;
+            }
+
+            if (!response.ok || !payload?.success) {
+                const message = mapSubmissionError(payload?.code, payload?.error);
+                setErrors((prev) => ({ ...prev, submit: message }));
+                setSubmitStatus('error');
+                return;
+            }
 
             setSubmitStatus('success');
             setFormData({ name: '', email: '', subject: '', message: '' });
@@ -92,9 +136,19 @@ export const useContactForm = () => {
                 isConversion: true,
             });
         } catch (error) {
+            const isAbortError = error instanceof Error && error.name === 'AbortError';
             if (process.env.NODE_ENV === 'development') {
                 console.error('Form submission error:', error);
             }
+            setErrors((prev) => ({
+                ...prev,
+                submit: isAbortError
+                    ? t('contact.form.errors.timeout', {
+                          defaultValue:
+                              'The request timed out. Please check your connection and try again.',
+                      })
+                    : t('contact.form.errorMessage'),
+            }));
             setSubmitStatus('error');
         } finally {
             setIsSubmitting(false);

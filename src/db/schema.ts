@@ -90,6 +90,11 @@ export const gdprDataRequestStatusEnum = pgEnum('gdpr_data_request_status', [
     'completed',
     'rejected',
 ]);
+export const contactMessageStatusEnum = pgEnum('contact_message_status', [
+    'new',
+    'read',
+    'archived',
+]);
 
 // Staff Table
 export const staff = pgTable(
@@ -449,6 +454,35 @@ export const patientCommunications = pgTable(
     (table) => ({
         patientIdx: index('patient_communications_patient_idx').on(table.patientId),
         typeIdx: index('patient_communications_type_idx').on(table.type),
+    })
+);
+
+// Contact Messages Table
+export const contactMessages = pgTable(
+    'contact_messages',
+    {
+        id: serial('id').primaryKey(),
+        name: text('name').notNull(),
+        email: text('email').notNull(),
+        subject: text('subject').notNull(),
+        message: text('message').notNull(),
+        status: contactMessageStatusEnum('status').default('new').notNull(),
+        submissionHash: text('submission_hash').notNull(),
+        ipAddress: text('ip_address'),
+        userAgent: text('user_agent'),
+        readAt: timestamp('read_at'),
+        archivedAt: timestamp('archived_at'),
+        createdAt: timestamp('created_at').defaultNow().notNull(),
+        updatedAt: timestamp('updated_at').defaultNow().notNull(),
+    },
+    (table) => ({
+        statusIdx: index('contact_messages_status_idx').on(table.status),
+        emailIdx: index('contact_messages_email_idx').on(table.email),
+        createdAtIdx: index('contact_messages_created_at_idx').on(table.createdAt),
+        submissionHashIdx: index('contact_messages_submission_hash_idx').on(
+            table.submissionHash,
+            table.createdAt
+        ),
     })
 );
 
