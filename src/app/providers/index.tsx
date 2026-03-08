@@ -17,18 +17,20 @@ export function Providers({ children }: { children: ReactNode }) {
                     <ThemeConfigProvider>
                         <FontSettingsProvider>
                             <LoadingOverlayProvider
-                                enableOnInitialLoad={true}
+                                enableOnInitialLoad={false}
                                 enableOnNavigation={true}
-                                minDisplayDuration={1200}
+                                minDisplayDuration={0}
                                 defaultConfig={{
-                                    animationVariant: 'ripple',
+                                    animationVariant: 'minimal',
                                     progressStyle: 'circular',
                                     showBranding: true,
-                                    blurBackground: true,
-                                    fadeDuration: 500,
+                                    blurBackground: false,
+                                    fadeDuration: 180,
                                     timeoutDuration: 30000,
                                     respectReducedMotion: true,
-                                    delayThreshold: 500,
+                                    delayThreshold: 0,
+                                    loadingText: 'Opening next page',
+                                    subText: 'Art Medical Center',
                                 }}
                             >
                                 {children}

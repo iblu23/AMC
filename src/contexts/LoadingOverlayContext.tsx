@@ -7,14 +7,15 @@ import React, {
     useCallback,
     useMemo,
     useEffect,
+    useRef,
     type ReactNode,
 } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
 import {
     PremiumLoadingOverlay,
     type LoadingOverlayConfig,
 } from '@/components/loading/PremiumLoadingOverlay';
 import { usePageLoad, type UsePageLoadOptions } from '@/hooks/usePageLoad';
+import { isReloadShortcut, shouldShowOverlayForAnchorNavigation } from '@/lib/navigationOverlay';
 
 // =============================================================================
 // TYPES
@@ -93,9 +94,6 @@ export function LoadingOverlayProvider({
     pageLoadOptions = EMPTY_PAGE_LOAD_OPTIONS,
     respectReducedMotion = true,
 }: LoadingOverlayProviderProps) {
-    const pathname = usePathname();
-    const searchParams = useSearchParams();
-
     // State
     const [isVisible, setIsVisible] = useState(false);
     const [progress, setProgressState] = useState(0);
@@ -117,7 +115,8 @@ export function LoadingOverlayProvider({
     const [subText, setSubTextState] = useState(config.subText);
     const [currentTrigger, setCurrentTrigger] = useState<LoadingTrigger>('none');
     const [isNavigating, setIsNavigating] = useState(false);
-    const [initialLoadComplete, setInitialLoadComplete] = useState(false);
+    const [initialLoadComplete, setInitialLoadComplete] = useState(() => !enableOnInitialLoad);
+    const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const handleInitialLoadComplete = useCallback(() => {
         setInitialLoadComplete(true);
@@ -167,39 +166,121 @@ export function LoadingOverlayProvider({
         }
     }, [pageLoadState.progress, currentTrigger]);
 
-    // Handle navigation
     useEffect(() => {
-        if (!enableOnNavigation || !initialLoadComplete) return;
+        if (!enableOnNavigation || !initialLoadComplete || typeof window === 'undefined') {
+            return;
+        }
 
-        // Show overlay on route change
-        setIsNavigating(true);
-        setIsVisible(true);
-        setCurrentTrigger('navigation');
-        setProgressState(0);
+        const showDocumentNavigationOverlay = () => {
+            if (hideTimerRef.current) {
+                clearTimeout(hideTimerRef.current);
+                hideTimerRef.current = null;
+            }
 
-        // Simulate navigation progress
-        const interval = setInterval(() => {
-            setProgressState((prev) => {
-                if (prev >= 90) return prev;
-                return prev + Math.random() * 15;
-            });
-        }, 100);
+            setIsNavigating(true);
+            setIsVisible(true);
+            setCurrentTrigger('navigation');
+            setProgressState(92);
+        };
 
-        // Hide after a short delay (actual content will show loading states)
-        const hideTimeout = setTimeout(() => {
-            setProgressState(100);
-            setTimeout(() => {
+        const resetDocumentNavigationOverlay = () => {
+            if (hideTimerRef.current) {
+                clearTimeout(hideTimerRef.current);
+            }
+
+            hideTimerRef.current = setTimeout(() => {
                 setIsVisible(false);
                 setIsNavigating(false);
                 setCurrentTrigger('none');
-            }, 300);
-        }, minDisplayDuration);
+                setProgressState(0);
+                hideTimerRef.current = null;
+            }, minDisplayDuration);
+        };
+
+        const handleDocumentClick = (event: MouseEvent) => {
+            if (
+                event.defaultPrevented ||
+                event.button !== 0 ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey
+            ) {
+                return;
+            }
+
+            const target = event.target;
+            if (!(target instanceof Element)) {
+                return;
+            }
+
+            const anchor = target.closest('a[href]');
+            if (!anchor) {
+                return;
+            }
+
+            if (
+                shouldShowOverlayForAnchorNavigation(
+                    {
+                        href: anchor.href,
+                        target: anchor.target,
+                        download: anchor.download,
+                        hasDownloadAttribute: anchor.hasAttribute('download'),
+                    },
+                    window.location
+                )
+            ) {
+                showDocumentNavigationOverlay();
+            }
+        };
+
+        const handleReloadKeydown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || !isReloadShortcut(event)) {
+                return;
+            }
+
+            showDocumentNavigationOverlay();
+        };
+
+        const handleBeforeUnload = () => {
+            showDocumentNavigationOverlay();
+        };
+
+        const handlePageHide = () => {
+            showDocumentNavigationOverlay();
+        };
+
+        const handlePageShow = () => {
+            resetDocumentNavigationOverlay();
+        };
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                resetDocumentNavigationOverlay();
+            }
+        };
+
+        document.addEventListener('click', handleDocumentClick, true);
+        window.addEventListener('keydown', handleReloadKeydown, true);
+        window.addEventListener('beforeunload', handleBeforeUnload);
+        window.addEventListener('pagehide', handlePageHide);
+        window.addEventListener('pageshow', handlePageShow);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
 
         return () => {
-            clearInterval(interval);
-            clearTimeout(hideTimeout);
+            document.removeEventListener('click', handleDocumentClick, true);
+            window.removeEventListener('keydown', handleReloadKeydown, true);
+            window.removeEventListener('beforeunload', handleBeforeUnload);
+            window.removeEventListener('pagehide', handlePageHide);
+            window.removeEventListener('pageshow', handlePageShow);
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+
+            if (hideTimerRef.current) {
+                clearTimeout(hideTimerRef.current);
+                hideTimerRef.current = null;
+            }
         };
-    }, [pathname, searchParams, enableOnNavigation, initialLoadComplete, minDisplayDuration]);
+    }, [enableOnNavigation, initialLoadComplete, minDisplayDuration]);
 
     // Actions
     const show = useCallback((trigger: LoadingTrigger = 'manual') => {
@@ -213,6 +294,7 @@ export function LoadingOverlayProvider({
         // Small delay to show 100% before hiding
         setTimeout(() => {
             setIsVisible(false);
+            setIsNavigating(false);
             setCurrentTrigger('none');
         }, 300);
     }, []);
@@ -237,16 +319,16 @@ export function LoadingOverlayProvider({
         setIsNavigating(true);
         setIsVisible(true);
         setCurrentTrigger('navigation');
-        setProgressState(0);
+        setProgressState(92);
     }, []);
 
     // Determine current state
     const state: LoadingOverlayContextValue['state'] = useMemo(() => {
         if (!isVisible) return 'idle';
         if (progress >= 100) return 'complete';
-        if (pageLoadState.hasError) return 'error';
+        if (currentTrigger === 'initial' && pageLoadState.hasError) return 'error';
         return 'loading';
-    }, [isVisible, progress, pageLoadState.hasError]);
+    }, [isVisible, progress, currentTrigger, pageLoadState.hasError]);
 
     // Current effective config
     const currentConfig = useMemo(

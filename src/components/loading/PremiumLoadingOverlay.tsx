@@ -426,10 +426,11 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                     aria-labelledby={titleId}
                     aria-describedby={descriptionId}
                     tabIndex={-1}
-                    className={`fixed inset-0 z-[2147483647] flex items-center justify-center ${config.blurBackground ? 'backdrop-blur-md' : ''} ${className}`.trim()}
+                    className={`navigation-loading-overlay fixed inset-0 z-[2147483647] flex items-center justify-center ${config.blurBackground ? 'backdrop-blur-md' : ''} ${className}`.trim()}
                     style={{
-                        background:
-                            'linear-gradient(135deg, rgba(var(--background-rgb), 0.82) 0%, rgba(var(--card-rgb), 0.78) 50%, rgba(var(--background-rgb), 0.82) 100%)',
+                        background: config.blurBackground
+                            ? 'linear-gradient(135deg, rgba(var(--background-rgb), 0.82) 0%, rgba(var(--card-rgb), 0.78) 50%, rgba(var(--background-rgb), 0.82) 100%)'
+                            : 'transparent',
                     }}
                     variants={effectiveReducedMotion ? undefined : overlayVariants}
                     initial="hidden"
@@ -489,7 +490,7 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
 
                     {/* ── Main content ──────────────────────────────────────── */}
                     <motion.div
-                        className="relative z-10 flex flex-col items-center gap-6 md:gap-8 text-center px-6"
+                        className="navigation-loading-overlay__content relative z-10 flex flex-col items-center gap-6 md:gap-8 text-center px-6"
                         variants={effectiveReducedMotion ? undefined : contentVariants}
                         initial="hidden"
                         animate="visible"
