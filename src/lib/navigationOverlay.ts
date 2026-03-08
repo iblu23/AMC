@@ -38,7 +38,7 @@ export function isReloadShortcut(event: ReloadShortcutLike): boolean {
         return true;
     }
 
-    return (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'r';
+    return Boolean(event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'r';
 }
 
 export function shouldShowOverlayForAnchorNavigation(

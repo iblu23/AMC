@@ -219,13 +219,15 @@ export function LoadingOverlayProvider({
                 return;
             }
 
+            const anchorElement = anchor as HTMLAnchorElement;
+
             if (
                 shouldShowOverlayForAnchorNavigation(
                     {
-                        href: anchor.href,
-                        target: anchor.target,
-                        download: anchor.download,
-                        hasDownloadAttribute: anchor.hasAttribute('download'),
+                        href: anchorElement.href,
+                        target: anchorElement.target,
+                        download: anchorElement.download,
+                        hasDownloadAttribute: anchorElement.hasAttribute('download'),
                     },
                     window.location
                 )
