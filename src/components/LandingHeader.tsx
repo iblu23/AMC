@@ -26,13 +26,13 @@ const navGlassGlowVariants = {
 
 const navPillGlowBorderVariants = {
     rest: {
-        boxShadow: '0 0 0 0 rgba(110, 55, 100, 0), 0 0 0 0 rgba(72, 30, 68, 0)',
+        boxShadow: 'none',
     },
     hover: {
-        boxShadow: '0 0 12px 2px rgba(110, 55, 100, 0.28), 0 0 24px 5px rgba(72, 30, 68, 0.14)',
+        boxShadow: 'none',
     },
     active: {
-        boxShadow: '0 0 10px 1px rgba(110, 55, 100, 0.22), 0 0 18px 3px rgba(72, 30, 68, 0.10)',
+        boxShadow: 'none',
     },
 };
 
@@ -46,8 +46,8 @@ const createPurpleGlassPillStyle = (isActive = false): CSSProperties => ({
         ? '1px solid rgba(var(--beige-plum-rgb), 0.30)'
         : '1px solid rgba(var(--beige-plum-rgb), 0.18)',
     boxShadow: isActive
-        ? '0 2px 8px rgba(var(--beige-plum-rgb), 0.15), 0 8px 24px rgba(45,32,44,0.10), inset 0 1px 0 rgba(255,255,255,0.34)'
-        : '0 1px 3px rgba(var(--beige-plum-rgb), 0.08), 0 6px 18px rgba(45,32,44,0.06), inset 0 1px 0 rgba(255,255,255,0.26)',
+        ? 'inset 0 1px 0 rgba(255,255,255,0.34)'
+        : 'inset 0 1px 0 rgba(255,255,255,0.26)',
 });
 
 const createPurpleGlassSubtleStyle = (isActive = false): CSSProperties => ({
@@ -60,8 +60,8 @@ const createPurpleGlassSubtleStyle = (isActive = false): CSSProperties => ({
         ? '1px solid rgba(var(--beige-plum-rgb), 0.28)'
         : '1px solid rgba(var(--beige-plum-rgb), 0.16)',
     boxShadow: isActive
-        ? '0 2px 6px rgba(var(--beige-plum-rgb), 0.12), inset 0 1px 0 rgba(255,255,255,0.32)'
-        : '0 1px 2px rgba(var(--beige-plum-rgb), 0.07), inset 0 1px 0 rgba(255,255,255,0.24)',
+        ? 'inset 0 1px 0 rgba(255,255,255,0.32)'
+        : 'inset 0 1px 0 rgba(255,255,255,0.24)',
 });
 
 const purpleGlassGlowStyle: CSSProperties = {
@@ -346,7 +346,7 @@ const LandingHeader = memo(() => {
                         >
                             <nav
                                 ref={desktopNavScroll.navRef}
-                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-1 overflow-x-auto"
+                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-1 overflow-x-auto overflow-y-visible"
                                 style={{ scrollbarWidth: 'none' }}
                             >
                                 {navItems.map((item) => {
@@ -446,7 +446,7 @@ const LandingHeader = memo(() => {
                                                                     scale: 0.98,
                                                                 }}
                                                                 transition={{ duration: 0.24 }}
-                                                                className="absolute top-full left-1/2 z-20 min-w-[230px] -translate-x-1/2 pt-2"
+                                                                className="absolute top-full left-1/2 z-[70] min-w-[230px] -translate-x-1/2 pt-2"
                                                             >
                                                                 <div
                                                                     className="rounded-2xl border p-2 shadow-xl"
@@ -553,8 +553,7 @@ const LandingHeader = memo(() => {
                                     style={createPurpleGlassPillStyle(langOpen)}
                                     whileHover={{
                                         scale: 1.03,
-                                        boxShadow:
-                                            '0 0 12px 2px rgba(110, 55, 100, 0.28), 0 0 24px 5px rgba(72, 30, 68, 0.14)',
+                                        boxShadow: 'none',
                                     }}
                                     whileTap={{ scale: 0.97 }}
                                     aria-label={t('language.switcherLabel', {
