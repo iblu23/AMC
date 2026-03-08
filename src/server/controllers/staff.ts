@@ -167,7 +167,7 @@ export async function updateStaff(request: Request, staffId: number) {
                 const value = form.get(key);
                 if (value === null) return undefined;
                 const normalized = String(value).trim();
-                return normalized === '' ? null : normalized;
+                return normalized === '' ? undefined : normalized;
             };
 
             const payload = staffPayloadSchema.partial().parse({
