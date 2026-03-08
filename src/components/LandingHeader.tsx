@@ -231,9 +231,51 @@ const LandingHeader = memo(() => {
                     <div className="absolute bottom-0 left-[8%] right-[8%] h-px bg-gradient-to-r from-transparent via-beige-richest/20 to-transparent" />
                 </motion.div>
 
-                <div className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
+                <div className="relative w-full mx-auto px-3 sm:px-4 lg:px-5 xl:px-6">
                     <div className="relative flex items-center justify-between">
-                        <div className="flex-shrink-0 relative z-50">
+                        {/* ── Left: CTA + Logo ── */}
+                        <div className="flex items-center gap-2 xl:gap-3 flex-shrink-0 relative z-50">
+                            <div className="hidden lg:block">
+                                <TransitionLink to="/konsultacje">
+                                    <motion.span
+                                        className="relative inline-flex items-center justify-center px-5 xl:px-6 py-2 xl:py-2.5 rounded-full text-[0.6rem] xl:text-[0.64rem] font-medium tracking-[0.2em] uppercase cursor-pointer overflow-hidden group"
+                                        style={{
+                                            background:
+                                                'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(206,162,119,0.10) 50%, rgba(255,255,255,0.12) 100%)',
+                                            backdropFilter: 'blur(16px) saturate(1.4)',
+                                            WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
+                                            border: '1px solid rgba(206,162,119,0.25)',
+                                            boxShadow:
+                                                '0 1px 3px rgba(206,162,119,0.08), 0 4px 14px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.35)',
+                                            color: 'var(--beige-ebony-hex, #3d2e2e)',
+                                        }}
+                                        whileHover={{ scale: 1.03 }}
+                                        whileTap={{ scale: 0.97 }}
+                                    >
+                                        <motion.span
+                                            className="absolute inset-0 rounded-full"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(206,162,119,0.14) 40%, rgba(255,255,255,0.22) 100%)',
+                                            }}
+                                            initial={{ opacity: 0 }}
+                                            whileHover={{ opacity: 1 }}
+                                            transition={{ duration: 0.4, ease: 'easeOut' }}
+                                        />
+                                        <span
+                                            className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                                            style={{
+                                                background:
+                                                    'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.55) 70%, transparent 100%)',
+                                            }}
+                                        />
+                                        <span className="relative z-10 transition-colors duration-400 group-hover:text-beige-ebony whitespace-nowrap">
+                                            {t('buttons.bookAppointment')}
+                                        </span>
+                                    </motion.span>
+                                </TransitionLink>
+                            </div>
+
                             <TransitionLink to="/" className="flex items-center group">
                                 <SharedElement layoutId="brand-mark">
                                     <motion.span
@@ -254,9 +296,10 @@ const LandingHeader = memo(() => {
                             </TransitionLink>
                         </div>
 
+                        {/* ── Center: Navigation ── */}
                         <div
                             ref={navBarRef}
-                            className="hidden lg:flex flex-1 min-w-0 items-center justify-center mx-2 xl:mx-4 z-40"
+                            className="hidden lg:flex flex-1 min-w-0 items-center justify-center mx-1 xl:mx-2 z-40"
                         >
                             <nav
                                 ref={desktopNavScroll.navRef}
@@ -432,7 +475,8 @@ const LandingHeader = memo(() => {
                             </nav>
                         </div>
 
-                        <div className="flex items-center gap-2 sm:gap-3 relative z-50">
+                        {/* ── Right: Language + Mobile Menu ── */}
+                        <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0 relative z-50">
                             <div className="relative">
                                 <motion.button
                                     onClick={() => setLangOpen(!langOpen)}
@@ -506,61 +550,6 @@ const LandingHeader = memo(() => {
                                         </motion.div>
                                     )}
                                 </AnimatePresence>
-                            </div>
-
-                            <div className="hidden md:flex items-center justify-center h-8 px-1.5">
-                                <span
-                                    className="block w-px h-5 rounded-full"
-                                    style={{
-                                        background:
-                                            'linear-gradient(180deg, rgba(var(--beige-orchid-rgb), 0.10) 0%, rgba(var(--beige-plum-rgb), 0.48) 50%, rgba(var(--beige-orchid-rgb), 0.10) 100%)',
-                                        boxShadow:
-                                            '0 0 10px rgba(var(--beige-plum-rgb), 0.10), 0 0 1px rgba(255,255,255,0.35)',
-                                    }}
-                                />
-                            </div>
-
-                            <div className="hidden md:block">
-                                <TransitionLink to="/konsultacje">
-                                    <motion.span
-                                        className="relative inline-flex items-center justify-center px-7 lg:px-8 py-2.5 lg:py-3 rounded-full text-[0.64rem] lg:text-[0.67rem] font-medium tracking-[0.22em] uppercase cursor-pointer overflow-hidden group"
-                                        style={{
-                                            background:
-                                                'linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(206,162,119,0.10) 50%, rgba(255,255,255,0.12) 100%)',
-                                            backdropFilter: 'blur(16px) saturate(1.4)',
-                                            WebkitBackdropFilter: 'blur(16px) saturate(1.4)',
-                                            border: '1px solid rgba(206,162,119,0.25)',
-                                            boxShadow:
-                                                '0 1px 3px rgba(206,162,119,0.08), 0 4px 14px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.35)',
-                                            color: 'var(--beige-ebony-hex, #3d2e2e)',
-                                        }}
-                                        whileHover={{ scale: 1.03 }}
-                                        whileTap={{ scale: 0.97 }}
-                                    >
-                                        {/* Hover luminosity layer */}
-                                        <motion.span
-                                            className="absolute inset-0 rounded-full"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(135deg, rgba(255,255,255,0.28) 0%, rgba(206,162,119,0.14) 40%, rgba(255,255,255,0.22) 100%)',
-                                            }}
-                                            initial={{ opacity: 0 }}
-                                            whileHover={{ opacity: 1 }}
-                                            transition={{ duration: 0.4, ease: 'easeOut' }}
-                                        />
-                                        {/* Top edge highlight */}
-                                        <span
-                                            className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
-                                            style={{
-                                                background:
-                                                    'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.55) 30%, rgba(255,255,255,0.6) 50%, rgba(255,255,255,0.55) 70%, transparent 100%)',
-                                            }}
-                                        />
-                                        <span className="relative z-10 transition-colors duration-400 group-hover:text-beige-ebony">
-                                            {t('buttons.bookAppointment')}
-                                        </span>
-                                    </motion.span>
-                                </TransitionLink>
                             </div>
 
                             <motion.button
