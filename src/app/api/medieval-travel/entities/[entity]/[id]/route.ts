@@ -2,7 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { query } from '@/db/drizzle';
 import { withErrorHandling } from '../../../../../../../lib/withErrorHandling';
 import { requireAdmin } from '@/app/api/patient-content/auth';
-import { entityRequestSchema, mapEntityRow } from '@/domains/medieval-travel';
+import {
+    entityPayloadSchema,
+    entityRequestSchema,
+    mapEntityRow,
+    medievalEntityTypeSchema,
+    toAuditInsertRecord,
+    type MedievalEntityType,
+} from '@/domains/medieval-travel';
+import { ENTITY_CONFIG } from '../../../_lib/config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -23,7 +31,7 @@ function getSessionMetadata(request: NextRequest) {
 }
 
 async function writeAuditEvent(params: {
-    entityType: keyof typeof ENTITY_CONFIG;
+    entityType: MedievalEntityType;
     entityId: number;
     operation: 'create' | 'read' | 'update' | 'delete';
     admin: { id: number; email: string; role: string };

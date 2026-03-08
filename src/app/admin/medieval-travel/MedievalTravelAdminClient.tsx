@@ -3,18 +3,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     adminApi,
-    type MedicalAuditEvent,
-    type MedicalAuditFilters,
-    type MedicalEntityType,
+    type MedievalAuditEvent,
+    type MedievalAuditFilters,
+    type MedievalEntityType,
 } from '@/services/adminApi';
 
-const ENTITY_OPTIONS: Array<{ value: MedicalEntityType; label: string }> = [
-    { value: 'patient_profiles', label: 'Patient Profiles' },
-    { value: 'clinic_directories', label: 'Clinic Directories' },
-    { value: 'travel_itineraries', label: 'Travel Itineraries' },
-    { value: 'recovery_plans', label: 'Recovery Plans' },
-    { value: 'insurance_details', label: 'Insurance Details' },
-    { value: 'mobility_mappings', label: 'Mobility Mappings' },
+const ENTITY_OPTIONS: Array<{ value: MedievalEntityType; label: string }> = [
+    { value: 'merchant_caravans', label: 'Merchant Caravans' },
+    { value: 'pilgrimage_itineraries', label: 'Pilgrimage Itineraries' },
+    { value: 'feudal_waypoints', label: 'Feudal Waypoints' },
+    { value: 'trade_routes', label: 'Trade Routes' },
+    { value: 'seasonal_hazards', label: 'Seasonal Hazards' },
+    { value: 'currency_exchanges', label: 'Currency Exchanges' },
+    { value: 'supply_chains', label: 'Supply Chains' },
+    { value: 'permit_authorities', label: 'Permit Authorities' },
+    { value: 'traveler_manifests', label: 'Traveler Manifests' },
 ];
 
 const OP_OPTIONS: Array<{ value: '' | 'create' | 'read' | 'update' | 'delete'; label: string }> = [
@@ -35,7 +38,7 @@ function formatDate(value: string | null | undefined): string {
 }
 
 export default function MedicalTravelAdminClient() {
-    const [entity, setEntity] = useState<MedicalEntityType>('patient_profiles');
+    const [entity, setEntity] = useState<MedievalEntityType>('merchant_caravans');
     const [rows, setRows] = useState<Record<string, unknown>[]>([]);
     const [entityLoading, setEntityLoading] = useState(false);
     const [entityQuery, setEntityQuery] = useState('');
@@ -43,9 +46,9 @@ export default function MedicalTravelAdminClient() {
     const [editJson, setEditJson] = useState('');
     const [createJson, setCreateJson] = useState('{}');
 
-    const [auditEvents, setAuditEvents] = useState<MedicalAuditEvent[]>([]);
+    const [auditEvents, setAuditEvents] = useState<MedievalAuditEvent[]>([]);
     const [auditLoading, setAuditLoading] = useState(false);
-    const [auditFilters, setAuditFilters] = useState<MedicalAuditFilters>({
+    const [auditFilters, setAuditFilters] = useState<MedievalAuditFilters>({
         limit: 100,
         offset: 0,
     });
@@ -59,7 +62,7 @@ export default function MedicalTravelAdminClient() {
     const loadEntityRows = useCallback(async () => {
         setEntityLoading(true);
         try {
-            const response = await adminApi.getMedicalEntityList(entity, {
+            const response = await adminApi.getMedievalEntityList(entity, {
                 q: entityQuery || undefined,
                 limit: 100,
                 offset: 0,
@@ -73,7 +76,7 @@ export default function MedicalTravelAdminClient() {
     const loadAudit = useCallback(async () => {
         setAuditLoading(true);
         try {
-            const response = await adminApi.getMedicalAuditLogs({
+            const response = await adminApi.getMedievalAuditLogs({
                 ...auditFilters,
                 limit: auditFilters.limit ?? 100,
                 offset: auditFilters.offset ?? 0,
@@ -105,14 +108,14 @@ export default function MedicalTravelAdminClient() {
         const parsed = JSON.parse(editJson) as Record<string, unknown>;
         delete parsed.id;
         delete parsed.created_at;
-        await adminApi.updateMedicalEntity(entity, selectedId, parsed);
+        await adminApi.updateMedievalEntity(entity, selectedId, parsed);
         await loadEntityRows();
         await loadAudit();
     };
 
     const createRecord = async () => {
         const parsed = JSON.parse(createJson) as Record<string, unknown>;
-        await adminApi.createMedicalEntity(entity, parsed);
+        await adminApi.createMedievalEntity(entity, parsed);
         setCreateJson('{}');
         await loadEntityRows();
         await loadAudit();
@@ -120,7 +123,7 @@ export default function MedicalTravelAdminClient() {
 
     const deleteSelected = async () => {
         if (!selectedId) return;
-        await adminApi.deleteMedicalEntity(entity, selectedId);
+        await adminApi.deleteMedievalEntity(entity, selectedId);
         setSelectedId(null);
         await loadEntityRows();
         await loadAudit();
@@ -310,7 +313,7 @@ export default function MedicalTravelAdminClient() {
                                 setAuditFilters((prev) => ({
                                     ...prev,
                                     entityType: (e.target.value || undefined) as
-                                        | MedicalEntityType
+                                        | MedievalEntityType
                                         | undefined,
                                 }))
                             }
@@ -329,7 +332,7 @@ export default function MedicalTravelAdminClient() {
                                 setAuditFilters((prev) => ({
                                     ...prev,
                                     operation: (e.target.value || undefined) as
-                                        | MedicalAuditFilters['operation']
+                                        | MedievalAuditFilters['operation']
                                         | undefined,
                                 }))
                             }

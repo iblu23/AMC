@@ -1,3 +1,4 @@
+import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { GallerySectionPhoto } from '@/hooks/useGallerySections';
@@ -14,7 +15,8 @@ vi.mock('framer-motion', () => ({
         div: ({ children, ...props }: { children?: React.ReactNode; [key: string]: unknown }) => (
             <div {...props}>{children}</div>
         ),
-        img: (props: React.ImgHTMLAttributes<HTMLImageElement>) => <img {...props} />,
+        img: (props: React.ImgHTMLAttributes<HTMLImageElement>) =>
+            React.createElement('img', props),
     },
     AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
     useInView: () => true,
@@ -38,7 +40,6 @@ describe('CenterGallery', () => {
                 size: 100,
                 mime_type: 'image/jpeg',
                 created_at: '',
-                updated_at: '',
             },
             {
                 id: 2,
@@ -51,7 +52,6 @@ describe('CenterGallery', () => {
                 size: 100,
                 mime_type: 'image/jpeg',
                 created_at: '',
-                updated_at: '',
             },
         ];
 

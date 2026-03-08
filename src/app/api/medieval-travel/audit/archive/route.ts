@@ -22,7 +22,7 @@ export const POST = withErrorHandling(
 
         return NextResponse.json({
             success: true,
-            data: mapArchiveResult(result.rows[0]),
+            data: mapArchiveResult(result.rows[0], parsed.retentionDays),
         });
     },
     { route: '/api/medical-travel/audit/archive' }

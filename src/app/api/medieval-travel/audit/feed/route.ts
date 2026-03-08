@@ -39,7 +39,9 @@ export async function GET(request: NextRequest) {
                         send('heartbeat', { cursor: lastId, at: new Date().toISOString() });
                     }
                 } catch (error) {
-                    send('error', { message: error.message });
+                    send('error', {
+                        message: error instanceof Error ? error.message : 'Unknown stream error',
+                    });
                 }
             }, 5000);
 

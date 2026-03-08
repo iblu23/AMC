@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef } from 'react';
+import { memo, useRef } from 'react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
@@ -344,49 +344,8 @@ const ProcedureFilters = ({
     onSubcategoryToggle,
     onProcedureClick,
 }: ProcedureFiltersProps) => {
-    const selectedCategory = useMemo(
-        () => expandedCategory.find((key) => categories.some((category) => category.key === key)) || '',
-        [expandedCategory, categories]
-    );
-
-    const handleCategorySelect = (categoryKey: string) => {
-        if (!categoryKey) return;
-        if (!expandedCategory.includes(categoryKey)) {
-            onCategoryToggle(categoryKey);
-        }
-
-        if (typeof document !== 'undefined') {
-            const section = document.getElementById(categoryKey);
-            section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
     return (
         <div className="space-y-5">
-            <div className="rounded-2xl border border-[color:var(--beige-medium-hex,#ddcab7)]/70 bg-gradient-to-br from-[color:var(--beige-pearl-hex,#fbf7f1)] via-[color:var(--beige-lightest-hex,#f6ede3)] to-[color:var(--beige-light-hex,#e8d9ca)] p-4 sm:p-5 shadow-[0_18px_40px_rgba(131,97,70,0.14)]">
-                <label
-                    htmlFor="procedure-category-select"
-                    className="block text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[color:var(--beige-dark-hex,#6f5542)]/90 mb-2"
-                >
-                    Wybierz kategorię zabiegów
-                </label>
-                <div className="relative">
-                    <select
-                        id="procedure-category-select"
-                        value={selectedCategory}
-                        onChange={(e) => handleCategorySelect(e.target.value)}
-                        className="w-full appearance-none rounded-xl border border-[color:var(--beige-medium-hex,#ddcab7)] bg-[color:var(--beige-pearl-hex,#fbf7f1)] px-4 py-3 pr-10 text-sm sm:text-base font-medium text-[color:var(--beige-ebony-hex,#3e2f25)] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[color:var(--beige-richest-hex,#cea277)]/40 focus:border-[color:var(--beige-richest-hex,#cea277)] hover:border-[color:var(--beige-rich-hex,#d6b79a)] hover:shadow-[0_10px_25px_rgba(131,97,70,0.14)]"
-                    >
-                        <option value="">Wybierz kategorię...</option>
-                        {categories.map((category) => (
-                            <option key={category.key} value={category.key}>
-                                {category.name}
-                            </option>
-                        ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[color:var(--beige-dark-hex,#6f5542)]" />
-                </div>
-            </div>
             {categories.map((category, index) => (
                 <CategorySection
                     key={category.key}
