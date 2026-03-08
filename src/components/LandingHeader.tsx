@@ -232,7 +232,7 @@ const LandingHeader = memo(() => {
 
                 <div className="relative max-w-screen-2xl mx-auto px-5 sm:px-8 lg:px-12">
                     <div className="flex items-center justify-between">
-                        <div className="flex-shrink-0 relative z-50">
+                        <div className="flex-shrink-0 relative z-50 lg:-ml-8 xl:-ml-10">
                             <TransitionLink to="/" className="flex items-center group">
                                 <SharedElement layoutId="brand-mark">
                                     <motion.img
@@ -499,7 +499,17 @@ const LandingHeader = memo(() => {
                                 </AnimatePresence>
                             </div>
 
-                            <div className="hidden md:block w-px h-4 bg-foreground/8" />
+                            <div className="hidden md:flex items-center justify-center h-8 px-1.5">
+                                <span
+                                    className="block w-px h-5 rounded-full"
+                                    style={{
+                                        background:
+                                            'linear-gradient(180deg, rgba(var(--beige-orchid-rgb), 0.10) 0%, rgba(var(--beige-plum-rgb), 0.48) 50%, rgba(var(--beige-orchid-rgb), 0.10) 100%)',
+                                        boxShadow:
+                                            '0 0 10px rgba(var(--beige-plum-rgb), 0.10), 0 0 1px rgba(255,255,255,0.35)',
+                                    }}
+                                />
+                            </div>
 
                             <div className="hidden md:block">
                                 <TransitionLink to="/konsultacje">
@@ -588,8 +598,15 @@ const LandingHeader = memo(() => {
                             transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                             className="lg:hidden absolute top-full left-0 right-0 mx-4 sm:mx-6 mt-2"
                         >
-                            <div className="bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl rounded-2xl border border-beige-richest/10 shadow-2xl overflow-hidden">
-                                <div className="h-px bg-gradient-to-r from-transparent via-beige-richest/25 to-transparent" />
+                            <div
+                                className="rounded-2xl overflow-hidden"
+                                style={{
+                                    ...purpleDropdownStyle,
+                                    boxShadow:
+                                        '0 20px 48px rgba(45,32,44,0.14), 0 6px 18px rgba(var(--beige-plum-rgb), 0.14), inset 0 1px 0 rgba(255,255,255,0.34)',
+                                }}
+                            >
+                                <div className="h-px bg-gradient-to-r from-transparent via-beige-plum/35 to-transparent" />
                                 <nav className="flex flex-col py-6 px-2">
                                     {navItems.map((item, i) => {
                                         const isActive =
