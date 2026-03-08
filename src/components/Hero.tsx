@@ -197,12 +197,17 @@ const TeamPhotosCarousel = memo(() => {
 TeamPhotosCarousel.displayName = 'TeamPhotosCarousel';
 
 const Hero = memo(() => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const pathname = usePathname() ?? '/';
     const pathSegments = pathname.split('/').filter(Boolean);
-    const localePrefix = ['pl', 'en', 'de'].includes(pathSegments[0] || '')
-        ? `/${pathSegments[0]}`
-        : '';
+    const resolvedLanguage = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
+    const localeFromPath = pathSegments[0] || '';
+    const activeLocale = ['pl', 'en', 'de'].includes(localeFromPath)
+        ? localeFromPath
+        : ['pl', 'en', 'de'].includes(resolvedLanguage)
+          ? resolvedLanguage
+          : 'pl';
+    const localePrefix = `/${activeLocale}`;
     const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
     const headlineLine2 = t('hero.headline.line2', '').trim();
     const { isMobile, shouldReduceAnimations } = usePerformanceMode();
@@ -456,7 +461,7 @@ const Hero = memo(() => {
                                             className="pt-6 relative flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center"
                                         >
                                             <Link
-                                                href={localizeHref('/kontakt')}
+                                                href={localizeHref('/konsultacja')}
                                                 className="group relative px-10 py-4 rounded-full bg-gradient-to-r from-primary/10 via-primary/5 to-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/30 hover:border-primary/50 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.15)]"
                                             >
                                                 <span className="relative z-10 flex items-center gap-2">
