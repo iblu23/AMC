@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useCallback, useId, memo } from 'react';
+import React, { useEffect, useRef, useCallback, useId, useState, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion, type Variants } from 'framer-motion';
 import Image from 'next/image';
@@ -35,6 +35,8 @@ export interface LoadingOverlayConfig {
     subText?: string;
     /** Enable for reduced motion preference */
     respectReducedMotion: boolean;
+    /** Delay (ms) before showing the overlay. Loads completing within this window skip display entirely. */
+    delayThreshold?: number;
 }
 
 export interface PremiumLoadingOverlayProps {
@@ -62,359 +64,225 @@ const DEFAULT_CONFIG: LoadingOverlayConfig = {
     showBranding: true,
     blurBackground: true,
     preventInteraction: true,
-    fadeDuration: 600,
+    fadeDuration: 500,
     loadingText: 'Preparing your experience',
     subText: 'Art Medical Center',
     respectReducedMotion: true,
+    delayThreshold: 500,
 };
+
+// =============================================================================
+// SVG CONSTANTS
+// =============================================================================
+
+const SVG_VIEWBOX = 200;
+const CENTER = SVG_VIEWBOX / 2;
+const PROGRESS_RADIUS = 82;
+const PROGRESS_STROKE = 2;
+const CIRCUMFERENCE = 2 * Math.PI * PROGRESS_RADIUS;
+const SHIMMER_RADIUS = 89;
+
+/** Luxury easing: smooth deceleration curve */
+const LUXURY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 // =============================================================================
 // ANIMATION VARIANTS
 // =============================================================================
 
 const overlayVariants: Variants = {
-    hidden: {
-        opacity: 0,
-        transition: { duration: 0.4, ease: 'easeInOut' },
-    },
+    hidden: { opacity: 0 },
     visible: {
         opacity: 1,
-        transition: { duration: 0.5, ease: 'easeInOut' },
+        transition: { duration: 0.7, ease: LUXURY_EASE },
     },
     exit: {
         opacity: 0,
-        transition: { duration: 0.4, ease: 'easeIn' },
+        transition: { duration: 0.5, ease: LUXURY_EASE },
     },
 };
 
 const contentVariants: Variants = {
-    hidden: { opacity: 0, y: 20, scale: 0.98 },
+    hidden: { opacity: 0, scale: 0.97 },
     visible: {
         opacity: 1,
-        y: 0,
         scale: 1,
         transition: {
-            duration: 0.6,
-            ease: 'easeOut',
-            staggerChildren: 0.1,
+            duration: 0.8,
+            ease: LUXURY_EASE,
+            staggerChildren: 0.15,
         },
     },
     exit: {
         opacity: 0,
-        y: -10,
-        transition: { duration: 0.3 },
+        scale: 0.98,
+        transition: { duration: 0.4, ease: LUXURY_EASE },
     },
 };
 
 const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 10 },
+    hidden: { opacity: 0, y: 14 },
     visible: {
         opacity: 1,
         y: 0,
-        transition: { duration: 0.4, ease: 'easeOut' },
+        transition: { duration: 0.6, ease: LUXURY_EASE },
     },
 };
 
 // =============================================================================
-// ANIMATION COMPONENTS
+// PROGRESS RING — SVG circle that fills around the centered logo
 // =============================================================================
 
-const RippleLoader = memo(function RippleLoader({
+const ProgressRingSVG = memo(function ProgressRingSVG({
+    progress,
     shouldReduceMotion,
+    uniqueId,
 }: {
+    progress: number;
     shouldReduceMotion: boolean;
+    uniqueId: string;
 }) {
-    if (shouldReduceMotion) {
-        return (
-            <div className="relative h-24 w-24 flex items-center justify-center">
-                <div className="h-4 w-4 rounded-full bg-[hsl(var(--primary))]" />
-            </div>
-        );
-    }
+    const clamped = Math.min(100, Math.max(0, progress));
+    const offset = CIRCUMFERENCE - (clamped / 100) * CIRCUMFERENCE;
+
+    // Glow-dot position at the leading edge (SVG coordinate space before -90° rotation)
+    const angle = (clamped / 100) * 2 * Math.PI;
+    const dotX = CENTER + PROGRESS_RADIUS * Math.cos(angle);
+    const dotY = CENTER + PROGRESS_RADIUS * Math.sin(angle);
+
+    const gradientId = `ring-grad-${uniqueId}`;
+    const glowFilterId = `dot-glow-${uniqueId}`;
+    const ringGlowId = `ring-glow-${uniqueId}`;
 
     return (
-        <div className="relative h-24 w-24" role="presentation">
-            {/* Outer rings */}
-            <span className="absolute inset-0 rounded-full border border-[hsl(var(--primary))]/20" />
-            <span className="absolute inset-2 rounded-full border border-[hsl(var(--primary))]/30" />
-            <span className="absolute inset-4 rounded-full border border-[hsl(var(--primary))]/40" />
-
-            {/* Spinning rings */}
-            <motion.span
-                className="absolute inset-0 rounded-full border-2 border-[hsl(var(--primary))]/60 border-t-transparent"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-            />
-            <motion.span
-                className="absolute inset-3 rounded-full border-2 border-[hsl(var(--accent))]/50 border-b-transparent"
-                animate={{ rotate: -360 }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-            />
-
-            {/* Center pulse */}
-            <motion.span
-                className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[hsl(var(--primary))]/70"
-                animate={{
-                    scale: [1, 1.5, 1],
-                    opacity: [0.7, 1, 0.7],
-                }}
-                transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            />
-
-            {/* Glow effect */}
-            <div
-                className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full blur-xl"
-                style={{
-                    background:
-                        'radial-gradient(circle, rgba(206,162,119,0.4) 0%, transparent 70%)',
-                }}
-            />
-        </div>
-    );
-});
-
-const PulseLoader = memo(function PulseLoader({
-    shouldReduceMotion,
-}: {
-    shouldReduceMotion: boolean;
-}) {
-    if (shouldReduceMotion) {
-        return (
-            <div className="flex gap-3">
-                <div className="h-4 w-4 rounded-full bg-[hsl(var(--primary))]" />
-            </div>
-        );
-    }
-
-    return (
-        <div className="flex gap-3" role="presentation">
-            {[0, 1, 2].map((i) => (
-                <motion.div
-                    key={i}
-                    className="h-4 w-4 rounded-full bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))]"
-                    animate={{
-                        scale: [1, 1.3, 1],
-                        opacity: [0.6, 1, 0.6],
-                    }}
-                    transition={{
-                        duration: 1.2,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                        delay: i * 0.2,
-                    }}
-                />
-            ))}
-        </div>
-    );
-});
-
-const OrbitLoader = memo(function OrbitLoader({
-    shouldReduceMotion,
-}: {
-    shouldReduceMotion: boolean;
-}) {
-    if (shouldReduceMotion) {
-        return <div className="h-16 w-16 rounded-full border-2 border-[hsl(var(--primary))]/50" />;
-    }
-
-    return (
-        <div className="relative h-24 w-24" role="presentation">
-            {/* Outer orbit */}
-            <motion.div
-                className="absolute inset-0 rounded-full border border-[hsl(var(--primary))]/30"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-            >
-                <div className="absolute -top-1 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[hsl(var(--primary))]" />
-            </motion.div>
-
-            {/* Middle orbit */}
-            <motion.div
-                className="absolute inset-4 rounded-full border border-[hsl(var(--accent))]/40"
-                animate={{ rotate: -360 }}
-                transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-            >
-                <div className="absolute top-1/2 -right-1 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-[hsl(var(--accent))]" />
-            </motion.div>
-
-            {/* Center */}
-            <div className="absolute inset-8 rounded-full bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))]" />
-        </div>
-    );
-});
-
-const WaveLoader = memo(function WaveLoader({
-    shouldReduceMotion,
-}: {
-    shouldReduceMotion: boolean;
-}) {
-    if (shouldReduceMotion) {
-        return <div className="h-2 w-16 bg-[hsl(var(--primary))]/50 rounded" />;
-    }
-
-    return (
-        <div className="flex items-end gap-1 h-12" role="presentation">
-            {[0, 1, 2, 3, 4].map((i) => (
-                <motion.div
-                    key={i}
-                    className="w-2 bg-gradient-to-t from-[hsl(var(--primary))] to-[hsl(var(--accent))] rounded-full"
-                    animate={{
-                        height: ['20%', '80%', '20%'],
-                    }}
-                    transition={{
-                        duration: 1,
-                        repeat: Infinity,
-                        ease: 'easeInOut',
-                        delay: i * 0.1,
-                    }}
-                />
-            ))}
-        </div>
-    );
-});
-
-const MinimalLoader = memo(function MinimalLoader({
-    shouldReduceMotion,
-}: {
-    shouldReduceMotion: boolean;
-}) {
-    if (shouldReduceMotion) {
-        return <div className="h-1 w-12 bg-[hsl(var(--primary))] rounded-full" />;
-    }
-
-    return (
-        <div
-            className="relative h-1 w-24 overflow-hidden rounded-full bg-[hsl(var(--muted))]"
-            role="presentation"
+        <svg
+            className="absolute inset-0 w-full h-full"
+            viewBox={`0 0 ${SVG_VIEWBOX} ${SVG_VIEWBOX}`}
+            fill="none"
+            aria-hidden="true"
+            style={{ transform: 'rotate(-90deg)' }}
         >
-            <motion.div
-                className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))]"
-                animate={{
-                    left: ['0%', '100%'],
-                    width: ['30%', '30%'],
-                    x: ['-100%', '100%'],
+            <defs>
+                {/* Gradient: brand purple → gold → purple */}
+                <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop
+                        offset="0%"
+                        style={{ stopColor: 'rgba(var(--primary-rgb), 1)', stopOpacity: 0.7 }}
+                    />
+                    <stop
+                        offset="50%"
+                        style={{
+                            stopColor: 'rgba(var(--beige-richest-rgb), 1)',
+                            stopOpacity: 1,
+                        }}
+                    />
+                    <stop
+                        offset="100%"
+                        style={{ stopColor: 'rgba(var(--primary-rgb), 1)', stopOpacity: 0.5 }}
+                    />
+                </linearGradient>
+
+                {/* Glow filter for the leading-edge dot */}
+                <filter id={glowFilterId} x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur stdDeviation="3.5" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+
+                {/* Subtle glow on the progress arc */}
+                <filter id={ringGlowId} x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="2" result="blur" />
+                    <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                </filter>
+            </defs>
+
+            {/* Track ring (subtle background guide) */}
+            <circle
+                cx={CENTER}
+                cy={CENTER}
+                r={PROGRESS_RADIUS}
+                style={{ stroke: 'rgba(var(--border-rgb), 0.12)' }}
+                strokeWidth={1}
+                fill="none"
+            />
+
+            {/* Progress arc */}
+            <motion.circle
+                cx={CENTER}
+                cy={CENTER}
+                r={PROGRESS_RADIUS}
+                style={{
+                    stroke: `url(#${gradientId})`,
+                    filter: `url(#${ringGlowId})`,
                 }}
+                strokeWidth={PROGRESS_STROKE}
+                strokeLinecap="round"
+                strokeDasharray={CIRCUMFERENCE}
+                fill="none"
+                initial={shouldReduceMotion ? false : { strokeDashoffset: CIRCUMFERENCE }}
+                animate={{ strokeDashoffset: offset }}
                 transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    ease: 'easeInOut',
+                    duration: shouldReduceMotion ? 0 : 0.8,
+                    ease: LUXURY_EASE,
                 }}
             />
-        </div>
-    );
-});
 
-// =============================================================================
-// PROGRESS COMPONENTS
-// =============================================================================
-
-const CircularProgress = memo(function CircularProgress({
-    progress,
-    shouldReduceMotion,
-}: {
-    progress: number;
-    shouldReduceMotion: boolean;
-}) {
-    const radius = 56;
-    const circumference = 2 * Math.PI * radius;
-    const strokeDashoffset =
-        circumference - (Math.min(100, Math.max(0, progress)) / 100) * circumference;
-
-    return (
-        <div className="relative flex items-center justify-center">
-            <svg
-                className="h-32 w-32 -rotate-90"
-                viewBox="0 0 128 128"
-                role="img"
-                aria-label={`${Math.round(progress)}% complete`}
-            >
-                {/* Background circle */}
-                <circle
-                    cx="64"
-                    cy="64"
-                    r={radius}
-                    fill="none"
-                    stroke="hsl(var(--muted))"
-                    strokeWidth="3"
-                />
-                {/* Progress circle */}
+            {/* Pulsing glow dot at the progress leading edge */}
+            {clamped > 2 && clamped < 99 && !shouldReduceMotion && (
                 <motion.circle
-                    cx="64"
-                    cy="64"
-                    r={radius}
-                    fill="none"
-                    stroke="url(#gradient)"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeDasharray={circumference}
-                    initial={shouldReduceMotion ? false : { strokeDashoffset: circumference }}
-                    animate={{ strokeDashoffset }}
-                    transition={{ duration: shouldReduceMotion ? 0 : 0.5, ease: 'easeOut' }}
+                    cx={dotX}
+                    cy={dotY}
+                    r={3.5}
+                    style={{
+                        fill: 'rgba(var(--beige-richest-rgb), 1)',
+                        filter: `url(#${glowFilterId})`,
+                    }}
+                    animate={{ opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
                 />
-                {/* Gradient definition */}
-                <defs>
-                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="hsl(var(--primary))" />
-                        <stop offset="100%" stopColor="hsl(var(--accent))" />
-                    </linearGradient>
-                </defs>
-            </svg>
-            <span className="absolute text-lg font-medium tabular-nums text-[hsl(var(--foreground))]">
-                {Math.round(progress)}%
-            </span>
-        </div>
+            )}
+        </svg>
     );
 });
 
-const LinearProgress = memo(function LinearProgress({
-    progress,
+// =============================================================================
+// DECORATIVE SHIMMER RING — slowly rotating dashed accent circle
+// =============================================================================
+
+const ShimmerRing = memo(function ShimmerRing({
     shouldReduceMotion,
 }: {
-    progress: number;
     shouldReduceMotion: boolean;
 }) {
+    if (shouldReduceMotion) return null;
+
     return (
-        <div className="w-full max-w-xs">
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[hsl(var(--muted))]">
-                <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-[hsl(var(--primary))] to-[hsl(var(--accent))]"
-                    initial={shouldReduceMotion ? false : { width: 0 }}
-                    animate={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-                    transition={{ duration: shouldReduceMotion ? 0 : 0.3, ease: 'easeOut' }}
+        <motion.div
+            className="absolute inset-0"
+            animate={{ rotate: 360 }}
+            transition={{ duration: 45, repeat: Infinity, ease: 'linear' }}
+            aria-hidden="true"
+        >
+            <svg
+                className="w-full h-full"
+                viewBox={`0 0 ${SVG_VIEWBOX} ${SVG_VIEWBOX}`}
+                fill="none"
+            >
+                <circle
+                    cx={CENTER}
+                    cy={CENTER}
+                    r={SHIMMER_RADIUS}
+                    style={{ stroke: 'rgba(var(--beige-richest-rgb), 0.08)' }}
+                    strokeWidth={0.5}
+                    strokeDasharray="3 10"
+                    fill="none"
                 />
-            </div>
-        </div>
-    );
-});
-
-const DotsProgress = memo(function DotsProgress({ progress }: { progress: number }) {
-    const totalDots = 10;
-    const activeDots = Math.floor((progress / 100) * totalDots);
-
-    return (
-        <div className="flex gap-2" role="img" aria-label={`${Math.round(progress)}% complete`}>
-            {Array.from({ length: totalDots }).map((_, i) => (
-                <motion.div
-                    key={i}
-                    className={`h-2 w-2 rounded-full transition-colors duration-300 ${
-                        i < activeDots
-                            ? 'bg-gradient-to-br from-[hsl(var(--primary))] to-[hsl(var(--accent))]'
-                            : 'bg-[hsl(var(--muted))]'
-                    }`}
-                    initial={false}
-                    animate={{ scale: i < activeDots ? 1 : 0.8 }}
-                />
-            ))}
-        </div>
-    );
-});
-
-const PercentProgress = memo(function PercentProgress({ progress }: { progress: number }) {
-    return (
-        <span className="text-3xl font-light tabular-nums text-[hsl(var(--foreground))]">
-            {Math.round(progress)}
-            <span className="text-lg text-[hsl(var(--muted-foreground))]">%</span>
-        </span>
+            </svg>
+        </motion.div>
     );
 });
 
@@ -435,81 +303,95 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
     const uniqueId = useId();
     const overlayId = providedId || `loading-overlay-${uniqueId}`;
     const titleId = `${overlayId}-title`;
-    const descriptionId = `${overlayId}-description`;
+    const descriptionId = `${overlayId}-desc`;
 
     const shouldReduceMotion = useReducedMotion() ?? false;
     const effectiveReducedMotion = config.respectReducedMotion && shouldReduceMotion;
 
-    const mountTimeRef = useRef<number>(Date.now());
-    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const [, setCanDismiss] = React.useState(false);
-    const [isDismissing, setIsDismissing] = React.useState(false);
-    const [hasLogoError, setHasLogoError] = React.useState(false);
-    const previouslyFocusedRef = useRef<HTMLElement | null>(null);
     const overlayRef = useRef<HTMLDivElement>(null);
+    const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+    const timeoutTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const showTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const hideTimerRef = useRef<NodeJS.Timeout | null>(null);
+    const renderStartRef = useRef<number>(0);
+    const configRef = useRef(config);
+    configRef.current = config;
 
-    // Handle minimum display duration
+    const [shouldRender, setShouldRender] = useState(false);
+    const [hasLogoError, setHasLogoError] = useState(false);
+
+    // ── Intelligent delay & minimum-display enforcement ─────────────────────
+    // Brief loads (<delayThreshold ms) never flash the overlay; once shown, the
+    // overlay stays for at least minDisplayDuration before fading out.
     useEffect(() => {
         if (isVisible) {
-            mountTimeRef.current = Date.now();
-            setCanDismiss(false);
-            setIsDismissing(false);
-            setHasLogoError(false);
+            // Cancel any pending hide so a re-triggered load keeps the overlay up
+            if (hideTimerRef.current) {
+                clearTimeout(hideTimerRef.current);
+                hideTimerRef.current = null;
+            }
 
-            const timer = setTimeout(() => {
-                setCanDismiss(true);
-            }, config.minDisplayDuration);
+            const delay = configRef.current.delayThreshold ?? 500;
+            showTimerRef.current = setTimeout(() => {
+                renderStartRef.current = Date.now();
+                setShouldRender(true);
+            }, delay);
+        } else {
+            // Cancel pending show — load completed before delay elapsed
+            if (showTimerRef.current) {
+                clearTimeout(showTimerRef.current);
+                showTimerRef.current = null;
+            }
 
-            return () => clearTimeout(timer);
-        }
-    }, [isVisible, config.minDisplayDuration]);
+            // If overlay was already rendered, enforce minimum display time
+            if (renderStartRef.current > 0) {
+                const elapsed = Date.now() - renderStartRef.current;
+                const minDisplay = configRef.current.minDisplayDuration;
+                const remaining = Math.max(0, minDisplay - elapsed);
 
-    // Handle timeout
-    useEffect(() => {
-        if (isVisible && config.timeoutDuration > 0) {
-            timeoutRef.current = setTimeout(() => {
-                onTimeout?.();
-            }, config.timeoutDuration);
-
-            return () => {
-                if (timeoutRef.current) {
-                    clearTimeout(timeoutRef.current);
-                }
-            };
-        }
-    }, [isVisible, config.timeoutDuration, onTimeout]);
-
-    // Focus management
-    useEffect(() => {
-        if (isVisible) {
-            // Store previously focused element
-            previouslyFocusedRef.current = document.activeElement as HTMLElement;
-
-            // Focus the overlay when it appears
-            const timer = setTimeout(() => {
-                overlayRef.current?.focus();
-            }, 100);
-
-            // Prevent body scroll
-            document.body.style.overflow = 'hidden';
-            document.body.style.touchAction = 'none';
-
-            return () => clearTimeout(timer);
-        } else if (previouslyFocusedRef.current) {
-            // Restore scroll
-            document.body.style.overflow = '';
-            document.body.style.touchAction = '';
-
-            // Restore focus after dismiss
-            if (!isDismissing) {
-                setTimeout(() => {
-                    previouslyFocusedRef.current?.focus();
-                }, 0);
+                hideTimerRef.current = setTimeout(() => {
+                    setShouldRender(false);
+                    renderStartRef.current = 0;
+                }, remaining);
             }
         }
-    }, [isVisible, isDismissing]);
 
-    // Handle keyboard interaction
+        return () => {
+            if (showTimerRef.current) clearTimeout(showTimerRef.current);
+            if (hideTimerRef.current) clearTimeout(hideTimerRef.current);
+        };
+    }, [isVisible]);
+
+    // ── Timeout handler ─────────────────────────────────────────────────────
+    useEffect(() => {
+        if (shouldRender && config.timeoutDuration > 0) {
+            timeoutTimerRef.current = setTimeout(() => {
+                onTimeout?.();
+            }, config.timeoutDuration);
+            return () => {
+                if (timeoutTimerRef.current) clearTimeout(timeoutTimerRef.current);
+            };
+        }
+    }, [shouldRender, config.timeoutDuration, onTimeout]);
+
+    // ── Focus management & scroll lock ──────────────────────────────────────
+    useEffect(() => {
+        if (shouldRender) {
+            previouslyFocusedRef.current = document.activeElement as HTMLElement;
+            const timer = setTimeout(() => overlayRef.current?.focus(), 120);
+            document.body.style.overflow = 'hidden';
+            document.body.style.touchAction = 'none';
+            return () => clearTimeout(timer);
+        } else {
+            document.body.style.overflow = '';
+            document.body.style.touchAction = '';
+            if (previouslyFocusedRef.current) {
+                setTimeout(() => previouslyFocusedRef.current?.focus(), 0);
+            }
+        }
+    }, [shouldRender]);
+
+    // ── Keyboard & click handlers ───────────────────────────────────────────
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent) => {
             if (e.key === 'Escape' && !config.preventInteraction) {
@@ -519,43 +401,6 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
         [config.preventInteraction, onDismiss]
     );
 
-    // Render animation variant
-    const renderLoader = () => {
-        const props = { shouldReduceMotion: effectiveReducedMotion };
-        switch (config.animationVariant) {
-            case 'pulse':
-                return <PulseLoader {...props} />;
-            case 'orbit':
-                return <OrbitLoader {...props} />;
-            case 'wave':
-                return <WaveLoader {...props} />;
-            case 'minimal':
-                return <MinimalLoader {...props} />;
-            case 'ripple':
-            default:
-                return <RippleLoader {...props} />;
-        }
-    };
-
-    // Render progress indicator
-    const renderProgress = () => {
-        if (config.progressStyle === 'hidden') return null;
-
-        const props = { progress, shouldReduceMotion: effectiveReducedMotion };
-        switch (config.progressStyle) {
-            case 'bar':
-                return <LinearProgress {...props} />;
-            case 'dots':
-                return <DotsProgress progress={progress} />;
-            case 'percent':
-                return <PercentProgress progress={progress} />;
-            case 'circular':
-            default:
-                return <CircularProgress {...props} />;
-        }
-    };
-
-    // Prevent click propagation
     const handleClick = useCallback(
         (e: React.MouseEvent) => {
             if (config.preventInteraction) {
@@ -570,8 +415,9 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
 
     const overlay = (
         <AnimatePresence mode="wait">
-            {isVisible && (
+            {shouldRender && (
                 <motion.div
+                    key="premium-loading-overlay"
                     ref={overlayRef}
                     id={overlayId}
                     role="alert"
@@ -580,15 +426,10 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                     aria-labelledby={titleId}
                     aria-describedby={descriptionId}
                     tabIndex={-1}
-                    className={`
-                        fixed inset-0 z-[2147483647]
-                        flex items-center justify-center
-                        ${config.blurBackground ? 'backdrop-blur-xl' : ''}
-                        ${className}
-                    `}
+                    className={`fixed inset-0 z-[2147483647] flex items-center justify-center ${config.blurBackground ? 'backdrop-blur-md' : ''} ${className}`.trim()}
                     style={{
                         background:
-                            'linear-gradient(135deg, rgba(240,232,239,0.98) 0%, rgba(237,232,245,0.98) 50%, rgba(240,232,239,0.98) 100%)',
+                            'linear-gradient(135deg, rgba(var(--background-rgb), 0.82) 0%, rgba(var(--card-rgb), 0.78) 50%, rgba(var(--background-rgb), 0.82) 100%)',
                     }}
                     variants={effectiveReducedMotion ? undefined : overlayVariants}
                     initial="hidden"
@@ -597,108 +438,134 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                     onClick={handleClick}
                     onKeyDown={handleKeyDown}
                 >
-                    {/* Ambient glow effects */}
+                    {/* ── Ambient glow effects ──────────────────────────────── */}
                     <div
                         className="absolute inset-0 overflow-hidden pointer-events-none"
                         aria-hidden="true"
                     >
                         <motion.div
-                            className="absolute -top-1/2 -left-1/2 w-full h-full rounded-full blur-3xl"
+                            className="absolute w-[60%] h-[60%] rounded-full"
                             style={{
+                                top: '5%',
+                                left: '10%',
+                                opacity: 0.25,
                                 background:
-                                    'radial-gradient(circle, rgba(206,162,119,0.15) 0%, transparent 60%)',
+                                    'radial-gradient(circle, rgba(var(--beige-richest-rgb), 0.2) 0%, transparent 70%)',
+                                filter: 'blur(80px)',
                             }}
                             animate={
                                 effectiveReducedMotion
                                     ? undefined
-                                    : {
-                                          x: [0, 100, 0],
-                                          y: [0, 50, 0],
-                                      }
+                                    : { x: [0, 40, 0], y: [0, 25, 0] }
                             }
-                            transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
+                            transition={{
+                                duration: 22,
+                                repeat: Infinity,
+                                ease: 'linear',
+                            }}
                         />
                         <motion.div
-                            className="absolute -bottom-1/2 -right-1/2 w-full h-full rounded-full blur-3xl"
+                            className="absolute w-[50%] h-[50%] rounded-full"
                             style={{
+                                bottom: '5%',
+                                right: '10%',
+                                opacity: 0.15,
                                 background:
-                                    'radial-gradient(circle, rgba(165,143,164,0.12) 0%, transparent 60%)',
+                                    'radial-gradient(circle, rgba(var(--accent-rgb), 0.15) 0%, transparent 70%)',
+                                filter: 'blur(60px)',
                             }}
                             animate={
                                 effectiveReducedMotion
                                     ? undefined
-                                    : {
-                                          x: [0, -100, 0],
-                                          y: [0, -50, 0],
-                                      }
+                                    : { x: [0, -30, 0], y: [0, -20, 0] }
                             }
-                            transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
+                            transition={{
+                                duration: 28,
+                                repeat: Infinity,
+                                ease: 'linear',
+                            }}
                         />
                     </div>
 
-                    {/* Main content */}
+                    {/* ── Main content ──────────────────────────────────────── */}
                     <motion.div
-                        className="relative z-10 flex flex-col items-center gap-8 text-center px-6"
+                        className="relative z-10 flex flex-col items-center gap-6 md:gap-8 text-center px-6"
                         variants={effectiveReducedMotion ? undefined : contentVariants}
                         initial="hidden"
                         animate="visible"
                         exit="exit"
                     >
-                        {/* Logo/Branding */}
-                        {config.showBranding && (
-                            <motion.div
-                                variants={effectiveReducedMotion ? undefined : itemVariants}
-                            >
-                                <div className="relative">
-                                    {hasLogoError ? (
-                                        <div
-                                            className="text-4xl md:text-5xl font-light tracking-wider"
-                                            style={{ fontFamily: 'var(--font-heading, serif)' }}
-                                        >
-                                            <span className="text-[hsl(var(--foreground))]">
-                                                AMC
-                                            </span>
-                                        </div>
-                                    ) : (
-                                        <div className="relative w-20 h-20 md:w-24 md:h-24">
-                                            <Image
-                                                src="/Kwiatek.png"
-                                                alt="Art Medical Center"
-                                                fill
-                                                className="object-contain"
-                                                priority
-                                                onError={() => {
-                                                    setHasLogoError(true);
-                                                }}
-                                            />
-                                        </div>
-                                    )}
-                                    <motion.div
-                                        className="absolute -bottom-2 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[hsl(var(--primary))]/40 to-transparent"
-                                        initial={effectiveReducedMotion ? false : { scaleX: 0 }}
-                                        animate={{ scaleX: 1 }}
-                                        transition={{ delay: 0.3, duration: 0.8 }}
-                                    />
-                                </div>
-                            </motion.div>
-                        )}
-
-                        {/* Loader animation */}
+                        {/* Progress ring + centered logo */}
                         <motion.div
                             variants={effectiveReducedMotion ? undefined : itemVariants}
-                            className="py-4"
+                            className="relative w-40 h-40 sm:w-44 sm:h-44 md:w-52 md:h-52"
                         >
-                            {renderLoader()}
-                        </motion.div>
+                            {/* Decorative shimmer ring */}
+                            <ShimmerRing shouldReduceMotion={effectiveReducedMotion} />
 
-                        {/* Progress indicator */}
-                        {config.progressStyle !== 'hidden' && (
-                            <motion.div
-                                variants={effectiveReducedMotion ? undefined : itemVariants}
-                            >
-                                {renderProgress()}
-                            </motion.div>
-                        )}
+                            {/* Progress arc around the logo */}
+                            <ProgressRingSVG
+                                progress={progress}
+                                shouldReduceMotion={effectiveReducedMotion}
+                                uniqueId={uniqueId}
+                            />
+
+                            {/* Logo at the centre of the ring */}
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                {config.showBranding && (
+                                    <div className="relative">
+                                        {hasLogoError ? (
+                                            <span
+                                                className="text-3xl sm:text-4xl md:text-5xl font-light tracking-[0.15em]"
+                                                style={{
+                                                    fontFamily: 'var(--font-heading, serif)',
+                                                    color: 'rgba(var(--foreground-rgb), 0.85)',
+                                                }}
+                                            >
+                                                AMC
+                                            </span>
+                                        ) : (
+                                            <motion.div
+                                                className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-[4.5rem] md:h-[4.5rem]"
+                                                animate={
+                                                    effectiveReducedMotion
+                                                        ? undefined
+                                                        : {
+                                                              scale: [1, 1.02, 1],
+                                                              opacity: [0.92, 1, 0.92],
+                                                          }
+                                                }
+                                                transition={{
+                                                    duration: 3,
+                                                    repeat: Infinity,
+                                                    ease: 'easeInOut',
+                                                }}
+                                            >
+                                                <Image
+                                                    src="/Kwiatek.png"
+                                                    alt="Art Medical Center"
+                                                    fill
+                                                    className="object-contain drop-shadow-sm"
+                                                    priority
+                                                    onError={() => setHasLogoError(true)}
+                                                />
+                                            </motion.div>
+                                        )}
+
+                                        {/* Ambient glow behind logo */}
+                                        <div
+                                            className="absolute inset-[-60%] rounded-full -z-10"
+                                            style={{
+                                                opacity: 0.2,
+                                                background:
+                                                    'radial-gradient(circle, rgba(var(--beige-richest-rgb), 0.35) 0%, transparent 65%)',
+                                                filter: 'blur(16px)',
+                                            }}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        </motion.div>
 
                         {/* Text content */}
                         <motion.div
@@ -707,19 +574,21 @@ export const PremiumLoadingOverlay = memo(function PremiumLoadingOverlay({
                         >
                             <h2
                                 id={titleId}
-                                className="text-base md:text-lg font-medium tracking-wide text-[hsl(var(--foreground))]"
+                                className="text-sm sm:text-base md:text-lg font-medium tracking-wide"
+                                style={{ color: 'rgba(var(--foreground-rgb), 0.8)' }}
                             >
                                 {config.loadingText}
                             </h2>
                             <p
                                 id={descriptionId}
-                                className="text-xs md:text-sm uppercase tracking-[0.15em] text-[hsl(var(--muted-foreground))]"
+                                className="text-[0.6rem] sm:text-[0.65rem] md:text-xs uppercase tracking-[0.2em] font-light"
+                                style={{ color: 'rgba(var(--muted-foreground-rgb), 0.6)' }}
                             >
                                 {config.subText}
                             </p>
                         </motion.div>
 
-                        {/* Loading status for screen readers */}
+                        {/* Screen reader status */}
                         <span className="sr-only" role="status">
                             {config.loadingText}, {Math.round(progress)}% complete
                         </span>

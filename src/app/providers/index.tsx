@@ -19,7 +19,7 @@ export function Providers({ children }: { children: ReactNode }) {
                             <LoadingOverlayProvider
                                 enableOnInitialLoad={true}
                                 enableOnNavigation={true}
-                                minDisplayDuration={600}
+                                minDisplayDuration={1200}
                                 defaultConfig={{
                                     animationVariant: 'ripple',
                                     progressStyle: 'circular',
@@ -28,6 +28,7 @@ export function Providers({ children }: { children: ReactNode }) {
                                     fadeDuration: 500,
                                     timeoutDuration: 30000,
                                     respectReducedMotion: true,
+                                    delayThreshold: 500,
                                 }}
                             >
                                 {children}
