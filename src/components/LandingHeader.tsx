@@ -24,6 +24,18 @@ const navGlassGlowVariants = {
     active: { opacity: 1 },
 };
 
+const navPillGlowBorderVariants = {
+    rest: {
+        boxShadow: '0 0 0 0 rgba(180, 120, 190, 0), 0 0 0 0 rgba(140, 80, 165, 0)',
+    },
+    hover: {
+        boxShadow: '0 0 12px 2px rgba(180, 120, 190, 0.22), 0 0 24px 5px rgba(140, 80, 165, 0.10)',
+    },
+    active: {
+        boxShadow: '0 0 10px 1px rgba(180, 120, 190, 0.18), 0 0 18px 3px rgba(140, 80, 165, 0.07)',
+    },
+};
+
 const createPurpleGlassPillStyle = (isActive = false): CSSProperties => ({
     background: isActive
         ? 'linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(var(--beige-orchid-rgb), 0.44) 48%, rgba(var(--beige-plum-rgb), 0.26) 100%)'
@@ -75,11 +87,13 @@ const purpleDropdownStyle: CSSProperties = {
 type NavSubItem = {
     label: string;
     href: string;
+    skipLocalePrefix?: boolean;
 };
 
 type NavItem = {
     labelKey: string;
     href: string;
+    skipLocalePrefix?: boolean;
     subItems?: NavSubItem[];
 };
 
@@ -94,9 +108,10 @@ const LandingHeader = memo(() => {
     const [mobileInternationalOpen, setMobileInternationalOpen] = useState(false);
 
     const prefetchRoute = useCallback(
-        (href: string) => {
+        (href: string, skipLocalePrefix = false) => {
             const locale = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
-            router.prefetch(`/${locale}${href}`);
+            const targetPath = skipLocalePrefix ? href : `/${locale}${href}`;
+            router.prefetch(targetPath);
         },
         [router, i18n]
     );
@@ -136,12 +151,13 @@ const LandingHeader = memo(() => {
         { labelKey: 'nav.gallery', href: '/galeria' },
         {
             labelKey: 'nav.international',
-            href: '/international-plastic-surgery-poland',
+            href: '/international',
+            skipLocalePrefix: true,
             subItems: [
-                { label: 'Poland', href: '/international-plastic-surgery-poland' },
-                { label: 'UK', href: '/plastic-surgery-uk-patients' },
-                { label: 'Germany', href: '/plastic-surgery-germany-patients' },
-                { label: 'USA', href: '/plastic-surgery-usa-patients' },
+                { label: 'Poland', href: '/poland', skipLocalePrefix: true },
+                { label: 'UK', href: '/uk', skipLocalePrefix: true },
+                { label: 'Germany', href: '/germany', skipLocalePrefix: true },
+                { label: 'USA', href: '/usa', skipLocalePrefix: true },
             ],
         },
         { labelKey: 'nav.contact', href: '/kontakt' },
@@ -152,24 +168,35 @@ const LandingHeader = memo(() => {
     const localePrefix = ['pl', 'en', 'de'].includes(pathSegments[0] || '')
         ? `/${pathSegments[0]}`
         : '';
-    const localizeHref = useCallback((href: string) => `${localePrefix}${href}`, [localePrefix]);
+    const localizeHref = useCallback(
+        (href: string, skipLocalePrefix = false) =>
+            skipLocalePrefix ? href : `${localePrefix}${href}`,
+        [localePrefix]
+    );
 
     const internationalMenuRef = useRef<HTMLDivElement>(null);
 
+    const pathMatchesTarget = useCallback((currentPath: string, targetPath: string) => {
+        return currentPath === targetPath || currentPath.startsWith(`${targetPath}/`);
+    }, []);
+
     const isNavItemActive = useCallback(
         (item: NavItem) => {
-            const primaryHref = localizeHref(item.href);
-            if (normalizedPathname === primaryHref) {
+            const primaryHref = localizeHref(item.href, item.skipLocalePrefix === true);
+            if (pathMatchesTarget(normalizedPathname, primaryHref)) {
                 return true;
             }
 
             return (
-                item.subItems?.some(
-                    (subItem) => normalizedPathname === localizeHref(subItem.href)
+                item.subItems?.some((subItem) =>
+                    pathMatchesTarget(
+                        normalizedPathname,
+                        localizeHref(subItem.href, subItem.skipLocalePrefix === true)
+                    )
                 ) ?? false
             );
         },
-        [localizeHref, normalizedPathname]
+        [localizeHref, normalizedPathname, pathMatchesTarget]
     );
 
     useEffect(() => {
@@ -330,7 +357,12 @@ const LandingHeader = memo(() => {
                                             initial="rest"
                                             whileHover="hover"
                                             animate={isActive ? 'active' : 'rest'}
-                                            className="relative"
+                                            className="relative rounded-full"
+                                            variants={navPillGlowBorderVariants}
+                                            transition={{
+                                                duration: 0.4,
+                                                ease: [0.22, 1, 0.36, 1],
+                                            }}
                                             onMouseEnter={() => {
                                                 if (item.subItems) setInternationalMenuOpen(true);
                                             }}
@@ -350,7 +382,7 @@ const LandingHeader = memo(() => {
                                                                 (current) => !current
                                                             )
                                                         }
-                                                        className="group relative inline-flex items-center gap-1.5 rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                                        className="nav-glow-pill group relative inline-flex items-center gap-1.5 rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
                                                         style={createPurpleGlassPillStyle(isActive)}
                                                     >
                                                         <motion.span
@@ -424,7 +456,9 @@ const LandingHeader = memo(() => {
                                                                         (subItem) => {
                                                                             const localizedHref =
                                                                                 localizeHref(
-                                                                                    subItem.href
+                                                                                    subItem.href,
+                                                                                    subItem.skipLocalePrefix ===
+                                                                                        true
                                                                                 );
                                                                             const isSubItemActive =
                                                                                 normalizedPathname ===
@@ -440,7 +474,9 @@ const LandingHeader = memo(() => {
                                                                                     }
                                                                                     onMouseEnter={() =>
                                                                                         prefetchRoute(
-                                                                                            subItem.href
+                                                                                            subItem.href,
+                                                                                            subItem.skipLocalePrefix ===
+                                                                                                true
                                                                                         )
                                                                                     }
                                                                                     className={`block rounded-full px-4 py-2.5 text-center text-[0.66rem] tracking-[0.18em] uppercase transition-all duration-400 hover:-translate-y-px ${
@@ -466,7 +502,7 @@ const LandingHeader = memo(() => {
                                                 <TransitionLink
                                                     to={item.href}
                                                     onMouseEnter={() => prefetchRoute(item.href)}
-                                                    className="group relative block rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                                    className="nav-glow-pill group relative block rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
                                                     style={createPurpleGlassPillStyle(isActive)}
                                                 >
                                                     <motion.span
@@ -513,9 +549,13 @@ const LandingHeader = memo(() => {
                             <div className="relative">
                                 <motion.button
                                     onClick={() => setLangOpen(!langOpen)}
-                                    className="group relative flex items-center gap-1.5 rounded-full px-4 py-2.5 overflow-hidden text-foreground/70 transition-all duration-500 hover:-translate-y-px hover:text-beige-ebony"
+                                    className="nav-glow-pill group relative flex items-center gap-1.5 rounded-full px-4 py-2.5 overflow-hidden text-foreground/70 transition-all duration-500 hover:-translate-y-px hover:text-beige-ebony"
                                     style={createPurpleGlassPillStyle(langOpen)}
-                                    whileHover={{ scale: 1.03 }}
+                                    whileHover={{
+                                        scale: 1.03,
+                                        boxShadow:
+                                            '0 0 12px 2px rgba(180, 120, 190, 0.22), 0 0 24px 5px rgba(140, 80, 165, 0.10)',
+                                    }}
                                     whileTap={{ scale: 0.97 }}
                                     aria-label={t('language.switcherLabel', {
                                         language: currentLangObj.label,
@@ -715,7 +755,9 @@ const LandingHeader = memo(() => {
                                                                         (subItem) => {
                                                                             const localizedHref =
                                                                                 localizeHref(
-                                                                                    subItem.href
+                                                                                    subItem.href,
+                                                                                    subItem.skipLocalePrefix ===
+                                                                                        true
                                                                                 );
                                                                             const isSubItemActive =
                                                                                 normalizedPathname ===

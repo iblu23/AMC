@@ -31,7 +31,7 @@ export const staffPayloadSchema = z.object({
     phone: nullableString,
     order_index: z.coerce.number().int().optional().default(0),
     is_active: z.union([z.boolean(), z.number(), z.string()]).optional(),
-    consultation_status: z.enum(['available', 'unavailable']).optional(),
+    consultation_status: z.enum(['available', 'unavailable', 'by_appointment']).optional(),
     slug: nullableString,
     seo_title: nullableString,
     seo_description: nullableString,
@@ -56,7 +56,7 @@ export const availableAtQuerySchema = z.object({
 });
 
 export const updateConsultationStatusSchema = z.object({
-    consultation_status: z.enum(['available', 'unavailable']),
+    consultation_status: z.enum(['available', 'unavailable', 'by_appointment']),
 });
 
 export const blockTimeSchema = z.object({
