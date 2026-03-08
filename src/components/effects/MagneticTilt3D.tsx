@@ -14,6 +14,8 @@ export const MagneticTilt3D = memo(
         index = 0,
         priority = false,
         sizes,
+        width,
+        height,
     }: PhotoEffectProps) => {
         const ref = useRef<HTMLDivElement>(null);
         const prefersReduced = useReducedMotion();
@@ -56,6 +58,20 @@ export const MagneticTilt3D = memo(
                     : sourceForOptimization,
             [forceOriginal, shouldLoad, sourceForOptimization]
         );
+        const backdropUrl = useMemo(
+            () =>
+                shouldLoad && !forceOriginal
+                    ? buildOptimizedImageUrl(sourceForOptimization, 1280, 'webp', 52)
+                    : sourceForOptimization,
+            [forceOriginal, shouldLoad, sourceForOptimization]
+        );
+        const imagePadding = useMemo(() => {
+            if (!width || !height) {
+                return '0.75rem';
+            }
+
+            return width / height < 0.85 ? '0.75rem 0.65rem 0.9rem' : '0.65rem';
+        }, [height, width]);
 
         const springConfig = { stiffness: 150, damping: 15, mass: 0.5 };
         const rotateX = useSpring(0, springConfig);
@@ -108,8 +124,21 @@ export const MagneticTilt3D = memo(
                         ...gpuLayer,
                     }}
                 >
+                    <div
+                        aria-hidden="true"
+                        className="absolute inset-0 opacity-75"
+                        style={{
+                            backgroundImage: `url("${backdropUrl}")`,
+                            backgroundPosition: 'center center',
+                            backgroundRepeat: 'no-repeat',
+                            backgroundSize: 'cover',
+                            filter: 'blur(22px)',
+                            transform: 'scale(1.08)',
+                        }}
+                    />
+
                     {/* The image */}
-                    <picture>
+                    <picture className="relative z-10 block h-full w-full">
                         {!forceOriginal && avifSrcSet && (
                             <source srcSet={avifSrcSet} sizes={responsiveSizes} type="image/avif" />
                         )}
@@ -123,8 +152,12 @@ export const MagneticTilt3D = memo(
                                     : 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=='
                             }
                             alt={alt}
-                            className={`w-full h-full object-cover transition-transform duration-700 ease-out ${isMobile ? 'group-hover:scale-105' : 'group-hover:scale-[1.12]'} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
-                            style={gpuLayer}
+                            className={`w-full h-full object-contain object-center transition-transform duration-700 ease-out ${isMobile ? 'group-hover:scale-[1.02]' : 'group-hover:scale-[1.04]'} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+                            style={{
+                                ...gpuLayer,
+                                objectPosition: 'center center',
+                                padding: imagePadding,
+                            }}
                             loading={priority ? 'eager' : 'lazy'}
                             decoding="async"
                             fetchPriority={priority ? 'high' : 'auto'}

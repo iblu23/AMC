@@ -9,6 +9,7 @@ import {
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
+import { getContainedTileWidth } from '../utils/galleryImageLayout';
 import './PhotoGridCarousel.css';
 
 interface PhotoGridCarouselProps {
@@ -18,16 +19,22 @@ interface PhotoGridCarouselProps {
 
 type RowConfig = {
     rowIndex: number;
-    images: string[];
+    images: PhotoGridImage[];
     speed: number;
     direction: 'left' | 'right';
     entryDelay: number;
 };
 
+type PhotoGridImage = {
+    src: string;
+    width?: number;
+    height?: number;
+};
+
 const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [dimensions, setDimensions] = useState({ w: 1200, h: 800 });
-    const [images, setImages] = useState<string[]>([]);
+    const [images, setImages] = useState<PhotoGridImage[]>([]);
     const [rows, setRows] = useState<RowConfig[]>([]);
     const [loading, setLoading] = useState(true);
     const [isVisible, setIsVisible] = useState(true);
@@ -44,11 +51,22 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                 });
                 const list = Array.isArray(response?.data) ? response.data : [];
                 const allImages = list
-                    .map((photo: { url?: string; image_url?: string }) => {
-                        const url = photo.url ?? photo.image_url ?? '';
-                        return normalizeImageSource(url);
-                    })
-                    .filter(Boolean);
+                    .map(
+                        (photo: {
+                            url?: string;
+                            image_url?: string;
+                            width?: number;
+                            height?: number;
+                        }) => {
+                            const url = photo.url ?? photo.image_url ?? '';
+                            return {
+                                src: normalizeImageSource(url),
+                                width: photo.width,
+                                height: photo.height,
+                            };
+                        }
+                    )
+                    .filter((photo) => Boolean(photo.src));
                 if (allImages.length > 0) {
                     setImages(allImages);
                 }
@@ -161,7 +179,6 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
                     <PhotoCarouselRow
                         key={row.rowIndex}
                         config={row}
-                        tileWidth={200}
                         tileHeight={150}
                         gap={12}
                         reducedMotion={shouldReduceAnimations}
@@ -177,12 +194,11 @@ const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) =>
 interface CarouselRowProps {
     config: {
         rowIndex: number;
-        images: string[];
+        images: PhotoGridImage[];
         speed: number;
         direction: 'left' | 'right';
         entryDelay: number;
     };
-    tileWidth: number;
     tileHeight: number;
     gap: number;
     reducedMotion: boolean;
@@ -190,15 +206,37 @@ interface CarouselRowProps {
 }
 
 const PhotoCarouselRow = memo(
-    ({ config, tileWidth, tileHeight, gap, reducedMotion, isActive }: CarouselRowProps) => {
+    ({ config, tileHeight, gap, reducedMotion, isActive }: CarouselRowProps) => {
         const { images, speed, direction, entryDelay, rowIndex } = config;
         const stripRef = useRef<HTMLDivElement>(null);
         const offsetRef = useRef(0);
         const rafRef = useRef(0);
         const [entered, setEntered] = useState(false);
 
-        const step = tileWidth + gap;
-        const setWidth = images.length * step;
+        const tileMetrics = useMemo(() => {
+            const minWidth = Math.round(tileHeight * 0.72);
+            const maxWidth = Math.round(tileHeight * 1.68);
+
+            return images.map((image) => ({
+                ...image,
+                displayWidth: getContainedTileWidth({
+                    width: image.width,
+                    height: image.height,
+                    rowHeight: tileHeight,
+                    minWidth,
+                    maxWidth,
+                }),
+            }));
+        }, [images, tileHeight]);
+
+        const setWidth = useMemo(() => {
+            if (tileMetrics.length === 0) return 0;
+
+            return (
+                tileMetrics.reduce((total, image) => total + image.displayWidth, 0) +
+                gap * (tileMetrics.length - 1)
+            );
+        }, [gap, tileMetrics]);
 
         // Phase 1: staggered entry animation
         useEffect(() => {
@@ -243,14 +281,14 @@ const PhotoCarouselRow = memo(
 
         // Render 3 copies for seamless wrapping
         const tiles = useMemo(() => {
-            const all: { src: string; key: string }[] = [];
+            const all: Array<PhotoGridImage & { key: string; displayWidth: number }> = [];
             for (let copy = 0; copy < 3; copy++) {
-                for (let i = 0; i < images.length; i++) {
-                    all.push({ src: images[i], key: `${copy}-${i}` });
+                for (let i = 0; i < tileMetrics.length; i++) {
+                    all.push({ ...tileMetrics[i], key: `${copy}-${i}` });
                 }
             }
             return all;
-        }, [images]);
+        }, [tileMetrics]);
 
         return (
             <div
@@ -279,28 +317,46 @@ const PhotoCarouselRow = memo(
                         willChange: 'transform',
                     }}
                 >
-                    {tiles.map(({ src, key }) => (
+                    {tiles.map(({ src, key, displayWidth }) => (
                         <div
                             key={key}
                             className="photo-tile"
                             style={{
-                                width: tileWidth,
+                                width: displayWidth,
                                 height: tileHeight,
                                 flexShrink: 0,
                                 borderRadius: 8,
                                 overflow: 'hidden',
+                                position: 'relative',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                background:
+                                    'linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%)',
                             }}
                         >
-                            <picture>
+                            <div
+                                aria-hidden="true"
+                                className="absolute inset-0 opacity-70"
+                                style={{
+                                    backgroundImage: `url("${buildOptimizedImageUrl(src, Math.max(displayWidth * 2, 320), 'webp', 46)}")`,
+                                    backgroundPosition: 'center center',
+                                    backgroundRepeat: 'no-repeat',
+                                    backgroundSize: 'cover',
+                                    filter: 'blur(18px)',
+                                    transform: 'scale(1.08)',
+                                }}
+                            />
+                            <picture className="relative z-10 block h-full w-full">
                                 <source
                                     type="image/avif"
                                     srcSet={buildOptimizedSrcSet(src, [200, 400, 800], 'avif', 50)}
-                                    sizes="200px"
+                                    sizes={`${displayWidth}px`}
                                 />
                                 <source
                                     type="image/webp"
                                     srcSet={buildOptimizedSrcSet(src, [200, 400, 800], 'webp', 62)}
-                                    sizes="200px"
+                                    sizes={`${displayWidth}px`}
                                 />
                                 <img
                                     src={buildOptimizedImageUrl(src, 200, 'jpeg', 70)}
@@ -312,9 +368,11 @@ const PhotoCarouselRow = memo(
                                     style={{
                                         width: '100%',
                                         height: '100%',
-                                        objectFit: 'cover',
+                                        objectFit: 'contain',
+                                        objectPosition: 'center center',
                                         display: 'block',
-                                        filter: 'brightness(0.9) contrast(1.1)',
+                                        filter: 'brightness(0.98) contrast(1.02)',
+                                        padding: '6px 8px',
                                     }}
                                 />
                             </picture>

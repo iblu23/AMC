@@ -289,6 +289,8 @@ const GallerySectionBlock = memo(
                                                                 photo.alt_text ||
                                                                     photo.original_name
                                                             )}
+                                                            width={photo.width}
+                                                            height={photo.height}
                                                             onClick={() => setSelectedIndex(i)}
                                                             className="h-full"
                                                         />

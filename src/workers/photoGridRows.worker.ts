@@ -1,12 +1,18 @@
 type WorkerRequest = {
-    images: string[];
+    images: PhotoGridImage[];
     width: number;
     height: number;
 };
 
+type PhotoGridImage = {
+    src: string;
+    width?: number;
+    height?: number;
+};
+
 type RowConfig = {
     rowIndex: number;
-    images: string[];
+    images: PhotoGridImage[];
     speed: number;
     direction: 'left' | 'right';
     entryDelay: number;
@@ -28,7 +34,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
         return;
     }
 
-    const TILE_W = 200;
+    const TILE_W = 220;
     const TILE_H = 150;
     const GAP = 12;
     const MIN_SPEED = 15;
@@ -48,7 +54,7 @@ self.onmessage = (event: MessageEvent<WorkerRequest>) => {
             [pool[i], pool[j]] = [pool[j], pool[i]];
         }
 
-        const rowImages: string[] = [];
+        const rowImages: PhotoGridImage[] = [];
         for (let i = 0; i < cols; i++) {
             rowImages.push(pool[i % pool.length]);
         }

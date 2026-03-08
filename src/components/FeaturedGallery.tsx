@@ -9,6 +9,7 @@ import {
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
+import { getPreviewAspectRatio } from '../utils/galleryImageLayout';
 
 const AUTOPLAY_MS = 5000;
 
@@ -32,6 +33,11 @@ const FeaturedGallery = () => {
     const [current, setCurrent] = useState(0);
     const [isHovering, setIsHovering] = useState(false);
     const count = images.length;
+    const currentImage = count > 0 ? images[current] : null;
+    const previewAspectRatio = useMemo(
+        () => getPreviewAspectRatio(currentImage?.width, currentImage?.height),
+        [currentImage?.height, currentImage?.width]
+    );
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
@@ -47,6 +53,7 @@ const FeaturedGallery = () => {
             ref={sectionRef}
             data-bp="featured-gallery"
             className="relative group w-full min-h-[320px] sm:min-h-[380px] lg:min-h-[450px]"
+            style={{ aspectRatio: previewAspectRatio.toString() }}
             initial={{ opacity: 0, y: 40 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
@@ -73,6 +80,7 @@ const FeaturedGallery = () => {
             {/* Layer 3: Main glass panel */}
             <motion.div
                 className="relative w-full h-full min-h-[320px] sm:min-h-[380px] lg:min-h-[450px] overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500"
+                style={{ aspectRatio: previewAspectRatio.toString() }}
                 whileHover={{ scale: 1.005, y: -2 }}
             >
                 {/* Inner shimmer layers */}
@@ -102,41 +110,56 @@ const FeaturedGallery = () => {
                                 exit={{ opacity: 0, scale: 0.97 }}
                                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                             >
-                                <picture>
-                                    <source
-                                        type="image/avif"
-                                        srcSet={buildOptimizedSrcSet(
-                                            images[current].url,
-                                            [640, 960, 1280, 1600, 1920],
-                                            'avif'
-                                        )}
-                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
-                                    />
-                                    <source
-                                        type="image/webp"
-                                        srcSet={buildOptimizedSrcSet(
-                                            images[current].url,
-                                            [640, 960, 1280, 1600, 1920],
-                                            'webp'
-                                        )}
-                                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
-                                    />
-                                    <img
-                                        src={buildOptimizedImageUrl(
-                                            images[current].url,
-                                            1280,
-                                            'jpeg',
-                                            88
-                                        )}
-                                        alt={images[current].alt}
-                                        className="absolute inset-0 w-full h-full object-cover"
-                                        loading="lazy"
-                                        decoding="async"
-                                        width={images[current].width}
-                                        height={images[current].height}
-                                        fetchPriority="auto"
-                                    />
-                                </picture>
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 scale-[1.08] opacity-40"
+                                    style={{
+                                        backgroundImage: `url("${buildOptimizedImageUrl(images[current].url, 1600, 'webp', 50)}")`,
+                                        backgroundPosition: 'center center',
+                                        backgroundRepeat: 'no-repeat',
+                                        backgroundSize: 'cover',
+                                        filter: 'blur(28px)',
+                                    }}
+                                />
+
+                                <div className="absolute inset-0 z-[1] flex items-center justify-center p-4 sm:p-5 lg:p-6">
+                                    <picture className="block h-full w-full">
+                                        <source
+                                            type="image/avif"
+                                            srcSet={buildOptimizedSrcSet(
+                                                images[current].url,
+                                                [640, 960, 1280, 1600, 1920],
+                                                'avif'
+                                            )}
+                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
+                                        />
+                                        <source
+                                            type="image/webp"
+                                            srcSet={buildOptimizedSrcSet(
+                                                images[current].url,
+                                                [640, 960, 1280, 1600, 1920],
+                                                'webp'
+                                            )}
+                                            sizes="(max-width: 640px) 100vw, (max-width: 1280px) 90vw, 1600px"
+                                        />
+                                        <img
+                                            src={buildOptimizedImageUrl(
+                                                images[current].url,
+                                                1280,
+                                                'jpeg',
+                                                88
+                                            )}
+                                            alt={images[current].alt}
+                                            className="h-full w-full object-contain object-center"
+                                            loading="lazy"
+                                            decoding="async"
+                                            width={images[current].width}
+                                            height={images[current].height}
+                                            fetchPriority="auto"
+                                            style={{ objectPosition: 'center center' }}
+                                        />
+                                    </picture>
+                                </div>
                             </motion.div>
                         </AnimatePresence>
 
