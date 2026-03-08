@@ -4,7 +4,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import {
-    Plane,
     Hotel,
     Car,
     Heart,
@@ -54,8 +53,6 @@ interface DossierExportPayload {
         postOpDays: number;
     };
     mobility: {
-        cabinClass: string;
-        originLocationCode: string;
         destinationLocationCode: string;
         routeEstimate: {
             distanceText: string;
@@ -63,16 +60,6 @@ interface DossierExportPayload {
             bufferedDurationText: string;
             safetyBufferMinutes: number;
             directionsUrl: string | null;
-        } | null;
-        selectedFlightOffer: {
-            id: string;
-            airlineCodes: string[];
-            route: string;
-            duration: string;
-            price: {
-                total: string;
-                currency: string;
-            };
         } | null;
     };
     costBreakdown: CostBreakdown;
@@ -86,12 +73,11 @@ export function TravelDossier() {
     const [emailMessage, setEmailMessage] = useState('');
 
     const costBreakdown = useMemo(
-        () =>
-            calculateCostBreakdown(15000, 2800, 4200, 600, 80, 1200, 3500, 45, 'EUR', 'PLN', 4.32),
+        () => calculateCostBreakdown(15000, 4200, 600, 80, 1200, 3500, 45, 'EUR', 'PLN', 4.32),
         []
     );
 
-    const carbonFootprint = useMemo(() => estimateCarbonFootprint(2400, 10, 120), []);
+    const carbonFootprint = useMemo(() => estimateCarbonFootprint(10, 120), []);
 
     const packingList = useMemo(
         () =>
@@ -109,23 +95,6 @@ export function TravelDossier() {
         t('medicalTravel.dossier.procedurePending');
     const clinicName =
         state.destination.selectedClinic?.name ?? t('medicalTravel.dossier.clinicPending');
-
-    const selectedFlightOffer = state.mobilityPlan.selectedFlightOffer;
-    const selectedFlightPrice = useMemo<MonetaryAmount | null>(() => {
-        if (!selectedFlightOffer) {
-            return null;
-        }
-
-        const amount = Number.parseFloat(selectedFlightOffer.totalPrice);
-        if (!Number.isFinite(amount)) {
-            return null;
-        }
-
-        return {
-            amount,
-            currency: selectedFlightOffer.currency,
-        };
-    }, [selectedFlightOffer]);
 
     const dossierExportPayload = useMemo<DossierExportPayload>(
         () => ({
@@ -147,8 +116,6 @@ export function TravelDossier() {
                 postOpDays: state.temporalPlan.postOpDays ?? 7,
             },
             mobility: {
-                cabinClass: state.mobilityPlan.flightPlan?.cabinClass ?? '—',
-                originLocationCode: state.mobilityPlan.originLocationCode ?? '—',
                 destinationLocationCode: state.mobilityPlan.destinationLocationCode ?? '—',
                 routeEstimate: state.mobilityPlan.routeEstimate
                     ? {
@@ -161,18 +128,6 @@ export function TravelDossier() {
                               state.mobilityPlan.routeEstimate.directions?.mapsUrl ?? null,
                       }
                     : null,
-                selectedFlightOffer: selectedFlightOffer
-                    ? {
-                          id: selectedFlightOffer.id,
-                          airlineCodes: selectedFlightOffer.airlineCodes,
-                          route: `${selectedFlightOffer.originIata} → ${selectedFlightOffer.destinationIata}`,
-                          duration: selectedFlightOffer.duration,
-                          price: {
-                              total: selectedFlightOffer.totalPrice,
-                              currency: selectedFlightOffer.currency,
-                          },
-                      }
-                    : null,
             },
             costBreakdown,
         }),
@@ -180,14 +135,11 @@ export function TravelDossier() {
             clinicName,
             costBreakdown,
             procedureName,
-            selectedFlightOffer,
             state.destination.selectedClinic?.city,
             state.destination.selectedClinic?.country,
             state.medicalAssessment.primaryProcedure?.complexityLevel,
             state.medicalAssessment.urgencyLevel,
             state.mobilityPlan.destinationLocationCode,
-            state.mobilityPlan.flightPlan?.cabinClass,
-            state.mobilityPlan.originLocationCode,
             state.mobilityPlan.routeEstimate,
             state.temporalPlan.postOpDays,
             state.temporalPlan.preOpDays,
@@ -352,43 +304,6 @@ export function TravelDossier() {
             ),
         },
         {
-            id: 'flights',
-            icon: <Plane className="w-4 h-4" />,
-            title: t('medicalTravel.dossier.sections.flights'),
-            content: (
-                <div className="space-y-3">
-                    <InfoRow
-                        label={t('medicalTravel.dossier.cabinClass')}
-                        value={state.mobilityPlan.flightPlan?.cabinClass ?? '—'}
-                    />
-                    <InfoRow
-                        label={t('medicalTravel.dossier.route', 'Route')}
-                        value={
-                            selectedFlightOffer
-                                ? `${selectedFlightOffer.originIata} → ${selectedFlightOffer.destinationIata}`
-                                : '—'
-                        }
-                    />
-                    <InfoRow
-                        label={t('medicalTravel.dossier.airline', 'Airline')}
-                        value={selectedFlightOffer?.airlineCodes.join(', ') ?? '—'}
-                    />
-                    <InfoRow
-                        label={t('medicalTravel.dossier.duration', 'Duration')}
-                        value={selectedFlightOffer?.duration ?? '—'}
-                    />
-                    <InfoRow
-                        label={t('medicalTravel.dossier.cost')}
-                        value={
-                            selectedFlightPrice
-                                ? formatCurrency(selectedFlightPrice)
-                                : formatCurrency(costBreakdown.flights)
-                        }
-                    />
-                </div>
-            ),
-        },
-        {
             id: 'accommodation',
             icon: <Hotel className="w-4 h-4" />,
             title: t('medicalTravel.dossier.sections.accommodation'),
@@ -462,10 +377,6 @@ export function TravelDossier() {
                     <CostRow
                         label={t('medicalTravel.dossier.costLabels.medical')}
                         amount={costBreakdown.medical}
-                    />
-                    <CostRow
-                        label={t('medicalTravel.dossier.costLabels.flights')}
-                        amount={costBreakdown.flights}
                     />
                     <CostRow
                         label={t('medicalTravel.dossier.costLabels.accommodation')}

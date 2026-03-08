@@ -3,59 +3,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
-import {
-    Plane,
-    Car,
-    Accessibility,
-    ShieldCheck,
-    Loader2,
-    AlertTriangle,
-    ExternalLink,
-} from 'lucide-react';
+import { Car, Accessibility, ShieldCheck, ExternalLink } from 'lucide-react';
 import { useMedicalTravelWizard } from '@/stores/medicalTravelWizardStore';
 import { PhaseLayout } from '../shared/PhaseLayout';
-import { GlassCard, GlassInput } from '../shared/GlassFormElements';
+import { GlassCard } from '../shared/GlassFormElements';
 import type {
     MobilityMappingData,
-    CabinClass,
     TransportType,
     AccessibilityRequirements,
-    SelectedFlightOffer,
     RouteEstimate,
 } from '@/domains/medical-travel/types';
-import {
-    fetchMedicalTravelFlightOffers,
-    type MedicalTravelFlightOffersRequest,
-} from '@/domains/medical-travel/services/amadeus';
 import {
     fetchMedicalTravelRouteEstimate,
     getStreetViewImageUrl,
     getStaticRouteImageUrl,
     type MedicalTravelRouteEstimate,
 } from '@/domains/medical-travel/services/googleMaps';
-import type { AmadeusFlightOfferSummary } from '@/server/integrations/amadeus/sandboxClient';
-
-const CABIN_OPTIONS: Array<{ value: CabinClass; label: string; description: string }> = [
-    {
-        value: 'business',
-        label: 'Business Class',
-        description: 'Flat-bed seats, priority boarding, lounge access',
-    },
-    {
-        value: 'first',
-        label: 'First Class',
-        description: 'Private suites, gourmet dining, shower facilities',
-    },
-    {
-        value: 'private-jet',
-        label: 'Private Aviation',
-        description: 'Door-to-door medical transport, fully customizable',
-    },
-];
 
 const TRANSPORT_OPTIONS: Array<{ value: TransportType; label: string; icon: string }> = [
-    { value: 'luxury-sedan', label: 'Luxury Sedan', icon: '🚗' },
     { value: 'luxury-suv', label: 'Luxury SUV', icon: '🚙' },
+    { value: 'luxury-sedan', label: 'Luxury Sedan', icon: '🚗' },
     { value: 'wheelchair-accessible', label: 'Wheelchair Accessible', icon: '♿' },
     { value: 'medical-transport', label: 'Medical Transport', icon: '🚑' },
     { value: 'helicopter', label: 'Helicopter Transfer', icon: '🚁' },
@@ -134,11 +101,8 @@ const DEFAULT_AIRPORT_FALLBACK = {
 
 export function MobilityMappingPhase() {
     const { t } = useTranslation();
-    const { mobilityPlan, temporalPlan, destination, updatePhaseData } = useMedicalTravelWizard();
+    const { mobilityPlan, destination, updatePhaseData } = useMedicalTravelWizard();
 
-    const [flightOffers, setFlightOffers] = useState<AmadeusFlightOfferSummary[]>([]);
-    const [offersLoading, setOffersLoading] = useState(false);
-    const [offersError, setOffersError] = useState<string | null>(null);
     const [routeEstimate, setRouteEstimate] = useState<MedicalTravelRouteEstimate | null>(null);
     const [routeLoading, setRouteLoading] = useState(false);
     const [routeError, setRouteError] = useState<string | null>(null);
@@ -146,9 +110,6 @@ export function MobilityMappingPhase() {
     const data = mobilityPlan as Partial<MobilityMappingData>;
     const accessibility =
         data.accessibilityRequirements ?? ({} as Partial<AccessibilityRequirements>);
-
-    const departureDate = temporalPlan.preferredDateRange?.start;
-    const returnDate = temporalPlan.preferredDateRange?.end;
 
     const dest = useMemo(() => {
         const city = destination.selectedClinic?.city?.trim().toLowerCase() ?? '';
@@ -216,23 +177,6 @@ export function MobilityMappingPhase() {
         return 'standard';
     }, [accessibility, data.groundTransport?.transfers]);
 
-    useEffect(() => {
-        if (dest.airportCode && dest.airportCode !== data.destinationLocationCode) {
-            updatePhaseData('mobility-mapping', {
-                destinationLocationCode: dest.airportCode,
-            });
-        }
-    }, [data.destinationLocationCode, dest.airportCode, updatePhaseData]);
-
-    const updateFlight = useCallback(
-        (field: string, value: unknown) => {
-            updatePhaseData('mobility-mapping', {
-                flightPlan: { ...data.flightPlan, [field]: value },
-            });
-        },
-        [updatePhaseData, data.flightPlan]
-    );
-
     const toggleAccessibility = useCallback(
         (key: keyof AccessibilityRequirements) => {
             updatePhaseData('mobility-mapping', {
@@ -245,159 +189,9 @@ export function MobilityMappingPhase() {
         [updatePhaseData, accessibility]
     );
 
-    const selectedCabin = data.flightPlan?.cabinClass;
-
-    const isValid = useMemo(() => !!selectedCabin, [selectedCabin]);
-
-    const canFetchOffers = useMemo(
-        () => !!(data.originLocationCode && dest.airportCode && departureDate),
-        [data.originLocationCode, dest.airportCode, departureDate]
-    );
-
-    const fetchOffers = useCallback(async () => {
-        if (!canFetchOffers || !data.originLocationCode || !dest.airportCode || !departureDate) {
-            return;
-        }
-
-        setOffersLoading(true);
-        setOffersError(null);
-
-        try {
-            const request: MedicalTravelFlightOffersRequest = {
-                originLocationCode: data.originLocationCode.toUpperCase(),
-                destinationLocationCode: dest.airportCode.toUpperCase(),
-                departureDate,
-                returnDate,
-                adults: 1,
-                travelClass:
-                    selectedCabin === 'business'
-                        ? 'BUSINESS'
-                        : selectedCabin === 'first'
-                          ? 'FIRST'
-                          : 'PREMIUM_ECONOMY',
-                max: 4,
-            };
-
-            const offers = await fetchMedicalTravelFlightOffers(request);
-            setFlightOffers(offers);
-
-            if (
-                data.selectedFlightOffer &&
-                !offers.some((offer) => offer.id === data.selectedFlightOffer?.id)
-            ) {
-                updatePhaseData('mobility-mapping', {
-                    selectedFlightOffer: undefined,
-                });
-            }
-        } catch (error) {
-            setFlightOffers([]);
-            setOffersError(
-                error instanceof Error
-                    ? error.message
-                    : t(
-                          'medicalTravel.phases.mobility-mapping.offersError',
-                          'Unable to load flight offers'
-                      )
-            );
-        } finally {
-            setOffersLoading(false);
-        }
-    }, [
-        canFetchOffers,
-        dest.airportCode,
-        data.originLocationCode,
-        departureDate,
-        returnDate,
-        selectedCabin,
-        t,
-        data.selectedFlightOffer,
-        updatePhaseData,
-    ]);
-
-    const selectOffer = useCallback(
-        (offer: AmadeusFlightOfferSummary) => {
-            const firstSegment = offer.itineraries[0]?.segments[0];
-            const lastItinerary = offer.itineraries[offer.itineraries.length - 1];
-            const lastSegment = lastItinerary?.segments[lastItinerary.segments.length - 1];
-
-            const selectedOffer: SelectedFlightOffer = {
-                id: offer.id,
-                airlineCodes: offer.validatingAirlineCodes,
-                originIata: firstSegment?.departure?.iataCode ?? data.originLocationCode ?? '—',
-                destinationIata: lastSegment?.arrival?.iataCode ?? dest.airportCode ?? '—',
-                duration: offer.itineraries[0]?.duration ?? '—',
-                totalPrice: offer.price.total,
-                currency: offer.price.currency,
-            };
-
-            // Map Amadeus segments to FlightSegment format for validation
-            const mapSegment = (
-                seg: typeof firstSegment
-            ): import('@/domains/medical-travel/types').FlightSegment => ({
-                airline: seg?.carrierCode ?? 'Unknown',
-                flightNumber: `${seg?.carrierCode ?? 'XX'}${seg?.number ?? '000'}`,
-                departure: {
-                    code: seg?.departure?.iataCode ?? '',
-                    name: `${seg?.departure?.iataCode ?? ''} Airport`,
-                    city: seg?.departure?.iataCode ?? '',
-                    terminal: '',
-                    coordinates: { latitude: 0, longitude: 0 },
-                },
-                arrival: {
-                    code: seg?.arrival?.iataCode ?? '',
-                    name: `${seg?.arrival?.iataCode ?? ''} Airport`,
-                    city: seg?.arrival?.iataCode ?? '',
-                    terminal: '',
-                    coordinates: { latitude: 0, longitude: 0 },
-                },
-                departureTime: seg?.departure?.at ?? '',
-                arrivalTime: seg?.arrival?.at ?? '',
-                duration: seg?.duration
-                    ? parseInt(seg.duration.replace(/[^0-9]/g, ''), 10) || 0
-                    : 0,
-                cabinClass: selectedCabin ?? 'business',
-                aircraft: 'Unknown',
-            });
-
-            // Build outbound itinerary from first itinerary
-            const outboundSegments = offer.itineraries[0]?.segments?.map(mapSegment) ?? [];
-            const outboundItinerary = {
-                segments: outboundSegments,
-                totalDuration: outboundSegments.reduce((sum, seg) => sum + seg.duration, 0),
-                layovers: Math.max(0, outboundSegments.length - 1),
-                directRouteAvailable: outboundSegments.length === 1,
-            };
-
-            // Build return itinerary from second itinerary (if exists)
-            const returnSegments = offer.itineraries[1]?.segments?.map(mapSegment) ?? [];
-            const returnItinerary = {
-                segments: returnSegments,
-                totalDuration: returnSegments.reduce((sum, seg) => sum + seg.duration, 0),
-                layovers: Math.max(0, returnSegments.length - 1),
-                directRouteAvailable: returnSegments.length === 1,
-            };
-
-            updatePhaseData('mobility-mapping', {
-                selectedFlightOffer: selectedOffer,
-                flightPlan: {
-                    ...data.flightPlan,
-                    cabinClass: selectedCabin,
-                    outbound: outboundItinerary,
-                    return: returnItinerary,
-                },
-            });
-        },
-        [dest.airportCode, data.flightPlan, data.originLocationCode, selectedCabin, updatePhaseData]
-    );
-
-    useEffect(() => {
-        if (!canFetchOffers || !selectedCabin) {
-            setFlightOffers([]);
-            return;
-        }
-
-        void fetchOffers();
-    }, [canFetchOffers, fetchOffers, selectedCabin]);
+    const isValid = useMemo(() => {
+        return !!data.groundTransport?.transfers?.length;
+    }, [data.groundTransport?.transfers?.length]);
 
     useEffect(() => {
         if (!dest.airportQuery || !dest.clinicText) {
@@ -484,142 +278,10 @@ export function MobilityMappingPhase() {
         <PhaseLayout
             title={t('medicalTravel.phases.mobility-mapping.title')}
             subtitle={t('medicalTravel.phases.mobility-mapping.subtitle')}
-            icon="✈️"
+            icon="🚐"
             isValid={isValid}
         >
             <div className="space-y-8">
-                {/* Flight Class Selection */}
-                <section>
-                    <div className="flex items-center gap-2 mb-4">
-                        <Plane className="w-4 h-4 text-[var(--beige-richest-hex,#cea277)]" />
-                        <h3 className="text-sm font-semibold tracking-wider uppercase text-foreground/80">
-                            {t('medicalTravel.phases.mobility-mapping.flightClass')}
-                        </h3>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        {CABIN_OPTIONS.map((opt) => (
-                            <GlassCard
-                                key={opt.value}
-                                selected={selectedCabin === opt.value}
-                                onClick={() => updateFlight('cabinClass', opt.value)}
-                            >
-                                <div className="text-center space-y-2">
-                                    <p className="text-sm font-semibold text-foreground">
-                                        {opt.label}
-                                    </p>
-                                    <p className="text-[10px] text-foreground/50 leading-relaxed">
-                                        {opt.description}
-                                    </p>
-                                </div>
-                            </GlassCard>
-                        ))}
-                    </div>
-                </section>
-
-                <section>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <GlassInput
-                            label={t(
-                                'medicalTravel.phases.mobility-mapping.originAirport',
-                                'Departure airport (IATA)'
-                            )}
-                            id="origin-airport"
-                            value={data.originLocationCode ?? ''}
-                            onChange={(value) =>
-                                updatePhaseData('mobility-mapping', {
-                                    originLocationCode: value.toUpperCase().slice(0, 3),
-                                })
-                            }
-                            placeholder="LHR"
-                            required
-                        />
-                        <GlassInput
-                            label={t(
-                                'medicalTravel.phases.mobility-mapping.destinationAirport',
-                                'Destination airport (IATA)'
-                            )}
-                            id="destination-airport"
-                            value={dest.airportLabel}
-                            onChange={() => {
-                                return;
-                            }}
-                            placeholder="Auto-selected from clinic"
-                            required
-                        />
-                    </div>
-
-                    <div className="mt-3 text-[10px] text-foreground/50">
-                        {t(
-                            'medicalTravel.phases.mobility-mapping.offersHint',
-                            'Flight offers are fetched from Amadeus Sandbox using selected dates and destination.'
-                        )}
-                    </div>
-
-                    <div className="mt-4 space-y-3">
-                        {offersLoading && (
-                            <div className="flex items-center gap-2 text-xs text-foreground/60">
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                <span>
-                                    {t(
-                                        'medicalTravel.phases.mobility-mapping.loadingOffers',
-                                        'Loading flight offers...'
-                                    )}
-                                </span>
-                            </div>
-                        )}
-
-                        {offersError && (
-                            <div className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-xs text-red-600 dark:text-red-300">
-                                <AlertTriangle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                                <span>{offersError}</span>
-                            </div>
-                        )}
-
-                        {!offersLoading && !offersError && flightOffers.length > 0 && (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {flightOffers.map((offer) => (
-                                    <GlassCard
-                                        key={offer.id}
-                                        selected={data.selectedFlightOffer?.id === offer.id}
-                                        onClick={() => selectOffer(offer)}
-                                    >
-                                        <div className="space-y-1.5">
-                                            <p className="text-xs uppercase tracking-widest text-foreground/50">
-                                                {offer.validatingAirlineCodes.join(', ') || 'N/A'}
-                                            </p>
-                                            <p className="text-sm font-semibold text-foreground">
-                                                {offer.price.total} {offer.price.currency}
-                                            </p>
-                                            <p className="text-[11px] text-foreground/60">
-                                                {
-                                                    offer.itineraries[0]?.segments[0]?.departure
-                                                        ?.iataCode
-                                                }{' '}
-                                                →{' '}
-                                                {
-                                                    offer.itineraries[offer.itineraries.length - 1]
-                                                        ?.segments[
-                                                        offer.itineraries[
-                                                            offer.itineraries.length - 1
-                                                        ]?.segments.length - 1
-                                                    ]?.arrival?.iataCode
-                                                }
-                                            </p>
-                                            <p className="text-[10px] text-foreground/45">
-                                                {t(
-                                                    'medicalTravel.phases.mobility-mapping.duration',
-                                                    'Duration'
-                                                )}
-                                                : {offer.itineraries[0]?.duration ?? '—'}
-                                            </p>
-                                        </div>
-                                    </GlassCard>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                </section>
-
                 {/* Ground Transport */}
                 <section>
                     <div className="flex items-center gap-2 mb-4">
@@ -630,8 +292,19 @@ export function MobilityMappingPhase() {
                     </div>
 
                     <div className="mb-4 rounded-xl border border-foreground/10 bg-foreground/5 p-3">
+                        <p className="text-xs text-foreground/70 mb-2">
+                            {t(
+                                'medicalTravel.phases.mobility-mapping.airportTransfer',
+                                'Airport to clinic transfer'
+                            )}
+                        </p>
+                        <p className="text-xs text-foreground/50">
+                            {dest.airportLabel} →{' '}
+                            {destination.selectedClinic?.city ?? 'Clinic location'}
+                        </p>
+
                         {routeLoading && (
-                            <p className="text-xs text-foreground/60">
+                            <p className="text-xs text-foreground/60 mt-2">
                                 {t(
                                     'medicalTravel.phases.mobility-mapping.loadingRoute',
                                     'Loading transfer route estimate...'
@@ -640,7 +313,7 @@ export function MobilityMappingPhase() {
                         )}
 
                         {!routeLoading && routeEstimate && (
-                            <div className="space-y-1.5 text-xs text-foreground/70">
+                            <div className="space-y-1.5 text-xs text-foreground/70 mt-2">
                                 <p>
                                     {t(
                                         'medicalTravel.phases.mobility-mapping.transferEstimate',
@@ -669,7 +342,9 @@ export function MobilityMappingPhase() {
                         )}
 
                         {!routeLoading && routeError && (
-                            <p className="text-xs text-red-600 dark:text-red-300">{routeError}</p>
+                            <p className="text-xs text-red-600 dark:text-red-300 mt-2">
+                                {routeError}
+                            </p>
                         )}
                     </div>
 
