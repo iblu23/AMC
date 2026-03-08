@@ -263,7 +263,7 @@ const Hero = memo(() => {
         <section
             id="start"
             data-bp="hero"
-            className="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden"
+            className="relative min-h-screen flex items-center justify-center pt-32 pb-20 overflow-hidden pointer-events-none"
         >
             {/* Background Layer Group - Z-0 */}
             <div
@@ -290,10 +290,10 @@ const Hero = memo(() => {
             </div>
 
             {/* Content Layer - Z-20 */}
-            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-20">
+            <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20 relative z-20 pointer-events-auto">
                 <div className="text-center">
                     <motion.div
-                        className="relative group w-full"
+                        className="relative group w-full pointer-events-auto"
                         initial={shouldReduceAnimations ? false : { opacity: 0, y: 30 }}
                         animate={shouldReduceAnimations ? undefined : { opacity: 1, y: 0 }}
                         transition={
@@ -347,19 +347,19 @@ const Hero = memo(() => {
                                 <div className="relative z-10 flex flex-col items-center justify-center px-6 py-10 sm:px-10 sm:py-12 md:py-16">
                                     {/* Enhanced decorative elements */}
                                     <motion.div
-                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"
+                                        className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none"
                                         initial={{ scaleX: 0 }}
                                         animate={{ scaleX: 1 }}
                                         transition={{ duration: 1.5, delay: 0.2 }}
                                     />
                                     <motion.div
-                                        className="absolute top-1 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent"
+                                        className="absolute top-1 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent pointer-events-none"
                                         initial={{ scaleX: 0 }}
                                         animate={{ scaleX: 1 }}
                                         transition={{ duration: 1.8, delay: 0.3 }}
                                     />
                                     <motion.div
-                                        className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent"
+                                        className="absolute bottom-0 inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-warm/20 to-transparent pointer-events-none"
                                         initial={{ scaleX: 0 }}
                                         animate={{ scaleX: 1 }}
                                         transition={{ duration: 1.8, delay: 0.4 }}
@@ -458,11 +458,11 @@ const Hero = memo(() => {
                                             initial={{ opacity: 0, y: 20 }}
                                             animate={{ opacity: 1, y: 0 }}
                                             transition={{ duration: 0.8, delay: 0.5 }}
-                                            className="pt-6 relative flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center"
+                                            className="pt-6 relative z-30 flex flex-col sm:flex-row gap-4 sm:gap-6 justify-center items-center pointer-events-auto"
                                         >
                                             <Link
                                                 href={localizeHref('/konsultacja')}
-                                                className="group relative px-10 py-4 rounded-full bg-gradient-to-r from-primary/10 via-primary/5 to-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/30 hover:border-primary/50 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.15)]"
+                                                className="group relative z-30 px-10 py-4 rounded-full bg-gradient-to-r from-primary/10 via-primary/5 to-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/30 hover:border-primary/50 backdrop-blur-sm transition-all duration-300 hover:shadow-[0_0_20px_rgba(139,92,246,0.15)] pointer-events-auto"
                                             >
                                                 <span className="relative z-10 flex items-center gap-2">
                                                     {t('hero.primaryCta')}
@@ -471,17 +471,17 @@ const Hero = memo(() => {
                                                         className="group-hover:translate-x-1 transition-transform"
                                                     />
                                                 </span>
-                                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                                             </Link>
 
                                             <Link
                                                 href={localizeHref('/nasze-centrum')}
-                                                className="group relative px-10 py-4 rounded-full bg-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300"
+                                                className="group relative z-30 px-10 py-4 rounded-full bg-transparent text-foreground font-medium tracking-[0.15em] text-sm uppercase border border-primary/20 hover:border-primary/40 backdrop-blur-sm transition-all duration-300 pointer-events-auto"
                                             >
                                                 <span className="relative z-10">
                                                     {t('hero.secondaryCta')}
                                                 </span>
-                                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
                                             </Link>
                                         </motion.div>
                                     </div>
@@ -491,7 +491,10 @@ const Hero = memo(() => {
                     </motion.div>
 
                     {/* Team Photos Carousel */}
-                    <div data-bp="hero-team-carousel" className="relative z-30 w-full">
+                    <div
+                        data-bp="hero-team-carousel"
+                        className="relative z-30 w-full pointer-events-auto"
+                    >
                         {!isMobile && showTeamCarousel ? <TeamPhotosCarousel /> : null}
                     </div>
                 </div>
