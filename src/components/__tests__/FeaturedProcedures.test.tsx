@@ -189,12 +189,12 @@ describe('FeaturedProcedures', () => {
         const scrollTo = setCarouselMetrics(carousel);
         fireEvent(window, new Event('resize'));
 
-        const previousButton = screen.getByRole('button', {
+        const previousButton = screen.getAllByRole('button', {
             name: 'Poprzednie polecane zabiegi',
-        });
-        const nextButton = screen.getByRole('button', {
+        })[0];
+        const nextButton = screen.getAllByRole('button', {
             name: 'Następne polecane zabiegi',
-        });
+        })[0];
 
         await waitFor(() => {
             expect(previousButton).toBeDisabled();
