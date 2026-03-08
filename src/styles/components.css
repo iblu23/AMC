@@ -3,6 +3,11 @@
  * Contains: Glassmorphism, buttons, cards, panels, navigation styles
  */
 
+/* Desktop nav hidden scrollbar */
+.desktop-nav-scroll::-webkit-scrollbar {
+    display: none;
+}
+
 /* Glassmorphism Base */
 .glass {
     @apply bg-white/20 dark:bg-black/30 backdrop-blur-xl border border-white/20 dark:border-white/10 shadow-xl;

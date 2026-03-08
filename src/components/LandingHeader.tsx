@@ -256,11 +256,12 @@ const LandingHeader = memo(() => {
 
                         <div
                             ref={navBarRef}
-                            className="pointer-events-none absolute inset-y-0 left-1/2 z-40 hidden -translate-x-1/2 lg:flex items-center justify-center"
+                            className="hidden lg:flex flex-1 min-w-0 items-center justify-center mx-2 xl:mx-4 z-40"
                         >
                             <nav
                                 ref={desktopNavScroll.navRef}
-                                className="pointer-events-auto flex items-center gap-0.5 xl:gap-1"
+                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-1 overflow-x-auto"
+                                style={{ scrollbarWidth: 'none' }}
                             >
                                 {navItems.map((item) => {
                                     const isActive = normalizedPathname === localizeHref(item.href);
