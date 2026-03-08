@@ -25,9 +25,6 @@ export type MobilityClassification = (typeof MOBILITY_CLASSIFICATIONS)[number];
 export const PRIVACY_LEVELS = ['standard', 'enhanced', 'maximum-discretion'] as const;
 export type PrivacyLevel = (typeof PRIVACY_LEVELS)[number];
 
-export const CABIN_CLASSES = ['business', 'first', 'private-jet'] as const;
-export type CabinClass = (typeof CABIN_CLASSES)[number];
-
 export const TRANSPORT_TYPES = [
     'luxury-suv',
     'luxury-sedan',
@@ -241,13 +238,10 @@ export interface FollowUpAppointment {
 // ── Phase 4: Mobility Mapping ──
 
 export interface MobilityMappingData {
-    flightPlan: FlightPlan;
     accommodation: AccommodationPlan;
     groundTransport: GroundTransportPlan;
     accessibilityRequirements: AccessibilityRequirements;
-    originLocationCode?: string;
     destinationLocationCode?: string;
-    selectedFlightOffer?: SelectedFlightOffer;
     routeEstimate?: RouteEstimate;
 }
 
@@ -272,74 +266,6 @@ export interface RouteEstimate {
             durationText: string;
         }>;
     } | null;
-}
-
-export interface SelectedFlightOffer {
-    id: string;
-    airlineCodes: string[];
-    originIata: string;
-    destinationIata: string;
-    duration: string;
-    totalPrice: string;
-    currency: string;
-}
-
-export interface FlightPlan {
-    outbound: FlightItinerary;
-    return: FlightItinerary;
-    cabinClass: CabinClass;
-    seatPreferences: SeatPreferences;
-    medicalClearance: MedicalClearanceStatus;
-    loungeAccess: LoungeRecommendation[];
-}
-
-export interface FlightItinerary {
-    segments: FlightSegment[];
-    totalDuration: number;
-    layovers: number;
-    directRouteAvailable: boolean;
-}
-
-export interface FlightSegment {
-    airline: string;
-    flightNumber: string;
-    departure: AirportInfo;
-    arrival: AirportInfo;
-    departureTime: string;
-    arrivalTime: string;
-    duration: number;
-    cabinClass: CabinClass;
-    aircraft: string;
-}
-
-export interface AirportInfo {
-    code: string;
-    name: string;
-    city: string;
-    terminal: string;
-    coordinates: GeoCoordinates;
-}
-
-export interface SeatPreferences {
-    position: 'window' | 'aisle' | 'suite';
-    recline: 'flat-bed' | 'angled' | 'standard';
-    proximity: 'front' | 'center' | 'near-lavatory';
-    specialRequirements: string[];
-}
-
-export interface MedicalClearanceStatus {
-    required: boolean;
-    status: 'not-required' | 'pending' | 'approved' | 'restricted';
-    restrictions: string[];
-    clearanceDocument?: string;
-}
-
-export interface LoungeRecommendation {
-    airport: string;
-    terminal: string;
-    loungeName: string;
-    amenities: string[];
-    accessMethod: string;
 }
 
 export interface AccommodationPlan {
@@ -509,7 +435,6 @@ export interface ConsularContact {
 }
 
 export interface CarbonFootprint {
-    aviation: CarbonMetric;
     groundTransport: CarbonMetric;
     accommodation: CarbonMetric;
     totalKgCO2e: number;
@@ -550,7 +475,6 @@ export interface MonetaryAmount {
 
 export interface CostBreakdown {
     medical: MonetaryAmount;
-    flights: MonetaryAmount;
     accommodation: MonetaryAmount;
     groundTransport: MonetaryAmount;
     visaFees: MonetaryAmount;

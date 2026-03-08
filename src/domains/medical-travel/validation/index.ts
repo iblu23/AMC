@@ -137,17 +137,6 @@ export function validateTemporalPlanning(data: Partial<TemporalPlanningData>): V
 export function validateMobilityMapping(data: Partial<MobilityMappingData>): ValidationResult {
     const errors: Record<string, string> = {};
 
-    if (!data.flightPlan) {
-        errors.flightPlan = 'validation.required';
-    } else {
-        if (!data.flightPlan.outbound?.segments?.length) {
-            errors['flightPlan.outbound'] = 'validation.required';
-        }
-        if (!data.flightPlan.return?.segments?.length) {
-            errors['flightPlan.return'] = 'validation.required';
-        }
-    }
-
     // Accommodation is optional for now - the UI doesn't have accommodation selection yet
     // but if provided, validate the property ID
     if (data.accommodation && !data.accommodation.property?.id) {

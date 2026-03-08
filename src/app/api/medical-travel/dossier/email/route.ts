@@ -36,25 +36,10 @@ const dossierSchema = z.object({
         postOpDays: z.number().int().min(0).max(365),
     }),
     mobility: z.object({
-        cabinClass: z.string().trim().min(1).max(64),
-        originLocationCode: z.string().trim().min(1).max(10),
         destinationLocationCode: z.string().trim().min(1).max(10),
-        selectedFlightOffer: z
-            .object({
-                id: z.string().trim().min(1).max(128),
-                airlineCodes: z.array(z.string().trim().min(1).max(16)).max(10),
-                route: z.string().trim().min(1).max(128),
-                duration: z.string().trim().min(1).max(64),
-                price: z.object({
-                    total: z.string().trim().min(1).max(64),
-                    currency: z.string().trim().min(1).max(10),
-                }),
-            })
-            .nullable(),
     }),
     costBreakdown: z.object({
         medical: monetarySchema,
-        flights: monetarySchema,
         accommodation: monetarySchema,
         groundTransport: monetarySchema,
         visaFees: monetarySchema,
@@ -236,12 +221,6 @@ export const POST = withErrorHandling(
             },
         });
 
-        const flightLine = dossier.mobility.selectedFlightOffer
-            ? sanitizeEmailText(
-                  `${dossier.mobility.selectedFlightOffer.route} (${dossier.mobility.selectedFlightOffer.price.total} ${dossier.mobility.selectedFlightOffer.price.currency})`
-              )
-            : 'Not selected';
-
         const totalLabel = sanitizeEmailText(
             `${dossier.costBreakdown.total.amount} ${dossier.costBreakdown.total.currency}`
         );
@@ -259,7 +238,6 @@ export const POST = withErrorHandling(
                     `Procedure: ${procedureLabel}`,
                     `Clinic: ${clinicLabel} (${cityLabel}, ${countryLabel})`,
                     `Dates: ${arrivalLabel} → ${departureLabel}`,
-                    `Selected flight: ${flightLine}`,
                     `Total: ${totalLabel}`,
                     `Generated at: ${generatedAtLabel}`,
                 ].join('\n'),
@@ -268,7 +246,6 @@ export const POST = withErrorHandling(
                     <p><strong>Procedure:</strong> ${escapeHtml(procedureLabel)}</p>
                     <p><strong>Clinic:</strong> ${escapeHtml(clinicLabel)} (${escapeHtml(cityLabel)}, ${escapeHtml(countryLabel)})</p>
                     <p><strong>Dates:</strong> ${escapeHtml(arrivalLabel)} → ${escapeHtml(departureLabel)}</p>
-                    <p><strong>Selected flight:</strong> ${escapeHtml(flightLine)}</p>
                     <p><strong>Total:</strong> ${escapeHtml(totalLabel)}</p>
                     <p><strong>Generated at:</strong> ${escapeHtml(generatedAtLabel)}</p>
                 `,

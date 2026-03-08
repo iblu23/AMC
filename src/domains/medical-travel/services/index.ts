@@ -91,7 +91,6 @@ export function getCompletionPercentage(state: WizardState): number {
 
 export function calculateCostBreakdown(
     medicalCost: number,
-    flightCost: number,
     hotelCost: number,
     transportCost: number,
     visaCost: number,
@@ -104,7 +103,6 @@ export function calculateCostBreakdown(
 ): CostBreakdown {
     const subtotalAmount =
         medicalCost +
-        flightCost +
         hotelCost +
         transportCost +
         visaCost +
@@ -122,7 +120,6 @@ export function calculateCostBreakdown(
 
     return {
         medical: amt(medicalCost, currency),
-        flights: amt(flightCost, currency),
         accommodation: amt(hotelCost, currency),
         groundTransport: amt(transportCost, currency),
         visaFees: amt(visaCost, currency),
@@ -139,21 +136,14 @@ export function calculateCostBreakdown(
 // ── Carbon Footprint Estimation ──
 
 export function estimateCarbonFootprint(
-    flightDistanceKm: number,
     hotelNights: number,
     groundTransportKm: number
 ): CarbonFootprint {
-    const aviationKg = Math.round(flightDistanceKm * 0.115 * 100) / 100;
     const accommodationKg = Math.round(hotelNights * 21.2 * 100) / 100;
     const groundKg = Math.round(groundTransportKm * 0.171 * 100) / 100;
-    const total = Math.round((aviationKg + accommodationKg + groundKg) * 100) / 100;
+    const total = Math.round((accommodationKg + groundKg) * 100) / 100;
 
     return {
-        aviation: {
-            kgCO2e: aviationKg,
-            methodology: 'ICAO Carbon Emissions Calculator',
-            scope: 'scope-3',
-        },
         groundTransport: {
             kgCO2e: groundKg,
             methodology: 'DEFRA GHG Conversion Factors 2025',
@@ -370,7 +360,6 @@ export function formatCurrency(amount: MonetaryAmount): string {
     }).format(amount.amount);
 }
 
-export * from './amadeus';
 export * from './googleMaps';
 
 export function formatDuration(minutes: number): string {

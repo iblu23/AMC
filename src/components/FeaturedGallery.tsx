@@ -9,7 +9,7 @@ import {
     buildOptimizedSrcSet,
     normalizeImageSource,
 } from '../utils/responsiveImageUrl';
-import { getPreviewAspectRatio } from '../utils/galleryImageLayout';
+import { getFeaturedGalleryLayout } from '../utils/galleryImageLayout';
 
 const AUTOPLAY_MS = 5000;
 
@@ -34,10 +34,17 @@ const FeaturedGallery = () => {
     const [isHovering, setIsHovering] = useState(false);
     const count = images.length;
     const currentImage = count > 0 ? images[current] : null;
-    const previewAspectRatio = useMemo(
-        () => getPreviewAspectRatio(currentImage?.width, currentImage?.height),
+    const galleryLayout = useMemo(
+        () => getFeaturedGalleryLayout(currentImage?.width, currentImage?.height),
         [currentImage?.height, currentImage?.width]
     );
+    const previewAspectRatio = galleryLayout.aspectRatio;
+    const galleryMinHeightClass = galleryLayout.isPortrait
+        ? 'min-h-[380px] sm:min-h-[460px] lg:min-h-[560px]'
+        : 'min-h-[340px] sm:min-h-[420px] lg:min-h-[500px]';
+    const imageViewportPaddingClass = galleryLayout.isPortrait
+        ? 'p-3 sm:p-4 lg:p-5'
+        : 'p-4 sm:p-5 lg:p-6';
 
     const next = useCallback(() => setCurrent((i) => (i + 1) % count), [count]);
     const prev = useCallback(() => setCurrent((i) => (i - 1 + count) % count), [count]);
@@ -52,7 +59,7 @@ const FeaturedGallery = () => {
         <motion.div
             ref={sectionRef}
             data-bp="featured-gallery"
-            className="relative group w-full min-h-[320px] sm:min-h-[380px] lg:min-h-[450px]"
+            className={`relative group w-full ${galleryMinHeightClass}`}
             style={{ aspectRatio: previewAspectRatio.toString() }}
             initial={{ opacity: 0, y: 40 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -79,7 +86,7 @@ const FeaturedGallery = () => {
 
             {/* Layer 3: Main glass panel */}
             <motion.div
-                className="relative w-full h-full min-h-[320px] sm:min-h-[380px] lg:min-h-[450px] overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500"
+                className={`relative w-full h-full ${galleryMinHeightClass} overflow-hidden rounded-[3rem] bg-gradient-to-br from-white/40 via-white/25 to-white/35 dark:from-white/08 dark:via-white/04 dark:to-white/06 backdrop-blur-[20px] shadow-2xl border border-white/15 dark:border-white/05 group-hover:shadow-xl transition-all duration-500`}
                 style={{ aspectRatio: previewAspectRatio.toString() }}
                 whileHover={{ scale: 1.005, y: -2 }}
             >
@@ -122,7 +129,9 @@ const FeaturedGallery = () => {
                                     }}
                                 />
 
-                                <div className="absolute inset-0 z-[1] flex items-center justify-center p-4 sm:p-5 lg:p-6">
+                                <div
+                                    className={`absolute inset-0 z-[1] flex items-center justify-center ${imageViewportPaddingClass}`}
+                                >
                                     <picture className="block h-full w-full">
                                         <source
                                             type="image/avif"
@@ -150,7 +159,7 @@ const FeaturedGallery = () => {
                                                 88
                                             )}
                                             alt={images[current].alt}
-                                            className="h-full w-full object-contain object-center"
+                                            className={`h-full w-full object-center ${galleryLayout.imageFit === 'cover' ? 'object-cover' : 'object-contain'}`}
                                             loading="lazy"
                                             decoding="async"
                                             width={images[current].width}

@@ -156,24 +156,11 @@ function buildDossierPayload(overrides: Record<string, unknown> = {}) {
             ...(overrides.schedule as Record<string, unknown> | undefined),
         },
         mobility: {
-            cabinClass: 'BUSINESS',
-            originLocationCode: 'LHR',
             destinationLocationCode: 'SZZ',
-            selectedFlightOffer: {
-                id: 'offer-1',
-                airlineCodes: ['LH'],
-                route: 'LHR → SZZ',
-                duration: 'PT3H15M',
-                price: {
-                    total: '799.00',
-                    currency: 'EUR',
-                },
-            },
             ...(overrides.mobility as Record<string, unknown> | undefined),
         },
         costBreakdown: {
             medical: { amount: 1000, currency: 'EUR' },
-            flights: { amount: 799, currency: 'EUR' },
             accommodation: { amount: 600, currency: 'EUR' },
             groundTransport: { amount: 120, currency: 'EUR' },
             visaFees: { amount: 0, currency: 'EUR' },
