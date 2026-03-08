@@ -31,6 +31,9 @@ type PhotoGridImage = {
     height?: number;
 };
 
+const PHOTO_GRID_IMAGE_LOADING: NonNullable<React.ImgHTMLAttributes<HTMLImageElement>['loading']> =
+    'eager';
+
 const PhotoGridCarousel = ({ className = '', style }: PhotoGridCarouselProps) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const [dimensions, setDimensions] = useState({ w: 1200, h: 800 });
@@ -363,7 +366,8 @@ const PhotoCarouselRow = memo(
                                     alt=""
                                     width={200}
                                     height={150}
-                                    loading="lazy"
+                                    loading={PHOTO_GRID_IMAGE_LOADING}
+                                    fetchPriority="low"
                                     decoding="async"
                                     style={{
                                         width: '100%',
