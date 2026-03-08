@@ -154,7 +154,7 @@ export default function InternationalHero({
                             className="flex justify-center mb-6"
                         >
                             <Image
-                                src="/icons/logo.png"
+                                src="/Kwiatek.png"
                                 alt="Art Medical Center"
                                 width={48}
                                 height={48}
