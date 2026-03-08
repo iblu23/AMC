@@ -342,11 +342,11 @@ const LandingHeader = memo(() => {
                         {/* ── Center: Navigation ── */}
                         <div
                             ref={navBarRef}
-                            className="hidden lg:flex flex-1 min-w-0 items-center justify-center mx-1 xl:mx-2 z-40"
+                            className="hidden lg:flex flex-1 min-w-0 items-center justify-center mx-1 xl:mx-2 z-40 overflow-visible"
                         >
                             <nav
                                 ref={desktopNavScroll.navRef}
-                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-1 overflow-x-auto overflow-y-visible"
+                                className="desktop-nav-scroll flex items-center gap-0.5 xl:gap-1 overflow-visible"
                                 style={{ scrollbarWidth: 'none' }}
                             >
                                 {navItems.map((item) => {
