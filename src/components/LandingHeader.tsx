@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, memo, useCallback, type CSSProperties } from 'react';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -235,13 +236,20 @@ const LandingHeader = memo(() => {
                         <div className="flex-shrink-0 relative z-50">
                             <TransitionLink to="/" className="flex items-center group">
                                 <SharedElement layoutId="brand-mark">
-                                    <motion.img
-                                        src={logo}
-                                        alt="Art Medical Center"
-                                        className={`w-auto transition-all duration-700 ${scrolled ? 'h-9 sm:h-10' : 'h-11 sm:h-14'}`}
+                                    <motion.span
+                                        className={`relative block transition-all duration-700 ${scrolled ? 'h-9 sm:h-10 w-[150px] sm:w-[168px]' : 'h-11 sm:h-14 w-[184px] sm:w-[224px]'}`}
                                         whileHover={{ scale: 1.03 }}
                                         transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                                    />
+                                    >
+                                        <Image
+                                            src={logo}
+                                            alt="Art Medical Center"
+                                            fill
+                                            priority
+                                            sizes="(max-width: 640px) 168px, 224px"
+                                            className="object-contain"
+                                        />
+                                    </motion.span>
                                 </SharedElement>
                             </TransitionLink>
                         </div>
