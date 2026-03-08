@@ -929,7 +929,14 @@ export async function bulkDeleteProcedures(ids: number[]) {
     );
 }
 
-export async function listFeaturedProcedures(limit: number) {
+export async function listFeaturedProcedures(limit?: number) {
+    const params: unknown[] = [];
+    const limitClause = typeof limit === 'number' && limit > 0 ? ' LIMIT $1' : '';
+
+    if (limitClause) {
+        params.push(limit);
+    }
+
     const { rows } = await query(
         `SELECT 
             p.*,
@@ -939,8 +946,8 @@ export async function listFeaturedProcedures(limit: number) {
          LEFT JOIN services s ON p.service_id = s.id
          WHERE p.is_featured = 1
          ORDER BY p.order_index ASC, p.name ASC
-         LIMIT $1`,
-        [limit]
+         ${limitClause}`,
+        params
     );
     return rows;
 }

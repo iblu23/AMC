@@ -1940,10 +1940,15 @@ class AdminApiService {
         return this.request<Procedure[]>(`/procedures?${searchParams}`);
     }
 
-    async getFeaturedProcedures(limit = 4, lang?: string) {
-        const params = new URLSearchParams({ limit: limit.toString() });
+    async getFeaturedProcedures(limit?: number, lang?: string) {
+        const params = new URLSearchParams();
+        if (typeof limit === 'number' && limit > 0) {
+            params.append('limit', limit.toString());
+        }
         if (lang && lang !== 'pl') params.append('lang', lang);
-        return this.request<Procedure[]>(`/procedures/featured?${params}`);
+
+        const query = params.toString();
+        return this.request<Procedure[]>(`/procedures/featured${query ? `?${query}` : ''}`);
     }
 
     async getProcedure(slugOrId: string | number, lang?: string) {

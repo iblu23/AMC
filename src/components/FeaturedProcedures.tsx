@@ -1,13 +1,35 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { OptimizedImage } from './OptimizedImage';
 import { adminApi, type Procedure } from '../services/adminApi';
 import { fetchWithRetry } from '../utils/fetchWithRetry';
 import { TransitionLink } from './TransitionLink';
+
+const getItemsPerView = (width: number) => {
+    if (width >= 1536) return 4;
+    if (width >= 1024) return 3;
+    if (width >= 640) return 2;
+    return 1;
+};
+
+const getScrollStep = (itemsPerView: number) => Math.max(1, itemsPerView - 1);
+
+const setCarouselPosition = (
+    container: HTMLDivElement,
+    left: number,
+    behavior: ScrollBehavior = 'smooth'
+) => {
+    if (typeof container.scrollTo === 'function') {
+        container.scrollTo({ left, behavior });
+        return;
+    }
+
+    container.scrollLeft = left;
+};
 
 const ProcedureSkeletonCard = () => (
     <div className="animate-pulse bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10">
@@ -25,21 +47,155 @@ const ProcedureSkeletonCard = () => (
 
 const FeaturedProcedures = () => {
     const { t, i18n } = useTranslation();
+    const prefersReducedMotion = useReducedMotion();
     const currentLang = (i18n.resolvedLanguage || i18n.language || 'pl').split('-')[0];
     const [procedures, setProcedures] = useState<Procedure[]>([]);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
+    const carouselRef = useRef<HTMLDivElement | null>(null);
+    const [carouselState, setCarouselState] = useState({
+        activeIndex: 0,
+        itemsPerView: 1,
+        canScrollPrev: false,
+        canScrollNext: false,
+    });
+
+    const syncCarouselState = useCallback(() => {
+        const container = carouselRef.current;
+        if (!container) {
+            return;
+        }
+
+        const cards = Array.from(
+            container.querySelectorAll<HTMLElement>('[data-featured-procedure-card="true"]')
+        );
+
+        if (cards.length === 0) {
+            setCarouselState({
+                activeIndex: 0,
+                itemsPerView: 1,
+                canScrollPrev: false,
+                canScrollNext: false,
+            });
+            return;
+        }
+
+        const viewportWidth = container.clientWidth || window.innerWidth;
+        const itemsPerView = getItemsPerView(viewportWidth);
+        const maxIndex = Math.max(0, cards.length - itemsPerView);
+
+        let nearestIndex = 0;
+        let nearestDistance = Number.POSITIVE_INFINITY;
+
+        cards.forEach((card, index) => {
+            const distance = Math.abs(card.offsetLeft - container.scrollLeft);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearestIndex = index;
+            }
+        });
+
+        const activeIndex = Math.min(nearestIndex, maxIndex);
+
+        setCarouselState({
+            activeIndex,
+            itemsPerView,
+            canScrollPrev: activeIndex > 0,
+            canScrollNext: activeIndex < maxIndex,
+        });
+    }, []);
+
+    const scrollToIndex = useCallback(
+        (targetIndex: number) => {
+            const container = carouselRef.current;
+            if (!container) {
+                return;
+            }
+
+            const cards = Array.from(
+                container.querySelectorAll<HTMLElement>('[data-featured-procedure-card="true"]')
+            );
+            if (cards.length === 0) {
+                return;
+            }
+
+            const maxIndex = Math.max(0, cards.length - carouselState.itemsPerView);
+            const nextIndex = Math.max(0, Math.min(targetIndex, maxIndex));
+            const targetCard = cards[nextIndex];
+
+            if (!targetCard) {
+                return;
+            }
+
+            setCarouselPosition(
+                container,
+                targetCard.offsetLeft,
+                prefersReducedMotion ? 'auto' : 'smooth'
+            );
+
+            setCarouselState((previous) => ({
+                ...previous,
+                activeIndex: nextIndex,
+                canScrollPrev: nextIndex > 0,
+                canScrollNext: nextIndex < maxIndex,
+            }));
+        },
+        [carouselState.itemsPerView, prefersReducedMotion]
+    );
 
     useEffect(() => {
         loadFeaturedProcedures();
     }, [currentLang]);
+
+    useEffect(() => {
+        const container = carouselRef.current;
+        if (!container || procedures.length === 0) {
+            return;
+        }
+
+        let frame = 0;
+
+        const handleScroll = () => {
+            cancelAnimationFrame(frame);
+            frame = window.requestAnimationFrame(syncCarouselState);
+        };
+
+        const handleResize = () => {
+            syncCarouselState();
+        };
+
+        container.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', handleResize);
+        syncCarouselState();
+
+        return () => {
+            cancelAnimationFrame(frame);
+            container.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', handleResize);
+        };
+    }, [procedures.length, syncCarouselState]);
+
+    useEffect(() => {
+        const container = carouselRef.current;
+        if (!container) {
+            return;
+        }
+
+        setCarouselPosition(container, 0, 'auto');
+        setCarouselState({
+            activeIndex: 0,
+            itemsPerView: 1,
+            canScrollPrev: false,
+            canScrollNext: false,
+        });
+    }, [procedures]);
 
     const loadFeaturedProcedures = async () => {
         setLoadError(false);
         setLoading(true);
         try {
             const response = await fetchWithRetry(() =>
-                adminApi.getFeaturedProcedures(4, currentLang)
+                adminApi.getFeaturedProcedures(undefined, currentLang)
             );
             setProcedures(response.data || []);
         } catch (error) {
@@ -88,9 +244,23 @@ const FeaturedProcedures = () => {
         return null;
     }
 
+    const showNavigation = procedures.length > carouselState.itemsPerView;
+    const scrollStep = getScrollStep(carouselState.itemsPerView);
+
     return (
         <section className="py-6 bg-transparent relative z-10">
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 xl:px-16 2xl:px-20">
+                <style>{`
+                    .featured-procedures-scrollbar {
+                        scrollbar-width: none;
+                        -ms-overflow-style: none;
+                    }
+
+                    .featured-procedures-scrollbar::-webkit-scrollbar {
+                        display: none;
+                    }
+                `}</style>
+
                 <motion.div
                     className="relative group w-full mb-6 sm:mb-8"
                     initial={{ opacity: 0, y: 30 }}
@@ -215,48 +385,122 @@ const FeaturedProcedures = () => {
                     </div>
                 </motion.div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-8">
-                    {procedures.map((procedure, index) => (
-                        <motion.div
-                            key={procedure.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.1 }}
-                        >
-                            <TransitionLink
-                                to={`/zabiegi#${procedure.slug}`}
-                                className="group block bg-card rounded-2xl sm:rounded-[2rem] overflow-hidden shadow-lg border border-primary/10 active:border-primary/30 sm:hover:border-primary/30 transition-all duration-300 active:scale-[0.98] sm:hover:scale-[1.02]"
+                <div className="mb-4 flex items-center justify-between gap-4">
+                    <p className="text-sm text-foreground/60">
+                        {t('home.recommended.count', {
+                            count: procedures.length,
+                            defaultValue: `${procedures.length} polecanych zabiegów`,
+                        })}
+                    </p>
+
+                    {showNavigation && (
+                        <div className="flex items-center gap-2">
+                            <motion.button
+                                type="button"
+                                onClick={() =>
+                                    scrollToIndex(carouselState.activeIndex - scrollStep)
+                                }
+                                disabled={!carouselState.canScrollPrev}
+                                className="group/nav relative flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-white/35 text-foreground/75 shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/55 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.96 }}
+                                aria-label={t(
+                                    'home.recommended.previous',
+                                    'Poprzednie polecane zabiegi'
+                                )}
+                                aria-controls="featured-procedures-carousel"
                             >
-                                <div className="relative h-48 sm:h-64 overflow-hidden">
-                                    <OptimizedImage
-                                        src={
-                                            procedure.image_url || '/images/procedures/default.png'
-                                        }
-                                        alt={procedure.name}
-                                        priority={index < 2}
-                                        decoding="async"
-                                        width="800"
-                                        height="600"
-                                        className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"
-                                    />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-                                </div>
-                                <div className="p-4 sm:p-6">
-                                    <h4 className="text-lg sm:text-xl font-medium sm:font-normal text-foreground mb-2 sm:mb-3 group-hover:text-primary transition-colors leading-tight">
-                                        {procedure.name}
-                                    </h4>
-                                    <p className="text-muted-foreground text-sm leading-relaxed mb-3 sm:mb-4 line-clamp-3">
-                                        {procedure.description ||
-                                            t('home.recommended.defaultDescription')}
-                                    </p>
-                                    <div className="flex items-center gap-2 text-primary font-medium text-sm group-hover:gap-4 transition-all">
-                                        {t('buttons.seeMore')} <ArrowRight size={16} />
-                                    </div>
-                                </div>
-                            </TransitionLink>
-                        </motion.div>
-                    ))}
+                                <ChevronLeft size={18} />
+                                <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-primary/15 to-accent/15 opacity-0 blur-md transition-opacity duration-300 group-hover/nav:opacity-100" />
+                            </motion.button>
+
+                            <motion.button
+                                type="button"
+                                onClick={() =>
+                                    scrollToIndex(carouselState.activeIndex + scrollStep)
+                                }
+                                disabled={!carouselState.canScrollNext}
+                                className="group/nav relative flex h-11 w-11 items-center justify-center rounded-full border border-white/35 bg-white/35 text-foreground/75 shadow-lg backdrop-blur-md transition-all duration-300 hover:bg-white/55 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-35"
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.96 }}
+                                aria-label={t('home.recommended.next', 'Następne polecane zabiegi')}
+                                aria-controls="featured-procedures-carousel"
+                            >
+                                <ChevronRight size={18} />
+                                <div className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-primary/15 to-accent/15 opacity-0 blur-md transition-opacity duration-300 group-hover/nav:opacity-100" />
+                            </motion.button>
+                        </div>
+                    )}
+                </div>
+
+                <div className="relative">
+                    {showNavigation && (
+                        <>
+                            <div className="pointer-events-none absolute inset-y-0 left-0 z-10 hidden w-12 bg-gradient-to-r from-background/70 via-background/30 to-transparent sm:block" />
+                            <div className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-12 bg-gradient-to-l from-background/70 via-background/30 to-transparent sm:block" />
+                        </>
+                    )}
+
+                    <div
+                        ref={carouselRef}
+                        id="featured-procedures-carousel"
+                        data-bp="featured-procedures-carousel"
+                        className="featured-procedures-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 sm:gap-8"
+                        role="region"
+                        aria-label={t(
+                            'home.recommended.carouselRegion',
+                            'Karuzela polecanych zabiegów'
+                        )}
+                        style={{ scrollBehavior: prefersReducedMotion ? 'auto' : 'smooth' }}
+                    >
+                        {procedures.map((procedure, index) => (
+                            <div
+                                key={procedure.id}
+                                data-featured-procedure-card="true"
+                                className="w-[85%] shrink-0 snap-start sm:w-[calc(50%-1rem)] lg:w-[calc((100%-2rem)/3)] 2xl:w-[calc((100%-6rem)/4)]"
+                            >
+                                <motion.div
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: index * 0.08 }}
+                                >
+                                    <TransitionLink
+                                        to={`/zabiegi#${procedure.slug}`}
+                                        className="group block h-full overflow-hidden rounded-2xl border border-primary/10 bg-card shadow-lg transition-all duration-300 active:scale-[0.98] active:border-primary/30 sm:rounded-[2rem] sm:hover:scale-[1.02] sm:hover:border-primary/30"
+                                    >
+                                        <div className="relative h-48 overflow-hidden sm:h-64">
+                                            <OptimizedImage
+                                                src={
+                                                    procedure.image_url ||
+                                                    '/images/procedures/default.png'
+                                                }
+                                                alt={procedure.name}
+                                                priority={index < 2}
+                                                decoding="async"
+                                                width="800"
+                                                height="600"
+                                                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                                            />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+                                        </div>
+                                        <div className="flex h-[calc(100%-12rem)] flex-col p-4 sm:h-[calc(100%-16rem)] sm:p-6">
+                                            <h4 className="mb-2 text-lg leading-tight text-foreground transition-colors group-hover:text-primary sm:mb-3 sm:text-xl sm:font-normal">
+                                                {procedure.name}
+                                            </h4>
+                                            <p className="mb-3 line-clamp-3 text-sm leading-relaxed text-muted-foreground sm:mb-4">
+                                                {procedure.description ||
+                                                    t('home.recommended.defaultDescription')}
+                                            </p>
+                                            <div className="mt-auto flex items-center gap-2 text-sm font-medium text-primary transition-all group-hover:gap-4">
+                                                {t('buttons.seeMore')} <ArrowRight size={16} />
+                                            </div>
+                                        </div>
+                                    </TransitionLink>
+                                </motion.div>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
         </section>

@@ -478,7 +478,9 @@ export async function removeProcedureCategory(request: NextRequest, category: st
 export async function listFeaturedProcedures(request: NextRequest) {
     try {
         const url = new URL(request.url);
-        const limit = Number.parseInt(url.searchParams.get('limit') ?? '4', 10);
+        const limitParam = url.searchParams.get('limit');
+        const parsedLimit = limitParam ? Number.parseInt(limitParam, 10) : undefined;
+        const limit = typeof parsedLimit === 'number' && parsedLimit > 0 ? parsedLimit : undefined;
         const lang = url.searchParams.get('lang') ?? undefined;
         const result = await listFeaturedProceduresInService(limit, lang);
         return NextResponse.json({ success: true, data: result });

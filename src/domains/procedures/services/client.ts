@@ -5,7 +5,7 @@ export async function getProcedures(params?: { activeOnly?: boolean; lang?: stri
     return adminApi.getProcedures(params);
 }
 
-export async function getFeaturedProcedures(limit = 4, lang?: string) {
+export async function getFeaturedProcedures(limit?: number, lang?: string) {
     return adminApi.getFeaturedProcedures(limit, lang);
 }
 

@@ -56,7 +56,7 @@ export async function bulkDeleteProceduresInService(ids: number[]) {
     await bulkDeleteProcedures(ids);
 }
 
-export async function listFeaturedProceduresInService(limit: number, lang?: string) {
+export async function listFeaturedProceduresInService(limit?: number, lang?: string) {
     const rows = (await repoListFeatured(limit)) as Array<Record<string, unknown> & { id: number }>;
 
     if (lang && lang !== 'pl' && rows.length > 0) {
