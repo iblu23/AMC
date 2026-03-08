@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, memo, useCallback } from 'react';
+import { useState, useEffect, useRef, memo, useCallback, type CSSProperties } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { Menu, X, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,60 @@ const underlineVariants = {
     rest: { scaleX: 0 },
     hover: { scaleX: 1 },
     active: { scaleX: 1 },
+};
+
+const navGlassGlowVariants = {
+    rest: { opacity: 0 },
+    hover: { opacity: 1 },
+    active: { opacity: 1 },
+};
+
+const createPurpleGlassPillStyle = (isActive = false): CSSProperties => ({
+    background: isActive
+        ? 'linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(var(--beige-orchid-rgb), 0.44) 48%, rgba(var(--beige-plum-rgb), 0.26) 100%)'
+        : 'linear-gradient(135deg, rgba(255,255,255,0.14) 0%, rgba(var(--beige-orchid-rgb), 0.26) 48%, rgba(var(--beige-plum-rgb), 0.16) 100%)',
+    backdropFilter: 'blur(16px) saturate(1.35)',
+    WebkitBackdropFilter: 'blur(16px) saturate(1.35)',
+    border: isActive
+        ? '1px solid rgba(var(--beige-plum-rgb), 0.30)'
+        : '1px solid rgba(var(--beige-plum-rgb), 0.18)',
+    boxShadow: isActive
+        ? '0 2px 8px rgba(var(--beige-plum-rgb), 0.15), 0 8px 24px rgba(45,32,44,0.10), inset 0 1px 0 rgba(255,255,255,0.34)'
+        : '0 1px 3px rgba(var(--beige-plum-rgb), 0.08), 0 6px 18px rgba(45,32,44,0.06), inset 0 1px 0 rgba(255,255,255,0.26)',
+});
+
+const createPurpleGlassSubtleStyle = (isActive = false): CSSProperties => ({
+    background: isActive
+        ? 'linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(var(--beige-orchid-rgb), 0.40) 55%, rgba(var(--beige-plum-rgb), 0.24) 100%)'
+        : 'linear-gradient(135deg, rgba(255,255,255,0.16) 0%, rgba(var(--beige-orchid-rgb), 0.24) 55%, rgba(var(--beige-plum-rgb), 0.14) 100%)',
+    backdropFilter: 'blur(14px) saturate(1.25)',
+    WebkitBackdropFilter: 'blur(14px) saturate(1.25)',
+    border: isActive
+        ? '1px solid rgba(var(--beige-plum-rgb), 0.28)'
+        : '1px solid rgba(var(--beige-plum-rgb), 0.16)',
+    boxShadow: isActive
+        ? '0 2px 6px rgba(var(--beige-plum-rgb), 0.12), inset 0 1px 0 rgba(255,255,255,0.32)'
+        : '0 1px 2px rgba(var(--beige-plum-rgb), 0.07), inset 0 1px 0 rgba(255,255,255,0.24)',
+});
+
+const purpleGlassGlowStyle: CSSProperties = {
+    background:
+        'linear-gradient(135deg, rgba(255,255,255,0.24) 0%, rgba(var(--beige-orchid-rgb), 0.36) 45%, rgba(var(--beige-plum-rgb), 0.26) 100%)',
+};
+
+const purpleGlassEdgeStyle: CSSProperties = {
+    background:
+        'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.38) 28%, rgba(255,255,255,0.48) 50%, rgba(255,255,255,0.38) 72%, transparent 100%)',
+};
+
+const purpleDropdownStyle: CSSProperties = {
+    background:
+        'linear-gradient(135deg, rgba(255,255,255,0.94) 0%, rgba(var(--beige-orchid-rgb), 0.92) 56%, rgba(var(--beige-plum-rgb), 0.18) 100%)',
+    border: '1px solid rgba(var(--beige-plum-rgb), 0.20)',
+    boxShadow:
+        '0 14px 40px rgba(45,32,44,0.10), 0 2px 8px rgba(var(--beige-plum-rgb), 0.10), inset 0 1px 0 rgba(255,255,255,0.36)',
+    backdropFilter: 'blur(16px) saturate(1.2)',
+    WebkitBackdropFilter: 'blur(16px) saturate(1.2)',
 };
 
 type NavSubItem = {
@@ -228,13 +282,27 @@ const LandingHeader = memo(() => {
                                                                 (current) => !current
                                                             )
                                                         }
-                                                        className="relative flex items-center gap-1 px-3 xl:px-4 py-2.5"
+                                                        className="group relative inline-flex items-center gap-1.5 rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                                        style={createPurpleGlassPillStyle(isActive)}
                                                     >
+                                                        <motion.span
+                                                            className="absolute inset-0 rounded-full"
+                                                            style={purpleGlassGlowStyle}
+                                                            variants={navGlassGlowVariants}
+                                                            transition={{
+                                                                duration: 0.35,
+                                                                ease: [0.22, 1, 0.36, 1],
+                                                            }}
+                                                        />
                                                         <span
-                                                            className={`relative text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
+                                                            className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                                                            style={purpleGlassEdgeStyle}
+                                                        />
+                                                        <span
+                                                            className={`relative z-10 text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
                                                                 isActive
-                                                                    ? 'text-foreground font-normal'
-                                                                    : 'text-foreground/60 font-light hover:text-foreground/90'
+                                                                    ? 'text-beige-ebony font-medium'
+                                                                    : 'text-foreground/70 font-light group-hover:text-beige-ebony'
                                                             }`}
                                                         >
                                                             {t(item.labelKey)}
@@ -242,14 +310,14 @@ const LandingHeader = memo(() => {
                                                         <ChevronDown
                                                             size={12}
                                                             strokeWidth={1.4}
-                                                            className={`transition-transform duration-300 text-beige-richest/70 ${
+                                                            className={`relative z-10 transition-all duration-300 ${
                                                                 internationalMenuOpen
-                                                                    ? 'rotate-180'
-                                                                    : ''
+                                                                    ? 'rotate-180 text-beige-plum'
+                                                                    : 'text-beige-plum/75 group-hover:text-beige-plum'
                                                             }`}
                                                         />
                                                         <motion.span
-                                                            className="absolute bottom-1 left-[20%] right-[20%] h-px bg-gradient-to-r from-beige-richest/0 via-beige-richest/70 to-beige-richest/0"
+                                                            className="absolute bottom-1.5 left-[18%] right-[18%] h-px bg-gradient-to-r from-beige-plum/0 via-beige-plum/65 to-beige-plum/0"
                                                             style={{ originX: 0.5 }}
                                                             variants={underlineVariants}
                                                             transition={{
@@ -279,13 +347,7 @@ const LandingHeader = memo(() => {
                                                                 }}
                                                                 transition={{ duration: 0.24 }}
                                                                 className="absolute top-full left-1/2 -translate-x-1/2 mt-2 min-w-[230px] rounded-2xl border p-2 shadow-xl"
-                                                                style={{
-                                                                    background:
-                                                                        'linear-gradient(135deg, rgba(250,245,240,0.97) 0%, rgba(240,232,239,0.95) 55%, rgba(237,232,245,0.95) 100%)',
-                                                                    borderColor:
-                                                                        'rgba(206, 162, 119, 0.28)',
-                                                                    backdropFilter: 'blur(14px)',
-                                                                }}
+                                                                style={purpleDropdownStyle}
                                                             >
                                                                 {item.subItems.map((subItem) => {
                                                                     const localizedHref =
@@ -298,11 +360,14 @@ const LandingHeader = memo(() => {
                                                                         <TransitionLink
                                                                             key={subItem.href}
                                                                             to={localizedHref}
-                                                                            className={`block rounded-full px-4 py-2.5 text-center text-[0.66rem] tracking-[0.18em] uppercase transition-colors ${
+                                                                            className={`block rounded-full px-4 py-2.5 text-center text-[0.66rem] tracking-[0.18em] uppercase transition-all duration-400 hover:-translate-y-px ${
                                                                                 isSubItemActive
-                                                                                    ? 'text-foreground bg-beige-richest/20'
-                                                                                    : 'text-foreground/75 hover:text-foreground hover:bg-white/60'
+                                                                                    ? 'text-beige-ebony font-medium'
+                                                                                    : 'text-foreground/75 hover:text-beige-ebony'
                                                                             }`}
+                                                                            style={createPurpleGlassSubtleStyle(
+                                                                                isSubItemActive
+                                                                            )}
                                                                         >
                                                                             {subItem.label}
                                                                         </TransitionLink>
@@ -316,19 +381,33 @@ const LandingHeader = memo(() => {
                                                 <TransitionLink
                                                     to={item.href}
                                                     onMouseEnter={() => prefetchRoute(item.href)}
-                                                    className="relative block px-3 xl:px-4 py-2.5"
+                                                    className="group relative block rounded-full px-4 xl:px-5 py-2.5 overflow-hidden transition-all duration-500 hover:-translate-y-px"
+                                                    style={createPurpleGlassPillStyle(isActive)}
                                                 >
+                                                    <motion.span
+                                                        className="absolute inset-0 rounded-full"
+                                                        style={purpleGlassGlowStyle}
+                                                        variants={navGlassGlowVariants}
+                                                        transition={{
+                                                            duration: 0.35,
+                                                            ease: [0.22, 1, 0.36, 1],
+                                                        }}
+                                                    />
                                                     <span
-                                                        className={`relative text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
+                                                        className="absolute inset-x-3 top-0 h-px rounded-full pointer-events-none"
+                                                        style={purpleGlassEdgeStyle}
+                                                    />
+                                                    <span
+                                                        className={`relative z-10 text-[0.68rem] xl:text-[0.73rem] tracking-[0.22em] uppercase transition-colors duration-500 whitespace-nowrap ${
                                                             isActive
-                                                                ? 'text-foreground font-normal'
-                                                                : 'text-foreground/60 font-light hover:text-foreground/90'
+                                                                ? 'text-beige-ebony font-medium'
+                                                                : 'text-foreground/70 font-light group-hover:text-beige-ebony'
                                                         }`}
                                                     >
                                                         {t(item.labelKey)}
                                                     </span>
                                                     <motion.span
-                                                        className="absolute bottom-1 left-[20%] right-[20%] h-px bg-gradient-to-r from-beige-richest/0 via-beige-richest/70 to-beige-richest/0"
+                                                        className="absolute bottom-1.5 left-[18%] right-[18%] h-px bg-gradient-to-r from-beige-plum/0 via-beige-plum/65 to-beige-plum/0"
                                                         style={{ originX: 0.5 }}
                                                         variants={underlineVariants}
                                                         transition={{
@@ -508,17 +587,18 @@ const LandingHeader = memo(() => {
                                             >
                                                 <TransitionLink
                                                     to={item.href}
-                                                    className={`block px-6 py-3 text-[0.72rem] tracking-[0.22em] uppercase transition-all duration-400 ${
+                                                    className={`group block rounded-full px-5 py-3.5 text-[0.7rem] tracking-[0.22em] uppercase transition-all duration-400 hover:-translate-y-px ${
                                                         isActive
-                                                            ? 'text-foreground font-normal'
-                                                            : 'text-foreground/50 hover:text-foreground/80'
+                                                            ? 'text-beige-ebony font-medium'
+                                                            : 'text-foreground/70 hover:text-beige-ebony font-light'
                                                     }`}
+                                                    style={createPurpleGlassPillStyle(isActive)}
                                                 >
                                                     <span className="flex items-center gap-3">
                                                         {isActive && (
                                                             <motion.span
                                                                 layoutId="mobile-nav-indicator"
-                                                                className="w-5 h-px bg-beige-richest/60"
+                                                                className="w-5 h-px bg-beige-plum/65"
                                                                 transition={{
                                                                     type: 'spring',
                                                                     bounce: 0.15,
@@ -539,21 +619,18 @@ const LandingHeader = memo(() => {
                                                                     (current) => !current
                                                                 )
                                                             }
-                                                            className="mt-1 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[0.58rem] uppercase tracking-[0.18em] text-foreground/70"
-                                                            style={{
-                                                                borderColor:
-                                                                    'rgba(206, 162, 119, 0.28)',
-                                                                background:
-                                                                    'linear-gradient(135deg, rgba(250,245,240,0.9) 0%, rgba(240,232,239,0.7) 100%)',
-                                                            }}
+                                                            className="mt-2 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.58rem] uppercase tracking-[0.18em] text-foreground/75 transition-all duration-400 hover:-translate-y-px hover:text-beige-ebony"
+                                                            style={createPurpleGlassSubtleStyle(
+                                                                mobileInternationalOpen
+                                                            )}
                                                         >
                                                             Destinations
                                                             <ChevronDown
                                                                 size={10}
-                                                                className={`transition-transform duration-300 ${
+                                                                className={`transition-all duration-300 ${
                                                                     mobileInternationalOpen
-                                                                        ? 'rotate-180'
-                                                                        : ''
+                                                                        ? 'rotate-180 text-beige-plum'
+                                                                        : 'text-beige-plum/70'
                                                                 }`}
                                                             />
                                                         </button>
@@ -585,11 +662,14 @@ const LandingHeader = memo(() => {
                                                                                     to={
                                                                                         localizedHref
                                                                                     }
-                                                                                    className={`rounded-full px-4 py-2 text-[0.62rem] tracking-[0.18em] uppercase text-center ${
+                                                                                    className={`rounded-full px-4 py-2 text-[0.62rem] tracking-[0.18em] uppercase text-center transition-all duration-400 hover:-translate-y-px ${
                                                                                         isSubItemActive
-                                                                                            ? 'bg-beige-richest/20 text-foreground'
-                                                                                            : 'bg-white/60 text-foreground/75 hover:text-foreground'
+                                                                                            ? 'text-beige-ebony font-medium'
+                                                                                            : 'text-foreground/75 hover:text-beige-ebony'
                                                                                     }`}
+                                                                                    style={createPurpleGlassSubtleStyle(
+                                                                                        isSubItemActive
+                                                                                    )}
                                                                                 >
                                                                                     {subItem.label}
                                                                                 </TransitionLink>
