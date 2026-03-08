@@ -51,12 +51,12 @@ const PageIntroBackground = ({ className = '' }: PageIntroBackgroundProps) => {
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-amber-50/50 via-transparent to-transparent dark:from-amber-900/10" />
 
             {/* 2. Photo Grid - Lower opacity for subtle texture — matches Hero */}
-            <div className="absolute inset-0 opacity-[0.40] mix-blend-overlay">
+            <div className="absolute inset-0 opacity-[0.54]">
                 {showPhotoGrid ? <PhotoGridCarousel /> : null}
             </div>
 
             {/* 3. Vignette & Atmosphere for depth — matches Hero */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-transparent to-white/60 dark:from-black/60 dark:to-black/60 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-b from-white/42 via-transparent to-white/48 dark:from-black/52 dark:to-black/56 pointer-events-none" />
         </div>
     );
 };
