@@ -4,10 +4,12 @@ import {
     isMobile as isMobileDevice,
     BREAKPOINTS,
     MOBILE_BREAKPOINT,
+    TABLET_BREAKPOINT,
+    WIDE_BREAKPOINT,
 } from '../utils/browserDetection';
 
 // Re-export so consumers can import from one place
-export { BREAKPOINTS, MOBILE_BREAKPOINT };
+export { BREAKPOINTS, MOBILE_BREAKPOINT, TABLET_BREAKPOINT, WIDE_BREAKPOINT };
 
 /**
  * Hook to detect user's reduced motion preference

@@ -18,6 +18,12 @@ export const BREAKPOINTS = {
 /** Viewport width below which the app treats the device as "mobile" */
 export const MOBILE_BREAKPOINT = BREAKPOINTS.MD; // 768px
 
+/** Viewport width for tablet devices */
+export const TABLET_BREAKPOINT = BREAKPOINTS.LG; // 1024px
+
+/** Viewport width for large desktop/4K displays */
+export const WIDE_BREAKPOINT = BREAKPOINTS.XXL; // 1536px
+
 // Safari Detection
 export const isSafari = (): boolean => {
     if (typeof window === 'undefined') return false;
@@ -112,6 +118,38 @@ export const isMobile = (): boolean => {
 export const isAndroid = (): boolean => {
     if (typeof window === 'undefined') return false;
     return /Android/i.test(navigator.userAgent);
+};
+
+// Tablet Detection (iPad, Android tablets, etc.)
+export const isTablet = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    const ua = navigator.userAgent;
+    // iPad detection
+    const isIPad =
+        /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    // Android tablets (excluding phones)
+    const isAndroidTablet = /Android/i.test(ua) && !/Mobile/i.test(ua);
+    // Windows tablets
+    const isWindowsTablet = /Tablet|iPad|PlayBook|Nook|Kindle|Silk|Axiom|Xoom|Blazer|Oppo/i.test(
+        ua
+    );
+    // Check viewport width for tablets (1024px+ typically indicates tablet)
+    const tabletViewport = window.innerWidth >= TABLET_BREAKPOINT;
+
+    return isIPad || isAndroidTablet || isWindowsTablet || (tabletViewport && isTouchDevice());
+};
+
+// iPad Specific Detection
+export const isIPad = (): boolean => {
+    if (typeof window === 'undefined') return false;
+    const ua = navigator.userAgent;
+    const nav = navigator as Navigator & { standalone?: boolean };
+    return (
+        /iPad/i.test(ua) ||
+        (navigator.platform === 'MacIntel' &&
+            navigator.maxTouchPoints > 1 &&
+            typeof nav.standalone !== 'undefined')
+    );
 };
 
 // Touch Device Detection
@@ -276,6 +314,8 @@ export const prefersReducedTransparency = (): boolean => {
 
 export interface BrowserInfo {
     isMobile: boolean;
+    isTablet: boolean;
+    isIPad: boolean;
     isTouchDevice: boolean;
     isIOS: boolean;
     isAndroid: boolean;
@@ -298,6 +338,8 @@ export interface BrowserInfo {
 export const getBrowserInfo = (): BrowserInfo => {
     return {
         isMobile: isMobile(),
+        isTablet: isTablet(),
+        isIPad: isIPad(),
         isTouchDevice: isTouchDevice(),
         isIOS: isIOS(),
         isAndroid: isAndroid(),

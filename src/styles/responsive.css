@@ -21,6 +21,19 @@
     }
 }
 
+/* Small mobile devices (320px and up) */
+@media (min-width: 320px) and (max-width: 480px) {
+    .max-w-\[1600px\] {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    section {
+        padding-left: max(0.75rem, env(safe-area-inset-left));
+        padding-right: max(0.75rem, env(safe-area-inset-right));
+    }
+}
+
 /* Mobile-specific container padding */
 @media (max-width: 640px) {
     .max-w-\[1600px\] {
@@ -39,6 +52,43 @@
     .max-w-\[1600px\] {
         padding-left: 1.5rem;
         padding-right: 1.5rem;
+    }
+}
+
+/* iPad Pro and large tablets */
+@media (min-width: 1024px) and (max-width: 1366px) {
+    .max-w-\[1600px\] {
+        padding-left: 2rem;
+        padding-right: 2rem;
+    }
+}
+
+/* Large desktop (1080p) */
+@media (min-width: 1367px) and (max-width: 1920px) {
+    .max-w-\[1600px\] {
+        padding-left: 2.5rem;
+        padding-right: 2.5rem;
+    }
+}
+
+/* 2K/1440p displays */
+@media (min-width: 1921px) and (max-width: 2560px) {
+    .max-w-\[1600px\] {
+        padding-left: 3rem;
+        padding-right: 3rem;
+    }
+}
+
+/* 4K displays and ultra-wide */
+@media (min-width: 2561px) {
+    .max-w-\[1600px\] {
+        padding-left: 4rem;
+        padding-right: 4rem;
+        max-width: 2200px;
+    }
+
+    html {
+        font-size: 120%;
     }
 }
 
